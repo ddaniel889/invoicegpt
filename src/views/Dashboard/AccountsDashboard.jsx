@@ -530,7 +530,7 @@ const AccountsDashboard = () => {
       <td className={styles.paymentMethodCell}>
         {(() => {
           const defaultMethod = row?.payMethod?.find(
-            (method) => method.default === true
+            (method) => method?.default === true
           );
           const methodToUse = defaultMethod || row.payMethod?.[0];
 

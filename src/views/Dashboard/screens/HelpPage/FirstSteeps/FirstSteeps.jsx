@@ -95,43 +95,43 @@ const shortcuts = [
           </div>
 
           <div className={styles.SteepCategory}>
-            <h4>Pasos para registrarse:</h4>
+            <h4>{t('steeptoregister')}:</h4>
             <ol className={styles.olstyle}>
               <li>
-                <h3>Accede a la página de registro</h3>
+                <h3>{t('accesstoregisterpage')}</h3>
                 <ul>
                   <li>
-                    Entra en <a href="https://facturagpt.com" target="_blank" rel="noopener noreferrer">facturagpt.com</a> y haz clic en "Probar Gratis".
+                    {t('enterIn')} <a href="https://facturagpt.com" target="_blank" rel="noopener noreferrer">facturagpt.com</a> {t('doClick')}
                   </li>
                 </ul>
               </li>
 
               <li>
-                <h3>Completa el formulario de registro</h3>
+                <h3>{t('completFormRegister')}</h3>
                 <ul>
-                  <li>Introduce tu nombre completo y correo electrónico.</li>
-                  <li>Crea una contraseña segura (mínimo 8 caracteres; recomendamos incluir números y símbolos para mayor seguridad).</li>
-                  <li>Lee y acepta los Términos y Condiciones y la Política de Privacidad.</li>
-                  <li>Pulsa en “Crear cuenta”.</li>
+                  <li>{t('introduceFullNameAndGmail')}</li>
+                  <li>{t('createPassoword')}</li>
+                  <li>{t('TermsAndCondition')}</li>
+                  <li>{t('pulseNewAccount')}</li>
                 </ul>
               </li>
 
               <li>
-                <h3>Confirma tu correo electrónico</h3>
+                <h3>{t('ConfirmGmail')}</h3>
                 <ul>
-                  <li>Tras registrarte, recibirás un correo de confirmación con un código de verificación.</li>
-                  <li>Copia y pega este código en la pantalla de FacturaGPT para activar tu cuenta.</li>
+                  <li>{t('beforeToRegister')}</li>
+                  <li>{t('copyAndPasteScreenCode')}</li>
                 </ul>
                 
-                <p><strong>Si no encuentras el correo:</strong></p>
+                <p><strong>{t('ifDonFindGmail')}</strong></p>
                 <ul>
-                  <li>Revisa tu carpeta de spam o promociones.</li>
-                  <li>Si aún no lo recibes, pulsa “Reenviar correo de confirmación” en la pantalla de inicio de sesión.</li>
+                  <li>{t('checkSpam')}</li>
+                  <li>{t('ifDontRecive')}</li>
                 </ul>
               </li>
 
               <li>
-                <h3>¡Listo! Accede a tu cuenta y confi</h3>
+                <h3>{t('readyToConfig')}</h3>
               </li>
             </ol>
           <div className={styles.card}>
@@ -139,134 +139,162 @@ const shortcuts = [
               <GreenExclamationIcon/>
             </div>
             <div className={styles.cardContent}>
-              <h4>¡Comienza ahora!</h4>
+              <h4>{t('startNow')}</h4>
               <p>
-                Entra, prueba FacturaGPT y suscríbete a un plan para desbloquear todo su potencial.
+                {t('getInGPTandSuscribe')}
                 <br />
                 
-                Consulta precios y elige el plan que mejor se ajuste a tu negocio en {' '}
+                {t('choosePLan')}
+                 {' '}
                 <a href="https://facturagpt.com/pricing" target="_blank" rel="noopener noreferrer">
                   facturagpt.com/pricing
                 </a>.
                 <br />
-                Aprende cómo gestionar tu suscripción en {''}
+                {t('gestionSuscription')}
+                 {''}
                 <a href="/help/subscription" target="_blank" rel="noopener noreferrer">
-                  [Centro de Ayuda &gt; Suscripción]
+                  {t('helpCentrerAndSubs')}
                 </a>.
               </p>
             </div>
           </div>
-          <div className={styles.secondarySubTitle} >Primeros pasos tras el registro </div>
+          <div className={styles.secondarySubTitle} >{t('firstepsBeforeRegister')}</div>
           <ol className={styles.olstyle}>
             <li>
-              <h3>Crea tu primer Workspace</h3>
-              <p>Este será tu centro de operaciones.</p>
+              <h3>{t('createNewWorskpace')}</h3>
+              <p>{t('OperationCenter')}</p>
               <ul>
-                <li>Asigna un nombre identificativo</li>
-                <li>Sube un icono o imagen personalizada</li>
-                <li>Personaliza tu rol de Owner (propietario) para tener control total sobre flujos, permisos y configuración</li>
+                <li>{t('nameIdentificative')}</li>
+                <li>{t('CustomImageOrIcon')}</li>
+                <li>{t('CustomOwnerRol')}</li>
               </ul>
-              <p>Desde aquí podrás invitar a tu equipo, gestionar documentos y automatizar tu día a día.</p>
+              <p>{t('InviteTeamDocandAutomatize')}</p>
             </li>
-
             <li>
-              <h3>Activar tu primer token de IA</h3>
-              <p>Antes de usar el chat, automatizar documentos o configurar agentes inteligentes, necesitas activar un token válido de IA. Este token te permite conectar con modelos como OpenAI (GPT), Claude (Anthropic), Gemini (Google) y otros que vamos integrando.</p>
+              <h3>{t('activate_first_ai_token_title')}</h3>
+              <p>{t('activate_first_ai_token_description')}</p>
 
-              <div className={styles.secondarySubTitle}>¿Dónde introducir tu token?</div>
-              <p>Tienes tres formas de conectarlo:</p>
+              <div className={styles.secondarySubTitle}>{t('where_enter_token_title')}</div>
+              <p>{t('three_ways_to_connect_token')}</p>
               <ol className={styles.olstyle}>
                 <li>
-                  <p><strong>Desde los ajustes generales</strong></p>
-                  <p>Ve a: Ajustes &gt; General &gt; LLMs y Tokens</p>
-                  <p>Pulsa “Ingresar Token” y selecciona el modelo correspondiente.</p>
+                  <p><strong>{t('from_general_settings')}</strong></p>
+                  <p>{t('go_to_settings_general_llms_tokens')}</p>
+                  <p>{t('click_enter_token_select_model')}</p>
                 </li>
                 <li>
-                  <p><strong>Desde las apps conectadas</strong></p>
-                  <p>Ve a: Ajustes &gt; Apps Conectadas</p>
-                  <p>Aquí puedes gestionar todos los modelos conectados, cambiar entre ellos y añadir nuevos tokens.</p>
+                  <p><strong>{t('from_connected_apps')}</strong></p>
+                  <p>{t('go_to_settings_connected_apps')}</p>
+                  <p>{t('manage_connected_models_change_add_tokens')}</p>
                 </li>
                 <li>
-                  <p><strong>Directamente desde el chat (solo para OpenAI)</strong></p>
-                  <p>Pega tu token en el chat. Detectamos automáticamente si es válido y lo activamos al instante.</p>
-                  <p>Solo disponible para OpenAI por ahora.</p>
+                  <p><strong>{t('directly_from_chat_openai_only')}</strong></p>
+                  <p>{t('paste_token_in_chat_auto_detect')}</p>
+                  <p>{t('only_available_for_openai_for_now')}</p>
                 </li>
               </ol>
 
-              <div className={styles.secondarySubTitle}>¿Dónde consigo mi token?</div>
-              <p><strong>Para OpenAI:</strong></p>
+              <div className={styles.secondarySubTitle}>{t('where_get_my_token_title')}</div>
+              <p><strong>{t('for_openai')}</strong></p>
               <ul>
-                <li>Token/API Key: <a href="https://platform.openai.com/account/api-keys" target="_blank" rel="noopener noreferrer">https://platform.openai.com/account/api-keys</a></li>
-                <li>Organización ID (si se requiere): <a href="https://platform.openai.com/account/org-settings" target="_blank" rel="noopener noreferrer">https://platform.openai.com/account/org-settings</a></li>
-                <li>¿Cuánto cuesta? Consulta: <a href="https://openai.com/pricing" target="_blank" rel="noopener noreferrer">OpenAI Pricing</a></li>
-                <li>Guía de modelos y usos: <a href="https://platform.openai.com/docs/models/model-reasoning" target="_blank" rel="noopener noreferrer">Reasoning Models Guide</a></li>
+                <li>{t('openai_api_key')}:
+                  <a href="https://platform.openai.com/account/api-keys" target="_blank" rel="noopener noreferrer">
+                    https://platform.openai.com/account/api-keys
+                  </a>
+                </li>
+                <li>{t('organization_id_if_required')}:
+                  <a href="https://platform.openai.com/account/org-settings" target="_blank" rel="noopener noreferrer">
+                    https://platform.openai.com/account/org-settings
+                  </a>
+                </li>
+                <li>{t('how_much_does_it_cost')}:
+                  <a href="https://openai.com/pricing" target="_blank" rel="noopener noreferrer">
+                    {t('openai_pricing')}
+                  </a>
+                </li>
+                <li>{t('guide_to_models_and_usage')}:
+                  <a href="https://platform.openai.com/docs/models/model-reasoning" target="_blank" rel="noopener noreferrer">
+                    {t('reasoning_models_guide')}
+                  </a>
+                </li>
               </ul>
 
-              <p><strong>Para otros modelos (Claude, Gemini, etc.)</strong></p>
+              <p><strong>{t('for_other_models_claude_gemini_etc')}</strong></p>
               <ul>
-                <li>Muy pronto podrás gestionar tus tokens directamente desde el mismo panel. Actualmente, algunas integraciones están en fase beta y se habilitan desde el equipo de soporte o por invitación.</li>
+                <li>{t('soon_manage_tokens_in_panel_beta_support')}</li>
               </ul>
               
-              <div className={styles.secondarySubTitle}>¿Y ahora qué?</div>
-              
-                <p>Una vez conectado tu token ya puedes usar todas las funcionalidades de IA.</p>
-                <div className={styles.card}>
-                  <div>
-                    <GreenExclamationIcon/>
-                  </div>
-                  <div className={styles.cardContent}>
-                    <p className={styles.inline}><h4>¿Tienes dudas?</h4>Visita: <a href="/help/chat-ia/add-token" target="_blank">[Centro de Ayuda &gt; Chat e IA &gt; Añadir token]</a></p>
-                  </div>
+              <div className={styles.secondarySubTitle}>{t('what_now_title')}</div>
+              <p>{t('once_token_connected_use_all_ai_features')}</p>
+              <div className={styles.card}>
+                <div>
+                  <GreenExclamationIcon />
                 </div>
+                <div className={styles.cardContent}>
+                  <p className={styles.inline}>
+                    <h4>{t('have_questions')}</h4>
+                    {t('visit_help_center_add_token')}:
+                    <a href="/help/chat-ia/add-token" target="_blank">
+                      {t('help_center_chat_ai_add_token')}
+                    </a>
+                  </p>
+                </div>
+              </div>
             </li>
-
             <li>
-              <h3>Sube tu primer documento</h3>
-              <p>Puedes hacerlo de varias formas:</p>
+              <h3>{t('upload_first_document_title')}</h3>
+              <p>{t('you_can_do_it_in_several_ways')}</p>
               <ul>
-                <li>Haz clic en “Subir documento” si ya tienes un archivo (PDF, imagen, etc.)</li>
-                <li>Usa “Nuevo documento” para generar uno desde cero con IA</li>
-                <li>Si prefieres automatizarlo desde el primer momento, visita:<p>[Centro de Ayuda &gt; Workflow &gt; Subida automática de documentos]</p></li>
+                <li>{t('click_upload_document_if_you_have_file')}</li>
+                <li>{t('use_new_document_to_generate_with_ai')}</li>
+                <li>
+                  {t('if_you_want_to_automate_from_start_visit')}:
+                  <p>{t('help_center_workflow_automatic_upload')}</p>
+                </li>
               </ul>
-              <p>Cualquier archivo que subas puede ser estructurado, etiquetado y automatizado. Sin manos.</p>
+              <p>{t('any_uploaded_file_can_be_structured_labeled_automated')}</p>
             </li>
 
             <li>
-              <h3>Activa tu primer flujo</h3>
-              <p>Empieza a automatizar tareas repetitivas con IA y reglas personalizadas.</p>
-              <p>Puedes hacerlo de dos formas:</p>
+              <h3>{t('activate_first_workflow_title')}</h3>
+              <p>{t('start_automating_repetitive_tasks_with_ai')}</p>
+              <p>{t('you_can_do_it_in_two_ways')}</p>
               <ol className={styles.olstyle}>
                 <ul>
                   <li>
-                    <p><strong>Desde el chat:</strong> describe lo que quieres automatizar y se generará una propuesta inicial paso a paso. A partir de ahí, deberás ir configurando cada bloque del workflow:</p>
+                    <p><strong>{t('from_chat')}</strong>: {t('describe_what_to_automate_get_step_by_step_proposal')}</p>
                     <ul>
-                      <li>Conectar la fuente (ej. correo, Drive, tabla, etc.)</li>
-                      <li>Definir condiciones (importe, tipo de documento, remitente...)</li>
-                      <li>Elegir acciones (enviar, guardar, etiquetar, generar otro documento, etc.)</li>
-                      <li>Conectar APIs o endpoints si es necesario</li>
+                      <li>{t('connect_source_email_drive_table_etc')}</li>
+                      <li>{t('define_conditions_amount_document_type_sender')}</li>
+                      <li>{t('choose_actions_send_save_label_generate_doc')}</li>
+                      <li>{t('connect_apis_or_endpoints_if_needed')}</li>
                     </ul>
                   </li>
                   <li>
-                    <p><strong>Desde el panel de Workflows:</strong> crea manualmente cada paso de forma visual, con total control sobre los campos, filtros, mapeo de datos y activadores.</p>
+                    <p><strong>{t('from_workflows_panel')}</strong>: {t('create_steps_manually_with_visual_control')}</p>
                   </li>
                 </ul>
-                  <div className={styles.card}>
-                    <div>
-                      <GreenExclamationIcon/>
-                    </div>
-                    <div className={styles.cardContent}>
-
-                      <p>Aprende a hacerlo paso a paso en: <a href="/help/workflow/create-first" target="_blank">[Centro de Ayuda &gt; Workflow &gt; Crear tu primer flujo]</a>
-                        <br /><strong>Importante:</strong> Aunque el chat te guíe, la configuración siempre debe revisarse y completarse antes de activar el flujo.
-                      </p>
-                    </div>
+                <div className={styles.card}>
+                  <div>
+                    <GreenExclamationIcon />
+                  </div>
+                  <div className={styles.cardContent}>
+                    <p>
+                      {t('learn_how_step_by_step_at')}:
+                      <a href="/help/workflow/create-first" target="_blank">
+                        {t('help_center_workflow_create_first')}
+                      </a>
+                      <br />
+                      <strong>{t('important')}</strong>: {t('chat_guides_but_setup_must_be_reviewed_before_activation')}
+                    </p>
+                  </div>
                 </div>
               </ol>
             </li>
 
             <li>
-              <h3>Activa el modo oscuro (si trabajas de noche)</h3>
-              <p>Desde Ajustes &gt; Modo Oscuro o con el comando rápido (⌘) Ctrl + J</p>
+              <h3>{t('enable_dark_mode_if_work_at_night')}</h3>
+              <p>{t('go_to_settings_dark_mode_or_use_shortcut')} (⌘) Ctrl + J</p>
             </li>
           </ol>
         </div>
@@ -274,62 +302,81 @@ const shortcuts = [
 
     <div className={styles.SteepCategory}  id="whatIsFacturaGPT">
       <div className={styles.subtitle}>{t('whatIsFacturaGPT')}</div>
-      <p>FacturaGPT es una plataforma SaaS que te permite:</p>
+      <p>{t('facturagpt_is_a_saas_platform_that_allows_you_to')}</p>
       <ul>
-        <li>Automatizar la gestión de documentos (facturas, presupuestos, tickets…)</li>
-        <li>Extraer, clasificar y procesar datos con IA sin necesidad de código</li>
-        <li>Generar workflows personalizados</li>
-        <li>Usar sistemas inteligentes que conversan, trabajan en red y automatizan tareas por sí solos</li>
-        <li>Centralizar operaciones en tablas, paneles y calendarios</li>
+        <li>{t('automate_document_management_invoices_quotes_receipts')}</li>
+        <li>{t('extract_classify_and_process_data_with_ai_no_code')}</li>
+        <li>{t('create_custom_workflows')}</li>
+        <li>{t('use_intelligent_systems_that_converse_network_and_automate_tasks')}</li>
+        <li>{t('centralize_operations_in_tables_dashboards_and_calendars')}</li>
       </ul>
 
-      <p>¿Para quién está pensado?</p>
-      <p>Empresas de todos los tamaños, autónomos, equipos financieros, legales, RRHH y más.</p>
+      <p>{t('who_is_it_for')}</p>
+      <p>{t('businesses_of_all_sizes_freelancers_finance_legal_hr_teams')}</p>
+
       <div className={styles.card}>
         <div>
-          <GreenExclamationIcon/>
+          <GreenExclamationIcon />
         </div>
         <div className={styles.cardContent}>
-          <p>¿Listo para empezar?</p>
+          <p>{t('ready_to_get_started')}</p>
           <p>
-            Ve a{" "}
+            {t('go_to')}{" "}
             <a href="https://facturagpt.com" target="_blank" rel="noopener noreferrer">
               facturagpt.com
             </a>
-            , crea tu cuenta y activa tu primer token para comenzar a automatizar y simplificar la gestión operativa.
+            , {t('create_your_account_and_activate_first_token_to_start_automating')}
           </p>
         </div>
       </div>
 
-      <h4>¿Por qué registrarte en FacturaGPT?</h4>
+      <h4>{t('why_sign_up_for_facturagpt')}</h4>
       <p>
-        FacturaGPT te permite automatizar la gestión de facturas, gastos y documentos con inteligencia artificial generativa de forma ágil, segura y escalable.
+        {t('facturagpt_allows_you_to_automate_invoice_expense_document_management_with_generative_ai_quickly_securely_at_scale')}
       </p>
-      <h3>Registrar tu cuenta es el primer paso para:</h3>
+
+      <h3>{t('registering_your_account_is_the_first_step_to')}</h3>
       <ul className={styles.padUl}>
-        <li>Reducir tareas manuales repetitivas</li>
-        <li>Tener control sobre tus facturas y documentos en un solo lugar</li>
-        <li>Configurar automatizaciones que ahorran tiempo y reducen errores</li>
+        <li>{t('reduce_repetitive_manual_tasks')}</li>
+        <li>{t('have_control_over_invoices_documents_in_one_place')}</li>
+        <li>{t('set_up_automations_that_save_time_and_reduce_errors')}</li>
       </ul>
+
       <p>
-        FacturaGPT es una plataforma de automatización documental y financiera basada en IA. En esta sección aprenderás a crear tu cuenta, activar tu primer token, crear documentos y flujos automáticos sin necesidad de saber programar. <br />
+        {t('facturagpt_is_an_ai_based_document_and_financial_automation_platform_in_this_section_you_ll_learn_to_create_account_activate_token_create_documents_and_workflows_without_code')}<br />
       </p>
-      <p>Este bloque está diseñado para acompañarte paso a paso hasta que logres tus primeras automatizaciones con confianza. Todo lo que necesitas para arrancar.</p>
+      <p>
+        {t('this_section_is_designed_to_guide_you_step_by_step_until_you_confidently_achieve_your_first_automations_everything_you_need_to_get_started')}
+      </p>
   </div>
   <div id="tourWorkspace">
       <div className={styles.subtitle}>
         {t('tourWorkspace')}
       </div>
       <div className={styles.SteepCategory}>
-        <h3>Secciones clave del menú lateral</h3>
+        <h3>{t('key_sections_of_sidebar_menu')}</h3>
         <ul>
-          <li><strong>Agentes y Conversaciones:</strong> Sistemas multiagente autónomos con IA generativa, donde consultas y automatizas tus datos.</li>
-          <li><strong>Documentos:</strong> Donde subes, generas y clasificas documentación clave.</li>
-          <li><strong>Tablas:</strong> Datos estructurados como documentos estructurados, contactos o activos y otras tablas a medida.</li>
-          <li><strong>Workflows:</strong> Automatizaciones sin código mediante chat o configuración manual.</li>
-          <li><strong>Actividad:</strong> Calendario de notificaciones, tareas (próximamente) y trazabilidad.</li>
-          <li><strong>Panel:</strong> Visualiza gastos, ingresos, métricas y más.</li>
-          <li><strong>Más:</strong> "Más" te permite añadir lo necesario para activar y utilizar las herramientas de la plataforma.</li>
+          <li>
+            <strong>{t('agents_and_conversations')}</strong>: {t('autonomous_multiagent_systems_with_generative_ai_for_querying_and_automating_your_data')}
+          </li>
+          <li>
+            <strong>{t('documents')}</strong>: {t('upload_generate_and_classify_key_documents')}
+          </li>
+          <li>
+            <strong>{t('tables')}</strong>: {t('structured_data_such_as_documents_contacts_assets_and_custom_tables')}
+          </li>
+          <li>
+            <strong>{t('workflows')}</strong>: {t('no_code_automations_via_chat_or_manual_setup')}
+          </li>
+          <li>
+            <strong>{t('activity')}</strong>: {t('calendar_of_notifications_tasks_coming_soon_and_audit_trail')}
+          </li>
+          <li>
+            <strong>{t('dashboard')}</strong>: {t('visualize_expenses_income_metrics_and_more')}
+          </li>
+          <li>
+            <strong>{t('more')}</strong>: {t('more_allows_you_to_add_what_you_need_to_activate_and_use_platform_tools')}
+          </li>
         </ul>
       </div>
       <div className={styles.gptVideo}>VIDEO</div>
@@ -340,135 +387,31 @@ const shortcuts = [
       </div>
       <div className={styles.SteepCategory}>
                   
-          <p>
-            Automatiza respuestas, tareas y clasificación documental desde un asistente inteligente conectado a tus datos.
-          </p>
-
-          <ol className={styles.olstyle}>
-            <li>
-              <strong>Accede a la creación </strong>
-              <p>Haz clic en el icono de Chat en la barra de navegación superior o ve a la sección Agentes y selecciona “Nuevo agente”.</p>
-            </li>
-            <li>
-              <strong>Define el propósito del agente </strong>
-              <p>Elige un nombre descriptivo, añade una breve descripción de lo que hará y decide si quieres publicarlo en la Comunidad.</p>
-              <p>Aprende cómo monetizar tu agente inteligente en 
-                <a href="#">[Centro de Ayuda &gt; Agente]</a>.
-              </p>
-            </li>
-
-            <li>
-              <strong>Selecciona el modelo de lenguaje </strong>
-              <p>Elige el motor de IA que utilizará el agente: GPT-4, Claude, Gemini u otros tokens disponibles. Puedes asignar uno diferente por cada agente.</p>
-            </li>
-
-            <li>
-              <strong>Configura las instrucciones base </strong>
-              <p>Especifica el idioma de interacción, el nivel de temperatura (más o menos creativo), e incluye respuestas programadas si quieres que el agente actúe a medida.</p>
-            </li>
-
-            <li>
-              <strong>Configurar las capacidades de tu Agente </strong>
-              <p>Activa solo las que necesites. Algunas requieren un token válido o un plan compatible.</p>
-              
-              <ul>
-                <li>
-                  <strong>Workspaces</strong>
-                  <p>Si activas la opción “Restringido a [Nombre del Workspace]”, el agente será exclusivo de ese entorno y no podrá usarse fuera de él. Si lo dejas abierto, el agente podrá usarse en otros Workspaces donde esté publicado o compartido. Recomendado para espacios internos con acceso a datos sensibles o automatizaciones exclusivas de un equipo.</p>
-                </li>
-                
-                <li>
-                  <strong>Workflows</strong>
-                  <p>Permite que el agente cree, edite o active flujos de automatización directamente desde el chat o por comandos predefinidos.</p>
-                </li>
-                
-                <li>
-                  <strong>Web Search</strong>
-                  <p>Permite al agente realizar búsquedas externas en internet en tiempo real para enriquecer sus respuestas con información actualizada.</p>
-                </li>
-                
-                <li>
-                  <strong>App Code Editor</strong>
-                  <p>Habilita al agente para leer, interpretar y modificar fragmentos de código fuente directamente desde el editor integrado.</p>
-                </li>
-                
-                <li>
-                  <strong>Document Editor</strong>
-                  <p>Activa la capacidad de generar y editar documentos estructurados desde el chat o mediante flujos automatizados.</p>
-                </li>
-                
-                <li>
-                  <strong>Bluetooth Connection</strong>
-                  <p>Permite al agente interactuar con dispositivos físicos cercanos vía Bluetooth.</p>
-                </li>
-                
-                <li>
-                  <strong>Image Generation</strong>
-                  <p>Permite generar imágenes por IA a partir de texto, utilizando modelos como DALL·E u otros compatibles con tu token activo.</p>
-                </li>
-                
-                <li>
-                  <strong>Code Interpreter & Data Analysis</strong>
-                  <p>Activa el modo analítico; el agente podrá ejecutar cálculos, analizar datasets o interpretar código para ayudarte con tareas complejas o técnicas.</p>
-                </li>
-              </ul>
-            </li>
-
-            <li>
-              <strong>Prueba el agente en tiempo real </strong>
-              <p>Usa el botón “Test” para abrir una ventana de prueba. Aquí podrás interactuar con él y comprobar si responde correctamente según lo configurado.</p>
-            </li>
-
-            <li>
-              <strong>Guarda y empieza a usar tu agente </strong>
-              <p>Usa el botón “Test” para abrir una ventana de prueba. Aquí podrás interactuar con él y comprobar si responde correctamente según lo configurado.</p>
-            </li>
-          </ol>
-          <div className={styles.subtitle}>
-              Consultas por chat y uso del comando @
-          </div>
           <div className={styles.SteepCategory}>
-              <p>
-                Accede al chat desde el icono superior o usa el atajo <kbd>⌘ </kbd>+ espacio (Mac) o Alt + espacio (Windows).
-              </p>
-              
-              <p>
-                Desde ahí puedes interactuar con agentes configurados, consultar datos, generar acciones o automatizar tareas sin salir de la conversación.
-              </p>
-
-              <h3>¿Cómo funciona el @?</h3>
-              
-              <p>
-                Accede al chat desde el icono superior o usa el atajo <kbd>⌘ </kbd>+ espacio (Mac) o Alt + espacio (Windows).<br/>
-                Desde aquí puedes interactuar con agentes configurados, consultar datos, lanzar acciones y automatizar tareas.
-              </p>
-
-              <p>
-                El comando <strong>@</strong> te permite mencionar elementos de tu Workspace para que la IA los tenga en cuenta al generar una respuesta precisa y contextualizada.
-              </p>
-
-              <p>Al escribir <strong>@</strong>, se desplegarán sugerencias como:</p>
-
-              <ul>
-                <li><strong>Documentos:</strong> facturas, tickets, contratos, imágenes, etc.</li>
-                <li><strong>Contactos:</strong> clientes, proveedores, usuarios...</li>
-                <li><strong>Activos y tablas personalizadas</strong></li>
-                <li><strong>Variables específicas dentro de un elemento:</strong> por ejemplo: importe, fecha, estado</li>
-                <li><strong>Operadores de comparación:</strong> para filtrar resultados (mayor que, antes de, contiene, etc.)</li>
-              </ul>
-              <div className={styles.card}> 
-                <div>
-                  <GreenExclamationIcon/>
-                </div>
-                <div className={styles.cardContent}>
-                  <p>
-                    Esta funcionalidad está disponible solo en modo texto. 
-                    Más información en: 
-                    <a href="#">[Centro de Ayuda &gt; Chat &gt; Uso del comando @]</a>
-                  </p>
-                </div>
-              </div>
-              
+            <h3>{t('key_sections_of_sidebar_menu')}</h3>
+            <ul>
+              <li>
+                <strong>{t('agents_and_conversations')}</strong>: {t('autonomous_multiagent_systems_with_generative_ai_for_querying_and_automating_your_data')}
+              </li>
+              <li>
+                <strong>{t('documents')}</strong>: {t('upload_generate_and_classify_key_documents')}
+              </li>
+              <li>
+                <strong>{t('tables')}</strong>: {t('structured_data_such_as_documents_contacts_assets_and_custom_tables')}
+              </li>
+              <li>
+                <strong>{t('workflows')}</strong>: {t('no_code_automations_via_chat_or_manual_setup')}
+              </li>
+              <li>
+                <strong>{t('activity')}</strong>: {t('calendar_of_notifications_tasks_coming_soon_and_audit_trail')}
+              </li>
+              <li>
+                <strong>{t('dashboard')}</strong>: {t('visualize_expenses_income_metrics_and_more')}
+              </li>
+              <li>
+                <strong>{t('more')}</strong>: {t('more_allows_you_to_add_what_you_need_to_activate_and_use_platform_tools')}
+              </li>
+            </ul>
           </div>
           
       </div>
@@ -478,210 +421,212 @@ const shortcuts = [
         {t('automatizeWorkflow')}
     </div>
 
-    <div className={styles.SteepCategory}>
-        <p>
-          Los workflows te permiten automatizar tareas como clasificar documentos, lanzar notificaciones, generar archivos, etiquetar entradas o conectar con APIs externas.
-        </p>
+   <div className={styles.SteepCategory}>
+      <p>{t('workflows_allow_you_to_automate_tasks_like')}</p>
 
-        <h3>Cómo empezar</h3>
+      <h3>{t('how_to_get_started')}</h3>
 
       <ol className={styles.olstyle}>
         <li>
-          <strong>Elige cómo configurarlo</strong>
-          <p>Tienes dos formas de comenzar:</p>
-          
+          <strong>{t('choose_how_to_configure_it')}</strong>
+          <p>{t('you_have_two_ways_to_start')}</p>
+
           <ul>
             <li>
-              <strong>Desde el chat</strong>
-              Describe lo que quieres automatizar en lenguaje natural (ej. “cuando reciba una factura de más de 500 €, notifícame por email”).
-              Se generará una propuesta inicial paso a paso, pero deberás configurar manualmente cada bloque del flujo, como:
+              <strong>{t('from_chat')}</strong>
+              {t('describe_what_to_automate_in_natural_language_example')}
+              {t('initial_step_by_step_proposal_will_be_generated_but_you_must_configure_each_block_manually')}
               <ul>
-                <li>Conectar la fuente de datos (ej. correo, Drive, tabla…)</li>
-                <li>Definir condiciones y establecer las acciones</li>
-                <li>Conectar APIs o endpoints si aplica</li>
+                <li>{t('connect_data_source_email_drive_table')}</li>
+                <li>{t('define_conditions_and_set_actions')}</li>
+                <li>{t('connect_apis_or_endpoints_if_applicable')}</li>
               </ul>
             </li>
 
             <li>
-              <strong>Desde el panel de Workflows</strong>
-              Dirígete a <strong>Workflows &gt; Nuevo Workflow</strong> y crea cada paso de forma visual, con total control sobre condiciones, campos, filtros y salidas.
+              <strong>{t('from_workflows_panel')}</strong>
+              {t('go_to')} <strong>{t('workflows_new_workflow')}</strong> {t('and_create_each_step_visually_with_full_control_over_conditions_fields_filters_outputs')}
             </li>
           </ul>
         </li>
 
         <li>
-          <strong>Conecta la fuente de datos</strong>
-          <p>Elige qué elemento desencadenará el flujo:</p>
+          <strong>{t('connect_data_source')}</strong>
+          <p>{t('choose_which_element_will_trigger_the_workflow')}</p>
           <ul>
-            <li>Documento subido</li>
-            <li>Correo recibido</li>
-            <li>Entrada en una tabla</li>
-            <li>Cambio de estado</li>
+            <li>{t('uploaded_document')}</li>
+            <li>{t('received_email')}</li>
+            <li>{t('entry_in_a_table')}</li>
+            <li>{t('status_change')}</li>
           </ul>
-          <p><strong>FacturaGPT</strong> detectará automáticamente las variables disponibles según el origen.</p>
+          <p><strong>FacturaGPT</strong> {t('will_automatically_detect_available_variables_based_on_origin')}</p>
         </li>
 
         <li>
-          <strong>Establece condiciones y define acciones</strong>
-          <p>Filtra cuándo se debe activar el flujo. </p>
-          <p>Ejemplos:</p>
+          <strong>{t('set_conditions_and_define_actions')}</strong>
+          <p>{t('filter_when_the_workflow_should_be_triggered')}</p>
+          <p>{t('examples')}:</p>
           <ul>
-            <li>Importe &gt; 1.000 €</li>
-            <li>Tipo de documento = “Contrato”</li>
-            <li>Estado = “Pendiente”</li>
+            <li>{t('amount_greater_than_1000_eur')}</li>
+            <li>{t('document_type_equals_contract')}</li>
+            <li>{t('status_equals_pending')}</li>
           </ul>
-          <p>Puedes configurarlo manualmente o mediante el asistente conversacional.</p>
+          <p>{t('you_can_configure_manually_or_using_conversational_assistant')}</p>
         </li>
+
         <li>
           <div className={styles.countClass}>
-                <strong>Testea y activa el flujo</strong>
-                <ol>
-                  <li>Haz pruebas y valida el comportamiento del flujo con datos reales o simulados. Asegúrate de que las condiciones y acciones se ejecutan como esperas.</li>
-                  <li>Guarda el flujo cuando esté listo, guarda tu configuración y vincúlalo a un agente si lo deseas.
-                    Aprende a hacerlo en: 
-                    <a href="#">[Centro de Ayuda &gt; Agentes &gt; Añadir capacidades a un agente]</a>
-                  </li>
-                  <li>
-                    Activa y publica el flujo. Puedes activarlo solo para tu uso interno o publicarlo para compartirlo con tu equipo o la comunidad.
-                    Más información en: 
-                    <a href="#">[Centro de Ayuda &gt; Comunidad &gt; Publicar un workflow]</a>
-                  </li>
-                </ol>
+            <strong>{t('test_and_activate_workflow')}</strong>
+            <ol>
+              <li>{t('test_validate_workflow_behavior_with_real_or_simulated_data')}</li>
+              <li>
+                {t('save_workflow_when_ready_save_configuration_and_link_to_agent_if_desired')}
+                {t('learn_how_at')}:
+                <a href="#">{t('help_center_agents_add_capabilities_to_agent')}</a>
+              </li>
+              <li>
+                {t('activate_and_publish_workflow_internal_or_shared')}
+                {t('more_information_at')}:
+                <a href="#">{t('help_center_community_publish_workflow')}</a>
+              </li>
+            </ol>
           </div>
         </li>
       </ol>
     </div>
   </div>
   <div id="CreateFirstDocument"> 
-        <div className={styles.subtitle}>{t('CreateFirstDocument')}</div>
-        <div className={styles.SteepCategory}>
+      <div className={styles.subtitle}>{t('CreateFirstDocument')}</div>
+      <div className={styles.SteepCategory}>
+        <p>{t('facturagpt_allows_you_to_create_two_types_of_documents')}</p>
 
+        <ul>
+          <li>
+            <strong>{t('ai_generated_smart_documents')}</strong> {t('free_format_documents_like_pdf')}
+          </li>
+          <li>
+            <strong>{t('structured_billable_documents')}</strong> {t('such_as_invoices_quotes_delivery_notes')}
+          </li>
+        </ul>
+
+        <h3>{t('option_1_create_documents_with_ai_and_simple_editor')}</h3>
+
+        <ol className={styles.olstyle}>
+          <li>
+            <strong>{t('open_chat_and_describe_what_you_need')}</strong>
+            <p>{t('ai_will_generate_content_directly_in_visual_editor_you_can_edit')}</p>
+          </li>
+        </ol>
+
+        <h3>{t('option_2_create_billable_documents')}</h3>
+
+        <ol className={styles.olstyle}>
+          <li>
+            <strong>{t('click_new_document_billable_document')}</strong>
             <p>
-              FacturaGPT te permite crear dos tipos de documentos según tus necesidades:
+              {t('you_can_also_start_from_chat_with_instruction_like')}:
+              “{t('generate_invoice_350_eur_to_customerx_web_design')}”
             </p>
-            
+          </li>
+
+          <li>
+            <strong>{t('choose_document_type_to_create')}</strong>
             <ul>
-              <li><strong>Documentos inteligentes generados por IA</strong> con formato libre (tipo PDF)</li>
-              <li><strong>Documentos facturables estructurados</strong> como facturas, presupuestos o albaranes</li>
+              <li>{t('sales_invoice')}</li>
+              <li>{t('sales_ticket')}</li>
+              <li>{t('corrective_invoice')}</li>
+              <li>{t('proforma_invoice')}</li>
+              <li>{t('quote')}</li>
+              <li>{t('purchase_order')}</li>
+              <li>{t('sales_order')}</li>
+              <li>{t('delivery_note')}</li>
+              <li>{t('custom_category')}</li>
             </ul>
+          </li>
 
-            <h3>Opción 1: Crear documentos con IA y editor simple</h3>
-            
-            <ol  className={styles.olstyle}>
-              <li>
-                <strong>Abre el chat y describe lo que necesitas</strong>
-                <p>La IA generará el contenido directamente en el editor visual. Puedes modificarlo, añadir tablas, listas, imágenes o descargarlo como PDF.</p>
-              </li>
-            </ol>
+          <li>
+            <strong>{t('fill_in_mandatory_fields')}</strong>
+            {t('you_can_fill_manually_or_let_ai_assist_you')}:
+            <ul>
+              <li>{t('customer_or_supplier')}</li>
+              <li>{t('items_product_service_lines')}</li>
+              <li>{t('taxes_dates_payment_terms_etc')}</li>
+            </ul>
+          </li>
 
-            <h3>Opción 2: Crear documentos facturables</h3>
-            
-            <ol className={styles.olstyle}>
-              <li>
-                <strong>Haz clic en Nuevo documento &gt; Documento facturable</strong>
-                <p>También puedes iniciar desde el chat con una instrucción como:
-                  “Genera una factura de 350 € a @ClienteX con el concepto ‘Diseño Web’.”
-                </p>
-                
-              </li>
-              
-              <li>
-                <strong>Elige el tipo de documento que deseas crear:</strong>
-                <ul>
-                  <li>Factura de venta</li>
-                  <li>Ticket de venta</li>
-                  <li>Venta rectificativa</li>
-                  <li>Proforma</li>
-                  <li>Presupuesto</li>
-                  <li>Pedido de compra</li>
-                  <li>Pedido de venta</li>
-                  <li>Albarán</li>
-                  <li>Categoría personalizada</li>
-                </ul>
-              </li>
-              
-              <li>
-                <strong>Completa los campos obligatorios</strong>
-                Puedes rellenarlos manualmente o dejar que la IA te ayude:
-                <ul>
-                  <li>Cliente o proveedor</li>
-                  <li>Conceptos y líneas de producto/servicio</li>
-                  <li>Impuestos, fechas, condiciones de pago, etc.</li>
-                </ul>
-              </li>
-              
-              <li>
-                <strong>Añade líneas de activos, etiquetas, variables o condiciones si aplica.</strong>
-                <ul>
-                  <li>Activos vinculados</li>
-                  <li>Etiquetas y variables personalizadas</li>
-                  <li>Condiciones o reglas (ej. retención, descuentos, vencimientos)</li>
-                </ul>
-              </li>
-              
-              <li>
-                <strong>Guarda, comparte o aprueba el documento</strong>
-              </li>
-            </ol>
-            <p>Puedes enviarlo por correo, compartirlo por enlace o integrarlo en un flujo automatizado con las herramientas que ya usas.</p>
-            <br />
-            <div className={styles.card}>
-              <GreenExclamationIcon/>
-              <div className={styles.cardContent}>
+          <li>
+            <strong>{t('add_asset_lines_tags_variables_conditions_if_applicable')}</strong>
+            <ul>
+              <li>{t('linked_assets')}</li>
+              <li>{t('custom_tags_and_variables')}</li>
+              <li>{t('conditions_or_rules_retention_discounts_due_dates')}</li>
+            </ul>
+          </li>
 
-                <p>
-                  Aprende a automatizar el recibo y tratamiento de documentos en: 
-                  <a href="#">[Centro de Ayuda &gt; Workflows]</a>
-                </p>
-              </div>
-            </div>
+          <li>
+            <strong>{t('save_share_or_approve_document')}</strong>
+          </li>
+        </ol>
+
+        <p>{t('you_can_send_by_email_share_via_link_or_integrate_into_automated_workflow')}</p>
+        <br />
+
+        <div className={styles.card}>
+          <GreenExclamationIcon />
+          <div className={styles.cardContent}>
+            <p>
+              {t('learn_how_to_automate_receiving_and_processing_documents_at')}:
+              <a href="#">{t('help_center_workflows')}</a>
+            </p>
+          </div>
         </div>
+      </div>
   </div>
   
   <div id="useCasesBusiness">
       <div className={styles.subtitle}>{t('useCases')}</div>
       <div className={styles.SteepCategory}>
-        <h3>Autónomos y Freelancers (1–5 usuarios)</h3>
-        <p>Empiezas con lo esencial: emitir facturas y ahorrar tiempo.</p>
+        <h3>{t('freelancers_and_sole_proprietors_1_5_users')}</h3>
+        <p>{t('start_with_essentials_issue_invoices_save_time')}</p>
         <ul>
-          <li>Caso de uso: crear facturas, presupuestos y tickets desde plantillas inteligentes o usando IA. Clasificas archivos por tipo y cliente, y generas resúmenes automáticos.</li>
-          <li>Lo que desbloqueas: procesamiento de hasta 600 páginas al año, automatización básica (hasta 5 flujos), subida directa de archivos desde móvil y organización por carpetas.</li>
-          <li>Cuándo escalar: cuando ya no te da la vida para clasificar tickets manualmente, gestionas más de 50 documentos al mes o necesitas IA para responder a tus clientes desde el chat.</li>
+          <li>{t('use_case_create_invoices_quotes_tickets_from_templates_or_ai')}</li>
+          <li>{t('you_unlock_up_to_600_pages_year_basic_automation_5_workflows_file_upload_from_mobile_folder_organization')}</li>
+          <li>{t('scale_when_manual_classification_is_overwhelming_more_than_50_docs_month_need_ai_customer_responses')}</li>
         </ul>
 
-        <h3>PYMES y Equipos Profesionales (5–20 usuarios)</h3>
-        <p>La operación crece. FacturaGPT se convierte en tu copiloto.</p>
+        <h3>{t('smes_and_professional_teams_5_20_users')}</h3>
+        <p>{t('operations_grow_facturagpt_becomes_your_copilot')}</p>
         <ul>
-          <li>Caso de uso: centralizar facturación, albaranes, pagos y documentos en un entorno compartido con reglas claras, permisos por rol y notificaciones por evento.</li>
-          <li>Lo que desbloqueas: más de 6.000 páginas al año, 20–50 automatizaciones simultáneas, 120 tablas dinámicas para activos, proveedores y contactos, filtros avanzados y workflows encadenados.</li>
-          <li>Cuándo escalar: si quieres que los agentes clasifiquen correos, extraigan datos de contratos y activen alertas según condiciones (importe, fecha, proveedor, etc.).</li>
+          <li>{t('use_case_centralize_billing_delivery_notes_payments_documents_shared_environment_clear_rules_role_permissions_event_notifications')}</li>
+          <li>{t('you_unlock_over_6000_pages_year_20_50_simultaneous_automations_120_dynamic_tables_advanced_filters_chained_workflows')}</li>
+          <li>{t('scale_when_you_need_agents_to_classify_emails_extract_contract_data_trigger_alerts_based_on_conditions')}</li>
         </ul>
 
-        <h3>Corporaciones y Empresas con Volumen (+25 usuarios)</h3>
-        <p>Tu estructura es compleja. Tus flujos también deben serlo.</p>
+        <h3>{t('corporations_and_large_businesses_25_users')}</h3>
+        <p>{t('your_structure_is_complex_so_should_your_workflows')}</p>
         <ul>
-          <li>Caso de uso: integraciones personalizadas con ERPs, automatización de facturación por proyectos, validación cruzada de gastos, control por unidad de negocio.</li>
-          <li>Lo que desbloqueas: procesamiento de hasta 12.000 páginas anuales (o más), almacenamiento ilimitado, flujos con condicionales anidados, gestión de documentos por países, y métricas por departamento o centro de coste.</li>
-          <li>Cuándo escalar: si necesitas trazabilidad total, aprobación escalonada, IA entrenada por área y métricas vivas desde el panel sin intervención humana.</li>
+          <li>{t('use_case_custom_integrations_with_erps_project_based_billing_cross_validation_of_expenses_control_by_business_unit')}</li>
+          <li>{t('you_unlock_up_to_12000_pages_year_or_more_unlimited_storage_nested_condition_workflows_country_based_document_management_department_cost_center_metrics')}</li>
+          <li>{t('scale_when_you_need_full_traceability_staggered_approval_area_specific_ai_live_metrics_without_human_intervention')}</li>
         </ul>
 
-        <h3>Partners, Asesorías y Consultoras</h3>
-        <p>No usas FacturaGPT solo para ti, sino para automatizar a tus clientes.</p>
+        <h3>{t('partners_accounting_and_consulting_firms')}</h3>
+        <p>{t('you_use_facturagpt_not_just_for_yourself_but_to_automate_for_your_clients')}</p>
         <ul>
-          <li>Caso de uso: gestionar la facturación y documentación de múltiples clientes con flujos adaptados a cada uno, sin duplicar trabajo.</li>
-          <li>Lo que desbloqueas: Workspaces ilimitados, CRM embebido, formación oficial, comisiones por volumen, marca blanca, y generación de plantillas replicables.</li>
-          <li>Cuándo escalar: si quieres ofrecer automatización como servicio, incluir soporte de agentes especializados o integrar FacturaGPT en tus propios procesos contables.</li>
+          <li>{t('use_case_manage_billing_documentation_for_multiple_clients_with_adapted_workflows_without_duplicating_work')}</li>
+          <li>{t('you_unlock_unlimited_workspaces_embedded_crm_official_training_volume_commissions_white_label_replicable_templates')}</li>
+          <li>{t('scale_when_you_want_to_offer_automation_as_a_service_include_specialized_agent_support_integrate_facturagpt_into_your_accounting_processes')}</li>
         </ul>
 
-        <h3>¿Qué incluye todos los planes?</h3>
-        <p>Generación y procesamiento de documentos</p>
+        <h3>{t('what_all_plans_include')}</h3>
+        <p>{t('document_generation_and_processing')}</p>
         <ul>
-          <li>Tablas personalizables y sistemas multiagente autónomos con IA generativa</li>
-          <li>Acceso a la comunidad</li>
-          <li>Integraciones con Gmail, Drive, ERPs y más</li>
-          <li>Panel de control y trazabilidad</li>
-          <li>Seguridad por roles y cifrado de datos</li>
-          <li>Acceso a actualizaciones y mejoras continuas</li>
+          <li>{t('customizable_tables_and_autonomous_multiagent_systems_with_generative_ai')}</li>
+          <li>{t('community_access')}</li>
+          <li>{t('integrations_with_gmail_drive_erps_and_more')}</li>
+          <li>{t('dashboard_and_traceability')}</li>
+          <li>{t('role_based_security_and_data_encryption')}</li>
+          <li>{t('access_to_continuous_updates_and_improvements')}</li>
         </ul>
       </div>
   </div>
@@ -690,43 +635,47 @@ const shortcuts = [
       <div className={styles.SteepCategory}>
         <ul>
           <li>
-            <strong>Workspace</strong>
-            <p>Espacio de trabajo compartido donde gestionas tus documentos, equipos, tablas y automatizaciones.</p>
+            <strong>{t('workspace')}</strong>
+            <p>{t('shared_workspace_to_manage_documents_teams_tables_automations')}</p>
           </li>
 
           <li>
-            <strong>Rol</strong>
-            <p>Nivel de acceso dentro de un Workspace (Owner, Admin, Editor, Colaborador, etc.), que determina qué puedes ver o modificar.</p>
+            <strong>{t('role')}</strong>
+            <p>{t('access_level_within_workspace_owner_admin_editor_collaborator')}</p>
           </li>
 
           <li>
-            <strong>Tablas</strong>
-            <p>Información estructurada en formato de base de datos. Puedes gestionar contactos, activos, documentos o cualquier otro recurso.</p>
+            <strong>{t('tables')}</strong>
+            <p>{t('structured_database_format_information_manage_contacts_assets_documents')}</p>
           </li>
 
           <li>
-            <strong>Workflow</strong>
-            <p>Flujo automatizado de acciones que se activa al cumplirse ciertas condiciones. Permite ahorrar tiempo y evitar tareas repetitivas.</p>
+            <strong>{t('workflow')}</strong>
+            <p>{t('automated_action_flow_triggered_by_conditions_saves_time_on_repetitive_tasks')}</p>
           </li>
 
           <li>
-            <strong>Token</strong>
-            <p>Clave de conexión que vincula tu cuenta con un modelo de IA (como GPT-4, Claude o Gemini). Necesario para activar agentes y funciones inteligentes.</p>
+            <strong>{t('token')}</strong>
+            <p>{t('connection_key_linking_account_to_ai_model_gpt_claude_gemini_required_for_agents')}</p>
           </li>
 
           <li>
-            <strong>Agente</strong>
-            <p>Sistema inteligente diseñado para interactuar, razonar y actuar de forma autónoma o asistida. Puede responder por chat, clasificar información, generar documentos o ejecutar tareas complejas. Integra capacidades multiagente con coordinación avanzada, lo que le permite colaborar con otros agentes, planificar acciones y optimizar procesos en tiempo real.</p>
+            <strong>{t('agent')}</strong>
+            <p>{t('intelligent_system_designed_to_interact_reason_and_act_autonomously_or_assisted')}</p>
+            <p>{t('can_answer_chat_classify_data_generate_documents_execute_complex_tasks')}</p>
+            <p>{t('integrates_multiagent_capabilities_with_advanced_coordination_for_real_time_optimization')}</p>
           </li>
 
           <li>
-            <strong>Variables</strong>
-            <p>Datos personalizados dentro de una tabla. Cada entrada (documento, contacto, activo…) se construye a partir de variables: nombre, importe, fecha, tipo, etc. Puedes crear nuevas variables según tus necesidades.</p>
+            <strong>{t('variables')}</strong>
+            <p>{t('custom_data_fields_within_a_table_each_entry_built_from_variables')}</p>
+            <p>{t('you_can_create_new_variables_based_on_your_needs')}</p>
           </li>
 
           <li>
-            <strong>Estado</strong>
-            <p>Representa la etapa del ciclo de vida de un documento o tarea (próximamente): pendiente, pagado, rechazado, vencido, en revisión, etc. Puedes usar estados para filtrar, aprobar o automatizar acciones.</p>
+            <strong>{t('status')}</strong>
+            <p>{t('represents_lifecycle_stage_of_document_or_task_pending_paid_rejected_due')}</p>
+            <p>{t('you_can_use_statuses_to_filter_approve_or_trigger_automations')}</p>
           </li>
         </ul>
       </div>
@@ -757,11 +706,19 @@ const shortcuts = [
         {t('nowwhat')}
       </div>
       <div className={styles.SteepCategory}>
-          
-            <p>&rarr;Siguiente paso recomendado: Configura tu cuenta y gestiona tu espacio desde <a href="#">Tu cuenta</a>.</p>
-            <p>&rarr;¿Listo para empezar? Explora cómo crear y automatizar en <a href="#">Workflows</a> y <a href="#agentes-chats">Agentes &gt; Chats</a>.</p>
-            <p>&rarr;¿Prefieres aprender viendo? Visita nuestra <a href="#">biblioteca de vídeos breves</a>.</p>
-          
+        <p>
+          &rarr; {t('next_step_configure_account_manage_workspace')}{' '}
+          <a href="#">{t('yourAccount')}</a>.
+        </p>
+        <p>
+          &rarr; {t('ready_to_get_started_explore_how_to_create_and_automate')}{' '}
+          <a href="#">{t('workflows')}</a> {t('and')}{' '}
+          <a href="#agentes-chats">{t('agents_chats')}</a>.
+        </p>
+        <p>
+          &rarr; {t('prefer_to_learn_by_watching')}{' '}
+          <a href="#">{t('visit_our_library_of_short_videos')}</a>.
+        </p>
       </div>
   </div>
 </div>

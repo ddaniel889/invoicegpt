@@ -244,7 +244,7 @@ const ChatExplorer = ({
     const filtered =
       searchTerm.trim() === ""
         ? agents?.agents
-        : agents?.agents.filter((agent) =>
+        : agents?.agents?.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 

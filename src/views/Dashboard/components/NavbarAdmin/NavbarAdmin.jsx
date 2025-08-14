@@ -485,7 +485,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     setClickTimer(timer);
   };
-
+  const [GlobalSearchValidate,setGlobalSearchValidate] = useState(false);
   const handleClickRole = (e) => {
     console.log('esto es handleClickRole', handleClickRole)
     e.stopPropagation();
@@ -678,8 +678,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     dispatch(
       getAgentById({
         idSelectedAgent: agentId,
-        setUserData: setSelectedAgent,
-        setlanguage: () => { },
       })
     );
 
@@ -745,22 +743,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [selectedAgent]);
 
   const sendTranscriptIfReady = () => {
-    console.log('sendTranscriptIfReady')
+   
     const transcript = finalTranscriptRef.current.trim();
-    console.log('transcript', transcript)
-    console.log('selectedAgent', selectedAgent)
+   
     if (!transcript) {
       return
     }
 
     if (selectedAgent?._id) {
-      console.log('si hay agenteeee')
+     
       const navigationState = {
         rowId: transcript,
         selectedAgentState: selectedAgent,
       };
-      console.log('🎤 Enviando navegación con estado:', navigationState);
-      console.log('🎤 URL de destino:', `/admin/chat/${selectedAgent._id}`);
+      
       
       // navigate(`/admin/chat/${selectedAgent._id}`, {
       //   state: navigationState,
@@ -892,7 +888,25 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const menuRef = useRef(null);
   const profileIconRef = useRef(null);
 
-
+  const handleSendMessage = (message) =>{
+    console.log("asd");
+    
+    localStorage.setItem('messageChatView', message);
+    if (selectedAgent?._id) {
+      const navigationState = {
+        rowId: message,
+        selectedAgentState: selectedAgent,
+      };
+    
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: navigationState,
+      });
+      setFinalTranscript("");
+      finalTranscriptRef.current = "";
+    } else {
+      dispatch(setShowModal('selectAgent'))
+    }
+  }
 
   useEffect(() => {
     if (showModal === 'profileSetting') {
@@ -1195,7 +1209,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     fn()
 
   }, [globalSearch])
+  const [lastSentMessage, setLastSentMessage] = useState("");
 
+  useEffect(() => {
+    const saved = localStorage.getItem('messageChatView');
+    if (saved) {
+      setLastSentMessage(saved);
+    }
+  }, []);
   const clickTimeout = useRef(null);
 
   // Función para extraer el nombre después de /admin/ en la URL
@@ -1309,13 +1330,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 placeholder={`Buscar documentos, contactos, activos y otras tablas`}
                 onFocus={() => setIsFocus(true)}
                 onBlur={() => setIsFocus(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setGlobalSearchValidate(true)
+                    e.preventDefault();
+                    const query = globalSearch.trim();
+                    if (query) {
+                      handleSendMessage(e.target.value);
+                    }
+                  }
+                }}
               />
               <div>
                 /
               </div>
             </div>
           </HelpPopup>
-          {globalSearch.length > 0 && (
+          {(lastSentMessage && isFocus || globalSearch.length > 0 && isFocus) && (
             <div className={styles.NavarSearchExpandList}>
               <div className={styles.headerPopup}>
                 <div id="typeContact" className={`${styles.typeContact}`}
@@ -1374,6 +1405,40 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   </React.Fragment>
                 </div>
               </div>
+            
+            {globalSearch.length > 0 && lastSentMessage && (
+              <ul key="suggested-messages">
+                <h4>{t('suggested')}</h4>
+                <li className={styles.NavarSearchExpandItem} key="last-sent-message">
+                  <div
+                    className={styles.NavarSearchExpandItemContent}
+                    onClick={(e) => {
+                      setGlobalSearchValidate(true)
+                      e.preventDefault();
+                      const query = globalSearch.trim();
+                      if (query) {
+                        handleSendMessage(lastSentMessage);
+                      }
+                    }}
+                    style={{ cursor: 'pointer' }} // Hace claro que es clickeable
+                    role="button"
+                    tabIndex={0}
+                  >
+                    <div className={styles.NavarSearchExpandItemIcon}>
+                      <ChatIcon />
+                    </div>
+                    <div className={styles.NavarSearchExpandItemContentText}>
+                      <b className={styles.NavarSearchExpandItemContentTextTitle}>
+                        {t('lastMessage')}
+                      </b>
+                      <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                        "{lastSentMessage}"
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            )}
               {assetsTable.length > 0 && (selected == 1 || selected == 2) && (
                 <ul>
                   <h4>{t('assets')}</h4>
@@ -2040,7 +2105,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           type={typeContentAutomate}
           isAnimating={isAnimating}
           selectedAgent={selectedAgent}
-          setSelectedAgent={setSelectedAgent}
+          // setSelectedAgent={setSelectedAgent}
           showSelectAgent={showSelectAgent}
           setShowSelectAgent={setShowSelectAgent}
           typeVariableModal={typeVariableModal}
@@ -2094,6 +2159,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
           finalTranscript={finalTranscript}
+          globalSearch={globalSearch}
+          globalSearchValidate={GlobalSearchValidate}
         />
       )}
 

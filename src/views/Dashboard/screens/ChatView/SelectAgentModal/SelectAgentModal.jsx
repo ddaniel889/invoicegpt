@@ -20,7 +20,7 @@ import KIcon from "../../../assets/KIcon.svg";
 
 import { v4 as uuidv4 } from 'uuid';
 
-const SelectAgentModal = ({ close, setState, finalTranscript }) => {
+const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globalSearchValidate }) => {
   const {
     agents,
     loading: loadingAgent,
@@ -188,6 +188,9 @@ const SelectAgentModal = ({ close, setState, finalTranscript }) => {
                   pinned: agent.pinned,
                   instructions: agent.instructions,
                 }));
+                 if (globalSearchValidate) {
+                  finalTranscript = globalSearch;
+                } 
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
                     typeAutomate: true,
