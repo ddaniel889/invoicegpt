@@ -1,6 +1,7 @@
 .imageWrapper {
   max-width: 360px !important;
   height: auto;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .imageFrame {
@@ -12,7 +13,6 @@
   max-width: 360px;
   /* margin: 16px auto; */
   overflow: hidden;
-  /* font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; */
 }
 
 .imageFrame a {
@@ -120,10 +120,36 @@
   object-fit: contain;
 }
 
-.improveButton {
-  /* position: absolute;
+.imageOverlayButtons {
+  position: absolute;
   bottom: 20px;
-  right: 20px; */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.overlayButton {
+  background-color: #3a3a3c;
+  color: white;
+  border: 1px solid #545458;
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.overlayButton:hover {
+  background-color: #545458;
+}
+
+.improveButton {
   height: 32px;
   margin: 10px;
   position: absolute;
@@ -212,6 +238,47 @@
   color: #adb5bd;
 }
 
+.containerEditButtons {
+  display: none;
+  gap: 5px;
+  flex-direction: column;
+  padding: 10 0px;
+  margin-top: 10px;
+}
+
+.secondaryImageButton {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+
+  color: #121212;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.primaryImageButton {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #10A37F;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
 /* Responsive */
 /*
 @media (max-width: 768px) {
@@ -238,3 +305,179 @@
   }
 }
   */
+
+
+/*ImprovePanel styles*/
+.improvePanelContainer {
+  background: #EFF1F4;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  color: #222;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  color: #222;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.gridContainer {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 16px;
+  /* grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); */
+}
+
+.section h4 {
+  margin-bottom: 10px;
+  color: #222;
+  max-width: 160px;
+}
+
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actionButton {
+  height: 32px;
+  background-color: #10A37F;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  gap: 8px;
+  line-clamp: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  box-sizing: border-box;
+  text-align: left;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+}
+
+.actionButton:hover {
+  background-color: #0f8b6c;
+}
+
+
+
+
+
+/*Masking Canvas styles*/
+
+.maskingOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: crosshair;
+}
+
+.controls {
+  position: relative;
+  z-index: 10;
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.promptInput {
+  flex-grow: 1;
+  background-color: #1c1c1e;
+  border: 1px solid #3a3a3c;
+  color: white;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.controls button {
+  background-color: #3a3a3c;
+  color: white;
+  border: 1px solid #545458;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.controls button.applyButton {
+  background-color: #0a84ff;
+  border-color: #0a84ff;
+}
+
+/* Loading state styles */
+.loadingState {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin: 16px;
+  border: 1px solid #e9ecef;
+}
+
+.loadingState p {
+  color: #6c757d;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loadingState p::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e9ecef;
+  border-top: 2px solid #10A37F;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

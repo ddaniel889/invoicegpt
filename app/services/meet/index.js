@@ -6,7 +6,7 @@ const { meetDoc } = require("./doc");
 const { meetGraph } = require("./graph");
 const { meetGym } = require("./gym");
 const { meetLocation } = require("./location");
-const { meetImage } = require("./image");
+const { meetImage, analyzeImage } = require("./image");
 const { meetOnline } = require("./online");
 const { meetOther } = require("./other");
 const { meetTable } = require("./table");
@@ -36,6 +36,7 @@ module.exports = {
     meetTimer,
     meetChronometer,
     meetImage,
+    analyzeImage,
     meetOnline,
     meetScraping,
     meetOther,
