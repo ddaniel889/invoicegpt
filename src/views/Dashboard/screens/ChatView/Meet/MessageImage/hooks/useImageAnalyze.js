@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiUrl } from "../../../../../../../apiBackend";
 
 const useImageAnalyze = ({ 
   message, 
@@ -7,7 +8,7 @@ const useImageAnalyze = ({
   setImageContext
 }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const apiUrl = 'http://localhost:3006';
+
 
   const imageUrlToBase64 = async (imageUrl) => {
     try {
@@ -41,7 +42,7 @@ const useImageAnalyze = ({
 
     try {
       let imageBase64 = message.text;
-      // Si la imagen es una URL, la convertimos a base64 antes de enviarla
+
       if (url && url.startsWith('http')) {
         imageBase64 = await imageUrlToBase64(url);
       }
@@ -59,7 +60,7 @@ const useImageAnalyze = ({
         body: JSON.stringify({ 
           image: imageBase64,
           availableOptions: Object.keys(improvementOptions),
-          userId: 'current-user-id', // Esto deberías obtenerlo del estado del usuario
+          userId: 'current-user-id', // TODO: Obtener del estado del usuario
           agentId: 'image-analysis-agent',
           chatId: 'analysis-session'
         }),
@@ -75,16 +76,14 @@ const useImageAnalyze = ({
         // El contexto debe ser un array con las claves más relevantes de improvementOptions
         if (data.context && Array.isArray(data.context)) {
           setImageContext(data.context);
-          console.log(`IA sugirió ${data.context.length} categorías de mejora con confianza: ${data.confidence || 'N/A'}`);
         } else if (data.suggestions && Array.isArray(data.suggestions)) {
           // Fallback si la API devuelve 'suggestions' en lugar de 'context'
           setImageContext(data.suggestions);
-          console.log(`IA sugirió ${data.suggestions.length} categorías de mejora`);
         } else {
           // Fallback por defecto si no hay contexto
-          const fallbackOptions = ['character', 'clothing', 'facialExpression'];
+          const fallbackOptions = []; // TODO: Verificar que una respuesta vasia no rompa nada
           setImageContext(fallbackOptions);
-          console.log('Usando opciones de mejora por defecto');
+          console.log('Hups!!!, no se obtuvieron categorias de mejora');
         }
       } else {
         throw new Error(error || 'Respuesta de API inválida');
@@ -93,9 +92,8 @@ const useImageAnalyze = ({
     } catch (error) {
       console.error('Error al analizar la imagen:', error);
       // Fallback: mostrar opciones por defecto si hay error
-      const fallbackOptions = ['character', 'clothing', 'facialExpression'];
+      const fallbackOptions = [];
       setImageContext(fallbackOptions);
-      console.log('Error en análisis de IA, usando opciones por defecto');
     } finally {
       setIsAnalyzing(false);
     }
