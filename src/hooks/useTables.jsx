@@ -35,6 +35,7 @@ import { ReactComponent as IconDocument } from "../views/Dashboard/components/Ho
 import { ReactComponent as IconTables } from "../views/Dashboard/components/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconAsset } from "../views/Dashboard/components/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
+import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderClosed.svg";
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
@@ -111,13 +112,29 @@ export default function useTables({ id, styles }) {
   const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] =
     useState(false);
   const [showSelectAgent, setShowSelectAgent] = useState(false);
+  // const optionsDropdown = [
+  //   t("#0000ff"),
+  //   t("var(--_10a37f-background)"),
+  //   t("#F6851b"),
+  //   t("#000000"),
+  //   t("#d4af37"),
+  // ];
+
   const optionsDropdown = [
-    t("#0000ff"),
-    t("var(--_10a37f-background)"),
-    t("#F6851b"),
-    t("#000000"),
-    t("#d4af37"),
-  ];
+     "docs",
+     "assets",
+     "contacts",
+     "blank",
+     "folder",
+  ]
+
+  // const typeIcons = {
+  //   docs: <IconDocument />,
+  //   assets: <IconAsset />,
+  //   contacts: <IconContact />,
+  //   blank: <IconTables />,
+  //   folder:<IconFolder />,
+  // };
 
   const [tableSelectedColor, setTableSelectedColor] = useState(true);
   const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
@@ -1630,22 +1647,43 @@ export default function useTables({ id, styles }) {
    * Handles color change for a table.
    */
   const handleChangeColor = async (options, table) => {
+    if(typeof options == "string"){
+      setColorSelectedOptions([
+        ...colorSelectedOptions?.filter((option) => option.id !== table._id),
+        { id: table._id, color: options },
+      ]);
+      const resUpdate = await dispatch(
+        updateTableType({
+          tableId: table._id,
+          newType: table.type,
+          newHeaders: "",
+          color: options,
+        })
+      );
+  
+      if (resUpdate?.payload?.success) {
+        await getAllTables();
+      }
+    } else if(typeof options == "object") {
+    const {color, type} = options
+
+
     setColorSelectedOptions([
       ...colorSelectedOptions?.filter((option) => option.id !== table._id),
-      { id: table._id, color: options },
+      { id: table._id, color: color },
     ]);
-
     const resUpdate = await dispatch(
       updateTableType({
         tableId: table._id,
-        newType: table.type,
+        newType: type || table.type,
         newHeaders: "",
-        color: options,
+        color: color,
       })
     );
 
     if (resUpdate?.payload?.success) {
-      await getAllTables();
+        await getAllTables();
+      }
     }
   };
 
@@ -1934,10 +1972,11 @@ export default function useTables({ id, styles }) {
   };
 
   const typeIcons = {
-    contacts: <IconContact />,
     docs: <IconDocument />,
     assets: <IconAsset />,
+    contacts: <IconContact />,
     blank: <IconTables />,
+    folder:<IconFolder />,
   };
 
   return {

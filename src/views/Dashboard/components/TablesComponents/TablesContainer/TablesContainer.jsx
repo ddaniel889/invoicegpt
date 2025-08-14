@@ -8,6 +8,8 @@ import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import TypedTable from "../TypedTable/TypedTable";
+import App from "./firstPartHeader/App";
+import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
 
 export default function TablesContainer ({
   tables,
@@ -58,13 +60,46 @@ export default function TablesContainer ({
   ]
   const {editingTableId,setEditingTableId} = toggleEditTableProps;
 
-  console.log('estas son tables en tablescontainer', tables)
+  // console.log('estas son tables en tablescontainer', tables)
 
   
   return tables.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
       <div className={styles.tableHeader}>
-        <div>
+
+        <App table={table}
+        processTableSelection={processTableSelection}
+        processTableSelectionProps={processTableSelectionProps}
+        dispatch={dispatch}
+        activeSelectIndex={activeSelectIndex}
+        setActiveSelectIndex={setActiveSelectIndex}
+        index={index}
+        deleteTableAndUpdateView={deleteTableAndUpdateView}
+        deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
+        selectRef={selectRef}
+        t={t}
+        />
+        <HeaderSecondPart table={table} 
+        handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate} 
+        handleChangeColor={handleChangeColor}
+        tableSelectedColor={tableSelectedColor}
+        setTableSelectedColor={setTableSelectedColor}
+        handleTableTypedUpdate={handleTableTypedUpdate}
+        handleTableTypedUpdateProps={handleTableTypedUpdateProps}
+        optionsDropdown={optionsDropdown}
+        optionSelected={optionSelected}
+        dropdownOptions={dropdownOptions}
+        typeIcons={typeIcons}
+        editedTableName={editedTableName}
+        setEditedTableName={setEditedTableName}
+        handleSaveName={handleSaveName}
+        inputRefs={inputRefs}
+        editingTableId={editingTableId}
+        toggleEditTable={toggleEditTable}
+        toggleEditTableProps={toggleEditTableProps}
+        setEditingTableId={setEditingTableId}
+        />
+        {/* <div>
           <CustomDropdown
             height="25px"
             options={optionsDropdown}
@@ -81,8 +116,8 @@ export default function TablesContainer ({
             stateStripe={false}
             tableSelectedColor={tableSelectedColor}
             setTableSelectedColor={setTableSelectedColor} />
-        </div>
-        <div className={styles.tableNameEditContainer}>
+        </div> */}
+        {/* <div className={styles.tableNameEditContainer}>
           <div
             className={table.color
               ? styles.iconsTypeTableWhite
@@ -118,8 +153,8 @@ export default function TablesContainer ({
               toggleEditTableProps.inputRefs)
             }
             className={styles.editButton} />
-        </div>
-
+        </div> */}
+{/* 
         <div className={styles.editContainer}>
           <select
             value={table.type}
@@ -137,24 +172,7 @@ export default function TablesContainer ({
           )}
           </select>
 
-          <div className={styles.privatePublicButton}>
-            <div>
-              { table.accessPermitType === "private" ? <TableLockOpen /> : <TableLockClose />}
-              <span>{t("private")}</span>
-              <OptionsSwitchComponent
-                blackBg={true}
-                isChecked={table.accessPermitType === "private"}
-                setIsChecked={ () => handleTableAccessPermitTypeUpdate(table, "private") } />
-            </div>
-            <div>
-              { table.accessPermitType === "public" ? <TableLockOpen /> : <TableLockClose />}
-              <span>{t("public")}</span>
-              <OptionsSwitchComponent
-                blackBg={true}
-                isChecked={table.accessPermitType === "public"}
-                setIsChecked={ () =>  handleTableAccessPermitTypeUpdate(table, "public") } />
-            </div>
-          </div>
+          
           <Button
             action={()=>processTableSelection(
               table,
@@ -195,7 +213,7 @@ export default function TablesContainer ({
                 </div>
               </div>
             )}
-            </div>
+            </div> */}
           </div>
 
           <TypedTable table={table} {...typedTableProps} />
