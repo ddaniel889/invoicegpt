@@ -25,6 +25,7 @@ import l from "../../assets/lIcon.svg";
 import {
   deleteObject,
   duplicateFolderFiles,
+  emptyFolder,
   getUserFiles,
   moveObject,
   updateNameFolderS3,
@@ -91,14 +92,102 @@ export default function FileExplorer({
   );
   const [isLoading, setIsLoading] = useState(false);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
+  const [contextMenu, setContextMenu] = useState({
+    visible: false,
+    x: 0,
+    y: 0
+  });
   const truncate = (text, maxLength) => {
     if (text.length <= maxLength) return text;
     return text.slice(0, maxLength - 2) + '..';
   };
 
+  const handleContextMenu = (e, item, index) => {
+    e.preventDefault();
+    // En lugar de mostrar un menú contextual nuevo, ejecutar handleOptionsClick
+    handleOptionsClick(index, e);
+  };
+
+  const closeContextMenu = () => {
+    console.log('Cerrando menú contextual');
+    setContextMenu({
+      visible: false,
+      x: 0,
+      y: 0
+    });
+  };
+
+  const handleContextMenuContainer = (e) => {
+    e.preventDefault();
+    // console.log('handleContextMenuContainer ejecutado');
+    // console.log('currentPath:', currentPath);
+    // console.log('segmentos:', currentPath ? currentPath.split("/").filter(Boolean).length : 0);
+    
+    // Solo mostrar menú contextual si estamos dentro de una carpeta (currentPath tiene más de 2 segmentos)
+    if (currentPath && currentPath.split("/").filter(Boolean).length >= 2) {
+      // Calcular posición ajustada para evitar que se salga de la pantalla
+      let x = e.clientX;
+      let y = e.clientY;
+      // Ajustar posición horizontal si se sale por la derecha
+      if (x + 200 > window.innerWidth) {
+        console.log('Ajustando posición horizontal');
+        x = window.innerWidth - 200;
+      }
+      
+      // Ajustar posición vertical si se sale por abajo
+      if (y + 150 > window.innerHeight) {
+        console.log('Ajustando posición vertical');
+        y = window.innerHeight - 150;
+      }
+      
+      setContextMenu({
+        visible: true,
+        x: x,
+        y: y
+      });
+    } else {
+      console.log('No se muestra menú contextual - no estamos en una subcarpeta');
+    }
+  };
+
   useEffect(() => {
     setSearchTerm(globalSearch)
-  },[globalSearch])
+  }, [globalSearch]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (contextMenu.visible) {
+        // No cerrar si se hace click en el menú contextual mismo o en los popups existentes
+        if (event.target.closest('.context-menu') || 
+            event.target.closest(`.${styles.optionsPopup}`) ||
+            activePopup !== null) {
+          return;
+        }
+        closeContextMenu();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && contextMenu.visible) {
+        closeContextMenu();
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [contextMenu.visible, activePopup]);
+
+  // Cerrar menú contextual cuando se abre otro popup
+  useEffect(() => {
+    if (activePopup !== null && contextMenu.visible) {
+      closeContextMenu();
+    }
+  }, [activePopup, contextMenu.visible]);
 
   useEffect(() => {
     if (currentPath) {
@@ -893,7 +982,7 @@ export default function FileExplorer({
         onDragLeave={() => setDragingOverContainer(false)}
       >
         <div className={styles.filesContainer}>
-          <div className={styles.fileListt}>
+          <div className={styles.fileListt} onContextMenu={handleContextMenuContainer}>
             {getFilesLoading ? (
               <div className={styles.loaderContainer}>
                 <MutatingDots
@@ -976,6 +1065,7 @@ export default function FileExplorer({
                         handleDrop(e, item);
                       }}
                       onDragEnd={handleDragEnd}
+                      onContextMenu={(e) => handleContextMenu(e, item, index)}
                       className={styles.fileItem}
                       style={{background:`${getFileBackground(item.Key)}`}}
                     >
@@ -1286,6 +1376,39 @@ export default function FileExplorer({
             variant={varianteDeleteChatsAgent}
             setVariant={setVarianteDeleteChatsAgent}
           />
+        )}
+
+        {/* Menú contextual */}
+        {contextMenu.visible && (
+          // Menú contextual para el contenedor (solo aparece cuando estamos dentro de una carpeta)
+          <div
+            className={`${styles.optionsPopup} context-menu ${styles.visible}`}
+            style={{
+              // position: 'fixed',
+              top: contextMenu.y,
+              left: contextMenu.x,
+              // zIndex: 1000,
+              // backgroundColor: 'white',
+              // border: '1px solid #ccc',
+              // borderRadius: '4px',
+              // boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+              // padding: '4px 0',
+              // minWidth: '150px',
+            }}
+          >
+            <button
+              className={styles.optionItem}
+              onClick={async () => {
+                closeContextMenu();
+                await dispatch(emptyFolder({ key: currentPath }));
+                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,userFilters,currentPath })).unwrap();
+                console.log('Carpeta actual:', currentPath);
+              }}
+            >
+              {t('emptyFolder')}
+            </button>
+        
+          </div>
         )}
       </div>
     </>

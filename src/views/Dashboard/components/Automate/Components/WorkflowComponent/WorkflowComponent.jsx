@@ -10,6 +10,7 @@ import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGree
 import CustomAutomationsWrapper from '../../../CustomAutomationsWrapper/CustomAutomationsWrapper';
 import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
 import SelectInfoToProcessWorkflow from '../SelectInfoToProcessWorkflow/SelectInfoToProcessWorkflow';
+import ConfigDataKey from '../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey';
 const WorkflowComponent = ({
   type,
   typeContent,
@@ -26,13 +27,21 @@ const WorkflowComponent = ({
   setShowVariableListModal,
   showVariableModal,
   setShowVariableModal,
+  setIsModalAutomate,
+  setHideAutomate,
+  setRoleAutomate,
+  close 
 }) => {
     const { t } = useTranslation();
     const [showContent, setShowContent] = useState({
         info1: false,
       });
       
-    
+      const [showSelectOutputLocation, setShowSelectOutputLocation] =
+      useState(false);
+      const [selectedAutomates,setSelectedAutomates] = useState([])
+
+      
   const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
     setConfiguration(prev => {
       const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
@@ -82,19 +91,35 @@ const WorkflowComponent = ({
   };
   return (
     <div>
-<SelectInfoToProcessWorkflow
+         <ConfigDataKey
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+        setShowSelectOutputLocation={setShowSelectOutputLocation}
+        typeContent={typeContent}
+        type={type}
+        formAutomateContainerRef={formAutomateContainerRef}
+        close={close}
+        setIsModalAutomate={setIsModalAutomate}
+        setHideAutomate={setHideAutomate}
+        typeVariableModal={typeVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
+        showVariableListModal={showVariableListModal}
+        setShowVariableListModal={setShowVariableListModal}
+        showVariableModal={showVariableModal}
+        setShowVariableModal={setShowVariableModal}
+        setRoleAutomate={setRoleAutomate}
+        setSelectedAutomates={setSelectedAutomates}
+        selectedAutomates={selectedAutomates}
+        onlyShowConfigDataKey={true}
+      />
+<CustomAgent 
 configuration={configuration}
 handleConfigurationChange={handleConfigurationChange}
 formAutomateContainerRef={formAutomateContainerRef}
-type={type}
-/>
-        <CustomAgent 
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        formAutomateContainerRef={formAutomateContainerRef}
-        setShowCategory={setShowCategory}
-        setShowGmailModalAddConnection={handleModalAddConnection}
-      /> 
+setShowCategory={setShowCategory}
+setShowGmailModalAddConnection={handleModalAddConnection}
+/> 
+
         <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}

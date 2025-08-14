@@ -78,15 +78,24 @@ const Automate = ({
     automationData,
     fromSelectedAutomation
   ) => {
+    console.log('type', type)
+    console.log('automationData', automationData)
+    console.log('fromSelectedAutomation', fromSelectedAutomation)
     if (fromSelectedAutomation) {
+      console.log('mostrando estooooo 11111')
       dispatch(setTypeContentAutomateSlice(""))
       setTimeout(() => {
         dispatch(setTypeContentAutomateSlice(type))
-      dispatch(setSelectedAutomationDataSlice(automationData))
+        dispatch(setSelectedAutomationDataSlice(automationData))
       }, 300);
     } else {
-      dispatch(setTypeContentAutomateSlice(type))
-      dispatch(setSelectedAutomationDataSlice(automationData))
+      dispatch(setTypeContentAutomateSlice(""))
+      dispatch(setSelectedAutomationDataSlice(''))
+      console.log('mostrando estooooo 22222')
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
     }
   };
 
@@ -596,6 +605,7 @@ const Automate = ({
                             close={close}
                             setHideAutomate={setHideAutomate}
                             setRoleAutomate={setRoleAutomate}
+                            // editAutomate={editAutomate}
                           />
                         </>
                       );

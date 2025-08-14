@@ -54,12 +54,13 @@ import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.sv
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../assets/tableIconDefault.svg";
-import { ReactComponent as TableIconAdd } from "../../assets/tableIconDefault.svg";
+import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault.svg";
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
+import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
 
 
@@ -149,11 +150,28 @@ const HomeExplorer = ({
         label: "Documentos",
         icon: <IconDoc />,
         label: 10,
-        action: () => {
-            setIsOpen(true);
-
-            setActiveFileExplore(prev => !prev);
-        }
+        // Implementamos manejo de click y doble click
+        action: (() => {
+            let clickTimeout = null;
+            return () => {
+                if (clickTimeout !== null) {
+                    // Doble click detectado
+                    clearTimeout(clickTimeout);
+                    clickTimeout = null;
+                    // Buscamos en el localStorage la clave "lastPath" y la vaciamos
+                    navigate("/admin/panel/");
+                    dispatch(setCurrentPath(user.id + "/"));
+                    dispatch(setGlobalSearch(""))
+                } else {
+                    // Click simple detectado, esperamos por si hay doble click
+                    clickTimeout = setTimeout(() => {
+                        setIsOpen(true);
+                        setActiveFileExplore(prev => !prev);
+                        clickTimeout = null;
+                    }, 250); // 250ms es un tiempo estándar para distinguir doble click
+                }
+            };
+        })()
     }
     // , {
     //     name: t('calendar'),

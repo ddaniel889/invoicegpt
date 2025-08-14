@@ -103,7 +103,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
-  const [selectedAgent, setSelectedAgent] = useState({});
+
+  
+  const {
+    selectedAgent, searchTerm: searchTermState
+  } = useSelector((state) => state.chat);
+
+  // const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -705,12 +711,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       let final = "";
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
+          console.log('event.results[i][0].transcript', event.results[i][0].transcript)
           final += event.results[i][0].transcript;
         } else {
           interimTranscript += event.results[i][0].transcript;
         }
       }
       if (final) {
+        console.log('final', final)
         setFinalTranscript((prev) => {
           const updated = prev + final;
           finalTranscriptRef.current = updated;
@@ -750,17 +758,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       return
     }
 
-    if (selectedAgent?._id) {
-     
+    if (selectedAgent&&selectedAgent?._id) {
+      console.log('si hay agenteeee')
       const navigationState = {
         rowId: transcript,
         selectedAgentState: selectedAgent,
       };
       
       
-      // navigate(`/admin/chat/${selectedAgent._id}`, {
-      //   state: navigationState,
-      // });
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: navigationState,
+      });
       setFinalTranscript("");
       finalTranscriptRef.current = "";
     } else {
@@ -1231,6 +1239,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     return null; // Retorna null si no hay nada después de /admin/
   };
 
+  console.log('finalTranscript', finalTranscript)
+
   return (
     <>
       {isOpenNews && (
@@ -1340,6 +1350,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                     }
                   }
                 }}
+                autoComplete="off"
               />
               <div>
                 /
@@ -1661,7 +1672,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 <ChatIcon />
               </a>
             </HelpPopup>
-            <HelpPopup helpId="1-7">
+            {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
+              <HelpPopup helpId="1-7">
               <a
                 href="#!"
                 onClick={handleClick}
@@ -1673,11 +1685,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 className={voiceChat ? "active" : ""}
                 data-tooltip="Voice Chat"
                 style={{ cursor: "pointer" }}
-              >
-                <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
-                {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
-              </a>
-            </HelpPopup>
+                >
+                  <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+                  {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+                </a>
+              </HelpPopup>
+            )}
             <HelpPopup helpId="1-6">
               <a
                 onClick={() => {
@@ -2095,7 +2108,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
 
-
+ 
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}

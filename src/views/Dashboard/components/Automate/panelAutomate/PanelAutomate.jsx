@@ -3,6 +3,7 @@ import styles from "./panelAutomate.module.css";
 import CardAutomate from "../Components/CardAutomate/CardAutomate";
 import { AutomateDataComponent } from "../utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
+import { setIsEditingAutomation } from "../../../../../slices/userSlices";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
 import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
@@ -78,7 +79,8 @@ const PanelAutomate = ({
   const [filterUserAutomations, setFilterUserAutomations] = useState([]);
   const [categoryInput, setCategoryInput] = useState(null)
   const [categoryOutput, setCategoryOutput] = useState(null)
-  const [toggleChatSettings,setToggleChatSettings] = useState('chat')
+  // Estado global para saber si se está editando
+  const { isEditingAutomation } = useSelector((state) => state.user);
 
   const { userAutomations } = useSelector((state) => state.automate);
   const navigate = useNavigate()
@@ -388,8 +390,8 @@ const PanelAutomate = ({
       setIsModalAutomate={setIsModalAutomate}
     >
       <div className={styles.container} style={{
-        maxWidth:toggleChatSettings == 'setting'  ? '800px' : '80vw',
-        maxHeight:toggleChatSettings == 'setting'  ? '80vh' : '95vh'
+        maxWidth:isEditingAutomation == 'setting'  ? '800px' : '80vw',
+        maxHeight:isEditingAutomation == 'setting'  ? '80vh' : '95vh'
       }}>
         <div className={styles.content}>
           <HeaderCard
@@ -750,8 +752,8 @@ const PanelAutomate = ({
                   setConfiguration={setConfiguration}
                   selectedAgent={selectedAgent}
                   setShowVariableModalIn={setShowVariableModal}
-                  toggleChatSettings={toggleChatSettings}
-                  setToggleChatSettings={setToggleChatSettings}
+                  toggleChatSettings={isEditingAutomation}
+                  setToggleChatSettings={(value) => dispatch(setIsEditingAutomation(value))}
                 />
               ) : roleAutomate == 'output' ? (
                 <AutomatesComponentOut
@@ -777,8 +779,8 @@ const PanelAutomate = ({
                   setShowVariableModal={setShowVariableModal}
                   configuration={configuration} 
                   setConfiguration={setConfiguration}
-                  toggleChatSettings={toggleChatSettings}
-                  setToggleChatSettings={setToggleChatSettings}
+                  toggleChatSettings={isEditingAutomation}
+                  setToggleChatSettings={(value) => dispatch(setIsEditingAutomation(value))}
                   setRoleAutomate={setRoleAutomate}
                 />
               ): roleAutomate == 'workflow' ? (
@@ -802,11 +804,11 @@ const PanelAutomate = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
-                configuration={configuration} 
-                setConfiguration={setConfiguration}
-                toggleChatSettings={toggleChatSettings}
-                setToggleChatSettings={setToggleChatSettings}
-                setRoleAutomate={setRoleAutomate}/>
+                                  configuration={configuration} 
+                  setConfiguration={setConfiguration}
+                  toggleChatSettings={isEditingAutomation}
+                  setToggleChatSettings={(value) => dispatch(setIsEditingAutomation(value))}
+                  setRoleAutomate={setRoleAutomate}/>
               ): null}
               
               <div className={styles.footer}>
