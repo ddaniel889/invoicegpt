@@ -715,3 +715,44 @@
         max-width: 100%;
     }
 }
+
+
+
+.optionsPopup {
+  position: fixed;
+  background: var(--white-background);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px var(--_0000001a-shadow);
+  width: 115px;
+  z-index: 9999;
+  padding: 4px;
+
+}
+.optionsPopup {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  pointer-events: none;
+}
+
+.optionsPopup.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+.optionItem {
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--_3-color);
+  border-radius: 4px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.optionItem:hover {
+  background-color: var(--f5-background);
+}

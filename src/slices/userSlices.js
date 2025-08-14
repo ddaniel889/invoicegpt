@@ -72,6 +72,7 @@ const userSlices = createSlice({
     selectedAutomationDataSlice:"",
     roleAutomateSlice:"",
     selectedAutomateToDeleteSlice:"",
+    isEditingAutomation: 'chat',
     tutorialAgain:false,
     currentTableNew:[],
     tablesFiltered:[],
@@ -156,6 +157,9 @@ const userSlices = createSlice({
     },
     setTypeContentAutomateSlice: (state, action) => {
       state.typeContentAutomateSlice = action.payload;
+    },
+    setIsEditingAutomation: (state, action) => {
+      state.isEditingAutomation = action.payload;
     },
     setSelectedAutomationDataSlice: (state, action) => {
       state.selectedAutomationDataSlice = action.payload;
@@ -420,6 +424,7 @@ export const { setuser,
   setSelectedAutomationDataSlice,
   setRoleAutomateSlice,
   setSelectedAutomateToDeleteSlice,
+  setIsEditingAutomation,
   setCurrentTableNew,
   setTutorialAgain,
   setGlobalSearch,

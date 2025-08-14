@@ -201,6 +201,31 @@ export const moveObject = createAsyncThunk(
   }
 );
 
+export const emptyFolder = createAsyncThunk(
+  "scaleway/emptyFolder",
+  async ({ key }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        "/scaleway/empty-folder",
+        { key },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error deleting object:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
 export const deleteObject = createAsyncThunk(
   "scaleway/deleteObject",
   async ({ key, isFolder }, { rejectWithValue }) => {
@@ -210,7 +235,7 @@ export const deleteObject = createAsyncThunk(
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        "/scaleway/delete-object",
+        "/scaleway/empty-folder",
         { key, isFolder },
         {
           headers: {
