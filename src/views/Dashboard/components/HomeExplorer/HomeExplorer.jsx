@@ -54,7 +54,7 @@ import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.sv
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../assets/tableIconDefault.svg";
-import { ReactComponent as TableIconAdd } from "../../assets/tableIconDefault.svg";
+import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault.svg";
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";

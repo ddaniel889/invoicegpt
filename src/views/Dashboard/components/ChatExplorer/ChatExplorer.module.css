@@ -304,6 +304,9 @@
 
 .chatMenuSettings {
     display: none;
+    position: absolute;
+    top: 20px;
+    right: 0px;
 
     button {
         background-color: transparent;
@@ -481,6 +484,7 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 10px;
+    gap: 4px;
 
     &:hover {
         .chatMenuSettings {
@@ -501,6 +505,12 @@
         display: flex;
         align-items: center;
         gap: 5px;
+
+        .pinnedIcon {
+            position: absolute;
+            right: 0;
+            top: 0;
+        }   
     }
 
     img {
@@ -512,6 +522,7 @@
         -ms-border-radius: 999px;
         -o-border-radius: 999px;
     }
+    
 
     .verticalDots {
         height: 20px;
@@ -608,7 +619,8 @@
     cursor: pointer;
 
     svg {
-        width: 20px;
+        width: 22px;
+        fill: var(--16C097-fill);
     }
 
     &:hover {
