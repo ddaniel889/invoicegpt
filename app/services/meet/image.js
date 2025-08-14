@@ -53,7 +53,13 @@ const meetImage = async ({
     }
 }
 
-// Nueva función para análisis de imágenes con OpenAI Vision
+
+/**
+ * Función para análisis de imágenes con OpenAI Vision by @lazaroysr96
+ * 
+ * @param {token: string, imageBase64: string, availableOptions: string[], conf: {userId: string, agentId: string, chatId: string}} param0 
+ * @returns {success: boolean, data: {context: string[], confidence: number, detectedElements: {person: boolean, clothing: boolean, landscape: boolean, portrait: boolean, product: boolean, studio_lighting: boolean, natural_lighting: boolean}, priority: string[]}}
+ */
 const analyzeImage = async ({
     res,
     token,
@@ -68,6 +74,8 @@ const analyzeImage = async ({
             chatId
         } = conf
 
+        console.log("token", token)
+        
         const systemPrompt = `
         Analiza esta imagen y determina qué categorías de mejora son más relevantes.
         
@@ -91,11 +99,12 @@ const analyzeImage = async ({
         
         Sé específico y solo incluye las categorías que realmente aplican a esta imagen.
         No incluyas explicaciones adicionales, solo el JSON.
+        No uses saltos de línea ni markdown.
+        No uses comillas invertidas para el JSON.
         `;
-
         // Llamada a OpenAI Vision API
         const analysis = await axios.post(`https://api.openai.com/v1/chat/completions`, {
-            model: "gpt-4-vision-preview",
+            model: "gpt-4o-mini",
             messages: [
                 {
                     role: "user",
@@ -119,7 +128,7 @@ const analyzeImage = async ({
         });
 
         const aiResponse = analysis.data.choices[0].message.content;
-        
+        console.log("respuesta de openai vision api", aiResponse)
         // Intentar parsear la respuesta JSON
         let parsedResponse;
         try {
@@ -134,10 +143,10 @@ const analyzeImage = async ({
                 priority: ['character', 'clothing']
             };
         }
-
+        console.log("parsedResponse", parsedResponse)
         // Validar que tengamos al menos el contexto
         if (!parsedResponse.context || !Array.isArray(parsedResponse.context)) {
-            parsedResponse.context = ['character', 'clothing', 'facialExpression'];
+            parsedResponse.context = [];
         }
 
         return {
@@ -153,16 +162,35 @@ const analyzeImage = async ({
             success: false,
             error: error.message,
             data: {
-                context: ['character', 'clothing', 'facialExpression'],
+                context: [],
                 confidence: 0.5,
                 detectedElements: { person: true, clothing: true },
-                priority: ['character', 'clothing']
+                priority: []
             }
         };
     }
 }
 
+/**
+ * function to fetch image as base64 by @lazaroysr96
+ * @param {string} url 
+ * @returns {string}
+ */
+const fetchImageAsBase64 = async (url) => {
+    try {
+        const response = await axios.get(url, {
+            responseType: 'arraybuffer'
+        });
+        const base64 = Buffer.from(response.data, 'binary').toString('base64');
+        return `data:${response.headers['content-type']};base64,${base64}`;
+    } catch (error) {
+        console.error('Error fetching image:', error);
+        throw new Error('Could not fetch image');
+    }
+};
+
 module.exports = {
     meetImage,
-    analyzeImage
+    analyzeImage,
+    fetchImageAsBase64
 }

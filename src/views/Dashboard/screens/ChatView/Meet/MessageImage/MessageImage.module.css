@@ -481,3 +481,46 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+/* Animación para el estado de carga 'Analizando' */
+.analyzingWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  gap: 5px;
+}
+
+.analyzingText {
+  color: #6c757d;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.analyzingDots span {
+  animation: blink 1.4s infinite both;
+}
+
+.analyzingDots .dot1 {
+  animation-delay: 0s;
+}
+
+.analyzingDots .dot2 {
+  animation-delay: 0.2s;
+}
+
+.analyzingDots .dot3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0% {
+    opacity: .2;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: .2;
+  }
+}

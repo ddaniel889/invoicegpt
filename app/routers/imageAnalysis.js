@@ -1,12 +1,15 @@
 const { Router } = require("express");
-const { analyzeImage } = require("../services/meet");
+const { analyzeImage, fetchImageAsBase64 } = require("../services/meet/image.js");
+const { authenticateToken } = require("../middlewares/auth/auth.js");
 
 const router = Router();
 
 // Endpoint para análisis de imágenes
-router.post("/analyze", async (req, res) => {
+router.post("/analyze", authenticateToken, async (req, res) => {
     try {
         const { image, availableOptions, token, userId, agentId, chatId } = req.body;
+        // Tomar el token de OpenAI desde la cuenta autenticada o del body como fallback
+        const openaiToken = (req.user && req.user.tokenGPT) || token;
 
         // Validaciones básicas
         if (!image) {
@@ -16,10 +19,11 @@ router.post("/analyze", async (req, res) => {
             });
         }
 
-        if (!token) {
-            return res.status(400).json({ 
-                error: 'Token requerido',
-                message: 'Debe proporcionar un token de autenticación'
+        // Validación del token de OpenAI (desde DB o body)
+        if (!openaiToken) {
+            return res.status(401).json({ 
+                error: 'Token OpenAI no configurado',
+                message: 'Configura tu token OpenAI en la cuenta o envíalo en el cuerpo como fallback'
             });
         }
 
@@ -40,7 +44,7 @@ router.post("/analyze", async (req, res) => {
         // Llamar a la función de análisis
         const result = await analyzeImage({
             res,
-            token,
+            token: openaiToken,
             imageBase64: image,
             availableOptions,
             conf
@@ -84,6 +88,23 @@ router.get("/test", (req, res) => {
             "POST /analyze": "Analiza una imagen y devuelve sugerencias de mejora"
         }
     });
+});
+
+// Endpoint para obtener una imagen desde una URL y devolverla en base64
+router.post("/fetch-image", async (req, res) => {
+    try {
+        const { url } = req.body;
+        if (!url) {
+            return res.status(400).json({ success: false, error: 'URL is required' });
+        }
+
+        const imageBase64 = await fetchImageAsBase64(url);
+        res.json({ success: true, imageBase64 });
+
+    } catch (error) {
+        console.error('Error in /fetch-image endpoint:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch image' });
+    }
 });
 
 module.exports = router;

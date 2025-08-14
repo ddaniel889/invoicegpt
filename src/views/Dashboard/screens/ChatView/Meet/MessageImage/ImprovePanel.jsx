@@ -5,7 +5,16 @@ import improvementOptions from './improvementOptions.js';
 
 const ImprovePanel = ({ context, onClose, isAnalyzing }) => {
     
-    if (!context || !Array.isArray(context)) return <><div>No se detectaron categorías de mejora para esta imagen.</div></>;
+    if (!context || !Array.isArray(context)) return (
+      <div className={styles.analyzingWrapper}>
+        <div className={styles.analyzingText}>Analizando</div>
+        <div className={styles.analyzingDots}>
+          <span className={styles.dot1}>.</span>
+          <span className={styles.dot2}>.</span>
+          <span className={styles.dot3}>.</span>
+        </div>
+      </div>
+    );
   
     const relevantSections = Object.entries(improvementOptions).filter(([key]) => context.includes(key));
   

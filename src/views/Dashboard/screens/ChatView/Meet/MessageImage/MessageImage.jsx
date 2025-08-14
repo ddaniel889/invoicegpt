@@ -5,6 +5,8 @@ import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
 import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
 import { ReactComponent as Edit } from "./assets/editor.svg";
 import ImprovePanel from './ImprovePanel.jsx';
+import improvementOptions from './improvementOptions.js';
+import useImageAnalyze from './hooks/useImageAnalyze.js';
 
 const MessageImage = ({ message }) => {
   // Estado para el panel de mejora
@@ -12,7 +14,6 @@ const MessageImage = ({ message }) => {
   const [imageContext, setImageContext] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isMaskingMode, setIsMaskingMode] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const imgRef = useRef(null);
 
   // Estado local del componente
@@ -21,6 +22,13 @@ const MessageImage = ({ message }) => {
   const [size, setSize] = useState('');
   const [type, setType] = useState('png');
   const [fileName, setFileName] = useState('');
+
+  const { isAnalyzing, handleImageAnalyze } = useImageAnalyze({
+    message,
+    url,
+    improvementOptions,
+    setImageContext,
+  });
 
   useEffect(() => {
     if (message?.text) {
@@ -34,89 +42,12 @@ const MessageImage = ({ message }) => {
     }
   }, [message]);
 
-  const imageUrlToBase64 = (url) => {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = 'Anonymous';
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL('image/png');
-        resolve(dataURL.replace(/^data:image\/(png|jpg);base64,/, ''));
-      };
-      img.onerror = reject;
-      img.src = url;
-    });
-  };
-
-  const handleImproveClick = async () => {
+  const handleImproveClick = () => {
     setIsPanelOpen(true);
-    setIsAnalyzing(true);
-
-    try {
-      let imageBase64 = message.text;
-      // Si la imagen es una URL, la convertimos a base64 antes de enviarla
-      if (url && url.startsWith('http')) {
-        imageBase64 = await imageUrlToBase64(url);
-      }
-
-      // Obtener el token del usuario (esto dependerá de cómo manejes la autenticación)
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token') || 'your-default-token';
-
-      const response = await fetch('/api/image-analysis/analyze', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          image: imageBase64,
-          availableOptions: Object.keys(improvementOptions),
-          token: token,
-          userId: 'current-user-id', // Esto deberías obtenerlo del estado del usuario
-          agentId: 'image-analysis-agent',
-          chatId: 'analysis-session'
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
-      }
-
-      const { success, data, error } = await response.json();
-      
-      if (success && data) {
-        // El contexto debe ser un array con las claves más relevantes de improvementOptions
-        if (data.context && Array.isArray(data.context)) {
-          setImageContext(data.context);
-          console.log(`IA sugirió ${data.context.length} categorías de mejora con confianza: ${data.confidence || 'N/A'}`);
-        } else if (data.suggestions && Array.isArray(data.suggestions)) {
-          // Fallback si la API devuelve 'suggestions' en lugar de 'context'
-          setImageContext(data.suggestions);
-          console.log(`IA sugirió ${data.suggestions.length} categorías de mejora`);
-        } else {
-          // Fallback por defecto si no hay contexto
-          const fallbackOptions = ['character', 'clothing', 'facialExpression'];
-          setImageContext(fallbackOptions);
-          console.log('Usando opciones de mejora por defecto');
-        }
-      } else {
-        throw new Error(error || 'Respuesta de API inválida');
-      }
-
-    } catch (error) {
-      console.error('Error al analizar la imagen:', error);
-      // Fallback: mostrar opciones por defecto si hay error
-      const fallbackOptions = ['character', 'clothing', 'facialExpression'];
-      setImageContext(fallbackOptions);
-      console.log('Error en análisis de IA, usando opciones por defecto');
-    } finally {
-      setIsAnalyzing(false);
-    }
+    handleImageAnalyze();
   };
 
+  /*
   const handleMaskReady = async (maskBase64, prompt) => {
     setIsMaskingMode(false);
     console.log('Iniciando edición con máscara...');
@@ -134,7 +65,7 @@ const MessageImage = ({ message }) => {
       console.log('Máscara (base64):', maskBase64.substring(0, 80) + '...');
 
       // Simulación de la llamada a la API de edición
-      /*
+      
       const response = await fetch('/api/edit-image-with-mask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -146,7 +77,7 @@ const MessageImage = ({ message }) => {
       });
       const newImage = await response.json();
       // Aquí actualizaríamos la imagen con setUrl(`data:image/png;base64,${newImage.data}`);
-      */
+      
 
       alert('Datos de edición listos. Revisa la consola para ver los detalles.');
 
@@ -155,9 +86,11 @@ const MessageImage = ({ message }) => {
     }
   };
 
+  
   const handleCancelMasking = () => {
     setIsMaskingMode(false);
   };
+*/
 
   const handleClosePanel = () => {
     setIsPanelOpen(false);
@@ -281,28 +214,6 @@ const formatSimpleDate = (isoDate) => {
     day: 'numeric',
   });
 };
-
-
-
-// const improvementOptions = {
-//   Personaje: ['Ropa', 'Piel', 'Pelo', 'Tatuajes'],
-//   Cabello: ['Estilo del Peinado', 'Largo', 'Corto', 'Color del Cabello', 'Textura'],
-//   Ropa: ['Tipo de Ropa', 'Época', 'Material de la Ropa', 'Colores'],
-//   Accesorios: ['Gafas', 'Sombrero', 'Joyas'],
-//   'Expresión Facial': ['Feliz', 'Seria', 'Enfadada', 'Sorprendida'],
-//   Edad: ['Infante', 'Joven', 'Adulto', 'Anciano'],
-//   Género: ['Hombre', 'Mujer', 'Animal'],
-//   'Dirección de Mirada': ['Mirando arriba', 'Mirando de lado', 'Mirada perdida'],
-//   Paisaje: ['Cambiar Fondo', 'Cambiar Clima', 'Cambiar Iluminación'],
-//   Escenario: ['Urbano', 'Natural', 'Futurista', 'Abstracto'],
-//   Clima: ['Soleado', 'Nublado', 'Lluvioso', 'Noche / Día', 'Rayos / Tormenta'],
-//   'Tonalidad de Luz': ['Luz Suave', 'Fuente de Luz', 'Tonalidad Cálida', 'Tonalidad Fría', 'Sombras'],
-//   'Filtro de Imagen': ['Retro', 'Blanco y Negro', 'Sepia', 'Glitch'],
-//   'Cambiar Proporciones': ['Cabeza', 'Cuerpo', 'Fondo'],
-//   'Estilo Artístico': ['Realista', 'Anime', 'Cartoon', 'Surrealista'],
-//   Máscara: ['Cambiar Color', 'Cambiar Material', 'Cambiar Forma', 'Agregar Detalles'],
-// };
-
 
 
 
