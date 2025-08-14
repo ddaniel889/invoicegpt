@@ -188,7 +188,7 @@ const getAllContactsController = async (req, res) => {
       localSkip = 1
       localTotal = totalClients?.docs?.length || 0
     }
-const dbDocs = await connectDB(`db_${extractedId}_docs`);
+const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
 
 for (const contact of contacts) {
   try {

@@ -132,9 +132,9 @@ if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({v
 const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSelector((state) => state.contacts);
 
 
-  console.log('contactId', contactId)
-  console.log('contact', contact)
-  console.log('showNewContact', showNewContact)
+  // console.log('contactId', contactId)
+  // console.log('contact', contact)
+  // console.log('showNewContact', showNewContact)
   useEffect(() => {
     if (!showNewContact && contactId && !contact) {
       const fn = async () => {
@@ -1014,6 +1014,7 @@ scrollToEnd(contenedor);
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType}
                 contactTableId={contactTableId ? contactTableId : contactData.tableId ? contactData.tableId : tableId}
+                saveParameter={saveParameter}
 
               />
             </div>

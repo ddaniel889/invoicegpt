@@ -10,11 +10,34 @@ const meetExitAgent = async ({
 }) => {
     try {
 
-        const { userId, agentId, chatId } = conf;
+        const { 
+          userId, 
+          agentId, 
+          chatId 
+        } = conf;
+        
         if (chatId) {
           try {
             const dbChat = await connectDB(`db_${userId}_chat`)
-            const chat = await dbChat.get(chatId)
+            // const chat = await dbChat.get(chatId)
+
+            let chat = await dbChat.find({
+              selector: {
+                _id: chatId
+              }
+            })
+
+            if (chat.docs.length > 0) {
+              chat = chat.docs[0]
+            } else {
+              chat = {
+                _id: chatId,
+              }
+            }
+
+            console.log('chat: ', chat)
+            console.log('chatId: ', chatId)
+
 
             chat.data = {}
             chat.action = {}
@@ -29,6 +52,7 @@ const meetExitAgent = async ({
             console.error('Error clearing chat automation data:', error)
           }
         }
+        
 
         const exitMessages = [
           '¡Perfecto! He salido del modo asistente. ¿En qué más puedo ayudarte?',
@@ -46,7 +70,7 @@ const meetExitAgent = async ({
         await sendTextData({
           res,
           text: randomMessage,
-          type: 'stream',
+          type: 'exit-agent',
           conf: {
             userId: userId,
             agentId: agentId,

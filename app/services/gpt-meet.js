@@ -19,6 +19,7 @@ const {
 const {
   meetAction,
   meetApi,
+  meetScript,
   meetApp,
   meetExitAgent,
   meetAudio,
@@ -32,16 +33,18 @@ const {
   meetOnline,
   meetScraping,
   meetOther,
+  meetToken,
   meetTable,
   meetAddItem,
   meetDeleteItem,
   meetEditItem,
   meetSearchItem,
+  meetHelper,
   meetTimer,
-meetChronometer
+  meetClock
 } = require("./meet");
 
-const { Token } = require("aws-sdk");
+// const { Token } = require("aws-sdk");
 
 
 
@@ -184,6 +187,7 @@ const meetGPT = async ({
       
         "data": {
           "key": "value"
+          "lyrics": "Extraer el texto de la cancion si es type audio",
           ... // añade todos los campos que el usuario quiera añadir, si no hay ninguno, no añadas nada.
               // si el usuario manda un nombre siempre sera contactName
               // si el usuario manda un email siempre sera contactEmail
@@ -195,11 +199,11 @@ const meetGPT = async ({
       - automate: Si el usuario te pide una automatización
       - action: Si el usuario te pide una acción
       - graph: Si el usuario te pide una gráfica
-      - api: Si el usuario te pide una conexión api, diciendo "crear", "añadir", "conectar", etc..
+      - api: Si el usuario te pide scrapear una url de una documento api..
       - audio: Si el usuario te pide un audio o voz
       - image: Si el usuario te pide una imagen
-      - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
       - scraping: Si el usuario te pide un scraping de una página web o catalogo
+      - token: Si el usuario te pide configurar o añadir un token o quiere cambiarlo
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
       
       Ordenes:
@@ -210,25 +214,35 @@ const meetGPT = async ({
       - add-assets: Si el usuario te pide agregar un activo
       - add-agents: Si el usuario te pide agregar un agente
       - add-contacts: Si el usuario te pide agregar un contacto
-     
+      - add-workspaces: Si el usuario te pide agregar un workspace
+      - add-tables: Si el usuario te pide agregar una tabla
+      
       - edit-docs: Si el usuario te pide editar un documento o parametro de él
       - edit-assets: Si el usuario te pife editar un activo o parametro de él
       - edit-contacts: Si el usuario te pide editar un contacto o parametro de él
       - edit-agents: Si el usuario te pide editar un agente o parametro de él
+      - edit-workspaces: Si el usuario te pide editar un workspace o parametro de él
+      - edit-tables: Si el usuario te pide editar una tabla o parametro de él
       
       - search-docs: Si el usuario te pide un documento o quiere buscarlo
       - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
       - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
+      - search-workspaces: Si el usuario te pide un workspace o quiere buscarlo
+      - search-apps: Si el usuario te pide un workspace o quiere buscarlo
+      - search-tables: Si el usuario te pide una tabla o quiere buscarla
       
       Especiales:
+      - help: Si el usuario te pide ayuda, o quiere saber más sobre algo de la plataforma.
+      - location:  Si el usuario quiere una ubicación, quiere ver un mapa, o la ubicación de algo.
+      - clock: Si el usuario quiere saber la hora, o la hora de una ciudad.
+      - timer: Si el usuario quiere saber el tiempo, o la temperatura de una ciudad, cronometro, temporizador, alarma o cuenta atrás.
+      - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
       - food: Cuando hable del food, comida, etc..
       - gym: Cuando hable del 
-      - location:  Si el usuario quiere una ubicación, quiere ver un mapa, o la ubicación de algo.
+      - script: Si el usuario te pide una conexión api, como whatsapp, email.. 
       - deliver: Si el usuario quiere pedir un delivery o un pedido, o en un restaurante.
       - news: Si el usuario quiere saber las noticias de algo.
-      - timer: Si el usuario quiere saber el tiempo, o la temperatura de una ciudad.
-      - chronometer: Si el usuario quiere un cronometro, temporizador, alarma o cuenta atrás.
       ${promptRAG}
       
       Devuelveme el JSON completo, no me devuelvas nada más.
@@ -342,7 +356,7 @@ const meetGPT = async ({
           }
         })
 
-      }  else if (json_response?.type === 'deliver') {
+      } else if (json_response?.type === 'deliver') {
 
         await meetDeliver({
           res,
@@ -355,7 +369,7 @@ const meetGPT = async ({
           }
         })
 
-      }  else if (json_response?.type === 'gym') {
+      } else if (json_response?.type === 'gym') {
         await meetGym({
           res,
           text: prompt,
@@ -377,19 +391,31 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-      }  else if (json_response?.type === 'timer') {
+      } else if (json_response?.type === 'helper') {
+        await meetHelper({
+          res,
+          text: prompt,
+          type: 'helper',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+            token: token
+          }
+        })
+      } else if (json_response?.type === 'timer') {
         await meetTimer({
           res,
           text: prompt,
-          type: 'ubi',
+          type: 'timer',
           conf: {
             userId: id,
             agentId: agentId,
             chatId: chatId
           }
         })
-      }  else if (json_response?.type === 'chronometer') {
-        await meetChronometer({
+      } else if (json_response?.type === 'clock') {
+        await meetClock({
           res,
           text: prompt,
           type: 'ubi',
@@ -399,13 +425,20 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-      }
-
-      
-
-
-
-      else if (json_response?.type == 'api') {
+      } else if (json_response?.type == 'script') {
+        await meetScript({
+          res,
+          token,
+          prompt,
+          type: 'script',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+            agent: agent
+          }
+        })
+      } else if (json_response?.type == 'api') {
         await meetApi({
           res,
           token,
@@ -414,7 +447,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            agent: agent
           }
         })
       } else if (json_response?.type === 'online') {
@@ -466,7 +500,7 @@ const meetGPT = async ({
         await meetAudio({
           res,
           token,
-          prompt,
+          prompt: json_response?.data,
           type: 'audio',
           conf: {
             userId: id,
@@ -478,6 +512,7 @@ const meetGPT = async ({
       } else if (json_response?.type === 'action') {
         await meetAction({
           res,
+          token,
           text: prompt,
           type: 'action',
           conf: {
@@ -524,10 +559,20 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
+      } else if (json_response?.type === 'token') {
+        await meetToken({
+          res,
+          token,
+          agent,
+          prompt,
+          type: 'token',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
       } else if (json_response?.type === 'other') {
-
-
-
         await meetOther({
           res,
           token,
@@ -552,7 +597,7 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-      } else if (json_response?.type === 'search-docs' || json_response?.type === 'search-assets' || json_response?.type === 'search-contacts' || json_response?.type === 'search-agents') {
+      } else if (json_response?.type === 'search-docs' || json_response?.type === 'search-assets' || json_response?.type === 'search-contacts' || json_response?.type === 'search-agents' || json_response?.type === 'search-apps' || json_response?.type === 'search-workspaces' || json_response?.type === 'search-tables') {
         await meetSearchItem({
           res,
           prompt,

@@ -9,7 +9,7 @@ import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { useLocation, useNavigate } from "react-router-dom";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
-import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice, setShowModal, setSelectedAutomateToDeleteSlice } from "../../../../../../slices/userSlices";
+import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice, setShowModal, setSelectedAutomateToDeleteSlice, setIsEditingAutomation } from "../../../../../../slices/userSlices";
 import OptionsPopup from "../../../OptionsPopup/OptionsPopup";
 
 const CardAutomate = ({
@@ -47,7 +47,8 @@ const CardAutomate = ({
   pencilUniqueClickeable,
   selectAutomate,
   handleShowContentAutomate,
-  showDeleteButton = true
+  showDeleteButton = true,
+  editAutomate
 }) => {
   const [t] = useTranslation("Preview");
 
@@ -217,6 +218,9 @@ const CardAutomate = ({
     <React.Fragment key={id}>
       <div
         onClick={(e) => {
+          // Establecer que NO se está editando
+          dispatch(setIsEditingAutomation('chat'));
+          
           const automateWithLabels = {
             ...automateSelected,
             labels: [
@@ -256,9 +260,8 @@ const CardAutomate = ({
             return
           }
 
-
-          if (setRoleAutomate) setRoleAutomate(rol)
-          else dispatch(setRoleAutomateSlice(rol))
+          setRoleAutomate && setRoleAutomate(rol)
+          dispatch(setRoleAutomateSlice(rol))
 
           onCardClick && onCardClick(id)
           if (fromPanel) {
@@ -433,6 +436,9 @@ const CardAutomate = ({
                 ref={(el) => (popupButtonRef.current[index] = el)}
                 onClick={(e) => {
                   e.stopPropagation()
+                  // Establecer que SÍ se está editando
+                  // dispatch(setIsEditingAutomation(true));
+                  // editAutomate && editAutomate(automationData)
                   handleActions(e, index)
                 }}
                 className={styles.dotsOptions}
@@ -463,6 +469,8 @@ const CardAutomate = ({
                 label: t("edit"),
                 onClick: (e) => {
                   e.stopPropagation();
+                  // Establecer que SÍ se está editando
+                  dispatch(setIsEditingAutomation('setting'));
                   if (setRoleAutomate) setRoleAutomate(rol)
                   else dispatch(setRoleAutomateSlice(rol))
                   typeContent ? typeContent(automationData.type, automationData, true) :

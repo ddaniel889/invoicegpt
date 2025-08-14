@@ -76,12 +76,12 @@
 }
 
 .cardContainerOpen {
-  max-height: 500px; /* Estimación suficientemente grande */
+  max-height: fit-content; /* Estimación suficientemente grande */
  
 }
 
 .animation {
-  padding: 16px; 
+  /* padding: 16px;  */
   overflow: visible;
 }
 
@@ -518,4 +518,22 @@
   align-items: center;
   gap: 8px;
   margin-right:10px
+}
+
+.documentCardContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.appsCardContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 20px;
+
+
+  /* Responsive: 1 columna en móviles */
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
 }

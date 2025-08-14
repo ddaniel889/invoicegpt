@@ -656,6 +656,91 @@ const deleteObjectController = async (req, res) => {
   }
 };
 
+const emptyFolderController = async (req, res) => {
+  try {
+    const { key } = req.body;
+
+    if (!key) {
+      return res
+        .status(400)
+        .json({ success: false, message: "key is required" });
+    }
+
+    const bucketName = "factura-gpt";
+    let folderKey = key;
+    
+    // Asegurar que el key termine con "/" para indicar que es una carpeta
+    if (!folderKey.endsWith("/")) {
+      folderKey += "/";
+    }
+
+    // Listar todos los objetos dentro de la carpeta
+    const listParams = {
+      Bucket: bucketName,
+      Prefix: folderKey,
+    };
+
+    const data = await s3.listObjectsV2(listParams).promise();
+    
+    if (!data.Contents || data.Contents.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "La carpeta está vacía o no existe",
+        folderKey,
+        deletedItems: []
+      });
+    }
+
+    // Eliminar solo los objetos DENTRO de la carpeta, NO la carpeta principal
+    const deletedItems = [];
+    const deletePromises = [];
+
+    for (const obj of data.Contents) {
+      // IMPORTANTE: Solo eliminar objetos que NO sean la carpeta principal
+      // La carpeta principal tiene exactamente el mismo key que folderKey
+      if (obj.Key !== folderKey) {
+        deletePromises.push(
+          deleteObject(bucketName, obj.Key)
+            .then(() => {
+              deletedItems.push(obj.Key);
+            })
+            .catch(err => {
+              console.error(`Error eliminando objeto ${obj.Key}:`, err);
+              throw err;
+            })
+        );
+      }
+    }
+
+    // Si no hay objetos para eliminar (solo la carpeta principal), retornar
+    if (deletePromises.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "La carpeta ya está vacía",
+        folderKey,
+        deletedItems: []
+      });
+    }
+
+    // Ejecutar todas las eliminaciones en paralelo
+    await Promise.all(deletePromises);
+
+    return res.status(200).json({
+      success: true,
+      message: "Carpeta vaciada exitosamente",
+      folderKey,
+      deletedItems,
+      totalDeleted: deletedItems.length
+    });
+
+  } catch (err) {
+    console.error("Error in emptyFolderController:", err);
+    return res
+      .status(500)
+      .json({ success: false, message: "Error vaciando la carpeta" });
+  }
+};
+
 const changeLocation = async (req, res) => {
 
   const { oldKey, newKey } = req.body;
@@ -1076,4 +1161,5 @@ module.exports = {
   duplicateUserFolderController: catchedAsync(duplicateUserFolderController),
   duplicateFileController: catchedAsync(duplicateFileController),
   renameFolderController: catchedAsync(renameFolderController),
+  emptyFolderController: catchedAsync(emptyFolderController),
 };

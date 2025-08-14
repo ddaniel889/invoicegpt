@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
@@ -14,6 +14,16 @@ import { ReactComponent as AssetsGreenIcon } from "../../assets/AssetsGreenIcon.
 import { ReactComponent as TransactionsGreenIcon } from "../../assets/TransactionsGreenIcon.svg";
 import { ReactComponent as ControlPanelGreenIcon } from "../../assets/ControlPanelGreenIcon.svg";
 import { ReactComponent as SecurityGreenIcon } from "../../assets/SecurityGreenIcon.svg";
+import { ReactComponent as Rocket } from "../../assets/Rocket.svg";
+import { ReactComponent as Account } from "../../assets/account.svg";
+import { ReactComponent as Bd } from "../../assets/bd.svg";
+import { ReactComponent as Workflows } from "../../assets/code-pull-req.svg";
+import { ReactComponent as Agent } from "../../assets/Frame.svg";
+import { ReactComponent as ClipPath } from "../../assets/Clippathgroup.svg";
+import { ReactComponent as ButtonIcon } from "../../assets/buttonicon.svg";
+import { ReactComponent as Vector } from "../../assets/Vector.svg";
+import { ReactComponent as SecurityIcon } from "../../assets/Security.svg";
+import { ReactComponent as Star } from "../../assets/star-alt.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
 import TemplateArticleHelp from "./TemplateArticleHelp/TemplateArticleHelp";
@@ -28,6 +38,10 @@ import ControlPanel from "./ControlPanel/ControlPanel";
 import Security from "./Security/Security";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import HelpCategory from "./HelpCategory/HelpCategory";
+import { Frame, Subscript } from "lucide-react";
+import FirstSteeps from "./FirstSteeps/FirstSteeps";
+import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
 
 const HelpPage = () => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
@@ -39,11 +53,36 @@ const HelpPage = () => {
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
 
+  const pageAdmin = useMemo(() => {
+    if(location.pathname.includes('/admin')){
+      return true;
+    }
+    return false;
+  })
+  
+  const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
+  
+  const UpdateHelpCategory = (category) => {
+    setSelectedCategory(category);
+    navigate(`/help/${category}`);
+  }
+
+  
   const articles = [
+    
     {
       icon: (
         <>
-          <SettingGreenIcon />
+          <Rocket />
+        </>
+      ),
+      title: t("firstSteeps"),
+      quantity: 3,
+    },
+    {
+      icon: (
+        <>
+          <Account />
         </>
       ),
       title: t("yourAccount"),
@@ -52,16 +91,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <TeamWithHearthGreenIcon />
-        </>
-      ),
-      title: t("team"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <GreenDotsAppIcon />
+          <Bd />
         </>
       ),
       title: t("Apps"),
@@ -70,7 +100,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <GreenFolderIcon />
+          <Workflows />
         </>
       ),
       title: t("documentManagement"),
@@ -79,7 +109,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <ContactsGreenIcon />
+          <Agent />
         </>
       ),
       title: t("contactManagement"),
@@ -88,7 +118,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <AssetsGreenIcon />
+          <ClipPath />
         </>
       ),
       title: t("assetManagement"),
@@ -97,7 +127,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <TransactionsGreenIcon />
+          <ButtonIcon />
         </>
       ),
       title: t("transactions"),
@@ -106,7 +136,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <ControlPanelGreenIcon />
+          <Vector />
         </>
       ),
       title: t("controlPanel"),
@@ -115,104 +145,148 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <SecurityGreenIcon />
+          <SecurityIcon />
         </>
       ),
       title: t("security"),
       quantity: 3,
     },
+    {
+      icon: (
+        <>
+          <Star />
+        </>
+      ),
+      title: t("subscription"),
+      quantity: 3,
+    },
   ];
+  const handleScrollTo = (id) => {
+  const element = document.getElementById(id);
+  if (element) {
+    const offset = -100; // Subir 5px
+    const elementPosition = element.getBoundingClientRect().top; // Posición del elemento respecto al viewport
+    const offsetPosition = elementPosition + window.pageYOffset + offset;
 
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: "smooth",
+    });
+  }
+};
   const categories = [
     {
       id: "yourAccount",
       name: t("yourAccount"),
       articles: [
-        { title: t("currentPlanHistory") },
-        { title: t("language") },
-        { title: t("currency") },
-        { title: t("chats") },
-        { title: t("connections") },
+        { title: t("generalSettings"),id: "generalSettings" },
+        { title: t('profileSettings'), id: "profileSettings" },
+        { title: t("device") , id: "device" },
+        { title: t("speech") , id: "speech" },
+        { title: t("actualPlan") , id: "actualPlan" },
+        { title: t("Workspace"), id: "Workspace" },
+        { title: t("teamRolsAndAccess"), id: "teamRolsAndAccess" },
+        { title: t("invite"), id: "invite" },
+        { title: t("DataControls"), id: "DataControls" },
+        { title: t("apps"), id: "apps" },
+        { title: t("controlPanel"), id: "controlPanel" },
+        { title: t("nowwhat"), id: "nowwhat" },
       ],
     },
     {
-      id: "team",
-      name: t("team"),
+      id: "firstSteeps",
+      name: t("firstSteeps"),
       articles: [
-        { title: t("accessPermissions") },
-        { title: t("timeTrackingDigitalSignConfig") },
-        { title: t("mergePlan") },
+        { title: t("whatIsFacturaGPT"), id: "whatIsFacturaGPT" },
+        { title: t('createAccountAndActivateFirstToken'), id: "createAccountAndActivateFirstToken" },
+        { title: t("tourWorkspace"), id: "tourWorkspace" },
+        { title: t("activeYourFirstIAgent"), id: "activeYourFirstIAgent" },
+        { title: t("CreateFirstDocument"), id: "CreateFirstDocument" },
+        { title: t("automatizeWorkflow"), id: "automatizeWorkflow" },
+        { title: t("useCasesBusiness"), id: "useCasesBusiness" },
+        { title: t("GlosarioBasic"), id: "GlosarioBasic" },
+        { title: t("shortcuts"), id: "shortcuts" },
+        { title: t("nowwhat"), id: "nowwhat" },
       ],
     },
     {
       id: "Apps",
       name: t("Apps"),
       articles: [
-        { title: t("createYourGPTs") },
-        { title: t("automate") },
-        { title: t("notifications") },
+        { title: t("createYourGPTs"), id: "createYourGPTs" },
+        { title: t("automate"), id: "automate" },
+        { title: t("notifications"), id: "notifications" },
       ],
     },
     {
       id: "documentManagement",
       name: t("documentManagement"),
       articles: [
-        { title: t("fileUpload") },
-        { title: t("navigateFolders") },
-        { title: t("classificationConcepts") },
-        { title: t("quickActions") },
+        { title: t("fileUpload"), id: "fileUpload" },
+        { title: t("navigateFolders"), id: "navigateFolders" },
+        { title: t("classificationConcepts"), id: "classificationConcepts" },
+        { title: t("quickActions"), id: "quickActions" },
       ],
     },
     {
       id: "contactManagement",
       name: t("contactManagement"),
       articles: [
-        { title: t("contactRegistrationControl") },
-        { title: t("importContacts") },
-        { title: t("settingsParameters") },
-        { title: t("exportContacts") },
-        { title: t("historyTraceability") },
+        { title: t("contactRegistrationControl"), id: "contactRegistrationControl" },
+        { title: t("importContacts"), id: "importContacts" },
+        { title: t("settingsParameters"), id: "settingsParameters" },
+        { title: t("exportContacts"), id: "exportContacts" },
+        { title: t("historyTraceability"), id: "historyTraceability" },
       ],
     },
     {
       id: "assetManagement",
       name: t("assetManagement"),
       articles: [
-        { title: t("assetRegistrationControl") },
-        { title: t("discountsTaxes") },
-        { title: t("customSettings") },
-        { title: t("exportAssets") },
-        { title: t("historyTraceability") },
+        { title: t("assetRegistrationControl"), id: "assetRegistrationControl" },
+        { title: t("discountsTaxes"), id: "discountsTaxes" },
+        { title: t("customSettings"), id: "customSettings" },
+        { title: t("exportAssets"), id: "exportAssets" },
+        { title: t("historyTraceability"), id: "historyTraceability" },
       ],
     },
     {
       id: "transactions",
       name: t("transactions"),
       articles: [
-        { title: t("invoiceManagement") },
-        { title: t("transactionQueries") },
-        { title: t("documentApproval") },
-        { title: t("transactionStatuses") },
-        { title: t("paymentAutomation") },
-        { title: t("stripeRefundsInProgress") },
+        { title: t("invoiceManagement"), id: "invoiceManagement" },
+        { title: t("transactionQueries"), id: "transactionQueries" },
+        { title: t("documentApproval"), id: "documentApproval" },
+        { title: t("transactionStatuses"), id: "transactionStatuses" },
+        { title: t("paymentAutomation"), id: "paymentAutomation" },
+        { title: t("stripeRefundsInProgress"), id: "stripeRefundsInProgress" },
       ],
     },
     {
       id: "controlPanel",
       name: t("controlPanel"),
       articles: [
-        { title: t("kpiMonitoring") },
-        { title: t("incomeExpenses") },
-        { title: t("timeTrackingManagement") },
+        { title: t("kpiMonitoring"), id: "kpiMonitoring" },
+        { title: t("incomeExpenses"), id: "incomeExpenses" },
+        { title: t("timeTrackingManagement"), id: "timeTrackingManagement" },
       ],
     },
     {
       id: "security",
       name: t("security"),
       articles: [
-        { title: t("documentCustody") },
-        { title: t("deleteAccount") },
-        { title: t("passwordRecovery") },
+        { title: t("documentCustody"), id: "documentCustody" },
+        { title: t("deleteAccount"), id: "deleteAccount" },
+        { title: t("passwordRecovery"), id: "passwordRecovery" },
+      ],
+    },
+    {
+      id: "subscription",
+      name: t("subscription"),
+      articles: [
+        { title: t("documentCustody"), id: "documentCustody" },
+        { title: t("deleteAccount"), id: "deleteAccount" },
+        { title: t("passwordRecovery"), id: "passwordRecovery" },
       ],
     },
   ];
@@ -236,23 +310,27 @@ const HelpPage = () => {
       return null; 
     })
     .filter(Boolean); 
-
+const [selectedSubCategory, setSelectedSubCategory] = useState(null);
+  const SelectedSubCategory = (subcategory) => {
+    setSelectedSubCategory(subcategory);
+  }
   const categoryComponents = {
-    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} />,
-    team: <Team setSelectedCategory={setSelectedCategory} />,
-    Apps: <App setSelectedCategory={setSelectedCategory} />,
-    documentManagement: (
-      <DocumentManagement setSelectedCategory={setSelectedCategory} />
+    firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    tables: <App setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    workflows: (
+      <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
     ),
-    contactManagement: (
-      <ContactManagement setSelectedCategory={setSelectedCategory} />
+    agents: (
+      <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
     ),
-    assetManagement: (
-      <AssetManagement setSelectedCategory={setSelectedCategory} />
+    docs: (
+      <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
     ),
-    transactions: <Transactions setSelectedCategory={setSelectedCategory} />,
-    controlPanel: <ControlPanel setSelectedCategory={setSelectedCategory} />,
-    security: <Security setSelectedCategory={setSelectedCategory} />,
+    activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    subscription: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
   };
 
   useEffect(() => {
@@ -274,10 +352,14 @@ const HelpPage = () => {
           ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t('helpCenter')}`;
     },[]
   )
-
+  const selectedCategoryData = categories.find(cat => cat.id === selectedCategory);
+  const selectedArticle = articles.find(
+    article => article.title === selectedCategoryData?.name
+  );
+  
   return (
     <div className={styles.HelpPage}>
-      <Navbar />
+      {!pageAdmin && <Navbar />}
       <div className={styles.HelpPageContent}>
         <h2>
           <HelpIcon /> {t("helpCenter")}
@@ -301,32 +383,36 @@ const HelpPage = () => {
                 className={styles.searchContainerIcon}
               />
             </SearchIconWithIcon>
-            {searchTerm && isFocused && filteredCategories.length > 0 && (
-              <div className={styles.recomendQuestions}>
-                {filteredCategories.map((category, index) => (
-                  <div key={index} className={styles.recommendationItem}>
-                    {category.articles.map((article, articleIndex) => (
-                      <div
-                        key={articleIndex}
-                        onMouseDown={() => {
-                          navigate(`/help/${category.id}`);
-                          setSelectedCategory(category.id);
-                        }}
-                        className={styles.articleItem}
-                      >
-                        <div>
-                          <p>
-                            <strong>{category.name}</strong>
-                          </p>
-                          <span>{article.title}</span>
-                        </div>
-                        <Arrow />
+          {searchTerm && isFocused && filteredCategories.length > 0 && (
+            <div className={styles.recomendQuestions}>
+              {filteredCategories.map((category, index) => (
+                <div key={index} className={styles.recommendationItem}>
+                  {category.articles.map((article, articleIndex) => (
+                    <div
+                      key={articleIndex}
+                      onMouseDown={() => {
+                        navigate(`${baseHelpPath}/${category.id}`);
+                        setSelectedCategory(category.id);
+                        // 👇 Aquí va el setTimeout con handleScrollTo
+                        setTimeout(() => {
+                          handleScrollTo(article.id);
+                        }, 100);
+                      }}
+                      className={styles.articleItem}
+                    >
+                      <div>
+                        <p>
+                          <strong>{category.name}</strong>
+                        </p>
+                        <span>{article.title}</span>
                       </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
+                      <Arrow />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
           </div>
         </div>
         {!selectedCategory ? (
@@ -340,7 +426,7 @@ const HelpPage = () => {
                   key={index}
                   className={styles.articleCard}
                   onMouseDown={() => {
-                    navigate(`/help/${category.id}`);
+                    navigate(`${baseHelpPath}/${category.id}`);
                     setSelectedCategory(category.id);
                   }}
                 >
@@ -354,10 +440,25 @@ const HelpPage = () => {
             })}
           </div>
         ) : (
-          categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>
+          <div className={styles.selectedCategoryContainer}>
+            <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory}/>
+            <div className={styles.categoryArticles}>
+              {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
+            </div>
+            <SubcategoriesList 
+              subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
+              onSelectSubCategory={SelectedSubCategory}
+              selectedCategoryName={categories.find(cat => cat.id === selectedCategory)?.name || ""}
+              article={articles.find(article => article.title === categories.find(cat => cat.id === selectedCategory)?.name)}
+              icon={selectedArticle?.icon} 
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+              handleScrollTo={handleScrollTo}
+            />
+          </div>
         )}
       </div>
-      <FooterLanding />
+      {!pageAdmin && <FooterLanding />}
     </div>
   );
 };

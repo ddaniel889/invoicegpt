@@ -372,7 +372,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         setShowVariableModal={setShowVariableModal}
         setTypeVariableModal={setTypeVariableModal}
       />
-      <SaveProcessDocument
+      {/* <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
@@ -400,7 +400,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         formAutomateContainerRef={formAutomateContainerRef}
         setShowCategory={setShowCategory}
         setShowGmailModalAddConnection={handleModalAddConnection}
-      />
+      /> */}
 
       </>    
       ) : (

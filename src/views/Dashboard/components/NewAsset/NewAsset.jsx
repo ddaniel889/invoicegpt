@@ -248,7 +248,8 @@ const NewProduct = ({
   createData, tableId, headers,
   setShowPopupNewAsset,
   setShowCreateParameterFromPopup,
-  tableType
+  tableType,
+  showPopupNewAsset
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -286,7 +287,7 @@ const {  contactTableId } = useSelector((state) => state.contacts);
   const parameterAssetRef = useRef(null)
 
 
-
+console.log("tableId", tableId)
 
   const handleAssetInsumoClick = (asset) => {
     setUserData((prev) => ({
@@ -511,7 +512,19 @@ const {  contactTableId } = useSelector((state) => state.contacts);
 
   const handleCloseNewClient = () => {
 
-  if (goTo) {
+    if(setNewAsset|| setShowNewClient || setShowNewAsset){
+      setIsAnimating(true);
+      setTimeout(() => {
+        setNewAsset && setNewAsset(false);
+        setShowNewClient && setShowNewClient(false);
+        setShowNewAsset && setShowNewAsset(false)
+        dispatch(setFatherNewAsset(""));
+    dispatch(setAsset(""));
+        setIsAnimating(false);
+      }, 250);
+    }
+
+  else if (goTo) {
     setIsAnimating(true);
     setTimeout(() => {
       navigate(goTo);
@@ -521,17 +534,7 @@ const {  contactTableId } = useSelector((state) => state.contacts);
       dispatch(setAsset(""));
       setIsAnimating(false);
     }, 300);
-  } else{
-    setIsAnimating(true);
-    setTimeout(() => {
-      setNewAsset && setNewAsset(false);
-      setShowNewClient && setShowNewClient(false);
-      setShowNewAsset && setShowNewAsset(false)
-      dispatch(setFatherNewAsset(""));
-  dispatch(setAsset(""));
-      setIsAnimating(false);
-    }, 250);
-  }
+  } 
 
     // setIsAnimating(true);
     // setNewAsset && setNewAsset(false);
@@ -1099,11 +1102,13 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
   };
 
   useEffect(() => {
+    // console.log('esto es userData dentro del effect de actualizar userData.type', userData)
     setType(userData?.type);
   }, [userData?.type]);
 
 
   useEffect(() => {
+    // console.log('esto es userData dentro del effect de actualizar tags', userData)
     setUserData((prev) => ({
       ...prev,
       selectedtags: selectedTags,
@@ -1112,10 +1117,10 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
   }, [selectedTags, tags]);
 
   useEffect(() => {
-    console.log('esto es userData dentro del effect de actualizar', userData)
+    // console.log('esto es userData dentro del effect de actualizar userData.selectedtags,', userData)
     if(tableId || contactTableId){
       if(userData._id){
-        console.log('esto es userData dentro del effect de actualizar dentro del if')
+        // console.log('esto es userData dentro del effect de actualizar dentro del if')
         const fn = async () => {
         await dispatch(updateTableData({tableId: tableId || contactTableId, data: userData}))
         await dispatch(getTableDataFiltered({tableId: tableId || contactTableId}))
@@ -1279,17 +1284,27 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
  if(contactTableId || tableId){
   let id 
   contactTableId ? id = contactTableId : tableId ? id = tableId :""
-if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
+  if(parameter.hasOwnProperty("code")){
+    if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+      {variableData:{category: "tableView", title:"tableView", 
+        type:"tableView",
+        parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
         else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
+      }else{
+        const newParameter = {
+          ...parameter,
+          category: tableView?.parametersTables?.[id]?.length > 0 ? tableView?.parametersTables?.[id][0]?.code : "",
+        }
+if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+  {variableData:{category: "tableView", title:"tableView", 
+    type:"tableView",
+    parametersTables:{...tableView.parametersTables, [id]:[tableView.parametersTables[id][0], newParameter, ...tableView.parametersTables[id].slice(1)]}}}))
+        else await dispatch(createVariable
+          ({variableData:{category: "tableView", title:"tableView", 
+            type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[newParameter ]}}}))
+      }
       await dispatch(getVariable({type:'tableView'}))
-    }else{
-
-
-    if (tableView?.parametersAssets?.length > 0) await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", parametersAssets: [parameter, ...tableView.parametersAssets] } }))
-    else await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", parametersAssets: [parameter] } }))
-    await dispatch(getVariable({ type: 'tableView' }))
     }
-
   }
 
 
@@ -1353,6 +1368,8 @@ if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariabl
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType ? tableType : userData.type ?userData.type: null }
                assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : tableId }
+               saveParameter={saveParameter}
+               showPopupNewAsset={showPopupNewAsset}
                 
               />
             </div>

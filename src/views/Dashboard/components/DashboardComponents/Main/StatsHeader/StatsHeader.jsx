@@ -1,26 +1,35 @@
-
+import { useState } from 'react';
 import styles from './StatsHeader.module.css';
 
 import { ReactComponent as IconArrowUp } from '../assets/icon-arrow-up.svg';
 import { ReactComponent as IconArrowDown } from '../assets/icon-arrow-down.svg';
 import { ReactComponent as IconInfo } from '../assets/icon-info.svg';
 
-const StatCard = ({ id, title, value, subtitle, color, border, container,end,miniFont,grey }) => {
-    return (
+import ModalContent from './ModalContent';
 
-        <div className={`${styles.statCard} ${color} ${border && styles.border} ${container && styles.container}`}>
-            <h3 className={styles.title} style={miniFont && miniFont}>{title}</h3>
-            <div className={`${styles.statValue} ${border && styles.border}`} style={end && end}>
-                {id === 'total-facturado' && <IconArrowUp />}
-                {id === 'total-gastos' && <IconArrowDown />}
-                {id === 'balance-total' && <IconInfo />}
-                {value}
+const StatCard = ({ id, title, value, subtitle, color, border, container, end, miniFont, grey }) => {
+    const [showModal, setShowModal] = useState(false);
+
+    return (
+        <>
+            <div className={`${styles.statCard} ${color} ${border && styles.border} ${container && styles.container}`}>
+                <h3 className={styles.title} style={miniFont && miniFont}>{title}</h3>
+                <div className={`${styles.statValue} ${border && styles.border}`} style={end && end}>
+                    {id === 'total-facturado' && <IconArrowUp />}
+                    {id === 'total-gastos' && <IconArrowDown />}
+                    {id === 'balance-total' && <IconInfo
+                        onMouseEnter={() => setShowModal(true)}
+                        // onMouseLeave={() => setShowModal(false)}
+                    />}
+                    {value}
+                </div>
+                {subtitle && <div className={styles.statSubtitle} >
+                    {subtitle.value && <span className={`${styles.statSubtitleValue} ${grey && styles.grey}`}>{subtitle.value}</span>}
+                    {subtitle.text && <span className={styles.statSubtitleText}>{subtitle.text}</span>}
+                </div>}
             </div>
-            {subtitle && <div className={styles.statSubtitle} >
-                {subtitle.value && <span className={`${styles.statSubtitleValue} ${grey && styles.grey}`}>{subtitle.value}</span>}
-                {subtitle.text && <span className={styles.statSubtitleText}>{subtitle.text}</span>}
-            </div>}
-        </div>
+            {showModal && (<ModalContent />)}
+        </>
     );
 };
 
@@ -30,12 +39,12 @@ const StatsHeader = ({ statistics }) => {
         {
             id: 'storage',
             title: 'Almacenamiento',
-            value: ((statistics.find(stat => stat.key === 's3_usage_gb')?.total) || "0,00" ) + 'GB' || '0,00GB',
+            value: ((statistics.find(stat => stat.key === 's3_usage_gb')?.total) || "0,00") + 'GB' || '0,00GB',
             subtitle: { value: '100GB', text: 'libres' },
             color: 'default',
             border: true,
             container: false,
-            grey:true
+            grey: true
         },
         {
             id: 'total-facturado',
@@ -63,8 +72,10 @@ const StatsHeader = ({ statistics }) => {
             color: 'green-bg',
             border: false,
             container: true,
-            end:{justifyContent: "end",
-                gap: "5px"}
+            end: {
+                justifyContent: "end",
+                gap: "5px"
+            }
         },
         {
             id: 'estimacion-iva',
@@ -74,8 +85,8 @@ const StatsHeader = ({ statistics }) => {
             color: 'default',
             border: false,
             container: true,
-            end:{justifyContent: "end"},
-            miniFont:{fontSize:"12px",whiteSpace: "normal"}
+            end: { justifyContent: "end" },
+            miniFont: { fontSize: "12px", whiteSpace: "normal" }
         },
     ];
 

@@ -21,6 +21,14 @@ import { ReactComponent as IconShare } from "../../assets/icon-tag.svg"
 import { ReactComponent as IconAttach } from "../../assets/icon-attach.svg"
 import { ReactComponent as IconLocation } from "../../assets/icon-location.svg"
 
+import ViewerDoc from "./ViewerDoc"
+import ViewerAsset from "./ViewerAsset"
+import ViewerContact from "./ViewerContact"
+import ViewerAgent from "./ViewerAgent"
+import ViewerApp from "./ViewerApp"
+import ViewerWorkspace from "./ViewerWorkspace"
+import ViewerTable from "./ViewerTable"
+
 const ViewerContainer = ({ message }) => {
     const navigate = useNavigate()
 
@@ -89,7 +97,6 @@ const ViewerContainer = ({ message }) => {
 
     return (
         <div className={styles.viewerSection}>
-            Tipo: |{type}|
             <div className={styles.viewerContainerSearch}>
                 <p>
                     {title}
@@ -100,292 +107,324 @@ const ViewerContainer = ({ message }) => {
                 </div>
             </div>
             {type === 'docs' ? (
-                <div className={styles.viewerContainer} onClick={onClick}>
-                    <div className={styles.viewerContainerHeader}>
-                        <div className={styles.viewerContainerAvatar}>
-                            ABC
-                        </div>
-                        <div className={styles.viewerContainerInfo}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                                <b>
-                                    {data.title || 'Titulo del documento'}
-                                </b>
-                                <div className={styles.viewerContainerStatus}>
-                                    {true ? (
-                                        <label>
-                                            aceptado
-                                        </label>
-                                    ) : (
-                                        <label>
-
-                                            no aceptado
-                                        </label>
-                                    )}
-                                </div>
-
-                            </div>
-                            <div className={styles.viewerContainerStats}>
-                                <label>
-                                    999kb
-                                </label>
-                                <label>
-                                    Categoría
-                                </label>
-                                <label>
-                                    Concepto
-                                </label>
-                            </div>
-                            <span style={{ display: 'block' }}>/location</span>
-                            <Tags items={items} />
-                            <div className={styles.viewerContainerButtons}>
-                                <button>
-                                    <IconView />
-                                    Ver
-                                </button>
-                                <button className={styles.active}>
-                                    <IconLock />
-                                    Aprobar
-                                </button>
-                                <button>
-                                    <div className={styles.viewerContainerButtonsDot} />
-                                    Pagado
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
-                    <div className={styles.viewerContainerActions}>
-                        {viewMore && (
-                            <div>
-                                <button>
-                                    <IconSend />
-                                </button>
-                                <button>
-                                    <IconTag />
-                                </button>
-                                <button>
-                                    <IconEmail />
-                                </button>
-                            </div>
-                        )}
-                        {viewMore && (
-                            <>
-                                <button>
-                                    <IconPrint />
-                                </button>
-                                <button>
-                                    <IconCopy />
-                                </button>
-                                <button>
-                                    <IconDownload />
-                                </button>
-                                <button>
-                                    <IconShare />
-                                </button>
-                                <button>
-                                    <IconAutomate />
-                                </button>
-                            </>
-                        )}
-                        <button className={styles.second}>
-                            <IconEdit />
-                        </button>
-                        <button
-                            className={styles.second}
-                            onClick={onViewMore}
-                        >
-                            <IconPlus />
-                        </button>
-                    </div>
-                </div>
+                <ViewerDoc />
             ) : type === 'assets' ? (
-                <div className={styles.viewerContainer} onClick={onClick}>
-                    <div className={styles.viewerContainerHeader}>
-                        <div className={styles.viewerContainerAvatar}>
-
-                        </div>
-                        <div className={styles.viewerContainerInfo}>
-                            <b>
-                                {data.title || 'Nombre del activo'}
-                            </b>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <span>
-                                    {data.text || 'Tipo de activo'}
-                                </span>
-                                <span>
-                                    {data.text || 'Tipo de categoria'}
-                                </span>
-                                <span>
-                                    {data.text || 'Código'}
-                                </span>
-                            </div>
-                            <span>
-                                {data.id || 'Descripción'}
-                            </span>
-                            <div className={styles.viewerContainerButtons}>
-                                <button>
-                                    <IconView />
-                                    Ver
-                                </button>
-                                <Tags items={items} />
-                            </div>
-                        </div>
-                    </div>
-                    <div className={styles.viewerContainerActions}>
-                        <button>
-                            <IconAttach />
-                        </button>
-                        <button>
-                            <IconTag />
-                        </button>
-                        <button>
-                            <IconLocation />
-                        </button>
-                        <button className={styles.second}>
-                            <IconEdit />
-                        </button>
-                        <button className={styles.second}>
-                            <IconPlus />
-                        </button>
-                    </div>
-                </div>
+                <ViewerAsset />
             ) : type === 'contacts' ? (
-                <div className={styles.viewerContainer} onClick={onClick}>
-                    <div className={styles.viewerContainerHeader}>
-                        <div className={styles.viewerContainerAvatar}>
-
-                        </div>
-                        <div className={styles.viewerContainerInfo}>
-                            <b>
-                                {data.title || 'Nombre del contacto'}
-                            </b>
-                            <p>
-                                {data.text || 'Tipo de contacto'}
-                            </p>
-                            <span>
-                                {data.id || 'Número Fiscal'}
-                            </span>
-                            <span>
-                                {data.id || 'Email address, Zip code, etc.'}
-                            </span>
-                            <div className={styles.viewerContainerButtons}>
-                                <button>
-                                    <IconView />
-                                    Ver
-                                </button>
-                                <Tags items={items} />
-                            </div>
-                        </div>
-                    </div>
-                    <div className={styles.viewerContainerActions}>
-                        {viewMore && (
-                            <>
-                                <button>
-                                    <IconAttach />
-                                </button>
-                                <button>
-                                    <IconTag />
-                                </button>
-                                <button>
-                                    <IconWorld />
-                                </button>
-                            </>
-                        )}
-                        {!viewMore && (
-                            <>
-                                <button>
-                                    <IconView />
-                                </button>
-                                <button>
-                                    <IconPhone />
-                                </button>
-                                <button>
-                                    <IconEmail />
-                                </button>
-                            </>
-                        )}
-                        <button className={styles.second}>
-                            <IconEdit />
-                        </button>
-                        <button
-                            className={styles.second}
-                            onClick={onViewMore}
-                        >
-                            <IconPlus />
-                        </button>
-                    </div>
-                </div>
+                <ViewerContact />
             ) : type === 'agents' ? (
-                <div className={styles.viewerContainer} onClick={onClick}>
-                    <div className={styles.viewerContainerHeader}>
-
-                        <div className={styles.viewerContainerAvatar}>
-                            <IconAgent />
-                        </div>
-                        <div className={styles.viewerContainerInfo}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <b>
-                                    Nombre del agente
-                                </b>
-                                <div className={styles.viewerContainerLabel}>
-                                    <div>
-                                        5 Resp.
-                                        <IconClock />
-                                    </div>
-                                    <div>
-                                        5
-                                        <IconAutomate />
-                                    </div>
-                                </div>
-                            </div>
-                            <span>
-                                Publico, privado, clave: *** asd
-                            </span>
-                            <span>
-                                Descripción del agente
-                            </span>
-                            <Tags items={items} />
-
-                            <div className={styles.viewerContainerLabelBottom}>
-                                FacturaGPT
-                                <IconStar />
-                                <IconField />
-                                <span>
-                                    Hace un año
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div className={styles.viewerContainerActions}>
-
-                        {!viewMore && (
-                            <>
-                                <button>
-                                    <IconAgent />
-                                </button>
-                                <button>
-                                    <IconChat />
-                                </button>
-                                <button>
-                                    <IconShare />
-                                </button>
-                            </>
-                        )}
-                        <button className={styles.second}>
-                            <IconEdit />
-                        </button>
-                        <button
-                            className={styles.second}
-                            onClick={onViewMore}
-                        >
-                            <IconPlus />
-                        </button>
-                    </div>
-                </div>
-            ) : null}
+                <ViewerAgent />
+            )  : type === 'apps' ? (
+                <ViewerApp />
+            )  : type === 'workspaces' ? (
+                <ViewerWorkspace />
+            )  : type === 'tables' ? (
+                <ViewerTable />
+            ): null}
 
         </div>
     );
 };
 
 export default ViewerContainer;
+
+
+
+// const ViewerDoc1 = () => {
+//     return (
+//         <div className={styles.viewerContainer} onClick={onClick}>
+//             <div className={styles.viewerContainerHeader}>
+//                 <div className={styles.viewerContainerAvatar}>
+//                     ABC
+//                 </div>
+//                 <div className={styles.viewerContainerInfo}>
+//                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+//                         <b>
+//                             {data.title || 'Titulo del documento'}
+//                         </b>
+//                         <div className={styles.viewerContainerStatus}>
+//                             {true ? (
+//                                 <label>
+//                                     aceptado
+//                                 </label>
+//                             ) : (
+//                                 <label>
+
+//                                     no aceptado
+//                                 </label>
+//                             )}
+//                         </div>
+
+//                     </div>
+//                     <div className={styles.viewerContainerStats}>
+//                         <label>
+//                             999kb
+//                         </label>
+//                         <label>
+//                             Categoría
+//                         </label>
+//                         <label>
+//                             Concepto
+//                         </label>
+//                     </div>
+//                     <span style={{ display: 'block' }}>/location</span>
+//                     <Tags items={items} />
+//                     <div className={styles.viewerContainerButtons}>
+//                         <button>
+//                             <IconView />
+//                             Ver
+//                         </button>
+//                         <button className={styles.active}>
+//                             <IconLock />
+//                             Aprobar
+//                         </button>
+//                         <button>
+//                             <div className={styles.viewerContainerButtonsDot} />
+//                             Pagado
+//                         </button>
+
+//                     </div>
+//                 </div>
+//             </div>
+//             <div className={styles.viewerContainerActions}>
+//                 {viewMore && (
+//                     <div>
+//                         <button>
+//                             <IconSend />
+//                         </button>
+//                         <button>
+//                             <IconTag />
+//                         </button>
+//                         <button>
+//                             <IconEmail />
+//                         </button>
+//                     </div>
+//                 )}
+//                 {viewMore && (
+//                     <>
+//                         <button>
+//                             <IconPrint />
+//                         </button>
+//                         <button>
+//                             <IconCopy />
+//                         </button>
+//                         <button>
+//                             <IconDownload />
+//                         </button>
+//                         <button>
+//                             <IconShare />
+//                         </button>
+//                         <button>
+//                             <IconAutomate />
+//                         </button>
+//                     </>
+//                 )}
+//                 <button className={styles.second}>
+//                     <IconEdit />
+//                 </button>
+//                 <button
+//                     className={styles.second}
+//                     onClick={onViewMore}
+//                 >
+//                     <IconPlus />
+//                 </button>
+//             </div>
+//         </div>
+//     )
+// }
+
+// const ViewerAsset = () => {
+//     return (
+//         <div className={styles.viewerContainer} onClick={onClick}>
+//             <div className={styles.viewerContainerHeader}>
+//                 <div className={styles.viewerContainerAvatar}>
+
+//                 </div>
+//                 <div className={styles.viewerContainerInfo}>
+//                     <b>
+//                         {data.title || 'Nombre del activo'}
+//                     </b>
+//                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+//                         <span>
+//                             {data.text || 'Tipo de activo'}
+//                         </span>
+//                         <span>
+//                             {data.text || 'Tipo de categoria'}
+//                         </span>
+//                         <span>
+//                             {data.text || 'Código'}
+//                         </span>
+//                     </div>
+//                     <span>
+//                         {data.id || 'Descripción'}
+//                     </span>
+//                     <div className={styles.viewerContainerButtons}>
+//                         <button>
+//                             <IconView />
+//                             Ver
+//                         </button>
+//                         <Tags items={items} />
+//                     </div>
+//                 </div>
+//             </div>
+//             <div className={styles.viewerContainerActions}>
+//                 <button>
+//                     <IconAttach />
+//                 </button>
+//                 <button>
+//                     <IconTag />
+//                 </button>
+//                 <button>
+//                     <IconLocation />
+//                 </button>
+//                 <button className={styles.second}>
+//                     <IconEdit />
+//                 </button>
+//                 <button className={styles.second}>
+//                     <IconPlus />
+//                 </button>
+//             </div>
+//         </div>
+//     )
+// }
+
+// const ViewerContact = () => {
+//     return (
+//         <div className={styles.viewerContainer} onClick={onClick}>
+//             <div className={styles.viewerContainerHeader}>
+//                 <div className={styles.viewerContainerAvatar}>
+
+//                 </div>
+//                 <div className={styles.viewerContainerInfo}>
+//                     <b>
+//                         {data.title || 'Nombre del contacto'}
+//                     </b>
+//                     <p>
+//                         {data.text || 'Tipo de contacto'}
+//                     </p>
+//                     <span>
+//                         {data.id || 'Número Fiscal'}
+//                     </span>
+//                     <span>
+//                         {data.id || 'Email address, Zip code, etc.'}
+//                     </span>
+//                     <div className={styles.viewerContainerButtons}>
+//                         <button>
+//                             <IconView />
+//                             Ver
+//                         </button>
+//                         <Tags items={items} />
+//                     </div>
+//                 </div>
+//             </div>
+//             <div className={styles.viewerContainerActions}>
+//                 {viewMore && (
+//                     <>
+//                         <button>
+//                             <IconAttach />
+//                         </button>
+//                         <button>
+//                             <IconTag />
+//                         </button>
+//                         <button>
+//                             <IconWorld />
+//                         </button>
+//                     </>
+//                 )}
+//                 {!viewMore && (
+//                     <>
+//                         <button>
+//                             <IconView />
+//                         </button>
+//                         <button>
+//                             <IconPhone />
+//                         </button>
+//                         <button>
+//                             <IconEmail />
+//                         </button>
+//                     </>
+//                 )}
+//                 <button className={styles.second}>
+//                     <IconEdit />
+//                 </button>
+//                 <button
+//                     className={styles.second}
+//                     onClick={onViewMore}
+//                 >
+//                     <IconPlus />
+//                 </button>
+//             </div>
+//         </div>
+//     )
+// }
+
+// const ViewerAgent = () => {
+//     return (
+//         <div className={styles.viewerContainer} onClick={onClick}>
+//             <div className={styles.viewerContainerHeader}>
+
+//                 <div className={styles.viewerContainerAvatar}>
+//                     <IconAgent />
+//                 </div>
+//                 <div className={styles.viewerContainerInfo}>
+//                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+//                         <b>
+//                             Nombre del agente
+//                         </b>
+//                         <div className={styles.viewerContainerLabel}>
+//                             <div>
+//                                 5 Resp.
+//                                 <IconClock />
+//                             </div>
+//                             <div>
+//                                 5
+//                                 <IconAutomate />
+//                             </div>
+//                         </div>
+//                     </div>
+//                     <span>
+//                         Publico, privado, clave: *** asd
+//                     </span>
+//                     <span>
+//                         Descripción del agente
+//                     </span>
+//                     <Tags items={items} />
+
+//                     <div className={styles.viewerContainerLabelBottom}>
+//                         FacturaGPT
+//                         <IconStar />
+//                         <IconField />
+//                         <span>
+//                             Hace un año
+//                         </span>
+//                     </div>
+//                 </div>
+//             </div>
+//             <div className={styles.viewerContainerActions}>
+
+//                 {!viewMore && (
+//                     <>
+//                         <button>
+//                             <IconAgent />
+//                         </button>
+//                         <button>
+//                             <IconChat />
+//                         </button>
+//                         <button>
+//                             <IconShare />
+//                         </button>
+//                     </>
+//                 )}
+//                 <button className={styles.second}>
+//                     <IconEdit />
+//                 </button>
+//                 <button
+//                     className={styles.second}
+//                     onClick={onViewMore}
+//                 >
+//                     <IconPlus />
+//                 </button>
+//             </div>
+//         </div>
+//     )
+// }

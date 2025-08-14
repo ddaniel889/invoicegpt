@@ -82,7 +82,7 @@ const ColumnHeader = ({ column,
           return true
         }
       })
-      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId);
+      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId,column.id);
       hasLogged.current = true;
 
       setWait(true)
@@ -199,7 +199,11 @@ const ColumnHeader = ({ column,
         ...style,
         width: columnWidths[column.key] || "100px",
         position: "relative", 
-        background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" : "transparent"
+        background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" :  "transparent"
+        // orderedColumns.length == 2 || orderedColumns.length == 1 ? "rgb(245, 245, 245)" : "transparent",
+        // flex: orderedColumns.length == 2 || orderedColumns.length == 1 ? "1 1 0%" : "0%",
+        // display: (orderedColumns.length == 2 || orderedColumns.length) == 1 && "flex",
+        // borderTopRightRadius: orderedColumns.length == 1 ? "8px" : orderedColumns.length == 2 && index == 1 ? "8px" : "0px"
       }}
 
       onClick={() => onClick(column.key)}

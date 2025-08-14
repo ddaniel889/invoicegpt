@@ -52,7 +52,9 @@ const NavigationPopups = ({
   seeBill,
   tableType,
   contactTableId,
-  assetTableId
+  assetTableId,
+  saveParameter,
+  showPopupNewAsset
   
 }) => {
   const components = [
@@ -92,6 +94,8 @@ const NavigationPopups = ({
           tableType={tableType}
           contactTableId={contactTableId}
           assetTableId={assetTableId}
+          saveParameter={saveParameter} 
+          showPopupNewAsset={showPopupNewAsset}
         />
       ),
     },

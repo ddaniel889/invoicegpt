@@ -37,7 +37,7 @@ import { ReactComponent as IconExploreCommunity } from "./assets/icon-explore-co
 import { ReactComponent as IconAsset } from "./assets/icon-asset.svg";
 import { ReactComponent as IconHelp } from "./assets/icon-help.svg";
 import { ReactComponent as IconMore } from "./assets/icon-more.svg";
-import { ReactComponent as IconPanel } from "./assets/icon-panel.svg";
+// import { ReactComponent as IconPanel } from "./assets/icon-panel.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconSuggestion } from "./assets/icon-suggestion.svg";
 import { ReactComponent as IconTable } from "./assets/icon-table.svg";
@@ -54,12 +54,13 @@ import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.sv
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../assets/tableIconDefault.svg";
-import { ReactComponent as TableIconAdd } from "../../assets/tableIconDefault.svg";
+import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault.svg";
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
+import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
 
 
@@ -113,12 +114,24 @@ const HomeExplorer = ({
             }
         }
     }, {
-        name: t('Panel'),
-        icon: <IconPanel />,
+        name: t('conversations'),
+        label: "Conversations",
+        icon: <IconChats />,
+        label: 200,
         action: () => {
-            navigate("/admin/home");
+            setIsOpen(true);
+            setActiveFileExplore(false);
+            navigate("/admin/chats");
         }
-    }, {
+    }
+    // , {
+    //     name: t('Panel'),
+    //     icon: <IconPanel />,
+    //     action: () => {
+    //         navigate("/admin/home");
+    //     }
+    // }
+    , {
         name: t('Workflows'),
         icon: <IconWorkflows />,
         label: 200,
@@ -133,34 +146,43 @@ const HomeExplorer = ({
             dispatch(setShowModal('selectAgent'));
         }
     }, {
-        name: t('conversations'),
-        label: "Conversations",
-        icon: <IconChats />,
-        label: 200,
-        action: () => {
-            setIsOpen(true);
-            setActiveFileExplore(false);
-            navigate("/admin/chats");
-        }
-    }, {
         name: t('docs'),
         label: "Documentos",
         icon: <IconDoc />,
         label: 10,
-        action: () => {
-            setIsOpen(true);
-
-            setActiveFileExplore(prev => !prev);
-        }
-    }, {
-        name: t('calendar'),
-        label: "Calendar",
-        icon: <IconCalendar />,
-        label: 2,
-        action: () => {
-            navigate("/admin/calendar");
-        }
-    }])
+        // Implementamos manejo de click y doble click
+        action: (() => {
+            let clickTimeout = null;
+            return () => {
+                if (clickTimeout !== null) {
+                    // Doble click detectado
+                    clearTimeout(clickTimeout);
+                    clickTimeout = null;
+                    // Buscamos en el localStorage la clave "lastPath" y la vaciamos
+                    navigate("/admin/panel/");
+                    dispatch(setCurrentPath(user.id + "/"));
+                    dispatch(setGlobalSearch(""))
+                } else {
+                    // Click simple detectado, esperamos por si hay doble click
+                    clickTimeout = setTimeout(() => {
+                        setIsOpen(true);
+                        setActiveFileExplore(prev => !prev);
+                        clickTimeout = null;
+                    }, 250); // 250ms es un tiempo estándar para distinguir doble click
+                }
+            };
+        })()
+    }
+    // , {
+    //     name: t('calendar'),
+    //     label: "Calendar",
+    //     icon: <IconCalendar />,
+    //     label: 2,
+    //     action: () => {
+    //         navigate("/admin/calendar");
+    //     }
+    // }
+])
 
     const [menuPoints, setMenuPoints] = useState([{
         name: t('newDocument'),
@@ -248,14 +270,16 @@ const HomeExplorer = ({
         action: () => {
             dispatch(setShowModal('automate'));
         }
-    }, {
-        name: t('newEvent'),
-        icon: <IconAddEvent />,
-        disabled: true,
-        action: () => {
-            navigate("/admin/calendar/week");
-        }
-    }])
+    }
+    // , {
+    //     name: t('newEvent'),
+    //     icon: <IconAddEvent />,
+    //     disabled: true,
+    //     action: () => {
+    //         navigate("/admin/calendar/week");
+    //     }
+    // }
+])
     const tablePagination = 5
     const [menuTable, setMenuTable] = useState(0)
     const [less, setLess] = useState([{

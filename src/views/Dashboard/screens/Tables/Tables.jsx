@@ -584,6 +584,7 @@ const Tables = () => {
             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
             tableId={currentTableId}
             tableType={currentTableType}
+            showPopupNewAsset={showPopupNewAsset}
           />
         </div>
         <div

@@ -46,6 +46,10 @@
   display: grid; */
   grid-template-rows: 1fr 40px;
   margin: 0px 6px 6px 0px;
+  >div{
+    overflow-y: auto;
+    height: calc(100% - 65px);
+  }
   select {
     padding: 0;
   }
@@ -194,6 +198,7 @@
 
 .footer {
   width: 100%;
+  height: fit-content !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;

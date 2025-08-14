@@ -1,9 +1,10 @@
 import React from 'react';
+import styles from './MessageAction.module.css';
 
 const MessageAction = ({ message }) => {
     return (
-        <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ""}`} >
-            {message.text.map((item, index) => (
+        <div className={`${styles.isAction} ${message?.text?.length >= 4 ? styles.big : ""}`} >
+            {message?.text?.map((item, index) => (
                 <div
                     key={index}
                     onMouseEnter={() => {

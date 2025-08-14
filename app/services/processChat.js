@@ -37,9 +37,6 @@ const sendTextData = async ({
     const tokensOutput = Array.from(tokenOutput1);
 
     const timestamp = new Date().toISOString()
-    console.log("selectedWorkspace desde chat", selectedWorkspace)
-    console.log("userId desde chat", userId)
-    console.log(userId, chatId)
 
     if (selectedWorkspace && chatId) {
       const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
@@ -82,8 +79,8 @@ const sendTextData = async ({
         ...(record ? { isRecord: record } : null),
         ...((type == "table" && typeof data == "object") ? { isTable: true } : {}),
         ...((type == "graph" && typeof data == "object") ? { isGraph: true } : {}),
-        ...((type == "action" && typeof data == "object") ? { isAction: true } : {}),
         ...((type == "api" && typeof data == "object") ? { isApi: true } : {}),
+        ...((type == "action") ? { isAction: true } : {}),
         ...((type == "online") ? { isOnline: true } : {}),
         ...((type == "automate") ? { isAutomate: true } : {}),
         ...((type == "active") ? { isActive: true } : {}),
@@ -91,6 +88,7 @@ const sendTextData = async ({
         ...((type == "audio") ? { isAudio: true } : {}),
         ...((type == "viewer") ? { isViewer: true } : {}),
         ...((type == "location") ? { isLocation: true } : {}),
+        ...((type == "token") ? { isToken: true } : {}),
       };
 
       chat.messages.push(message)
@@ -105,13 +103,13 @@ const sendTextData = async ({
 
     let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
-      return false
+      // return false
     }
     // else if (type === 'automate') {
     //   textChunk = data
     // } 
     else if (
-      (!text && data)
+(!text && data)
       // ||
       // type === 'app' ||
       // type === 'scraping' ||
@@ -152,10 +150,6 @@ const sendTextData = async ({
     ) {
       n = 2
     }
-
-
-
-
 
 
     for (let i = 0; i < n; i++) {
@@ -249,7 +243,7 @@ const sendRealTime = async ({
                 text += buffer
                 buffer = ''
               }
-              return;
+              // return;
             }
 
             try {
@@ -299,8 +293,8 @@ const sendRealTime = async ({
             }
           })
         }
-
-        res.end();
+// el res.end es para que el stream se cierre, lo dejo comentado por si acaso ya que estaba asi
+        // res.end();
         resolve({
           success: true,
           text: text

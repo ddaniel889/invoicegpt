@@ -72,6 +72,7 @@ const userSlices = createSlice({
     selectedAutomationDataSlice:"",
     roleAutomateSlice:"",
     selectedAutomateToDeleteSlice:"",
+    isEditingAutomation: 'chat',
     tutorialAgain:false,
     currentTableNew:[],
     tablesFiltered:[],
@@ -93,7 +94,9 @@ const userSlices = createSlice({
           selectedOption: action.payload.selectedOption,
           idWorkspace: action.payload.idWorkspace,
           currentChat: action.payload.currentChat,
-          agent: action.payload.agent
+          agent: action.payload.agent,
+          selectedOptionCommunity: action.payload.selectedOptionCommunity
+
         }
       } else {
         state.showModal = action.payload;
@@ -154,6 +157,9 @@ const userSlices = createSlice({
     },
     setTypeContentAutomateSlice: (state, action) => {
       state.typeContentAutomateSlice = action.payload;
+    },
+    setIsEditingAutomation: (state, action) => {
+      state.isEditingAutomation = action.payload;
     },
     setSelectedAutomationDataSlice: (state, action) => {
       state.selectedAutomationDataSlice = action.payload;
@@ -249,7 +255,7 @@ const userSlices = createSlice({
       .addCase(refreshTableInfo.fulfilled, (state, action) => {
         const updatedTable = action?.payload?.table;
         const index = state?.tablesSidebar?.findIndex(
-          (t) => t._id === updatedTable._id
+          (t) => t?._id === updatedTable?._id
         );
         if (index !== -1) {
           state.tablesSidebar[index] = {
@@ -418,6 +424,7 @@ export const { setuser,
   setSelectedAutomationDataSlice,
   setRoleAutomateSlice,
   setSelectedAutomateToDeleteSlice,
+  setIsEditingAutomation,
   setCurrentTableNew,
   setTutorialAgain,
   setGlobalSearch,

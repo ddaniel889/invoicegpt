@@ -11,7 +11,7 @@ const createWorkspaceController = async (req, res) => {
   try {
     const { workspace, createdBy, owner } = req.body;
     if (!workspace || typeof workspace !== "object") {
-      return res.status(400).json({ message: "Invalid workspace data." });
+      return res.status(400).json({ message: "Datos de workspace inválidos." });
     }
 
     const db = await connectDB("db_workspaces"); // usa el nombre correcto de tu base
@@ -36,14 +36,68 @@ const createWorkspaceController = async (req, res) => {
       ],
     };
 
+    // Insertar el nuevo workspace
     await db.insert(newWorkspace);
+
+    // Conectar a la base de cuentas
+    const dbAccounts = await connectDB("db_accounts");
+
+    // Buscar la cuenta que coincida con el email del owner
+    let account;
+    try {
+      // Buscar por índice de email (si existe) o recorrer todos los documentos
+      // Aquí se asume que el campo es "email" en la cuenta
+      const selector = {
+        selector: {
+          email: owner?.email
+        },
+        limit: 1
+      };
+      const result = await dbAccounts.find(selector);
+      account = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+    } catch (err) {
+      console.error("Error buscando la cuenta del owner:", err);
+      account = null;
+    }
+
+    if (account) {
+      // Inicializar los campos si no existen
+      if (!Array.isArray(account.workspacesOwner)) {
+        account.workspacesOwner = [];
+      }
+      if (!Array.isArray(account.workspacesMember)) {
+        account.workspacesMember = [];
+      }
+
+      // Agregar el id del nuevo workspace a workspacesOwner y workspacesMember si corresponde
+      if (!account.workspacesOwner.includes(newWorkspace._id)) {
+        account.workspacesOwner.push(newWorkspace._id);
+      }
+      if (!account.workspacesMember.includes(newWorkspace._id)) {
+        account.workspacesMember.push(newWorkspace._id);
+      }
+
+      // Actualizar la cuenta en la base de datos
+      try {
+        await dbAccounts.insert({
+          ...account,
+          _rev: account._rev
+        });
+      } catch (err) {
+        console.error("Error actualizando la cuenta con los workspaces:", err);
+        // No retornamos error, solo lo notificamos en consola
+      }
+    } else {
+      console.warn("No se encontró la cuenta del owner para actualizar los workspaces.");
+    }
+
     res.status(201).json({
-      message: "Workspace created successfully.",
+      message: "Workspace creado exitosamente.",
       workspace: newWorkspace,
     });
   } catch (error) {
-    console.error("Error creating workspace:", error);
-    res.status(500).json({ message: "Internal server error." });
+    console.error("Error creando workspace:", error);
+    res.status(500).json({ message: "Error interno del servidor." });
   }
 };
 
@@ -101,15 +155,33 @@ const getWorkspacesByMemberController = async (req, res) => {
     const { userId } = req.params;
     const { search } = req.query;
     if (!userId) {
-      return res.status(400).json({ message: "Missing userId parameter." });
+      return res.status(400).json({ message: "Falta el parámetro userId." });
     }
 
-    const db = await connectDB("db_workspaces");
+    // Primero, buscar la cuenta del usuario para obtener los IDs de workspaces donde es miembro
+    const accountsDb = await connectDB("db_accounts");
+    const userAccount = await accountsDb.get(userId).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!userAccount) {
+      return res.status(404).json({ message: "Usuario no encontrado." });
+    }
+
+    const workspacesMember = Array.isArray(userAccount.workspacesMember)
+      ? userAccount.workspacesMember
+      : [];
+
+    if (workspacesMember.length === 0) {
+      return res.status(200).json({ workspaces: [] });
+    }
+
+    // Ahora buscar los workspaces cuyos _id estén en el arreglo workspacesMember
+    const workspacesDb = await connectDB("db_workspaces");
 
     let selector = {
-      members: {
-        $elemMatch: { _id: userId },
-      },
+      _id: { $in: workspacesMember },
     };
 
     // Aplica búsqueda por título usando regex (case-insensitive)
@@ -119,10 +191,12 @@ const getWorkspacesByMemberController = async (req, res) => {
       };
     }
 
-    const result = await db.find({
+    const result = await workspacesDb.find({
       selector,
       limit: 999999,
     });
+
+    // Buscar el currentMember para cada workspace (opcional, para mantener compatibilidad)
     const workspaces = (result.docs || []).map((workspace) => {
       const members = Array.isArray(workspace.members) ? workspace.members : [];
       const currentMember = members.find((m) => m._id === userId) || null;
@@ -136,8 +210,8 @@ const getWorkspacesByMemberController = async (req, res) => {
       workspaces,
     });
   } catch (error) {
-    console.error("Error fetching workspaces by member:", error);
-    res.status(500).json({ message: "Internal server error." });
+    console.error("Error al obtener workspaces por miembro:", error);
+    res.status(500).json({ message: "Error interno del servidor." });
   }
 };
 
@@ -349,20 +423,21 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
 const updateMemberStatusController = async (req, res) => {
   try {
     const { userId, workspaceId, type } = req.body;
- 
+
     if (!userId || !workspaceId || !type) {
       return res
         .status(400)
-        .json({ message: "userId, workspaceId and type are required." });
+        .json({ message: "userId, workspaceId y type son requeridos." });
     }
 
     if (!["denied", "accepted"].includes(type)) {
       return res
         .status(400)
-        .json({ message: "type must be either 'denied' or 'accepted'." });
+        .json({ message: "type debe ser 'denied' o 'accepted'." });
     }
 
     const workspacesDb = await connectDB("db_workspaces");
+    const accountsDb = await connectDB("db_accounts");
 
     // Obtener workspace
     const workspaceDoc = await workspacesDb.get(workspaceId).catch((err) => {
@@ -371,7 +446,7 @@ const updateMemberStatusController = async (req, res) => {
     });
 
     if (!workspaceDoc) {
-      return res.status(404).json({ message: "Workspace not found." });
+      return res.status(404).json({ message: "Workspace no encontrado." });
     }
 
     const existingMembers = Array.isArray(workspaceDoc.members)
@@ -382,12 +457,13 @@ const updateMemberStatusController = async (req, res) => {
     if (memberIndex === -1) {
       return res
         .status(404)
-        .json({ message: "Member not found in workspace." });
+        .json({ message: "Miembro no encontrado en el workspace." });
     }
 
     const updatedMembers = [...existingMembers];
     let shouldIncrement = false;
     if (type === "denied") {
+      // Aquí podrías manejar lógica adicional si quieres para denegar
     } else if (type === "accepted") {
       const member = { ...updatedMembers[memberIndex] };
 
@@ -409,6 +485,40 @@ const updateMemberStatusController = async (req, res) => {
       if (!historical.includes(userId)) {
         shouldIncrement = true;
       }
+
+      // --- Aquí se actualiza la cuenta del usuario en db_accounts ---
+      try {
+        // Buscar la cuenta por userId
+        const selector = {
+          selector: {
+            _id: userId
+          },
+          limit: 1
+        };
+        const result = await accountsDb.find(selector);
+        let account = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+
+        if (account) {
+          if (!Array.isArray(account.workspacesMember)) {
+            account.workspacesMember = [];
+          }
+          if (!account.workspacesMember.includes(workspaceId)) {
+            account.workspacesMember.push(workspaceId);
+          }
+          // Actualizar la cuenta en la base de datos
+          await accountsDb.insert({
+            ...account,
+            _rev: account._rev
+          });
+        } else {
+          // Si no existe la cuenta, podrías crearla o solo notificar
+          console.warn("No se encontró la cuenta del usuario para actualizar workspacesMember.");
+        }
+      } catch (err) {
+        console.error("Error actualizando workspacesMember en la cuenta:", err);
+        // No retornamos error, solo lo notificamos en consola
+      }
+      // --- Fin actualización db_accounts ---
     }
 
     // Preparar histórico (solo se agrega en accepted si no estaba)
@@ -436,12 +546,12 @@ const updateMemberStatusController = async (req, res) => {
     await workspacesDb.insert(updatedWorkspace);
 
     res.status(200).json({
-      message: "Member update applied.",
+      message: "Actualización de miembro aplicada.",
       workspace: updatedWorkspace,
     });
   } catch (error) {
-    console.error("Error updating member status:", error);
-    res.status(500).json({ message: "Internal server error." });
+    console.error("Error actualizando el estado del miembro:", error);
+    res.status(500).json({ message: "Error interno del servidor." });
   }
 };
 
@@ -450,7 +560,7 @@ const deleteWorkspaceController = async (req, res) => {
   try {
     const { workspaceId } = req.params;
     if (!workspaceId) {
-      return res.status(400).json({ message: "Missing workspaceId parameter." });
+      return res.status(400).json({ message: "Falta el parámetro workspaceId." });
     }
 
     const db = await connectDB("db_workspaces");
@@ -465,6 +575,7 @@ const deleteWorkspaceController = async (req, res) => {
       });
     }
 
+    // Obtener el documento del workspace
     const doc = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) {
         return null;
@@ -476,6 +587,76 @@ const deleteWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace no encontrado." });
     }
 
+    // --- Eliminar el workspaceId del campo workspacesMember de cada miembro ---
+    const members = Array.isArray(doc.members) ? doc.members : [];
+    const accountsDb = await connectDB("db_accounts");
+
+    for (const member of members) {
+      const memberId = member._id;
+      if (!memberId) continue;
+
+      // Buscar la cuenta del miembro
+      const account = await accountsDb.get(memberId).catch((err) => {
+        if (err.statusCode === 404) return null;
+        throw err;
+      });
+
+      let debeActualizar = false;
+      let newWorkspacesMember = account && Array.isArray(account.workspacesMember)
+        ? account.workspacesMember.filter(id => id !== workspaceId)
+        : undefined;
+      let newWorkspacesOwner = account && Array.isArray(account.workspacesOwner)
+        ? account.workspacesOwner.filter(id => id !== workspaceId)
+        : undefined;
+
+      // Verificar si hay cambios en workspacesMember
+      if (
+        account &&
+        Array.isArray(account.workspacesMember) &&
+        newWorkspacesMember.length !== account.workspacesMember.length
+      ) {
+        debeActualizar = true;
+      }
+
+      // Verificar si hay cambios en workspacesOwner
+      if (
+        account &&
+        Array.isArray(account.workspacesOwner) &&
+        newWorkspacesOwner.length !== account.workspacesOwner.length
+      ) {
+        debeActualizar = true;
+      }
+
+      if (account && debeActualizar) {
+        await accountsDb.insert({
+          ...account,
+          workspacesMember: newWorkspacesMember !== undefined ? newWorkspacesMember : account.workspacesMember,
+          workspacesOwner: newWorkspacesOwner !== undefined ? newWorkspacesOwner : account.workspacesOwner,
+          _rev: account._rev
+        });
+      }
+    }
+    // --- Fin actualización de cuentas de miembros y owners ---
+
+    // También eliminar el workspaceId del campo workspacesOwner del owner original (createdBy)
+    if (doc.createdBy) {
+      const ownerAccount = await accountsDb.get(doc.createdBy).catch((err) => {
+        if (err.statusCode === 404) return null;
+        throw err;
+      });
+      if (ownerAccount && Array.isArray(ownerAccount.workspacesOwner)) {
+        const newWorkspacesOwner = ownerAccount.workspacesOwner.filter(id => id !== workspaceId);
+        if (newWorkspacesOwner.length !== ownerAccount.workspacesOwner.length) {
+          await accountsDb.insert({
+            ...ownerAccount,
+            workspacesOwner: newWorkspacesOwner,
+            _rev: ownerAccount._rev
+          });
+        }
+      }
+    }
+
+    // Eliminar el workspace
     await db.destroy(workspaceId, doc._rev);
 
     return res.status(200).json({ message: "Workspace eliminado exitosamente." });

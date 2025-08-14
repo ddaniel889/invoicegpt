@@ -717,12 +717,12 @@ const TableSkeleton = ({
           <div
             style={{
               marginBottom: '10px',
-              display: "none"
+              // display: "none"
             }}
           >
             <button
               onClick={() => setShowColumnInputs(!showColumnInputs)}
-              className={`column-config-btn ${showColumnInputs ? 'showing' : 'hidden'}`}
+              className={`column-config-btn ${showColumnInputs ? 'showing' : ''}`}
             >
               {showColumnInputs ? '✕ Ocultar' : '⚙️ Configurar Columnas'}
             </button>
@@ -788,7 +788,7 @@ const TableSkeleton = ({
 
 
           <div
-            style={{ display: "none" }}
+            // style={{ display: "none" }}
             className="operation-selector">
             <button
               onClick={() => setSelectedOperation('sum')}

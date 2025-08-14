@@ -14,7 +14,7 @@ import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
-import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg";
+import  IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
 
 import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
@@ -88,6 +88,7 @@ import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton2";
 import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
@@ -102,7 +103,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
-  const [selectedAgent, setSelectedAgent] = useState({});
+
+  
+  const {
+    selectedAgent, searchTerm: searchTermState
+  } = useSelector((state) => state.chat);
+
+  // const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -422,6 +429,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
 
   useEffect(() => {
+    console.log('roleAutomateSlice', roleAutomateSlice)
     roleAutomateSlice && setRoleAutomate(roleAutomateSlice)
   }, [roleAutomateSlice])
 
@@ -676,8 +684,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     dispatch(
       getAgentById({
         idSelectedAgent: agentId,
-        setUserData: setSelectedAgent,
-        setlanguage: () => { },
       })
     );
 
@@ -705,12 +711,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       let final = "";
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
+          console.log('event.results[i][0].transcript', event.results[i][0].transcript)
           final += event.results[i][0].transcript;
         } else {
           interimTranscript += event.results[i][0].transcript;
         }
       }
       if (final) {
+        console.log('final', final)
         setFinalTranscript((prev) => {
           const updated = prev + final;
           finalTranscriptRef.current = updated;
@@ -751,7 +759,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       return
     }
 
-    if (selectedAgent?._id) {
+    if (selectedAgent&&selectedAgent?._id) {
       console.log('si hay agenteeee')
       const navigationState = {
         rowId: transcript,
@@ -760,9 +768,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       console.log('🎤 Enviando navegación con estado:', navigationState);
       console.log('🎤 URL de destino:', `/admin/chat/${selectedAgent._id}`);
       
-      // navigate(`/admin/chat/${selectedAgent._id}`, {
-      //   state: navigationState,
-      // });
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: navigationState,
+      });
       setFinalTranscript("");
       finalTranscriptRef.current = "";
     } else {
@@ -1096,7 +1104,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [modalOpen, showModal, dispatch]);
 
 
-  const [isOpenNews, setIsOpenNews] = useState(false);
+  const [isOpenNews, setIsOpenNews] = useState(() => {
+    const stored = localStorage.getItem('isOpenNews');
+    if (stored === 'true') return true;
+    if (stored === 'false') return false;
+    return window.location.pathname.includes('/news');
+  });
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
@@ -1128,19 +1141,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useEffect(() => {
-    console.log('isOpenNews', isOpenNews)
-    const localStorageNews = localStorage.getItem('isOpenNews')
-
-    if (localStorageNews == "true" || isOpenNews == true) {
-      setIsOpenNews(true)
-      // dispatch(setShowModal('news'))
-      localStorage.setItem('isOpenNews', "true")
-    } else if (localStorageNews == "false") {
-      // dispatch(setShowModal(false))
-      setIsOpenNews(false)
-      localStorage.setItem('isOpenNews', "false")
+    if (isOpenNews) {
+      localStorage.setItem('isOpenNews', 'true');
+      if (!location.pathname.includes('/news')) {
+        navigate('/news');
+      }
+    } else {
+      localStorage.setItem('isOpenNews', 'false');
     }
-  }, [isOpenNews])
+  }, [isOpenNews]);
+
+  useEffect(() => {
+    if (location.pathname.includes('/news')) {
+      if (!isOpenNews) setIsOpenNews(true);
+    }
+  }, [location.pathname]);
 
 
   const [selected, setSelected] = useState(1)
@@ -1200,6 +1215,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     
     return null; // Retorna null si no hay nada después de /admin/
   };
+
+  console.log('finalTranscript', finalTranscript)
 
   return (
     <>
@@ -1266,8 +1283,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             ) : (
               <div className={styles.workspaceContainer}>
-                <div>
-                  <IconWorkspace />
+                <div className={styles.workspaceImage}>
+                  <img src={workspaceSelected?.image || IconWorkspace} alt="" />
+                  {/* <IconWorkspace /> */}
                 </div>
                 <b>
                   {workspaceSelected?.title || 'FacturaGPT'}
@@ -1299,6 +1317,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 placeholder={`Buscar documentos, contactos, activos y otras tablas`}
                 onFocus={() => setIsFocus(true)}
                 onBlur={() => setIsFocus(false)}
+                autoComplete="off"
               />
               <div>
                 /
@@ -1570,18 +1589,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </a>
             </HelpPopup>
 
-            <HelpPopup helpId="1-6">
-              <a
-                onClick={() => {
-                  setFromPath("news");
-                  setIsOpenNews(true);
-                }}
-                className={fromPath.includes("news") ? styles.active : ""}
-                data-tooltip={t("news")}
-              >
-                <IconNews />
-              </a>
-            </HelpPopup>
+         
             <HelpPopup helpId="1-1">
               <a
                 onClick={() => {
@@ -1597,7 +1605,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 <ChatIcon />
               </a>
             </HelpPopup>
-            <HelpPopup helpId="1-7">
+            {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
+              <HelpPopup helpId="1-7">
               <a
                 href="#!"
                 onClick={handleClick}
@@ -1609,9 +1618,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 className={voiceChat ? "active" : ""}
                 data-tooltip="Voice Chat"
                 style={{ cursor: "pointer" }}
+                >
+                  <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+                  {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+                </a>
+              </HelpPopup>
+            )}
+            <HelpPopup helpId="1-6">
+              <a
+                onClick={() => {
+                  setFromPath("news");
+                  setIsOpenNews(true);
+                }}
+                className={fromPath.includes("news") ? styles.active : ""}
+                data-tooltip={t("news")}
               >
-                <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
-                {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+                <IconNews />
               </a>
             </HelpPopup>
 
@@ -1840,6 +1862,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           father={"logout"}
         />
       )}
+      {showModal == 'infoExploreCommunity' && (
+        <InfoExploreCommunity
+          close={() => dispatch(setShowModal(false))}
+        />
+      )}
 
       {showModal == 'deleteChats' && (
         <DeleteChatAgents
@@ -2014,7 +2041,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
 
-
+ 
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
@@ -2024,7 +2051,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           type={typeContentAutomate}
           isAnimating={isAnimating}
           selectedAgent={selectedAgent}
-          setSelectedAgent={setSelectedAgent}
           showSelectAgent={showSelectAgent}
           setShowSelectAgent={setShowSelectAgent}
           typeVariableModal={typeVariableModal}

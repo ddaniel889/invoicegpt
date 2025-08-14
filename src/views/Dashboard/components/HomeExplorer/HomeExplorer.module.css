@@ -71,8 +71,8 @@
             list-style: none;
             padding: 0;
             width: 100%;
-            margin:0px
-          }
+            margin: 0px
+        }
 
         .menuItem {
             position: relative;
@@ -98,7 +98,8 @@
                 font-size: 10px;
                 color: var(--black);
                 margin-left: auto;
-                background: var(--_10a37f-background);
+                background-color: var(--_10a37f-background);
+                color: var(--white);
                 margin: 0px;
                 margin-left: auto;
                 padding: 2px 4px;
@@ -122,7 +123,7 @@
                     width: 21px;
                     height: 21px;
                     position: relative;
-                    fill:var(--black);
+                    fill: var(--black);
                     color: var(--black);
 
                     /* fill: var( );
@@ -134,17 +135,18 @@
                 }
 
 
-                label{
-                        position: absolute;
-                            bottom: 0;
-                            right: 0;
+                label {
+                    position: absolute;
+                    bottom: 0;
+                    right: 0;
                 }
 
             }
 
-            .iconTable{
+            .iconTable {
                 color: var(--black);
             }
+
             .iconTable path:last-child {
                 fill: var(--white);
             }
@@ -183,7 +185,7 @@
 
 
         .menuItemIcon {
-            &:hover{
+            &:hover {
                 background: var(--f5-background);
             }
         }
@@ -201,8 +203,8 @@
 
 .tooltip {
     display: none;
-    background:var(--white);
-    color: var(--black);
+    background: var(--black);
+    color: var(--white);
     font-size: 12px;
     padding: 2px 5px;
     border-radius: 6px;

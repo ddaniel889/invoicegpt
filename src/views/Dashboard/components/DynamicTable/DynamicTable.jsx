@@ -81,19 +81,29 @@ useEffect(() => {
  setColumnOrder(initialOrder)
 }, [id]);
 
+const [activeId, setActiveId] = useState(null)
+const [overId, setOverId] = useState(null)
 
 const handleDragEnd = (event) => {
     const { active, over } = event;
+    console.log('active', active)
+    console.log('over', over)
 
   if (!active || !over) return;
+  console.log('active', active.id)
+  console.log('over', over.id)
 
   const activeIndex = columnOrder.indexOf(active.id);
   const overIndex = columnOrder.indexOf(over.id);
 
 
+
+
   if (activeIndex === -1 || overIndex === -1) return;
 
   if (active.id !== over.id) {
+    setActiveId(active.id)
+    setOverId(over.id)
     setColumnOrder((items) => arrayMove(items, activeIndex, overIndex));
   }
 };
@@ -159,8 +169,9 @@ useEffect(() => {
 }, [tableView]);
 
   useEffect(()=> {
+    console.log('orderedColumns', orderedColumns)
     if(tableView){
-      setOrderedTable && setOrderedTable(orderedColumns,"",tableId )
+      setOrderedTable && setOrderedTable(orderedColumns,"",tableId,activeId,overId )
     }
   },[columnOrder])
 
@@ -419,9 +430,18 @@ useEffect(() => {
            
           }}>
         <thead className={showThead ? styles.theadShowThead : styles.theadHideThead}>
-          <tr>
+          <tr style={{
+            // width: orderedColumns.length == 2 ?  "300%" : orderedColumns.length == 1 ? "200%" : "1px",
+            // display: (orderedColumns.length == 2 || orderedColumns.length == 1 ) && "flex"
+            }}>
             {!hideCheckbox && (
-              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px", width:"40px" }}>
+              <th style={{ 
+                // minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
+                minWidth: "20px",
+                padding: "4px 0px 4px 18px", 
+                // width: orderedColumns.length <= 2 ? "30px" : "1px" 
+                width: "20px"
+              }}>
                 <div className={styles.inputWrapperHover}>
                   <input
                     ref={inputRef}
