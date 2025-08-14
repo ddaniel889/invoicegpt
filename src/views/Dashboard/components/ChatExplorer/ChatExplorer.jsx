@@ -78,6 +78,7 @@ const ChatExplorer = ({
 
 
 
+
   useEffect(() => {
     setSearchTerm(globalSearch)
   },[globalSearch])
@@ -98,6 +99,137 @@ const ChatExplorer = ({
     }
     fn();
   }, [agentIdParam]);
+  const [selectedOption, setSelectedOption] = useState(false);
+  
+  // Ref para los botones moreButton de cada agente
+  const moreButtonRefs = useRef({});
+  
+  // Ref para los botones moreButton de cada chat
+  const chatMoreButtonRefs = useRef({});
+
+  // Funciones para context menus
+  const handleContextMenuContainer = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Simular el comportamiento de crear nuevo agente
+    // Usar la misma posición que el click
+    setSelectedOption({
+      type: 'container',
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
+
+  // Context menu para el contenedor de chats
+  const handleContextMenuChatsContainer = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    setSelectedOption({
+      type: 'chatsContainer',
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
+
+  // Context menu para chats individuales
+  const handleContextMenuChat = (e, chat) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Obtener la posición del botón moreButton del chat específico
+    const chatMoreButtonRef = chatMoreButtonRefs.current[chat.id];
+    let top, left;
+    
+    if (chatMoreButtonRef) {
+      // Usar la posición del botón moreButton
+      const rect = chatMoreButtonRef.getBoundingClientRect();
+      const popupHeight = 120;
+      
+      // Calcular posición vertical
+      if (rect.bottom + popupHeight > window.innerHeight) {
+        top = rect.top - popupHeight + 15;
+      } else {
+        top = rect.bottom;
+      }
+      
+      // Usar la posición horizontal del botón
+      left = rect.left;
+    } else {
+      // Fallback: usar la posición del mouse si no hay ref
+      top = e.clientY;
+      left = e.clientX;
+    }
+
+    setSelectedOption({
+      chat,
+      x: left,
+      y: top,
+    });
+  };
+
+  // Utiliza la misma lógica que handleOptionsClick de FileExplorer.jsx para calcular la posición del menú contextual
+  const handleContextMenuAgent = (e, agent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Obtener la posición del botón moreButton del agente específico
+    const moreButtonRef = moreButtonRefs.current[agent._id];
+    let top, left;
+    
+    if (moreButtonRef) {
+      // Usar la posición del botón moreButton
+      const rect = moreButtonRef.getBoundingClientRect();
+      const popupHeight = 120;
+      
+      // Calcular posición vertical
+      if (rect.bottom + popupHeight > window.innerHeight) {
+        top = rect.top - popupHeight + 15;
+      } else {
+        top = rect.bottom;
+      }
+      
+      // Usar la posición horizontal del botón
+      left = rect.left;
+    } else {
+      // Fallback: usar la posición del mouse si no hay ref
+      top = e.clientY;
+      left = e.clientX;
+    }
+
+    setSelectedOption({
+      agent,
+      x: left,
+      y: top,
+    });
+  };
+
+
+
+  // Cerrar selectedOption cuando se hace click fuera o se presiona Escape
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (selectedOption && !event.target.closest(`.${styles.menuOptions}`)) {
+        setSelectedOption(null);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && selectedOption) {
+        setSelectedOption(null);
+      }
+    };
+
+    // Usar mousedown en lugar de click para evitar conflictos
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedOption]);
 
   useEffect(() => {
     if (selectedAgent) {
@@ -140,7 +272,7 @@ const ChatExplorer = ({
           return acc;
         }, {})
       );
-
+console.log('sortChat',sortChat)
   const searchInputRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
@@ -199,21 +331,8 @@ const ChatExplorer = ({
   const [swiped, setSwiped] = useState(false);
 
 
-  const [selectedOption, setSelectedOption] = useState(false);
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (selectedOption && !event.target.closest(`.${styles.menuOptions}`)) {
-        setSelectedOption(null);
-      }
-    };
 
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [selectedOption]);
 
 
   const {
@@ -413,6 +532,8 @@ const ChatExplorer = ({
 
   }
 
+  console.log('agent',agent)
+  console.log('chatList',chatList)
 
   return (
     <div
@@ -429,7 +550,7 @@ const ChatExplorer = ({
       >
       
 
-        <div className={styles.chatsContainer}>
+                 <div className={styles.chatsContainer} onContextMenu={handleContextMenuChatsContainer}>
           {selectedAgent && (
             <>
               <div className={styles.goToAgents}>
@@ -500,15 +621,15 @@ const ChatExplorer = ({
                   else if (group >= 30 && group < 60)
                     groupTitle = t("lastMonth");
                   else if (group >= 60) groupTitle = t("severalMonthAgo");
-
+console.log('chatArray',chatArray)
                   const filteredChats = chatArray.filter(
                     (chat) =>
-                      chat.agent === selectedAgent._id &&
+                      chat.agent === agent._id &&
                       (chat.name || "")
                         .toLowerCase()
                         .includes(searchTerm.toLowerCase())
                   );
-
+console.log('filteredChats',filteredChats)
                   if (filteredChats.length === 0) return null;
 
                   return (
@@ -521,17 +642,18 @@ const ChatExplorer = ({
 
                           .sort((a, b) => b.pinned - a.pinned)
                           .map((chat) => (
-                            <li
-                              key={chat.id}
-                              className={`${chatId === chat.id ? styles.active : ""}`}
-                              onClick={() => {
-                                localStorage.setItem("selectedChatId", chat.id);
-                                dispatch(setGlobalSearch(""))
-                                navigate(
-                                  `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
-                                );
-                              }}
-                            >
+                                                         <li
+                               key={chat.id}
+                               className={`${chatId === chat.id ? styles.active : ""}`}
+                               onClick={() => {
+                                 localStorage.setItem("selectedChatId", chat.id);
+                                 dispatch(setGlobalSearch(""))
+                                 navigate(
+                                   `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
+                                 );
+                               }}
+                               onContextMenu={(e) => handleContextMenuChat(e, chat)}
+                             >
                               {selectedChat != chat?.id ? (
                                 <>
                                   <span>
@@ -577,17 +699,18 @@ const ChatExplorer = ({
                                 />
                               )}
                               <div className={styles.chatMenuSettings}>
-                                <button
-                                  className={styles.moreButton}
-                                  onClick={(e) => {
-                                    setOptionsSelectedAgent(false);
-                                    setSelectedOption({
-                                      chat,
-                                      x: e.clientX,
-                                      y: e.clientY,
-                                    });
-                                  }}
-                                >
+                                                                 <button
+                                   ref={(el) => (chatMoreButtonRefs.current[chat.id] = el)}
+                                   className={styles.moreButton}
+                                   onClick={(e) => {
+                                     setOptionsSelectedAgent(false);
+                                     setSelectedOption({
+                                       chat,
+                                       x: e.clientX,
+                                       y: e.clientY,
+                                     });
+                                   }}
+                                 >
 
                                   <div className={styles.dotsWrapperHoverHorizontal}>
                                     <img src={horizontalDots} alt="horizontalDots" />
@@ -608,7 +731,7 @@ const ChatExplorer = ({
           )}
 
           {!selectedAgent && (
-            <div className={styles.agentsContainer}>
+            <div className={styles.agentsContainer} onContextMenu={handleContextMenuContainer}>
               {filteredAgents?.length > 0 ? (
                 <ul>
                   {[...filteredAgents]
@@ -625,6 +748,7 @@ const ChatExplorer = ({
                           localStorage.removeItem("selectedChatId");
                           navigate(`/admin/chat/${agent._id}`);
                         }}
+                        onContextMenu={(e) => handleContextMenuAgent(e, agent)}
                       >
                         <div className={styles.agentInfo}>
                           <img src={agent?.image || ImageEmpty} alt="" />
@@ -644,6 +768,7 @@ const ChatExplorer = ({
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
+                            ref={(el) => (moreButtonRefs.current[agent._id] = el)}
                             className={styles.moreButton}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -683,6 +808,7 @@ const ChatExplorer = ({
                           localStorage.removeItem("selectedChatId");
                           navigate(`/admin/chat/${agent._id}`);
                         }}
+                        onContextMenu={(e) => handleContextMenuAgent(e, agent)}
                       >
                         <div className={styles.agentInfo}>
                           <img src={agent?.image || ImageEmpty} alt="" />
@@ -702,6 +828,7 @@ const ChatExplorer = ({
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
+                            ref={(el) => (moreButtonRefs.current[agent._id] = el)}
                             className={styles.moreButton}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -737,7 +864,40 @@ const ChatExplorer = ({
               left: selectedOption.x,
             }}
           >
-            {!selectedAgent || optionsSelectedAgent ? (
+                         {selectedOption?.type === 'container' ? (
+               <>
+                 <li
+                   onClick={() => {
+                     setSelectedOption(null);
+                     // Navegar a crear nuevo agente
+                     navigate('/admin/bot');
+                   }}
+                 >
+                   {t('newAgent')}
+                 </li>
+               </>
+             ) : selectedOption?.type === 'chatsContainer' ? (
+               <>
+                 <li
+              onClick={async () => {
+           console.log('chatList',chatList)
+                dispatch(setShowModal({
+                 modal: 'deleteChats',
+                 type: 'emptyAgent',
+                 variant: 'confirm',
+                 chatList: chatList,
+                  agent: selectedAgent
+               }))
+               dispatch(setGlobalSearch(""))
+                // dispatch(setEmptyChat("all"))
+                // setSelectedOption(null);
+               }}
+                 >
+                   {t('emptyAgent')}
+                 </li>
+                
+               </>
+             ) : !selectedAgent || optionsSelectedAgent ? (
               <>
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
 
@@ -873,6 +1033,8 @@ const ChatExplorer = ({
             )}
           </ul>
         )}
+
+
           <div 
             className={styles.newChatContainer}
             style={{
@@ -902,6 +1064,8 @@ const ChatExplorer = ({
           </button>
         </div>
         </div>
+
+
 
       </div>
     </div>

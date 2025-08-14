@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./CreateFolderModal.module.css";
 import { useSelector, useDispatch } from "react-redux";
-import { createFolder } from "../../../../actions/scaleway";
+import { createFolder, getUserFiles } from "../../../../actions/scaleway";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import InputComponent from "../InputComponent/InputComponent";
@@ -25,8 +25,14 @@ const CreateFolderModal = ({
 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
-  const { createFolderLoading } = useSelector((state) => state.scaleway);
+  const { createFolderLoading ,currentPath} = useSelector((state) => state.scaleway);
   const { t } = useTranslation("navbarAdmin");
+  
+  const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
+
 
   const [isClosing, setIsClosing] = useState(false);
   const [folderName, setFolderName] = useState("");
@@ -59,7 +65,9 @@ const CreateFolderModal = ({
       : `${location}/${folderName}`;
 
     try {
-      dispatch(createFolder({ folderPath: fullPath }));
+     await  dispatch(createFolder({ folderPath: fullPath }));
+      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,currentPath })).unwrap();
+      
       setFolderName("");
       handleClose();
     } catch (error) {
