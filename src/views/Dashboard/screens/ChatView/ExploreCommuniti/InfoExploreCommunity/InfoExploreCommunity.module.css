@@ -199,3 +199,82 @@
     align-items: center;
     
 }
+
+/* Contenedor del carousel */
+.carouselContainer {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+/* 
+Para lograr un carrusel infinito sin espacio en blanco al final, 
+debes duplicar los elementos del carrusel en el HTML/JSX.
+El CSS solo anima el contenedor, pero el truco es que el contenido se repite.
+La animación debe moverse solo la mitad del ancho total (es decir, el ancho de los elementos originales).
+*/
+
+.recommendationsContent{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    width: max-content; /* Permitir que el contenido se expanda */
+    transition: transform 0.1s ease-out; /* Transición suave para el drag */
+    
+    /* Removemos la animación CSS automática ya que ahora se controla con JavaScript */
+    /* animation: scrollLeftInfinite 30s linear infinite; */
+    
+    /* Pausar animación en hover */
+    &:hover {
+        /* animation-play-state: paused; */
+    }
+    
+    .recommendationItem{
+        background-color: #ECECEC;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 12px;
+        min-width: 200px; /* Ancho fijo para cada item */
+        flex-shrink: 0; /* Evitar que se comprima */
+        .info{
+            .title{
+
+            }
+            .pages{
+                font-size: 13px;
+            }
+            .authorInfo{
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                color: #8F8F8F;
+            }
+        }
+        p{
+            margin: 0;
+        }
+        .imageDefault{
+            width: 40px;
+            height: 40px;
+            background-color: #fff;
+            border-radius: 12px;
+        }
+    }
+}
+
+/* 
+Keyframes para la animación infinita del carousel.
+El 100% debe ser el ancho de los elementos originales (la mitad si duplicas el contenido).
+Por ejemplo, si duplicas los elementos en el HTML, el 100% será -50%.
+*/
+@keyframes scrollLeftInfinite {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}

@@ -1264,3 +1264,9 @@ input[type="checkbox"]{
     color: #888787;
   }
 }
+
+.wantCreateWorkspaceHeader{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

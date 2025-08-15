@@ -433,3 +433,8 @@
 	color: var(--white-color);
 	border-radius: 2px;
 }
+
+.previousNextMonth{
+	/* background-color: red ; */
+	opacity: 0.3;
+}

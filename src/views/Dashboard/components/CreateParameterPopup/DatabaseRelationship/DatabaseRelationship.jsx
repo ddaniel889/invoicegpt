@@ -86,7 +86,23 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           </div>
         ))}
       </div>
-
+      <div className={styles.wantCreateWorkspace}>
+           <div className={styles.wantCreateWorkspaceHeader}>
+           <IconAdvertency />
+            <div className={styles.wantCreateWorkspaceContent}>
+              <p>{t("wantCreateWorkspace")}</p>
+              <span>{t("wantCreateWorkspaceDescription")}</span>
+              <div className={styles.wantCreateWorkspaceIcons}>
+                <div>
+                  <IconGmailCircle />
+                </div>
+                <IconOutlookCircle />
+                <IconWhatsappCircle />
+              </div>
+            </div>
+           </div>
+            <Button>{t("yesCreateWorkspace")}</Button>
+          </div>
       <BasicAdvancedSelector
         selectedMode={parameterData.modeRelationship || "basic"}
         onModeChange={(mode) =>
@@ -131,21 +147,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
             />
           )}
 
-          <div className={styles.wantCreateWorkspace}>
-            <IconAdvertency />
-            <div className={styles.wantCreateWorkspaceContent}>
-              <p>{t("wantCreateWorkspace")}</p>
-              <span>{t("wantCreateWorkspaceDescription")}</span>
-              <div className={styles.wantCreateWorkspaceIcons}>
-                <div>
-                  <IconGmailCircle />
-                </div>
-                <IconOutlookCircle />
-                <IconWhatsappCircle />
-              </div>
-            </div>
-            <Button>{t("yesCreateWorkspace")}</Button>
-          </div>
+        
         </div>
       ) : (
         <div>
