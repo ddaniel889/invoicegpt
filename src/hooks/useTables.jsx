@@ -94,17 +94,17 @@ export default function useTables({ id, styles }) {
     //   createTable({ headers: headersTable, name: "", type: "blank" })
     // );
     dispatch(setShowModal('newTable'))
-    getAllTables();
+    // getAllTables();
     const res = await dispatch(getTablesWithCounts());
     if (id) {
       navigate("/admin/tables");
     }
   };
   const [stats, setStats] = useState([
-    { title: "assets", total: 0 },
-    { title: "contacts", total: 0 },
     { title: "docs", total: 0 },
-    { title: "transactions", total: 0 },
+    { title: "contacts", total: 0 },
+    { title: "assets", total: 0 },
+    { title: "new Table", total: 0 },
     { title: "newTable", action: createNewTable },
   ]);
 
@@ -1628,6 +1628,7 @@ export default function useTables({ id, styles }) {
    * Fetches table data with current filters.
    */
   const getTableWithFilter = (tableId) => {
+    console.log('entra en la funcion getTableWithFilter', tableId)
     dispatch(
       getTableDataFiltered({
         tableId,

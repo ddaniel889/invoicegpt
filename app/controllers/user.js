@@ -3887,18 +3887,21 @@ const getTableDataFiltered = async (req, res) => {
     });
 
 
-    let localSkip = skip
+    let localSkip = parseInt(skip)
     let localTotal = total.docs.length
-    if (statusFilter === "Todos" || statusFilter === null) {
-      if (search) {
-        localSkip = 1
-        localTotal = totalAssets.docs.length
-      }
-    }
-    else {
+
+    const hasSearchFilter = Boolean(search)
+    const hasDateFilter = Boolean(sortDate)
+    const hasStatusFilter = typeof statusFilter !== 'undefined' && statusFilter !== null && statusFilter !== 'Todos'
+
+    if (hasSearchFilter || hasDateFilter) {
+      localSkip = 1
+      localTotal = totalAssets?.docs?.length || 0
+    } else if (hasStatusFilter) {
       localSkip = 1
       localTotal = totalAssets?.docs?.length || 0
     }
+
 
     return res.status(200).send({
       success: true,

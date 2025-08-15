@@ -1,4 +1,4 @@
-import {  useEffect } from "react";
+import {  useEffect, useState } from "react";
 import styles from "./Tables.module.css";
 
 
@@ -229,32 +229,7 @@ const Tables = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const fn = async () => {
-      for (let table of tables) {
-        getTableWithFilter(table._id);
-      }
-    };
-    if (tables.length > 0) fn(tables);
-  }, [limit, page, searchTerm, selectedOption]);
-
-  
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-  
-
+ 
 
 
   const clientsHeaderObjectProps = {
@@ -304,10 +279,14 @@ const Tables = () => {
 
   };
 
-  console.log('esto es tables', tables)
-  console.log('newAsset', newAsset)
+  const [tablesFiltered, setTablesFiltered] = useState(tables);
 
-  
+  // console.log('tablesFiltered', tablesFiltered)
+
+  useEffect(() => {
+    setTablesFiltered(tables);
+  }, [tables]);
+
   return (
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
@@ -315,11 +294,14 @@ const Tables = () => {
       <div className={`${styles.tablesContainer}`}>
         {!id && (
           <div className={styles.headerInfoAccount}>
-            <TableStatsComponent stats={stats} styles={styles} />
+            <TableStatsComponent stats={stats} styles={styles} typeIcons={typeIcons} tables={tables} 
+              setTablesFiltered={setTablesFiltered}
+             
+             />
           </div>
         )}
 
-        <div className={styles.headerFilter}>
+        {/* <div className={styles.headerFilter}>
           <ClientsHeader
             father={"contacts"}
             customClientsHeader={clientsHeaderObjectProps.customClientsHeaderStyles}
@@ -329,7 +311,7 @@ const Tables = () => {
             searchProps={clientsHeaderObjectProps.localSearchParameters}
             searchChildren={ clientsHeaderObjectProps.filterButtonAndDropdown }
           />
-        </div>
+        </div> */}
 
 
         <div className={styles.tablesContent}>
@@ -338,6 +320,7 @@ const Tables = () => {
           <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
            </div>}
           <TablesContainer
+            tablesFiltered={tablesFiltered}
             tables={tables}
             styles={styles}
             dispatch={dispatch}
@@ -417,6 +400,8 @@ const Tables = () => {
               setWidthColumn,
               recient,
             }}
+            options={options}
+             getTableWithFilter={getTableWithFilter}
           />
 
 

@@ -67,7 +67,7 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount,createTable } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
 import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
@@ -89,6 +89,8 @@ import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
+
+
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
@@ -1320,7 +1322,47 @@ useEffect(() => {
           </div>
           <div className={styles.mixedTableContent}>
             <div className={styles.mixedTableContentButtons}>
-              <button>
+              <button onClick={async () => {
+                                  await dispatch(
+                                    createTable({ headers:   [
+                                        {
+                                          "title": "parameter 1",
+                                          "key": "parameter 1",
+                                          "label": "parameter 1",
+                                          "type": "",
+                                          "selected": false,
+                                          "editing": false
+                                        }
+                                      ],
+                                       name: "newTable",
+                                        type: "blank", 
+                                        color: "black", 
+                                        selectedTags: [],
+                                         userEmail: user.email, 
+                                         activateAlerts: false,
+                                         accessPermitType: "public",
+                                         selectedColumnOption: "none",
+                                         tags: [] })
+                                  );
+                                  let tables = [];
+                            
+                                  const res = await dispatch(getTables());
+                                  if (res.payload?.tables) {
+                                    console.log("res.payload.tables", res.payload.tables)
+                                    tables = res.payload.tables;
+                                  }
+                                  console.log("tables", tables);
+                            
+                                if (tables.length > 0) {
+                                  for (let table of tables) {
+                                    await dispatch(
+                                      getTableDataFiltered({
+                                        tableId: table._id,
+                                      })
+                                    );
+                                  }
+                                }
+                        }}>
                 Button Ai
               </button>
               <button className={styles.mixedTableContentButtonAi}>

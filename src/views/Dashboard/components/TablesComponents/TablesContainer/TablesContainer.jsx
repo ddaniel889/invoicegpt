@@ -10,6 +10,10 @@ import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchCom
 import TypedTable from "../TypedTable/TypedTable";
 import App from "./firstPartHeader/App";
 import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import PaginationTables from "../../PaginationTables/PaginationTables";
+import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
+import { useState } from "react";
 
 export default function TablesContainer ({
   tables,
@@ -48,7 +52,10 @@ export default function TablesContainer ({
   typedTableProps,
   selectRef,
   t,
-  handleTableAccessPermitTypeUpdate
+  handleTableAccessPermitTypeUpdate,
+  options,
+  getTableWithFilter,
+  tablesFiltered
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -60,10 +67,9 @@ export default function TablesContainer ({
   ]
   const {editingTableId,setEditingTableId} = toggleEditTableProps;
 
-  // console.log('estas son tables en tablescontainer', tables)
-
   
-  return tables.map((table, index) => (
+
+  return tablesFiltered.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
       <div className={styles.tableHeader}>
 
@@ -99,6 +105,8 @@ export default function TablesContainer ({
         toggleEditTableProps={toggleEditTableProps}
         setEditingTableId={setEditingTableId}
         />
+        <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
+          {...typedTableProps}/>
         {/* <div>
           <CustomDropdown
             height="25px"
@@ -216,6 +224,7 @@ export default function TablesContainer ({
             </div> */}
           </div>
 
+          
           <TypedTable table={table} {...typedTableProps} />
 
     </div>

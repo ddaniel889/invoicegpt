@@ -58,7 +58,9 @@ import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
-import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
+import { createTable, getTablesWithCounts, reorderedTable } from "../../../../actions/user";
+import { getTableDataFiltered } from "../../../../actions/user";
+import { getTables } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
@@ -589,6 +591,47 @@ const HomeExplorer = ({
                                 dispatch(setShowModal(null))
                             }, 3000)
                             // dispatch(setShowModal(null))
+                        }}
+                        onClick={async () => {
+                                  await dispatch(
+                                    createTable({ headers:   [
+                                        {
+                                          "title": "parameter 1",
+                                          "key": "parameter 1",
+                                          "label": "parameter 1",
+                                          "type": "",
+                                          "selected": false,
+                                          "editing": false
+                                        }
+                                      ],
+                                       name: "newTable",
+                                        type: "blank", 
+                                        color: "#black", 
+                                        selectedTags: [],
+                                         userEmail: user.email, 
+                                         activateAlerts: false,
+                                         accessPermitType: "public",
+                                         selectedColumnOption: "none",
+                                         tags: [] })
+                                  );
+                                  let tables = [];
+                            
+                                  const res = await dispatch(getTables());
+                                  if (res.payload?.tables) {
+                                    console.log("res.payload.tables", res.payload.tables)
+                                    tables = res.payload.tables;
+                                  }
+                                  console.log("tables", tables);
+                            
+                                if (tables.length > 0) {
+                                  for (let table of tables) {
+                                    await dispatch(
+                                      getTableDataFiltered({
+                                        tableId: table._id,
+                                      })
+                                    );
+                                  }
+                                }
                         }}
                     >
                         <div className={styles.menuItemIcon}>
