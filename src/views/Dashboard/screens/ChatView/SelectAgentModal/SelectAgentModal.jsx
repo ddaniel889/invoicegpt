@@ -15,12 +15,13 @@ import SearchIconWithIcon from "../../../components/SearchIconWithIcon/SearchIco
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { setSelectedAgent } from "../../../../../slices/chatSlices";
 import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import {  setGlobalSearch } from "../../../../../slices/userSlices";
 
 import KIcon from "../../../assets/KIcon.svg";
 
 import { v4 as uuidv4 } from 'uuid';
 
-const SelectAgentModal = ({ close, setState, finalTranscript }) => {
+const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globalSearchValidate }) => {
   const {
     agents,
     loading: loadingAgent,
@@ -188,6 +189,9 @@ const SelectAgentModal = ({ close, setState, finalTranscript }) => {
                   pinned: agent.pinned,
                   instructions: agent.instructions,
                 }));
+                 if (globalSearchValidate) { 
+                   finalTranscript = globalSearch;
+                } 
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
                     typeAutomate: true,
@@ -195,6 +199,8 @@ const SelectAgentModal = ({ close, setState, finalTranscript }) => {
                   },
                 });
                 setState(false);
+                dispatch(setGlobalSearch(""));
+
               }}
             >
               <div className={styles.leftSideSelectAgent}>
