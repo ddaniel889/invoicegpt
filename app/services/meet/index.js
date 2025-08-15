@@ -1,4 +1,5 @@
 const { meetAction } = require("./action");
+const { meetComingSoon } = require("./comingSoon");
 const { meetApi } = require("./api");
 const { meetScript } = require("./script.js");
 const { meetAudio } = require("./audio");
@@ -26,7 +27,7 @@ const { meetClock } = require("./clock");
 const { meetHelper } = require("./helper");
 
 module.exports = {
-    meetAction,
+    meetComingSoon,
     meetApi,
     meetScript,
     meetApp,

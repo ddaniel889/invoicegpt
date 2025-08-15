@@ -145,7 +145,7 @@
     width: 80%;
     overflow-y: scroll;
     max-height: calc(100% - 190px);
-    height: calc(70vh - 55px);
+    height: calc(100vh - 235px);
     /* height: 100%; */
     margin: 10px auto;
     display: grid;
@@ -991,10 +991,10 @@
 
   .userMessageContainer {
     font-size: 14px;
-    background: var(--e6fff9-background);
-    padding: 10px;
+    background:var(--_16c0982e-background);
+    padding: 10px 10px 2px;
     line-height: 20px;
-    border-radius: 20px;
+    border-radius: 12px;
     color: var(--_1e-color);
     display: flex;
     max-width: 400px;

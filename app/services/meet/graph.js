@@ -81,6 +81,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
 
         const value_response = extractCodeBlocks(json_response.data.choices[0].message.content)
+        console.log(value_response)
         const json_response_data = JSON.parse(value_response[1])
 
 

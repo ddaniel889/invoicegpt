@@ -366,6 +366,7 @@ const sendMessageController = async (req, res) => {
     timestamp,
     isAutomate,
     isRAG,
+    isHelper,
     automate,
     text,
     record,
@@ -398,7 +399,6 @@ const sendMessageController = async (req, res) => {
   agent = agent.docs[0];
 
   if(type !== 'fn'){
-    
     await sendTextData({
       res,
       text: text,
@@ -636,6 +636,7 @@ const sendMessageController = async (req, res) => {
     scrapId: scrapId,
     replyId: replyId,
     isRAG: isRAG,
+    isHelper: isHelper,
     typeChat
   });
 

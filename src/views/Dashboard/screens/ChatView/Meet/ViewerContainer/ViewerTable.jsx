@@ -3,6 +3,20 @@ import styles from './ViewerTable.module.css';
 
 import TableSkeleton from "../../../../components/TablesComponents/TypedTable/TableSkeleton2";
 
+import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconChernDown } from "./assets/icon-chern-down.svg";
+import { ReactComponent as IconClose } from "./assets/icon-close.svg";
+import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
+import { ReactComponent as IconTables } from "./assets/icon-tables.svg";
+import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
+import { ReactComponent as IconAddRelation } from "./assets/icon-add-relation.svg";
+import { ReactComponent as IconSave } from "./assets/icon-save.svg";
+import { ReactComponent as IconPlusStar } from "./assets/icon-plus-star.svg";
+
 
 // Componente principal
 const DataTable = () => {
@@ -37,7 +51,7 @@ const DataTable = () => {
                 <div className={styles.mainInfo}>
                   <div className={styles.avatarContainer}>
                     {/* <DatabaseIcon /> */}
-                    icon database
+                    <IconTables />
                   </div>
                   <div className={styles.tableInfo}>
                     <div className={styles.tableNameContainer}>
@@ -53,7 +67,7 @@ const DataTable = () => {
                       </div>
                       <div className={styles.privateContainer}>
                         {/* <LockIcon /> */}
-                        icon lock
+                        <IconLock />
                         <div className={styles.publicLabel}>
                           <p className={styles.publicText}>Privado</p>
                         </div>
@@ -79,7 +93,7 @@ const DataTable = () => {
                           <p className={styles.publicText}>Aythen</p>
                         </div>
                         {/* <VerifiedIcon /> */}
-                        icon verified
+                        <IconPlusStar />
                       </div>
                       <div className={styles.timeLabel}>
                         <p className={styles.tableNameText}>
@@ -91,7 +105,7 @@ const DataTable = () => {
                       <div className={styles.editButtonBorder} />
                       <div className={styles.editButtonContent}>
                         {/* <EditIcon /> */}
-                        icon edit
+                        <IconEdit />
                         <div className={styles.editText}>
                           <p className={styles.publicText}>Editar</p>
                         </div>
@@ -100,7 +114,7 @@ const DataTable = () => {
                     <div className={styles.moreButton}>
                       <div className={styles.editButtonBorder} />
                       {/* <MoreIcon /> */}
-                      icon more
+                      <IconCog />
                     </div>
                   </div>
                   <div className={styles.tagsContainer}>
@@ -172,22 +186,22 @@ const DataTable = () => {
                   <div className={styles.addRelationButton}>
                     <div className={styles.addRelationButtonBorder} />
                     {/* <AddRelationIcon /> */}
-                    icon add relation
+                    <IconAddRelation />
                     <div className={styles.addRelationText}>
                       <p className={styles.publicText}>Añadir Relación</p>
                     </div>
                   </div>
                   <div className={styles.newAssetButton}>
                     {/* <NewAssetIcon /> */}
-                    icon new asset
+                    <IconSave />
                     <div className={styles.newAssetText}>
-                      <p className={styles.publicText}>Nuevo Activo</p>
+                      <p className={styles.publicText}>Guardar</p>
                     </div>
                   </div>
                   <div className={styles.moreButton}>
                     <div className={styles.editButtonBorder} />
                     {/* <MoreIcon /> */}
-                    icon more
+                    <IconPlus />
                   </div>
                 </div>
                 <TableSkeleton />
