@@ -15,6 +15,7 @@ import SearchIconWithIcon from "../../../components/SearchIconWithIcon/SearchIco
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { setSelectedAgent } from "../../../../../slices/chatSlices";
 import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import {  setGlobalSearch } from "../../../../../slices/userSlices";
 
 import KIcon from "../../../assets/KIcon.svg";
 
@@ -188,8 +189,8 @@ const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globa
                   pinned: agent.pinned,
                   instructions: agent.instructions,
                 }));
-                 if (globalSearchValidate) {
-                  finalTranscript = globalSearch;
+                 if (globalSearchValidate) { 
+                   finalTranscript = globalSearch;
                 } 
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
@@ -198,6 +199,8 @@ const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globa
                   },
                 });
                 setState(false);
+                dispatch(setGlobalSearch(""));
+
               }}
             >
               <div className={styles.leftSideSelectAgent}>
