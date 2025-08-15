@@ -63,7 +63,7 @@ export default function TypedTable ({
   }
 
   return renderRow ? (
-    <DynamicTable
+    <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}
     />

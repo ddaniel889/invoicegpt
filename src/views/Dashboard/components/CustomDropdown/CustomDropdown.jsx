@@ -18,6 +18,7 @@ import spanish_flag from "../../assets/spain_flag.svg";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
 import styles from "./CustomDropdown.module.css";
+import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 
 const CustomDropdown = ({
   editable = true,
@@ -89,6 +90,7 @@ const CustomDropdown = ({
   const userId = useSelector((state) => state.user?.user?.id);
 
   const addFilterPath = (nuevoFiltro) => {
+    if(father != "tables"){
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('limit', nuevoFiltro);
 
@@ -97,7 +99,9 @@ const CustomDropdown = ({
       search: `?${searchParams.toString()}`,
     }, { replace: true });
   }
+  }
 
+  if(father != "tables"){
   useEffect(() => {
     if (location.search) {
       let path = location.search.slice(1,)
@@ -127,7 +131,7 @@ const CustomDropdown = ({
       }
     }
   }, [location.search])
-
+  }
 
   const handleToggle = (e) => {
     if (editable) {
@@ -192,7 +196,7 @@ const CustomDropdown = ({
 
  
 
-  const [tablesColorMapArray, setTablesColorMapArray] = useState(initialTablesColorMapArray)
+  const [tablesColorMapArray, setTablesColorMapArray] = useState(initialTablesColorMapArray || [])
   useEffect(() => {
     if (
       configuration?.automateSelected &&
@@ -373,7 +377,7 @@ const CustomDropdown = ({
               :  selectedOption ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
-            placeholder ||
+            father == "tableStats" ? <span style={{display: "flex", gap: "5px", fontSize: "14px", alignItems: "center"}}>{placeholder} {placeholder == "new Table" ? <TableLockClose  style={{width:"12px", height:"12px"}} /> : ""}</span> : placeholder ||
             t("selectAnOption")
           )}
         </div>
@@ -590,8 +594,8 @@ const CustomDropdown = ({
                           : textStyles.color,
                         backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" : "",
                         width: pagination && "auto",
-                        padding: currentColor == tablesColorMapArray[index] ? "6px" : "8px",
-                        paddingLeft: currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ?  "10px" : "8px"
+                        padding: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : "8px",
+                        paddingLeft: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ?  "10px" : "8px"
                       }}
                       className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}

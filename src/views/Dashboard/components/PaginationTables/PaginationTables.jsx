@@ -21,8 +21,9 @@ const PaginationTables = ({
   const location = useLocation()
   const navigate = useNavigate()
 
+
    const addFilterPath = (nuevoFiltro) => {
-    if(father != "home"){
+    if(father != "home" && father != "tables"){
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('page', nuevoFiltro); 
 
@@ -33,7 +34,7 @@ const PaginationTables = ({
   }
   }
 
-  if(father != "home"){
+  if(father != "home" && father != "tables"){
   useEffect(() => {
     if(location.search){
     let path = location.search.slice(1,)
@@ -211,7 +212,7 @@ const PaginationTables = ({
         height="25px"
         options={options}
         selectedOption={limit}
-        setSelectedOption={(option) => setLimit(Number(option))}
+        setSelectedOption={(option) => { return setLimit(Number(option))}}
         father={father}
         type={'pagination'}
       />

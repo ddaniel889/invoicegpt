@@ -31,7 +31,7 @@ const FiltersDropdownContainer = ({
 
 
 
-  if(father != "home" && father != "selectAgent"){
+  if(father != "home" && father != "selectAgent" && father != "tables"){
   useEffect(() => {
     if (location.search) {
       let path = location.search.slice(1,)
@@ -147,7 +147,7 @@ const FiltersDropdownContainer = ({
   };
 
   const addFilterPath = (nuevoFiltro) => {
-    if(father != "home" && father != "selectAgent"){
+    if(father != "home" && father != "selectAgent" && father != "tables"){
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('filter', nuevoFiltro);
 
