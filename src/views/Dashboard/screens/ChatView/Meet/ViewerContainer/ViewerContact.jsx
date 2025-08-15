@@ -5,6 +5,14 @@ import ToolbarSection from "./components/ToolbarSection";
 
 
 // export const imgGroup = "data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22none%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20overflow%3D%22visible%22%20style%3D%22display%3A%20block%3B%22%20viewBox%3D%220%200%2015%2015%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cg%20id%3D%22clip0_429_11046%22%3E%0A%3Cpath%20id%3D%22Vector%22%20d%3D%22M14.5455%200H0V14.5455H14.5455V0Z%22%20fill%3D%22var(--fill-0%2C%20black)%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A";
+import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconChernDown } from "./assets/icon-chern-down.svg";
+import { ReactComponent as IconClose } from "./assets/icon-close.svg";
+import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
 
 
 
@@ -56,7 +64,7 @@ export default function AythenCard() {
                       />
                       <div className={styles.editButtonInner}>
                         {/* <EditIcon /> */}
-                        icon edit
+                        <IconEdit />
                         <div className={styles.editText}>
                           <p className={styles.editTextP}>Editar</p>
                         </div>
@@ -69,7 +77,7 @@ export default function AythenCard() {
                         className={styles.moreButtonBorder}
                       />
                       {/* <MoreIcon /> */}
-                      icon more
+                        <IconCog />
                     </div>
                   </div>
 

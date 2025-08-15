@@ -2,6 +2,22 @@ import React from 'react';
 import styles from './ViewerAgent.module.css';
 
 
+import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconChernDown } from "./assets/icon-chern-down.svg";
+import { ReactComponent as IconClose } from "./assets/icon-close.svg";
+import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
+import { ReactComponent as IconStar } from "./assets/icon-star.svg";
+import { ReactComponent as IconEtiqueta } from "./assets/icon-etiqueta.svg";
+import { ReactComponent as IconOpenAi } from "./assets/icon-openai.svg";
+import { ReactComponent as IconGemini } from "./assets/icon-gemini.svg";
+import { ReactComponent as IconClaude } from "./assets/icon-claude.svg";
+import { ReactComponent as IconQA } from "./assets/icon-qa.svg";
+
+
 
 // Componente principal
 const AgentCard = () => {
@@ -36,7 +52,7 @@ const AgentCard = () => {
                       </div>
                       <div className={styles.privateContainer}>
                         {/* <LockIcon /> */}
-                        icon lock
+                        <IconLock />
                         <div className={styles.privateLabel}>
                           <p className={styles.publicText}>Privado</p>
                         </div>
@@ -49,7 +65,7 @@ const AgentCard = () => {
                       <div className={styles.ratingUsersContainer}>
                         <div className={styles.ratingContainer}>
                           {/* <StarIcon /> */}
-                          icon star
+                          <IconStar />
                           <div className={styles.ratingText}>
                             <p className={styles.agentNameText}>4.5</p>
                           </div>
@@ -69,7 +85,7 @@ const AgentCard = () => {
                           <p className={styles.publicText}>Aythen</p>
                         </div>
                         {/* <VerifiedIcon /> */}
-                        icon verified
+                        <IconEtiqueta />
                       </div>
                       <div className={styles.timeLabel}>
                         <p className={styles.agentNameText}>
@@ -81,7 +97,7 @@ const AgentCard = () => {
                       <div className={styles.editButtonBorder} />
                       <div className={styles.editButtonContent}>
                         {/* <EditIcon /> */}
-                        icon edit
+                        <IconEdit />
                         <div className={styles.editText}>
                           <p className={styles.publicText}>Editar</p>
                         </div>
@@ -90,7 +106,7 @@ const AgentCard = () => {
                     <div className={styles.moreButton}>
                       <div className={styles.editButtonBorder} />
                       {/* <MoreIcon /> */}
-                      icon more
+                      <IconCog />
                     </div>
                   </div>
                 </div>
@@ -122,7 +138,9 @@ const AgentCard = () => {
                         <div className={styles.statBadgeContent}>
                           <div className={styles.statBadge}>
                             {/* <ModelIcon /> */}
-                            icon model
+                            <IconOpenAi />
+                            <IconGemini />
+                            <IconClaude />
                             <div style={{ width: '16px', height: '16px', backgroundColor: '#ccc' }} />
                             <div style={{ width: '16px', height: '16px', backgroundColor: '#ccc' }} />
                           </div>
@@ -138,7 +156,8 @@ const AgentCard = () => {
                               <p className={styles.agentNameText}>99</p>
                             </div>
                             {/* <ResponseIcon /> */}
-                            icon response
+                            {/* icon response */}
+                            <IconQA />
                           </div>
                         </div>
                       </div>
@@ -192,7 +211,7 @@ const AgentCard = () => {
                         </div>
                         <div className={styles.ratingContainer}>
                           {/* <RatingStarIcon /> */}
-                          icon rating
+                          <IconStar />
                           <div className={styles.statValue}>
                             <p className={styles.agentNameText}>4.5</p>
                           </div>
@@ -220,7 +239,7 @@ const AgentCard = () => {
                                     />
                                   </g>
                                 </svg> */}
-                                icon star
+                                <IconStar />
                               </div>
                             </div>
                           ))}
@@ -244,7 +263,7 @@ const AgentCard = () => {
                                   </g>
                                 </g>
                               </svg> */}
-                              icon start
+                              <IconStar />
                             </div>
                           </div>
                         </div>

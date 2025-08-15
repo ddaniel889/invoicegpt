@@ -17,6 +17,7 @@ const {
 } = require("./meet/fn");
 
 const {
+  meetComingSoon,
   meetAction,
   meetApi,
   meetScript,
@@ -63,6 +64,7 @@ const meetGPT = async ({
   scrapId,
   replyId,
   isRAG,
+  isHelper,
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -105,9 +107,6 @@ const meetGPT = async ({
               tokenGPT: tokenObject.token
             },
           })
-
-
-
 
           text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
@@ -233,7 +232,7 @@ const meetGPT = async ({
       - search-tables: Si el usuario te pide una tabla o quiere buscarla
       
       Especiales:
-      - help: Si el usuario te pide ayuda, o quiere saber más sobre algo de la plataforma.
+      - helper: Si el usuario te pide ayuda, o quiere saber más sobre algo de la plataforma.
       - location:  Si el usuario quiere una ubicación, quiere ver un mapa, o la ubicación de algo.
       - clock: Si el usuario quiere saber la hora, o la hora de una ciudad.
       - timer: Si el usuario quiere saber el tiempo, o la temperatura de una ciudad, cronometro, temporizador, alarma o cuenta atrás.
@@ -243,6 +242,9 @@ const meetGPT = async ({
       - script: Si el usuario te pide una conexión api, como whatsapp, email.. 
       - deliver: Si el usuario quiere pedir un delivery o un pedido, o en un restaurante.
       - news: Si el usuario quiere saber las noticias de algo.
+      
+      - coming-soon: Cuando el usuario te hable sobre DEPORTEGPT, EDUGPT, EVENTOSGPT, LEGALGPT, TALENTO GPT, TURISMO GPT, GRÁFICAS
+      - coming-soon: Cuando el usuario te hable sobre APPS, MAPA, CRONOMETRO y TEMPORIZADOR, BLUETOOTH, TAREAS, GENERAR DOCUMENTOS, TAREAS, CALENDAR CHAT
       ${promptRAG}
       
       Devuelveme el JSON completo, no me devuelvas nada más.
@@ -250,6 +252,23 @@ const meetGPT = async ({
 
 
       let json_response = null
+
+
+      if(isHelper) {
+        console.log('isHelper: ', isHelper)
+        await meetHelper({
+          res,
+          type: prompt,
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+            token: token
+          }
+        })
+
+        return false
+      }
 
       if (!replyId && typeof prompt !== 'object') {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
@@ -281,8 +300,8 @@ const meetGPT = async ({
         json_response = JSON.parse(value_response[1])
       }
 
-
       console.log('json_response: ', json_response)
+
 
       if (json_response?.type === 'exit-agent') {
         await meetExitAgent({
@@ -301,6 +320,19 @@ const meetGPT = async ({
           text: 'Agente salido correctamente'
         })
         return false
+      } 
+
+      if (json_response?.type === 'coming-soon') {
+        await meetComingSoon({
+          res,
+          text: prompt,
+          type: 'coming-soon',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
       }
 
 
@@ -395,7 +427,6 @@ const meetGPT = async ({
         await meetHelper({
           res,
           text: prompt,
-          type: 'helper',
           conf: {
             userId: id,
             agentId: agentId,

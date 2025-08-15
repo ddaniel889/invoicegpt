@@ -49,6 +49,7 @@ const meetAction = async ({
   [{
     icon: "🔍",
     title: "titulo de la pregunta",
+    subtitle: "subtitulo de la pregunta",
     text: "texto de la pregunta",
     sql: {
       selector: "codigo del selector couchdb"

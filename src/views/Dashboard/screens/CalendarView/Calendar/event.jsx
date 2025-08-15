@@ -10,6 +10,7 @@ import { IoMdAdd, IoMdCalendar } from 'react-icons/io'
 
 import styles from './event.module.css'
 
+import MenuWorkspace from './MenuWorkspace.jsx'
 
 import { daysOfWeek } from './utils.jsx'
 import { CalendarContext } from '../CalendarContext.jsx'
@@ -79,7 +80,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 
 	return (
 		<div className={styles.panelMenu}>
-			<div
+			{/* <div
 				ref={searchPeopleRef}
 				onClick={() => {
 					if (!showPeoplePopUp) {
@@ -144,7 +145,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 						/>
 					</div>
 				</div>
-			</div>
+			</div> */}
 
 			<div className={styles.date}>
 				<b>{formattedMonth}</b>
@@ -194,7 +195,10 @@ export const Menu = ({ handleCalendarCreation }) => {
 					/>
 				)}
 			</div>
-			
+
+
+			<MenuWorkspace />
+
 			
 		</div>
 	)

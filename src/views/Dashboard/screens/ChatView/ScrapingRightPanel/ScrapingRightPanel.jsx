@@ -9,6 +9,8 @@ const ScrapingRightPanel = ({
   scrapId,
   apiUrl,
   onClose,
+  setMessages, // Función para añadir mensajes al chat
+  messageContainerRef
 }) => {
   const [layers, setLayers] = useState([]);
   const [activeLayer, setActiveLayer] = useState(null);
@@ -17,6 +19,28 @@ const ScrapingRightPanel = ({
   const [uploadedFile, setUploadedFile] = useState(null);
   const [showAddSource, setShowAddSource] = useState(true);
   const [newUrl, setNewUrl] = useState('');
+
+  // Añadir mensaje de ayuda cuando se abre el panel de scraping
+  React.useEffect(() => {
+    if (setMessages) {
+      const helpMessage = {
+        type: 'bot',
+        text: '🔧 **Panel de Scraping abierto**\n\n¿Necesitas ayuda? Puedo ayudarte con:\n• Configurar selectores de datos\n• Añadir variables personalizadas\n• Extraer información de PDFs y páginas web\n• Resolver problemas de scraping\n\n¡Pregúntame lo que necesites!',
+        timestamp: Date.now(),
+        isScrapingHelp: true,
+        scrapId: scrapId || 'not found'
+      };
+      
+      setTimeout(() => {
+        setMessages(prev => [...prev, helpMessage]);
+      }, 1000);
+
+      messageContainerRef.current.scrollTo({
+        top: messageContainerRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  }, [setMessages]);
 
   const activeLayerObj = useMemo(
     () => (activeLayer ? layers.find((l) => l.id === activeLayer) : null),
@@ -71,7 +95,19 @@ const ScrapingRightPanel = ({
 
   const addDocumentLayer = async (file) => {
     if (!file) return;
-    const fileData = { name: file.name, type: 'pdf', size: file.size };
+    
+    // Verificar que sea un PDF
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      alert('Solo se pueden subir archivos PDF');
+      return;
+    }
+    
+    const fileData = { 
+      name: file.name, 
+      type: 'pdf', 
+      size: file.size,
+      previewUrl: URL.createObjectURL(file) // Para mostrar preview del PDF
+    };
     handleFileUpload(fileData);
     addLayer({ name: file.name, url: file.name, type: 'pdf', selectors: [], variables: [] });
   };
@@ -148,16 +184,20 @@ const ScrapingRightPanel = ({
                 onChange={(e) => setNewUrl(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') addUrlLayer();
+                  // Prevenir navegación no deseada con Alt, Shift, Ctrl
+                  if (e.altKey || e.shiftKey || e.ctrlKey) {
+                    e.preventDefault();
+                  }
                 }}
               />
               <button className={styles.primary} onClick={addUrlLayer}>Añadir</button>
             </div>
             <div className={styles.addRow}>
               <label className={styles.fileBtn}>
-                Subir documento
+                Subir documento PDF
                 <input
                   type="file"
-                  accept=".pdf,.txt,.doc,.docx"
+                  accept=".pdf"
                   onChange={(e) => addDocumentLayer(e.target.files?.[0])}
                   style={{ display: 'none' }}
                 />

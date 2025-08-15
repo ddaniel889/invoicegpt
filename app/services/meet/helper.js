@@ -4,6 +4,8 @@ const fs = require("fs");
 const path = require("path");
 const { sendTextData, sendRealTime, getTokensById } = require("../processChat.js");
 
+const { helpContent } = require('./help/index.js')
+
 // Cache simple en memoria para evitar lecturas repetidas del JSON
 let cachedHelpText = null;
 const getHelpText = () => {
@@ -47,23 +49,45 @@ const meetHelper = async ({ res, text, type, conf }) => {
         token 
     } = conf || {};
 
+    console.log('type: ', type)
+
+    if(!type) {
+
+      await sendTextData({
+        res,
+        token,
+        data: {
+          text: "Hola, soy el asistente de ayuda de FacturaGPT. ¿En qué puedo ayudarte?",
+          type: 'text',
+        },
+        type: "helper",
+        conf: {
+          userId,
+          agentId,
+          chatId,
+        }
+      });
+    }
 
 
     const helpText = getHelpText();
 
+    const prompt = ` Quiero información sobre ${text} en 4 fragmentos de 1000 caracteres coge la infromación de la base de documemnto que te di antes `
+   
     const systemPrompt = [
       {
         role: "system",
         content:
-          "Eres un asistente de ayuda de FacturaGPT. Responde de forma breve, clara y en español. Usa exclusivamente la siguiente base de conocimiento. Si la respuesta no aparece, indica que no hay información disponible en el Centro de Ayuda.",
+          // "Eres un asistente de ayuda de FacturaGPT. Responde de forma breve, clara y en español. Usa exclusivamente la siguiente base de conocimiento. Si la respuesta no aparece, indica que no hay información disponible en el Centro de Ayuda.",
+          "Eres un asistente de ayuda de FacturaGPT. Responde de forma breve, clara y en español."
       },
       {
         role: "system",
-        content: `Base de conocimiento (helpPage):\n\n${helpText}`,
+        content: `Base de conocimiento (helpPage):\n\n${helpText}\n\n${JSON.stringify(helpContent)}`,
       },
       {
         role: "user",
-        content: text || "",
+        content: prompt || "",
       },
     ];
 

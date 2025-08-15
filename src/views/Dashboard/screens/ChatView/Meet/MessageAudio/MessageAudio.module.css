@@ -20,12 +20,12 @@
         padding: 4px 10px;
         border-radius: 4px;
         background-color: var(--white-background);
-        color: var(--_16c098-background);
-        font-size: 12px;
+        color: var(--1e293b-color);
+        font-size: 14px;
         font-weight: 500;
         cursor: pointer;
         border: none;
-        border: 1px solid var(--_16c098-background);
+        border: 1px solid var(--00000052-border);
     }
 }
 

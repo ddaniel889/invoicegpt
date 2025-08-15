@@ -16,12 +16,11 @@ import styles from './index.module.css'
 
 import { Menu, CalendarCreation, MiniCalendar } from './event'
 
-import CalendarSettings from './settings'
+// import CalendarSettings from './settings'
+// import CalendarEmail from './email'
+// import CalendarPreview from './preview'
+// import CalendarCalendaly from './calendaly'
 
-
-import CalendarEmail from './email'
-import CalendarPreview from './preview'
-import CalendarCalendaly from './calendaly'
 import { CalendarContext } from '../CalendarContext'
 import { InputCalendar } from './components/InputCalendar.jsx'
 import CalendarEventJoin from './components/CalendarEventJoin.jsx'
@@ -35,6 +34,8 @@ import CalendarDay from './Calendars/CalendarDay.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
 import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
 import { setModal } from '@src/slices/calendarSlices'
+
+
 
 const Calendar = () => {
 	const navigate = useNavigate()
@@ -222,26 +223,26 @@ const Calendar = () => {
 
 	const [scrollX, setScrollX] = useState(0);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollX(tableCalendarRef.current.scrollLeft);
-    };
+	useEffect(() => {
+		const handleScroll = () => {
+			setScrollX(tableCalendarRef.current.scrollLeft);
+		};
 
-    const contenedor = tableCalendarRef.current;
-    if (contenedor) {
-      contenedor.addEventListener("scroll", handleScroll);
-    }
+		const contenedor = tableCalendarRef.current;
+		if (contenedor) {
+			contenedor.addEventListener("scroll", handleScroll);
+		}
 
-    return () => {
-      if (contenedor) {
-        contenedor.removeEventListener("scroll", handleScroll);
-      }
-    };
-  }, [tableCalendarRef.current]);
+		return () => {
+			if (contenedor) {
+				contenedor.removeEventListener("scroll", handleScroll);
+			}
+		};
+	}, [tableCalendarRef.current]);
 
-  
 
-  const [timezonePosition, setTimezonePosition] = useState({ top: 0, left: 0 })
+
+	const [timezonePosition, setTimezonePosition] = useState({ top: 0, left: 0 })
 
 	if (
 		!calendar ||
@@ -263,17 +264,17 @@ const Calendar = () => {
 				<CustomToast />
 
 				<div className={styles.calendarContainer}>
-				{(tag === 'day'|| tag === 'week') && <div
-					className={styles.leftTimezone}
-					style={{
-						top:"0", left:"0",
-						position: 'absolute',
-					}}
-				>
-					{selectedCalendarData.timezone
-						? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
-						: 'GMT+01:00'}
-				</div>}
+					{(tag === 'day' || tag === 'week') && <div
+						className={styles.leftTimezone}
+						style={{
+							top: "0", left: "0",
+							position: 'absolute',
+						}}
+					>
+						{selectedCalendarData.timezone
+							? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
+							: 'GMT+01:00'}
+					</div>}
 
 					<div
 						style={{
@@ -293,28 +294,20 @@ const Calendar = () => {
 						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
 						ref={tableCalendarRef}
 					>
-			
+
 
 
 
 						{tag === 'day' ? (
-							<CalendarDay  scrollX={scrollX} />
+							<CalendarDay scrollX={scrollX} />
 						) : tag === 'week' ? (
-							<CalendarWeek  scrollX={scrollX} />
+							<CalendarWeek scrollX={scrollX} />
 						) : tag === 'month' ? (
-							<CalendarMonth  scrollX={scrollX} />
+							<CalendarMonth scrollX={scrollX} />
 						) : tag === 'schedule' ? (
 							<CalendarSchedule />
 						) : tag === 'timeline' ? (
 							<CalendarTimeline scrollX={scrollX} />
-						) : tag === 'options' ? (
-							<CalendarSettings />
-						) : tag === 'email' ? (
-							<CalendarEmail />
-						) : tag === 'preview' ? (
-							<CalendarPreview />
-						) : tag === 'joinEvent' ? (
-							<CalendarEventJoin />
 						) : tag === 'watchCalendar' ? (
 							<WatchCalendar />
 						) : tag === 'acceptEvent' ? (
@@ -323,11 +316,91 @@ const Calendar = () => {
 							<AcceptEvent cancel={true} />
 						) : tag === 'rescheduleEvent' ? (
 							<AcceptEvent reschedule={true} />
-						) : tag === 'calendaly' ? (
-							<CalendarCalendaly />
 						) : (
 							<CalendarMonth />
 						)}
+					</div>
+
+					<div className={styles.buttonsCalendars}>
+						{/* {selectedCalendarData.publicCalendar && (
+							<button
+								className={`${tag === 'preview' ? styles.active : ''}`}
+								onClick={() => handleCalendar('preview')}
+							>
+								Previsualización
+							</button>
+						)}
+
+						{selectedCalendarData.createAppointmentsCalendarInsteadOfAvailableHours && (
+							<button
+								className={`${tag === 'calendaly' ? styles.active : ''}`}
+								onClick={() => handleCalendar('calendaly')}
+							>
+								Citas
+							</button>
+						)} */}
+							<button
+							className={`${tag === 'options' ? styles.active : ''}`}
+							onClick={() => handleCalendar('options')}
+						>
+							<svg fill='none' viewBox='0 0 24 24'>
+								<path
+									stroke='currentColor'
+									strokeLinecap='round'
+									strokeLinejoin='round'
+									strokeWidth='2'
+									d='m11.5 11.5 2.071 1.994M4 10h5m11 0h-1.5M12 7V4M7 7V4m10 3V4m-7 13H8v-2l5.227-5.292a1.46 1.46 0 0 1 2.065 2.065L10 17Zm-5 3h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z'
+								/>
+							</svg>
+						</button>
+						<button className={styles.expand} onClick={() => handleExpand()}>
+							<svg fill='none' viewBox='0 0 24 24'>
+								<path
+									stroke='currentColor'
+									strokeLinecap='round'
+									strokeWidth='2'
+									d='M5 7h14M5 12h14M5 17h14'
+								/>
+							</svg>
+						</button>
+
+						<button
+							className={`${tag === 'timeline' ? styles.active : ''}`}
+							onClick={() => handleCalendar('timeline')}
+							style={{
+								marginLeft: 'auto',
+							}}
+						>
+							Gantt
+						</button>
+						<button
+							className={`${tag === 'day' ? styles.active : ''}`}
+							onClick={() => handleCalendar('day')}
+						>
+							Día
+						</button>
+						<button
+							className={`${tag === 'week' ? styles.active : ''}`}
+							onClick={() => handleCalendar('week')}
+						>
+							Semana
+						</button>
+						<button
+							className={`${tag === 'month' ? styles.active : ''}`}
+							onClick={() => handleCalendar('month')}
+						>
+							Mes
+						</button>
+
+						<button
+							className={`${tag === 'schedule' ? styles.active : ''}`}
+							onClick={() => handleCalendar('schedule')}
+						>
+							Agenda
+						</button>
+
+
+					
 					</div>
 				</div>
 				<div className={`${styles.menu} ${isShowExpand ? styles.expand : ''}`}>
@@ -363,8 +436,8 @@ const Calendar = () => {
 									Hoy
 								</button>
 							)}
-							
-						
+
+
 							{/* {tag === 'month' && <NavArrowButtons tag={tag} />} */}
 							<div style={{ position: 'relative' }}>
 								<button
@@ -444,82 +517,7 @@ const Calendar = () => {
 							{true && <NavArrowButtons tag={tag} />}
 						</div>
 
-						<div className={styles.buttonsCalendars}>
-							{selectedCalendarData.publicCalendar && (
-								<button
-									className={`${tag === 'preview' ? styles.active : ''}`}
-									onClick={() => handleCalendar('preview')}
-								>
-									Previsualización
-								</button>
-							)}
 
-							{selectedCalendarData.createAppointmentsCalendarInsteadOfAvailableHours && (
-								<button
-									className={`${tag === 'calendaly' ? styles.active : ''}`}
-									onClick={() => handleCalendar('calendaly')}
-								>
-									Citas
-								</button>
-							)}
-							<button
-								className={`${tag === 'timeline' ? styles.active : ''}`}
-								onClick={() => handleCalendar('timeline')}
-							>
-								Gantt
-							</button>
-							<button
-								className={`${tag === 'day' ? styles.active : ''}`}
-								onClick={() => handleCalendar('day')}
-							>
-								Día
-							</button>
-							<button
-								className={`${tag === 'week' ? styles.active : ''}`}
-								onClick={() => handleCalendar('week')}
-							>
-								Semana
-							</button>
-							<button
-								className={`${tag === 'month' ? styles.active : ''}`}
-								onClick={() => handleCalendar('month')}
-							>
-								Mes
-							</button>
-
-							<button
-								className={`${tag === 'schedule' ? styles.active : ''}`}
-								onClick={() => handleCalendar('schedule')}
-							>
-								Agenda
-							</button>
-					
-						
-							<button
-								className={`${tag === 'options' ? styles.active : ''}`}
-								onClick={() => handleCalendar('options')}
-							>
-								<svg fill='none' viewBox='0 0 24 24'>
-									<path
-										stroke='currentColor'
-										strokeLinecap='round'
-										strokeLinejoin='round'
-										strokeWidth='2'
-										d='m11.5 11.5 2.071 1.994M4 10h5m11 0h-1.5M12 7V4M7 7V4m10 3V4m-7 13H8v-2l5.227-5.292a1.46 1.46 0 0 1 2.065 2.065L10 17Zm-5 3h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z'
-									/>
-								</svg>
-							</button>
-							<button className={styles.expand} onClick={() => handleExpand()}>
-								<svg fill='none' viewBox='0 0 24 24'>
-									<path
-										stroke='currentColor'
-										strokeLinecap='round'
-										strokeWidth='2'
-										d='M5 7h14M5 12h14M5 17h14'
-									/>
-								</svg>
-							</button>
-						</div>
 					</div>
 
 					<Menu
@@ -528,6 +526,9 @@ const Calendar = () => {
 					/>
 				</div>
 			</div>
+
+
+		
 
 		</div>
 	)
