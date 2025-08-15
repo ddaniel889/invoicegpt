@@ -10,9 +10,9 @@ import { v4 as uuidv4 } from "uuid";
 
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import styles from "./ChatView.module.css";
-import ScrapingRightPanel from "./ScrapingRightPanel/ScrapingRightPanel.jsx";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
+import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
@@ -27,35 +27,14 @@ import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import { ReactComponent as ClaudeAnthropic } from "../../assets/claudeAnthropic.svg";
-import { ReactComponent as IconArrowDown } from "../../assets/icon-arrow-down.svg";
 import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconCancel } from "./assets/icon-cancel.svg";
 import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
-import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
 import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
-import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
 import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
 import { ReactComponent as IconAutomate } from "./assets/icon-automate.svg";
-import { ReactComponent as IconChat } from "./assets/icon-chat.svg";
-import { ReactComponent as IconClock } from "./assets/icon-clock.svg";
-import { ReactComponent as IconCopy } from "./assets/icon-copy.svg";
-import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
-import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-import { ReactComponent as IconEmail } from "./assets/icon-email.svg";
-import { ReactComponent as IconField } from "./assets/icon-field.svg";
-import { ReactComponent as IconLocation } from "./assets/icon-location.svg";
-import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
-import { ReactComponent as IconPhone } from "./assets/icon-phone.svg";
-import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
-import { ReactComponent as IconPrint } from "./assets/icon-print.svg";
-import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
-import { ReactComponent as IconSend } from "./assets/icon-send.svg";
-import { ReactComponent as IconShare } from "./assets/icon-share.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconTag } from "./assets/icon-tag.svg";
-import { ReactComponent as IconView } from "./assets/icon-view.svg";
-import { ReactComponent as IconWorld } from "./assets/icon-world.svg";
 
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
@@ -84,9 +63,6 @@ import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
 import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
 
-// import ScrapingContainer from "./ScrapingContainer/ScrapingContainer.jsx";
-// import MessageApi from "./ApiPage/ApiPage.jsx";
-// import FileExplorer from "./FileExplorer/FileExplorer.jsx";
 import Meet from "./Meet/index.jsx";
 
 
@@ -123,14 +99,6 @@ import { getAgents } from "../../../../actions/agents.js";
 import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 
 import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
-// import mermaid from "mermaid";
-// mermaid.initialize({
-//   startOnLoad: true,
-//   theme: "default",
-//   securityLevel: "loose",
-// });
-
-
 
 
 export const ChatBody = ({
@@ -183,8 +151,6 @@ export const ChatBody = ({
   chatList,
   scrapingPanelActive,
 }) => {
-
-  // console.log('messages desde chatbody', agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -1987,8 +1953,9 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-    const container = messageContainerRef.current;
+    const container = messageContainerRef?.current;
     if (!container) return;
+
 
     const handleScroll = () => {
       const entries = Object.entries(dateLabelRefs.current);

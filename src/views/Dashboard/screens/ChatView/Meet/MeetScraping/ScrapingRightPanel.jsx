@@ -1,8 +1,91 @@
 import React, { useMemo, useState } from 'react';
-import { Sidebar } from '../../ScrapView/Sidebar';
-import { ScrapingWorkspace } from '../../ScrapView/ScrapingWorkspace';
-import { ResultsTable } from '../../ScrapView/ResultsTable';
+import { Sidebar } from '../../../ScrapView/Sidebar';
+import { ScrapingWorkspace } from '../../../ScrapView/ScrapingWorkspace';
+import { ResultsTable } from '../../../ScrapView/ResultsTable';
 import styles from './ScrapingRightPanel.module.css';
+
+
+import { 
+  CheckList,
+  Data,
+  DoClick,
+  Drag,
+  FillText,
+  Html,
+  Image,
+  Link,
+  Menu,
+  OnMouse,
+  Radio,
+  Reload,
+  Return,
+  Screen,
+  Script,
+  Scroll,
+  Source,
+  Table,
+  Text,
+  UploadFile,
+  ValidateElement,
+  ValidateText,
+  WaitElement,
+  WaitLoad,
+  WaitTime,
+  WebHook,
+  Zoom,
+} from './actions';
+
+
+
+import { ReactComponent as IconAction } from './assets/icon-action.svg';
+import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
+import { ReactComponent as IconCaptureScreen } from './assets/icon-capture-screen.svg';
+import { ReactComponent as IconChecklist } from './assets/icon-checklist.svg';
+import { ReactComponent as IconChernDown } from './assets/icon-chern-down.svg';
+import { ReactComponent as IconChernUp } from './assets/icon-chern-up.svg';
+import { ReactComponent as IconClick } from './assets/icon-click.svg';
+import { ReactComponent as IconClose } from './assets/icon-close.svg';
+import { ReactComponent as IconDelete } from './assets/icon-delete.svg';
+import { ReactComponent as IconDoScroll } from './assets/icon-do-scroll.svg';
+import { ReactComponent as IconDrag } from './assets/icon-drag.svg';
+import { ReactComponent as IconEdit } from './assets/icon-edit.svg';
+import { ReactComponent as IconExpand } from './assets/icon-expand.svg';
+import { ReactComponent as IconExtractImage } from './assets/icon-extract-image.svg';
+import { ReactComponent as IconExtractLink } from './assets/icon-extract-link.svg';
+import { ReactComponent as IconExtractTable  } from './assets/icon-extract-table.svg';
+import { ReactComponent as IconExtractText } from './assets/icon-extract-text.svg';
+import { ReactComponent as IconFillText } from './assets/icon-fill-text.svg';
+import { ReactComponent as IconHtml } from './assets/icon-html.svg';
+import { ReactComponent as IconInfo } from './assets/icon-info.svg';
+import { ReactComponent as IconKey } from './assets/icon-key.svg';
+import { ReactComponent as IconMenu } from './assets/icon-menu.svg';
+import { ReactComponent as IconNumber } from './assets/icon-number.svg';
+import { ReactComponent as IconOnMouse } from './assets/icon-onmouse.svg';
+import { ReactComponent as IconPlay } from './assets/icon-play.svg';
+import { ReactComponent as IconProgress } from './assets/icon-progress.svg';
+import { ReactComponent as IconRadio } from './assets/icon-radio.svg';
+import { ReactComponent as IconReload } from './assets/icon-reload.svg';
+import { ReactComponent as IconReturn } from './assets/icon-return.svg';
+import { ReactComponent as IconRule } from './assets/icon-rule.svg';
+import { ReactComponent as IconSaveData } from './assets/icon-save-data.svg';
+import { ReactComponent as IconSave } from './assets/icon-save.svg';
+import { ReactComponent as IconSendWebhook } from './assets/icon-send-webhook.svg';
+import { ReactComponent as IconSource } from './assets/icon-source.svg';
+import { ReactComponent as IconSucess } from './assets/icon-sucess.svg';
+import { ReactComponent as IconTable } from './assets/icon-table.svg';
+import { ReactComponent as IconText } from './assets/icon-text.svg';
+import { ReactComponent as IconUploadDocument } from './assets/icon-upload-document.svg';
+import { ReactComponent as IconUploadFile } from './assets/icon-upload-file.svg';
+import { ReactComponent as IconValidateElement } from './assets/icon-validate-element.svg';
+import { ReactComponent as IconValidateText } from './assets/icon-validate-text.svg';
+import { ReactComponent as IconView } from './assets/icon-view.svg';
+import { ReactComponent as IconWaitElement } from './assets/icon-wait-element.svg';
+import { ReactComponent as IconWaitLoad } from './assets/icon-wait-load.svg';
+import { ReactComponent as IconWaitTime } from './assets/icon-wait-time.svg';
+import { ReactComponent as IconWorld } from './assets/icon-world.svg';
+import { ReactComponent as IconZoom } from './assets/icon-zoom.svg';
+
+// import { ReactComponent as IconEdit } from './assets/icon-capture.svg';
 
 
 const ScrapingRightPanel = ({
@@ -159,6 +242,116 @@ const ScrapingRightPanel = ({
       setIsProcessing(false);
     }
   };
+
+  
+
+  return (
+    <div>
+      Scraping
+      icon edit
+
+      icon expand
+      icon save
+      icon close
+
+      icon table
+      Nombre de la tabla 
+      Categoria 
+      1 GB 
+      icon info
+
+
+      icon save
+      Guardar tabla
+
+
+      Completado
+      icon success
+      icon view
+
+
+      icon play
+      Ejecutar Scrap
+
+      Pega una URL (https://...)
+      Validar
+
+      icon link
+      Subir documento
+
+      icon link
+      Subir google
+
+
+      Preview
+
+      icon play
+      Test
+
+      checklist
+
+      preview
+      90% completado
+      59s de 1m 20s
+
+      icon dot
+      0% Error
+      0% Pendiente
+      0% Éxito
+
+      0 variables completadas
+
+      Description icon edit
+
+      Acciones
+      icon rule
+      Nueva Regla
+      icon arrow
+
+      icon search
+      Añadir acción 
+      icon arrow
+
+
+      icon acciones configuradas
+      No hay acciones configuradas
+      Añade acciones para que el agente interactue
+
+      icon Drag
+      icon web
+      icon dot
+      Fuente 
+      0 variables completadas
+
+      Hace 1 min 
+      icon play
+
+      icon chern arrow
+
+
+
+
+      Variables
+      icon table
+      table
+
+      Actualizar tabla
+      icon arrow
+
+      icon search
+      Search
+
+      /
+
+
+
+      check
+      icon text
+      Texto
+      Campo de entrada de texto simple
+
+    </div>
+  )
 
   return (
     <aside className={styles.panel}>
