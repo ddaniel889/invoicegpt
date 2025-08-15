@@ -269,7 +269,7 @@ export const MiniCalendar = ({
 			setEventColors(newEventColors)
 		}
 	}, [selectedCalendarEvents])
-
+console.log('weeks',weeks)
 	return (
 		<table className={styles.miniCalendarTable}>
 			<thead>
@@ -367,7 +367,7 @@ export const MiniCalendar = ({
 									<div
 										className={`${styles.dayCell} ${
 											isToday ? styles.currentDayCell : ''
-										} ${isSelected || isSelectedFromPopUp ? styles.selectedDayCell : ''}`}
+										} ${isSelected || isSelectedFromPopUp ? styles.selectedDayCell : ''} ${dayObj.month === 'previous' || dayObj.month === 'next' ? styles.previousNextMonth : ''}`}
 									>
 										{dayObj.day}
 									</div>

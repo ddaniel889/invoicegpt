@@ -446,10 +446,10 @@ const CreateParameterPopup = ({
       type: t("assessmentType"),
     },
     formula: {
-      title: t("formulaTitle"),
-      description: t("formulaDescription"),
+      title: t("relationShipTitle"),
+      description: t("relationShipDescription"),
       icon: <FormulaIcon />,
-      type: t("formulaType"),
+      type: t("relationShipType"),
     },
   };
 
@@ -1015,7 +1015,7 @@ const CreateParameterPopup = ({
                 </div>
             </div> */}
 
-            <DatabaseRelationship parameterData={parameterData} handleChange={handleChange}/>
+            {/* <DatabaseRelationship parameterData={parameterData} handleChange={handleChange}/> */}
 
               <div>{renderParameterInput()}</div>
             </div>

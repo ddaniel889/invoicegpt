@@ -73,7 +73,7 @@ const ParameterNavigation = ({setParameterType}) => {
         { id: "asset", label: t('asset'),Icon:AssetIcon },
         { id: "language", label: t('language'),Icon:LanguageIcon },
         { id: "audio", label: t('audio'),Icon:LanguageIcon },
-        // { id: "formula", label: t('formula'),Icon:FormulaIcon },
+        { id: "formula", label: t('formula'),Icon:FormulaIcon },
         { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
       ];
   return (

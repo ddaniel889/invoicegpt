@@ -2,6 +2,7 @@ import React from "react";
 import LabelParameters from "../LabelParameters";
 import { useTranslation } from "react-i18next";
 import styles from '../CreateParameterPopup.module.css'
+import DatabaseRelationship from "../DatabaseRelationship/DatabaseRelationship";
 
 const Formula = ({
     parameterData,
@@ -20,24 +21,8 @@ const Formula = ({
   };
 
   return (
-    <div className={styles.formulaContainer}>
-    <p>{t("formula")}</p>
-    <div>
-      <span>{t("use@ToAddNumbers")}</span>
-      <input
-        type="text"
-        placeholder="@"
-        onChange={(e) =>
-          setParameterData((prev) => ({
-            ...prev,
-            formula: e.target.value,
-          }))
-        }
-        onKeyDown={handleKeyDown}
-        value={parameterData?.formula}
-      />
-    </div>
-  </div>
+    <DatabaseRelationship parameterData={parameterData} handleChange={handleChange}/>
+
   )
 }
 
