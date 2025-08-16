@@ -65,18 +65,6 @@
   opacity: 0;
   transition: transform 0.3s ease-in, opacity 0.3s ease-in;
 }
-
-.expand {
-  /* max-width: 735px; */
-}
-.iniAutomateContainer {
-  /* width: 735px;
-  overflow: scroll; */
-}
-.automateContainer {
-  /* width: 530px; */
-}
-
 .iniContainer {
   padding: 0 22px;
   box-sizing: border-box;
@@ -230,13 +218,32 @@
     gap: 10px;
   }
 }
+.categorContainerButton{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  svg{
+    /* height: 100% !important; */
+    
+    background-color: var(--_10a37f-background);
+    border-radius: 10px;
+    color: #E5E7EB;
+    
+    padding: 6px;
+  }
+  button{
+    display: flex  !important;
+    flex-direction: column !important;
+    align-items: left !important;
+  }
 
+}
 .searchInputWrapper {
   display: flex;
   align-items: center;
   background: var(--white-background);
   height: 35px;
-  width: 35%;
+  width: 50%;
   min-height: 35px;
   border: 1px solid var(--d9d9e3-border);
   border-radius: 8px;
@@ -343,7 +350,21 @@
   transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
+.filterContainer{
+  display: flex;
+  gap: 10px;
+  margin: 10px;
+  width: 52%;
+  
+}
+.containerDropdowm{
+  border-radius: 10px;
+  /* overflow: hidden; */
 
+  svg{
+    fill: #717182;
+  }
+}
 .typeContact {
   display: flex;
   background-color: var(--ececf1-background);
@@ -353,7 +374,7 @@
   -moz-border-radius: 6px;
   -ms-border-radius: 6px;
   -o-border-radius: 6px; */
-  padding: 12px 20px;
+  padding: 23px 20px;
   margin: 20px;
   gap: 20px;
   /* width: 100%; */
@@ -367,7 +388,7 @@
     cursor: pointer;
     color: var(--_6-color);
     font-family: Inter;
-    font-size: 14px;
+    font-size: 12px;
     font-style: normal;
     font-weight: 600;
     line-height: 24px;
@@ -382,23 +403,25 @@
     background-color: transparent;
     max-height: 40px;
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: center;
-    padding: 8px;
+    
     outline: none;
-    gap: 10px;
+    
 
     span{
-      background-color: var(--white-background);
-      color: #181818;
-                  height: 16px;
-            width: 16px;
-            display: flex
-;
-            padding: 2px;
-            border-radius: 4px;
-            justify-content: center;
-            align-items: center;
+      background-color: #E5E7EB;
+      border-radius: 6px;
+      height: 16px;
+      width: 16px;
+      display: flex;
+      padding: 3px;
+      justify-content: center;
+      align-items: center;
+    }
+    p{
+      margin: 0;
+      padding: 0;
     }
 }
 
