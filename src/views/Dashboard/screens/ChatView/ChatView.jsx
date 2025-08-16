@@ -1987,7 +1987,7 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-    const container = messageContainerRef.current;
+    const container = messageContainerRef?.current;
     if (!container) return;
 
     const handleScroll = () => {

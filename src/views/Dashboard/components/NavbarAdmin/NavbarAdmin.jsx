@@ -620,7 +620,7 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
-    user?.id + "/"
+    user?.selectedWorkspace + "/"
   );
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -1272,7 +1272,7 @@ useEffect(() => {
 
     fn()
 
-  }, [globalSearch])
+  }, [globalSearch, workspaceSelected])
   const clickTimeout = useRef(null);
 
   // Función para extraer el nombre después de /admin/ en la URL
@@ -1286,6 +1286,11 @@ useEffect(() => {
     
     return null; // Retorna null si no hay nada después de /admin/
   };
+
+  useEffect(() => {
+    setSelectedLocationNew(workspaceSelected?._id + "/")
+    console.log('workspaceSelected',workspaceSelected)
+  }, [workspaceSelected])
 
   console.log('finalTranscript', finalTranscript)
 
@@ -1406,6 +1411,7 @@ useEffect(() => {
             )}
 
           </a>
+          {selectedLocationNew}
           <div
             onClick={() => setMenuOpen(true)}
             className={styles.MenuMobileIcon}

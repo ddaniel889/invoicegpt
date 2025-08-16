@@ -12,7 +12,7 @@ import App from "./firstPartHeader/App";
 import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import PaginationTables from "../../PaginationTables/PaginationTables";
-import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
+import HeaderThirdPart from "./headerThirdPart.jsx/headerThirdPart";
 import { useState } from "react";
 
 export default function TablesContainer ({

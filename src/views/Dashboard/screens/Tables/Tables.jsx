@@ -25,6 +25,7 @@ import {
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import useTables from "../../../../hooks/useTables";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
+import { useSelector } from "react-redux";
 
 
 
@@ -154,12 +155,12 @@ const Tables = () => {
     handleTableAccessPermitTypeUpdate
   } = useTables({ id, styles });
 
-  
+  const { workspaceSelected } = useSelector((state) => state.workspace);
 
 
   useEffect(() => {
     getAllTables();
-  }, [id]);
+  }, [id,workspaceSelected]);
 
   
 
