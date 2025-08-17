@@ -43,12 +43,31 @@ const getChatListController = async (req, res) => {
       ],
     });
 
+    // El problema es que estás usando Math.ceil sobre la diferencia de tiempo, lo que hace que cualquier diferencia mayor a 0 segundos cuente como 1 día.
+    // Además, la comparación debería ser por fecha local, no por diferencia absoluta de milisegundos.
+    // Aquí va una solución que compara solo la parte de la fecha (año, mes, día) en la zona horaria local.
+
     let chats = result.docs.map((row) => {
       const chat = row;
       const createdAt = new Date(chat.createdAt);
       const now = new Date();
-      const diffTime = Math.abs(now - createdAt);
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      // Obtener solo la parte de año, mes y día en local
+      const createdAtLocal = new Date(
+        createdAt.getFullYear(),
+        createdAt.getMonth(),
+        createdAt.getDate()
+      );
+      const nowLocal = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+      );
+
+      // Calcular la diferencia en días enteros
+      const diffTime = nowLocal - createdAtLocal;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
       return {
         id: chat._id,
         name: chat.name,
@@ -347,6 +366,7 @@ const sendMessageController = async (req, res) => {
     timestamp,
     isAutomate,
     isRAG,
+    isHelper,
     automate,
     text,
     record,
@@ -379,7 +399,6 @@ const sendMessageController = async (req, res) => {
   agent = agent.docs[0];
 
   if(type !== 'fn'){
-    
     await sendTextData({
       res,
       text: text,
@@ -617,6 +636,7 @@ const sendMessageController = async (req, res) => {
     scrapId: scrapId,
     replyId: replyId,
     isRAG: isRAG,
+    isHelper: isHelper,
     typeChat
   });
 

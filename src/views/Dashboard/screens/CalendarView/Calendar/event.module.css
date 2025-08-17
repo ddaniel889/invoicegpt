@@ -22,11 +22,14 @@
 	transition: transform 0.2s ease-in-out;
 }
 
+
+
 .panelMenu {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
 	width: 100%;
+	height: 100%;
 
 	.button {
 		background: transparent;
@@ -432,4 +435,9 @@
 	font-size: 7px;
 	color: var(--white-color);
 	border-radius: 2px;
+}
+
+.previousNextMonth{
+	/* background-color: red ; */
+	opacity: 0.3;
 }

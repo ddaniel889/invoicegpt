@@ -11,6 +11,15 @@ import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
 import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
 import { InputCalendar } from '../../../../screens/CalendarView/Calendar/components/InputCalendar';
 import { CalendarContext, CalendarContextProvider } from '../../../../screens/CalendarView/CalendarContext';
+import { ReactComponent as DocSectionIcon } from '../../../../assets/DocSectionIcon.svg';
+import { ReactComponent as ContactSectionIcon } from '../../../../assets/ContactSectionIcon.svg';
+import { ReactComponent as AssettSectionIcon } from '../../../../assets/AssettSectionIcon.svg';
+import { ReactComponent as AutomateSectionIcon } from '../../../../assets/automateBlack.svg';
+import { useSelector } from 'react-redux';
+import ContactsSection from './ContactsSection/ContactsSection';
+import AssetsSection from './AssetsSection/AssetsSection';
+import AutomateSection from './AutomateSection/AutomateSection';
+import DocSection from './DocSection/DocSection';
 
 
 const ChartCard = () => {
@@ -128,14 +137,58 @@ const BarChart = ({ data, labels,incomeData,expenseData }) => {
 };
 
 const PanelsSection = () => {
+    const { tables, contactsTable, assetsTable, docsTable, tablesFiltered} = useSelector((state) => state.user)
+  const { userAutomations } = useSelector((state) => state.automate);
+
+    console.log('userAutomations', userAutomations)
+
+    const [selectedSection, setSelectedSection] = useState(0);
     return (
-        <div className={styles.chartCard}>
-            <div className={styles.sectionHeader}>
-                <h3 className={styles.chartTitle}>Tus Paneles</h3>
-                <button className={styles.newPanelBtn}>
-                     Nuevo panel
-                </button>
-            </div>
+        <div className={styles.panelsSection}>
+             <div className={styles.btnSectionsSelector}>
+        <button
+          onClick={() => setSelectedSection(0)}
+          className={selectedSection === 0 ? styles.sectionSelect : ''}
+        >
+          <DocSectionIcon />
+        </button>
+        <button
+          onClick={() => setSelectedSection(1)}
+          className={selectedSection === 1 ? styles.sectionSelect : ''}
+        >
+          <ContactSectionIcon />
+        </button>
+        <button
+          onClick={() => setSelectedSection(2)}
+          className={selectedSection === 2 ? styles.sectionSelect : ''}
+        >
+          <AssettSectionIcon />
+        </button>
+        <button
+          onClick={() => setSelectedSection(3)}
+          className={selectedSection === 3 ? styles.sectionSelect : ''}
+        >
+          <AutomateSectionIcon />
+        </button>
+      </div>
+
+      <div className={styles.panelsContent}>
+        {selectedSection === 0 && <div className={styles.docPanel}>
+        <DocSection />
+        </div>}
+        {selectedSection === 1 && <div className={styles.docPanel}>
+          <ContactsSection />
+        </div>}
+        
+        {selectedSection === 2 && <div className={styles.docPanel}>
+          <AssetsSection />
+        </div>}
+        
+        {selectedSection === 3 && <div className={styles.docPanel}>
+         <AutomateSection />
+        </div>}
+
+      </div>
         </div>
     );
 };
@@ -315,6 +368,7 @@ const RightPanel = () => {
     return (
         <div className={styles.rightPanel}>
             <ChartCard />
+            <PanelsSection />
         </div>
     );
 };

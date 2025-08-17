@@ -27,6 +27,8 @@ const meetExitAgent = async ({
               }
             })
 
+            console.log('chat: ', chat)
+
             if (chat.docs.length > 0) {
               chat = chat.docs[0]
             } else {
@@ -48,6 +50,7 @@ const meetExitAgent = async ({
             chat.scrapId = null
 
             await dbChat.insert(chat)
+            
           } catch (error) {
             console.error('Error clearing chat automation data:', error)
           }
@@ -67,9 +70,14 @@ const meetExitAgent = async ({
 
         const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
 
+        console.log('randomMessage: ', randomMessage)
+
         await sendTextData({
           res,
-          text: randomMessage,
+          data: {
+            text: randomMessage,
+            type: 'text'
+          },
           type: 'exit-agent',
           conf: {
             userId: userId,

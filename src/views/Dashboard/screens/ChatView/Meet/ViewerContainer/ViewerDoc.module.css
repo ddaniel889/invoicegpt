@@ -303,6 +303,8 @@
   position: relative;
   flex-shrink: 0;
   width: 10px;
+  background: var(--00a3a3-color);
+  border-radius: 10px;
 }
 
 .statusIconSvg {

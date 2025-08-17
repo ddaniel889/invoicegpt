@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import HeaderCard from '../../../../components/HeaderCard/HeaderCard'
 import ModalBlackBgTemplate from '../../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate'
 import styles from './InfoExploreCommunity.module.css'
@@ -133,22 +133,265 @@ const RatingSection = ({  starCounts }) => {
 
 const RecommendationsSection = () => {
   const [t] = useTranslation("ChatView");
+  const [isPaused, setIsPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartX, setDragStartX] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [animationPosition, setAnimationPosition] = useState(0);
+  const [hasMoved, setHasMoved] = useState(false);
+  const carouselRef = useRef(null);
+  const animationRef = useRef(null);
+  
+  // Datos de ejemplo para las recomendaciones
+  const recommendations = [
+    { id: 1, title: "Doc", pages: "15 páginas", author: "puzzle.today", saved: "+50K" },
+    { id: 2, title: "Template", pages: "8 páginas", author: "puzzle.today", saved: "+30K" },
+    { id: 3, title: "Guide", pages: "22 páginas", author: "puzzle.today", saved: "+25K" },
+    { id: 4, title: "Manual", pages: "12 páginas", author: "puzzle.today", saved: "+40K" },
+    { id: 5, title: "Tutorial", pages: "18 páginas", author: "puzzle.today", saved: "+35K" },
+    { id: 6, title: "Handbook", pages: "10 páginas", author: "puzzle.today", saved: "+20K" },
+  ];
+  
+  // Duplicar los elementos múltiples veces para crear un efecto infinito más fluido
+  const duplicatedRecommendations = [
+    ...recommendations,
+    ...recommendations,
+    ...recommendations,
+    ...recommendations,
+    ...recommendations,
+    ...recommendations,
+    ...recommendations,
+    ...recommendations,
+  ];
+
+  // Calcular el ancho total de los elementos originales
+  const itemWidth = 200; // Ancho de cada item
+  const gap = 10; // Gap entre items
+  const originalWidth = recommendations.length * (itemWidth + gap) - gap;
+  
+  // Función para manejar el click en un item
+  const handleItemClick = (item) => {
+    // Solo mostrar el alert si no hubo movimiento (click real, no drag)
+    if (!hasMoved) {
+      alert(`Has seleccionado: ${item.title}\nPáginas: ${item.pages}\nAutor: ${item.author}\nGuardado por: ${item.saved}`);
+    }
+  };
+  
+  // Función para verificar si el drag está en los límites
+  const isDragAtLimit = (newPosition) => {
+    return newPosition >= 0 || Math.abs(newPosition) >= originalWidth;
+  };
+  
+  // Función para aplicar transformación con transición suave
+  const applyTransform = (position, withTransition = true) => {
+    if (carouselRef.current) {
+      if (withTransition) {
+        carouselRef.current.style.transition = 'transform 0.1s ease-out';
+      } else {
+        carouselRef.current.style.transition = 'none';
+      }
+      carouselRef.current.style.transform = `translateX(${position}px)`;
+    }
+  };
+  
+  // Función para manejar el inicio del drag
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setIsPaused(true);
+    setDragStartX(e.clientX);
+    setDragOffset(0);
+    setHasMoved(false); // Resetear el flag de movimiento
+    
+    // Pausar la animación CSS y quitar transiciones durante el drag
+    if (carouselRef.current) {
+      carouselRef.current.style.transition = 'none';
+    }
+  };
+
+  // Función para manejar el movimiento del drag
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    
+    const deltaX = e.clientX - dragStartX;
+    
+    // Si hay movimiento, marcar que se ha movido
+    if (Math.abs(deltaX) > 5) { // Umbral de 5px para considerar que es un drag
+      setHasMoved(true);
+    }
+    
+    const newPosition = animationPosition + deltaX;
+    
+    // Verificar si el drag está en los límites
+    if (isDragAtLimit(newPosition)) {
+      // Si está en los límites, limitar el movimiento
+      if (newPosition >= 0) {
+        // Límite izquierdo - solo permitir movimiento hacia la derecha
+        if (deltaX < 0) {
+          setDragOffset(deltaX);
+          applyTransform(newPosition, false);
+        }
+      } else if (Math.abs(newPosition) >= originalWidth) {
+        // Límite derecho - solo permitir movimiento hacia la izquierda
+        if (deltaX > 0) {
+          setDragOffset(deltaX);
+          applyTransform(newPosition, false);
+        }
+      }
+    } else {
+      // Movimiento normal dentro de los límites
+      setDragOffset(deltaX);
+      applyTransform(newPosition, false);
+    }
+  };
+
+  // Función para manejar el fin del drag
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    
+    setIsDragging(false);
+    setIsPaused(false);
+    
+    // Actualizar la posición de la animación
+    const finalPosition = animationPosition + dragOffset;
+    setAnimationPosition(finalPosition);
+    
+    // Aplicar la posición final con transición suave
+    applyTransform(finalPosition, true);
+    
+    setDragOffset(0);
+    // No resetear hasMoved aquí, se necesita para el onClick
+  };
+
+  // Función para manejar el touch en dispositivos móviles
+  const handleTouchStart = (e) => {
+    const touch = e.touches[0];
+    setIsDragging(true);
+    setIsPaused(true);
+    setDragStartX(touch.clientX);
+    setDragOffset(0);
+    setHasMoved(false); // Resetear el flag de movimiento
+    
+    if (carouselRef.current) {
+      carouselRef.current.style.transition = 'none';
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    
+    const touch = e.touches[0];
+    const deltaX = touch.clientX - dragStartX;
+    
+    // Si hay movimiento, marcar que se ha movido
+    if (Math.abs(deltaX) > 5) { // Umbral de 5px para considerar que es un drag
+      setHasMoved(true);
+    }
+    
+    const newPosition = animationPosition + deltaX;
+    
+    // Aplicar la misma lógica de límites para touch
+    if (isDragAtLimit(newPosition)) {
+      if (newPosition >= 0) {
+        if (deltaX < 0) {
+          setDragOffset(deltaX);
+          applyTransform(newPosition, false);
+        }
+      } else if (Math.abs(newPosition) >= originalWidth) {
+        if (deltaX > 0) {
+          setDragOffset(deltaX);
+          applyTransform(newPosition, false);
+        }
+      }
+    } else {
+      setDragOffset(deltaX);
+      applyTransform(newPosition, false);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    handleMouseUp();
+  };
+
+  // Efecto para manejar la animación infinita
+  useEffect(() => {
+    if (!isDragging && !isPaused) {
+      const animate = () => {
+        if (carouselRef.current && !isDragging) {
+          const currentPosition = animationPosition;
+          const newPosition = currentPosition - 0.5; // Velocidad reducida para mayor suavidad
+          
+          // Resetear la posición cuando llegue al final (solo para animación automática)
+          if (Math.abs(newPosition) >= originalWidth) {
+            setAnimationPosition(0);
+            applyTransform(0, false); // Sin transición para el salto
+          } else {
+            setAnimationPosition(newPosition);
+            applyTransform(newPosition, false); // Sin transición durante la animación automática
+          }
+        }
+        animationRef.current = requestAnimationFrame(animate);
+      };
+      
+      animationRef.current = requestAnimationFrame(animate);
+    }
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, [isDragging, isPaused, animationPosition, originalWidth]);
   
   return (
     <div className={styles.recommendationsSection}>
-      <h4>Recomendaciones</h4>
-      <div className={styles.recommendationsContent}>
-        <div className={styles.recommendationItem}>
-          <span className={styles.recommendationIcon}>💡</span>
-          <span>Únete a nuestra comunidad para obtener soporte</span>
-        </div>
-        <div className={styles.recommendationItem}>
-          <span className={styles.recommendationIcon}>🚀</span>
-          <span>Accede a contenido exclusivo y actualizaciones</span>
-        </div>
-        <div className={styles.recommendationItem}>
-          <span className={styles.recommendationIcon}>🤝</span>
-          <span>Conecta con otros usuarios y expertos</span>
+      <h4>More by puzzle.today</h4>
+      <div className={styles.carouselContainer}>
+        <div 
+          className={styles.recommendationsContent}
+          ref={carouselRef}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          style={{
+            cursor: isDragging ? 'grabbing' : 'grab',
+            userSelect: 'none',
+            willChange: 'transform', // Optimización de rendimiento
+          }}
+        >
+          {duplicatedRecommendations.map((item, index) => (
+            <div 
+              key={`${item.id}-${index}`} 
+              className={styles.recommendationItem}
+              onClick={() => handleItemClick(item)}
+              style={{ cursor: 'pointer' }}
+            >
+              <div className={styles.imageDefault}></div>
+              <div className={styles.info}>
+                <p className={styles.title}>{item.title}</p>
+                <p className={styles.pages}>{item.pages}</p>
+                <div className={styles.authorInfo}>
+                  <span className={styles.author}>Por {item.author}</span>
+                  <span 
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      // margin: '0 4px',
+                      fontSize: '18px',
+                      color: '#8F8F8F',
+                      userSelect: 'none'
+                    }}
+                  >•</span>
+                  <span>Guardado por {item.saved}</span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

@@ -18,7 +18,7 @@ const IconArrowLeft = () => <span>←</span>;
 const IconArrowDown = () => <span>↓</span>;
 
 const ScrapingContainer = ({
-
+    messageContainerRef
 }) => {
 
     const [status, onStatusChange] = useState(null);

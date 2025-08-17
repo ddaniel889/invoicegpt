@@ -26,8 +26,11 @@ import MessageToken from './MessageToken/MessageToken';
 import MessageExitAgent from './MessageExitAgent/MessageExitAgent';
 import MessageScript from './MessageScript/MessageScript';
 
+import MessageHelper from './MessageHelper/MessageHelper';
+import MessageComingSoon from './MessageComingSoon/MessageComingSoon';
 
-const Meet = ({ type, message, messageContainerRef }) => {
+
+const Meet = ({ type, message, setMessages, messageContainerRef, conf }) => {
   return (
     <>
       {/* {type === 'api' && <ApiPage
@@ -35,14 +38,22 @@ const Meet = ({ type, message, messageContainerRef }) => {
         timestamp={message.timestamp}
         messageContainerRef={''}
       />} */}
+      {type === 'helper' && <MessageHelper
+        message={message}
+        setMessages={setMessages}
+        conf={conf}
+      />}
+      {type === 'coming-soon' && <MessageComingSoon
+        message={message}
+      />}
       {type === 'script' && <MessageScript
         message={message}
         messageContainerRef={messageContainerRef}
       />}
-      {type === 'scraping' && <ScrapingContainer
+      {/* {type === 'scraping' && <ScrapingContainer
         message={message}
-        messageContainerRef={''}
-      />}
+        messageContainerRef={messageContainerRef}
+      />} */}
       {type === 'app' && <FileExplorer
         appData={message.text}
         onFileUpdate={() => { }}
@@ -110,9 +121,6 @@ const Meet = ({ type, message, messageContainerRef }) => {
       {type === 'exit-agent' && <MessageExitAgent
         message={message}
       />}
-      
-
-
     </>
   )
 };

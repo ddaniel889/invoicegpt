@@ -10,9 +10,9 @@ import { v4 as uuidv4 } from "uuid";
 
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import styles from "./ChatView.module.css";
-import ScrapingRightPanel from "./ScrapingRightPanel/ScrapingRightPanel.jsx";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
+import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
@@ -27,35 +27,14 @@ import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import { ReactComponent as ClaudeAnthropic } from "../../assets/claudeAnthropic.svg";
-import { ReactComponent as IconArrowDown } from "../../assets/icon-arrow-down.svg";
 import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconCancel } from "./assets/icon-cancel.svg";
 import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
-import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
 import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
-import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
 import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
 import { ReactComponent as IconAutomate } from "./assets/icon-automate.svg";
-import { ReactComponent as IconChat } from "./assets/icon-chat.svg";
-import { ReactComponent as IconClock } from "./assets/icon-clock.svg";
-import { ReactComponent as IconCopy } from "./assets/icon-copy.svg";
-import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
-import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-import { ReactComponent as IconEmail } from "./assets/icon-email.svg";
-import { ReactComponent as IconField } from "./assets/icon-field.svg";
-import { ReactComponent as IconLocation } from "./assets/icon-location.svg";
-import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
-import { ReactComponent as IconPhone } from "./assets/icon-phone.svg";
-import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
-import { ReactComponent as IconPrint } from "./assets/icon-print.svg";
-import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
-import { ReactComponent as IconSend } from "./assets/icon-send.svg";
-import { ReactComponent as IconShare } from "./assets/icon-share.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconTag } from "./assets/icon-tag.svg";
-import { ReactComponent as IconView } from "./assets/icon-view.svg";
-import { ReactComponent as IconWorld } from "./assets/icon-world.svg";
 
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
@@ -84,13 +63,12 @@ import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
 import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
 
-// import ScrapingContainer from "./ScrapingContainer/ScrapingContainer.jsx";
-// import MessageApi from "./ApiPage/ApiPage.jsx";
-// import FileExplorer from "./FileExplorer/FileExplorer.jsx";
 import Meet from "./Meet/index.jsx";
 
 
 import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
+
+import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
 
 import {
   fetchByChat,
@@ -120,15 +98,7 @@ import { getAgents } from "../../../../actions/agents.js";
 
 import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 
-import mermaid from "mermaid";
 import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
-mermaid.initialize({
-  startOnLoad: true,
-  theme: "default",
-  securityLevel: "loose",
-});
-
-
 
 
 export const ChatBody = ({
@@ -141,6 +111,7 @@ export const ChatBody = ({
   handleChat,
   messages,
   setMessages,
+  messageContainerRef,
   inputValue,
   setInputValue,
   userData,
@@ -180,8 +151,6 @@ export const ChatBody = ({
   chatList,
   scrapingPanelActive,
 }) => {
-
-  // console.log('messages desde chatbody', agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -234,7 +203,7 @@ export const ChatBody = ({
 
   const [fileInfo, setFileInfo] = useState(null);
   const [isFocused, setIsFocused] = useState(false);
-  const messageContainerRef = useRef(null);
+  // const messageContainerRef = useRef(null);
 
   const [imageError, setImageError] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
@@ -463,7 +432,7 @@ export const ChatBody = ({
       const rect = element.getBoundingClientRect();
       const spaceToRight = windowWidth - rect.right;
       const spaceToLeft = rect.left;
-      
+
       console.log('rect', rect)
       console.log('spaceToRight', spaceToRight)
       console.log('spaceToLeft', spaceToLeft)
@@ -476,7 +445,7 @@ export const ChatBody = ({
           transform: "translateX(0%)"
         };
       }
-      
+
       // Si hay menos espacio a la izquierda que el ancho del popup, posicionar a la izquierda
       if (spaceToLeft < popupWidth) {
         return {
@@ -1808,9 +1777,9 @@ export const ChatBody = ({
       }
 
       if (messageContainerRef.current) {
-        // setTimeout(() => {
-        //   messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
-        // }, 100);
+        setTimeout(() => {
+          messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
+        }, 100);
       }
     }
   }, [messages])
@@ -1984,8 +1953,9 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-    const container = messageContainerRef.current;
+    const container = messageContainerRef?.current;
     if (!container) return;
+
 
     const handleScroll = () => {
       const entries = Object.entries(dateLabelRefs.current);
@@ -2514,7 +2484,6 @@ export const ChatBody = ({
     if (messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
   }, [messages, inputValue])
 
-  console.log('messages', messages)
 
   return (
     <>
@@ -2729,8 +2698,6 @@ export const ChatBody = ({
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
       >
-        {JSON.stringify(statusApp)}
-        statusAPP
         <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}  ${chatAutomate && styles.chatAutomate} ${statusApp === 'expanded' ? 'expandedApp' : ''}`} >
           <div
             ref={messageContainerRef}
@@ -2763,7 +2730,7 @@ export const ChatBody = ({
                     {/* <h2>{t("howCanHelpYou")}</h2> */}
                   </div>
                 ) : (
-                     <div className={styles.initialMessageContainer}>
+                  <div className={styles.initialMessageContainer}>
                     <div>
                       <b>
                         Obtén <strong>respuestas</strong>.
@@ -2787,197 +2754,197 @@ export const ChatBody = ({
               </div>
             ) : (
               console.log('messages', messages),
-             messages.length > 0 ? (
-              Object.entries(messages).map((messagesForDay) => {
+              messages.length > 0 ? (
+                Object.entries(messages).map((messagesForDay) => {
 
-                let dateObj;
-                try {
-                  dateObj = new Date(messagesForDay[1].timestamp);
-                  if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-                } catch (error) {
-                  dateObj = new Date();
-                }
+                  let dateObj;
+                  try {
+                    dateObj = new Date(messagesForDay[1].timestamp);
+                    if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+                  } catch (error) {
+                    dateObj = new Date();
+                  }
 
-                const messageDate = format(dateObj, "yyyy-MM-dd");
+                  const messageDate = format(dateObj, "yyyy-MM-dd");
 
-                let showLabel = false;
-                if (messageDate !== lastDateLabel) {
-                  showLabel = true;
-                  lastDateLabel = messageDate;
-                }
+                  let showLabel = false;
+                  if (messageDate !== lastDateLabel) {
+                    showLabel = true;
+                    lastDateLabel = messageDate;
+                  }
 
-                let label = format(dateObj, "MMMM dd, yyyy");
-                if (isToday(dateObj)) label = t("today");
-                else if (isYesterday(dateObj)) label = t("yesterday");
+                  let label = format(dateObj, "MMMM dd, yyyy");
+                  if (isToday(dateObj)) label = t("today");
+                  else if (isYesterday(dateObj)) label = t("yesterday");
 
-                return (
-                  <div className={styles.dateSeparatorContainer}>
-                    {showLabel && (
-                      <>
-                        <div
-                          className={styles.dateSeparatorAnchor}
-                          ref={(el) => (observerRefs.current[label] = el)}
-                          data-label={label}
-                        >
-                          <div className={styles.invisibleDateSeparator}>{label}</div>
-                        </div>
-
-                        <div
-                          className={styles.staticDateLabel}
-                          ref={(el) => {
-                            if (el) dateLabelRefs.current[label] = el;
-                          }}
-                        >
-                          {label}
-                        </div>
-                      </>
-                    )}
-
-                    {messagesForDay.map((message, index) => (
-                      <>
-                        {/* {JSON.stringify(message)} */}
-                        {message.type == "me" ? (
-                          <div className={styles.messageUserContainer}>
-                            <div
-                              className={`${styles.message} ${styles.userMessage}`}
-                            >
-                              <div>
-                                <p className={styles.userMessageContainer}>
-                                  {message.replyId && (
-                                    <div
-                                      className={styles.replyContainer}
-                                      onClick={() =>
-                                        checkReplyMessage(message)
-                                      }
-                                    >
-                                      <div>
-                                        <b>
-                                          Bot &nbsp;
-                                          {selectedAgent?.name}
-                                        </b>
-                                        <p>
-                                          {message?.replyId?.text ||
-                                            "Message not found"}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {message.isRecord && (
-                                    <VoiceMessageBubble
-                                      audioBlob={message.isRecord.audioBlob}
-                                      samples={message.isRecord.samples}
-                                    />
-                                  )}
-                                  {message?.fileName && (
-                                    <div
-                                      className={styles.fileContainerMessage}
-                                    >
-                                      <p>{message?.fileName}</p>
-                                      <div
-                                        className={styles.iconFileContainer}
-                                      >
-                                        {imageExtensions.includes(
-                                          message?.fileName
-                                            ?.split(".")
-                                            .pop()
-                                            .toLowerCase()
-                                        ) ? (
-                                          <ImageIcon />
-                                        ) : (
-                                          <FileIcon />
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  <span className={styles.messageText}>
-
-                                    {safeText(message.text)}
-                                  </span>
-                                  <span className={styles.date}>
-                                    {(() => {
-                                      try {
-                                        const date = new Date(
-                                          message.timestamp
-                                        );
-                                        if (isNaN(date))
-                                          throw new Error("Invalid date");
-                                        return date.toLocaleTimeString(
-                                          "en-US",
-                                          {
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                            hour12: true,
-                                          }
-                                        );
-                                      } catch {
-                                        const now = new Date();
-                                        return now.toLocaleTimeString(
-                                          "en-US",
-                                          {
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                            hour12: true,
-                                          }
-                                        );
-                                      }
-                                    })()}
-                                  </span>
-                                </p>
-                              </div>
-                              <div className={styles.avatar}>
-                                {user?.profileImage && !imageError ? (
-                                  <img
-                                    className={styles.profileImage}
-                                    src={user.profileImage}
-                                    onError={() => setImageError(true)}
-                                  />
-                                ) : (
-                                  <div className={styles.initials}>
-                                    {user?.nombre
-                                      ?.split(" ")
-                                      .map((word) => word[0] || "U")
-                                      .slice(0, 2)}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            <div className={styles.optionsBtnMessage}>
-                              <BtnOPtionsMessage
-                                isBotMessage={false}
-                                message={message}
-                                chatId={chatId}
-                              />
-                            </div>
-                          </div>
-                        ) : message.type == "bot" ? (
+                  return (
+                    <div className={styles.dateSeparatorContainer}>
+                      {showLabel && (
+                        <>
                           <div
-                            data-timestamp={message.timestamp}
-                            className={`${styles.message} ${styles.botMessage}`}
+                            className={styles.dateSeparatorAnchor}
+                            ref={(el) => (observerRefs.current[label] = el)}
+                            data-label={label}
                           >
-                            {/* {JSON.stringify(message)} */}
-                            <div className={styles.message}>
-                              <img
-                                src={facturaGPTBlack}
-                                className={styles.avatarBot}
-                              />
-                              {message.docId ? (
-                                <Meet
-                                  type="doc"
+                            <div className={styles.invisibleDateSeparator}>{label}</div>
+                          </div>
+
+                          <div
+                            className={styles.staticDateLabel}
+                            ref={(el) => {
+                              if (el) dateLabelRefs.current[label] = el;
+                            }}
+                          >
+                            {label}
+                          </div>
+                        </>
+                      )}
+
+                      {messagesForDay.map((message, index) => (
+                        <>
+                          {/* {JSON.stringify(message)} */}
+                          {message.type == "me" ? (
+                            <div className={styles.messageUserContainer}>
+                              <div
+                                className={`${styles.message} ${styles.userMessage}`}
+                              >
+                                <div>
+                                  <p className={styles.userMessageContainer}>
+                                    {message.replyId && (
+                                      <div
+                                        className={styles.replyContainer}
+                                        onClick={() =>
+                                          checkReplyMessage(message)
+                                        }
+                                      >
+                                        <div>
+                                          <b>
+                                            Bot &nbsp;
+                                            {selectedAgent?.name}
+                                          </b>
+                                          <p>
+                                            {message?.replyId?.text ||
+                                              "Message not found"}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    )}
+                                    {message.isRecord && (
+                                      <VoiceMessageBubble
+                                        audioBlob={message.isRecord.audioBlob}
+                                        samples={message.isRecord.samples}
+                                      />
+                                    )}
+                                    {message?.fileName && (
+                                      <div
+                                        className={styles.fileContainerMessage}
+                                      >
+                                        <p>{message?.fileName}</p>
+                                        <div
+                                          className={styles.iconFileContainer}
+                                        >
+                                          {imageExtensions.includes(
+                                            message?.fileName
+                                              ?.split(".")
+                                              .pop()
+                                              .toLowerCase()
+                                          ) ? (
+                                            <ImageIcon />
+                                          ) : (
+                                            <FileIcon />
+                                          )}
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    <span className={styles.messageText}>
+
+                                      {safeText(message.text)}
+                                    </span>
+                                    <span className={styles.date}>
+                                      {(() => {
+                                        try {
+                                          const date = new Date(
+                                            message.timestamp
+                                          );
+                                          if (isNaN(date))
+                                            throw new Error("Invalid date");
+                                          return date.toLocaleTimeString(
+                                            "en-US",
+                                            {
+                                              hour: "2-digit",
+                                              minute: "2-digit",
+                                              hour12: true,
+                                            }
+                                          );
+                                        } catch {
+                                          const now = new Date();
+                                          return now.toLocaleTimeString(
+                                            "en-US",
+                                            {
+                                              hour: "2-digit",
+                                              minute: "2-digit",
+                                              hour12: true,
+                                            }
+                                          );
+                                        }
+                                      })()}
+                                    </span>
+                                  </p>
+                                </div>
+                                <div className={styles.avatar}>
+                                  {user?.profileImage && !imageError ? (
+                                    <img
+                                      className={styles.profileImage}
+                                      src={user.profileImage}
+                                      onError={() => setImageError(true)}
+                                    />
+                                  ) : (
+                                    <div className={styles.initials}>
+                                      {user?.nombre
+                                        ?.split(" ")
+                                        .map((word) => word[0] || "U")
+                                        .slice(0, 2)}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <div className={styles.optionsBtnMessage}>
+                                <BtnOPtionsMessage
+                                  isBotMessage={false}
                                   message={message}
+                                  chatId={chatId}
                                 />
-                              ) : message.apiId ? (
-                                <Meet
-                                  type="api"
-                                  message={message}
+                              </div>
+                            </div>
+                          ) : message.type == "bot" ? (
+                            <div
+                              data-timestamp={message.timestamp}
+                              className={`${styles.message} ${styles.botMessage}`}
+                            >
+                              {/* {JSON.stringify(message)} */}
+                              <div className={styles.message}>
+                                <img
+                                  src={facturaGPTBlack}
+                                  className={styles.avatarBot}
                                 />
-                              ) : message.appId ? (
-                                <>
+                                {message.docId ? (
                                   <Meet
-                                    type="app"
+                                    type="doc"
                                     message={message}
                                   />
-                                  {/* <div className={styles.isApp}>
+                                ) : message.apiId ? (
+                                  <Meet
+                                    type="api"
+                                    message={message}
+                                  />
+                                ) : message.appId ? (
+                                  <>
+                                    <Meet
+                                      type="app"
+                                      message={message}
+                                    />
+                                    {/* <div className={styles.isApp}>
                                   <p className={styles.appHint}>
                                     💡 El preview se actualiza automáticamente cuando editas el código
                                   </p>
@@ -3002,205 +2969,227 @@ export const ChatBody = ({
                                     }}
                                   />
                                 </div> */}
-                                </>
-                              ) : message.scrapId ? (
-                                scrapingPanelActive ? (
-                                  <></>
-                                ) : (
-                                  <Meet
-                                    type="scraping"
-                                    message={message}
-                                  />
-                                )
-                              ) : message.isGraph ? (
-                                <Meet
-                                  type="graph"
-                                  message={message}
-                                />
-                              ) : message.isApiDelete ? (
-                                <div className={styles.isApi}>
-                                  <div className={styles.message}>
-                                    <p>
-                                      {t("followTheSteps")} {safeText(message.text)}.
-                                    </p>
+                                  </>
+                                ) :
+                                // message.scrapId ? (
+                                //   scrapingPanelActive ? (
+                                //     <></>
+                                //   ) : (
+                                //     <Meet
+                                //       type="scraping"
+                                //       message={message}
+                                //     />
+                                //   )
+                                // ) 
+
+                                message.scrapId ? (
+                                 <div>
+                                  aqui van a ir mensajes
                                   </div>
-                                  {renderApi(message.text)}
-                                </div>
-                              ) : message.isLocation ? (
-                                <Meet
-                                  type="location"
-                                  message={message}
-                                />
-                              ) : message.isWatch ? (
-                                <Meet
-                                  type="watch"
-                                  message={message}
-                                />
-                              ) : message.isBluetooth ? (
-                                <Meet
-                                  type="bluetooth"
-                                  message={message}
-                                />
-                              ) : message.isScript ? (
-                                <>
+                                ) : message.isGraph ? (
                                   <Meet
-                                    type="script"
+                                    type="graph"
                                     message={message}
-                                    messageContainerRef={messageContainerRef}
                                   />
-                                  {/* <MessageApi
+                                ) : message.isComingSoon ? (
+                                  <Meet
+                                    type="coming-soon"
+                                    message={message}
+                                  />
+                                ) : message.isApiDelete ? (
+                                  <div className={styles.isApi}>
+                                    <div className={styles.message}>
+                                      <p>
+                                        {t("followTheSteps")} {safeText(message.text)}.
+                                      </p>
+                                    </div>
+                                    {renderApi(message.text)}
+                                  </div>
+                                ) : message.isLocation ? (
+                                  <Meet
+                                    type="location"
+                                    message={message}
+                                  />
+                                ) : message.isWatch ? (
+                                  <Meet
+                                    type="watch"
+                                    message={message}
+                                  />
+                                ) : message.isBluetooth ? (
+                                  <Meet
+                                    type="bluetooth"
+                                    message={message}
+                                  />
+                                ) : message.isScript ? (
+                                  <>
+                                    <Meet
+                                      type="script"
+                                      message={message}
+                                      messageContainerRef={messageContainerRef}
+                                    />
+                                    {/* <MessageApi
                                     web={message.text.url}
                                     timestamp={message.timestamp}
                                     messageContainerRef={messageContainerRef}
                                   /> */}
-                                </>
-                              ) : message.isAutomate ? (
-                                <Meet
-                                  type="automate"
-                                  message={message}
-                                />
-                              ) : message.isAutomate1 ? (
-                                <Meet
-                                  type="automate1"
-                                  message={message}
-                                />
-                              ) : message.isAction ? (
-                                <Meet
-                                  type="action"
-                                  message={message}
-                                />
-                              ) : message.isToken ? (
-                                <>
-                                  isotken
+                                  </>
+                                ) : message.isAutomate ? (
                                   <Meet
-                                    type="token"
+                                    type="automate"
                                     message={message}
                                   />
-                                </>
-                              ) : message.isTable ? (
-                                <Meet
-                                  type="table"
-                                  message={message}
-                                />
-                              ) : message.isImage ? (
-                                <Meet
-                                  type="image"
-                                  message={message}
-                                />
-                              ) : message.isAudio ? (
-                                <Meet
-                                  type="audio"
-                                  message={message}
-                                />
-                              ) : message.isOnline ? (
-                                <>
+                                ) : message.isAutomate1 ? (
                                   <Meet
-                                    type="online"
+                                    type="automate1"
                                     message={message}
                                   />
-                                  {/* <HighlightedText
+                                ) : message.isAction ? (
+                                  <Meet
+                                    type="action"
+                                    message={message}
+                                  />
+                                ) : message.isToken ? (
+                                  <>
+                                    isotken
+                                    <Meet
+                                      type="token"
+                                      message={message}
+                                    />
+                                  </>
+                                ) : message.isTable ? (
+                                  <Meet
+                                    type="table"
+                                    message={message}
+                                  />
+                                ) : message.isImage ? (
+                                  <Meet
+                                    type="image"
+                                    message={message}
+                                  />
+                                ) : message.isAudio ? (
+                                  <Meet
+                                    type="audio"
+                                    message={message}
+                                  />
+                                ) : message.isOnline ? (
+                                  <>
+                                    <Meet
+                                      type="online"
+                                      message={message}
+                                    />
+                                    {/* <HighlightedText
   text={message.text?.text}
   annotations={message.text?.annotations}
 /> */}
-                                </>
-                              ) : message.isViewer ? (
-                                <>
+                                  </>
+                                ) : message.isViewer ? (
+                                  <>
+                                    <Meet
+                                      type="viewer"
+                                      message={message}
+                                    />
+                                    {/* <ViewerContainer message={message} /> */}
+                                  </>
+                                ) : message.isDeliver ? (
+                                  <>
+                                    <Meet
+                                      type="deliver"
+                                      message={message}
+                                    />
+                                    {/* <ViewerContainer message={message} /> */}
+                                  </>
+                                ) : message.isGym ? (
+                                  <>
+                                    <Meet
+                                      type="gym"
+                                      message={message}
+                                    />
+                                    {/* <ViewerContainer message={message} /> */}
+                                  </>
+                                ) : message.isTimer ? (
                                   <Meet
-                                    type="viewer"
+                                    type="timer"
                                     message={message}
                                   />
-                                  {/* <ViewerContainer message={message} /> */}
-                                </>
-                              ) : message.isDeliver ? (
-                                <>
+                                ) : message.isClock ? (
                                   <Meet
-                                    type="deliver"
+                                    type="clock"
                                     message={message}
                                   />
-                                  {/* <ViewerContainer message={message} /> */}
-                                </>
-                              ) : message.isGym ? (
-                                <>
+                                ) : message.isExitAgent ? (
                                   <Meet
-                                    type="gym"
+                                    type="exit-agent"
                                     message={message}
                                   />
-                                  {/* <ViewerContainer message={message} /> */}
-                                </>
-                              ) : message.isTimer ? (
-                                <Meet
-                                  type="timer"
+                                ) : message.isHelper ? (
+                                  <Meet
+                                    type="helper"
+                                    message={message}
+                                    setMessages={setMessages}
+                                    conf={{
+                                      agentId: selectedAgent?._id,
+                                      chatId: chatId,
+                                    }}
+                                  />
+                                ) : (
+                                  <div
+                                    dangerouslySetInnerHTML={{
+                                      __html: formatWhatsAppText(message.text),
+                                    }}
+                                  />
+                                )}
+                              </div>
+                              <div className={styles.optionsBtnMessage}>
+                                <BtnOPtionsMessage
+                                  isBotMessage={true}
                                   message={message}
+                                  chatId={chatId}
+                                  setShowReply={setShowReply}
                                 />
-                              ) : message.isClock ? (
-                                <Meet
-                                  type="clock"
-                                  message={message}
-                                />
-                              ) : message.isExitAgent ? (
-                                <Meet
-                                  type="exit-agent"
-                                  message={message}
-                                />
-                              ) : (
-                                <div
-                                  dangerouslySetInnerHTML={{
-                                    __html: formatWhatsAppText(message.text),
-                                  }}
-                                />
-                              )}
+                              </div>
                             </div>
-                            <div className={styles.optionsBtnMessage}>
-                              <BtnOPtionsMessage
-                                isBotMessage={true}
-                                message={message}
-                                chatId={chatId}
-                                setShowReply={setShowReply}
-                              />
-                            </div>
-                          </div>
-                        ) : null}
-                      </>
-                    ))}
-                  </div>
-                );
-              }
-              )
-             ) : (
-              inputValue.length >= 1 ? (
-                <div className={styles.initialMessage}>
+                          ) : null}
+                        </>
+                      ))}
+                    </div>
+                  );
+                }
+                )
+              ) : (
+                inputValue.length >= 1 ? (
+                  <div className={styles.initialMessage}>
 
-                <div className={styles.initialMessageContainer}>
-                  <div>
-                    {/* <b>
+                    <div className={styles.initialMessageContainer}>
+                      <div>
+                        {/* <b>
                       Obtén <strong>respuestas</strong>.
                       Encuentra <strong>inspiración</strong>.
                       Aumente su <strong>productividad</strong>.
                     </b> */}
-                    <b>
-                      ¿En qué puedo ayudarte?
-                    </b>
-                  </div>
-                  {/* <h2>{t("howCanHelpYou")}</h2> */}
-                </div>
-                </div>
-              ) : (
-               <div className={styles.initialMessage}>
-                 <div className={styles.initialMessageContainer}>
-                    <div>
-                      <b>
-                        Obtén <strong>respuestas</strong>.
-                        Encuentra <strong>inspiración</strong>.
-                        Aumente su <strong>productividad</strong>.
-                      </b>
-                      <b>
-                        ¿En qué puedo ayudarte?
-                      </b>
+                        <b>
+                          ¿En qué puedo ayudarte?
+                        </b>
+                      </div>
+                      {/* <h2>{t("howCanHelpYou")}</h2> */}
                     </div>
-                    {/* <h2>{t("howCanHelpYou")}</h2> */}
                   </div>
-              </div>
-             ))
+                ) : (
+                  <div className={styles.initialMessage}>
+                    <div className={styles.initialMessageContainer}>
+                      <div>
+                        <b>
+                          Obtén <strong>respuestas</strong>.
+                          Encuentra <strong>inspiración</strong>.
+                          Aumente su <strong>productividad</strong>.
+                        </b>
+                        <b>
+                          ¿En qué puedo ayudarte?
+                        </b>
+                      </div>
+                      {/* <h2>{t("howCanHelpYou")}</h2> */}
+                    </div>
+                  </div>
+                ))
             )}
             {chatAutomate && messages.length == 0 && (
               <CreateApiConnection selectedAutomate={selectedAutomateChat} />
@@ -3932,6 +3921,7 @@ const ChatView = ({ }) => {
 
   const [menuOpenChat, setMenuOpenChat] = useState(false);
   const [messages, setMessages] = useState([]);
+  const messageContainerRef = useRef(null);
   const [inputValue, setInputValue] = useState(``);
   const { selectedAgent, currentChat, loading, chatList, setChatList, emptyChat } = useSelector((state) => state.chat);
 
@@ -4082,7 +4072,9 @@ const ChatView = ({ }) => {
       setIsLoadBot(true);
       setFinishedResponseBot(false)
       // console.log('typetypetype', type)
-      if (autoClear && type && type !== 'fn') {
+      console.log('autoClear chattt', autoClear, type)
+      // if (autoClear && type && type !== 'fn') {
+      if (autoClear && type !== 'fn') {
         setMessages([])
       }
 
@@ -4090,7 +4082,7 @@ const ChatView = ({ }) => {
       if (type !== 'fn' && (text || showReply?.timestamp || record)) {
         // Marcar que estamos actualizando mensajes para evitar que el useEffect interfiera
         isUpdatingMessagesRef.current = true;
-        
+
         setMessages((prevMessages) => {
           const newMessages = [
             ...prevMessages,
@@ -4111,7 +4103,7 @@ const ChatView = ({ }) => {
         });
 
         setInputValue("");
-        
+
         // Resetear la bandera después de un breve delay para permitir que el estado se actualice
         setTimeout(() => {
           isUpdatingMessagesRef.current = false;
@@ -4210,12 +4202,15 @@ const ChatView = ({ }) => {
             isLocation,
             isTimer,
             isClock,
-            isToken
+            isToken,
+            isHelper,
+            isExitAgent,
+            isComingSoon
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript) {
+              if (scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -4249,6 +4244,9 @@ const ChatView = ({ }) => {
                 isClock && (newMessages[newMessages.length - 1].isClock = isClock);
                 isScript && (newMessages[newMessages.length - 1].isScript = isScript);
                 isToken && (newMessages[newMessages.length - 1].isToken = isToken);
+                isHelper && (newMessages[newMessages.length - 1].isHelper = isHelper);
+                isExitAgent && (newMessages[newMessages.length - 1].isExitAgent = isExitAgent);
+                isComingSoon && (newMessages[newMessages.length - 1].isComingSoon = isComingSoon);
               } else {
                 newMessages.push({
                   text: accumulatedText,
@@ -4277,6 +4275,9 @@ const ChatView = ({ }) => {
                   ...(isClock && { isClock: isClock }),
                   ...(isScript && { isScript: isScript }),
                   ...(isToken && { isToken: isToken }),
+                  ...(isHelper && { isHelper: isHelper }),
+                  ...(isExitAgent && { isExitAgent: isExitAgent }),
+                  ...(isComingSoon && { isComingSoon: isComingSoon }),
                 });
               }
               // console.log('newMessages222', newMessages)
@@ -4329,85 +4330,9 @@ const ChatView = ({ }) => {
 
                     console.log('text prompt:', text, type, threadId, docId, appId, scrapId, timestamp)
                     if (type === "graph") {
-                      let mermaidCode = '';
 
-                      
-                      const corporateColors = {
-                        primary: 'green',
-                        secondary: 'teal',
-                        accent: 'darkgreen',
-                        light: 'lightgreen',
-                        dark: 'darkgreen',
-                        neutral: 'grey'
-                      };
+                      insertMessage({ text, isGraph: true, timestamp });
 
-                      switch (text.style) {
-                        case 'pie':
-                          mermaidCode = `pie
-                                  title "${text.data.title || "Distribución"}"
-                                  ${text.data.slices
-                              .map(slice => `"${slice.label}" : ${slice.value}`)
-                              .join("\n")}`;
-                          break;
-
-                        case 'bar':
-                          mermaidCode = `xychart-beta
-                                  title "${text.data.title || "Valores"}"
-                                  x-axis [${text.data.bars.map(bar => `"${bar.label}"`).join(", ")}]
-                                  y-axis "Valores" 0 --> ${Math.max(...text.data.bars.map(bar => bar.value))}
-                                  bar [${text.data.bars.map(bar => bar.value).join(", ")}]`;
-                          break;
-
-                        case 'flow':
-                          mermaidCode = `flowchart TD
-                                  ${text.data.nodes
-                              .map(node => `${node.id}["${node.label}"]`)
-                              .join("\n")}
-                                  ${text.data.edges
-                              .map(edge => `${edge.from} --> ${edge.to}`)
-                              .join("\n")}`;
-                          break;
-
-                        case 'sequence':
-                          mermaidCode = `sequenceDiagram
-                                  participant A as "${text.data.participants[0]}"
-                                  participant B as "${text.data.participants[1]}"
-                                  ${text.data.messages
-                              .map(msg => `${msg.from}->>+${msg.to}: ${msg.text}`)
-                              .join("\n")}`;
-                          break;
-
-                        default:
-                          mermaidCode = `pie
-                                  title "Sin datos"
-                                  "Sin datos" : 100`;
-                      }
-
-                      const graphId = `mermaid-${Date.now()}`;
-
-                      try {
-                        const { svg } = await mermaid.render(
-                          graphId,
-                          mermaidCode
-                        );
-
-                        insertMessage({
-                          text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
-                          isGraph: true,
-                          threadId,
-                          timestamp,
-                        });
-                      } catch (mermaidError) {
-                        console.error(
-                          "Error renderizando gráfico:",
-                          mermaidError
-                        );
-                        insertMessage({
-                          text: `Error en el gráfico`,
-                          threadId,
-                          timestamp,
-                        });
-                      }
                     } else if (type == "table") {
                       insertMessage({ text, isTable: true, threadId, timestamp });
                     } else if (type === "automate") {
@@ -4514,6 +4439,10 @@ const ChatView = ({ }) => {
                       insertMessage({ text, isClock: true, threadId, timestamp });
                     } else if (type == "exit-agent") {
                       insertMessage({ text, isExitAgent: true, threadId, timestamp });
+                    } else if (type == "coming-soon") {
+                      insertMessage({ text, isComingSoon: true, threadId, timestamp });
+                    } else if (type == "helper") {
+                      insertMessage({ text, isHelper: true, threadId, timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     }
@@ -4748,11 +4677,11 @@ const ChatView = ({ }) => {
     // 2. Es el mismo chat
     // 3. No hay mensajes locales o los mensajes locales están desactualizados
     console.log('si se actualiza desde el useeffect', currentChat.messages)
-    if (currentChat?.messages && 
-      
-        !isUpdatingMessagesRef.current && 
-        // currentChat.id === chatId && en
-        (messages.length === 0 || JSON.stringify(messages) !== JSON.stringify(currentChat.messages))) {
+    if (currentChat?.messages &&
+
+      !isUpdatingMessagesRef.current &&
+      // currentChat.id === chatId && en
+      (messages.length === 0 || JSON.stringify(messages) !== JSON.stringify(currentChat.messages))) {
       setMessages(currentChat.messages);
     }
   }, [currentChat, chatId]);
@@ -4883,62 +4812,66 @@ const ChatView = ({ }) => {
   // Determinar si hay scraping activo por el último mensaje con scrapId
   const lastMessageScrapId = messages?.length > 0 ? messages[messages.length - 1]?.scrapId : null;
 
+  
   return (
     <div className={styles.chatSection}>
 
       <div className={lastMessageScrapId ? styles.chatMainWithRightPanel : styles.chatMainFullWidth}>
-      <ChatBody
-        itemsSelected={itemsSelected}
-        setItemsSelected={setItemsSelected}
-        handleSendMessage={handleSendMessage}
-        user={user}
-        tokens={tokens}
-        isLoadBot={isLoadBot}
-        windowWidth={windowWidth}
-        showReply={showReply}
-        setShowReply={setShowReply}
-        handleChat={handleChat}
-        messages={messages}
-        setMessages={setMessages}
-        inputValue={inputValue}
-        setInputValue={setInputValue}
-        setIdSelectedAgent={setIdSelectedAgent}
-        selectedAgent={selectedAgent}
-        userData={userData}
-        chatId={chatId}
-        autoClear={autoClear}
-        setAutoClear={setAutoClear}
-        tokenInput={tokenInput}
-        tokenOutput={tokenOutput}
-        timeToFinishResponse={timeToFinishResponse}
-        finishedResponseBot={finishedResponseBot}
-        setTokenInput={setTokenInput}
-        setTokenOutput={setTokenOutput}
-        setTimeToFinishResponse={setTimeToFinishResponse}
-        showInfoMessage={showInfoMessage}
-        setShowInfoMessage={setShowInfoMessage}
-        newChat={newChat}
-        searchInWeb={searchInWeb}
-        setSearchInWeb={setSearchInWeb}
-        setNewChat={setNewChat}
-        filePayload={filePayload} setFilePayload={setFilePayload}
-        setContainsArroba={setContainsArroba}
-        containsArroba={containsArroba}
-        handleSelectItem={handleSelectItem}
-        agentId={agentId}
-        currentChat={currentChat}
-        setIsPaused={setIsPaused}
-        isPaused={isPaused}
-        apiUrl={apiUrl}
-        chatList={chatList}
-        scrapingPanelActive={!!lastMessageScrapId}
-      />
+        <ChatBody
+          itemsSelected={itemsSelected}
+          setItemsSelected={setItemsSelected}
+          handleSendMessage={handleSendMessage}
+          user={user}
+          tokens={tokens}
+          isLoadBot={isLoadBot}
+          windowWidth={windowWidth}
+          showReply={showReply}
+          setShowReply={setShowReply}
+          handleChat={handleChat}
+          messages={messages}
+          setMessages={setMessages}
+          messageContainerRef={messageContainerRef}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
+          setIdSelectedAgent={setIdSelectedAgent}
+          selectedAgent={selectedAgent}
+          userData={userData}
+          chatId={chatId}
+          autoClear={autoClear}
+          setAutoClear={setAutoClear}
+          tokenInput={tokenInput}
+          tokenOutput={tokenOutput}
+          timeToFinishResponse={timeToFinishResponse}
+          finishedResponseBot={finishedResponseBot}
+          setTokenInput={setTokenInput}
+          setTokenOutput={setTokenOutput}
+          setTimeToFinishResponse={setTimeToFinishResponse}
+          showInfoMessage={showInfoMessage}
+          setShowInfoMessage={setShowInfoMessage}
+          newChat={newChat}
+          searchInWeb={searchInWeb}
+          setSearchInWeb={setSearchInWeb}
+          setNewChat={setNewChat}
+          filePayload={filePayload} setFilePayload={setFilePayload}
+          setContainsArroba={setContainsArroba}
+          containsArroba={containsArroba}
+          handleSelectItem={handleSelectItem}
+          agentId={agentId}
+          currentChat={currentChat}
+          setIsPaused={setIsPaused}
+          isPaused={isPaused}
+          apiUrl={apiUrl}
+          chatList={chatList}
+          scrapingPanelActive={!!lastMessageScrapId}
+        />
       </div>
 
       {lastMessageScrapId && (
         <ScrapingRightPanel
           scrapId={lastMessageScrapId}
           apiUrl={apiUrl}
+          setMessages={setMessages}
+          messageContainerRef={messageContainerRef}
           onClose={() => {
             // Cerrar: añadimos un mensaje tipo exit-agent para notificar backend y ocultar panel
             handleSendMessage({ text: 'salir', type: 'exit-agent' });
@@ -5293,227 +5226,5 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
 });
 
 
-const VoiceMessageBubble = ({ audioBlob, samples }) => {
-
-
-
-  const [playing, setPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [hoverBar, setHoverBar] = useState(null);
-  const [audioUrl, setAudioUrl] = useState(null);
-  const audioRef = useRef(null);
-
-  useEffect(() => {
-    if (!audioRef.current) return;
-    const audio = audioRef.current;
-    const onEnded = () => {
-      setPlaying(false);
-      setCurrentTime(0);
-    };
-    const onTimeUpdate = () => {
-      setCurrentTime(audio.currentTime);
-    };
-    const onLoadedMetadata = () => {
-
-      if (!isFinite(audio.duration) || audio.duration === 0) {
-        const fixDuration = () => {
-          if (isFinite(audio.duration) && audio.duration > 0) {
-            setDuration(audio.duration);
-            audio.removeEventListener('timeupdate', fixDuration);
-            audio.currentTime = 0;
-          }
-        };
-        audio.addEventListener('timeupdate', fixDuration);
-        audio.currentTime = 1e101;
-      } else {
-        setDuration(audio.duration);
-      }
-    };
-    audio.addEventListener("ended", onEnded);
-    audio.addEventListener("timeupdate", onTimeUpdate);
-    audio.addEventListener("loadedmetadata", onLoadedMetadata);
-    return () => {
-      audio.removeEventListener("ended", onEnded);
-      audio.removeEventListener("timeupdate", onTimeUpdate);
-      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
-    };
-  }, [audioBlob]);
-
-
-  useEffect(() => {
-    let raf;
-    if (playing) {
-      const update = () => {
-        setCurrentTime(audioRef.current.currentTime);
-        raf = requestAnimationFrame(update);
-      };
-      raf = requestAnimationFrame(update);
-    }
-    return () => raf && cancelAnimationFrame(raf);
-  }, [playing]);
-
-
-  const createBlobFromBase64 = (base64String) => {
-    try {
-
-      if (!base64String || typeof base64String !== 'string') {
-        console.error('Invalid base64 string:', base64String);
-        return null;
-      }
-
-
-      const cleanBase64 = base64String.replace(/^data:audio\/[^;]+;base64,/, '');
-
-
-      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64)) {
-        console.error('Invalid base64 format');
-        return null;
-      }
-
-
-      const byteCharacters = atob(cleanBase64);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-
-
-      return new Blob([byteArray], { type: 'audio/webm' });
-    } catch (error) {
-      console.error('Error converting base64 to Blob:', error);
-      return null;
-    }
-  };
-
-  useEffect(() => {
-    if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
-      return;
-    }
-
-    const blob = createBlobFromBase64(audioBlob);
-    if (blob) {
-      const url = URL.createObjectURL(blob);
-      setAudioUrl(url);
-
-      return () => {
-        if (url) {
-          URL.revokeObjectURL(url);
-        }
-      };
-    }
-  }, [audioBlob, samples]);
-
-  if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
-    return (
-      <div style={{ padding: 16, color: '#888', fontStyle: 'italic', background: '#f8f8f8', borderRadius: 8, margin: '12px 0' }}>
-        No hay audio para reproducir o los datos de la onda no están disponibles.
-      </div>
-    );
-  }
-
-  if (!audioUrl) {
-    return (
-      <div style={{ padding: 16, color: '#ff6b6b', fontStyle: 'italic', background: '#fff5f5', borderRadius: 8, margin: '12px 0' }}>
-        Error: No se pudo procesar el audio. Verifica que los datos sean válidos.
-      </div>
-    );
-  }
-
-
-
-
-  const handlePlay = () => {
-    setPlaying(true);
-    audioRef.current.currentTime = 0;
-    audioRef.current.play();
-  };
-  const handlePause = () => {
-    setPlaying(false);
-    audioRef.current.pause();
-  };
-
-
-  const formatTime = (s) => {
-    const m = Math.floor(s / 60);
-    const sec = Math.floor(s % 60);
-    return `${m.toString().padStart(1, '0')}:${sec.toString().padStart(2, '0')}`;
-  };
-
-
-  let currentBar = 0;
-  if (duration > 0 && samples.length > 0) {
-    currentBar = Math.floor((currentTime / duration) * samples.length);
-    if (currentBar < 0) currentBar = 0;
-    if (currentBar > samples.length - 1) currentBar = samples.length - 1;
-  }
-
-
-  const handleBarClick = (i) => {
-    if (!audioRef.current || !duration || !samples.length) return;
-    const newTime = (i / samples.length) * duration;
-    audioRef.current.currentTime = newTime;
-    setCurrentTime(newTime);
-    if (!playing) {
-      setTimeout(() => setCurrentTime(audioRef.current.currentTime), 10);
-    } else {
-      setPlaying(true);
-      audioRef.current.play();
-    }
-  };
-
-  return (
-    <div className={styles.voiceMessageBubble} >
-      <div className={styles.voiceMessageBubbleTime}>
-
-        {playing ? (
-          <button
-            onClick={handlePause}
-            title="Pausar"
-            className={styles.voiceMessageBubbleButton}
-          >
-            ⏸️
-          </button>
-        ) : (
-          <button
-            onClick={handlePlay}
-            title="Reproducir"
-            className={styles.voiceMessageBubbleButton}
-          >
-            ▶️
-          </button>
-        )}
-        <span>
-          {formatTime(currentTime)} / {formatTime(duration)}
-        </span>
-      </div>
-      <div style={{ display: "flex", alignItems: "flex-end", height: 32, gap: 2, cursor: 'pointer', userSelect: 'none' }}>
-        {samples.map((amp, i) => {
-          let color = "#bbb";
-          if (i <= currentBar) color = "var(--_16c098-background)";
-          if (hoverBar === i) color = "var(--f5_secondary)";
-          return (
-            <div
-              key={i}
-              style={{
-                width: 4,
-                height: Math.max(amp * 32, 4),
-                background: color,
-                borderRadius: 2,
-                transition: "background 0.1s, height 0.1s",
-              }}
-              onClick={() => handleBarClick(i)}
-              onMouseEnter={() => setHoverBar(i)}
-              onMouseLeave={() => setHoverBar(null)}
-            />
-          );
-        })}
-      </div>
-
-      <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
-    </div>
-  );
-};
 
 

@@ -981,58 +981,6 @@ export default function FileExplorer({
         onDragOver={handleContainerDragOver}
         onDragLeave={() => setDragingOverContainer(false)}
       >
-        <div className={styles.searchContainer} style={{justifyContent: "end", paddingRight: "10px"}}>
-          {/* <SearchIconWithIcon
-            ref={searchInputRef}
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            count={filtersCount}
-            iconRight={
-              userFilters &&
-                Object.keys(userFilters).length > 0 &&
-                hasActiveFilters
-                ? filterIconGreen
-                : filterIcon
-            }
-            classNameIconRight={styles.searchContainerL}
-            onClickIconRight={() => setIsFilterOpen(true)}
-          >
-            {userFilters &&
-              Object.keys(userFilters).length > 0 &&
-              hasActiveFilters ? (
-              <img
-                src={l}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
-            ) : (
-              <img
-                src={l}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
-            )}
-          </SearchIconWithIcon> */}
-          <div onClick={() => setIsFilterOpen(true)} >
-           {userFilters &&
-              Object.keys(userFilters).length > 0 &&
-              hasActiveFilters ? (
-              <img
-                src={filterIconGreen}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-                style={{ width: "auto", height: "auto"}}
-              />
-            ) : (
-              <img
-                src={filterIcon}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-                style={{ width: "auto", height: "auto"}}
-              />
-            )}
-</div>
-        </div>
         <div className={styles.filesContainer}>
           <div className={styles.fileListt} onContextMenu={handleContextMenuContainer}>
             {getFilesLoading ? (
@@ -1053,6 +1001,32 @@ export default function FileExplorer({
                   <div className={styles.noFilesContainerMessage}>
                     <h4>{t("noResultsFound")}</h4>
                     <h4>{t("toAddDocumentDragHere")}</h4>
+                    <div className={styles.searchContainer} style={{ 
+                        position: 'absolute', 
+                        bottom: '10px', 
+                        right: '10px', 
+                        justifyContent: "end" 
+                      }}>
+                    <div onClick={() => setIsFilterOpen(true)}>
+                      {userFilters &&
+                      Object.keys(userFilters).length > 0 &&
+                      hasActiveFilters ? (
+                        <img
+                          src={filterIconGreen}
+                          alt="filterIcon"
+                          className={styles.searchContainerIcon}
+                          style={{ width: "auto", height: "auto" }}
+                        />
+                      ) : (
+                        <img
+                          src={filterIcon}
+                          alt="filterIcon"
+                          className={styles.searchContainerIcon}
+                          style={{ width: "auto", height: "auto" }}
+                        />
+                      )}
+                    </div>
+                  </div>
                   </div>
                 )) ||
               (userFiles?.length === 0 && (
@@ -1282,6 +1256,32 @@ export default function FileExplorer({
                 />
               </div>
             )}
+          <div className={styles.searchContainer} style={{ 
+                        position: 'absolute', 
+                        bottom: '10px', 
+                        right: '10px', 
+                        justifyContent: "end" 
+                      }}>
+                    <div onClick={() => setIsFilterOpen(true)}>
+                      {userFilters &&
+                      Object.keys(userFilters).length > 0 &&
+                      hasActiveFilters ? (
+                        <img
+                          src={filterIconGreen}
+                          alt="filterIcon"
+                          className={styles.searchContainerIcon}
+                          style={{ width: "auto", height: "auto" }}
+                        />
+                      ) : (
+                        <img
+                          src={filterIcon}
+                          alt="filterIcon"
+                          className={styles.searchContainerIcon}
+                          style={{ width: "auto", height: "auto" }}
+                        />
+                      )}
+                    </div>
+                  </div>
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
             <div className={styles.bottomMenuContainer}  style={{

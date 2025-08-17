@@ -60,6 +60,10 @@
     width: 100%;
     overflow-x: scroll;
 
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
     .iconContainer{
       width: 40px;
       min-width: 40px;
@@ -136,3 +140,10 @@
     height: 100%;
   }
   
+
+  .tooltipContainer{
+    position: absolute;
+    top: 60px;
+    left: 0;
+    z-index: 1;
+  }

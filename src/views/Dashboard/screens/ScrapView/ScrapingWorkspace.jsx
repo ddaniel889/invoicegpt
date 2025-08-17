@@ -49,21 +49,23 @@ const SelectorDialog = ({ selector, layerType, onSave }) => {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="ej: titulo, precio, descripcion"
+          className={styles.formInput}
         />
       </div>
 
       <div className={styles.formGroup}>
         <label>Tipo de datos</label>
-          {/* <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="text">Texto</SelectItem>
-            <SelectItem value="link">Enlace</SelectItem>
-            <SelectItem value="image">Imagen</SelectItem>
-            <SelectItem value="table">Tabla</SelectItem>
-          </SelectContent> */}
-        <select value={type} onValueChange={(value) => setType(value)}>
+        <select 
+          value={type} 
+          onChange={(e) => setType(e.target.value)}
+          className={styles.formSelect}
+        >
+          <option value="text">Texto</option>
+          <option value="link">Enlace</option>
+          <option value="image">Imagen</option>
+          <option value="table">Tabla</option>
+          <option value="number">Número</option>
+          <option value="date">Fecha</option>
         </select>
       </div>
 
@@ -77,12 +79,14 @@ const SelectorDialog = ({ selector, layerType, onSave }) => {
             onChange={(e) => setSelectorValue(e.target.value)}
             placeholder="ej: Extrae todos los precios de la tabla de productos"
             rows={3}
+            className={styles.formTextarea}
           />
         ) : (
           <input
             value={selectorValue}
             onChange={(e) => setSelectorValue(e.target.value)}
             placeholder="ej: .price, #title, h1"
+            className={styles.formInput}
           />
         )}
         <div className={styles.hint}>
@@ -203,20 +207,24 @@ const VariableDialog = ({ variable, onSave }) => {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="ej: fecha_actual, usuario_id"
+          className={styles.formInput}
         />
       </div>
 
       <div className={styles.formGroup}>
         <label>Tipo de variable</label>
-          {/* <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger> */}
-          {/* <SelectContent>
-            <SelectItem value="static">Estático</SelectItem>
-            <SelectItem value="dynamic">Dinámico</SelectItem>
-            <SelectItem value="prompt">Prompt IA</SelectItem>
-          </SelectContent> */}
-        <select value={type} onValueChange={(value) => setType(value)}>
+        <select 
+          value={type} 
+          onChange={(e) => setType(e.target.value)}
+          className={styles.formSelect}
+        >
+          <option value="texto">Texto</option>
+          <option value="numero">Número</option>
+          <option value="uuid">UUID</option>
+          <option value="tabla">Tabla</option>
+          <option value="static">Estático</option>
+          <option value="dynamic">Dinámico</option>
+          <option value="prompt">Prompt IA</option>
         </select>
       </div>
 
@@ -226,11 +234,16 @@ const VariableDialog = ({ variable, onSave }) => {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={
+            type === 'texto' ? 'Texto de ejemplo' :
+            type === 'numero' ? '123.45' :
+            type === 'uuid' ? 'Se generará automáticamente' :
+            type === 'tabla' ? 'Configuración de tabla JSON' :
             type === 'static' ? 'Valor fijo' :
             type === 'dynamic' ? 'Expresión JavaScript' :
             'Prompt para IA'
           }
           rows={3}
+          className={styles.formTextarea}
         />
       </div>
 
@@ -460,7 +473,7 @@ export const ScrapingWorkspace = ({
             </div>
           </div>
           <div className={styles.previewContent}>
-            {(uploadedFile?.previewUrl || activeLayer.url) && (
+            {(uploadedFile?.previewUrl || activeLayer.url) ? (
               <iframe
                 src={uploadedFile?.previewUrl || activeLayer.url}
                 title="PDF Preview"
@@ -472,6 +485,11 @@ export const ScrapingWorkspace = ({
                   backgroundColor: 'var(--background)'
                 }}
               />
+            ) : (
+              <div className={styles.noPreview}>
+                <p>📄 PDF cargado</p>
+                <p>Preview no disponible</p>
+              </div>
             )}
           </div>
         </div>

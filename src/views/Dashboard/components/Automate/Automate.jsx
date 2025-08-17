@@ -9,7 +9,12 @@ import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
 import { ReactComponent as EmptyAutomate } from "../../assets/emptyAutomate.svg";
 import { ReactComponent as AutomateEmpty } from "../../assets/automateEmpty.svg";
-import { ReactComponent as AutomateWhiteGrey } from "../../assets/automateWhiteGrey.svg";
+import { ReactComponent as GreenIcon } from "../../assets/checkGreenIcon.svg";
+import { ReactComponent as xGreenIcon } from "../../assets/xGreenIcon.svg";
+import { ReactComponent as walletGreenicon } from "../../assets/walletGreenIcon.svg";
+import { ReactComponent as medicalGreenIcon } from "../../assets/medicalGreenIcon.svg";
+import { ReactComponent as interrogateGreenIcon } from "../../assets/interrogaGreenIcon.svg";
+import { ReactComponent as AutomateWhiteGrey } from "../../assets/AutomateWhite.svg";
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 import { ReactComponent as FilterIcon1InExplore }  from "../../assets/filterIcon1InExplore.svg"
@@ -302,7 +307,77 @@ const Automate = ({
           }
         `}
       >
-        <div className={styles.searchContainer}>
+        
+
+            <div id="typeContact" className={`${styles.typeContact}`}>
+
+            <React.Fragment >
+              <div className={styles.categorContainerButton}>
+                <GreenIcon/>
+                <button
+                  className={`${styles.categoryButton} ${styles.selected}`}
+                  onClick={() => setSelected(1)}
+                  type="button"
+                >
+                  {t('completedSuccessfully')}
+                  <span>0</span>
+                </button>
+              </div>
+            </React.Fragment>
+            <React.Fragment >
+              <div>
+                <xGreenIcon/>
+                <button
+                  className={`${styles.categoryButton} ${styles.selected}`}
+                  onClick={() => setSelected(2)}
+                  type="button"
+                >
+                  {t('failedByError')}
+                  <span>0</span>
+                </button>
+              </div>
+            </React.Fragment>
+            <React.Fragment >
+              <div>
+                <interrogateGreenIcon/>
+                <button
+                  className={`${styles.categoryButton} ${styles.selected}`}
+                  onClick={() => setSelected(3)}
+                  type="button"
+                >
+                  {t('pendingGluing')}
+                  <span>0</span>
+                </button>
+              </div>
+            </React.Fragment>
+            <React.Fragment >
+              <div className={styles.categorContainerButton}>
+                <button
+                  className={`${styles.categoryButton} ${styles.selected}`}
+                  onClick={() => setSelected(4)}
+                  type="button"
+                >
+                  {t('tokenConsumption')}
+                  <span>0</span>
+                </button>
+              </div>
+            </React.Fragment>
+            <React.Fragment >
+              <div className={styles.categorContainerButton}>
+                  <button
+                    className={`${styles.categoryButton} ${styles.selected}`}
+                    onClick={() => setSelected(5)}
+                    type="button"
+                    >
+                    {t('cost')}
+                    <span>0</span>
+                  </button>
+              </div>
+            </React.Fragment>
+
+            </div>
+
+   <div className={styles.searchContainer}>
               <div className={styles.searchInputWrapper}>
                 <div className={styles.searchIcon}>
                   <img src={searchMagnify} alt="searchMagnify" />
@@ -328,116 +403,13 @@ const Automate = ({
                   <img src={k} alt="kIcon" />
                 </div>
               </div>
-            </div>
-
-            <div id="typeContact" className={`${styles.typeContact}`}>
-
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${styles.selected}`}
-    onClick={() => setSelected(1)}
-    type="button"
-  >
-    {t('completedSuccessfully')}
-    <span>0</span>
-  </button>
-</React.Fragment>
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${styles.selected}`}
-    onClick={() => setSelected(2)}
-    type="button"
-  >
-    {t('failedByError')}
-    <span>0</span>
-  </button>
-</React.Fragment>
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${styles.selected}`}
-    onClick={() => setSelected(3)}
-    type="button"
-  >
-    {t('pendingGluing')}
-    <span>0</span>
-  </button>
-</React.Fragment>
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${styles.selected}`}
-    onClick={() => setSelected(4)}
-    type="button"
-  >
-    {t('tokenConsumption')}
-    <span>0</span>
-  </button>
-</React.Fragment>
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${styles.selected}`}
-    onClick={() => setSelected(5)}
-    type="button"
-  >
-    {t('cost')}
-    <span>0</span>
-  </button>
-</React.Fragment>
-
-</div>
-
-   
-
-            <div className={styles.buttonsContainer} style={{width:"auto"}}>
-            <div id="typeContact" className={`${styles.typeContact}`} 
-            style={{padding: 0,
-              width: 'auto'}}>
-
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${selected2 == 1 && styles.selected}`}
-    onClick={() => {setSelected2(1)
-      setSelectedType(t('all'))
-    }}
-    type="button"
-  >
-    {t('allSingular')}
-    {selected2 == 1 && <span>0</span>}
-  </button>
-</React.Fragment>
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${selected2 == 2 && styles.selected}`}
-    onClick={() => {setSelected2(2)
-      setSelectedType(t('ERP'))
-    }}
-    type="button"
-  >
-    {t('ERP')}
-    {selected2 == 2 && <span>0</span>}
-  </button>
-</React.Fragment>
-<React.Fragment >
-  <button
-    className={`${styles.categoryButton} ${selected2 == 3 && styles.selected}`}
-    onClick={() => {setSelected2(3)
-      setSelectedType(t('CMR'))
-    }}
-    type="button"
-  >
-    {t('CMR')}
-    {selected2 == 3 && <span>0</span>}
-  </button>
-</React.Fragment>
-</div>
-<div className={styles.rightButtonsContainer} >
-              <Button
+              <div className={styles.rightButtonsContainer} >
+              {/* <Button
                 headerStyle={{ all: "unset" }}
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
-                <div className={styles.automationIconContainer}>
-                  <AutomateWhiteGrey fill="#fff" />
-                </div>
-              </Button>
+              </Button> */}
+                
               <Button
                 action={() => {
                   typeContent ?(
@@ -503,10 +475,66 @@ const Automate = ({
                   dispatch(setRoleAutomateSlice("workflow"))
                 }}
               >
+                <div className={styles.automationIconContainer}>
+                  <AutomateWhiteGrey />
+                </div>
                 {" "}
                 {t("newWorkflow")}
               </Button>
             </div>
+            </div>
+
+            <div className={styles.buttonsContainer} style={{width:"auto"}}>
+            <div id="typeContact" className={`${styles.typeContactFilter}`} 
+            style={{padding: 0,
+              width: 'auto'}}>
+
+<React.Fragment >
+  <div className={styles.categorContainerButton}>
+
+    <button
+      className={`${styles.categoryButton} ${selected2 == 1 && styles.selected}`}
+      onClick={() => {setSelected2(1)
+        setSelectedType(t('all'))
+      }}
+      type="button"
+    >
+      {t('allSingular')}
+      {selected2 == 1 && <span>0</span>}
+    </button>
+  </div>
+
+</React.Fragment>
+<React.Fragment >
+  <div className={styles.categorContainerButton}>
+    <button
+      className={`${styles.categoryButton} ${selected2 == 2 && styles.selected}`}
+      onClick={() => {setSelected2(2)
+        setSelectedType(t('ERP'))
+      }}
+      type="button"
+    >
+      {t('ERP')}
+      {selected2 == 2 && <span>0</span>}
+    </button>
+  </div>
+</React.Fragment>
+<React.Fragment >
+  <div className={styles.categorContainerButton}>
+    <button
+      className={`${styles.categoryButton} ${selected2 == 3 && styles.selected}`}
+      onClick={() => {setSelected2(3)
+        setSelectedType(t('CMR'))
+      }}
+      type="button"
+    >
+      {t('CMR')}
+      {selected2 == 3 && <span>0</span>}
+    </button>
+  </div>
+</React.Fragment>
+</div>
+
             </div>
 
         {showIniAutomate ||

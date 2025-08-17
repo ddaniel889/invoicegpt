@@ -67,7 +67,7 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount,createTable } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
 import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
@@ -91,6 +91,8 @@ import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
 
 
+
+
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -103,7 +105,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
-
+const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   
   const {
     selectedAgent, searchTerm: searchTermState
@@ -491,7 +493,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     setClickTimer(timer);
   };
-
+  const [GlobalSearchValidate,setGlobalSearchValidate] = useState(false);
   const handleClickRole = (e) => {
     console.log('esto es handleClickRole', handleClickRole)
     e.stopPropagation();
@@ -751,10 +753,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [selectedAgent]);
 
   const sendTranscriptIfReady = () => {
-    console.log('sendTranscriptIfReady')
+   
     const transcript = finalTranscriptRef.current.trim();
-    console.log('transcript', transcript)
-    console.log('selectedAgent', selectedAgent)
+   
     if (!transcript) {
       return
     }
@@ -765,8 +766,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         rowId: transcript,
         selectedAgentState: selectedAgent,
       };
-      console.log('🎤 Enviando navegación con estado:', navigationState);
-      console.log('🎤 URL de destino:', `/admin/chat/${selectedAgent._id}`);
+      
       
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: navigationState,
@@ -896,10 +896,58 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const categoryRef = useRef(null);
   const profileIconRef = useRef(null);
+  const stored = localStorage.getItem('messageChatView');
 
+  const [lastSentMessage, setLastSentMessage] = useState(JSON.parse(stored) || []);
 
+ const handleSendMessage = (message) => {
+  // Validar que el mensaje no esté vacío
+  const messageObject = {
+    text: message.trim(),
+  };
 
+  const stored = localStorage.getItem('messageChatView');
+  const storedMessage = JSON.parse(stored) || [];
+  const mensajeExiste = storedMessage.some(msj => msj.text === message);
+
+  let updatedMessages = storedMessage;
+
+  if (!mensajeExiste) {
+    updatedMessages = [...storedMessage, messageObject];
+
+    if (updatedMessages.length > 5) {
+      updatedMessages = updatedMessages.slice(1);
+    }
+  }
+
+  localStorage.setItem('messageChatView', JSON.stringify(updatedMessages));
+  setLastSentMessage(updatedMessages);
+
+  
+  if (selectedAgent?._id) {
+    const navigationState = {
+      rowId: messageObject.text,
+      selectedAgentState: selectedAgent,
+    };
+
+    navigate(`/admin/chat/${selectedAgent._id}`, {
+      state: navigationState,
+    });
+
+    setFinalTranscript("");
+    finalTranscriptRef.current = "";
+    dispatch(setGlobalSearch(""));
+    setIsFocus(false);
+
+    setIsMenuOpen2(false)
+  } else {
+    setIsMenuOpen2(false)
+    setIsFocus(false);
+    dispatch(setShowModal('selectAgent'));
+  }
+};
   useEffect(() => {
     if (showModal === 'profileSetting') {
       setIsMenuOpen(true);
@@ -909,6 +957,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   }, [showModal]);
+
 
   const menuItems = [
     {
@@ -1113,6 +1162,29 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
+  
+
+useEffect(() => {
+  function handleClickOutside(event) {
+    if (
+      globalSearchRef.current &&
+      menuRef.current &&
+      categoryRef.current &&
+      !globalSearchRef.current.contains(event.target) &&
+      !menuRef.current.contains(event.target) &&
+      !categoryRef.current.contains(event.target)
+    ) {
+      
+      setIsFocus(false);
+      setIsMenuOpen2(false);
+    }
+  }
+
+  document.addEventListener('mousedown', handleClickOutside);
+  return () => {
+    document.removeEventListener('mousedown', handleClickOutside);
+  };
+}, []);
   const filteredMenuOptions = menuOptions.filter((item) => {
     if (!searchTerm.trim()) return true;
 
@@ -1201,7 +1273,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     fn()
 
   }, [globalSearch])
-
   const clickTimeout = useRef(null);
 
   // Función para extraer el nombre después de /admin/ en la URL
@@ -1251,7 +1322,47 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           </div>
           <div className={styles.mixedTableContent}>
             <div className={styles.mixedTableContentButtons}>
-              <button>
+              <button onClick={async () => {
+                                  await dispatch(
+                                    createTable({ headers:   [
+                                        {
+                                          "title": "parameter 1",
+                                          "key": "parameter 1",
+                                          "label": "parameter 1",
+                                          "type": "",
+                                          "selected": false,
+                                          "editing": false
+                                        }
+                                      ],
+                                       name: "newTable",
+                                        type: "blank", 
+                                        color: "black", 
+                                        selectedTags: [],
+                                         userEmail: user.email, 
+                                         activateAlerts: false,
+                                         accessPermitType: "public",
+                                         selectedColumnOption: "none",
+                                         tags: [] })
+                                  );
+                                  let tables = [];
+                            
+                                  const res = await dispatch(getTables());
+                                  if (res.payload?.tables) {
+                                    console.log("res.payload.tables", res.payload.tables)
+                                    tables = res.payload.tables;
+                                  }
+                                  console.log("tables", tables);
+                            
+                                if (tables.length > 0) {
+                                  for (let table of tables) {
+                                    await dispatch(
+                                      getTableDataFiltered({
+                                        tableId: table._id,
+                                      })
+                                    );
+                                  }
+                                }
+                        }}>
                 Button Ai
               </button>
               <button className={styles.mixedTableContentButtonAi}>
@@ -1303,7 +1414,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           </div>
         </div>
 
-        <div className={styles.NavarSearchExpand}>
+        <div ref={menuRef} className={styles.NavarSearchExpand}>
           <HelpPopup helpId="1-4">
             <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
               <IconSearch />
@@ -1316,7 +1427,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 }}
                 placeholder={`Buscar documentos, contactos, activos y otras tablas`}
                 onFocus={() => setIsFocus(true)}
-                onBlur={() => setIsFocus(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setGlobalSearchValidate(true)
+                    e.preventDefault();
+                    const query = globalSearch.trim();
+                    if (query) {
+                      handleSendMessage(e.target.value);
+                    }
+                  }
+                }}
+                onClick={() => setIsMenuOpen2(true)}
                 autoComplete="off"
               />
               <div>
@@ -1324,9 +1445,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             </div>
           </HelpPopup>
-          {globalSearch.length > 0 && (
+          {(lastSentMessage || globalSearch.length > 0) && (isFocus || isMenuOpen2) && (
             <div className={styles.NavarSearchExpandList}>
-              <div className={styles.headerPopup}>
+              <div ref={categoryRef} className={styles.headerPopup}>
                 <div id="typeContact" className={`${styles.typeContact}`}
                   style={{
                     padding: 0,
@@ -1383,6 +1504,44 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   </React.Fragment>
                 </div>
               </div>
+            
+            {globalSearch.length > 0 || lastSentMessage && lastSentMessage.length > 0 && (
+              <ul key="suggested-messages">
+                <h4>{t('suggested')}</h4>
+                
+                          {lastSentMessage.length > 0 ? (
+                            lastSentMessage.toReversed().map((msg, index) => (
+                              <li className={styles.NavarSearchExpandItem} key="last-sent-message">
+                              <div
+                                className={styles.NavarSearchExpandItemContent}
+                                onClick={(e) => {
+                                  
+                                  setGlobalSearchValidate(true)
+                                  e.preventDefault();
+                                    handleSendMessage(msg.text);
+                                }}
+                                style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }} // Hace claro que es clickeable
+                                role="button"
+                                tabIndex={0}
+                              >
+                                <div className={styles.NavarSearchExpandItemIcon}>
+                                  <IconSearch />
+                                </div>
+                                <div className={styles.NavarSearchExpandItemContentText} style={{alignItems: 'baseline'}}>
+                                  
+                                  <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                                    {msg.text}
+                                  </p>
+                                </div>
+                              </div>
+                            </li>
+
+                            ))
+                          ) : (
+                            <p>No hay mensajes.</p>
+                          )}
+              </ul>
+            )}
               {assetsTable.length > 0 && (selected == 1 || selected == 2) && (
                 <ul>
                   <h4>{t('assets')}</h4>
@@ -2051,6 +2210,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           type={typeContentAutomate}
           isAnimating={isAnimating}
           selectedAgent={selectedAgent}
+          // setSelectedAgent={setSelectedAgent}
           showSelectAgent={showSelectAgent}
           setShowSelectAgent={setShowSelectAgent}
           typeVariableModal={typeVariableModal}
@@ -2104,6 +2264,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
           finalTranscript={finalTranscript}
+          globalSearch={globalSearch}
+          globalSearchValidate={GlobalSearchValidate}
         />
       )}
 

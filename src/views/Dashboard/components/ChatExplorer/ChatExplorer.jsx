@@ -261,17 +261,26 @@ const ChatExplorer = ({
 
   const sortChat =
     chatList?.length === 0
-      ? []
-      : Object.values(
-        chatList?.reduce((acc, chat) => {
+      ? {}
+      : chatList?.reduce((acc, chat) => {
           if (chat?.typeChat === "agentConfiguration") return acc;
 
-          const olderGroup = chat.older || 0;
-          if (!acc[olderGroup]) acc[olderGroup] = [];
-          acc[olderGroup].push(chat);
+          const older = chat.older || 0;
+          let groupKey;
+          
+          // Agrupar por rangos de días en lugar de días individuales
+          if (older === 0) groupKey = 0; // Hoy
+          else if (older === 1) groupKey = 1; // Ayer
+          else if (older > 1 && older < 7) groupKey = "week1"; // Esta semana (2-6 días)
+          else if (older >= 7 && older < 14) groupKey = "week2"; // Semana pasada (7-13 días)
+          else if (older >= 14 && older < 30) groupKey = "month1"; // Este mes (14-29 días)
+          else if (older >= 30 && older < 60) groupKey = "month2"; // Mes pasado (30-59 días)
+          else groupKey = "ancient"; // Varios meses atrás (60+ días)
+          
+          if (!acc[groupKey]) acc[groupKey] = [];
+          acc[groupKey].push(chat);
           return acc;
-        }, {})
-      );
+        }, {});
 console.log('sortChat',sortChat)
   const searchInputRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -363,7 +372,7 @@ console.log('sortChat',sortChat)
     const filtered =
       searchTerm.trim() === ""
         ? agents?.agents
-        : agents?.agents.filter((agent) =>
+        : agents?.agents?.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
@@ -609,19 +618,24 @@ console.log('sortChat',sortChat)
                   <p>{t("sendMessageStartChat")}</p>
                 </div>
               ) : (
-                Object.entries(sortChat).map(([group, chatArray]) => {
+                Object.entries(sortChat)
+                  .sort(([a], [b]) => {
+                    // Ordenar los grupos en orden cronológico
+                    const order = { 0: 0, "0": 0, 1: 1, "1": 1, "week1": 2, "week2": 3, "month1": 4, "month2": 5, "ancient": 6 };
+                    return order[a] - order[b];
+                  })
+                  .map(([group, chatArray]) => {
+                    console.log('sortChat',sortChat)
                   let groupTitle = t("ancient");
-
-                  if (group == 0) groupTitle = t("today");
-                  else if (group == 1) groupTitle = t("today");
-                  else if (group > 1 && group < 7) groupTitle = t("thisWeek");
-                  else if (group >= 7 && group < 14) groupTitle = t("lastWeek");
-                  else if (group >= 14 && group < 30)
-                    groupTitle = t("thisMonth");
-                  else if (group >= 30 && group < 60)
-                    groupTitle = t("lastMonth");
-                  else if (group >= 60) groupTitle = t("severalMonthAgo");
 console.log('chatArray',chatArray)
+                  console.log('group',group)
+                                     if (group === 0 || group === "0") groupTitle = t("today");
+                   else if (group === 1 || group === "1") groupTitle = t("yesterday");
+                   else if (group === "week1") groupTitle = t("thisWeek");
+                   else if (group === "week2") groupTitle = t("lastWeek");
+                   else if (group === "month1") groupTitle = t("thisMonth");
+                   else if (group === "month2") groupTitle = t("lastMonth");
+                   else if (group === "ancient") groupTitle = t("severalMonthAgo");
                   const filteredChats = chatArray.filter(
                     (chat) =>
                       chat.agent === agent._id &&
@@ -629,7 +643,6 @@ console.log('chatArray',chatArray)
                         .toLowerCase()
                         .includes(searchTerm.toLowerCase())
                   );
-console.log('filteredChats',filteredChats)
                   if (filteredChats.length === 0) return null;
 
                   return (

@@ -69,7 +69,14 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  align-self: stretch;
+  /* align-self: stretch; */
+  min-width: 40px;
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--00a3a3-color);
+  justify-content: center;
 }
 
 .databaseIcon {
@@ -126,7 +133,7 @@
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   justify-content: center;
-  line-height: 0;
+  line-height: 20px;
   font-style: normal;
   position: relative;
   flex-shrink: 0;
@@ -1101,110 +1108,98 @@
 }
 
 /* Responsive styles */
-@media (max-width: 768px) {
+@media (max-width: 1400px) {
   .headerContent {
     flex-direction: column;
     gap: 15px;
   }
-  
-  .mainInfo {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  
-  .actionsSection {
-    align-items: flex-start;
-  }
-  
-  .actionButtons {
-    flex-wrap: wrap;
-  }
-  
-  .tagsContainer {
-    flex-wrap: wrap;
-  }
-  
-  .statsRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  
-  .buttonSection {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  
-  .tableHeader {
-    overflow-x: auto;
-  }
-  
-  .headerColumn {
-    min-width: 150px;
-  }
-  
-  .headerColumnContent {
-    min-width: 150px;
-  }
-  
-  .rowDataContent {
-    overflow-x: auto;
-  }
-  
-  .dataCell {
-    min-width: 120px;
-  }
-  
-  .dataCellContent {
-    min-width: 120px;
-  }
 }
+
+
+
+.actionsSection {
+  align-items: flex-start;
+}
+
+.actionButtons {
+  flex-wrap: wrap;
+}
+
+.tagsContainer {
+  flex-wrap: wrap;
+}
+
+
+
+
+.tableHeader {
+  overflow-x: auto;
+}
+
+.headerColumn {
+  min-width: 150px;
+}
+
+.headerColumnContent {
+  min-width: 150px;
+}
+
+.rowDataContent {
+  overflow-x: auto;
+}
+
+.dataCell {
+  min-width: 120px;
+}
+
+.dataCellContent {
+  min-width: 120px;
+}
+
 
 @media (max-width: 480px) {
   .tableNameContainer {
     height: auto;
   }
-  
+
   .tableName {
     font-size: 18px;
   }
-  
+
   .tableNameText {
     line-height: 24px;
   }
-  
+
   .databaseIcon {
     width: 40px;
     height: 40px;
   }
-  
+
   .addRelationButton {
     width: auto;
     padding: 6px 8px;
   }
-  
+
   .addRelationText {
     font-size: 11px;
   }
-  
+
   .newAssetText {
     font-size: 11px;
   }
-  
+
   .headerColumn,
   .headerColumnContent {
     min-width: 120px;
     width: 120px;
   }
-  
+
   .dataCell,
   .dataCellContent {
     min-width: 100px;
     width: 100px;
   }
-  
+
   .columnText,
   .dataCellText {
     font-size: 11px;

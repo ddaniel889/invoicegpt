@@ -12,11 +12,13 @@ import {
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
 import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import {ReactComponent as CheckDropdown} from "../../assets/checkCustomDropdown.svg";
 import english_flag from "../../assets/english_flag.svg";
 import spanish_flag from "../../assets/spain_flag.svg";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
 import styles from "./CustomDropdown.module.css";
+import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 
 const CustomDropdown = ({
   editable = true,
@@ -64,7 +66,11 @@ const CustomDropdown = ({
   translate,
   setTableSelectedColor,
   tableSelectedColor,
-  initialColor
+  initialColor,
+  typeIcons = {},
+  currentColor,
+  setCurrentColor,
+  initialTablesColorMapArray
 }) => {
   const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -84,6 +90,7 @@ const CustomDropdown = ({
   const userId = useSelector((state) => state.user?.user?.id);
 
   const addFilterPath = (nuevoFiltro) => {
+    if(father != "tables"){
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('limit', nuevoFiltro);
 
@@ -92,7 +99,9 @@ const CustomDropdown = ({
       search: `?${searchParams.toString()}`,
     }, { replace: true });
   }
+  }
 
+  if(father != "tables"){
   useEffect(() => {
     if (location.search) {
       let path = location.search.slice(1,)
@@ -122,7 +131,7 @@ const CustomDropdown = ({
       }
     }
   }, [location.search])
-
+  }
 
   const handleToggle = (e) => {
     if (editable) {
@@ -179,11 +188,15 @@ const CustomDropdown = ({
   };
   const tablesColorMap = {
     [t("#0000ff")]: "#0000ff",
-    [t("var(--_10a37f-background)")]: "var(--_10a37f-background)",
+    [t("#10a37f")]: "#10a37f",
     [t("#F6851b")]: "#F6851b",
     [t("#000000")]: "#000000",
     [t("#d4af37")]: "#d4af37",
   };
+
+ 
+
+  const [tablesColorMapArray, setTablesColorMapArray] = useState(initialTablesColorMapArray || [])
   useEffect(() => {
     if (
       configuration?.automateSelected &&
@@ -304,7 +317,8 @@ const CustomDropdown = ({
           background: backgroundColor || stateStripe && "transparent",
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
-          ...generalStyleFilterSort
+          ...generalStyleFilterSort,
+          // width: father == "tablesType" && isOpen ? "150px" : father == "tablesType" && !isOpen ? "10px" : ""
         }}
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
@@ -355,10 +369,15 @@ const CustomDropdown = ({
                   </div>
                 );
               })) ||
-              translate ? t(selectedOption) :  father == "docHome" ? <span style={{color:initialColor}}> {selectedOption}</span> :  selectedOption ||
+              translate ? t(selectedOption) :  father == "docHome" ? <span style={{color:initialColor}}> {selectedOption}</span> :
+              father == 'tablesType'? <div className={styles.iconContainerWhite} style={{backgroundColor:currentColor}} > 
+              {typeIcons[selectedOption]}
+               </div>
+              
+              :  selectedOption ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
-            placeholder ||
+            father == "tableStats" ? <span style={{display: "flex", gap: "5px", fontSize: "14px", alignItems: "center"}}>{placeholder} {placeholder == "new Table" ? <TableLockClose  style={{width:"12px", height:"12px"}} /> : ""}</span> : placeholder ||
             t("selectAnOption")
           )}
         </div>
@@ -405,7 +424,7 @@ const CustomDropdown = ({
               : styles.dropdownOptions
           }
           style={{
-            width: biggerWidth ? "150%" : pagination ? "auto" : "",
+            width: biggerWidth ? "150%" : pagination ? "auto" : father == "tablesType" ? "175px" : "",
             top: popupPosition === "bottom" ? "100%" : "auto",
             bottom: popupPosition === "top" ? "100%" : "auto",
             ...customStylesOptions
@@ -574,29 +593,38 @@ const CustomDropdown = ({
                           ? colorMap[option] : tableSelectedColor ? tablesColorMap[option]
                           : textStyles.color,
                         backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" : "",
-                        width: pagination && "auto"
+                        width: pagination && "auto",
+                        padding: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : "8px",
+                        paddingLeft: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ?  "10px" : "8px"
                       }}
                       className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
                       onClick={() => {
                         if (!AIModels) {
-                          setSelectedOption &&
+                          
+                            setSelectedOption && father == "tablesType" ? 
                             handleOptionClick(
-                              hasObject ? option.value : option, index
-                            );
-                          setSelectedColor &&
-                            setSelectedColor(colorMap[option]);
+                             {color: tablesColorMapArray[index], type: option}, index
+                            ): setSelectedOption ?
+                            handleOptionClick(
+                              hasObject ? option.value : father == "tablesType" ? tablesColorMapArray[index] : option, index
+                            ): null
+                          setSelectedColor && setSelectedColor(colorMap[option]);
                             setTableSelectedColor && setTableSelectedColor(tablesColorMap[option])
                           setIcon && setIcon(index)
+                          setCurrentColor && setCurrentColor(tablesColorMapArray[index])
                         } else {
-                          setSelectedOption &&
-                            AIModels &&
+                          setSelectedOption && AIModels && father == "tablesType" ?
                             handleOptionClick(
-                              hasObject ? option.value : option
-                            );
+                             {color: tablesColorMapArray[index], type: option}, index
+                            ): setSelectedOption && AIModels ?
+                            handleOptionClick(
+                              hasObject ? option.value : father == "tablesType" ? tablesColorMapArray[index] : option, index
+                            ): null
                           setSelectedColor && setSelectedColor(colorMap[option]);
                           setTableSelectedColor && setTableSelectedColor(tablesColorMap[option])
                           setIcon && setIcon(index)
+                          setCurrentColor && setCurrentColor(tablesColorMapArray[index])
                         }
                       }}
                     >
@@ -624,11 +652,64 @@ const CustomDropdown = ({
                         </>
                       ) : (
                         <>
-                          {translate ? t(option) : tableSelectedColor ? <div style={{display:"flex", gap:"5px"}}> <div style={{background: tablesColorMap[option],
+                          {translate ? t(option) : 
+                          father == "tablesType" ? <div style={{display:"flex", gap:"5px",    alignItems: "center",
+                            background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
+                            borderRadius: "4px", padding:"2px 8px",
+                            }}> 
+                            <div className={ (option == "docs" || option == "assets" || option == "contacts")  && styles.iconContainer}>
+                            {typeIcons[option]}
+                            </div>
+                            <div style={{backgroundColor: currentColor == tablesColorMapArray[index] ? "#f4f4f4" : "transparent", gap:"5px",
+                               display:"flex", alignItems:"center", padding:"1px", borderRadius:"4px"}} > 
+                           
+                            
+                            <div style={{background: tablesColorMapArray[index],
     padding: '5px',
     height: '5px',
     width: '5px',
-    borderRadius: "100%"}}></div> <span style={{color:"71717a"}}> {option}</span>  </div> : option}
+    borderRadius: "100%"}}></div> 
+    
+    <input type="text" value={tablesColorMapArray[index]} 
+    onChange={(e)=>setTablesColorMapArray(prev=>{
+      const newArray = [...prev]
+      newArray[index] = e.target.value
+      return newArray
+    })}
+    onClick={(e)=>e.stopPropagation()}
+    onKeyDown={(e)=>{
+      if(e.key == "Enter"){
+        e.stopPropagation()
+      setSelectedOption &&
+      handleOptionClick({color: tablesColorMapArray[index], type: option}, index
+      );
+      setCurrentColor && setCurrentColor(tablesColorMapArray[index])
+      }
+    }
+  }
+  onBlur={(e)=>{
+    e.stopPropagation()
+    setSelectedOption &&
+    handleOptionClick(
+      {color: tablesColorMapArray[index], type: option}, index
+    );
+    setCurrentColor && setCurrentColor(tablesColorMapArray[index])
+  }}
+     style={{width:"80px", border:"none", background: "#f4f4f4",
+      borderRadius: "4px"}}/></div>
+       {currentColor == tablesColorMapArray[index] &&  <CheckDropdown style={{width:"12px", height:"12px"}} />}
+        </div> 
+     
+
+     : tableSelectedColor ? <div style={{display:"flex", gap:"5px"}}> 
+     <div style={{background: tablesColorMap[option],
+      padding: '5px',
+      height: '5px',
+      width: '5px',
+      borderRadius: "100%"}}></div> 
+      <span style={{color:"71717a"}}> {option}</span>  </div>
+
+     : option}
                         </>
                       )}
                       {emailsDropdown && (
