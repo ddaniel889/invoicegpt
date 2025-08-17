@@ -66,9 +66,7 @@ const ChatExplorer = ({
   );
 
 
-  const { workspaceSelected } = useSelector(
-    (state) => state.workspace
-  );
+  const { workspaceSelected } = useSelector((state) => state.workspace);
 
 
   const { user, globalSearch } = useSelector((state) => state.user);
@@ -366,7 +364,7 @@ console.log('sortChat',sortChat)
     }
   }, [dispatch, token,workspaceSelected]);
 
-
+console.log('agents111',agents)
 
   useEffect(() => {
     const filtered =
@@ -409,7 +407,7 @@ console.log('sortChat',sortChat)
       if (searchTerm) {
 
         const response = await dispatch(getPublicAgents({ searchTerm: searchTerm || 'test' }));
-
+console.log('response',response)
         if (response.payload.success && response.payload.agents.length > 0) {
           setPublicAgentsFiltered(response.payload.agents);
         } else {
@@ -427,6 +425,17 @@ console.log('sortChat',sortChat)
       ...(publicAgentsFiltered || [])
     ]);
   }, [privateAgentsFiltered, publicAgentsFiltered]);
+
+
+  useEffect(() => {
+    if ((chatId || agentId) && workspaceSelected) {
+      dispatch(setSelectedAgent(null));
+      localStorage.removeItem("selectedAgentId");
+      localStorage.removeItem("selectedChatId");
+
+      navigate('/admin/chat');
+    }
+  }, [workspaceSelected, chatId, agentId]);
 
   const handleTogglePinned = async (agentId, currentPinned = false) => {
     if (!token) {

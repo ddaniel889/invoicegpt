@@ -1954,12 +1954,13 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
 
     const docId = uuidv4();
 
     const file = req.file;
-    const path = `${user._id}/`;
+    const path = `${selectedWorkspace}/`;
     const bucketName = "factura-gpt";
     const newPath = location == '/Inicio/' ? path : location
     const params = {
@@ -1985,7 +1986,6 @@ const uploadFileController = async (req, res) => {
     const cleanETag = ETag.replace(/^"|"$/g, "");
 
     const modifiedFilename = `${cleanETag}-${req.file?.originalname || ''}`;
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_docs`);
     let parsedInfoBill = {};

@@ -10,6 +10,7 @@
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 16px;
+  width: 100%;
 }
 
 .headerInfo {
@@ -198,4 +199,15 @@
     min-width: 32px;
     height: 32px;
   }
+}
+
+
+.docItem{
+  display: flex;
+  align-items: center;
+}
+
+.docFooter{
+  width: 100%;
+  text-align: end;
 }

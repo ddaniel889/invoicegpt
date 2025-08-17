@@ -2202,7 +2202,7 @@ useEffect(() => {
           {getOrderedSections()}
         </div>
       </div>
-      <ActionButtons />
+      {/* <ActionButtons /> */}
 
       {!hasAnyData() && (
 

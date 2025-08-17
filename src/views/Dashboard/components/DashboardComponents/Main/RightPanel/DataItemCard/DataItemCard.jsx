@@ -6,12 +6,13 @@ import { ReactComponent as GreenMailIcon } from "../../../../../assets/greenMail
 import { ReactComponent as GreenWebIcon } from "../../../../../assets/greenWebIcon.svg";
 import { ReactComponent as GreenPhoneIcon } from "../../../../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GrayTagIcon } from "../../../../../assets/tagNewIcon.svg";
+import { ReactComponent as PdfIcon2 } from "../../../../../assets/pdfIcon2.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../../../assets/greenCopyIcon.svg";
 import Button from "../../../../Button/Button";
 
 const DataItemCard = ({
   data,
-  type = "contact", // "contact" o "asset"
+  type = "contact", // "contact", "asset", o "doc"
   onCopy,
   onAddTags,
   onPhoneClick,
@@ -22,7 +23,7 @@ const DataItemCard = ({
   showPercentage = true,
   showTransactions = true,
   customFields = {},
-  className = ""
+  className = "",
 }) => {
   const [copyClipboard, setCopyClipboard] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
@@ -44,12 +45,14 @@ const DataItemCard = ({
   const getDisplayName = () => {
     if (type === "contact") return data.contactName;
     if (type === "asset") return data.assetName || data.name;
+    if (type === "doc") return data.documentTitle || data.name || "Sin nombre";
     return data.name || "Sin nombre";
   };
 
   const getImage = () => {
     if (type === "contact") return data.image;
     if (type === "asset") return data.image || data.icon;
+    if (type === "doc") return data.docIcon || data.icon || data.image;
     return data.image;
   };
 
@@ -113,25 +116,44 @@ const DataItemCard = ({
     }
   };
 
-  return (
-    <div className={`${styles.dataItemCard} ${className}`}>
+  // Renderizado condicional para el header según el tipo
+  const renderHeader = () => {
+    if (type === "doc") {
+      return (
+        <div className={styles.header}>
+          <div className={styles.headerInfo}>
+            <PdfIcon2 />
+            <div>
+              <h3>{getDisplayName()}</h3>
+              <div className={styles.headerInfoText}>
+                <span>Factura</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Header original para contact y asset
+    return (
       <div className={styles.header}>
         <div className={styles.headerInfo}>
-          <img 
-            src={getImage() || ImageEmpty} 
-            alt={type === "contact" ? "contacto" : "activo"} 
+          <img
+            src={getImage() || ImageEmpty}
+            alt={type === "contact" ? "contacto" : "activo"}
           />
           <div>
             <h3>{getDisplayName()}</h3>
             <div className={styles.headerInfoText}>
-            {showTransactions && (
+              {showTransactions && (
+                <span>
+                  # {type === "contact" ? "Transacciones" : "Usos"}{" "}
+                  <strong>{getTransactions()}</strong>
+                </span>
+              )}{" "}
               <span>
-                # {type === "contact" ? "Transacciones" : "Usos"} <strong>{getTransactions()}</strong>
+                Total <strong>{getTotal()}</strong>
               </span>
-            )} {' '}
-            <span>
-              Total <strong>{getTotal()}</strong>
-            </span>
             </div>
           </div>
         </div>
@@ -140,101 +162,125 @@ const DataItemCard = ({
           onClick={() => onOptionsClick && onOptionsClick(data)}
         />
       </div>
+    );
+  };
 
-      {/* Tags Container */}
-      <div className={styles.tagsContainer}>
-        {getTags().map((tag, idx) => {
-          const backgroundColorClaro = aclararColor(
-            tag.color || "#cccccc",
-            0.7
-          );
+  return (
+    <div className={`${styles.dataItemCard} ${className}`}>
+      {renderHeader()}
 
-          return (
-            <span
-              key={tag.id || idx}
-              className={styles.tagItem}
-              style={{
-                backgroundColor: backgroundColorClaro,
-                color: tag.color,
-              }}
-            >
-              <p
+      {/* Tags Container - solo mostrar si no es doc */}
+      {type !== "doc" && (
+        <div className={styles.tagsContainer}>
+          {getTags().map((tag, idx) => {
+            const backgroundColorClaro = aclararColor(
+              tag.color || "#cccccc",
+              0.7
+            );
+
+            return (
+              <span
+                key={tag.id || idx}
+                className={styles.tagItem}
                 style={{
-                  marginRight: "6px",
-                  fontWeight: "bold",
+                  backgroundColor: backgroundColorClaro,
                   color: tag.color,
                 }}
               >
-                {tag.name}
-              </p>
-              <span
-                onClick={() => handleRemoveTag(idx)}
-                className={styles.removeTag}
-              >
-                ×
+                <p
+                  style={{
+                    marginRight: "6px",
+                    fontWeight: "bold",
+                    color: tag.color,
+                  }}
+                >
+                  {tag.name}
+                </p>
+                <span
+                  onClick={() => handleRemoveTag(idx)}
+                  className={styles.removeTag}
+                >
+                  ×
+                </span>
               </span>
-            </span>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Footer */}
-      <div className={styles.footer}>
-        <div className={styles.buttonContainer}>
-          <Button action={handleCopy}>
-            <GreenCopyIcon
-              className={copyClipboard && styles.activeBtn}
-            />
-          </Button>
-          <Button action={handleAddTags}>
-            <GrayTagIcon
-              className={showAddTags && styles.activeBtn}
-            />
-          </Button>
-          
-          {getPhone()?.length > 0 && (
-            <Button
-              type="border"
-              action={() => onPhoneClick && onPhoneClick(data)}
-            >
-              <GreenPhoneIcon />
+      {/* Footer - mostrar completo si no es doc, solo porcentaje si es doc */}
+      {type === "doc" ? (
+        <div className={styles.docFooter}>
+          pagado
+          {showPercentage && (
+            <div className={styles.percentageContainer}>
+              <div className={styles.percentageText}>
+                {getTotal()}€ - {getTotal()}€ ({getPercentage()}%)
+              </div>
+              <div className={styles.percentageBar}>
+                <div
+                  className={styles.percentageFill}
+                  style={{ width: `${getPercentage()}%` }}
+                ></div>
+              </div>
+            </div>
+          )}{" "}
+        </div>
+      ) : (
+        // Footer completo para contact y asset
+        <div className={styles.footer}>
+          <div className={styles.buttonContainer}>
+            <Button action={handleCopy}>
+              <GreenCopyIcon className={copyClipboard && styles.activeBtn} />
             </Button>
-          )}
-          
-          {getWebsite() && (
-            <Button
-              type="border"
-              action={() => onWebClick && onWebClick(data)}
-            >
-              <GreenWebIcon />
+            <Button action={handleAddTags}>
+              <GrayTagIcon className={showAddTags && styles.activeBtn} />
             </Button>
-          )}
-          
-          {getEmail() && (
-            <Button
-              type="border"
-              action={() => onEmailClick && onEmailClick(data)}
-            >
-              <GreenMailIcon />
-            </Button>
+
+            {getPhone()?.length > 0 && (
+              <Button
+                type="border"
+                action={() => onPhoneClick && onPhoneClick(data)}
+              >
+                <GreenPhoneIcon />
+              </Button>
+            )}
+
+            {getWebsite() && (
+              <Button
+                type="border"
+                action={() => onWebClick && onWebClick(data)}
+              >
+                <GreenWebIcon />
+              </Button>
+            )}
+
+            {getEmail() && (
+              <Button
+                type="border"
+                action={() => onEmailClick && onEmailClick(data)}
+              >
+                <GreenMailIcon />
+              </Button>
+            )}
+          </div>
+
+          {/* Percentage Bar */}
+          {showPercentage && (
+            <div className={styles.percentageContainer}>
+              <div className={styles.percentageText}>
+                {getTotal()}€ - {getTotal()}€ ({getPercentage()}%)
+              </div>
+              <div className={styles.percentageBar}>
+                <div
+                  className={styles.percentageFill}
+                  style={{ width: `${getPercentage()}%` }}
+                ></div>
+              </div>
+            </div>
           )}
         </div>
-
-        {/* Percentage Bar */}
-        {showPercentage && (
-          <div className={styles.percentageContainer}>
-            <div className={styles.percentageText}>
-              {getTotal()}€ - {getTotal()}€ ({getPercentage()}%)
-            </div>
-            <div className={styles.percentageBar}>
-              <div 
-                className={styles.percentageFill}
-                style={{ width: `${getPercentage()}%` }}
-              ></div>
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 };
