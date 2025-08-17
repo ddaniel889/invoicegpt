@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { analyzeImage, fetchImageAsBase64 } = require("../services/meet/image.js");
+const { analyzeImage, fetchImageAsBase64, createMask } = require("../services/meet/image.js");
 const { authenticateToken } = require("../middlewares/auth/auth.js");
 
 const router = Router();
@@ -13,7 +13,7 @@ router.post("/analyze", authenticateToken, async (req, res) => {
 
         // Validaciones básicas
         if (!image) {
-            return res.status(400).json({ 
+            return res.status(400).json({
                 error: 'Imagen requerida',
                 message: 'Debe proporcionar una imagen en formato base64'
             });
@@ -21,14 +21,14 @@ router.post("/analyze", authenticateToken, async (req, res) => {
 
         // Validación del token de OpenAI (desde DB o body)
         if (!openaiToken) {
-            return res.status(401).json({ 
+            return res.status(401).json({
                 error: 'Token OpenAI no configurado',
                 message: 'Configura tu token OpenAI en la cuenta o envíalo en el cuerpo como fallback'
             });
         }
 
         if (!availableOptions || !Array.isArray(availableOptions)) {
-            return res.status(400).json({ 
+            return res.status(400).json({
                 error: 'Opciones requeridas',
                 message: 'Debe proporcionar un array de opciones disponibles'
             });
@@ -76,6 +76,57 @@ router.post("/analyze", authenticateToken, async (req, res) => {
                 priority: ['character', 'clothing']
             }
         });
+    }
+});
+
+
+
+router.post("/create-mask", authenticateToken, async (req, res) => {
+    console.log("create-mask endpoint called");
+    console.log("Request body:", req.body);
+    try {
+        const { token, image, selectedOption, userId, agentId, chatId } = req.body;
+        const openaiToken = (req.user && req.user.tokenGPT) || token;
+
+        if (!image) {
+            return res.status(400).json({
+                error: 'Imagen requerida',
+                message: 'Debe proporcionar una imagen en formato base64'
+            });
+        }
+
+        // Validación del token de OpenAI (desde DB o body)
+        if (!openaiToken) {
+            return res.status(401).json({
+                error: 'Token OpenAI no configurado',
+                message: 'Configura tu token OpenAI en la cuenta o envíalo en el cuerpo como fallback'
+            });
+        }
+
+
+        const conf = {
+            userId: userId || 'anonymous',
+            agentId: agentId || 'image-analysis',
+            chatId: chatId || 'analysis-session'
+        };
+
+
+
+
+
+
+
+
+
+        const maskBase64 = await createMask({ token: openaiToken,imageBase64: image, selectedOption, conf });
+
+
+
+
+        res.json({ success: true, maskBase64 });
+    } catch (error) {
+        console.error('Error in /create-mask endpoint:', error);
+        res.status(500).json({ success: false, error: 'Failed to create mask' });
     }
 });
 
