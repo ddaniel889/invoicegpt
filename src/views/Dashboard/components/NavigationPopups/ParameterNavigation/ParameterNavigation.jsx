@@ -27,7 +27,7 @@ import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
 import ItemNavigation from '../ItemNavigation/ItemNavigation';
-const ParameterNavigation = ({setParameterType}) => {
+const ParameterNavigation = ({setParameterType, initialParameterType}) => {
   const [t] = useTranslation("Contacts");
 
     
@@ -77,7 +77,7 @@ const ParameterNavigation = ({setParameterType}) => {
         { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
       ];
   return (
- <ItemNavigation items={agentItems} setTypeState={setParameterType} father="parameter"/>
+ <ItemNavigation items={agentItems} setTypeState={setParameterType} father="parameter" initialParameterType={initialParameterType}/>
 
   )
 }

@@ -21,7 +21,8 @@ export default function HeaderThirdPart({options, table,
     recient,
     skeletonConfig = null,
     onSkeletonCellClick = null,
-    onSkeletonFormulaApply = null
+    onSkeletonFormulaApply = null,
+    readOnly = false
 }) {
     const dispatch = useDispatch();
     const [searchTerm, setSearchTerm] = useState("");
@@ -66,6 +67,7 @@ export default function HeaderThirdPart({options, table,
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm} 
           father={"tables"}
+          readOnly={readOnly}
           >
 <>
         <Button

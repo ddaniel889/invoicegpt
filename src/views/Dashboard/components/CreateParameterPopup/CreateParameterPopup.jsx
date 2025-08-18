@@ -91,6 +91,7 @@ const CreateParameterPopup = ({
   locationParameter,
   saveParameter,
   tableId,
+  initialParameterType
 }) => {
   const [t] = useTranslation("Contacts");
 
@@ -98,7 +99,7 @@ const CreateParameterPopup = ({
   const [editingTitle, setEditingTitle] = useState(false);
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState(null);
-  const [parameterType, setParameterType] = useState("textBox");
+  const [parameterType, setParameterType] = useState(initialParameterType || "textBox");
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -959,6 +960,7 @@ const CreateParameterPopup = ({
                 type={"parameter"}
                 text={t("parameter")}
                 setParameterType={setParameterType}
+                initialParameterType={initialParameterType}
               />
             </div>
             <div className={styles.contentParameter}>
