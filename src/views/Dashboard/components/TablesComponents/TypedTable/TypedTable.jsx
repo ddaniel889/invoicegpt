@@ -19,7 +19,8 @@ export default function TypedTable ({
   recient,
   skeletonConfig = null,
   onSkeletonCellClick = null,
-  onSkeletonFormulaApply = null
+  onSkeletonFormulaApply = null,
+  styles
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
   
@@ -45,32 +46,47 @@ export default function TypedTable ({
     contacts: contactRenderRow,
     assets: assetRenderRow,
     docs: documentRenderRow,
+    blank: assetRenderRow,
     skeleton: true
   };
 
   const renderRow = renderRowMap[table.type];
 
+  const config = skeletonConfig || mixedTablesSkeletonConfig;
   if (!renderRow) {
-    const config = skeletonConfig || mixedTablesSkeletonConfig;
     return (
+      <>
       <TableSkeleton
         skeletonConfig={config}
         onCellClick={onSkeletonCellClick}
         onFormulaApply={onSkeletonFormulaApply}
         isAnimating={true}
       />
+
+      <div className={styles.defaultMessage}> <span style={{fontWeight:"500"}}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+      <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
+       </div>
+       </>
     );
   }
 
-  return renderRow ? (
+  return renderRow && tableDataMap[table._id] && tableDataMap[table._id].length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}
     />
   ) : (
-    <div>
-      <img src={emptyImage} alt="Sin datos" />
-      <p>{t("noDataAvailable")}</p>
-    </div>
+
+    <>
+    <TableSkeleton
+        skeletonConfig={config}
+        onCellClick={onSkeletonCellClick}
+        onFormulaApply={onSkeletonFormulaApply}
+        isAnimating={true}
+      />
+  <div className={styles.defaultMessage}> <span style={{fontWeight:"500"}}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+    <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
+     </div>
+    </>
   );
 };

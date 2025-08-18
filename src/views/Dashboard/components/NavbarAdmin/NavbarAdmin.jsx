@@ -2042,7 +2042,6 @@ useEffect(() => {
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
-
           idWorkspace={paramModal.idWorkspace}
 
         />

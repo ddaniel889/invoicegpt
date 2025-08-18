@@ -152,7 +152,8 @@ const Tables = () => {
     setTalkToAIAssetInfo,
     talkToAi,
     setState,
-    handleTableAccessPermitTypeUpdate
+    handleTableAccessPermitTypeUpdate,
+    handleUpdateTable
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -281,6 +282,7 @@ const Tables = () => {
   };
 
   const [tablesFiltered, setTablesFiltered] = useState(tables);
+  const [initialParameterType, setInitialParameterType] = useState(null);
 
   // console.log('tablesFiltered', tablesFiltered)
 
@@ -332,7 +334,7 @@ const Tables = () => {
             setTableSelectedColor={setTableSelectedColor}
             inputRefs={inputRefs}
             handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate}
-
+            handleUpdateTable={handleUpdateTable}
             toggleEditTable={toggleEditTable}
             toggleEditTableProps={{
                 editingTableId,
@@ -403,6 +405,10 @@ const Tables = () => {
             }}
             options={options}
              getTableWithFilter={getTableWithFilter}
+             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+             setCurrentTableId={setCurrentTableId}
+             setInitialParameterType={setInitialParameterType}
+
           />
 
 
@@ -628,6 +634,7 @@ const Tables = () => {
           setShowCreateParameter={setShowCreateParameterFromPopup}
           setState={setState}
           tableId={currentTableId}
+          initialParameterType={initialParameterType}
         />
       )}
 

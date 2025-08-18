@@ -1593,35 +1593,28 @@ export default function useTables({ id, styles }) {
    * Saves a new parameter for a table.
    */
   const saveParameter = async (parameter, tableId) => {
-    if (tableView?.parametersTables?.[tableId]?.length > 0)
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            parametersTables: {
-              ...tableView.parametersTables,
-              [tableId]: [parameter, ...tableView.parametersTables[tableId]],
-            },
-          },
-        })
-      );
-    else
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            parametersTables: {
-              ...tableView.parametersTables,
-              [tableId]: [parameter],
-            },
-          },
-        })
-      );
-    await dispatch(getVariable({ type: "tableView" }));
+      let id = tableId
+      if(parameter.hasOwnProperty("code")){
+        if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+          {variableData:{category: "tableView", title:"tableView", 
+            type:"tableView",
+            parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
+            else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
+          }else{
+            const newParameter = {
+              ...parameter,
+              category: tableView?.parametersTables?.[id]?.length > 0 ? tableView?.parametersTables?.[id][0]?.code : "",
+            }
+    if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+      {variableData:{category: "tableView", title:"tableView", 
+        type:"tableView",
+        parametersTables:{...tableView.parametersTables, [id]:[tableView.parametersTables[id][0], newParameter, ...tableView.parametersTables[id].slice(1)]}}}))
+            else await dispatch(createVariable
+              ({variableData:{category: "tableView", title:"tableView", 
+                type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[newParameter ]}}}))
+          }
+          await dispatch(getVariable({type:'tableView'}))
+        
   };
 
   /**
@@ -1678,7 +1671,7 @@ export default function useTables({ id, styles }) {
         tableId: table._id,
         newType: type || table.type,
         newHeaders: "",
-        color: color,
+        color: color || table.color,
       })
     );
 
@@ -1687,6 +1680,26 @@ export default function useTables({ id, styles }) {
       }
     }
   };
+
+const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name, accessPermitType, category) => {
+  console.log('colorAndType', colorAndType)
+  const resUpdate = await dispatch(
+    updateTableType({
+      tableId: tableId,
+      tags: tags,
+      selectedTags: selectedTags,
+      color: colorAndType.color,
+      type: colorAndType.type,
+      name: name,
+      accessPermitType: accessPermitType,
+      category: category,
+    })
+  );
+
+  if (resUpdate?.payload?.success) {
+      await getAllTables();
+    }
+}
 
   const contactFn = async () => {
     await dispatch(
@@ -2100,6 +2113,7 @@ export default function useTables({ id, styles }) {
     setTalkToAIAssetInfo,
     talkToAi,
     setState,
-    handleTableAccessPermitTypeUpdate
+    handleTableAccessPermitTypeUpdate,
+    handleUpdateTable
   };
 }

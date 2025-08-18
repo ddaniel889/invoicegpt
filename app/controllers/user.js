@@ -3608,9 +3608,15 @@ const createTableDataController = async (req, res) => {
     const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
-    if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
+    if (
+      // !Array.isArray(headers) || headers.length === 0 ||
+      !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
     }
+
+    let newData
+
+    if(Array.isArray(headers) && headers.length > 0){
 
     const emptyData = headers.reduce((acc, header) => {
       if (header.key) {
@@ -3619,7 +3625,8 @@ const createTableDataController = async (req, res) => {
       return acc;
     }, {});
 
-    const newData = {
+
+    newData = {
       _id: uuidv4(),
       tableId,
       createdAt: new Date().toISOString(),
@@ -3627,6 +3634,15 @@ const createTableDataController = async (req, res) => {
       ...data,
       type: type || 'blank'
     };
+  } else {
+    newData = {
+      _id: uuidv4(),
+      tableId,
+      createdAt: new Date().toISOString(),
+      ...data,
+      type: type || 'blank'
+    };
+  }
 
     const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3725,7 +3741,14 @@ const getTableDataFiltered = async (req, res) => {
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
+    // const TableDb = await connectDB(`db_${selectedWorkspace}_table`);
+    // const table = await TableDb.get(tableId);
+
+
+
     let selector = {};
+
+    // selector.accessPermitType = table.accessPermitType;
 
     let limitDate = null;
     if (sortDate) {
@@ -4008,14 +4031,14 @@ const createTableWithInitialDataController = async (req, res) => {
 const updateTableTypeController = async (req, res) => {
   try {
     const { user } = req
-    const { tableId, newType, newHeaders, color, accessPermitType } = req.body;
+    const { tableId, type, newHeaders, color, accessPermitType, tags, selectedTags, name, category } = req.body;
     const idFormated = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const table = await db.get(tableId);
-    if (newType) table.type = newType;
+    if (type) table.type = type;
 
     if (Array.isArray(newHeaders)) {
       if (newHeaders.length > 0) table.headers = newHeaders;
@@ -4024,6 +4047,12 @@ const updateTableTypeController = async (req, res) => {
     if (color) table.color = color;
 
     if (accessPermitType) table.accessPermitType = accessPermitType
+
+    if (tags) table.tags = tags;
+    if (selectedTags) table.selectedTags = selectedTags;
+
+    if (name) table.name = name;
+    if (category) table.category = category;
 
     const result = await db.insert(table);
     return res.status(200).json({ success: true, result });
