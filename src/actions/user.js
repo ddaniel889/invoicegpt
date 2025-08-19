@@ -1722,3 +1722,76 @@ export const getLastPayment = createAsyncThunk(
     }
   }
 );
+
+export const updateVariableTableData = createAsyncThunk(
+  "user/update-variable-table-data",
+  async ({ tableId, mainId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-variable-table-data`, {
+        tableId, mainId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+export const createVariableTableData = createAsyncThunk(
+  "user/create-variable-table-data",
+  async ({ tableId,mainId, parameter }, { rejectWithValue }) => {
+    try {
+      console.log('entra en la funcion createVariableTableData')
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/create-variable-table-data`, {
+        tableId, mainId, parameter
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+export const deleteVariableTableData = createAsyncThunk(
+  "user/delete-variable-table-data",
+  async ({ tableId, mainId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/delete-variable-table-data`, {
+        tableId, mainId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);

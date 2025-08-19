@@ -439,10 +439,10 @@ useEffect(() => {
             {!hideCheckbox && (
               <th style={{ 
                 minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
-                minWidth: "21px",
+                minWidth: "40px",
                 padding: "4px 0px 4px 18px", 
                 width: orderedColumns.length <= 2 ? "30px" : "1px", 
-                width: "21px"
+                width: "40px"
               }}>
                 <div className={styles.inputWrapperHover}>
                   <input

@@ -62,7 +62,8 @@ export default function TablesContainer ({
   handleUpdateTable,
   setShowCreateParameterFromPopup,
   setCurrentTableId,
-  setInitialParameterType
+  setInitialParameterType,
+  tableDataMap
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -82,23 +83,23 @@ export default function TablesContainer ({
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
 
-  console.log('editTable', editTable)
 
   useEffect(() => {
-    console.log('editTable', editTable)
-    console.log('tablesFiltered', tablesFiltered)
     if(editTable !== null){
       setSelectedTags(tablesFiltered[editTable]?.selectedTags?.length > 0 ? tablesFiltered[editTable].selectedTags : []);
       setTags(tablesFiltered[editTable]?.tags?.length > 0 ? tablesFiltered[editTable].tags : []);
     }
   }, [editTable])
 
-  console.log('selectedTags', selectedTags)
-  console.log('tags', tags)
+  //tableDataMap es un objeto con los datos de las tablas pasalo a un array 
+  console.log('tableDataMap', tableDataMap)
+  let tableDataMapArray = Object.values(tableDataMap);
+   tableDataMapArray = tableDataMapArray.map(table => {
+    return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]}  ).filter(table => table?.main === true);
+    console.log('tableDataMapArray', tableDataMapArray)
 
 
-
-  return tablesFiltered.map((table, index) => (
+  return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
       <div className={styles.tableHeader}>
         {editTable != index && 
@@ -277,7 +278,7 @@ export default function TablesContainer ({
           </div>
 
           
-          <TypedTable table={table} {...typedTableProps} styles={styles} />
+          <TypedTable table={table} {...typedTableProps} styles={styles} tablesFiltered={tablesFiltered} index={index} />
 
           {showDeleteTableModal == index && (
       <DeleteChatAgents

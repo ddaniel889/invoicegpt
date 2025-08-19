@@ -58,9 +58,9 @@ export default function DatabaseTableCard({
                 </div>
               </div>
               
-              <div className={styles.categorySection}>
+              <div className={styles.categorySection}>  
                 <div className={styles.categoryLabel}>
-                  <p>Categoría</p>
+                  <p>{t(table.type)}</p>
                 </div>
                 <div className={styles.privateSection}>
                     <div className={styles.lockIcon}>
@@ -70,7 +70,7 @@ export default function DatabaseTableCard({
                       </svg>}
                     </div>
                     <div className={styles.privateText}>
-                      <p>Público</p>
+                      <p>{t("public")}</p>
                     </div>
                   </div>
              
@@ -82,7 +82,7 @@ export default function DatabaseTableCard({
                       </svg>}
                     </div>
                     <div className={styles.privateText}>
-                      <p>Privado</p>
+                      <p>{t("private")}</p>
                     </div>
                   </div>
               

@@ -2561,6 +2561,9 @@ const createVariable = async (req, res) => {
 
     const user = req.user;
 
+    console.log('variableData', variableData.variables.length)
+    console.log('variableData', variableData.assetVariablesDefault.length)
+
 
     if (!variableData?.title || !variableData?.category) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
@@ -3436,11 +3439,61 @@ const createTableController = async (req, res) => {
       accessPermitType,
       selectedColumnOption,
       tags
+
     };
 
     console.log("newTable", newTable);
 
     await db.insert(newTable);
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
+
+    const variables = await dbVariables.find({
+      selector: {
+        category: "tableView",
+        title: "tableView",
+      },
+    });
+
+    console.log("variables", variables);
+
+
+    const assetVariables = variables.docs[0].assetVariablesDefault;
+    // const contactVariables = variables.docs[0].contactVariables;
+
+    const newHeaders = assetVariables.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
+      return {
+        key: variable.name,
+        label: variable.name,
+        type: "",
+        title: variable.name,
+        selected: false,
+      }
+    });
+
+    console.log("newHeaders", newHeaders);
+
+    const dbTables = `db_${selectedWorkspace}_table_${newTable._id}`;
+
+    const dbTable = await connectDB(dbTables);
+
+    await dbTable.insert({
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      name: newTable.name,
+      headers: [...newHeaders, ...newTable.headers],
+      type: newTable.type,
+      color: newTable.color,
+      selectedTags: newTable.selectedTags,
+      userEmail: newTable.userEmail,
+      activateAlerts: newTable.activateAlerts,
+      accessPermitType: newTable.accessPermitType,
+      selectedColumnOption: newTable.selectedColumnOption,
+      tags: newTable.tags,
+      main:true,
+      variables: type == "asset" ? assetVariables : assetVariables,
+      tableId: newTable._id
+    });
 
     return res.status(201).json({ message: 'Tabla creada con éxito', tableId: newTable._id });
   } catch (error) {
@@ -4297,6 +4350,101 @@ const reorderParametersTable = (table, parametersTable) => {
   return reorderedTable;
 };
 
+
+const updateVariableTableDataController = async (req, res) => {
+  try {
+    const { tableId, data } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+    const doc = await db.get(data._id);
+    
+    // Preservar el _rev del documento original y combinar con los nuevos datos
+    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    const updatedDoc = { ...doc, ...dataWithoutRev };
+    
+    await db.insert(updatedDoc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const createVariableTableDataController = async (req, res) => {
+  try {
+    const { tableId, mainId, parameter } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    //buscar en dbName el documento con la propiedad main
+    const db = await connectDB(dbName);
+    const doc = await db.get(mainId);
+    console.log('doc', doc)
+    //agregar el parametro al array de variables
+    // doc.variables.push(parameter);
+    // await db.insert(doc);
+
+    
+
+    // const updatedDoc = { ...doc, variables: doc.variables };
+    
+    // await db.insert(updatedDoc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente' });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+const deleteVariableTableDataController = async (req, res) => {
+  try {
+    const { tableId, mainId, data } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+    const doc = await db.get(mainId);
+    
+    // Preservar el _rev del documento original y combinar con los nuevos datos
+    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    const updatedDoc = { ...doc, ...dataWithoutRev };
+    
+    await db.insert(updatedDoc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
 module.exports = {
 
 
@@ -4392,5 +4540,7 @@ module.exports = {
   getTokensById, 
   selectedWorkspace: catchedAsync(selectedWorkspace),
   reorderParametersTable, // Exportar la nueva función
-
+  updateVariableTableDataController: catchedAsync(updateVariableTableDataController),
+  createVariableTableDataController: catchedAsync(createVariableTableDataController),
+  deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
 };
