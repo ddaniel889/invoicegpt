@@ -37,7 +37,7 @@ const PanelIniAutomate = ({ typeContent,handleShowContentAutomate, type,setShowI
   const [authOneDrive, setAuthOneDrive] = useState([]);
   const { automate } = useSelector((state) => state);
 
-  const userId = useSelector((state) => state.user.user.id);
+  const userId = useSelector((state) => state?.user?.user?.id);
 
 
   useEffect(() => {

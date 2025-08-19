@@ -257,5 +257,12 @@
   "allSingular":"Todo",
   "otherTables":"Otras tablas",
   "quickAccess":"Accesos rapidos",
+  "generateDoc":"Generar documento",
+  "generateDesc":"Crea un documento desde cero con el editor inteligente por chat.",
+  "factDocu":"Documento Facturable",
+  "factDesc":"Facturas, tickets, presupuestos y más. Listo para contabilizar.",
+  "TakePicture":"Hacer una foto",
+  "pictureDesc":"Usa tu cámara para capturar y subir una imagen directamente.",
+  "upDocDesc":"Arrastra o selecciona documentos desde tu dispositivo.",
   "workspaceCreatedBy": "Workspace creado por: {{name}}"
 }

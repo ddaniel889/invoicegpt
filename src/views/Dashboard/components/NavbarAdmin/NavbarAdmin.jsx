@@ -89,11 +89,12 @@ import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
+import NewDocument from "../NewDocument/NewDocument.jsx";
 
 
 
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
+const NavbarAdmin = ({ fromPath,  setFromPath = () => { }, setIsOpenSidebar, setActiveFileExplore, } ) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -323,8 +324,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
 
   const showModal = useSelector((state) => state.user.showModal);
-
-
 
   const { paramModal, user, showNotification, showAutomation, isWorkBackend,
     typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
@@ -2263,7 +2262,13 @@ useEffect(() => {
           setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
-
+       {showModal == 'newDocument' && (
+        <NewDocument
+          setIsOpenSidebar={setIsOpenSidebar}
+          setActiveFileExplore={setActiveFileExplore}
+          setShowModal={setShowModal}
+        />
+      )}
       {showModal == 'selectAgent' && (
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}

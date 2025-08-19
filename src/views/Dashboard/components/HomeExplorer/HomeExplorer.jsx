@@ -190,7 +190,7 @@ const HomeExplorer = ({
         name: t('newDocument'),
         icon: <IconAddTransaction />,
         action: () => {
-            dispatch(setShowModal('newBill'));
+            dispatch(setShowModal('newDocument'));
         }
     }, {
         name: t('uploadFile'),

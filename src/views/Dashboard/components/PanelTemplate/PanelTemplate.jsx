@@ -290,7 +290,7 @@ const PanelTemplate = ({
       onTouchStart={isMobile ? handleTouchStart : undefined}
       onTouchEnd={isMobile ? handleTouchEnd : undefined}
     >
-      <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
+      <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} setIsOpenSidebar={setIsOpen} setActiveFileExplore={setActiveFileExplore} />
       <div className={styles.container}>
         <HomeExplorer
           isOpen={(isMobile && sidebarOpen) ? false : isOpen}
