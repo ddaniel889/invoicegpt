@@ -215,7 +215,6 @@ const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
       const files = data.Contents.filter(item => item.Key !== prefixToUse);
       
       let userData = [...folders, ...files];
-      console.log('userData',userData)
 
 if (currentPath) {
   userData = userData.filter((item) => {
@@ -394,7 +393,7 @@ const updateNameFileController = async (req, res) => {
 const createFolderController = async (req, res) => {
   try {
     const { folderPath } = req.body;
-console.log('folderPath',folderPath)
+
     if (!folderPath) {
       return res.status(400).json({
         success: false,
