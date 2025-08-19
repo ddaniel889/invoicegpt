@@ -96,12 +96,17 @@ import { getAgents } from "../../../../actions/agents.js";
 
 
 
-import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
+// import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 
 import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
 
 
+import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
+
 export const ChatBody = ({
+  insertMessage,
+  scrap,
+  setScrap,
   itemsSelected,
   setItemsSelected,
   handleSendMessage,
@@ -2753,7 +2758,6 @@ export const ChatBody = ({
                 {/*  */}
               </div>
             ) : (
-              console.log('messages', messages),
               messages.length > 0 ? (
                 Object.entries(messages).map((messagesForDay) => {
 
@@ -2971,173 +2975,179 @@ export const ChatBody = ({
                                 </div> */}
                                   </>
                                 ) :
-                                // message.scrapId ? (
-                                //   scrapingPanelActive ? (
-                                //     <></>
-                                //   ) : (
-                                //     <Meet
-                                //       type="scraping"
-                                //       message={message}
-                                //     />
-                                //   )
-                                // ) 
+                                  // message.scrapId ? (
+                                  //   scrapingPanelActive ? (
+                                  //     <></>
+                                  //   ) : (
+                                  //     <Meet
+                                  //       type="scraping"
+                                  //       message={message}
+                                  //     />
+                                  //   )
+                                  // ) 
 
-                                message.scrapId ? (
-                                 <div>
-                                  aqui van a ir mensajes
-                                  </div>
-                                ) : message.isGraph ? (
-                                  <Meet
-                                    type="graph"
-                                    message={message}
-                                  />
-                                ) : message.isComingSoon ? (
-                                  <Meet
-                                    type="coming-soon"
-                                    message={message}
-                                  />
-                                ) : message.isApiDelete ? (
-                                  <div className={styles.isApi}>
-                                    <div className={styles.message}>
-                                      <p>
-                                        {t("followTheSteps")} {safeText(message.text)}.
-                                      </p>
-                                    </div>
-                                    {renderApi(message.text)}
-                                  </div>
-                                ) : message.isLocation ? (
-                                  <Meet
-                                    type="location"
-                                    message={message}
-                                  />
-                                ) : message.isWatch ? (
-                                  <Meet
-                                    type="watch"
-                                    message={message}
-                                  />
-                                ) : message.isBluetooth ? (
-                                  <Meet
-                                    type="bluetooth"
-                                    message={message}
-                                  />
-                                ) : message.isScript ? (
-                                  <>
+                                  (message.scrapId && !message.isScript) ? (
                                     <Meet
-                                      type="script"
+                                      type="scraping"
                                       message={message}
-                                      messageContainerRef={messageContainerRef}
                                     />
-                                    {/* <MessageApi
+                                  ) : message.isGraph ? (
+                                    <Meet
+                                      type="graph"
+                                      message={message}
+                                      insertMessage={insertMessage}
+                                      conf={{
+                                        agentId: selectedAgent?._id,
+                                        chatId: chatId,
+                                      }}
+                                    />
+                                  ) : message.isComingSoon ? (
+                                    <Meet
+                                      type="coming-soon"
+                                      message={message}
+                                    />
+                                  ) : message.isApiDelete ? (
+                                    <div className={styles.isApi}>
+                                      <div className={styles.message}>
+                                        <p>
+                                          {t("followTheSteps")} {safeText(message.text)}.
+                                        </p>
+                                      </div>
+                                      {renderApi(message.text)}
+                                    </div>
+                                  ) : message.isLocation ? (
+                                    <Meet
+                                      type="location"
+                                      message={message}
+                                    />
+                                  ) : message.isWatch ? (
+                                    <Meet
+                                      type="watch"
+                                      message={message}
+                                    />
+                                  ) : message.isBluetooth ? (
+                                    <Meet
+                                      type="bluetooth"
+                                      message={message}
+                                    />
+                                  ) : message.isScript ? (
+                                    <>
+                                      <Meet
+                                        type="script"
+                                        message={message}
+                                        messageContainerRef={messageContainerRef}
+                                      />
+                                      {/* <MessageApi
                                     web={message.text.url}
                                     timestamp={message.timestamp}
                                     messageContainerRef={messageContainerRef}
                                   /> */}
-                                  </>
-                                ) : message.isAutomate ? (
-                                  <Meet
-                                    type="automate"
-                                    message={message}
-                                  />
-                                ) : message.isAutomate1 ? (
-                                  <Meet
-                                    type="automate1"
-                                    message={message}
-                                  />
-                                ) : message.isAction ? (
-                                  <Meet
-                                    type="action"
-                                    message={message}
-                                  />
-                                ) : message.isToken ? (
-                                  <>
-                                    isotken
+                                    </>
+                                  ) : message.isAutomate ? (
                                     <Meet
-                                      type="token"
+                                      type="automate"
                                       message={message}
                                     />
-                                  </>
-                                ) : message.isTable ? (
-                                  <Meet
-                                    type="table"
-                                    message={message}
-                                  />
-                                ) : message.isImage ? (
-                                  <Meet
-                                    type="image"
-                                    message={message}
-                                  />
-                                ) : message.isAudio ? (
-                                  <Meet
-                                    type="audio"
-                                    message={message}
-                                  />
-                                ) : message.isOnline ? (
-                                  <>
+                                  ) : message.isAutomate1 ? (
                                     <Meet
-                                      type="online"
+                                      type="automate1"
                                       message={message}
                                     />
-                                    {/* <HighlightedText
+                                  ) : message.isAction ? (
+                                    <Meet
+                                      type="action"
+                                      message={message}
+                                    />
+                                  ) : message.isToken ? (
+                                    <>
+                                      isotken
+                                      <Meet
+                                        type="token"
+                                        message={message}
+                                      />
+                                    </>
+                                  ) : message.isTable ? (
+                                    <Meet
+                                      type="table"
+                                      message={message}
+                                    />
+                                  ) : message.isImage ? (
+                                    <Meet
+                                      type="image"
+                                      message={message}
+                                    />
+                                  ) : message.isAudio ? (
+                                    <Meet
+                                      type="audio"
+                                      message={message}
+                                    />
+                                  ) : message.isOnline ? (
+                                    <>
+                                      <Meet
+                                        type="online"
+                                        message={message}
+                                      />
+                                      {/* <HighlightedText
   text={message.text?.text}
   annotations={message.text?.annotations}
 /> */}
-                                  </>
-                                ) : message.isViewer ? (
-                                  <>
+                                    </>
+                                  ) : message.isViewer ? (
+                                    <>
+                                      <Meet
+                                        type="viewer"
+                                        message={message}
+                                      />
+                                      {/* <ViewerContainer message={message} /> */}
+                                    </>
+                                  ) : message.isDeliver ? (
+                                    <>
+                                      <Meet
+                                        type="deliver"
+                                        message={message}
+                                      />
+                                      {/* <ViewerContainer message={message} /> */}
+                                    </>
+                                  ) : message.isGym ? (
+                                    <>
+                                      <Meet
+                                        type="gym"
+                                        message={message}
+                                      />
+                                      {/* <ViewerContainer message={message} /> */}
+                                    </>
+                                  ) : message.isTimer ? (
                                     <Meet
-                                      type="viewer"
+                                      type="timer"
                                       message={message}
                                     />
-                                    {/* <ViewerContainer message={message} /> */}
-                                  </>
-                                ) : message.isDeliver ? (
-                                  <>
+                                  ) : message.isClock ? (
                                     <Meet
-                                      type="deliver"
+                                      type="clock"
                                       message={message}
                                     />
-                                    {/* <ViewerContainer message={message} /> */}
-                                  </>
-                                ) : message.isGym ? (
-                                  <>
+                                  ) : message.isExitAgent ? (
                                     <Meet
-                                      type="gym"
+                                      type="exit-agent"
                                       message={message}
                                     />
-                                    {/* <ViewerContainer message={message} /> */}
-                                  </>
-                                ) : message.isTimer ? (
-                                  <Meet
-                                    type="timer"
-                                    message={message}
-                                  />
-                                ) : message.isClock ? (
-                                  <Meet
-                                    type="clock"
-                                    message={message}
-                                  />
-                                ) : message.isExitAgent ? (
-                                  <Meet
-                                    type="exit-agent"
-                                    message={message}
-                                  />
-                                ) : message.isHelper ? (
-                                  <Meet
-                                    type="helper"
-                                    message={message}
-                                    setMessages={setMessages}
-                                    conf={{
-                                      agentId: selectedAgent?._id,
-                                      chatId: chatId,
-                                    }}
-                                  />
-                                ) : (
-                                  <div
-                                    dangerouslySetInnerHTML={{
-                                      __html: formatWhatsAppText(message.text),
-                                    }}
-                                  />
-                                )}
+                                  ) : message.isHelper ? (
+                                    <Meet
+                                      type="helper"
+                                      message={message}
+                                      setMessages={setMessages}
+                                      conf={{
+                                        agentId: selectedAgent?._id,
+                                        chatId: chatId,
+                                      }}
+                                    />
+                                  ) : (
+                                    <div
+                                      dangerouslySetInnerHTML={{
+                                        __html: formatWhatsAppText(message.text),
+                                      }}
+                                    />
+                                  )}
                               </div>
                               <div className={styles.optionsBtnMessage}>
                                 <BtnOPtionsMessage
@@ -4020,6 +4030,155 @@ const ChatView = ({ }) => {
   }, [selectedAgent, pendingMessage]);
 
 
+
+  const insertMessage = ({
+    text,
+    timestamp,
+    threadId,
+    apiId,
+    docId,
+    appId,
+    scrapId,
+    replyId,
+    isRAG,
+    isRecord,
+    isGraph,
+    isApi,
+    isScript,
+    isAction,
+    isTable,
+    isAutomate,
+    isAsset,
+    isImage,
+    isAudio,
+    isOnline,
+    isViewer,
+    isDeliver,
+    isGym,
+    isLocation,
+    isTimer,
+    isClock,
+    isToken,
+    isHelper,
+    isExitAgent,
+    isComingSoon,
+    // accumulatedText = ''
+  }) => {
+    setMessages((prevMessages) => {
+      const newMessages = [...prevMessages];
+
+      let accumulatedText = "";
+
+      if (scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent) {
+        accumulatedText = text;
+      } else {
+        accumulatedText += text;
+      }
+
+      if (
+        newMessages.length > 0 &&
+        newMessages[newMessages.length - 1].type === "bot"
+      ) {
+        // newMessages[newMessages.length - 1].text = accumulatedText;
+        // isRecord && (newMessages[newMessages.length - 1].isRecord = isRecord);
+        // isGraph && (newMessages[newMessages.length - 1].isGraph = isGraph);
+        // isApi && (newMessages[newMessages.length - 1].isApi = isApi);
+        // isAction && (newMessages[newMessages.length - 1].isAction = isAction);
+        // isTable && (newMessages[newMessages.length - 1].isTable = isTable);
+        // isAutomate && (newMessages[newMessages.length - 1].isAutomate = isAutomate);
+        // isAsset && (newMessages[newMessages.length - 1].isAsset = isAsset);
+        // isImage && (newMessages[newMessages.length - 1].isImage = isImage);
+        // isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
+        // isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
+        // isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
+        // isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
+        // threadId && (newMessages[newMessages.length - 1].threadId = threadId);
+        // apiId && (newMessages[newMessages.length - 1].apiId = apiId);
+        // replyId && (newMessages[newMessages.length - 1].replyId = replyId);
+        // docId && (newMessages[newMessages.length - 1].docId = docId);
+        // appId && (newMessages[newMessages.length - 1].appId = appId);
+        // scrapId && (newMessages[newMessages.length - 1].scrapId = scrapId);
+        // isLocation && (newMessages[newMessages.length - 1].isLocation = isLocation);
+        // isTimer && (newMessages[newMessages.length - 1].isTimer = isTimer);
+        // isClock && (newMessages[newMessages.length - 1].isClock = isClock);
+        // isScript && (newMessages[newMessages.length - 1].isScript = isScript);
+        // isToken && (newMessages[newMessages.length - 1].isToken = isToken);
+        // isHelper && (newMessages[newMessages.length - 1].isHelper = isHelper);
+        // isExitAgent && (newMessages[newMessages.length - 1].isExitAgent = isExitAgent);
+        // isComingSoon && (newMessages[newMessages.length - 1].isComingSoon = isComingSoon);
+        console.log('7777&&&&')
+        newMessages.push({
+          text: accumulatedText,
+          type: "bot",
+          ...(timestamp && { timestamp: timestamp }),
+          ...(isRecord && { isAudio: isRecord }),
+          ...(isGraph && { isGraph: isGraph }),
+          ...(isApi && { isApi: isApi }),
+          ...(isAction && { isAction: isAction }),
+          ...(isTable && { isTable: isTable }),
+          ...(isAutomate && { isAutomate: isAutomate }),
+          ...(isAsset && { isAsset: isAsset }),
+          ...(isImage && { isImage: isImage }),
+          ...(isAudio && { isAudio: isAudio }),
+          ...(isOnline && { isOnline: isOnline }),
+          ...(isViewer && { isViewer: isViewer }),
+          ...(isRAG && { isRAG: isRAG }),
+          ...(threadId && { threadId: threadId }),
+          ...(apiId && { apiId: apiId }),
+          ...(docId && { docId: docId }),
+          ...(appId && { appId: appId }),
+          ...(scrapId && { scrapId: scrapId }),
+          ...(replyId && { replyId: replyId }),
+          ...(isLocation && { isLocation: isLocation }),
+          ...(isTimer && { isTimer: isTimer }),
+          ...(isClock && { isClock: isClock }),
+          ...(isScript && { isScript: isScript }),
+          ...(isToken && { isToken: isToken }),
+          ...(isHelper && { isHelper: isHelper }),
+          ...(isExitAgent && { isExitAgent: isExitAgent }),
+          ...(isComingSoon && { isComingSoon: isComingSoon }),
+        });
+      } else {
+        console.log('12345')
+        newMessages.push({
+          text: accumulatedText,
+          type: "bot",
+          ...(timestamp && { timestamp: timestamp }),
+          ...(isRecord && { isAudio: isRecord }),
+          ...(isGraph && { isGraph: isGraph }),
+          ...(isApi && { isApi: isApi }),
+          ...(isAction && { isAction: isAction }),
+          ...(isTable && { isTable: isTable }),
+          ...(isAutomate && { isAutomate: isAutomate }),
+          ...(isAsset && { isAsset: isAsset }),
+          ...(isImage && { isImage: isImage }),
+          ...(isAudio && { isAudio: isAudio }),
+          ...(isOnline && { isOnline: isOnline }),
+          ...(isViewer && { isViewer: isViewer }),
+          ...(isRAG && { isRAG: isRAG }),
+          ...(threadId && { threadId: threadId }),
+          ...(apiId && { apiId: apiId }),
+          ...(docId && { docId: docId }),
+          ...(appId && { appId: appId }),
+          ...(scrapId && { scrapId: scrapId }),
+          ...(replyId && { replyId: replyId }),
+          ...(isLocation && { isLocation: isLocation }),
+          ...(isTimer && { isTimer: isTimer }),
+          ...(isClock && { isClock: isClock }),
+          ...(isScript && { isScript: isScript }),
+          ...(isToken && { isToken: isToken }),
+          ...(isHelper && { isHelper: isHelper }),
+          ...(isExitAgent && { isExitAgent: isExitAgent }),
+          ...(isComingSoon && { isComingSoon: isComingSoon }),
+        });
+      }
+      console.log('newMessages222', newMessages)
+      return newMessages;
+    });
+  }
+
+
+
   const handleSendMessage = async ({
     text = false,
     type,
@@ -4174,118 +4333,7 @@ const ChatView = ({ }) => {
 
           const decoder = new TextDecoder();
           let accumulatedChunks = "";
-          let accumulatedText = "";
-
-          const insertMessage = ({
-            text,
-            timestamp,
-            threadId,
-            apiId,
-            docId,
-            appId,
-            scrapId,
-            replyId,
-            isRecord,
-            isGraph,
-            isApi,
-            isScript,
-            isAction,
-            isTable,
-            isAutomate,
-            isAsset,
-            isImage,
-            isAudio,
-            isOnline,
-            isViewer,
-            isDeliver,
-            isGym,
-            isLocation,
-            isTimer,
-            isClock,
-            isToken,
-            isHelper,
-            isExitAgent,
-            isComingSoon
-          }) => {
-            setMessages((prevMessages) => {
-              const newMessages = [...prevMessages];
-
-              if (scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent) {
-                accumulatedText = text;
-              } else {
-                accumulatedText += text;
-              }
-
-              if (
-                newMessages.length > 0 &&
-                newMessages[newMessages.length - 1].type === "bot"
-              ) {
-                newMessages[newMessages.length - 1].text = accumulatedText;
-                isRecord && (newMessages[newMessages.length - 1].isRecord = isRecord);
-                isGraph && (newMessages[newMessages.length - 1].isGraph = isGraph);
-                isApi && (newMessages[newMessages.length - 1].isApi = isApi);
-                isAction && (newMessages[newMessages.length - 1].isAction = isAction);
-                isTable && (newMessages[newMessages.length - 1].isTable = isTable);
-                isAutomate && (newMessages[newMessages.length - 1].isAutomate = isAutomate);
-                isAsset && (newMessages[newMessages.length - 1].isAsset = isAsset);
-                isImage && (newMessages[newMessages.length - 1].isImage = isImage);
-                isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
-                isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
-                isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
-                isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
-                threadId && (newMessages[newMessages.length - 1].threadId = threadId);
-                apiId && (newMessages[newMessages.length - 1].apiId = apiId);
-                replyId && (newMessages[newMessages.length - 1].replyId = replyId);
-                docId && (newMessages[newMessages.length - 1].docId = docId);
-                appId && (newMessages[newMessages.length - 1].appId = appId);
-                scrapId && (newMessages[newMessages.length - 1].scrapId = scrapId);
-                isLocation && (newMessages[newMessages.length - 1].isLocation = isLocation);
-                isTimer && (newMessages[newMessages.length - 1].isTimer = isTimer);
-                isClock && (newMessages[newMessages.length - 1].isClock = isClock);
-                isScript && (newMessages[newMessages.length - 1].isScript = isScript);
-                isToken && (newMessages[newMessages.length - 1].isToken = isToken);
-                isHelper && (newMessages[newMessages.length - 1].isHelper = isHelper);
-                isExitAgent && (newMessages[newMessages.length - 1].isExitAgent = isExitAgent);
-                isComingSoon && (newMessages[newMessages.length - 1].isComingSoon = isComingSoon);
-              } else {
-                newMessages.push({
-                  text: accumulatedText,
-                  type: "bot",
-                  ...(timestamp && { timestamp: timestamp }),
-                  ...(isRecord && { isAudio: isRecord }),
-                  ...(isGraph && { isGraph: isGraph }),
-                  ...(isApi && { isApi: isApi }),
-                  ...(isAction && { isAction: isAction }),
-                  ...(isTable && { isTable: isTable }),
-                  ...(isAutomate && { isAutomate: isAutomate }),
-                  ...(isAsset && { isAsset: isAsset }),
-                  ...(isImage && { isImage: isImage }),
-                  ...(isAudio && { isAudio: isAudio }),
-                  ...(isOnline && { isOnline: isOnline }),
-                  ...(isViewer && { isViewer: isViewer }),
-                  ...(isRAG && { isRAG: isRAG }),
-                  ...(threadId && { threadId: threadId }),
-                  ...(apiId && { apiId: apiId }),
-                  ...(docId && { docId: docId }),
-                  ...(appId && { appId: appId }),
-                  ...(scrapId && { scrapId: scrapId }),
-                  ...(replyId && { replyId: replyId }),
-                  ...(isLocation && { isLocation: isLocation }),
-                  ...(isTimer && { isTimer: isTimer }),
-                  ...(isClock && { isClock: isClock }),
-                  ...(isScript && { isScript: isScript }),
-                  ...(isToken && { isToken: isToken }),
-                  ...(isHelper && { isHelper: isHelper }),
-                  ...(isExitAgent && { isExitAgent: isExitAgent }),
-                  ...(isComingSoon && { isComingSoon: isComingSoon }),
-                });
-              }
-              // console.log('newMessages222', newMessages)
-              return newMessages;
-            });
-          }
-
-
+          // let accumulatedText = "";
 
           const processStream = async () => {
             while (true) {
@@ -4328,7 +4376,7 @@ const ChatView = ({ }) => {
 
                     setTimeToFinishResponse(timeDiffMs);
 
-                    console.log('text prompt:', text, type, threadId, docId, appId, scrapId, timestamp)
+                    // console.log('text prompt:', text, type, threadId, docId, appId, scrapId, timestamp)
                     if (type === "graph") {
 
                       insertMessage({ text, isGraph: true, timestamp });
@@ -4343,7 +4391,8 @@ const ChatView = ({ }) => {
                       // insertMessage({ text, isApi: true, apiId, timestamp, url: text.url });
                       insertMessage({ text, isApi: true, apiId, timestamp });
                     } else if (type === "script") {
-                      insertMessage({ text, isScript: true, threadId, timestamp });
+                      console.log('text script', text)
+                      insertMessage({ text, isScript: true, threadId, scrapId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
                       const texto = new SpeechSynthesisUtterance(text);
@@ -4426,7 +4475,54 @@ const ChatView = ({ }) => {
                         setMessages(updateMessages)
                       }
                     } else if (type == "scraping") {
-                      insertMessage({ text, scrapId, timestamp });
+
+                      if (text.status == 200) {
+                        let arrConversation = []
+                        // let updatedConversation = [...textSpeakerScraping.data.conversation]
+
+                        arrConversation[0] = {
+                          ...textSpeakerScraping.data.conversation[0],
+                          text: textSpeakerScraping.data.conversation[0].text + ' ' + text.name + ' con ' + text.variables.length + ' variables disponibles'
+                        }
+
+                        arrConversation[1] = {
+                          ...textSpeakerScraping.data.conversation[1],
+                          text: textSpeakerScraping.data.conversation[1].text + ' ' + text.description
+                        }
+
+                        arrConversation[2] = {
+                          ...textSpeakerScraping.data.conversation[2],
+                          text: textSpeakerScraping.data.conversation[2].text + ' ' + text.db_name
+                        }
+
+
+                        let updatedText = {
+                          status: 200,
+                          data: {
+                            ...textSpeakerScraping,
+                            conversation: arrConversation
+                          }
+                        }
+                        console.log('text scraping', updatedText)
+
+
+                        insertMessage({ text: updatedText, isScript: true, threadId, scrapId, timestamp });
+                        setScrap({
+                          name: text.name,
+                          description: text.description,
+                          db_name: text.db_name,
+                          variables: text.variables,
+                        })
+                        // text = textSpeakerScraping
+                        console.log('textSpeakerScraping', textSpeakerScraping)
+
+                      } else {
+                        // let text = [{
+
+                        // }]
+
+                      }
+                      // insertMessage({ text, scrapId, timestamp });
                     } else if (type == "deliver") {
                       insertMessage({ text, isDeliver: true, timestamp });
                     } else if (type == "gym") {
@@ -4812,12 +4908,20 @@ const ChatView = ({ }) => {
   // Determinar si hay scraping activo por el último mensaje con scrapId
   const lastMessageScrapId = messages?.length > 0 ? messages[messages.length - 1]?.scrapId : null;
 
-  
+
+  const [scrap, setScrap] = useState({
+    name: '',
+    description: '',
+  })
+
   return (
     <div className={styles.chatSection}>
 
       <div className={lastMessageScrapId ? styles.chatMainWithRightPanel : styles.chatMainFullWidth}>
         <ChatBody
+          insertMessage={insertMessage}
+          scrap={scrap}
+          setScrap={setScrap}
           itemsSelected={itemsSelected}
           setItemsSelected={setItemsSelected}
           handleSendMessage={handleSendMessage}
@@ -4868,10 +4972,15 @@ const ChatView = ({ }) => {
 
       {lastMessageScrapId && (
         <ScrapingRightPanel
+          agentId={agentId}
+          chatId={chatId}
           scrapId={lastMessageScrapId}
+          scrap={scrap}
+          setScrap={setScrap}
           apiUrl={apiUrl}
           setMessages={setMessages}
           messageContainerRef={messageContainerRef}
+          insertMessage={insertMessage}
           onClose={() => {
             // Cerrar: añadimos un mensaje tipo exit-agent para notificar backend y ocultar panel
             handleSendMessage({ text: 'salir', type: 'exit-agent' });

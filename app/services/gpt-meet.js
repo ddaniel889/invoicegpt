@@ -187,6 +187,8 @@ const meetGPT = async ({
         "data": {
           "key": "value"
           "lyrics": "Extraer el texto de la cancion si es type audio",
+          "scrapItem": "Si es type scraping, información sobre el scraping que se va a hacer,  obj obligatorio: { name, description, db_name }",
+          "scrapVariables": "Si es type scraping, un array con todas las variables que puede detectar el scrap, ejemplo factura de la luz: cif, name.. añade hasta 10 si es posible, obj obligatorio: { name, title, description, type (text, number, date, boolean, array, object, etc..)}",
           ... // añade todos los campos que el usuario quiera añadir, si no hay ninguno, no añadas nada.
               // si el usuario manda un nombre siempre sera contactName
               // si el usuario manda un email siempre sera contactEmail
@@ -198,7 +200,7 @@ const meetGPT = async ({
       - automate: Si el usuario te pide una automatización
       - action: Si el usuario te pide una acción
       - graph: Si el usuario te pide una gráfica
-      - api: Si el usuario te pide scrapear una url de una documento api..
+      - api: Si el usuario te pide una conexión api..
       - audio: Si el usuario te pide un audio o voz
       - image: Si el usuario te pide una imagen
       - scraping: Si el usuario te pide un scraping de una página web o catalogo
@@ -501,7 +503,10 @@ const meetGPT = async ({
         await meetScraping({
           res,
           token,
-          prompt,
+          prompt: {
+            ...json_response,
+            prompt: prompt
+          },
           type: 'scraping',
           conf: {
             userId: id,

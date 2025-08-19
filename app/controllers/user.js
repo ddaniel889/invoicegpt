@@ -3560,8 +3560,6 @@ const getTablesController = async (req, res) => {
     const result = await db.find({
       selector: selector
     });
-    console.log('search', search)
-    console.log('result', result.docs)
 
     return res.status(200).json({
       tables: result.docs,
