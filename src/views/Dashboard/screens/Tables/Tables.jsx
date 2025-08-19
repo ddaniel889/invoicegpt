@@ -153,10 +153,17 @@ const Tables = () => {
     talkToAi,
     setState,
     handleTableAccessPermitTypeUpdate,
-    handleUpdateTable
+    handleUpdateTable,
+    createAssetVariables
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
+
+  useEffect(() => {
+    if(tableView?.title === "tableView" && (tableView?.assetVariables?.length == 0 || !(tableView?.assetVariables))){
+         createAssetVariables()
+}
+  }, [tableView])
 
 
   useEffect(() => {
@@ -408,7 +415,7 @@ const Tables = () => {
              setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
              setCurrentTableId={setCurrentTableId}
              setInitialParameterType={setInitialParameterType}
-
+            tableDataMap={tableDataMap}
           />
 
 
@@ -423,7 +430,7 @@ const Tables = () => {
               isGlobalTables={true}
               createData={createData}
               tableType={activeTable.type}
-              tableId={activeTable._id}
+              tableId={activeTable.tableId}
               headers={activeTable.headers}
             />
           </>
@@ -444,7 +451,7 @@ const Tables = () => {
             isGlobalTables={true}
             createData={createData}
             tableType={activeTable.type}
-            tableId={activeTable._id}
+            tableId={activeTable.tableId}
             headers={activeTable.headers}
             fn={() => {}}
           />
@@ -456,7 +463,7 @@ const Tables = () => {
             isGlobalTables={true}
             createData={createData}
             tableType={activeTable.type}
-            tableId={activeTable._id}
+            tableId={activeTable.tableId}
             headers={activeTable.headers}
           />
         )}

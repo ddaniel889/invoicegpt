@@ -25,7 +25,7 @@ export default function App({
 
   const handleAddRelation = () => {
     setShowCreateParameterFromPopup(true)
-    setCurrentTableId(table._id)
+    setCurrentTableId(table.tableId)
     setInitialParameterType("formula")
   };
 

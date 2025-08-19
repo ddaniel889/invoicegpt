@@ -732,9 +732,11 @@ console.log("tableId", tableId)
   const handleCreateAsset = async () => {
 
     if (isGlobalTables) {
+      console.log('entra en el if de isGlobalTables')
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
     } else {
+      console.log('entra en el else de isGlobalTables')
       let action;
       if (asset && Object.keys(asset).length > 0) {
         action = updateAsset({
@@ -790,7 +792,8 @@ for (let table of tables) {
             // console.log('esto es tables',tables)
             // console.log('esto es filteredTable',filteredTable)
 
-
+            console.log('entra en el await de createTableData')
+            console.log('filteredTable', filteredTable)
 await dispatch(
   createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type:'assets' })
 ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))

@@ -20,25 +20,35 @@ export default function TypedTable ({
   skeletonConfig = null,
   onSkeletonCellClick = null,
   onSkeletonFormulaApply = null,
-  styles
+  styles,
+  tablesFiltered,
+  index
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
+
+
+  console.log('table', table)
+  console.log('tableDataMap', tableDataMap)
+  let newData = tableDataMap[table.tableId]
+  newData = newData.filter(tab => !(tab?.hasOwnProperty("main")) );
+
+  console.log('newData', newData)
   
   const commonProps = {
     columns: table.headers,
     ref: dynamicTableRef,
-    data: tableDataMap[table._id] || [],
-    selectedIds: contactSelected?.[table._id],
+    data: [...newData] || [],
+    selectedIds: contactSelected?.[table?.tableId],
     onSelectAll: selectAllContacts,
     onSelect: toggleSelection,
     setOrderedTable: setOrderedTable,
-    fatherOrder: `${table._id}`,
+    fatherOrder: `${table.tableId}`,
     orderedColumnsInitial: table.headers,
     setWidthColumn: setWidthColumn,
-    fatherWidth: `${table._id}`,
+    fatherWidth: `${table.tableId}`,
     tables: true,
     recient: recient,
-    tableId: table._id,
+    tableId: table.tableId,
     tableType: table.type
   };
 
@@ -51,6 +61,8 @@ export default function TypedTable ({
   };
 
   const renderRow = renderRowMap[table.type];
+
+  console.log('renderRow', renderRow)
 
   const config = skeletonConfig || mixedTablesSkeletonConfig;
   if (!renderRow) {
@@ -70,7 +82,7 @@ export default function TypedTable ({
     );
   }
 
-  return renderRow && tableDataMap[table._id] && tableDataMap[table._id].length > 0 ? (
+  return renderRow && tableDataMap[table.tableId] && newData.length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}
