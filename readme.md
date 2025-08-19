@@ -38,6 +38,10 @@ apiUrl: "http://localhost:3006";
 ### 3. Configuración de Acceso
 Añade tu correo electrónico en `app/config/valid_emails.txt` para obtener permisos de login, ya que la aplicación está en modo beta con acceso limitado.
 
+⚠️ Si al registrar una cuenta recibes el error:
+"Email no autorizado. Por favor, contacte al administrador para obtener acceso."
+Es porque tu correo no está en valid_emails.txt. Agrega tu email, uno por línea, y guarda el archivo. 
+
 ---
 
 ## 🚀 Ejecución del Proyecto
@@ -46,6 +50,8 @@ Añade tu correo electrónico en `app/config/valid_emails.txt` para obtener perm
 ```bash
 npm run start
 ```
+🔁 Si tienes problemas con sourcemaps o memoria, usa este comando alternativo: 
+"cross-env GENERATE_SOURCEMAP=false craco start --max-old-space-size=8192"
 
 ### Backend (Desarrollo)
 ```bash
@@ -54,6 +60,7 @@ cd app
 # Ejecuta node
 nodemon service
 ```
+Asegúrate de tener nodemon instalado globalmente (npm install -g nodemon) o usa npx nodemon service. 
 
 
 ### Solución de Problemas de Puertos
@@ -108,8 +115,13 @@ kill -9 $(lsof -t -i:3006)
 - **`db_accounts`**: Usuarios con acceso a la plataforma (tienen PIN)
 - **`db_otp`**: Códigos de verificación generados
 
-#### Bases de Datos por Usuario
-Cada usuario tiene bases de datos específicas: `db_[id]_[name]`
+Base de Datos: CouchDB
+La aplicación utiliza CouchDB como base de datos principal. Todo el sistema está diseñado en torno a workspaces multi-inquilino, donde cada usuario tiene un workspace por defecto y toda su información se organiza según este contexto.
+
+#### Bases de Datos por Workspace
+El identificador (`id`) corresponde al workspace.
+
+Cada workspace tiene sus propias bases de datos: `db_[id]_[name]`
 
 - **`[name]auth`**: Tokens de conexiones API
 - **`[name]chat`**: Conversaciones con FacturaGPT
@@ -118,6 +130,22 @@ Cada usuario tiene bases de datos específicas: `db_[id]_[name]`
 - **`[name]docs`**: Transacciones del OCR
 - **`[name]notifications`**: Notificaciones del sistema
 - **`[name]automations`**: Automatizaciones configuradas
+
+### Gestión del Workspace
+
+# En el Backend
+
+Al crear una cuenta, se asigna un campo selectedWorkspace (string) al usuario.
+Este campo se usa para determinar qué base de datos utilizar.
+El middleware authenticateToken inyecta el objeto user en req.user, incluyendo selectedWorkspace.
+
+# En el Frontend
+El workspace seleccionado se gestiona mediante Redux Toolkit:
+const { workspaceSelected } = useSelector((state) => state.workspace);
+
+Este valor se actualiza cuando el usuario cambia de workspace y se usa en useEffects para refrescar datos:
+
+
 
 ### Automatizaciones
 Ubicación: `@/services/automate/index.js`
@@ -132,6 +160,59 @@ Ubicación: `@/services/automate/index.js`
 3. Datos disponibles para conversación con ChatGPT
 4. Se registra la automatización para futuras ejecuciones
 
+### 📁 actions
+La carpeta actions contiene funciones reutilizables que encapsulan operaciones asíncronas, principalmente llamados a la API del backend. Estas funciones, conocidas como thunks, se crean utilizando createAsyncThunk de Redux Toolkit.
+
+# ¿Qué hacen?
+Realizan peticiones HTTP (GET, POST, PUT, DELETE) hacia el backend.
+Incluyen manejo de autenticación (por ejemplo, lectura del token desde localStorage).
+Gestionan errores de red, tiempo de espera o respuestas inesperadas de forma estructurada.
+
+# Ventajas principales:
+Centralización: Toda la lógica de comunicación con la API está en un solo lugar, evitando duplicación.
+
+# Integración con Redux: 
+Los thunks disparan acciones automáticas (pending, fulfilled, rejected), lo que permite actualizar el estado global según el estado de la petición (cargando, éxito, error).
+
+# Manejo de errores robusto: 
+Los errores se capturan y pueden ser devueltos para ser tratados en el componente o en el reducer.
+
+# Reutilizables y predecibles: 
+Pueden ser llamados desde cualquier parte de la aplicación con distintos parámetros, manteniendo un flujo de datos consistente.
+
+Este enfoque mejora la mantenibilidad, facilita las pruebas y asegura que el estado de la aplicación refleje fielmente la actividad asincrónica en curso.
+
+### 📁 slices
+Esta carpeta contiene los reducers y estados globales gestionados con Redux Toolkit. Cada archivo .js define un "slice" del estado global (por ejemplo, userSlice.js, chatSlice.js).
+
+# Estructura típica de un slice:
+
+Estado inicial
+Reducers (funciones puras que modifican el estado)
+Actions automáticas generadas por Redux Toolkit
+Exportación del reducer para configurar el store
+
+
+### Estructura de Carpetas (Escenciales)
+
+facturagpt/
+│   ├── src/
+│   │   ├── apiBackend.js
+│   │   ├── actions/
+│   │   ├── slices/
+│   │   ├── views/
+│   │       ├── Dashboard/
+│   │           ├──  assets/
+│   │           ├──  components/
+│   │           └──  screens/
+│   │   
+├── app/
+│   ├── routers
+│   ├── controllers
+│   └── middleware/authenticateToken.js
+│   
+├── package.json
+└── README.md
 
 
 ### Producción (Solo para deploy)

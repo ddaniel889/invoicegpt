@@ -89,11 +89,12 @@ import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
+import NewDocument from "../NewDocument/NewDocument.jsx";
 
 
 
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
+const NavbarAdmin = ({ fromPath,  setFromPath = () => { }, setIsOpenSidebar, setActiveFileExplore, } ) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -323,8 +324,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
 
   const showModal = useSelector((state) => state.user.showModal);
-
-
 
   const { paramModal, user, showNotification, showAutomation, isWorkBackend,
     typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
@@ -620,7 +619,7 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
-    user?.id + "/"
+    user?.selectedWorkspace + "/"
   );
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -1272,7 +1271,7 @@ useEffect(() => {
 
     fn()
 
-  }, [globalSearch])
+  }, [globalSearch, workspaceSelected])
   const clickTimeout = useRef(null);
 
   // Función para extraer el nombre después de /admin/ en la URL
@@ -1286,6 +1285,11 @@ useEffect(() => {
     
     return null; // Retorna null si no hay nada después de /admin/
   };
+
+  useEffect(() => {
+    setSelectedLocationNew(workspaceSelected?._id + "/")
+    console.log('workspaceSelected',workspaceSelected)
+  }, [workspaceSelected])
 
   console.log('finalTranscript', finalTranscript)
 
@@ -1406,6 +1410,7 @@ useEffect(() => {
             )}
 
           </a>
+          {selectedLocationNew}
           <div
             onClick={() => setMenuOpen(true)}
             className={styles.MenuMobileIcon}
@@ -2036,7 +2041,6 @@ useEffect(() => {
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
-
           idWorkspace={paramModal.idWorkspace}
 
         />
@@ -2258,7 +2262,13 @@ useEffect(() => {
           setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
-
+       {showModal == 'newDocument' && (
+        <NewDocument
+          setIsOpenSidebar={setIsOpenSidebar}
+          setActiveFileExplore={setActiveFileExplore}
+          setShowModal={setShowModal}
+        />
+      )}
       {showModal == 'selectAgent' && (
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}

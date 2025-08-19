@@ -125,10 +125,11 @@ const putFile = async (bucketName, key, body, contentType) => {
 const checkOrCreateUserBucketController = async (req, res) => {
   try {
     const { userId } = req.params;
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
 
     const bucketName = "factura-gpt";
-    const userFolder = `${userId}/`;
+    const userFolder = `${selectedWorkspace}/`;
     const facturasFolder = `${userFolder}facturas/`;
     const recibosFolder = `${userFolder}recibos/`;
 
@@ -174,14 +175,15 @@ const checkOrCreateUserBucketController = async (req, res) => {
 const getUserFilesController = async (req, res) => {
   try {
     const { userId } = req.params;
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
     const { filters,currentPath } = req.body;
     const id =userId.split("_").pop()
     const bucketName = "factura-gpt";
-    const userPrefix = `${userId}/`;
+    const userPrefix = `${selectedWorkspace}/`;
 
     const prefixToUse = currentPath || userPrefix; 
 
-const dbDocs = await connectDB(`db_${id}_docs`);
+const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
 
@@ -213,6 +215,7 @@ const dbDocs = await connectDB(`db_${id}_docs`);
       const files = data.Contents.filter(item => item.Key !== prefixToUse);
       
       let userData = [...folders, ...files];
+      console.log('userData',userData)
 
 if (currentPath) {
   userData = userData.filter((item) => {
@@ -301,7 +304,7 @@ const selectedTagsFilters = filters?.selectedTagsFilters || [];
 
 if (Array.isArray(selectedTagsFilters) && selectedTagsFilters.length > 0) {
   try {
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const tagFilteredDocs = await dbAssets.find({
       selector: {
@@ -391,7 +394,7 @@ const updateNameFileController = async (req, res) => {
 const createFolderController = async (req, res) => {
   try {
     const { folderPath } = req.body;
-
+console.log('folderPath',folderPath)
     if (!folderPath) {
       return res.status(400).json({
         success: false,
@@ -440,11 +443,13 @@ const createFolderController = async (req, res) => {
 const renameFolderController = async (req, res) => {
   try {
     const { userId } = req.params;
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
     const { oldFolder, newFolder } = req.body;
 
     const bucket = "factura-gpt";
-    const oldPrefix = `${userId}/${oldFolder}/`;
-    const newPrefix = `${userId}/${newFolder}/`;
+    const oldPrefix = `${selectedWorkspace}/${oldFolder}/`;
+    const newPrefix = `${selectedWorkspace}/${newFolder}/`;
 
 
     let isTruncated = true;
@@ -772,6 +777,8 @@ const changeLocation = async (req, res) => {
 const uploadUserFileController = async (req, res) => {
   try {
     const { userId } = req.params;
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
     const { folder } = req.body;
     const file = req.file;
 
@@ -781,7 +788,7 @@ const uploadUserFileController = async (req, res) => {
 
 
 
-    const path = `${userId}/${folder}/`;
+    const path = `${selectedWorkspace}/${folder}/`;
 
     const bucketName = "factura-gpt";
     const uploadPromises = files.map((file) => {
@@ -857,6 +864,8 @@ const uploadFilesController = async (req, res) => {
 const duplicateUserFolderController = async (req, res) => {
   try {
     const { userId } = req.params;
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
     const { sourceFolder, destinationFolder,newText } = req.body;
 
     if (!sourceFolder || !destinationFolder) {
@@ -864,8 +873,8 @@ const duplicateUserFolderController = async (req, res) => {
     }
 
     const bucketName = "factura-gpt";
-    const sourcePath = `${userId}/${sourceFolder}`;
-    let destinationBase = `${userId}/${destinationFolder}`.replace(/\/?$/, '');
+    const sourcePath = `${selectedWorkspace}/${sourceFolder}`;
+    let destinationBase = `${selectedWorkspace}/${destinationFolder}`.replace(/\/?$/, '');
 
 
 
@@ -945,8 +954,7 @@ const duplicateUserFolderController = async (req, res) => {
         
           const originalDocId = match[1];
           const newDocId = newUUID;
-          const id = userId.split("_").pop();
-          const db = await connectDB(`db_${id}_docs`);
+          const db = await connectDB(`db_${selectedWorkspace}_docs`);
         
           let originalDoc;
           try {

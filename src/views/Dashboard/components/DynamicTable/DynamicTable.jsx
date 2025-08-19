@@ -421,10 +421,11 @@ useEffect(() => {
             maxWidth: containerWidth,
             width: 'max-content',
             minWidth: '100%',
-            maxHeight:father == 'pricing' ? 'fit-content': father == 'tables' ? 'fit-content' : ''
+            maxHeight:father == 'pricing' ? 'fit-content': father == 'tables' ? 'fit-content' : '',
+            overflow: 'hidden'
 
           }}>
-        <div className={styles.scrollWrapper}>
+        <div className={styles.scrollWrapper} style={{overflow: 'auto'}}>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
       <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0, tableLayout: father == "pricing" && "auto"
@@ -437,11 +438,11 @@ useEffect(() => {
             }}>
             {!hideCheckbox && (
               <th style={{ 
-                // minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
-                minWidth: "20px",
+                minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
+                minWidth: "21px",
                 padding: "4px 0px 4px 18px", 
-                // width: orderedColumns.length <= 2 ? "30px" : "1px" 
-                width: "20px"
+                width: orderedColumns.length <= 2 ? "30px" : "1px", 
+                width: "21px"
               }}>
                 <div className={styles.inputWrapperHover}>
                   <input

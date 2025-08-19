@@ -3,13 +3,16 @@ import Button from '../../../Button/Button';
 import DeleteButton from '../../../DeleteButton/DeleteButton';
 import {ReactComponent as SaveIcon} from '../../../../assets/saveIcon.svg';
 import {ReactComponent as HeaderTableIcon1} from '../firstPartHeader/assets/headerTableIcon1.svg';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {ReactComponent as TableLockOpen} from '../../../../assets/tableLockOpen.svg';
 import {ReactComponent as TableLockClose} from '../../../../assets/tableLockClose.svg';
 import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
 import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
 import { useTranslation } from 'react-i18next';
 import {ReactComponent as PencilEdit} from '../../../../assets/pencilEdit.svg';
+import NewTag from '../../../NewTag/NewTag';
+import { createTableData, refreshTableInfo, getTableDataFiltered } from '../../../../../../actions/user';
+import { useDispatch } from 'react-redux';
 
 export default function HeaderSecondPart ({table, 
     handleTableAccessPermitTypeUpdate, 
@@ -30,17 +33,48 @@ export default function HeaderSecondPart ({table,
     toggleEditTable,
     toggleEditTableProps,
     setEditingTableId,
+    handleUpdateTable,
+    setShowDeleteTableModal,
+    index,
+    setEditTable,
+    editTable,
+    setShowAddTags,
+    selectedTags,
+    setSelectedTags,
+    tags,
+    setTags 
     }) {
 
     const { t } = useTranslation(["Contacts", "Assets"]);
 
     const handleRemoveTag = (index) => {
-        const newTags = currentTags.filter((_, i) => i !== index);
-        setCurrentTags(newTags);
-        onRemoveTag?.(index);
+        const newTags = selectedTags.filter((_, i) => i !== index);
+        setSelectedTags(newTags);
+        // onRemoveTag?.(index);
       };
-      const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : ["Etiqueta 1", "Etiqueta 2"])
+      const dispatch = useDispatch();
+      // const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : ["Etiqueta 1", "Etiqueta 2"])
       const [currentColor, setCurrentColor] = useState(table.color)
+      // const [showAddTags, setShowAddTags] = useState(null);
+      // const [selectedTags, setSelectedTags] = useState(table?.selectedTags?.length > 0 ? table.selectedTags : []);
+      // const [tags, setTags] = useState(table?.tags?.length > 0 ? table.tags : []);
+      const [colorAndType, setColorAndType] = useState({color: table.color, type: table.type});
+      const [name, setName] = useState(table.name);
+      const [accessPermitType, setAccessPermitType] = useState(table.accessPermitType);
+      const [category, setCategory] = useState(table.category || "");
+      const [currentType, setCurrentType] = useState(table.type);
+
+      // console.log('editTable', editTable)
+
+      // useEffect(() => {
+      //   console.log('entra en la tabla')
+
+      //   if(editTable == index){
+      //   setSelectedTags(table?.selectedTags?.length > 0 ? table.selectedTags : []);
+      //   setTags(table?.tags?.length > 0 ? table.tags : []);
+      //   }
+      // }, [editTable])
+
 
       const typesArray = [
         "docs",
@@ -65,9 +99,18 @@ export default function HeaderSecondPart ({table,
     return color
   }))
 
+  const addContent = async () => {
+    await dispatch(
+      createTableData({ tableId: table._id })
+    ); await dispatch(refreshTableInfo({ tableId: table._id }))
+    
+    await dispatch(getTableDataFiltered({tableId:table._id,
+    }));
+  }
+
 
   return (
-    <div className={styles.headerSecondPart}>
+    <div className={`${styles.headerSecondPart} ${styles.fadeInUp}`}>
       <div className={styles.leftContainer}>
         <div className={styles.row}>
         <div>
@@ -77,8 +120,12 @@ export default function HeaderSecondPart ({table,
             typeIcons={typeIcons}
             height="25px"
             options={optionsDropdown}
-            selectedOption={table.type || "cargando..."}
-            setSelectedOption={(options) => handleChangeColor(options, table)}
+            selectedOption={currentType || "cargando..."}
+            setSelectedOption={(options) => {
+              // handleChangeColor(options, table)
+              setColorAndType(options)
+              setCurrentType(options.type)
+            }}
             father={"tablesType"}
             placeholder={"Seleccione color"}
             generalStyleFilterSort={{
@@ -122,9 +169,8 @@ export default function HeaderSecondPart ({table,
           <input style={{border: '1px solid #e6e6e6',}}
             ref={(el) => (inputRefs.current[table._id] = el)}
             className={styles.editInput}
-            value={editingTableId === table._id
-              ? editedTableName
-              : table.name || ""}
+            value={name}
+             
             // value={table.name}
             // disabled={editingTableId !== table._id}
             onFocus={()=> toggleEditTable(
@@ -135,21 +181,22 @@ export default function HeaderSecondPart ({table,
               toggleEditTableProps.setEditedTableName, 
               toggleEditTableProps.inputRefs)
             }
-            onChange={(e) => setEditedTableName(e.target.value)}
-            onBlur={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleSaveName(table);
-              inputRefs.current[table._id].blur();
-            }}
+            onChange={(e) => setName(e.target.value)}
+            // onBlur={(e) => {
+            //   e.preventDefault();
+            //   e.stopPropagation();
+            //   handleSaveName(table);
+            //   inputRefs.current[table._id].blur();
+            // }}
             placeholder={t(table.type)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleSaveName(table);
-                inputRefs.current[table._id].blur();
-              }
-            } } />
+            // onKeyDown={(e) => {
+            //   if (e.key === "Enter") {
+            //     e.preventDefault();
+            //     handleSaveName(table);
+            //     inputRefs.current[table._id].blur();
+            //   }
+            // } } 
+            />
 
           {/* <PencilEdit
             onClick={()=>toggleEditTable(
@@ -166,51 +213,68 @@ export default function HeaderSecondPart ({table,
 
         </div>
         <div className={styles.row}>
-            <input style={{width: '100%',border: 'none', background: '#f5f5f5',height: '30px'}} type="text" placeholder='Categoría' />
+            <input style={{width: '100%',border: 'none', background: '#f5f5f5',height: '30px'}} type="text" placeholder='Categoría'
+            onChange={(e) => setCategory(e.target.value)}
+            value={category}
+            />
         </div>
         <div className={styles.row}>
         <div className={styles.privatePublicButton}>
             <div>
-              { table.accessPermitType === "private" ? <TableLockOpen /> : <TableLockClose />}
+              { accessPermitType === "private" ? <TableLockOpen /> : <TableLockClose />}
               <span>{t("private")}</span>
               <OptionsSwitchComponent
                 blackBg={true}
-                isChecked={table.accessPermitType === "private"}
-                setIsChecked={ () => handleTableAccessPermitTypeUpdate(table, "private") } />
+                isChecked={accessPermitType === "private"}
+                setIsChecked={ () => {
+                  // handleTableAccessPermitTypeUpdate(table, "private")
+                  setAccessPermitType("private")
+                } } />
             </div>
             <div>
-              { table.accessPermitType === "public" ? <TableLockOpen /> : <TableLockClose />}
+              { accessPermitType === "public" ? <TableLockOpen /> : <TableLockClose />}
               <span>{t("public")}</span>
               <OptionsSwitchComponent
                 blackBg={true}
-                isChecked={table.accessPermitType === "public"}
-                setIsChecked={ () =>  handleTableAccessPermitTypeUpdate(table, "public") } />
+                isChecked={accessPermitType === "public"}
+                setIsChecked={ () => {
+                  // handleTableAccessPermitTypeUpdate(table, "public")
+                  setAccessPermitType("public")
+                } } />
             </div>
           </div>
+          <button onClick={()=>addContent()} className={styles.addTagButton} >
+          Agregar contenido
+          </button>
         </div>
       </div>
 
       <div className={styles.rightContainer}>
-        <div style={{justifyContent: 'end', gap: '10px'}} className={styles.row}> <Button action={()=>handleSaveName(table)}> <SaveIcon /> Guardar</Button> <DeleteButton /> </div>
+        <div style={{justifyContent: 'end', gap: '10px'}} className={styles.row}> <Button
+         action={()=>{
+          handleUpdateTable(table._id, tags, selectedTags, colorAndType, name, accessPermitType, category)
+          setEditTable(null)}
+         }> 
+         <SaveIcon /> Guardar</Button> <DeleteButton action={()=>setShowDeleteTableModal(index)} /> </div>
         <div className={styles.row} style={{justifyContent: 'end', gap: '10px'}}>
         <div className={styles.tagsSection}>
-                {currentTags.map((tag, index) => (
-                  <div key={index} className={styles.tag}>
+                {selectedTags.map((tag, index) => (
+                  <div key={index} className={styles.tag} style={{backgroundColor: tag.color + '50'}}>
                     <div className={styles.tagText}>
-                      <p>{tag}</p>
+                      <p style={{color: tag.color}}>{tag.name}</p>
                     </div>
-                    <button
+                    <button style={{backgroundColor: "transparent"}}
                       className={styles.tagCloseButton}
                       onClick={() => handleRemoveTag(index)}
                     >
                       <div className={styles.tagCloseText}>
-                        <p>×</p>
+                        <p style={{color: tag.color}}>×</p>
                       </div>
                     </button>
                   </div>
                 ))}
                 
-                <button className={styles.addTagButton} 
+                <button onClick={()=>setShowAddTags(index)} className={styles.addTagButton} 
                 // onClick={onAddTag}
                 >
                    <HeaderTableIcon1 />
@@ -218,6 +282,17 @@ export default function HeaderSecondPart ({table,
               </div>
         </div>
       </div>
+      {/* {showAddTags && (
+        <NewTag
+          setShowNewTagModal={setShowAddTags}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
+        />
+      )} */}
+
+      
     </div>
   );
 }

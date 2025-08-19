@@ -72,11 +72,11 @@ const ProviderCard = ({
               <p className={styles.providerDescriptionText}>{description}</p>
             </div>
             <div className={styles.modelBadgesContainer}>
-              {models.slice(0, 2).map((model, index) => (
+              {models?.slice(0, 2).map((model, index) => (
                 <ModelBadge key={index} text={model} />
               ))}
-              {models.length > 2 && (
-                <ModelBadge text={`+ ${models.length - 2}`} />
+              {models?.length > 2 && (
+                <ModelBadge text={`+ ${models?.length - 2}`} />
               )}
             </div>
           </div>

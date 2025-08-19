@@ -24,7 +24,8 @@ const SearchIconWithIcon = memo(
         selectedAgent,
         father,
         count,
-        customShadowContainer
+        customShadowContainer,
+        readOnly = false
       },
       ref
     ) => {
@@ -92,6 +93,8 @@ useEffect(() => {
             <input
               ref={ref}
               type="text"
+              autoComplete="off"
+              readOnly={readOnly}
               placeholder={placeholder || t('placeholder')}
               className={styles.searchInput}
               value={searchTerm}

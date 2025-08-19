@@ -85,7 +85,7 @@ const Layout = () => {
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
     const {userFiles} =    useSelector((state) => state.scaleway);
-
+    const { workspaceSelected } = useSelector((state) => state.workspace);
     const dispatch = useDispatch();
 
     function generateColorsFromBase(baseHex) {
@@ -192,17 +192,18 @@ const Layout = () => {
             token: parsedUser.accessToken,
           })
         );
-        if(userFiles?.length == 0){
+        // if(userFiles?.length == 0){
         dispatch(
           getUserFiles({
             userId: user.id,
             token: parsedUser.accessToken
           })
-        );}
+        );
+      // }
 
         getNotificationsFnPending().then()
       }
-    }, [user, localStorage.getItem("user")]);
+    }, [user, localStorage.getItem("user"),workspaceSelected]);
 
     useEffect(() => {
       if (user?.language) {
