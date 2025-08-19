@@ -56,7 +56,7 @@ chatByClientRouter
   .post("/create-agent", authenticateToken, createAgentController)
   .get("/get-agents", authenticateToken, getAgentsController)
   .post("/get-agents-by-ids", authenticateToken, getAgentsByIdsController)
-  .get("/get-public-agents/:searchTerm", authenticateToken, getPublicAgentsController)
+  .post("/get-public-agents", authenticateToken, getPublicAgentsController)
   .put("/pin-agents/:agentId", authenticateToken, updateAgentPinnedController)
   .get("/search-agent/:agentId", authenticateToken, getAgentByIdController)
   .put("/update-agent/:agentId", authenticateToken, updateAgentController)

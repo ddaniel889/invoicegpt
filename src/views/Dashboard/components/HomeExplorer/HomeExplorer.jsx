@@ -82,6 +82,7 @@ const HomeExplorer = ({
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
+    const { workspaceSelected } = useSelector((state) => state.workspace);
 
     const {
         user,
@@ -379,7 +380,7 @@ const HomeExplorer = ({
             const res = await dispatch(getTablesWithCounts())
         }
         getTables()
-    }, [])
+    }, [workspaceSelected])
 
 
     const sensors = useSensors(useSensor(PointerSensor));

@@ -328,7 +328,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
               ).map((workspace) => (
                <div
                  className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
-                 onClick={() =>  workspace?.currentMember.status !== "pending" &&
+                 onClick={() =>  workspace?.currentMember?.status !== "pending" &&
                   handleSaveUpgrade(workspace,workspace._id)}
                >
                  <div className={styles.workspaceIcon}>
@@ -336,7 +336,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                  </div>
                  <div className={styles.workspaceInfo}>
                    <span className={styles.workspaceNamece}>{workspace.title || t('workspaceName')}</span>
-                   <span className={styles.workspaceRole}>{workspace.currentMember.role.title || workspace.currentMember.role.type}</span>
+                   <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
                  </div>
                  {selectedWorkspaceId === workspace._id && (
                    <div className={styles.checkmark}>

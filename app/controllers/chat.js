@@ -718,14 +718,15 @@ const createAgentController = async (req, res) => {
       ...agent,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      pinned: agent?.type === 'public' ? true : false,
     };
 
-    const result = await dbAgent.insert(newAgent);
+    const result = await dbAgent.insert({...newAgent,isGlobalCopy: agent.type === 'public' ? true : false,idOriginalAgent:newAgent._id});
 
     let resultPublic = null;
 
     if (agent.type === 'public' || agent.type === 'key') {
-      resultPublic = await dbPlubicAgent.insert(newAgent);
+      resultPublic = await dbPlubicAgent.insert({ ...newAgent, isGlobal: true });
 
       if (agent.image && agent.image.startsWith("data:image")) {
         const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
@@ -956,29 +957,31 @@ const getAgentsByIdsController = async (req, res) => {
 
 
 const getPublicAgentsController = async (req, res) => {
-  const { searchTerm } = req.params; 
+  const { searchTerm } = req.body; 
   const user = req.user;
   const id = user._id.split("_").pop();
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAgent = await connectDB("db_agents");
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
+    let result;
+
+    // Si searchTerm no existe o está vacío, traer todos los agentes
     if (!searchTerm || searchTerm.trim() === "") {
-      return res.status(200).json({
-        success: true,
-        message: "No se encontraron agentes, el término de búsqueda está vacío",
-        agents: [],
+      result = await dbAgent.find({
+        selector: {},
+      });
+    } else {
+      result = await dbAgent.find({
+        selector: {
+          name: {
+            $regex: `(?i)${searchTerm}`,
+          },
+        },
       });
     }
-
-    const result = await dbAgent.find({
-      selector: {
-        name: {
-          $regex: `(?i)${searchTerm}`,
-        },
-      },
-    });
-    
+    // console.log('result',result)
     const agentsWithChatCount = await Promise.all(
       result.docs.map(async (agent) => {
         const cloned = { ...agent };
@@ -993,7 +996,6 @@ const getPublicAgentsController = async (req, res) => {
             ]
           }
         });
-        
 
         cloned.totalChats = chatResult.docs.length;
 
@@ -1614,9 +1616,12 @@ const duplicateAgent = async (req, res) => {
 
     const newAgent = {
       ...agent,
+      isGlobal: false,
+      idOriginalAgent: agent._id,
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       type: "private",                      
+      isGlobalCopy: true,
       createdBy: user._id, 
       pinned:true,
       duplicated:true

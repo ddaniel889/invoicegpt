@@ -505,6 +505,8 @@ const createAccountController = async (req, res) => {
         bucketCreated: false,
         secondFactorAuth: false,
         selectedWorkspace: workspaceId,
+        workspacesMember: [workspaceId],
+        workspacesOwner: [workspaceId],
       };
 
       await dbAccounts.insert(newAccount);

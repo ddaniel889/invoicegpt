@@ -58,17 +58,20 @@ export const getAgentsByIds = createAsyncThunk(
 
 export const getAgents = createAsyncThunk(
   "/chat/getAgents",
-  async ({ search,sortDate,dateOrder,orderByType,sortAlpha },{ rejectWithValue }) => {
+  async ({ search, sortDate, dateOrder, orderByType, sortAlpha, workspaceId }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
+      let url = `/chat/get-agents?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}`;
+      
+      // Agregar workspaceId si está disponible
+      if (workspaceId) {
+        url += `&workspaceId=${workspaceId}`;
+      }
 
-      const res = await apiBackend.get(`/chat/get-agents?search=${search}&sortDate=${sortDate}&dateOrder=${dateOrder}&orderByType=${orderByType}&sortAlpha=${sortAlpha}`, {
-        // params: {
-        //   search
-        // },
+      const res = await apiBackend.get(url, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -84,14 +87,14 @@ export const getAgents = createAsyncThunk(
 
 export const duplicateAgent = createAsyncThunk(
   "/chat/duplicate-agent",
-  async ({agent},{ rejectWithValue }) => {
+  async ({agent, workspaceId},{ rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
       const res = await apiBackend.post(`/chat/duplicate-agent`,
-        { agent }, {
+        { agent, workspaceId }, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

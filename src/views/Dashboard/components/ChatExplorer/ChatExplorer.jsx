@@ -16,7 +16,8 @@ import {
   getImagesAgents,
   getPublicAgents,
   emptyChat,
-  fetchByChat
+  fetchByChat,
+  deleteAgent
 } from '../../../../actions/chat';
 import { setMessages, setSelectedAgent, clearCurrentChat, setChatList, setEmptyChat } from '../../../../slices/chatSlices';
 
@@ -248,7 +249,7 @@ const ChatExplorer = ({
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchTermState }));
-  }, [searchTermState, dispatch]);
+  }, [searchTermState, dispatch,workspaceSelected]);
 
   useEffect(() => {
     
@@ -358,23 +359,66 @@ console.log('sortChat',sortChat)
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
 
+  // Obtener agentes cuando cambie el workspace o el token
   useEffect(() => {
-    if (token) {
-      dispatch(getAgents({ token }));
+    if (token && workspaceSelected) {
+      // Limpiar agentes anteriores antes de obtener los nuevos
+      dispatch(getAgents({ 
+        token, 
+        search: searchTerm,
+        workspaceId: workspaceSelected._id || workspaceSelected.id 
+      }));
     }
-  }, [dispatch, token,workspaceSelected]);
+  }, [dispatch, token, workspaceSelected,searchTerm]);
+
+  // Limpiar agentes filtrados cuando cambie el workspace
+  // useEffect(() => {
+  //   setPrivateAgentsFiltered([]);
+  //   setPublicAgentsFiltered([]);
+  //   setFilteredAgents([]);
+    
+  //   // También limpiar el estado de agents del Redux si es necesario
+  //   // Esto asegura que no se muestren agentes del workspace anterior
+  //   if (workspaceSelected && agents?.agents) {
+  //     // Solo limpiar si hay un workspace seleccionado y hay agentes
+  //     // Los agentes se volverán a cargar en el siguiente useEffect
+  //   }
+  // }, [workspaceSelected]);
 
 console.log('agents111',agents)
 
+  // Procesar y filtrar agentes privados cuando cambien los agentes o el workspace
   useEffect(() => {
-    const filtered =
-      searchTerm.trim() === ""
-        ? agents?.agents
-        : agents?.agents?.filter((agent) =>
-          agent.name.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+    // Solo procesar agentes si están disponibles y hay un workspace seleccionado
+    if (!agents?.agents || !workspaceSelected) {
+      setPrivateAgentsFiltered([]);
+      return;
+    }
 
-    const agentIds = filtered?.map((agent) => agent._id);
+    // Filtrar agentes por workspace actual
+    const workspaceId = workspaceSelected._id || workspaceSelected.id;
+    console.log('agents.agents',agents.agents)
+    
+    // Filtrar agentes que pertenezcan al workspace actual
+    const agentsInWorkspace = agents.agents
+    // .filter(agent => 
+    //   agent.workspaceId === workspaceId || agent.workspace === workspaceId
+    // );
+
+    console.log('Workspace actual:', workspaceId);
+    console.log('Agentes totales:', agents.agents?.length);
+    console.log('Agentes en workspace:', agentsInWorkspace?.length);
+    
+    const filtered =agentsInWorkspace
+      // searchTerm.trim() === ""
+      //   ? agentsInWorkspace
+      //   : agentsInWorkspace
+      //   .filter((agent) =>
+      //     agent.name.toLowerCase().includes(searchTerm.toLowerCase())
+      //   );
+        console.log('Agentes filtrados por búsqueda:', filtered?.length);
+        // console.log('filtered',filtered)
+        const agentIds = filtered?.map((agent) => agent._id);
 
     if (agentIds?.length > 0) {
       const fetchImages = async () => {
@@ -398,33 +442,54 @@ console.log('agents111',agents)
 
       fetchImages();
     } else {
-      setPrivateAgentsFiltered(filtered);
+      setPrivateAgentsFiltered(filtered || []);
     }
-  }, [searchTerm, agents, dispatch,workspaceSelected]);
+  }, [searchTerm, agents.agents, dispatch, workspaceSelected]);
 
+  // Obtener agentes públicos cuando cambie el término de búsqueda o el workspace
   useEffect(() => {
     const searchPublicAgent = async () => {
-      if (searchTerm) {
+      // Solo buscar agentes públicos si hay un workspace seleccionado
+      if (!workspaceSelected) {
+        setPublicAgentsFiltered([]);
+        return;
+      }
 
-        const response = await dispatch(getPublicAgents({ searchTerm: searchTerm || 'test' }));
-console.log('response',response)
+      try {
+        const response = await dispatch(getPublicAgents({ 
+          searchTerm: searchTerm,
+          workspaceId: workspaceSelected._id || workspaceSelected.id
+        }));
+        
+        console.log('response de agentes publicos',response)
+        
         if (response.payload.success && response.payload.agents.length > 0) {
           setPublicAgentsFiltered(response.payload.agents);
         } else {
           setPublicAgentsFiltered([]);
         }
+      } catch (error) {
+        console.error("Error al obtener agentes públicos:", error);
+        setPublicAgentsFiltered([]);
       }
     };
 
     searchPublicAgent();
-  }, [searchTerm,workspaceSelected]);
+  }, [searchTerm, workspaceSelected, dispatch,agents.agents]);
 
+  // Combinar agentes privados y públicos cuando cambien o cuando cambie el workspace
   useEffect(() => {
+    // Solo combinar agentes si hay un workspace seleccionado
+    if (!workspaceSelected) {
+      setFilteredAgents([]);
+      return;
+    }
+
     setFilteredAgents([
       ...(privateAgentsFiltered || []),
       ...(publicAgentsFiltered || [])
     ]);
-  }, [privateAgentsFiltered, publicAgentsFiltered]);
+  }, [privateAgentsFiltered, publicAgentsFiltered,workspaceSelected]);
 
 
   useEffect(() => {
@@ -437,25 +502,73 @@ console.log('response',response)
     }
   }, [workspaceSelected, chatId, agentId]);
 
-  const handleTogglePinned = async (agentId, currentPinned = false) => {
+  const handleTogglePinned = async (agentId, currentPinned = false, agent) => {
     if (!token) {
       console.error("Token no disponible, evitando la petición");
       return;
     }
+    console.log('este es el agente a fijar',agent)
 
     try {
-
-      const res = await apiBackend.put(
-        `/chat/pin-agents/${agentId}`,
-        { pinned: !currentPinned },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      if(agent.isGlobalCopy) {
+        // const res = await dispatch(duplicateAgent({ agent: agent }))
+const res =          await dispatch(
+          deleteAgent({
+            agentId: agent._id,
+            agentName: agent.name,
+          })
+        )
+        console.log('res de la eliminacion',res)
+        if (res) dispatch(getAgents({ token }));
+      } 
+      // Aquí validamos si ya existe una copia privada del agente público.
+      const hasPrivateCopy = privateAgentsFiltered?.some(
+        (privateAgent) => privateAgent.idOriginalAgent === agent._id
       );
-      dispatch(getAgents({ token }));
+
+      if (agent.isGlobal) {
+        if (hasPrivateCopy) {
+          // Si ya existe una copia privada, la eliminamos
+          const privateCopy = privateAgentsFiltered.find(
+            (privateAgent) => privateAgent.idOriginalAgent === agent._id
+          );
+          if (privateCopy) {
+            const res = await dispatch(
+              deleteAgent({
+                agentId: privateCopy._id,
+                agentName: privateCopy.name,
+              })
+            );
+            console.log('res de la eliminación de la copia privada', res);
+            if (res) dispatch(getAgents({ token }));
+          }
+        } else {
+          // Si no existe copia privada, la creamos (duplicamos)
+          const res = await dispatch(duplicateAgent({ agent: agent }));
+          console.log('res de la duplicación', res);
+          if (res) dispatch(getAgents({ token }));
+        }
+      }else if(agent.type == 'private' && !agent.isGlobalCopy && !agent.isGlobal) {
+        
+              const res = await apiBackend.put(
+                `/chat/pin-agents/${agentId}`,
+                { pinned: !currentPinned },
+                {
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                }
+              );
+              dispatch(getAgents({ token }));
+      }
+      // if (agent.type == 'public') {
+      // } else 
+      // {
+       
+      // }
+      // {
+      // }
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
@@ -563,6 +676,7 @@ console.log('response',response)
         display: isOpen ? "block" : "none",
       }}
     >
+      {workspaceSelected?._id}
       <div
         className={`${styles.asideBar} ${isMobile ? styles.mobileMenu : ""} ${swiped ? "" : styles.offAsideBar}`}
       >
@@ -756,12 +870,12 @@ console.log('chatArray',chatArray)
             <div className={styles.agentsContainer} onContextMenu={handleContextMenuContainer}>
               {filteredAgents?.length > 0 ? (
                 <ul>
-                  {[...filteredAgents]
-                    .filter((agent) => agent.type !== "public")
+                  {[...(privateAgentsFiltered || [])]
+                    // .filter((agent) => agent.type !== "public")
                     .sort((a, b) => b.pinned - a.pinned)
                     .map((agent) => (
                       <li
-                        key={agent._id}
+                        key={agent?._id}
                         onClick={() => {
                           dispatch(setSelectedAgent(agent));
                           dispatch(setGlobalSearch(""))
@@ -779,7 +893,7 @@ console.log('chatArray',chatArray)
                             <span>
                               {t("have")}{" "}
                               {
-                              agent.totalChats || 0
+                              agent?.totalChats || 0
                               }{" "}
                               {t("conversations")}
                             </span>
@@ -790,7 +904,7 @@ console.log('chatArray',chatArray)
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
-                            ref={(el) => (moreButtonRefs.current[agent._id] = el)}
+                            ref={(el) => (moreButtonRefs.current[agent?._id] = el)}
                             className={styles.moreButton}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -810,14 +924,14 @@ console.log('chatArray',chatArray)
                       </li>
                     ))}
 
-                  {[...filteredAgents].some((agent) => agent.type === "public") && (
+                  {publicAgentsFiltered?.length > 0 && (
                     <li className={`${styles.liSinHover}`}>
                       <strong>{t("publicBots")}</strong>
                     </li>
                   )}
 
-                  {[...filteredAgents]
-                    .filter((agent) => agent.type === "public")
+                  {[...(publicAgentsFiltered || [])]
+                    // .filter((agent) => agent.type === "public")
                     .sort((a, b) => b.pinned - a.pinned)
                     .map((agent) => (
                       <li
@@ -839,14 +953,23 @@ console.log('chatArray',chatArray)
                             <span>
                               {t("have")}{" "}
                               {
-                               agent.totalChats || 0
+                               agent?.totalChats || 0
                               }{" "}
                               {t("conversations")}
                             </span>
                           </p>
                         </div>
                         <div className={styles.pinnedIcon}>
-                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
+                          {(() => {
+                            // Verificar si este agente público tiene una copia en agentes privados
+                            const hasPrivateCopy = privateAgentsFiltered.some(
+                              privateAgent => privateAgent.idOriginalAgent === agent._id
+                            );
+                            // Si tiene copia privada, mostrar icono pinned, si no, notpinned
+                            return hasPrivateCopy ? 
+                              <Pinned className={styles.pinnedIconSvg} /> : 
+                              <NotPinned />;
+                          })()}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
@@ -921,7 +1044,11 @@ console.log('chatArray',chatArray)
                </>
              ) : !selectedAgent || optionsSelectedAgent ? (
               <>
-                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
+                {
+                  (agent?.isGlobal === true
+                    ? user?.id?.split("_").pop() === agent?.createdBy
+                    : true
+                  )  && (
 
                   <li
                     onClick={() => {
@@ -941,41 +1068,65 @@ console.log('chatArray',chatArray)
                 <li
                   onClick={async () => {
                     if (selectedAgent) {
-                      if (user?.id?.split("_").pop() !== agent?.createdBy) {
-                        const res = await dispatch(duplicateAgent({ agent: agent }))
-                        if (res) dispatch(getAgents({ token }));
-                      } else {
+                      // if (user?.id?.split("_").pop() !== agent?.createdBy) {
+                    
 
                         handleTogglePinned(
                           selectedAgent._id,
-                          selectedAgent.pinned
+                          selectedAgent.pinned,
+                          agent
                         );
                         dispatch(setSelectedAgent((prev) => ({
                           ...prev,
                           pinned: !prev.pinned,
                         })));
-                      }
                     } else {
-                      if (user?.id?.split("_").pop() !== agent?.createdBy) {
-                        const res = await dispatch(duplicateAgent({ agent: agent }))
-                        if (res) dispatch(getAgents({ token }));
-                      } else {
+                      // if (user?.id?.split("_").pop() !== agent?.createdBy) {
+
 
                         handleTogglePinned(
                           selectedOption.agent._id,
-                          selectedOption.agent?.pinned
+                          selectedOption.agent?.pinned,
+                          agent
                         );
-                      }
+                      
                     }
                     setSelectedOption(null);
                   }}
                 >
 
-                  {agent?.pinned ? `${t("unpin")} `
-                    : `${t("pin")} `}
+                  {
+                    agent?.type === "private"
+                      ? (
+                          agent?.isGlobalCopy === true
+                            ? `${t("unpin")} `
+                            : (agent?.pinned ? `${t("unpin")} ` : `${t("pin")} `)
+                        )
+                      : agent?.type === "public"
+                        ? (
+                            privateAgentsFiltered?.some(
+                              privateAgent => privateAgent.idOriginalAgent === agent._id
+                            )
+                              ? `${t("unpin")} `
+                              : `${t("pin")} `
+                          )
+                        : (agent?.pinned ? `${t("unpin")} ` : `${t("pin")} `)
+                  }
                   {t("bot")}
                 </li>
-                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
+                {/* {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && ( */}
+                { 
+                  (
+                    // Solo mostrar si NO es copia global
+                    !agent?.isGlobalCopy &&
+                    // Si es global, solo el creador puede eliminar; si no es global, cualquiera puede eliminar
+                    (
+                      (agent?.isGlobal === true
+                        ? user?.id?.split("_").pop() === agent?.createdBy
+                        : true
+                      )
+                    )
+                  ) && (
                   <li
                     onClick={async () => {
 
@@ -993,7 +1144,7 @@ console.log('chatArray',chatArray)
                     {t("deleteBot")}
                   </li>
                 )}
-                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
+                {/* {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && ( */}
                   <li
                     onClick={async () => {
            
@@ -1010,7 +1161,7 @@ console.log('chatArray',chatArray)
                   >
                     {t("emptyAgent")}
                   </li>
-                )}
+                {/* )} */}
               </>
             ) : (
               <>

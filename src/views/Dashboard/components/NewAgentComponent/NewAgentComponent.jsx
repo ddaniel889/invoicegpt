@@ -863,9 +863,10 @@ const NewAgentComponent = ({
           instructions: responseCreateAgent?.payload?.agent.instructions,
         })
       );
+      await dispatch(getAgents({}));
       navigate(`/admin/chat/${responseCreateAgent.payload.agent._id}`);
     }
-    dispatch(getAgents({}));
+   await dispatch(getAgents({}));
   };
 
   useEffect(() => {

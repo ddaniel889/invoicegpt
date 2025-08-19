@@ -236,16 +236,16 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     if (!Array.isArray(emails) || emails.length === 0) {
       return res
         .status(400)
-        .json({ message: "emails must be a non-empty array." });
+        .json({ message: "El campo 'emails' debe ser un array no vacío." });
     }
 
     if (!workspaceId) {
-      return res.status(400).json({ message: "workspaceId is required." });
+      return res.status(400).json({ message: "El campo 'workspaceId' es requerido." });
     }
     if (!role || typeof role !== "object") {
       return res
         .status(400)
-        .json({ message: "role is required and must be an object." });
+        .json({ message: "El campo 'role' es requerido y debe ser un objeto." });
     }
 
     const accountsDb = await connectDB("db_accounts");
@@ -256,7 +256,7 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       selector: {
         email: { $in: emails },
       },
-      fields: ["_id", "email", "nombre", "profileImage"],
+      fields: ["_id", "email", "nombre", "profileImage", "workspacesMember", "workspacesOwner"],
     });
 
     const foundAccounts = accountsRes.docs || [];
@@ -266,7 +266,7 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       return res.json({
         success: false,
         code: "NO_ACCOUNTS_FOUND",
-        message: "No accounts found for provided emails.",
+        message: "No se encontraron cuentas para los emails proporcionados.",
         notFoundEmails,
       });
     }
@@ -278,7 +278,7 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     });
 
     if (!workspaceDoc) {
-      return res.status(404).json({ message: "Workspace not found." });
+      return res.status(404).json({ message: "Workspace no encontrado." });
     }
 
     // Asegurar que members exista como arreglo
@@ -304,6 +304,7 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       }
       return accum;
     }, []);
+
     // Enviar invitaciones por cada nuevo miembro (no bloquea si alguna falla)
     if (newMembers.length > 0) {
       await Promise.allSettled(
@@ -318,10 +319,43 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       );
     }
 
+    // Actualizar cuentas de usuario para agregar el workspaceId a workspacesMember
+    // y crear workspacesMember/workspacesOwner si no existen
+    for (const account of foundAccounts) {
+      let needsUpdate = false;
+      let updatedAccount = { ...account };
+
+      // Si no existen los campos, los creamos como arrays
+      if (!Array.isArray(updatedAccount.workspacesMember)) {
+        updatedAccount.workspacesMember = [];
+        needsUpdate = true;
+      }
+    
+
+      // Si el workspaceId no está en workspacesMember, lo agregamos
+      if (!updatedAccount.workspacesMember.includes(workspaceId)) {
+        updatedAccount.workspacesMember.push(workspaceId);
+        needsUpdate = true;
+      }
+
+      // Solo actualizamos si hubo cambios
+      if (needsUpdate) {
+        // Necesitamos la _rev para actualizar, así que la buscamos si no está
+        let dbAccount = account;
+        if (!account._rev) {
+          dbAccount = await accountsDb.get(account._id);
+        }
+        await accountsDb.insert({
+          ...dbAccount,
+          workspacesMember: updatedAccount.workspacesMember,
+        });
+      }
+    }
+
     if (newMembers.length === 0) {
       return res.status(200).json({
         message:
-          "No new members added (they might already be in the workspace).",
+          "No se agregaron nuevos miembros (puede que ya estén en el workspace).",
         workspace: workspaceDoc,
         notFoundEmails,
       });
@@ -337,13 +371,13 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     await workspacesDb.insert(updatedWorkspace);
 
     res.status(200).json({
-      message: "Invitations created (pending) for users.",
+      message: "Invitaciones creadas (pendientes) para los usuarios.",
       workspace: updatedWorkspace,
       notFoundEmails,
     });
   } catch (error) {
-    console.error("Error inviting users to workspace:", error);
-    res.status(500).json({ message: "Internal server error." });
+    console.error("Error al invitar usuarios al workspace:", error);
+    res.status(500).json({ message: "Error interno del servidor." });
   }
 };
 
@@ -423,6 +457,7 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
 const updateMemberStatusController = async (req, res) => {
   try {
     const { userId, workspaceId, type } = req.body;
+    console.log('se esta ejecutando el updateMemberStatusController',type)
 
     if (!userId || !workspaceId || !type) {
       return res
@@ -463,7 +498,37 @@ const updateMemberStatusController = async (req, res) => {
     const updatedMembers = [...existingMembers];
     let shouldIncrement = false;
     if (type === "denied") {
-      // Aquí podrías manejar lógica adicional si quieres para denegar
+      // Eliminar el usuario de los miembros del workspace
+      updatedMembers.splice(memberIndex, 1);
+
+      // --- También eliminar el workspace de la cuenta del usuario ---
+      try {
+        // Buscar la cuenta por userId
+        const selector = {
+          selector: {
+            _id: userId
+          },
+          limit: 1
+        };
+        const result = await accountsDb.find(selector);
+        let account = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+
+        if (account) {
+          if (Array.isArray(account.workspacesMember)) {
+            account.workspacesMember = account.workspacesMember.filter(id => id !== workspaceId);
+          }
+          // Actualizar la cuenta en la base de datos
+          await accountsDb.insert({
+            ...account,
+            _rev: account._rev
+          });
+        } else {
+          // Si no existe la cuenta, solo notificar
+          console.warn("No se encontró la cuenta del usuario para actualizar workspacesMember.");
+        }
+      } catch (err) {
+        console.error("Error al actualizar la cuenta del usuario al denegar:", err);
+      }
     } else if (type === "accepted") {
       const member = { ...updatedMembers[memberIndex] };
 
