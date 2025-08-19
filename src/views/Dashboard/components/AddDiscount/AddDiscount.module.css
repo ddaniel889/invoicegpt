@@ -86,7 +86,7 @@
     max-width: 30px;
   }
   .selectedRow {
-    background-color: var(--eeeeef-background);
+    background-color: var(--gray-100);
   }
   .tableTaxes {
     border-bottom: 1px solid var(--_3a-color);

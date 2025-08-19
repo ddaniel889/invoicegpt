@@ -10,7 +10,7 @@
 .symbol {
     font-size: 24px;
     font-weight: bold;
-    background-color: var(--f5-chatAdmin-body-background);
+    background-color: var(--white-background);
     width: 40px;
     height: 40px;
     display: flex;

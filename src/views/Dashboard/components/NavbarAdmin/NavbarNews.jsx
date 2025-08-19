@@ -52,22 +52,22 @@ const NavbarNews = () => {
     ];
 
     useEffect(() => {
-        const getNews = async () => {
-            try {
-                const res = await dispatch(syncNews());
-                if (res.payload && res.payload.data?.length > 0) {
-                    setNews(res.payload.data.slice(0, 20));
-                } else {
-                    setNews(fakeNews);
-                }
-            } catch (error) {
-                console.error("Error getting news:", error);
-                setNews(fakeNews);
-            }
-        };
-        getNews();
-        const theme = localStorage.getItem("theme");
-        dispatch(setTheme(theme || "light"));
+        // const getNews = async () => {
+        //     try {
+        //         const res = await dispatch(syncNews());
+        //         if (res.payload && res.payload.data?.length > 0) {
+        //             setNews(res.payload.data.slice(0, 20));
+        //         } else {
+        //             setNews(fakeNews);
+        //         }
+        //     } catch (error) {
+        //         console.error("Error getting news:", error);
+        //         setNews(fakeNews);
+        //     }
+        // };
+        // getNews();
+        // const theme = localStorage.getItem("theme");
+        // dispatch(setTheme(theme || "light"));
     }, []);
 
 

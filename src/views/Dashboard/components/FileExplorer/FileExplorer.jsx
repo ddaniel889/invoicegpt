@@ -109,14 +109,13 @@ export default function FileExplorer({
   };
 
   const closeContextMenu = () => {
-    console.log('Cerrando menú contextual');
     setContextMenu({
       visible: false,
       x: 0,
       y: 0
     });
   };
-console.log('userFiles',userFiles)
+
   const handleContextMenuContainer = (e) => {
     e.preventDefault();
     // console.log('handleContextMenuContainer ejecutado');
@@ -130,13 +129,11 @@ console.log('userFiles',userFiles)
       let y = e.clientY;
       // Ajustar posición horizontal si se sale por la derecha
       if (x + 200 > window.innerWidth) {
-        console.log('Ajustando posición horizontal');
         x = window.innerWidth - 200;
       }
       
       // Ajustar posición vertical si se sale por abajo
       if (y + 150 > window.innerHeight) {
-        console.log('Ajustando posición vertical');
         y = window.innerHeight - 150;
       }
       

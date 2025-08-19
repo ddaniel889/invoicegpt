@@ -193,7 +193,7 @@
 }
 
 .deleteEmailFormHeader:hover {
-  background-color: var(--cf-background);
+  background-color: var(--d9d9e3-border);
   color: var(--white-color);
 }
 

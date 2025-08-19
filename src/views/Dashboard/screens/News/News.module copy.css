@@ -360,7 +360,7 @@
 }
 
 .filterButton {
-    border: 1px solid var(--ececf1-border);
+    border: 1px solid var(--f0-border);
     background: var(--white-background);
     border-radius: 20px;
     padding: 4px 12px;

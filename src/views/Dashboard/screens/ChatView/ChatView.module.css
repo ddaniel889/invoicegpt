@@ -354,7 +354,7 @@
 .chatTextAreaContainer {
   width: 90%;
   max-width: 600px;
-  background-color: var(--f4-chatAdmin-background);
+  background-color: var(--gray-300);
   display: flex;
   position: relative;
   flex-direction: column;
@@ -427,7 +427,7 @@
       min-width: 32px;
       height: 30px;
       font-weight: 500;
-      background: var(--btn-chat-background);
+      background: transparent;
 
       svg {
         fill: var(--_6-color);
@@ -585,7 +585,7 @@
 
 .errorAlert,
 .loading {
-  color: var(--_5d-color);
+  color: var(--f5f5f538-background);
   font-size: 12px;
   text-align: center;
 
@@ -665,7 +665,7 @@
     height: 26px;
     border-radius: 50%;
     padding: 7px;
-    background: var(--_0000000a-background);
+    background: var(--_000000cc-background);
   }
 }
 
@@ -715,7 +715,7 @@
   [class^="content"] {
     width: 100%;
     box-shadow: none;
-    background: var(--f1f1f145-background);
+    background: var(--f5f5f538-background);
     padding: 10px;
     margin-top: 10px;
 
@@ -864,7 +864,7 @@
       height: 30px;
       min-width: 30px;
       border-radius: 6px;
-      background-color: var(--_0000000a-background);
+      background-color: var(--_000000cc-background);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -958,7 +958,7 @@
     align-items: center;
     gap: 10px;
     padding: 8px;
-    background-color: var(--_0a785d6d-background);
+    background-color: var(--_073f31-background);
     border-radius: 16px;
     -webkit-border-radius: 16px;
     -moz-border-radius: 16px;
@@ -995,13 +995,13 @@
     padding: 10px 10px 2px;
     line-height: 20px;
     border-radius: 12px;
-    color: var(--_1e-color);
+    color: var(--_030303-color);
     display: flex;
     max-width: 400px;
     flex-direction: column;
 
     .date {
-      color: var(--_5d-color);
+      color: var(--f5f5f538-background);
       font-size: 10px;
       text-align: end;
     }
@@ -1105,7 +1105,7 @@
         height: 20px;
 
         &:hover {
-          background-color: var(--ececf1-background);
+          background-color: var(--f0-border);
 
           .pinnedIcon {
             display: none;
@@ -1216,7 +1216,7 @@
     }
 
     .active {
-      background-color: var(--ececf1-background);
+      background-color: var(--f0-border);
     }
   }
 }
@@ -1355,7 +1355,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--ececf1-background);
+  background: var(--f0-border);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -1488,7 +1488,7 @@
   height: 100vh;
   background: var(--white-background);
   border-radius: 20px 0 0 0px !important;
-  /* border: 1px solid var(--ececf1-border); */
+  /* border: 1px solid var(--f0-border); */
   width: 100%;
   -webkit-border-radius: 20px;
   -moz-border-radius: 20px;
@@ -1636,7 +1636,7 @@
     justify-content: center;
     top: -5px;
     right: -5px;
-    background-color: var(--_3a-background);
+    background-color: var(--_3a-color);
     color: var(--white-color);
     font-size: 8px;
     height: 15px;
@@ -1964,7 +1964,7 @@
       &.loadedAgent {
         .messageDragAgentItem {
           border: 2px dashed var(--_16c098-background) !important;
-          background: var(--cdece445-background) !important;
+          background: var(--f5f5f538-background) !important;
         }
 
         .messageDragAgentItemHeader {
@@ -2012,7 +2012,7 @@
           .messageDragAgentItemListNumber {
             border: 2px dashed var(--_16c098-background) !important;
             color: var(--_16c098-background) !important;
-            background: var(--cdece445-background) !important;
+            background: var(--f5f5f538-background) !important;
             animation: backgroundChange 2s forwards !important;
           }
         }
@@ -2075,7 +2075,7 @@
             border: 1px solid #f2eaea;
             padding: 4px 10px;
             border-radius: 10px;
-            background: var(--f5f5f569-background);
+            background: var(--_FFFFFF80-background);
             width: 100%;
             margin: 0px;
             color: #c6c6c6;
@@ -2145,7 +2145,7 @@
         gap: 10px;
         width: 93%;
         border: 2px dashed var(--ea-background);
-        background: var(--_f5f5f569-background);
+        background: var(--_FFFFFF80-background);
         border-radius: 10px;
         padding: 10px;
         cursor: pointer;
@@ -2234,7 +2234,7 @@
                 padding: 3px 5px;
                 border-radius: 6px;
                 width: fit-content;
-                background: var(--16c09829-background);
+                background: var(--f5f5f538-background);
 
                 span {
                   font-size: 12px;
@@ -2410,7 +2410,7 @@
               .messageDragAgentItemListNumber {
                 border: 2px dashed var(--_16c098-background);
                 color: var(--_16c098-background);
-                background: var(--cdece445-background);
+                background: var(--f5f5f538-background);
                 animation: backgroundChange 2s forwards;
               }
 
@@ -2469,7 +2469,7 @@
     border-radius: 10px;
     border: 2px dashed var(--_16c098-background);
     padding: 10px;
-    background: var(--cdece445-background);
+    background: var(--f5f5f538-background);
     cursor: pointer;
 
     svg {
@@ -2492,7 +2492,7 @@
 
 @keyframes backgroundChange {
   0% {
-    background: var(--cdece445-background);
+    background: var(--f5f5f538-background);
     color: #fff;
   }
 
@@ -2661,7 +2661,7 @@
           padding: 3px 5px;
           border-radius: 6px;
           width: fit-content;
-          background: var(--16c09829-background);
+          background: var(--f5f5f538-background);
 
           span {
             font-size: 12px;
@@ -2744,7 +2744,7 @@
         font-size: 12px;
         font-weight: 600;
         color: var(--_16c098-background);
-        background: var(--cdece445-background);
+        background: var(--f5f5f538-background);
       }
 
       .messageAutomateItemListContent {
@@ -2783,7 +2783,7 @@
         margin-left: auto;
         margin-right: 0px;
         font-weight: 500;
-        background: var(--16c09829-background);
+        background: var(--f5f5f538-background);
         color: var(--_10a37f-background);
         padding: 5px;
         border-radius: 11px;

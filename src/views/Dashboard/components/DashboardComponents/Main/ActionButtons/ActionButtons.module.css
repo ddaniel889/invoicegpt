@@ -21,7 +21,7 @@
 
     .shortcut {
         font-size: 12px;
-        background-color: var(--ececf1-background);
+        background-color: var(--f0-border);
         border-radius: 4px;
         padding: 4px 6px;
         color: var(--818181-color);
@@ -42,7 +42,7 @@
 }
 
 .actionBtn.primary {
-    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
+    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--_10a37f-background) 100%);
     color: var(--white-background);
     border-color: var(var(--10b981-background));
     box-shadow: 0 2px 4px var(--black-12902-shadow);
@@ -50,7 +50,7 @@
 
 .actionBtn.primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--green-12003-shadow);
+    box-shadow: 0 4px 12px var(--_16c0982e-background);
 }
 
 @media (max-width: 768px) {

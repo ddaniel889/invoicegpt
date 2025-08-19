@@ -202,7 +202,7 @@
     user-select: none;
     justify-content: flex-start;
     &:hover {
-      background-color: var(--ececf1-background);
+      background-color: var(--f0-border);
     }
   }
 }

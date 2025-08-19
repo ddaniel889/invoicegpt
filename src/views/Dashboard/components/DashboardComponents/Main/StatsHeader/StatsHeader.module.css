@@ -29,7 +29,7 @@
   }
 
   &.green {
-    background: var(--059669-background);
+    background: var(--_10a37f-background);
   }
 }
 
@@ -53,17 +53,17 @@
 }
 
 .statCard.green .statValue {
-  color: var(--059669-color);
+  color: var(--_10a37f-background);
 }
 
 .statCard.green-bg {
-  background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
+  background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--_10a37f-background) 100%);
   color: var(--white-color);
 }
 
 .statCard.green-bg h3,
 .statCard.green-bg .statSubtitle {
-  color: var(--white-stastHeader-color);
+  color: var(--ffffffdb-background);
 }
 
 .statValue {

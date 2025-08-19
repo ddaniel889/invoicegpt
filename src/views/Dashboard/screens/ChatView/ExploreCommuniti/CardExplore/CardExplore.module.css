@@ -1,10 +1,10 @@
 .card {
-  background: var(--white-color);
+  /* background: var(--white-color); */
   /* border-radius: 8px; */
   padding: 8px;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid #d9d9d9;
+  border-bottom: 1px solid var(--cb-border);
 }
 
 .row1 {
@@ -118,7 +118,7 @@
 
 .inputInButton {
   border: none;
-  background-color: var(--ececf1-background);
+  background-color: var(--f0-border);
   width: 65px;
 }
 .inputInButton::placeholder {
@@ -165,7 +165,7 @@
 
 .titleDocumentCard {
   margin: 0;
-  color: #000000;
+  color: var(--dark);
 }
 
 .categoryConceptContainer {

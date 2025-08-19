@@ -112,7 +112,7 @@
 
 .restricted {
   color: #6e6e80;
-  background-color: var(--ececf1-background);
+  background-color: var(--f0-border);
   border-radius: 4px;
   -webkit-border-radius: 4px;
   -moz-border-radius: 4px;

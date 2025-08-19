@@ -83,7 +83,7 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    background: var(--ececf1-background);
+    background: var(--f0-border);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;

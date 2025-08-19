@@ -149,6 +149,9 @@
             background: var(--f5-background);
             padding: 4px 10px;
             border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
 
             span {
                 width: 16px;
@@ -161,6 +164,7 @@
             align-items: center;
             gap: 10px;
             width: 100%;
+
             span {
                 font-size: 14px;
                 font-weight: 400;
@@ -312,7 +316,7 @@
                 justify-content: center;
                 width: 70px;
                 padding: 10px;
-                background: var(--b30634-background);
+                background: var(--dc3545-background);
                 border-radius: 10px;
 
                 svg {
@@ -811,16 +815,16 @@
         div {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: var(--f5-background);
-            padding: 2px 4px;
+            padding: 5px 4px;
             border-radius: 6px;
             font-size: 13px;
             font-weight: 500;
 
             svg {
-                width: 20px;
-                height: 20px;
+                width: 12px;
+                height: 12px;
             }
         }
     }

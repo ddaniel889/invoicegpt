@@ -4,6 +4,7 @@
   width: 95%;
   margin: 0px 10px 10px;
   background: var(--f9-background);
+  color: var(--_6-color);
   padding: 0px auto 10px;
   border-radius: 10px;
 
@@ -71,7 +72,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--ececf1-background);
+  background: var(--f0-border);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;

@@ -46,7 +46,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: var(--ececf1-background);
+    background: var(--f0-border);
     cursor: pointer;
     user-select: none;
     border-radius: 3px;
@@ -89,7 +89,7 @@
     .active {
       border-left: 4px solid var(--_10a37f-background);
       border-radius: 10px;
-      background-color: var(--ececf1-background);
+      background-color: var(--f0-border);
       a {
         color: var(--_10a37f-background);
         font-weight: bold;
@@ -165,7 +165,7 @@
   pointer-events: auto;
   p{
     margin: 0px;
-    color: #000000;
+    color: var(--black-color);
   }
   span{
     color: var(--_71-color);
@@ -362,7 +362,7 @@ display: flex;
           align-items: center;
           justify-content: center;
           gap: 2px;
-          border-bottom: 1px solid var(--e0e0e0-background);
+          border-bottom: 1px solid var(--gray-100);
           /* padding: 4px 12px; */
   
           &:last-child {

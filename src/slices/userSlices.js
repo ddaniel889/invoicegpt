@@ -315,10 +315,8 @@ const userSlices = createSlice({
       })
 
       .addCase(getTables.fulfilled, (state, action) => {
-        console.log('action.payload', action.payload)
         if (action.payload?.search) state.tablesFiltered = action.payload?.tables
         else{
-          console.log('entra en el else')
           state.assetsTable= []
           state.contactsTable=[]
           state.docsTable=[]

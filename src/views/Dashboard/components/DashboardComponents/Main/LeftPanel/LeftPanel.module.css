@@ -76,7 +76,7 @@
     display: flex;
     align-items: center;
     /* padding: 0 10px; */
-    border:1px solid var(--ececf1-border) ;
+    border:1px solid var(--f0-border) ;
     border-radius: 6px;
     /* width: 100%; */
     padding: 0px 5px;
@@ -371,7 +371,7 @@
 .contactItem {
     display: flex;
     padding: 12px 0px;
-    border-bottom: 1px solid var(--ececf1-border);
+    border-bottom: 1px solid var(--f0-border);
 }
 
 .teamLeftColumn {
@@ -618,7 +618,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 0px;
-    border-bottom: 1px solid var(--ececf1-border);
+    border-bottom: 1px solid var(--f0-border);
 
     .left {
         span {
@@ -813,7 +813,7 @@
 .teamItem {
     display: flex;
     padding: 12px 0px;
-    border-bottom: 1px solid var(--ececf1-border);
+    border-bottom: 1px solid var(--f0-border);
     justify-content: space-between;
 }
 

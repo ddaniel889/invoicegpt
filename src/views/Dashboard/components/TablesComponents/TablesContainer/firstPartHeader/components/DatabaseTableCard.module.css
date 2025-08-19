@@ -133,7 +133,7 @@
   font-size: 20px;
   line-height: 35px;
   letter-spacing: -0.3px;
-  color: #18181b;
+  color: var(--black-color);
   text-align: left;
   white-space: nowrap;
 }

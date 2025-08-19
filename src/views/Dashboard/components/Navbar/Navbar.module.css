@@ -305,7 +305,7 @@
     height: 35px;
   }
   .button:hover {
-    background-color: var(--_0d8b6d-background);
+    background-color: var(--_0c8e6d-background);
   }
 }
 .navFlex {

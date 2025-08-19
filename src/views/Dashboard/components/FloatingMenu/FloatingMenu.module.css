@@ -79,7 +79,7 @@
   text-align: left;
   .shortcut {
     font-size: 12px;
-    background-color: var(--ececf1-background);
+    background-color: var(--f0-border);
     border-radius: 4px;
     padding: 4px 6px;
     color: var(--818181-color);
@@ -95,7 +95,7 @@
   opacity: 0.5;
 }
 .menuItem:hover {
-  background-color: var(--f3f4f6-background);
+  background-color: var(--f3-background);
 }
 
 .menuIcon {

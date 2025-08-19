@@ -95,7 +95,7 @@
       padding: 5px 10px 3px;
       border-radius: 10px;
       border: 1px solid var(--black);
-      box-shadow: 0px 1px 7px -5px var(--_00000080-background);
+      box-shadow: 0px 1px 7px -5px var(--_000000cc-background);
       transition: all 0.3s ease;
       opacity: 0;
       visibility: hidden;

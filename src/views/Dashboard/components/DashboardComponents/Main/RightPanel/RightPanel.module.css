@@ -93,7 +93,7 @@
 }
 
 .bar:hover {
-    background: var(--059669-background);
+    background: var(--_10a37f-background);
     transform: scaleY(1.05);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .newPanelBtn:hover {
-    background: var(--f0fdfa-background);
+    background: var(--e5-border);
 }
 
 
@@ -164,7 +164,7 @@
 .chatButton {
     width: 100%;
     padding: 10px 20px;
-    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
+    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--_10a37f-background) 100%);
     color: var(--white-background);
     border: none;
     border-radius: 8px;
@@ -185,7 +185,7 @@
 
 .chatButton:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px var(--green-12003-shadow);
+    box-shadow: 0 4px 12px var(--_16c0982e-background);
 }
 
 .mediaControls {
@@ -230,7 +230,7 @@
 
 .mediaBtn.play {
 
-    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
+    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--_10a37f-background) 100%);
 }
 
 .mediaBtn.pause {
@@ -258,8 +258,8 @@
 }
 
 .timerDisplay.playing {
-    background: var(--f0fdfa-background);
-    color: var(--059669-background);
+    background: var(--e5-border);
+    color: var(--_10a37f-background);
 }
 
 .timerDisplay.paused {

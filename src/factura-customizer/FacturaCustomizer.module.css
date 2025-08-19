@@ -48,7 +48,7 @@
   font-weight: 500;
   position: relative;
   color: var(--00a3a3-color);
-  background-color: var(--ececf1-background);
+  background-color: var(--f0-border);
   border-radius: 15px;
   padding-left: 12px;
   border-left: 4px solid var(--00a3a3-color);
