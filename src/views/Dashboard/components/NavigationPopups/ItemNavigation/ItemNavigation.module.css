@@ -28,12 +28,12 @@
   display: inline-flex;
   flex-direction: column;
   gap: 4px;
-  width: 95%;
+  width: 100%;
   padding-left: 0;
   margin: 0px;
 
   .active {
-    background-color: var(--ececf1-background);
+    background-color: var(--f0-border);
 
     a,
     button {
@@ -45,7 +45,7 @@
 
   li {
     list-style: none;
-    height: 24px;
+    height: 40px;
     display: flex;
     align-items: center;
     padding: 5px;
@@ -70,8 +70,8 @@
       svg {
         height: 15px;
         width: 15px;
-        color: #0D0D0D;
-        fill: #0D0D0D;
+        color: var(--_6-color);
+        fill: var(--_6-color);
        
       }
       .iconContainer{

@@ -57,7 +57,7 @@
       -o-transition: background-color 0.2s;
 
       &:hover {
-        background-color: var(--ececf1-border);
+        background-color: var(--f0-border);
       }
     }
   }
@@ -110,7 +110,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--ececf1-background);
+  background: var(--f0-border);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;

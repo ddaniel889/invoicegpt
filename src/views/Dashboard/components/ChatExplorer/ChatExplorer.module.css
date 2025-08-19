@@ -115,10 +115,10 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 5px;
-                height: 26px;
+                height: 44px;
 
                 &:hover {
-                    background-color: var(--ececf1-background);
+                    background-color: var(--f0-border);
 
                     .pinnedIcon {
                         display: none;
@@ -201,6 +201,7 @@
 
                     span {
                         padding: 0;
+                        text-align: left;
                     }
                 }
             }
@@ -244,7 +245,7 @@
         }
 
         .active {
-            background-color: var(--ececf1-background);
+            background-color: var(--f0-border);
         }
     }
 }
@@ -465,7 +466,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: var(--ececf1-background);
+    background: var(--f0-border);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -628,7 +629,7 @@
     }
 }
 
-.imageHover {
+/* .imageHover {
     display: flex;
     align-items: center;
     background-color: var(--_16c0982e-background);
@@ -660,7 +661,7 @@
     &:hover {
         background-color: var(--f5-background);
     }
-}
+} */
 
 /* .imageHover:hover {
     .shadowContainerSearch {
@@ -702,14 +703,10 @@
 .newChatContainer {
     position: fixed;
     bottom: 10px;
-    left: 0;
-    background: var(--f5-background);
     left: 58px;
-    /* padding: 14px 6px; */
     z-index: 10;
     display: flex;
     flex-direction: column;
-    /* gap: 12px; */
     max-width: 42%;
     @media (width >=850px) {
         max-width: 43%;

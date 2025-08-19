@@ -310,6 +310,10 @@
   font-family: inherit;
   font-size: 14px;
   color: #000000;
+
+  svg {
+    fill: red;
+  }
 }
 
 .menuItem:hover {
@@ -411,14 +415,13 @@
 
 /* Dark mode support - Solo cuando el tema es dark */
 .menuContainer[data-theme="dark"] {
-  background: var(--gray-50);
-  border-color: var(--gray-100);
+  background:var(--f4-background);
 }
 
 .menuContainer[data-theme="dark"] .userHeader,
 .menuContainer[data-theme="dark"] .workspaceSection,
 .menuContainer[data-theme="dark"] .menuSection {
-  border-color: var(--gray-100);
+  border-color: var(--cb-border);
 }
 
 .menuContainer[data-theme="dark"] .userName {
@@ -446,7 +449,7 @@
 }
 
 .menuContainer[data-theme="dark"] .menuItem:hover {
-  background: var(--gray-100);
+  background: var(--f5-background);
 }
 
 .menuContainer[data-theme="dark"] .menuIcon,

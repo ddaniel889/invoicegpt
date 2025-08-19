@@ -49,7 +49,7 @@
     height: 60%;
     border-radius: 5px;
     border: 1px solid var(--ced4da-border);
-    background: var(--_c9-background);
+    background: var(--c-background);
     cursor: pointer;
     border: none;
     box-shadow: none;
@@ -60,7 +60,7 @@
     height: 60%;
     border-radius: 5px;
     border: 1px solid var(--ced4da-border);
-    background: var(--_c9-background);
+    background: var(--c-background);
     cursor: pointer;
     border: none;
     box-shadow: none;

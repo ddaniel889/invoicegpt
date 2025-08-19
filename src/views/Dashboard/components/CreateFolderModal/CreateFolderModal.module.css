@@ -16,9 +16,8 @@
 .modalContent {
   display: flex;
   flex-direction: column;
-  background-color: var(--white-background);
+  background-color: var(--f5-background);
   border-radius: 8px;
-  /* box-shadow: 0 2px 10px var(--_0000001a-shadow); */
   width: 515px;
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;

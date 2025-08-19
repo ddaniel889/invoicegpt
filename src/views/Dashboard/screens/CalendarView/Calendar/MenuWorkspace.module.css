@@ -3,7 +3,7 @@
 	flex-direction: column;
 	gap: 10px;
     width: 100%;
-    height: calc(100% - 380px);
+    height: calc(100% - 360px);
     position: relative;
 }
 

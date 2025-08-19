@@ -60,7 +60,7 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        border-bottom: 1px solid var(--e0e0e0-background);
+        border-bottom: 1px solid var(--cb-border);
         padding: 4px 12px;
 
         &:last-child {

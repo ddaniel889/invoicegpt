@@ -1291,7 +1291,6 @@ useEffect(() => {
     console.log('workspaceSelected',workspaceSelected)
   }, [workspaceSelected])
 
-  console.log('finalTranscript', finalTranscript)
 
   return (
     <>

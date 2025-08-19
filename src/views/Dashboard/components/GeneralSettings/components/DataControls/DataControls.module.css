@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid var(--cb-border);
 }
 .deleteChatsContainer {
   width: 80%;

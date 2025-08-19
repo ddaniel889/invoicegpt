@@ -273,7 +273,7 @@
 
 .containerEditableInput {
   padding: 0px 10px 10px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--f0-border);
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -298,7 +298,7 @@
 }
 
 .searchContainerIcon {
-  background-color: var(--ececf1-background);
+  background-color: var(--f0-border);
   padding: 4px;
   border-radius: 4px;
   height: 10px;
@@ -316,7 +316,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--ececf1-background);
+  background: var(--f0-border);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -659,7 +659,7 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--f0-border);
   background: var(--white-background);
 }
 
@@ -670,7 +670,7 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--f0-border);
   background: var(--white-background);
 
   .qrHeader {

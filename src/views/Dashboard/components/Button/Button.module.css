@@ -46,8 +46,8 @@
 }
 
 .buttonTemplateDiscard {
-  background-color: var(--b30634-background);
-  color: var(--white-color);
+  background-color: var(--dc3545-background);
+  color: var(--dark-color);
   cursor: pointer;
 }
 .buttonTemplateWhite {
@@ -62,7 +62,7 @@
 }
 
 .buttonTemplateGray {
-  background-color: var(--_6f6f81-background);
+  background-color: var(--_6e6e80-background);
   border: 1px solid var(--_6f6f81-border);
   color: var(--white-color);
 }
@@ -104,6 +104,6 @@
 
 
 .buttonTemplateLightGray{
-  background-color: var(--ececf1-background);
+  background-color: var(--f0-border);
   color: var(--_6e6e80-background);
 }

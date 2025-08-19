@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--_00000066-background);
+  background-color: var(--_52525261-background);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -131,7 +131,7 @@
   min-height: 20vh;
   border-radius: 8px;
   gap: 22px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--f0-border);
 }
 .contentContainer::-webkit-scrollbar {
   width: 8px;
@@ -307,7 +307,7 @@
 .currencyContainer {
   color: var(--_264f88-color);
   font-weight: bold;
-  border-bottom: 2px solid var(--_264f88-border);
+  border-bottom: 2px solid var(--_11a3812c-border);
   gap: 5px;
   display: flex;
   align-items: center;
@@ -352,7 +352,7 @@
     user-select: none;
     justify-content: flex-start;
     &:hover {
-      background-color: var(--ececf1-background);
+      background-color: var(--f0-border);
     }
   }
 }

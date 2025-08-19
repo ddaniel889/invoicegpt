@@ -20,7 +20,7 @@
 
 .shortcut {
   font-size: 12px;
-  background-color: var(--ececf1-background);
+  background-color: var(--f0-border);
   border-radius: 4px;
   padding: 4px 6px;
   color: var(--818181-color);
@@ -248,7 +248,7 @@
     justify-content: center;
 
     &:hover {
-      background: var(--ececf1-background);
+      background: var(--f0-border);
       border-radius: 50%;
     }
 
@@ -743,7 +743,7 @@
 
   p {
     margin: 0;
-    color: var(--_38343d-color);
+    color: var(--_52525261-background);
   }
 
   .password {
@@ -842,7 +842,7 @@
     -o-transition: background-color 0.2s;
 
     &:hover {
-      background-color: var(--ececf1-background);
+      background-color: var(--f0-border);
     }
   }
 }
@@ -964,11 +964,13 @@
     /* margin-left: 6px; */
     border-radius: 8px;
     overflow: hidden;
-img{
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
+
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+    }
+
     svg {
       width: 32px;
       height: 32px;
@@ -1031,11 +1033,12 @@ img{
     background: var(--white-background);
     border-radius: 8px;
     padding: 6px 6px;
-    border: 1px solid var(--ececf1-border);
+    border: 1px solid var(--f0-border);
     max-width: 300px;
     width: 100%;
     transition: all 0.3s ease;
     position: 'relative';
+
     svg {
       width: 20px;
       height: 20px;
@@ -1111,17 +1114,17 @@ img{
       }
 
       h4 {
-        color: var(--white-color);
+        color: var(--dark-color);
         margin: 2px;
       }
     }
-    
+
     .NavarSearchExpandItem {
       display: flex;
       align-items: center;
       gap: 10px;
       border-radius: 8px;
-      /* border: 1px solid var(--ececf1-border); */
+      /* border: 1px solid var(--f0-border); */
 
       .NavarSearchExpandItemContent {
         display: flex;
@@ -1130,14 +1133,11 @@ img{
         width: 100%;
         padding: 6px;
         border-radius: 8px;
-        /* border: 1px solid var(--f5-border); */
-        /* background: var(--fa-background); */
         background-color: #181818;
         cursor: pointer;
 
 
         &:hover {
-          /* background: var(--white-color); */
           background-color: #555555;
         }
 
@@ -1149,8 +1149,13 @@ img{
           min-width: 45px;
           height: 45px;
           background: var(--f5-background);
-          /* background-color: #181818; */
           border-radius: 10px;
+
+          svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--_6-color);
+          }
         }
 
         .darkColor {
@@ -1168,15 +1173,14 @@ img{
           .NavarSearchExpandItemContentTextTitle {
             font-size: 14px;
             font-weight: 500;
-            /* color: var(--black-color); */
-            color: var(--white-color);
+            color: var(--black-color);
           }
 
           .NavarSearchExpandItemContentTextDescription {
             font-size: 12px;
             font-weight: 400;
-            /* color: var(--black-color); */
-            color: var(--white-color);
+            color: var(--_6-color);
+
             margin: 0px;
           }
         }
@@ -1190,7 +1194,7 @@ img{
         padding: 20px;
         /* background: var(--f5-background); */
         background-color: #181818;
-        /* border: 1px dashed var(--ececf1-border); */
+        /* border: 1px dashed var(--f0-border); */
 
         .NavarSearchExpandItemContentTextDescription {
           text-align: center;
@@ -1204,7 +1208,6 @@ img{
 }
 
 .headerPopup {
-  background: red;
   position: sticky;
   top: 0px;
 }
@@ -1229,8 +1232,7 @@ img{
   button {
     background-color: transparent;
     cursor: pointer;
-    /* color: var(--_6-color); */
-    color: var(--white-color);
+    color: var(--_6-color);
     font-family: Inter;
     font-size: 14px;
     font-style: normal;
@@ -1254,11 +1256,11 @@ img{
     gap: 10px;
 
     span {
-      /* background-color: var(--white-background); */
       background-color: var(--ed-background);
-      color: #181818;
-      height: 16px;
-      width: 16px;
+      color: var(--_6-color);
+      font-size: 10px;
+      height: 20px;
+      width: 20px;
       display: flex;
       padding: 2px;
       border-radius: 4px;
@@ -1268,9 +1270,9 @@ img{
   }
 
   .selected {
-    /* background-color: var(--ececf1-background); */
+    /* background-color: var(--f0-border); */
     background-color: #656565;
-    /* color: var(--_0d-color); */
+    color: var(--_0d-color);
     border-radius: 8px;
     border: none !important;
     box-shadow:
@@ -1292,7 +1294,7 @@ img{
   /* height: 100%; */
   max-width: 500px;
   max-height: 600px;
-  background: var(--white-background);
+  background: var(--f5-background);
   border-radius: 8px;
   overflow-y: scroll;
   overflow-x: hidden;

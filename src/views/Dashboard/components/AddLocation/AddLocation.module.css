@@ -64,7 +64,7 @@
       max-width: 30px;
     }
     .selectedRow {
-      background-color: var(--eeeeef-background);
+      background-color: var(--gray-100);
     }
 
   }

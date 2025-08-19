@@ -491,7 +491,7 @@
   }
 
   .searchContainerIcon {
-    background-color: var(--ececf1-background);
+    background-color: var(--f0-border);
     padding: 4px;
     border-radius: 4px;
     height: 10px;

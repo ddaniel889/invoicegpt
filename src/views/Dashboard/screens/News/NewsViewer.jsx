@@ -67,6 +67,7 @@ const PopUpNews = ({ }) => {
     icon: <IconCategoryNews />,
     color: "#FF6B6B"
   });
+  const [categoryHistory, setCategoryHistory] = useState([]);
 
   // Referencias para las animaciones
   const carouselRef = useRef(null);
@@ -134,12 +135,20 @@ const PopUpNews = ({ }) => {
 
   const [news, setNews] = useState([]);
 
+  // Fecha actual formateada en español (ej: "martes, 22 de julio")
+  const formattedDate = new Date().toLocaleDateString("es-ES", {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+
 
   useEffect(() => {
     const getNews = async () => {
       try {
         const res = await dispatch(syncNews());
         if (res.payload && res.payload.data?.length > 0) {
+          console.log("🔄 Noticias obtenidas", res.payload.data);
           setNews(res.payload.data.slice(0, 20));
         } else {
           setNews(fallbackNews);
@@ -356,6 +365,11 @@ const PopUpNews = ({ }) => {
       const gradient = generateGradientFromColor(category.color, 0.4);
       headerElement.style.background = gradient;
     }
+    // update history (max 5, unique, latest first)
+    setCategoryHistory(prev => {
+      const next = [category.name, ...prev.filter(n => n !== category.name)];
+      return next.slice(0, 5);
+    });
   };
 
   // Efecto para inicializar las animaciones
@@ -642,13 +656,13 @@ const PopUpNews = ({ }) => {
 
 
   const [_categories, _setCategories] = useState([{
-    icon: <IconCategoryWeb />,
-    type: 'web',
-    name: 'Página web',
-    data: [1, 2],
+    icon: <IconCategoryOpportunity />,
+    type: 'opportunity',
+    name: 'Oportunidades',
+    data: [1],
     stats: [{
       value: '1.2M',
-      label: 'Páginas seguidas'
+      label: 'Oportunidades seguidas'
     }, {
       value: '543',
       label: 'resultados'
@@ -671,6 +685,28 @@ const PopUpNews = ({ }) => {
     stats: [{
       value: '1.2M',
       label: 'Noticias seguidas'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }, {
+    icon: <IconCategoryWeb />,
+    type: 'web',
+    name: 'Página web',
+    data: [1, 2],
+    stats: [{
+      value: '1.2M',
+      label: 'Páginas seguidas'
     }, {
       value: '543',
       label: 'resultados'
@@ -751,29 +787,36 @@ const PopUpNews = ({ }) => {
       name: 'Eléctrico',
       value: 'electrico'
     }]
-  }, {
-    icon: <IconCategoryOpportunity />,
-    type: 'opportunity',
-    name: 'Oportunidades',
-    data: [1],
-    stats: [{
-      value: '1.2M',
-      label: 'Oportunidades seguidas'
-    }, {
-      value: '543',
-      label: 'resultados'
-    }],
-    categories: [{
-      name: 'Calentadores',
-      value: 'calentadores'
-    }, {
-      name: 'Híbrido',
-      value: 'hibrido'
-    }, {
-      name: 'Eléctrico',
-      value: 'electrico'
-    }]
   }])
+
+  // Estado para la pestaña activa y referencia al orden inicial
+  const [activeCategory, setActiveCategory] = useState('new');
+  const initialCategoriesRef = useRef([]);
+
+  // Guardar el orden inicial solo una vez
+  useEffect(() => {
+    if (initialCategoriesRef.current.length === 0 && _categories.length > 0) {
+      initialCategoriesRef.current = _categories;
+    }
+  }, [_categories]);
+
+  // Reordenar para que la categoría seleccionada quede primero
+  useEffect(() => {
+    if (activeCategory === 'all') {
+      if (initialCategoriesRef.current.length > 0) {
+        _setCategories(initialCategoriesRef.current);
+      }
+      return;
+    }
+
+    _setCategories(prev => {
+      const selectedIndex = prev.findIndex(c => c.type === activeCategory);
+      if (selectedIndex === -1) return prev;
+      const selected = prev[selectedIndex];
+      const rest = prev.filter((_, i) => i !== selectedIndex);
+      return [selected, ...rest];
+    });
+  }, [activeCategory]);
 
   return (
     <div className={styles.popUpNewsContainer}>
@@ -799,17 +842,17 @@ const PopUpNews = ({ }) => {
         <div className={styles.popUpNewsContainerHeaderBottom}>
           <div className={styles.popUpNewsContainerHeaderBottomLeft}>
             <div className={styles.popUpNewsContainerHeaderBottomTitle}>
-              <IconCategoryNews />
+              {selectedCategory.icon || <IconCategoryNews />}
               <b>
-                Noticias
+                {selectedCategory.name}
               </b>
             </div>
             <div className={styles.popUpNewsContainerHeaderBottomDescription}>
               <span>
-                martes, 22 de julio
+                {formattedDate}
               </span>
               <span>
-                Encuenta las mejoras noticías
+                Encuentra las mejores {selectedCategory.name}
               </span>
             </div>
           </div>
@@ -829,24 +872,21 @@ const PopUpNews = ({ }) => {
       <CategoryContainer />
 
 
-      <div className={styles.items}>
+      <div className={`${styles.items} ${true ? styles.itemsList : ''}`}>
         <div className={styles.itemsHistory}>
           <span>
             Historial de búsqueda:
           </span>
           <ul>
-            <li>
-              Viaje
-            </li>
-            <li>
-              Vivienda
-            </li>
-            <li>
-              Compras
-            </li>
-            <li>
-              Vehículo
-            </li>
+            {categoryHistory.length === 0 ? (
+              <li>{selectedCategory.name}</li>
+            ) : (
+              categoryHistory.map((name, index) => (
+                <li key={`${name}-${index}`}>
+                  {name}
+                </li>
+              ))
+            )}
           </ul>
         </div>
         <div className={styles.itemsSearch}>
@@ -871,27 +911,24 @@ const PopUpNews = ({ }) => {
         </div>
         <div className={styles.itemsCategories}>
           <ul>
-            <li>
+            <li
+              className={activeCategory === 'all' ? styles.active : ''}
+              onClick={() => setActiveCategory('all')}
+            >
               Todo
               <label>
                 0
               </label>
             </li>
-            <li>
-              Web
-            </li>
-            <li className={styles.active}>
-              Noticias
-            </li>
-            <li>
-              Imagenes
-            </li>
-            <li>
-              Vídeos
-            </li>
-            <li>
-              Oportunidades
-            </li>
+            {_categories.map((cat) => (
+              <li
+                key={cat.type}
+                className={activeCategory === cat.type ? styles.active : ''}
+                onClick={() => setActiveCategory(cat.type)}
+              >
+                {cat.name}
+              </li>
+            ))}
           </ul>
         </div>
         <div className={styles.itemsContainer}>

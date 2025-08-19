@@ -205,7 +205,7 @@
   align-items: center;
   justify-content: center;
   width: max-content;
-  background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
+  background: linear-gradient(90deg, var(--_10a37f-background) 0%, var(--_0b745a-background) 100%);
   color: var(--white-color);
   outline: none;
   height: 20px;
@@ -415,7 +415,7 @@ input:checked+.slider:before {
   min-width: 55px;
   min-height: 55px;
   border-radius: 50%;
-  background: linear-gradient(to right, var(--d8ffea-background) 0%, var(--effff6-background) 37%, var(--effff6-background) 100%);
+  background: linear-gradient(to right, var(--_c2f2d3-background) 0%, var(--effff6-background) 37%, var(--effff6-background) 100%);
 }
 
 .pageNumber:hover {
@@ -452,7 +452,7 @@ input:checked+.slider:before {
   user-select: none;
   align-items: center;
   justify-content: flex-start;
-  background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
+  background: linear-gradient(90deg, var(--_10a37f-background) 0%, var(--_0b745a-background) 100%);
   color: var(--white-color);
   outline: none;
   padding: 0px 10px;
@@ -536,7 +536,7 @@ input:checked+.slider:before {
 
 .greenButton {
   width: 100px;
-  background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
+  background: linear-gradient(90deg, var(--_10a37f-background) 0%, var(--_0b745a-background) 100%);
 
   color: var(--white-color);
   font-size: 11px;

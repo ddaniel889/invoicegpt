@@ -334,7 +334,7 @@ input{
 
 .createRoleContainer{
   width: 100%;
-  /* border-bottom: 1px solid var(--ececf1-border); */
+  /* border-bottom: 1px solid var(--f0-border); */
 }
 
 .advancedOptions{
@@ -354,7 +354,7 @@ input{
 
 
 .accessSection{
-  border-bottom: 1px solid var(--ececf1-border);
+  border-bottom: 1px solid var(--f0-border);
   padding: 20px 0;
   .accessSectionTitle{
     display: flex;

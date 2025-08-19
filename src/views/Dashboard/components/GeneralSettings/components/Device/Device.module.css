@@ -52,7 +52,7 @@
 
 .demoButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--black-12901-shadow);
+  box-shadow: 0 4px 12px var(--_0000001a-border);
 }
 
 .demoButton:disabled {

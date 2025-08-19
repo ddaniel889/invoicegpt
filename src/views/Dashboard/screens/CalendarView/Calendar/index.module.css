@@ -238,12 +238,12 @@
 		position: relative;
 		display: flex;
 		align-items: flex-start;
-		gap: 2px;
 		height: 100%;
 		overflow: hidden;
 		/* height: calc(100vh - 88px); */
-		overflow: hidden;
+		/* gap: 2px; */
 		/* display: flex; */
+		overflow: hidden;
 		flex-direction: row;
 		width: 100%;
 
@@ -466,7 +466,7 @@
 
 .tableCalendar {
 	width: 100%;
-	height: calc(100% - 90px);
+	height: calc(100% - 43px);
 	overflow: scroll;
 
 	table {
@@ -932,7 +932,7 @@
 		align-items: flex-start;
 		gap: 10px;
 		overflow-x: scroll;
-		width: calc(100% - 20px);
+		width: 100%;
         padding: 10px;
 
 		&::-webkit-scrollbar {
@@ -1765,7 +1765,7 @@
 	max-width: 250px;
 	min-width: 250px;
 	flex: 0 0 250px;
-	height: calc(100% - 60px);
+	height: 100%;
 	padding: 4px 0px 4px 8px;
 }
 

@@ -6,7 +6,7 @@ import { AutomateDataComponent } from "../../../Automate/utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import { deleteAutomation, getAllUserAutomationsWithFilter } from "../../../../../../actions/automate";
-import {updateAccount,updateTokens,getTokens } from "../../../../../../actions/user";
+import { updateAccount, updateTokens, getTokens } from "../../../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import PaginationTables from "../../../PaginationTables/PaginationTables";
@@ -55,11 +55,11 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", 
-    Estado: "Todos", 
-    "Moneda Preferida": "USD", 
-    "# Transacciones": "Mayor a menos", 
-    "Ingresos/Costes": "Ingresos de mayor a menor", 
+    "Orden Alfabético": "A-Z",
+    Estado: "Todos",
+    "Moneda Preferida": "USD",
+    "# Transacciones": "Mayor a menos",
+    "Ingresos/Costes": "Ingresos de mayor a menor",
   });
 
   const options = [
@@ -119,7 +119,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           search: searchTerm,
           limit,
           skip: page * limit,
-          sortAlpha: selectedOption["Orden Alfabético"], 
+          sortAlpha: selectedOption["Orden Alfabético"],
           statusFilter: selectedOption.Estado,
           sortQuantity: selectedOption.Generado,
           userId: userId
@@ -163,12 +163,12 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   };
 
   const enmascararTexto = (txt) => {
-    if (txt?.length <= 8) return txt; 
-    else if (txt?.length > 8){
-    const inicio = txt?.slice(0, 4);
-    const fin = txt?.slice(-4);
-    const medio = "•".repeat(10);
-    return `${inicio}${medio}${fin}`;
+    if (txt?.length <= 8) return txt;
+    else if (txt?.length > 8) {
+      const inicio = txt?.slice(0, 4);
+      const fin = txt?.slice(-4);
+      const medio = "•".repeat(10);
+      return `${inicio}${medio}${fin}`;
     }
   };
 
@@ -179,34 +179,36 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   }
 
   const tokenSelected = async (tokenText) => {
-      await dispatch(updateAccount({
-                                    data: {
-                                      ...user,
-                                      tokenGPT: tokenText
-                                      }
-                                  }));
+    await dispatch(updateAccount({
+      data: {
+        ...user,
+        tokenGPT: tokenText
+      }
+    }));
 
-    
-           await dispatch(updateTokens({
-                                    data: {...tokens,
-                                      tokens: [...tokens?.tokens?.map(tok => {
-                                        if(tok.token === tokenText) return {token:tok.token, active:true, type:tok.type}
-                                        else return {token:tok.token, active:false, type:tok.type}}).sort((a, b) => {
-                                    if (a.active === b.active) return 0;
-                                   return a.active ? -1 : 1;
-                                    })],
-                                      tokenGPT: tokenText
-                                      },
-                                    id: user?.id?.split("_").pop()
-                                  }));
+
+    await dispatch(updateTokens({
+      data: {
+        ...tokens,
+        tokens: [...tokens?.tokens?.map(tok => {
+          if (tok.token === tokenText) return { token: tok.token, active: true, type: tok.type }
+          else return { token: tok.token, active: false, type: tok.type }
+        }).sort((a, b) => {
+          if (a.active === b.active) return 0;
+          return a.active ? -1 : 1;
+        })],
+        tokenGPT: tokenText
+      },
+      id: user?.id?.split("_").pop()
+    }));
 
   }
 
 
   return (
     <div>
- {totalAutomations > 20 && (
-      <div className={styles.headerConnectedApps}>
+      {totalAutomations > 20 && (
+        <div className={styles.headerConnectedApps}>
 
 
           <div  >
@@ -217,8 +219,8 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
               setLimit={setLimit}
               father={"connectedApps"} />
           </div>
-        
-      </div>
+
+        </div>
       )}
       <div style={{ color: "#666666", fontSize: "14px", marginBottom: "5%" }}>
         <div>
@@ -243,57 +245,65 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           </SearchIconWithIcon>
 
         </div>
-         <div className={styles.buttonContainer}>
-      <button className={typeSelected == 1 && styles.buttonActive} id={1} onClick={(e)=> selectType(e)} >{t('all')}</button>
-      <button className={typeSelected == 2 && styles.buttonActive} id={2} onClick={(e)=> selectType(e)} >{t('apps')}</button>
-      <button className={typeSelected == 3 && styles.buttonActive} id={3} onClick={(e)=> selectType(e)} >{t('tokens')}</button>
-    </div>
+        <div className={styles.buttonContainer}>
+          <button className={typeSelected == 1 && styles.buttonActive} id={1} onClick={(e) => selectType(e)} >{t('all')}</button>
+          <button className={typeSelected == 2 && styles.buttonActive} id={2} onClick={(e) => selectType(e)} >{t('apps')}</button>
+          <button className={typeSelected == 3 && styles.buttonActive} id={3} onClick={(e) => selectType(e)} >{t('tokens')}</button>
+        </div>
       </div>
-      {typeSelected != 2 && 
-      <div>
+      {typeSelected != 2 &&
         <div>
-          <h4 style={{margin:"5px 0px"}}>{t('tokens')} </h4>
-          {tokens?.tokens?.length > 0 ?
-      
-        tokens?.tokens.map(token => {
-         return  <div  className={styles.automatesConnectedApps} >
-              <div className={styles.automateConnectedApps}>
-                <div onClick={() => tokenSelected(token.token)} className={styles.container} style={{cursor:"pointer"}}>
-                 {token.type === "gpt" ? <TokenOpenAI/> : <ClaudeAnthropic/>}
-                  <div className={styles.automateConnectedAppsInfo}>
-                    <div>
-                      <p style={{color:"#222222",fontSize:"12px"}}>{token.type === "gpt" ? t('TokenOpenAI'): t('claudeAnthropic')}</p>
+          <div>
+            <h4 style={{ margin: "5px 0px" }}>{t('tokens')} </h4>
+            {tokens?.tokens?.length > 0 ?
+
+              tokens?.tokens.map(token => {
+                return (
+                  <div className={styles.automatesConnectedApps} >
+                    <div className={styles.automateConnectedApps}>
+                      <div
+                        onClick={() => tokenSelected(token.token)}
+                        className={styles.container}
+                        style={{ cursor: "pointer" }}
+                      >
+                        {token.type === "gpt" ? <TokenOpenAI /> : <ClaudeAnthropic />}
+                        <div className={styles.automateConnectedAppsInfo}>
+                          <div className={styles.automateConnectedAppsInfoTitle}>
+                            <p style={{ color: "#222222", fontSize: "12px" }}>{token.type === "gpt" ? t('TokenOpenAI') : t('claudeAnthropic')}</p>
+                          </div>
+                          <div className={styles.automateConnectedAppsInfoButton}>
+                            <Button headerStyle={{ all: "unset", color: "#71717a" }}>
+                              <span >
+                                {token.active && <>
+                                  {t('conected')} <CheckCircleToken />
+                                </>}
+                              </span>
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className={styles.inputTokenContainer} >
+                        <input type="text" value={token.token} />
+                      </div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                       <Button headerStyle={{all:"unset", color:"#71717a"}}>
-                        <span style={{display:"flex", justifyContent:"center", alignItems:"center", gap:"5px",fontSize:"12px"}}>
-                       {token.active && <>{t('conected')} <CheckCircleToken/> </>} 
-                        </span>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.inputTokenContainer} style={{width:"fitContent"}}>
-              <input  style={{width:"fitContent", color:"#757575", background:"#f4f4f4", border:"none"}} type="text" value={token.token}  />
-                </div>
-              </div>
+                  </div>)
+
+              }) : (<p style={{ color: "#717171", fontSize: "12px" }}>
+                {t('connectYourAccountWithYourLanguageModels')}
+              </p>
+              )}
+          </div>
         </div>
 
-        }) :   <p style={{color:"#717171", fontSize:"12px"}}>{t('connectYourAccountWithYourLanguageModels')}</p>}
-      
-       
-        </div>
-      </div>
-        
-}
-  
-      {typeSelected != 3  ? (filteredData.length == 0 ? (
-        <span className={styles.noFoundAutomate} style={{ color: "#666666", fontSize: "14px", marginBottom: "5%" }} >
+      }
+
+      {typeSelected != 3 ? (filteredData.length == 0 ? (
+        <span className={styles.noFoundAutomate}  >
           {t('noActiveAutomationsFound')}
         </span>
       ) : (
         <div className={styles.automatesConnectedApps}>
-          <h4 style={{margin:"5px 0px", fontSize:"16px"}}>{t('apps')} </h4>
+          <h4 >{t('apps')} </h4>
           {filteredData.map((card, index) => {
             const filteredAutomation = data.find(
               (automation) => automation?.type === card?.type
@@ -304,11 +314,11 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                 <div className={styles.container}>
                   <img src={filteredAutomation?.image} alt="" />
                   <div className={styles.automateConnectedAppsInfo}>
-                    <div>
-                      <p style={{color:"#222222"}}>{filteredAutomation?.type}</p>
-                    
+                    <div className={styles.automateConnectedAppsInfoTitle}>
+                      <p>{filteredAutomation?.type}</p>
+
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                    <div className={styles.automateConnectedAppsInfoButton}>
                       {copiado == index ? <button
                         style={{
                           background: "none",
@@ -334,7 +344,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                           <LittleCopy />
                         </button>}
 
-                      <p style={{ fontFamily: "monospace", margin: 0}}>
+                      <p style={{ fontFamily: "monospace", margin: 0 }}>
                         {enmascararTexto(card.id)}
                       </p>
 
@@ -348,17 +358,17 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                     fontSize: "10px",
                     padding: "5px",
                     color: "#666666",
-                    border:"none"
+                    border: "none"
                   }}
                   action={() => handleDelete(card)}
                 >
-                  {t('diconnect')} <CheckCircleToken/>
+                  {t('diconnect')} <CheckCircleToken />
                 </Button>
               </div>
             );
           })}
         </div>
-      )):""}
+      )) : ""}
     </div>
   );
 };
