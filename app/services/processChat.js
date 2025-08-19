@@ -148,6 +148,7 @@ const sendTextData = async ({
       // type == "audio" ||
       // type == "online"
     ) {
+      // n = 2
       n = 2
     }
 

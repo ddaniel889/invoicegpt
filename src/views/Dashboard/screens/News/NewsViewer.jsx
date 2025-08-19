@@ -1,42 +1,54 @@
 import { useEffect, useState, useRef } from "react";
 import { useDispatch } from "react-redux";
-import styles from "./News.module.css";
+import styles from "./NewsViewer.module.css";
 
-import ImageExample from "./asset/example-image.png";
-import ImageLogoExample from "./asset/example-logo.png";
+import ImageExample from "./assets/example-image.png";
 import { syncNews } from "../../../../actions/news";
 
 
 // import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
-import { ReactComponent as IconSearch } from "./asset/icon-search.svg";
 
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./assets/icon-category-health.svg";
-import { ReactComponent as IconCategoryNews } from "./assets/icon-category-news.svg";
+import { ReactComponent as IconCategoryNews } from "./assets/icon-category-newss.svg";
 import { ReactComponent as IconCategorySport } from "./assets/icon-category-sport.svg";
 import { ReactComponent as IconCategoryTech } from "./assets/icon-category-tech.svg";
 import { ReactComponent as IconCategoryTravel } from "./assets/icon-category-travel.svg";
 import { ReactComponent as IconCategoryVehicle } from "./assets/icon-category-vehicle.svg";
 
-
-
-import { ReactComponent as IconAlert } from "./assets/icon-alert.svg";
-import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
-import { ReactComponent as IconContact } from "./assets/icon-contact.svg";
-import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
+// import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
 import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
 import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
-import { ReactComponent as IconMaker } from "./assets/icon-maker.svg";
-import { ReactComponent as IconMap } from "./assets/icon-map.svg";
-import { ReactComponent as IconMessage } from "./assets/icon-message.svg";
-import { ReactComponent as IconNew } from "./assets/icon-new.svg";
-import { ReactComponent as IconOportunity } from "./assets/icon-oportunity.svg";
-import { ReactComponent as IconStars } from "./assets/icon-stars.svg";
-import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
-import { ReactComponent as IconVisible } from "./assets/icon-visible.svg";
+
+
+import { ReactComponent as IconNoSound } from "./assets/icon-no-sound.svg";
+import { ReactComponent as IconSound } from "./assets/icon-sound.svg";
+import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
+import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
+import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
+import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
+import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
+
+
+import { ReactComponent as IconCategoryWeb } from "./assets/icon-category-web.svg";
+import { ReactComponent as IconCategoryNew } from "./assets/icon-category-news.svg";
+import { ReactComponent as IconCategoryImage } from "./assets/icon-category-image.svg";
+import { ReactComponent as IconCategoryVideo } from "./assets/icon-category-video.svg";
+import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stock.svg";
+import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
+
+
+import ImageComponent from "./components/image";
+import NewComponent from "./components/new";
+import OpportunityComponent from "./components/opportunity";
+import StockComponent from "./components/stock";
+import VideoComponent from "./components/video";
+import WebComponent from "./components/web";
+
+
 
 const PopUpNews = ({ }) => {
 
@@ -48,7 +60,7 @@ const PopUpNews = ({ }) => {
     "Para ti",
     "Noticias destacadas"
   ]);
-  
+
   // Estado para la categoría seleccionada
   const [selectedCategory, setSelectedCategory] = useState({
     name: "Noticias",
@@ -232,14 +244,14 @@ const PopUpNews = ({ }) => {
     const r = parseInt(hex.substr(0, 2), 16);
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
-    
+
     // Crear color más claro
     const lighterR = Math.min(255, r + (255 - r) * intensity);
     const lighterG = Math.min(255, g + (255 - g) * intensity);
     const lighterB = Math.min(255, b + (255 - b) * intensity);
-    
+
     const lighterColor = `rgb(${lighterR}, ${lighterG}, ${lighterB})`;
-    
+
     return generateGradient(baseColor, lighterColor, Math.random() * 360);
   };
 
@@ -256,17 +268,17 @@ const PopUpNews = ({ }) => {
       z-index: 9999;
       overflow: hidden;
     `;
-    
+
     // Colores más sutiles
     const colors = [color, '#ffffff', '#f8fafc', '#e2e8f0'];
     const shapes = ['circle', 'square'];
-    
+
     for (let i = 0; i < 20; i++) {
       const confetti = document.createElement('div');
       const randomColor = colors[Math.floor(Math.random() * colors.length)];
       const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
       const size = 3 + Math.random() * 4;
-      
+
       confetti.style.cssText = `
         position: absolute;
         width: ${size}px;
@@ -280,12 +292,12 @@ const PopUpNews = ({ }) => {
         box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         opacity: 0.8;
       `;
-      
+
       confettiContainer.appendChild(confetti);
     }
-    
+
     document.body.appendChild(confettiContainer);
-    
+
     setTimeout(() => {
       if (document.body.contains(confettiContainer)) {
         document.body.removeChild(confettiContainer);
@@ -304,7 +316,7 @@ const PopUpNews = ({ }) => {
       pointer-events: none;
       z-index: 9998;
     `;
-    
+
     for (let i = 0; i < 2; i++) {
       const wave = document.createElement('div');
       wave.style.cssText = `
@@ -317,12 +329,12 @@ const PopUpNews = ({ }) => {
         opacity: 0.4;
         background: radial-gradient(circle, ${color}20 0%, transparent 70%);
       `;
-      
+
       wavesContainer.appendChild(wave);
     }
-    
+
     document.body.appendChild(wavesContainer);
-    
+
     setTimeout(() => {
       if (document.body.contains(wavesContainer)) {
         document.body.removeChild(wavesContainer);
@@ -333,11 +345,11 @@ const PopUpNews = ({ }) => {
   // Función para manejar el cambio de categoría
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
-    
+
     // Crear efectos visuales
     createConfetti(category.color);
     createSoundWaves(category.color);
-    
+
     // Actualizar el header con la nueva categoría
     const headerElement = document.querySelector(`.${styles.popUpNewsContainerHeader}`);
     if (headerElement) {
@@ -352,53 +364,53 @@ const PopUpNews = ({ }) => {
     if (!carousel) return;
 
     const rows = carousel.querySelectorAll(`.${styles.carouselRow}`);
-    
+
     rows.forEach((row, index) => {
       const direction = index % 2 === 0 ? 1 : -1; // Direcciones alternadas
       const speed = 0.3 + (index * 0.1); // Velocidades más lentas y suaves
-      
+
       let animationId;
       let isPaused = false;
       let currentX = index % 2 === 0 ? 0 : -200; // Posiciones iniciales alternadas
-      
+
       const animate = () => {
         if (!isPaused) {
           currentX += direction * speed;
-          
+
           // Resetear posición cuando se sale de los límites
           const rowWidth = row.scrollWidth;
           const containerWidth = carousel.offsetWidth;
-          
+
           if (direction > 0 && currentX > containerWidth) {
             currentX = -rowWidth + containerWidth;
           } else if (direction < 0 && currentX < -rowWidth) {
             currentX = containerWidth;
           }
-          
+
           row.style.transform = `translateX(${currentX}px)`;
         }
         animationId = requestAnimationFrame(animate);
       };
-      
+
       // Pausar en hover con transición suave
       row.addEventListener('mouseenter', () => {
         isPaused = true;
         row.style.transition = 'transform 0.5s ease-out';
       });
-      
+
       row.addEventListener('mouseleave', () => {
         setTimeout(() => {
           isPaused = false;
           row.style.transition = 'none';
         }, 500);
       });
-      
+
       animate();
-      
+
       // Guardar referencia para limpiar
       animationRefs.current.push(animationId);
     });
-    
+
     // Cleanup
     return () => {
       animationRefs.current.forEach(id => {
@@ -408,59 +420,12 @@ const PopUpNews = ({ }) => {
   }, []);
 
 
-  const SearchContainer = () => {
-    return (
-      <div className={styles.searchContainer}>
-        <div className={styles.searchContainerHeader}>
-          <div>
-            1
-          </div>
-          <b>
-            ¿Qué tipo de vehículo buscas?
-          </b>
-        </div>
-        <div className={styles.searchContainerList}>
-          <ul>
-            <li>
-              🚗 Coches
-            </li>
-            <li>
-              🏍️ Motos
-            </li>
-            <li>
-              🚐 Caravanas
-            </li>
-            <li>
-              🚛 Furgonetas
-            </li>
-          </ul>
-          <div className={styles.searchContainerListButton}>
-            <button>
-
-              Otros
-            </button>
-          </div>
-        </div>
-        <div className={styles.searchContainerTextarea}>
-          <textarea
-            placeholder="Escribe tu búsqueda"
-            value={''}
-          />
-          <button>
-
-            Generar búsqueda
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   const CategoryContainer = () => {
     // Crear múltiples filas con las categorías - sin espacios vacíos
     const createCarouselRows = () => {
       const rows = [];
       const itemsPerRow = 15; // Más items por fila para evitar espacios
-      
+
       for (let i = 0; i < 3; i++) {
         const rowItems = [];
         // Crear un loop continuo de categorías
@@ -475,7 +440,7 @@ const PopUpNews = ({ }) => {
         }
         rows.push(rowItems);
       }
-      
+
       return rows;
     };
 
@@ -485,16 +450,16 @@ const PopUpNews = ({ }) => {
       <div className={styles.categoryCarouselContainer}>
         <div className={styles.carouselWrapper} ref={carouselRef}>
           {carouselRows.map((row, rowIndex) => (
-            <div 
-              key={rowIndex} 
+            <div
+              key={rowIndex}
               className={styles.carouselRow}
-              style={{ 
+              style={{
                 animationDelay: `${rowIndex * 0.3}s`,
                 transform: `translateX(${rowIndex % 2 === 0 ? 0 : -50}%)`
               }}
             >
               {row.map((item, itemIndex) => (
-                <div 
+                <div
                   key={`${rowIndex}-${itemIndex}`}
                   className={styles.carouselItem}
                   onClick={() => handleCategoryChange(item)}
@@ -504,9 +469,9 @@ const PopUpNews = ({ }) => {
                     boxShadow: `0 4px 12px ${item.color}20`
                   }}
                 >
-                  <div 
+                  <div
                     className={styles.carouselItemIcon}
-                    style={{ 
+                    style={{
                       background: `linear-gradient(135deg, ${item.color}, ${item.color}dd)`,
                       boxShadow: `0 4px 12px ${item.color}40`
                     }}
@@ -522,12 +487,12 @@ const PopUpNews = ({ }) => {
             </div>
           ))}
         </div>
-        
+
         {/* Indicador de categoría seleccionada */}
         <div className={styles.selectedCategoryIndicator}>
-          <div 
+          <div
             className={styles.selectedCategoryIcon}
-            style={{ 
+            style={{
               background: `linear-gradient(135deg, ${selectedCategory.color}, ${selectedCategory.color}dd)`,
               boxShadow: `0 6px 16px ${selectedCategory.color}40`
             }}
@@ -543,90 +508,272 @@ const PopUpNews = ({ }) => {
   }
 
 
-  const OpportunityContainer = () => {
-    return (
-      <div className={styles.opportunityContainer}>
-        <div className={styles.opportunityContainerHeader}>
-          <div 
-            style={{ 
-              background: selectedCategory.color,
-              boxShadow: `0 0 15px ${selectedCategory.color}60`
-            }}
-          >
-            {selectedCategory.icon}
-          </div>
-          <b>
-            oportunidades encontradas en {selectedCategory.name.toLowerCase()}
-          </b>
-        </div>
 
-        <div className={styles.opportunityContainerContent}>
+  // const SearchContainer = () => {
+  //   return (
+  //     <div className={styles.searchContainer}>
+  //       <div className={styles.searchContainerHeader}>
+  //         <div>
+  //           1
+  //         </div>
+  //         <b>
+  //           ¿Qué tipo de vehículo buscas?
+  //         </b>
+  //       </div>
+  //       <div className={styles.searchContainerList}>
+  //         <ul>
+  //           <li>
+  //             🚗 Coches
+  //           </li>
+  //           <li>
+  //             🏍️ Motos
+  //           </li>
+  //           <li>
+  //             🚐 Caravanas
+  //           </li>
+  //           <li>
+  //             🚛 Furgonetas
+  //           </li>
+  //         </ul>
+  //         <div className={styles.searchContainerListButton}>
+  //           <button>
 
-          <div className={styles.opportunityContainerItem}>
+  //             Otros
+  //           </button>
+  //         </div>
+  //       </div>
+  //       <div className={styles.searchContainerTextarea}>
+  //         <textarea
+  //           placeholder="Escribe tu búsqueda"
+  //           value={''}
+  //         />
+  //         <button>
 
-            <div className={styles.opportunityContainerImage}>
-              image not found
-            </div>
+  //           Generar búsqueda
+  //         </button>
+  //       </div>
+  //     </div>
+  //   )
+  // }
 
-            <div className={styles.opportunityContainerActions}>
-              <button>
-                <IconDelete />
-              </button>
-              <button>
-                <IconMap /> chat
-              </button>
-              <button>
-                <IconContact />
-              </button>
-              <button>
-                <IconMagic />
-              </button>
-              <button>
-                <IconUpload />
-              </button>
-              <button>
-                <IconNew />
-              </button>
-              <button>
-                <IconAlert />
-              </button>
-            </div>
-            <div className={styles.opportunityContainerTitle}>
-              <b>
-                Audi A4 2019 oportunidad única
-              </b>
-              <b>
-                €28.500
-              </b>
-            </div>
-            <p>
-              Audi A4 con mantenimiento completo, único propietario, 100.000 km, 2019
-            </p>
-            <ul>
-              <li>
-                bmw,
-              </li>
-              <li>
-                sedán
-              </li>
-              <li>
-                automático, diesel
-              </li>
-            </ul>
-            <div className={styles.opportunityContainerFooter}>
-              <span>
-                hace 15 minutos
-              </span>
-              <span>
-                autoocasion.com
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  // const OpportunityContainer = () => {
+  //   return (
+  //     <div className={styles.opportunityContainer}>
+  //       <div className={styles.opportunityContainerHeader}>
+  //         <div 
+  //           style={{ 
+  //             background: selectedCategory.color,
+  //             boxShadow: `0 0 15px ${selectedCategory.color}60`
+  //           }}
+  //         >
+  //           {selectedCategory.icon}
+  //         </div>
+  //         <b>
+  //           oportunidades encontradas en {selectedCategory.name.toLowerCase()}
+  //         </b>
+  //       </div>
 
+  //       <div className={styles.opportunityContainerContent}>
+
+  //         <div className={styles.opportunityContainerItem}>
+
+  //           <div className={styles.opportunityContainerImage}>
+  //             image not found
+  //           </div>
+
+  //           <div className={styles.opportunityContainerActions}>
+  //             <button>
+  //               <IconDelete />
+  //             </button>
+  //             <button>
+  //               <IconMap /> chat
+  //             </button>
+  //             <button>
+  //               <IconContact />
+  //             </button>
+  //             <button>
+  //               <IconMagic />
+  //             </button>
+  //             <button>
+  //               <IconUpload />
+  //             </button>
+  //             <button>
+  //               <IconNew />
+  //             </button>
+  //             <button>
+  //               <IconAlert />
+  //             </button>
+  //           </div>
+  //           <div className={styles.opportunityContainerTitle}>
+  //             <b>
+  //               Audi A4 2019 oportunidad única
+  //             </b>
+  //             <b>
+  //               €28.500
+  //             </b>
+  //           </div>
+  //           <p>
+  //             Audi A4 con mantenimiento completo, único propietario, 100.000 km, 2019
+  //           </p>
+  //           <ul>
+  //             <li>
+  //               bmw,
+  //             </li>
+  //             <li>
+  //               sedán
+  //             </li>
+  //             <li>
+  //               automático, diesel
+  //             </li>
+  //           </ul>
+  //           <div className={styles.opportunityContainerFooter}>
+  //             <span>
+  //               hace 15 minutos
+  //             </span>
+  //             <span>
+  //               autoocasion.com
+  //             </span>
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   )
+  // }
+
+
+  const [_categories, _setCategories] = useState([{
+    icon: <IconCategoryWeb />,
+    type: 'web',
+    name: 'Página web',
+    data: [1, 2],
+    stats: [{
+      value: '1.2M',
+      label: 'Páginas seguidas'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }, {
+    icon: <IconCategoryNew />,
+    type: 'new',
+    name: 'Noticias',
+    data: [1, 2],
+    stats: [{
+      value: '1.2M',
+      label: 'Noticias seguidas'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }, {
+    icon: <IconCategoryImage />,
+    type: 'image',
+    name: 'Imágenes',
+    data: [1, 2, 3, 4],
+    stats: [{
+      value: '1.2M',
+      label: 'Imágenes seguidas'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }, {
+    icon: <IconCategoryVideo />,
+    type: 'video',
+    name: 'Vídeos',
+    data: [1, 2, 3, 4],
+    stats: [{
+      value: '1.2M',
+      label: 'Vídeos seguidos'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }, {
+    icon: <IconCategoryStock />,
+    type: 'stock',
+    name: 'Stock',
+    data: [1, 2, 3, 4],
+    stats: [{
+      value: '1.2M',
+      label: 'Stock seguidas'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }, {
+    icon: <IconCategoryOpportunity />,
+    type: 'opportunity',
+    name: 'Oportunidades',
+    data: [1],
+    stats: [{
+      value: '1.2M',
+      label: 'Oportunidades seguidas'
+    }, {
+      value: '543',
+      label: 'resultados'
+    }],
+    categories: [{
+      name: 'Calentadores',
+      value: 'calentadores'
+    }, {
+      name: 'Híbrido',
+      value: 'hibrido'
+    }, {
+      name: 'Eléctrico',
+      value: 'electrico'
+    }]
+  }])
 
   return (
     <div className={styles.popUpNewsContainer}>
@@ -680,8 +827,130 @@ const PopUpNews = ({ }) => {
       </div>
 
       <CategoryContainer />
-      <SearchContainer />
-      <OpportunityContainer />
+
+
+      <div className={styles.items}>
+        <div className={styles.itemsHistory}>
+          <span>
+            Historial de búsqueda:
+          </span>
+          <ul>
+            <li>
+              Viaje
+            </li>
+            <li>
+              Vivienda
+            </li>
+            <li>
+              Compras
+            </li>
+            <li>
+              Vehículo
+            </li>
+          </ul>
+        </div>
+        <div className={styles.itemsSearch}>
+          <textarea placeholder="Start writing what your are looking for.." />
+          <div className={styles.itemsSearchButtons}>
+            <button>
+              <IconSound />
+            </button>
+            <button>
+              <IconNoSound />
+            </button>
+            <button>
+              <IconMicro />
+            </button>
+            <button>
+              <IconWaves />
+            </button>
+            <button>
+              <IconArrowUp />
+            </button>
+          </div>
+        </div>
+        <div className={styles.itemsCategories}>
+          <ul>
+            <li>
+              Todo
+              <label>
+                0
+              </label>
+            </li>
+            <li>
+              Web
+            </li>
+            <li className={styles.active}>
+              Noticias
+            </li>
+            <li>
+              Imagenes
+            </li>
+            <li>
+              Vídeos
+            </li>
+            <li>
+              Oportunidades
+            </li>
+          </ul>
+        </div>
+        <div className={styles.itemsContainer}>
+          {_categories.map((item, index) => (
+            <div key={index} className={styles.categoryContainer}>
+              <div className={styles.info}>
+                <div>
+                  {item.icon}
+                </div>
+                <b>
+                  {item.name}
+                </b>
+              </div>
+              <div className={styles.stats}>
+                {item.stats.map((stat, index) => (
+                  <div key={index}>
+                    <span>
+                      {stat.value}
+                    </span>
+                    ·
+                    <span>
+                      {stat.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <span className={styles.results}>
+                Aproximadamente 44.444 resultados (0.23s)
+              </span>
+              <div className={styles.labels}>
+                <ul>
+                  {item.categories.map((category, index) => (
+                    <li key={index}>
+                      {category.name}
+                      <button>
+                        <IconDelete />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className={styles.section}>
+                {item.data.map((element, index) => (
+                  <>
+                    {item.type === 'web' && <WebComponent element={element} />}
+                    {item.type === 'new' && <NewComponent element={element} />}
+                    {item.type === 'image' && <ImageComponent element={element} />}
+                    {item.type === 'video' && <VideoComponent element={element} />}
+                    {item.type === 'stock' && <StockComponent element={element} />}
+                    {item.type === 'opportunity' && <OpportunityComponent element={element} />}
+                  </>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* <SearchContainer /> */}
+      {/* <OpportunityContainer /> */}
     </div>
 
   )

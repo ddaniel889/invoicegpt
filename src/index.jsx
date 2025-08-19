@@ -58,9 +58,9 @@ import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
 
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 
-import NewsView from "./views/Dashboard/screens/News/News.jsx";
+import NewsViewer from "./views/Dashboard/screens/News/NewsViewer.jsx";
 // import HelpView from "./views/Dashboard/screens/Help/Help.jsx";
-import ScrapView from "./views/Dashboard/screens/ScrapView/ScrapView.jsx";
+// import ScrapView from "./views/Dashboard/screens/ScrapView/ScrapView.jsx";
 
 import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 
@@ -250,12 +250,12 @@ const Layout = () => {
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
           {/* <Route path="/demo" element={<PanelTemplateWrapper isOpenChat={true}><TableSkeleton2 /></PanelTemplateWrapper>} /> */}
-          <Route path="/scrap" element={<PanelTemplateWrapper><ScrapView /></PanelTemplateWrapper>}></Route>
+          {/* <Route path="/scrap" element={<PanelTemplateWrapper><ScrapView /></PanelTemplateWrapper>}></Route> */}
 
           <Route path="/help" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
           <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
-          <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
-          <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
+          <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
+          <Route path="/news/*" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/home/accept-invite/:workspaceId/settings/workspace" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>

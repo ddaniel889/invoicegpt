@@ -508,6 +508,27 @@ const assistantPrompt = async ({
       scrapId,
     } = conf
 
+    // Interlocutors:
+    // - Whatsapp
+    // - Gmail
+    // - OpenAi
+    // - FacturaGPT
+
+    // El tema de la conversación es sobre:
+    //  - Conectar una API de whatsapp, usa conectando..
+    //  - Analizar el número de whatsapp, estoy conectado haciendo una lista
+    //  - Hablar con OpenAi para analizar las conversaciones
+    //  - Usar OpenAi para crear una tabla de datos
+    //  - Pedir conectarte a Gmail para analizar mensajes
+    //  - Analizar con OpenAi los datos del email
+    //  - Conectar a la plataforma de FacturaGPT
+
+    const num = prompt?.num || 20
+
+    const interlocutors = prompt?.interlocutors || ['PDF', 'Tu del futuro']
+
+    const kpis = prompt?.kpis || []
+
     const systemPrompt = [{
       role: 'system',
       content: `
@@ -535,22 +556,13 @@ const assistantPrompt = async ({
       Utiliza el formato de guión profesional y asegúrate de que la conversación sea natural y fluida.
       Los timestamps deben ser coherentes con la duración total calculada.
 
-      Número de mensajes: 20
+      Número máximo de mensajes: ${num}
 
-      Interlocutors:
-      - Whatsapp
-      - Gmail
-      - OpenAi
-      - FacturaGPT
+      Interlocutores:
+      ${interlocutors.map((interlocutor) => `- ${interlocutor}`).join('\n')}
 
       El tema de la conversación es sobre:
-       - Conectar una API de whatsapp, usa conectando..
-       - Analizar el número de whatsapp, estoy conectado haciendo una lista
-       - Hablar con OpenAi para analizar las conversaciones
-       - Usar OpenAi para crear una tabla de datos
-       - Pedir conectarte a Gmail para analizar mensajes
-       - Analizar con OpenAi los datos del email
-       - Conectar a la plataforma de FacturaGPT
+      ${kpis.map((kpi) => `- ${kpi}`).join('\n')}
       `
     }]
 
@@ -567,7 +579,6 @@ const assistantPrompt = async ({
     })
 
 
-    console.log('response', response)
     const content_value = extractCodeBlocks(response.data.choices[0].message.content)
     // const json = JSON.parse(content_value[1])
     
@@ -584,6 +595,7 @@ const assistantPrompt = async ({
         userId,
         agentId,
         chatId,
+        scrapId
       }
     })
 

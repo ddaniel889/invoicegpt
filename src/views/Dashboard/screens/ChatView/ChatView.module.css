@@ -58,7 +58,7 @@
 
 .chatMainWithRightPanel {
   display: flex;
-  width: calc(100% - 360px);
+  width: calc(100%);
 }
 
 .chatMainFullWidth {

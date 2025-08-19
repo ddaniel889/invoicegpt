@@ -1,11 +1,12 @@
 import React from 'react';
 
 import ApiPage from './ApiPage/ApiPage';
-import ScrapingContainer from './ScrapingContainer/ScrapingContainer';
+// import ScrapingContainer from './ScrapingContainer/ScrapingContainer';
 import FileExplorer from './FileExplorer/FileExplorer';
 import HighlightedText from './HighlightedText/HighlightedText';
 import ViewerContainer from './ViewerContainer/ViewerContainer';
 
+import MeetScraping from './MeetScraping/bot';
 import MessageBluetooth from './MessageBluetooth/MessageBluetooth';
 import MessageWatch from './MessageWatch/MessageWatch';
 import MessageLocation from './MessageLocation/MessageLocation';
@@ -30,7 +31,14 @@ import MessageHelper from './MessageHelper/MessageHelper';
 import MessageComingSoon from './MessageComingSoon/MessageComingSoon';
 
 
-const Meet = ({ type, message, setMessages, messageContainerRef, conf }) => {
+const Meet = ({ 
+  type, 
+  message, 
+  setMessages, 
+  messageContainerRef, 
+  conf,
+  insertMessage,
+}) => {
   return (
     <>
       {/* {type === 'api' && <ApiPage
@@ -50,10 +58,10 @@ const Meet = ({ type, message, setMessages, messageContainerRef, conf }) => {
         message={message}
         messageContainerRef={messageContainerRef}
       />}
-      {/* {type === 'scraping' && <ScrapingContainer
+      {type === 'scraping' && <MeetScraping
         message={message}
         messageContainerRef={messageContainerRef}
-      />} */}
+      />}
       {type === 'app' && <FileExplorer
         appData={message.text}
         onFileUpdate={() => { }}
@@ -92,6 +100,8 @@ const Meet = ({ type, message, setMessages, messageContainerRef, conf }) => {
       />}
       {type === 'graph' && <MessageGraph
         message={message}
+        insertMessage={insertMessage}
+        conf={conf}
       />}
       {type === 'table' && <MessageTable
         message={message}

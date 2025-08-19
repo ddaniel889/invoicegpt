@@ -6,11 +6,15 @@ import Upload from '../components/upload';
 import ActionHeader from '../components/actionHeader';
 import Checklist from '../components/checklist';
 
+import { ReactComponent as IconChecklist } from '../assets/icon-checklist.svg';
+
+import styles from './index.module.css';
+
 const ChecklistView = () => {
   return (
-    <div>
+    <div className={styles.container}>
       <ActionHeader
-        icon={<Icon />}
+        icon={<IconChecklist />}
         title={'CheckList'}
         subtitle={'Marcar o desmarcar una casilla'}
       />

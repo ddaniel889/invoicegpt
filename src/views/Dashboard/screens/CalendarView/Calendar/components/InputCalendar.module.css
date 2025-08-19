@@ -50,7 +50,7 @@
 .calendarPopup {
 	position: absolute;
 	top: 100%;
-	left: 0;
+	right: 0;
 	flex-direction: column;
 	z-index: 100;
 	background-color: white;

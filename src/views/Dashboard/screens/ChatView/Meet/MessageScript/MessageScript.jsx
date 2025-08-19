@@ -9,18 +9,18 @@ const MessageScript = ({ message, messageContainerRef }) => {
     const chatContainerRef = useRef(null);
 
     // Usar los datos dinámicos del script.js si están disponibles
-    console.log('MessageScript - message received:', message);
-    console.log('MessageScript - message.text:', message?.text);
-    console.log('MessageScript - message.text.data:', message?.text?.data);
+    // console.log('MessageScript - message received:', message);
+    // console.log('MessageScript - message.text:', message?.text);
+    // console.log('MessageScript - message.text.data:', message?.text?.data);
     
     // Los datos están en message.text.data según lo detectado
     const scriptData = message?.text?.data || message?.data?.data || message?.data;
     const allMessages = scriptData?.conversation || [];
     const interlocutors = scriptData?.interlocutors || [];
     
-    console.log('MessageScript - scriptData:', scriptData);
-    console.log('MessageScript - allMessages:', allMessages);
-    console.log('MessageScript - interlocutors:', interlocutors);
+    // console.log('MessageScript - scriptData:', scriptData);
+    // console.log('MessageScript - allMessages:', allMessages);
+    // console.log('MessageScript - interlocutors:', interlocutors);
     
     // Crear un mapa de interlocutores para facilitar el acceso
     const interlocutorsMap = interlocutors.reduce((acc, interlocutor) => {
@@ -72,13 +72,13 @@ const MessageScript = ({ message, messageContainerRef }) => {
     }, [messages]);
 
     // Debug effect para monitorear cambios en los datos
-    useEffect(() => {
-        console.log('MessageScript - Data changed, allMessages length:', allMessages.length);
-        console.log('MessageScript - Current scriptData:', scriptData);
-        if (allMessages.length > 0) {
-            console.log('MessageScript - First message:', allMessages[0]);
-        }
-    }, [scriptData, allMessages.length]);
+    // useEffect(() => {
+    //     console.log('MessageScript - Data changed, allMessages length:', allMessages.length);
+    //     console.log('MessageScript - Current scriptData:', scriptData);
+    //     if (allMessages.length > 0) {
+    //         console.log('MessageScript - First message:', allMessages[0]);
+    //     }
+    // }, [scriptData, allMessages.length]);
 
     useEffect(() => {
         if (currentMessageIndex >= allMessages.length || allMessages.length === 0) {

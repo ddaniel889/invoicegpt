@@ -8,8 +8,8 @@ import styles from "./NavbarNews.module.css";
 import { setTheme } from "../../../../slices/themeSlices";
 
 
-import { ReactComponent as IconArrowDown } from "../../screens/News/asset/icon-arrow-down.svg";
-import { ReactComponent as IconArrowUp } from "../../screens/News/asset/icon-arrow-up.svg";
+import { ReactComponent as IconArrowDown } from "../../screens/News/assets/icon-arrow-down.svg";
+import { ReactComponent as IconArrowUp } from "../../screens/News/assets/icon-arrow-up.svg";
 
 
 const NavbarNews = () => {
