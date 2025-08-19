@@ -8,7 +8,7 @@ import { ReactComponent as EduGptIcon } from "../../../assets/EduGPT.svg";
 import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGPT.svg";
 // Importaciones temporales para los nuevos GPTs (usando iconos existentes como placeholders)
 import { ReactComponent as AgroGptIcon } from "../../../assets/AgroGPT.svg";
-import { ReactComponent as TiendaGptIcon } from "../../../assets/TIendaGPT.svg";
+import { ReactComponent as TiendaGptIcon } from "../../../assets/TiendaGPT.svg";
 import { ReactComponent as SaludGptIcon } from "../../../assets/SaludGPT.svg";
 import { ReactComponent as DeporteGptIcon } from "../../../assets/DeporteGPT.svg";
 import { ReactComponent as TalentoGptIcon } from "../../../assets/TalentoGPT.svg";
@@ -30,31 +30,16 @@ import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 
-const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
+const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
   const [t] = useTranslation("Landing");
-
-  const solutionsPlatform = [
-    {
-      name: t("solutionsDevelopment"),
-      desc: t("solutionsDevelopmentDesc"),
-      icon: <SolutionsDevelopmentIcon />,
-    },
-   
-    {
-      name: t("technicalSupport"),
-      desc: t("technicalSupportDesc3"),
-      icon: <TechnicalSupport />,
-    },
-
-  ];
 
   const solutions = [
     {
-      name: "AgroGPT",
-      desc: t("agrogptDesc"),
-      btnText: t("agrogptBtnText"),
-      icon: <AgroGptIcon />,
-      url: "/go/agrogpt",
+      name: "ObraGPT",
+      desc: t("obragptDesc"),
+      btnText: t("obragptBtnText"),
+      icon: <ObraGptIcon />,
+      url: "/go/obragpt",
     },
     {
       name: "TiendaGPT",
@@ -64,11 +49,26 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       url: "/go/tiendagpt",
     },
     {
+      name: "HorecaGPT",
+      desc: t("horecagptDesc"),
+      btnText: t("horecagptBtnText"),
+      icon: <HorecaGptIcon />,
+      url: "/go/horecagpt",
+    },
+    {
       name: "SaludGPT",
       desc: t("saludgptDesc"),
       btnText: t("saludgptBtnText"),
       icon: <SaludGptIcon />,
       url: "/go/saludgpt",
+    },
+    //
+    {
+      name: "TurismoGPT",
+      desc: t("turismogptDesc"),
+      btnText: t("turismogptBtnText"),
+      icon: <TurismoGptIcon />,
+      url: "/go/turismogpt",
     },
     {
       name: "DeporteGPT",
@@ -78,69 +78,6 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       url: "/go/deportegpt",
     },
     {
-      name: "TalentoGPT",
-      desc: t("talentogptDesc"),
-      btnText: t("talentogptBtnText"),
-      icon: <TalentoGptIcon />,
-      url: "/go/talentogpt",
-    },
-    {
-      name: "ImmoGPT",
-      desc: t("immogptDesc"),
-      btnText: t("immogptBtnText"),
-      icon: <ImmoGptIcon />,
-      url: "/go/immogpt",
-    },
-    {
-      name: "ObraGPT",
-      desc: t("obragptDesc"),
-      btnText: t("obragptBtnText"),
-      icon: <ObraGptIcon />,
-      url: "/go/obragpt",
-    },
-    {
-      name: "LogísticaGPT",
-      desc: t("logisticagptDesc"),
-      btnText: t("logisticagptBtnText"),
-      icon: <LogisticaGptIcon />,
-      url: "/go/logisticagpt",
-    },
-    {
-      name: "StartupGPT",
-      desc: t("startupgptDesc"),
-      btnText: t("startupgptBtnText"),
-      icon: <StartupGptIcon />,
-      url: "/go/startupgpt",
-    },
-    {
-      name: "IndustriaGPT",
-      desc: t("industriagptDesc"),
-      btnText: t("industriagptBtnText"),
-      icon: <IndustriaGptIcon />,
-      url: "/go/industriagpt",
-    },
-    {
-      name: "HorecaGPT",
-      desc: t("horecagptDesc"),
-      btnText: t("horecagptBtnText"),
-      icon: <HorecaGptIcon />,
-      url: "/go/horecagpt",
-    },
-    {
-      name: "EventosGPT",
-      desc: t("eventosgptDesc"),
-      btnText: t("eventosgptBtnText"),
-      icon: <EventosGptIcon />,
-      url: "/go/eventosgpt",
-    },
-    {
-      name: "TurismoGPT",
-      desc: t("turismogptDesc"),
-      btnText: t("turismogptBtnText"),
-      icon: <TurismoGptIcon />,
-      url: "/go/turismogpt",
-    },
-    {
       name: "ReciboGPT",
       desc: t("recibogptDesc"),
       btnText: t("recibogptBtnText"),
@@ -148,11 +85,19 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       url: "/go/recibogpt",
     },
     {
-      name: "AutoGPT",
-      desc: t("autogptDesc"),
-      btnText: t("autogptBtnText"),
-      icon: <AutoGptIcon />,
-      url: "/go/autogpt",
+      name: "AgroGPT",
+      desc: t("agrogptDesc"),
+      btnText: t("agrogptBtnText"),
+      icon: <AgroGptIcon />,
+      url: "/go/agrogpt",
+    },
+
+    {
+      name: "EventosGPT",
+      desc: t("eventosgptDesc"),
+      btnText: t("eventosgptBtnText"),
+      icon: <EventosGptIcon />,
+      url: "/go/eventosgpt",
     },
     {
       name: "EduGPT",
@@ -169,11 +114,32 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       url: "/go/hogargpt",
     },
     {
+      name: "LogísticaGPT",
+      desc: t("logisticagptDesc"),
+      btnText: t("logisticagptBtnText"),
+      icon: <LogisticaGptIcon />,
+      url: "/go/logisticagpt",
+    },
+    {
+      name: "ImmoGPT",
+      desc: t("immogptDesc"),
+      btnText: t("immogptBtnText"),
+      icon: <ImmoGptIcon />,
+      url: "/go/immogpt",
+    },
+    {
       name: "LegalGPT",
       desc: t("legalgptDesc"),
       btnText: t("legalgptBtnText"),
       icon: <LegalGptIcon />,
       url: "/go/legalgpt",
+    },
+    {
+      name: "TalentoGPT",
+      desc: t("talentogptDesc"),
+      btnText: t("talentogptBtnText"),
+      icon: <TalentoGptIcon />,
+      url: "/go/talentogpt",
     },
     {
       name: "FinanzasGPT",
@@ -183,71 +149,105 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       url: "/go/finanzasgpt",
     },
     {
-      name: t('configuration'),
+      name: "AutoGPT",
+      desc: t("autogptDesc"),
+      btnText: t("autogptBtnText"),
+      icon: <AutoGptIcon />,
+      url: "/go/autogpt",
+    },
+    {
+      name: "IndustriaGPT",
+      desc: t("industriagptDesc"),
+      btnText: t("industriagptBtnText"),
+      icon: <IndustriaGptIcon />,
+      url: "/go/industriagpt",
+    },
+
+    {
+      name: "InnovaGPT",
+      desc: t("innovagptDesc"),
+      btnText: t("innovagptBtnText"),
+      icon: <StartupGptIcon />,
+      url: "/go/innovagpt",
+    },
+
+    {
+      name: t("configuration"),
       desc: t("configurationDesc"),
       btnText: t("configurationBtnText"),
       icon: <ConfigurationIcon />,
       url: "/go/configuration",
     },
-   
   ];
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   return (
-    <div className={styles.solutionsContainer} style={{
-      display:showSolutions && 'flex'
-    }}>
-    
+    <div
+      className={styles.solutionsContainer}
+      style={{
+        display:showSolutions && 'flex'
+        // display: true && "flex",
+      }}
+    >
+      <div className={styles.container}>
+        <div className={styles.content}>
+          {isMobile && (
+            <HeaderCard
+              setState={setShowSolutions}
+              title={t("solutions")}
+              headerStyle={{
+                width: "100%",
+                padding: "0",
+                position: "initial",
+              }}
+            ></HeaderCard>
+          )}
+          <div className={styles.headerSolution}>
+            <p>{t("successStories")}</p>
+            <span>{t("solutionRespondsDayToDay")}</span>
+          </div>
 
-    <div className={styles.container}>
-    <div className={styles.content}>
-      {isMobile && (
-
-        <HeaderCard
-        setState={setShowSolutions}
-        title={t('solutions')}
-        headerStyle={{
-          width: "100%",
-          padding: "0",
-          position:"initial"
-        }}
-        ></HeaderCard>
-      )}
-      <div className={styles.headerSolution}>
-         <p>{t("successStories")}</p>
-        <span>{t("solutionRespondsDayToDay")}</span>
-      </div>
-
-        <div className={styles.solutionsList}>
-          {solutions.map((solution, index) => (
-            <div 
-            key={index} 
-            className={`${styles.solutionCard} ${solution.name === t('configuration') && styles.configurationCard}`}
-             onClick={(e) => {
-              e.stopPropagation()
-               setShowSolutions(false)
-              navigate(solution.url)
-             }}
-             >
-              <div className={styles.infoSolution}>
-                <div className={styles.icon}>{solution.icon}</div>
-                <h3>{solution.name} {solution.name === t('configuration') && <StarPlusIcon  className={styles.starPlusIcon}/>}</h3>
+          <div className={styles.solutionsList}>
+            {solutions.map((solution, index) => (
+              <div
+                key={index}
+                className={`${styles.solutionCard} ${solution.name === t("configuration") && styles.configurationCard}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSolutions(false);
+                  navigate(solution.url);
+                }}
+              >
+                <div className={styles.infoSolution}>
+                  <div className={styles.icon}>{solution.icon}</div>
+                  <h3>
+                    {solution.name}{" "}
+                    {solution.name === t("configuration") && (
+                      <StarPlusIcon className={styles.starPlusIcon} />
+                    )}
+                  </h3>
+                </div>
+                <p>{solution.desc}</p>
+                {/* {solution.name !== t("configuration") && ( */}
+                  <Button
+                    headerStyle={{
+                      padding: "5px",
+                      fontSize: "13px",
+                      ...(solution.name === t("configuration") && {
+                        backgroundColor:"#71C1AE",
+                        color:"#FFFFFF"
+                      }),
+                    }}
+                  >
+                    {solution.btnText}
+                  </Button>
+                {/* )} */}
               </div>
-              <p>{solution.desc}</p>
-            {solution.name !== t('configuration') && (
-              <Button headerStyle={{
-                padding:"5px",
-                fontSize:"13px"
-              }}>
-                {solution.btnText}
-              </Button>
-            )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* <div className={styles.content}>
+        {/* <div className={styles.content}>
      
       <div className={styles.headerSolution}>
          <p>{t("infrastructureAndSupport")}</p>
@@ -272,7 +272,7 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
           ))}
         </div>
       </div> */}
-    </div>
+      </div>
     </div>
   );
 };
