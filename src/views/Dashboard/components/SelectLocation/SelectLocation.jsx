@@ -42,6 +42,7 @@ const SelectLocation = ({
 
   const { user } = useSelector((state) => state.user);
   const { userFiles } = useSelector((state) => state.scaleway);
+  
   const [isClosing, setIsClosing] = useState(false);
   const [expandedPaths, setExpandedPaths] = useState(new Set());
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
@@ -90,11 +91,10 @@ const SelectLocation = ({
       return newSet;
     });
   };
-  useCloseOnEsc(onClose)
 
 
 
-
+  
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
@@ -261,6 +261,12 @@ const SelectLocation = ({
       console.error("Error in handleUploadFile:", error);
     }
   };
+  
+  useCloseOnEsc(onClose)
+
+
+
+
 
   return (
     <div

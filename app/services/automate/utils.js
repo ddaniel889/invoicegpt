@@ -668,6 +668,9 @@ const assistantAgent = async ({
         emotionalLanguage = 50,
       } = agent || {}
 
+
+      const arr = []
+
       const systemPrompt = [{
         role: 'user',
         content: `
@@ -677,6 +680,7 @@ ${prompt}
 
 **CONFIGURACIÓN DE PERSONALIDAD DEL INTERLOCUTOR (Escala 0-100%, por defecto 50%)**
 
+${arr}
 - **Tono (${tone || 50}%)**: Ajusta el estilo general del lenguaje
   - 0-20%: Muy directo y desenfadado
   - 21-40%: Informal y cercano

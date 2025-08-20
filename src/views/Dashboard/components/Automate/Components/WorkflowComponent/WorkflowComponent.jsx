@@ -65,53 +65,53 @@ const WorkflowComponent = ({
   toggleChatSettings,
   setToggleChatSettings
 }) => {
-    const { t } = useTranslation();
-    const [showContent, setShowContent] = useState({
-        info1: false,
-      });
-      
-      const [showSelectOutputLocation, setShowSelectOutputLocation] =
-      useState(false);
-      const [selectedAutomates,setSelectedAutomates] = useState([])
+  const { t } = useTranslation();
+  const [showContent, setShowContent] = useState({
+    info1: false,
+  });
 
-      
+  const [showSelectOutputLocation, setShowSelectOutputLocation] =
+    useState(false);
+  const [selectedAutomates, setSelectedAutomates] = useState([])
+
+
   const iconComponents = {
-    "Telematel": <TelematelIcon/>,
-    "Google Sheets": <GoogleSheetsIcon/>,
-    "XML": <XMLIcon/>,
-    "Odoo": <OdooIcon/>,
-    "Wolters": <WoltersIcon/>,
-    "Notificaciones Whatsapp": <WhatsAppIcon/>,
-    "Agencia Tributaria": <AgencyIcon/>,
-    "FTP": <FTPIcon/>,
-    "Holded": <HoldedIcon/>,
-    "esPúblico Gestiona": <EsPublico/>,
-    "Gmail": <GmailIcon/>,
-    "Outlook": <OutlookIcon/>,
-    "SMTP": <EmailIcon/>,
-    "Google Drive": <DriveIcon/>,
-    "Dropbox": <DropboxIcon/>,
-    "WhatsApp": <WhatsAppIcon/>,
-    "Sharepoint": <SharepointIcon/>,
-    "One Drive": <OneDriveIcon/>,
+    "Telematel": <TelematelIcon />,
+    "Google Sheets": <GoogleSheetsIcon />,
+    "XML": <XMLIcon />,
+    "Odoo": <OdooIcon />,
+    "Wolters": <WoltersIcon />,
+    "Notificaciones Whatsapp": <WhatsAppIcon />,
+    "Agencia Tributaria": <AgencyIcon />,
+    "FTP": <FTPIcon />,
+    "Holded": <HoldedIcon />,
+    "esPúblico Gestiona": <EsPublico />,
+    "Gmail": <GmailIcon />,
+    "Outlook": <OutlookIcon />,
+    "SMTP": <EmailIcon />,
+    "Google Drive": <DriveIcon />,
+    "Dropbox": <DropboxIcon />,
+    "WhatsApp": <WhatsAppIcon />,
+    "Sharepoint": <SharepointIcon />,
+    "One Drive": <OneDriveIcon />,
   };
 
   const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
     setConfiguration(prev => {
       const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
-  
+
       if (index !== null && updatedLabels[index]) {
         const label = { ...updatedLabels[index] };
-  
+
         if (filterIndex !== null && Array.isArray(label.filters)) {
           const updatedFilters = [...label.filters];
           const filter = { ...updatedFilters[filterIndex] };
-  
+
           // ✅ Soporte toggle para 'variables' en filtros
           if (field === "variables") {
             const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
             const exists = currentArray.some(v => v._id === value._id);
-  
+
             filter.variables = exists
               ? currentArray.filter(v => v._id !== value._id)
               : [...currentArray, value];
@@ -119,7 +119,7 @@ const WorkflowComponent = ({
             // Resto de campos normales en filtros
             filter[field] = value;
           }
-  
+
           updatedFilters[filterIndex] = filter;
           label.filters = updatedFilters;
         }
@@ -127,15 +127,15 @@ const WorkflowComponent = ({
         else if (["plainTextLabels", "labels", "variables"].includes(field)) {
           label[field] = value;
         }
-  
+
         updatedLabels[index] = label;
-  
+
         return {
           ...prev,
           labels: updatedLabels
         };
       }
-  
+
       // ✅ Fallback global
       return {
         ...prev,
@@ -143,9 +143,10 @@ const WorkflowComponent = ({
       };
     });
   };
+
   return (
     <div>
-         <HeaderFormsComponent
+      <HeaderFormsComponent
         selectedEmailConnection={configuration?.selectedEmailConnection}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
@@ -160,70 +161,70 @@ const WorkflowComponent = ({
         type={type}
         handleConfigurationChange={handleConfigurationChange}
         CustomDropdownOptionStyles={{
-          maxWidth: "250px", 
+          maxWidth: "250px",
           width: "unset",
         }}
         toggleChatSettings={toggleChatSettings}
         setToggleChatSettings={setToggleChatSettings}
       />
-
-{toggleChatSettings  == 'setting' ? (
+hello workflow
+      {toggleChatSettings == 'setting' ? (
         <>
-         <ConfigDataKey
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        setShowSelectOutputLocation={setShowSelectOutputLocation}
-        typeContent={typeContent}
-        type={type}
-        formAutomateContainerRef={formAutomateContainerRef}
-        close={close}
-        setIsModalAutomate={setIsModalAutomate}
-        setHideAutomate={setHideAutomate}
-        typeVariableModal={typeVariableModal}
-        setTypeVariableModal={setTypeVariableModal}
-        showVariableListModal={showVariableListModal}
-        setShowVariableListModal={setShowVariableListModal}
-        showVariableModal={showVariableModal}
-        setShowVariableModal={setShowVariableModal}
-        setRoleAutomate={setRoleAutomate}
-        setSelectedAutomates={setSelectedAutomates}
-        selectedAutomates={selectedAutomates}
-        onlyShowConfigDataKey={true}
-      />
-     
-<CustomAgent 
-configuration={configuration}
-handleConfigurationChange={handleConfigurationChange}
-formAutomateContainerRef={formAutomateContainerRef}
-setShowCategory={setShowCategory}
-setShowGmailModalAddConnection={handleModalAddConnection}
-/> 
+          <ConfigDataKey
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            setShowSelectOutputLocation={setShowSelectOutputLocation}
+            typeContent={typeContent}
+            type={type}
+            formAutomateContainerRef={formAutomateContainerRef}
+            close={close}
+            setIsModalAutomate={setIsModalAutomate}
+            setHideAutomate={setHideAutomate}
+            typeVariableModal={typeVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+            showVariableListModal={showVariableListModal}
+            setShowVariableListModal={setShowVariableListModal}
+            showVariableModal={showVariableModal}
+            setShowVariableModal={setShowVariableModal}
+            setRoleAutomate={setRoleAutomate}
+            setSelectedAutomates={setSelectedAutomates}
+            selectedAutomates={selectedAutomates}
+            onlyShowConfigDataKey={true}
+          />
 
-        <SaveProcessDocument
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        setShowCategory={setShowCategory}
-        formAutomateContainerRef={formAutomateContainerRef}
-        typeVariableModal={typeVariableModal}
-        setTypeVariableModal={setTypeVariableModal}
-        showVariableListModal={showVariableListModal}
-        setShowVariableListModal={setShowVariableListModal}
-        showVariableModal={showVariableModal}
-        setShowVariableModal={setShowVariableModal}
-      />
+          <CustomAgent
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
+            setShowCategory={setShowCategory}
+            setShowGmailModalAddConnection={handleModalAddConnection}
+          />
+
+          <SaveProcessDocument
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            setShowCategory={setShowCategory}
+            formAutomateContainerRef={formAutomateContainerRef}
+            typeVariableModal={typeVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+            showVariableListModal={showVariableListModal}
+            setShowVariableListModal={setShowVariableListModal}
+            showVariableModal={showVariableModal}
+            setShowVariableModal={setShowVariableModal}
+          />
           <FileInputNotification
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          formAutomateContainerRef={formAutomateContainerRef}
-          setShowCategory={setShowCategory}
-          setShowGmailModalAddConnection={handleModalAddConnection}
-        />
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
+            setShowCategory={setShowCategory}
+            setShowGmailModalAddConnection={handleModalAddConnection}
+          />
         </>
-      ):
-      (
-        <ChatAutomate type={type} configuration={configuration}/>
-        
-      )
+      ) :
+        (
+          <ChatAutomate type={type} configuration={configuration} />
+
+        )
       }
     </div>
   )

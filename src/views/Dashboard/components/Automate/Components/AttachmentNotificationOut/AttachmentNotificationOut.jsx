@@ -33,34 +33,30 @@ const getIcon = (value) => {
 
 const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
   const [t] = useTranslation("AutomatesComponent");
+
+  const dispatch = useDispatch();
+
+  
+  const { user } = useSelector((state) => state.user);
+  
+  const { loadingImportConnectionAttachment } = useSelector(
+    (state) => state.automate
+  );
+
+
   const [loading, setLoading] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [localAttachments, setLocalAttachments] = useState([]);
   const [showChilds, setShowChilds] = useState(false);
-  const { loadingImportConnectionAttachment } = useSelector(
-    (state) => state.automate
-  );
-  const dispatch = useDispatch();
 
 
-  const { user } = useSelector((state) => state.user);
+  const displayAttachments = showAll
+    ? localAttachments
+    : localAttachments.slice(0, 2);
+
   const userLocalStorage = localStorage.getItem("user");
   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
-
-  useEffect(() => {
-    const dataFromAttachment = [...attachments];
-
-    setLocalAttachments(dataFromAttachment);
-  }, [attachments]);
-
-
-
-  useEffect(() => {
-    if (!loadingImportConnectionAttachment) {
-      setLoading(false);
-    }
-  }, [loadingImportConnectionAttachment]);
 
   const parseDateToMonth = (date) => {
     const now = new Date();
@@ -82,11 +78,18 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
     return `${t("ago")} ${years} ${t("years")}`;
   };
 
+  useEffect(() => {
+    const dataFromAttachment = [...attachments];
 
-  const displayAttachments = showAll
-    ? localAttachments
-    : localAttachments.slice(0, 2);
+    setLocalAttachments(dataFromAttachment);
+  }, [attachments]);
 
+
+  useEffect(() => {
+    if (!loadingImportConnectionAttachment) {
+      setLoading(false);
+    }
+  }, [loadingImportConnectionAttachment]);
 
 
   return (

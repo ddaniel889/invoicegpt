@@ -61,6 +61,9 @@ const ConfigDataKey = ({
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
+  const dispatch = useDispatch();
+
+
   const [labels, setLabels] = useState([]);
   const [teamCheckboxes, setTeamCheckboxes] = useState({
     team1: false,
@@ -88,7 +91,6 @@ const ConfigDataKey = ({
     info9: false,
   });
 
-  const dispatch = useDispatch();
 
   const [selectedImages, setSelectedImages] = useState([]);
   const [automateSelected, setAutomateSelected] = useState([]);
@@ -118,6 +120,56 @@ const ConfigDataKey = ({
   const isScrollingRef = useRef(false);
   const { userAutomations } = useSelector((state) => state.automate);
 
+
+  const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
+  const [searchInputValue, setSearchInputValue] = useState("");
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
+  const wrapperRef = useRef();
+  const searchInputRef = useRef(null);
+  const inputRef = useRef(null);
+
+
+  useFocusShortcut(searchInputRef, "/");
+
+
+
+  const handleDivClick = () => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  };
+
+
+  const getSelectedAutomation = async () => {
+    const res = await dispatch(getSelectedAutomationsAction({ ids: configuration?.automateSelected }))
+    setSelectedAutomates(res.payload.data)
+  }
+
+  const handleSetShowContent = (infoNumber) => {
+    setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
+    handleConfigurationChange("showContentSelectInfoToProcess", {
+      ...showContent,
+      [infoNumber]: !showContent[infoNumber],
+    });
+  };
+ 
+
+
+  useEffect(() => {
+    const disableScroll = (event) => {
+      if (isScrollingRef.current) {
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener("wheel", disableScroll, { passive: false });
+
+    return () => {
+      window.removeEventListener("wheel", disableScroll);
+    };
+  }, []);
+
   useEffect(() => {
     if (userAutomations.length > 0) {
       const automateSelected = userAutomations?.filter((automate) => {
@@ -135,25 +187,13 @@ const ConfigDataKey = ({
     }
   }, [userAutomations]);
 
-  useEffect(() => {
-    const disableScroll = (event) => {
-      if (isScrollingRef.current) {
-        event.preventDefault();
-      }
-    };
 
-    window.addEventListener("wheel", disableScroll, { passive: false });
-
-    return () => {
-      window.removeEventListener("wheel", disableScroll);
-    };
-  }, []);
 
   useEffect(() => {
     if (
       configuration?.selectedImages?.length > 0 &&
       JSON.stringify(configuration.selectedImages) !==
-        JSON.stringify(selectedImages)
+      JSON.stringify(selectedImages)
     ) {
       setSelectedImages(configuration.selectedImages);
     }
@@ -163,7 +203,7 @@ const ConfigDataKey = ({
     if (
       configuration?.teamCheckboxes &&
       JSON.stringify(configuration?.teamCheckboxes) !==
-        JSON.stringify(teamCheckboxes)
+      JSON.stringify(teamCheckboxes)
     ) {
       setTeamCheckboxes(configuration?.teamCheckboxes);
     }
@@ -173,7 +213,7 @@ const ConfigDataKey = ({
     if (
       configuration?.checkBoxFromOutput &&
       JSON.stringify(configuration?.checkBoxFromOutput) !==
-        JSON.stringify(checkBoxFromOutput)
+      JSON.stringify(checkBoxFromOutput)
     ) {
       setCheckBoxFromOutput(configuration?.checkBoxFromOutput);
     }
@@ -183,7 +223,7 @@ const ConfigDataKey = ({
     if (
       configuration?.showContentSelectInfoToProcess &&
       JSON.stringify(configuration?.showContentSelectInfoToProcess) !==
-        JSON.stringify(showContent)
+      JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentSelectInfoToProcess);
     } else if (
@@ -228,19 +268,11 @@ const ConfigDataKey = ({
     }
   }, [configuration?.labels]);
 
-  const handleSetShowContent = (infoNumber) => {
-    setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
-    handleConfigurationChange("showContentSelectInfoToProcess", {
-      ...showContent,
-      [infoNumber]: !showContent[infoNumber],
-    });
-  };
-
   useEffect(() => {
     if (
       configuration.dataFacturaConcepto &&
       JSON.stringify(configuration.dataFacturaConcepto) !==
-        JSON.stringify(dataCategoryConcept)
+      JSON.stringify(dataCategoryConcept)
     ) {
       setDataCategoryConcept({
         ...dataCategoryConcept,
@@ -255,27 +287,16 @@ const ConfigDataKey = ({
     dispatch(setFilteredAutomateSelected(configuration?.automateSelected));
   }, [configuration.automateSelected]);
 
-  const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
-
   useEffect(() => {
     if (
       configuration?.aplicationOffsetTime &&
       JSON.stringify(configuration?.aplicationOffsetTime) !==
-        JSON.stringify(aplicationOffsetTime)
+      JSON.stringify(aplicationOffsetTime)
     ) {
       setAplicationOffsetTime(configuration?.aplicationOffsetTime);
     }
   }, [configuration?.aplicationOffsetTime]);
-  const wrapperRef = useRef();
-  const [searchInputValue, setSearchInputValue] = useState("");
-  const inputRef = useRef(null);
-  const [isInputFocused, setIsInputFocused] = useState(false);
 
-  const handleDivClick = () => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -292,20 +313,13 @@ const ConfigDataKey = ({
 
 
 
-  const getSelectedAutomation = async () => {
-   const res = await dispatch(getSelectedAutomationsAction({ids:configuration?.automateSelected}))
-   setSelectedAutomates(res.payload.data)
-  }
 
   useEffect(() => {
-    
-    getSelectedAutomation()
-  
-  }, [configuration?.automateSelected])
-  
-  const searchInputRef = useRef(null);
 
-  useFocusShortcut(searchInputRef, "/");
+    getSelectedAutomation()
+
+  }, [configuration?.automateSelected])
+
 
 
   return (
@@ -335,7 +349,7 @@ const ConfigDataKey = ({
             style={{
               transform: showContent.info1 ? "rotate(180deg)" : "",
               transition: "transform 0.3s ease-in-out",
-              fill:'#71717A'
+              fill: '#71717A'
             }}
           />
         </div>
@@ -347,35 +361,35 @@ const ConfigDataKey = ({
           }}
         >
           <label className={styles.formLabel}>{t("title")}</label>
-                <EditableInput
-        label={t("automationName")}
-        name="automatization"
-        placeholder={`${t("titleAutomate")}`}
-        options={true}
-        readOnly={false}
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-      />
+          <EditableInput
+            label={t("automationName")}
+            name="automatization"
+            placeholder={`${t("titleAutomate")}`}
+            options={true}
+            readOnly={false}
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+          />
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
               <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
                 <div className={styles.searchContainer} onClick={handleDivClick}>
-          <SearchIconWithIcon
-            ref={searchInputRef}
-            searchTerm={searchInputValue}
-            setSearchTerm={setSearchInputValue}
-            classNameIconRight={styles.searchContainerL}
-            onFocusP={() => setIsInputFocused(true)} 
-          >
-              <img
-                src={lIcon}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
-          </SearchIconWithIcon>
-        </div>
-              
+                  <SearchIconWithIcon
+                    ref={searchInputRef}
+                    searchTerm={searchInputValue}
+                    setSearchTerm={setSearchInputValue}
+                    classNameIconRight={styles.searchContainerL}
+                    onFocusP={() => setIsInputFocused(true)}
+                  >
+                    <img
+                      src={lIcon}
+                      alt="filterIcon"
+                      className={styles.searchContainerIcon}
+                    />
+                  </SearchIconWithIcon>
+                </div>
+
                 <div className={styles.automates}>
                   {isInputFocused &&
                     automateSelected
@@ -411,19 +425,19 @@ const ConfigDataKey = ({
                               prueba="elementoPrueba"
                               pencilUniqueClickeable={true}
                               selectAutomate={(automate) => {
-                                const automateId = automate._id; 
-                              
+                                const automateId = automate._id;
+
                                 const current = Array.isArray(configuration.automateSelected)
                                   ? configuration.automateSelected
                                   : [];
-                              
+
                                 const alreadyExists = current.includes(automateId);
-                              
+
                                 const updatedArray = alreadyExists
                                   ? current
                                   : [...current, automateId];
-                              
-                              
+
+
                                 handleConfigurationChange("automateSelected", updatedArray);
                                 setIsInputFocused(false);
                               }}
@@ -449,7 +463,7 @@ const ConfigDataKey = ({
               <div className={styles.outputContent}>
                 {selectedAutomates?.map((automate, index) => {
 
-                  
+
                   const filteredAutomates = data.filter(
                     (ele) => automate.type === ele.type
                   );
@@ -460,51 +474,51 @@ const ConfigDataKey = ({
                       style={{
                         display: "flex",
                         position: "relative",
-                        flexDirection:"column"
+                        flexDirection: "column"
                       }}
                     >
                       <div className={styles.headerSelectedAutomate}>
-                     <div>
-                     <input
-                          type="checkbox"
-                          checked={true}
-                          onChange={() => {
-                            const idToRemove = automate._id;
-                            
-                            if (!idToRemove) return; 
-                          
-                            const automateFilter = configuration?.automateSelected?.filter(
-                              (id) => id !== idToRemove
-                            );
-                          
-                            handleConfigurationChange("automateSelected", automateFilter);
-                          }}
-                          
-                          
-                        />
-                        <img
-                          className={styles.image}
-                          src={ele.image}
-                          alt="logo"
-                          style={true && { width: "34px", height: "34px" }}
-                        />
-                        <div
-                          style={{
-                            margin: "0px",
-                          }}
-                        >
-                          {automate.inputValue || t("automationName")}
-                          <span className={styles.dateAutomate}>
-                            {" "}
-                            {(automate?.updatedAt || automate?.createdAt) &&
-                              formatAgoDate({
-                                dateString:
-                                  automate?.updatedAt || automate?.createdAt,
-                                t,
-                              })}
-                          </span>
+                        <div>
+                          <input
+                            type="checkbox"
+                            checked={true}
+                            onChange={() => {
+                              const idToRemove = automate._id;
+
+                              if (!idToRemove) return;
+
+                              const automateFilter = configuration?.automateSelected?.filter(
+                                (id) => id !== idToRemove
+                              );
+
+                              handleConfigurationChange("automateSelected", automateFilter);
+                            }}
+
+
+                          />
+                          <img
+                            className={styles.image}
+                            src={ele.image}
+                            alt="logo"
+                            style={true && { width: "34px", height: "34px" }}
+                          />
+                          <div
+                            style={{
+                              margin: "0px",
+                            }}
+                          >
+                            {automate.inputValue || t("automationName")}
+                            <span className={styles.dateAutomate}>
+                              {" "}
+                              {(automate?.updatedAt || automate?.createdAt) &&
+                                formatAgoDate({
+                                  dateString:
+                                    automate?.updatedAt || automate?.createdAt,
+                                  t,
+                                })}
+                            </span>
+                          </div>
                         </div>
-                     </div>
                         <div className={styles.deleteButtonContainer}>
                           <ConectarTablas
                             style={{ width: "18px", height: "18px" }}
@@ -531,14 +545,14 @@ const ConfigDataKey = ({
                             <div className={styles.labelsContainer}>
                               {label.conditions && Array.isArray(label.conditions)
                                 ? label.conditions.map((condition, conditionIndex) => (
-                                    <button className={styles.buttonLabel} key={conditionIndex}>{condition.title}</button>
-                                  ))
+                                  <button className={styles.buttonLabel} key={conditionIndex}>{condition.title}</button>
+                                ))
                                 : "No hay condiciones"}
                             </div>
                           </div>
                         ))}
                       </div>
-                     
+
 
                       {showDeletePopup && (
                         <ConfirmationPopup
@@ -655,14 +669,13 @@ const ConfigDataKey = ({
               style={{
                 transform: showContent.info9 ? "rotate(180deg)" : "",
                 transition: "transform 0.3s ease-in-out",
-                fill:'#71717A'
+                fill: '#71717A'
               }}
             />
           </div>
           <div
-            className={`${styles.contentContainer} ${
-              showContent.info9 ? styles.active : styles.disabled
-            }`}
+            className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
+              }`}
           >
             <RulesFilterAvanced
               handleConfigurationChange={handleConfigurationChange}

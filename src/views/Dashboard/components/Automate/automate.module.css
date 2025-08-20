@@ -225,15 +225,15 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 4px;
 
   svg {
-    /* height: 100% !important; */
-
+    width: 30px;
+    height: 38px;
     background-color: var(--_10a37f-background);
     border-radius: 10px;
     color: #E5E7EB;
-
-    padding: 6px;
+    padding: 4px 6px;
   }
 
   button {
@@ -378,21 +378,14 @@
 
 .typeContact {
   display: flex;
-  background-color: var(--db-background);
-  border: 1px solid var(--db-background) ;
+  background-color: var(--_c2f2d33b-background);
+  border: 1px solid var(--db-background);
   border-radius: 12px;
-  /* -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  -ms-border-radius: 6px;
-  -o-border-radius: 6px; */
-  padding: 23px 20px;
+  padding:  20px 10px 2px;
   margin: 20px;
   gap: 20px;
-  /* width: 100%; */
   height: fit-content;
   box-sizing: border-box;
-  /* overflow-x: auto; */
-
 
   button {
     background-color: transparent;
@@ -423,10 +416,10 @@
     span {
       background-color: #E5E7EB;
       border-radius: 6px;
-      height: 16px;
-      width: 16px;
+      height: 20px;
+      /* width: 16px; */
       display: flex;
-      padding: 3px;
+      padding: 3px 8px;
       justify-content: center;
       align-items: center;
     }

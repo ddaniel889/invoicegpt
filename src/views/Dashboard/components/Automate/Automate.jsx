@@ -330,7 +330,7 @@ const filteredData = React.useMemo(() => {
 
             <React.Fragment >
               <div className={styles.categorContainerButton}>
-                <GreenIcon style={{ width: '20px', height: '27px' }}/>
+                <GreenIcon/>
                 <div className={styles.ContainerRowDirection}>
                   <button
                     className={`${styles.categoryButton} ${styles.selected}`}
@@ -347,7 +347,7 @@ const filteredData = React.useMemo(() => {
             </React.Fragment>
             <React.Fragment >
               <div className={styles.categorContainerButton}>
-                <XGreenIcon style={{ width: '20px', height: '27px' }}/>
+                <XGreenIcon />
                 <div className={styles.ContainerRowDirection}>
 
                   <button
@@ -365,7 +365,7 @@ const filteredData = React.useMemo(() => {
             </React.Fragment>
             <React.Fragment >
               <div className={styles.categorContainerButton}>
-                <InterrogateGreenIcon style={{ width: '20px', height: '27px' }}/>
+                <InterrogateGreenIcon />
                 <div className={styles.ContainerRowDirection}>
                   <button
                     className={`${styles.categoryButton} ${styles.selected}`}
@@ -382,7 +382,7 @@ const filteredData = React.useMemo(() => {
             </React.Fragment>
             <React.Fragment >
               <div className={styles.categorContainerButton}>
-                <MedicalGreenIcon style={{ width: '20px', height: '27px' }}/>
+                <MedicalGreenIcon />
                 <div className={styles.ContainerRowDirection}>
                   <button
                     className={`${styles.categoryButton} ${styles.selected}`}
@@ -399,7 +399,7 @@ const filteredData = React.useMemo(() => {
             </React.Fragment>
             <React.Fragment >
               <div className={styles.categorContainerButton}>
-                <WalletGreenicon style={{ width: '20px', height: '27px' }}/>
+                <WalletGreenicon />
                 <div className={styles.ContainerRowDirection}>
                   <button
                     className={`${styles.categoryButton} ${styles.selected}`}

@@ -29,7 +29,7 @@ const AutomatesComponentIn = ({
   showVariableListModal,
   setShowVariableListModal,
   showVariableModalIn,
-  setShowVariableModalIn,cardSelected,
+  setShowVariableModalIn, cardSelected,
   selectedAgent,
   configuration,
   setConfiguration,
@@ -38,93 +38,22 @@ const AutomatesComponentIn = ({
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
-  const [showCategory, setShowCategory] = useState(false);
-  const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
-  const [deviceName, setDeviceName] = useState("");
-  const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
 
-  const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
-  const [qr, setQr] = useState("");
+  const { user } = useSelector((state) => state.user);
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
 
 
 
-  useEffect(() => {
-    setQr(whatsappQr);
-    return () => {
-      setQr("");
-    };
-  }, [whatsappQr]);
+  const [showCategory, setShowCategory] = useState(false);
+  const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
+  const [deviceName, setDeviceName] = useState("");
 
+  const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
+  const [qr, setQr] = useState("");
+  const [showVariableModal, setShowVariableModal] = useState(false);
 
-
-  useEffect(() => {
-    function clearObject(obj) {
-      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
-        return Object.fromEntries(
-          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
-        );
-      }
-      return "";
-    }
-
-    setConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-
-
-  }, [type]);
-
-  useEffect(() => {
-    if (automationData) {
-      setConfiguration(automationData)
-     
-    }
-  }, [automationData]);
-
-  useEffect(() => {
-    if (saveConfiguration) {
-      const handleAddAutomation = async () => {
-
-        let selectedAutomationData;
-        selectedAutomationData = {
-          ...configuration,
-          type: type,
-        }
-      
-        if (
-          type === "Gmail" ||
-          type === "Outlook" ||
-          type === "WhatsApp" ||
-          type === "Google Drive" ||
-          type === "Dropbox" ||
-          type === "One Drive" ||
-          type === "Sharepoint"
-        ) {
-          if (user && selectedAutomationData?.id) {
-            dispatch(
-              updateAutomation({
-                automationId: selectedAutomationData?._id,
-                toUpdate: {...cardSelected,...selectedAutomationData},
-                userId: user?.id,
-              })
-            );
-          } else if (user) {
-            dispatch(
-              createAutomation({
-                userId: user?.id,
-                email: user?.email,
-                automationData: {...cardSelected,...selectedAutomationData},
-              })
-            );
-          }
-        }
-      };
-      handleAddAutomation();
-    }
-  }, [saveConfiguration]);
+  const formRef = useRef(null);
 
   const handlePopUps = (fromWhat) => {
 
@@ -147,9 +76,83 @@ const AutomatesComponentIn = ({
     setShowFormtoGetQr(false);
   };
 
-  const [showVariableModal, setShowVariableModal] = useState(false);
 
-  const formRef = useRef(null);
+
+  useEffect(() => {
+    setQr(whatsappQr);
+    return () => {
+      setQr("");
+    };
+  }, [whatsappQr]);
+
+  useEffect(() => {
+    function clearObject(obj) {
+      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+        );
+      }
+      return "";
+    }
+
+    setConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+
+
+  }, [type]);
+
+  useEffect(() => {
+    if (automationData) {
+      setConfiguration(automationData)
+
+    }
+  }, [automationData]);
+
+  useEffect(() => {
+    if (saveConfiguration) {
+      const handleAddAutomation = async () => {
+
+        let selectedAutomationData;
+        selectedAutomationData = {
+          ...configuration,
+          type: type,
+        }
+
+        if (
+          type === "Gmail" ||
+          type === "Outlook" ||
+          type === "WhatsApp" ||
+          type === "Google Drive" ||
+          type === "Dropbox" ||
+          type === "One Drive" ||
+          type === "Sharepoint"
+        ) {
+          if (user && selectedAutomationData?.id) {
+            dispatch(
+              updateAutomation({
+                automationId: selectedAutomationData?._id,
+                toUpdate: { ...cardSelected, ...selectedAutomationData },
+                userId: user?.id,
+              })
+            );
+          } else if (user) {
+            dispatch(
+              createAutomation({
+                userId: user?.id,
+                email: user?.email,
+                automationData: { ...cardSelected, ...selectedAutomationData },
+              })
+            );
+          }
+        }
+      };
+      handleAddAutomation();
+    }
+  }, [saveConfiguration]);
+
+
   useEffect(() => {
     if (formRef.current && showFormtoGetQr) {
       formRef.current.focus();
@@ -158,33 +161,33 @@ const AutomatesComponentIn = ({
 
   return (
     <>
-     <AutomateCreateIn
-                type={type}
-                configuration={configuration}
-                setConfiguration={setConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<GmailIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={GmailIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                selectedAgent={selectedAgent}
-                toggleChatSettings={toggleChatSettings}
-                setToggleChatSettings={setToggleChatSettings}
-              />
-     
-       <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={configuration}
-                setConfiguration={setConfiguration}
-              />
-      
+      <AutomateCreateIn
+        type={type}
+        configuration={configuration}
+        setConfiguration={setConfiguration}
+        setShowCategory={handlePopUps}
+        formAutomateContainerRef={formAutomateContainerRef}
+        iconType={<GmailIcon height={"25px"} width={"25px"} />}
+        IconHeaderModAddConnection={GmailIcon}
+        typeVariableModal={typeVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
+        showVariableListModal={showVariableListModal}
+        setShowVariableListModal={setShowVariableListModal}
+        showVariableModal={showVariableModalIn}
+        setShowVariableModal={setShowVariableModalIn}
+        selectedAgent={selectedAgent}
+        toggleChatSettings={toggleChatSettings}
+        setToggleChatSettings={setToggleChatSettings}
+      />
+
+      <VariableModal
+        setShowVariableModal={setShowCategory}
+        VariableModal={showCategory}
+        type={"category"}
+        configuration={configuration}
+        setConfiguration={setConfiguration}
+      />
+
 
       {showQrWhatsApp && (
         <AddConnectionModal

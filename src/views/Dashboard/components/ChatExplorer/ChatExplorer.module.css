@@ -605,7 +605,7 @@
     all: unset;
     display: flex;
     align-items: center;
-    background-color: var(--_073f31-color);
+    background-color: var(--_c2f2d33b-background);
     color: var(--_10a37f-background);
     position: relative;
     bottom: 0;

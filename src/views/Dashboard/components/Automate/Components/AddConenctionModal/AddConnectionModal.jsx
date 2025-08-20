@@ -10,6 +10,7 @@ import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.
 import Button from "../../../Button/Button";
 import { setShowModal } from "../../../../../../slices/userSlices";
 import { useNavigate } from "react-router-dom";
+
 const AddConnectionModal = ({
   children,
   type,
@@ -26,8 +27,10 @@ const AddConnectionModal = ({
 }) => {
   const { t } = useTranslation("Preview");
   const dispatch = useDispatch();
-const navigate = useNavigate()
+  const navigate = useNavigate()
+
   const userId = useSelector((state) => state.user.user.id);
+ 
   useEffect(() => {
     return () => {
       dispatch(setWhatsappQr());
@@ -49,32 +52,32 @@ const navigate = useNavigate()
                 style={customCss && { fontSize: "16px" }}
               >
                 {t("addConnectionWith")} {type}
-             
+
               </div>
             }
-            childrenLeft={showHelpButton &&(
+            childrenLeft={showHelpButton && (
 
               <Button headerStyle={{ all: "unset" }}
-              action={() => {
-                setQuestion(`${t('automationQuestion', { type })}`)
-                if (selectedAgent._id) {
-                  navigate(`/admin/chat/${selectedAgent._id}`, {
-                    state: {
-                      rowId: `${t('automationQuestion', { type })}`,
-                      selectedAgentState: selectedAgent
-                    },
-                  });
-                  dispatch(setShowModal(false))
-                }else{
-                  dispatch(setShowModal('selectAgent'))
-                }
-                
-              }}>
-                
-              <MoreInfoIcon className={styles.moreInfoContainer} />
+                action={() => {
+                  setQuestion(`${t('automationQuestion', { type })}`)
+                  if (selectedAgent._id) {
+                    navigate(`/admin/chat/${selectedAgent._id}`, {
+                      state: {
+                        rowId: `${t('automationQuestion', { type })}`,
+                        selectedAgentState: selectedAgent
+                      },
+                    });
+                    dispatch(setShowModal(false))
+                  } else {
+                    dispatch(setShowModal('selectAgent'))
+                  }
 
-            </Button>
-              )
+                }}>
+
+                <MoreInfoIcon className={styles.moreInfoContainer} />
+
+              </Button>
+            )
             }
             setState={close}
           >   {IconHeader && (
