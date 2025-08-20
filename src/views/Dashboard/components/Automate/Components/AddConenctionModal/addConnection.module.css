@@ -9,7 +9,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: var(--_00000033-shadow);
+  background-color: var(--_00000033-background);
   z-index: 5000;
 }
 
@@ -23,7 +23,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: var(--_00000033-shadow);
+  background-color: var(--_00000033-background);
   z-index: 5000;
 }
 
@@ -35,7 +35,7 @@
   background-color: var(--white-color);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 6px var(--_0000001a-shadow);
+  box-shadow: 0 4px 6px var(--_00000033-background);
 }
 
 .children_content {

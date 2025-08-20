@@ -32,7 +32,7 @@
                 display: flex;
                 /* flex-direction: column; */
                 gap: 10px;
-                background-color: var(--white);
+                background-color: var(--white-color);
                 border-radius: 10px;
                 padding: 6px;
                 cursor: pointer;
@@ -66,7 +66,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background-color: var(--00a3a3-color);
+                background-color: var(--_10a37f-background);
 
                 svg {
                     width: 20px;
@@ -92,10 +92,10 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            border: 1px solid var(--f5-border);
+            border: 1px solid var(--f5-background);
             border-radius: 10px;
             padding: 10px;
-            background-color: var(--white);
+            background-color: var(--white-color);
 
             input {
                 width: 100%;
@@ -179,10 +179,10 @@
 
 .svg {
     >div {
-        background: var(--white);
+        background: var(--white-color);
         padding: 10px;
         border-radius: 10px;
-        border: 1px solid var(--f5-border);
+        border: 1px solid var(--f5-background);
 
     }
 }

@@ -56,14 +56,14 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 4px var(--_0000001a-shadow);
+  box-shadow: 0 2px 4px var(--_00000033-background);
   z-index: 10;
 }
 
 .menuIcon {
   width: 20px;
   height: 20px;
-  color: var(--6b7280-color);
+  color: var(--_67-color);
 }
 
 
@@ -109,8 +109,8 @@
   a {
     font-size: 12px;
     padding: 10px;
-    border: 1px solid var(--d9-background);
-    background-color: var(--fa-background);
+    border: 1px solid var(--db-background);
+    background-color: var(--f5-background);
     outline: none;
     border-radius: 6px;
     -webkit-border-radius: 6px;
@@ -123,7 +123,7 @@
     align-items: center;
     gap: 15px;
     font-weight: bold;
-    color: var(--black-color);
+    color: var(--black);
     display: flex;
     justify-content: start;
     align-items: center;
@@ -165,19 +165,19 @@
   }
 
   .bgStripe {
-    background: linear-gradient(45deg, var(--5f64f8-background) 0%, var(--5054d9-background) 100%);
+    background: linear-gradient(45deg, var(--0070f3-color) 0%, var(--0070f3-color) 100%);
     transition: filter 0.3s ease;
   }
 
 
 
   .bgGestiona {
-    background: linear-gradient(45deg, var(--ee7a01-background) 43%, var(--ffa927-background) 100%);
+    background: linear-gradient(45deg, var(--ff5500-color) 43%, var(--ff5500-color) 100%);
 
   }
 
   .bgExcel {
-    background: linear-gradient(90deg, var(--27a768-background) 42.5%, var(--3cb077-background) 100%);
+    background: linear-gradient(90deg, var(--3cb077-background) 42.5%, var(--3cb077-background) 100%);
 
   }
 
@@ -185,12 +185,12 @@
   .bgXml,
   .bgTelematel,
   .bgA3 {
-    background: linear-gradient(90deg, var(--white-background) 42.5%, var(--f4-background) 100%);
+    background: linear-gradient(90deg, var(--white-color) 42.5%, var(--f5-background) 100%);
 
   }
 
   .bgOdoo {
-    background: linear-gradient(90deg, var(--a14689-background) 42.5%, var(--a24689-background) 100%);
+    background: linear-gradient(90deg, var(--a14689-background) 42.5%, var(--a14689-background) 100%);
     position: relative;
 
     img {
@@ -201,7 +201,7 @@
   }
 
   .bgWs {
-    background: linear-gradient(90deg, var(--2ad348-background) 42.5%, var(--5df978-background) 100%);
+    background: linear-gradient(90deg, var(--2ad348-background) 42.5%, var(--2ad348-background) 100%);
     position: relative;
 
     img {
@@ -212,13 +212,13 @@
 }
 
 .dragOver {
-  border: 2px dashed var(--3b82f6-background);
+  border: 2px dashed var(--0070f3-color);
   background-color: var(--e0f2fe-background);
 }
 
 .actionsContainer {
   width: 100%;
-  background-color: var(--f9-background);
+  background-color: var(--ed-background);
   padding: 5px;
   border-radius: 12px;
   -webkit-border-radius: 12px;
@@ -233,7 +233,7 @@
     background-color: transparent;
     border: none;
     outline: none;
-    color: var(--_b4-color);
+    color: var(--_9b-color);
     cursor: pointer;
     font-weight: bold;
     border: 1px solid transparent;
@@ -246,9 +246,9 @@
   }
 
   .btnActionSelected {
-    background-color: var(--white-background);
-    color: var(--black-color);
-    border: 1px solid var(--00000052-border);
+    background-color: var(--white-color);
+    color: var(--black);
+    border: 1px solid var(--_00000033-background);
   }
 }
 
@@ -273,7 +273,7 @@
 
 .containerEditableInput {
   padding: 0px 10px 10px;
-  border: 1px solid var(--f0-border);
+  border: 1px solid var(--db-background);
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -282,7 +282,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 
   .state {
     display: flex;
@@ -298,7 +298,7 @@
 }
 
 .searchContainerIcon {
-  background-color: var(--f0-border);
+  background-color: var(--db-background);
   padding: 4px;
   border-radius: 4px;
   height: 10px;
@@ -316,7 +316,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -354,7 +354,7 @@
     }
 
     button {
-      color: var(--_929598-color);
+      color: var(--_9b-color);
       font-family: Inter;
       font-size: 8px;
       font-style: normal;
@@ -381,7 +381,7 @@
 
 .note {
   background-color: var(--_c2f2d3-background);
-  border: 1px solid var(--_0000001d-border);
+  border: 1px solid var(--_00000033-background);
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -415,13 +415,13 @@
   }
 
   input {
-    background-color: var(--_9bd8b1fd-background);
+    background-color: var(--dcfce7-background);
     border: none;
   }
 }
 
 .tagWhite {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 }
 
 .tagRed {
@@ -475,12 +475,12 @@
     outline: none;
     background-color: transparent;
     text-decoration: underline;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     font-weight: bold;
   }
 
   button:disabled {
-    color: var(--_b4-color);
+    color: var(--_9b-color);
   }
 }
 
@@ -503,7 +503,7 @@
   padding-bottom: 10px;
   flex-wrap: wrap;
   gap: 10px;
-  border-bottom: 1px solid var(--_11a3813c-border);
+  border-bottom: 1px solid var(--_10a37e6a-background);
 }
 
 .dropdownCurrencyContainer {
@@ -520,7 +520,7 @@
   font-size: 18px;
   font-weight: 500;
   margin: 0;
-  color: var(--_084437-color);
+  color: var(--_073f31-color);
   width: 100%;
   border-radius: 8px;
   padding: 6px;
@@ -529,12 +529,12 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   outline: none;
 }
 
 .title::placeholder {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 .optionsPopupContainer {
@@ -566,7 +566,7 @@
     }
 
     .canceledDoc {
-      color: var(--c5221f-color);
+      color: var(--d0004b-color);
     }
 
     &:hover {
@@ -607,9 +607,9 @@
   gap: 10px;
   align-self: stretch;
   border-radius: 12px;
-  border: 1px solid var(--f4-background);
+  border: 1px solid var(--f5-background);
   background: var(--fff6d4-background);
-  color: var(--c5221f-color);
+  color: var(--d0004b-color);
   font-family: Inter;
   font-size: 14px;
   font-style: normal;
@@ -634,7 +634,7 @@
 
     p {
       margin: 0;
-      color: var(--_71717a-color);
+      color: var(--_67-color);
       font-family: Inter;
       font-size: 14px;
       font-style: normal;
@@ -659,8 +659,8 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--f0-border);
-  background: var(--white-background);
+  border: 1px solid var(--db-background);
+  background: var(--white-color);
 }
 
 .qrContainer {
@@ -670,8 +670,8 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--f0-border);
-  background: var(--white-background);
+  border: 1px solid var(--db-background);
+  background: var(--white-color);
 
   .qrHeader {
     display: inline-flex;
@@ -684,7 +684,7 @@
       font-weight: 500;
       -webkit-user-select: none;
       user-select: none;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
     }
 
     button {

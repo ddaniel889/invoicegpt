@@ -10,7 +10,7 @@
   -o-border-radius: 10px;
   box-sizing: border-box;
   background-color: var(--white-color);
-  border: 1px solid var(--f0-border);
+  border: 1px solid var(--db-background);
   &::-webkit-scrollbar {
     display: none;
   }
@@ -20,16 +20,16 @@
   display: flex;
   flex-direction: column;
   padding: 10px;
-  border-bottom: 1px solid var(--ca-border);
+  border-bottom: 1px solid var(--db-background);
 
   b {
     font-size: 16px;
     font-weight: 600;
-    color: var(--_646e8a-color);
+    color: var(--_67-color);
   }
 
   p {
-    color: var(--_646e8a-color);
+    color: var(--_67-color);
     margin: 4px 0px;
     line-height: 24px;
     font-size: 18px;
@@ -56,8 +56,8 @@
   li {
     padding: 8px 12px;
     border-radius: 12px;
-    border: 1px solid var(--e5e7eb-border);
-    background: var(--white-background);
+    border: 1px solid var(--db-background);
+    background: var(--white-color);
     height: 100%;
     box-sizing: border-box;
     &.disabled {
@@ -93,8 +93,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid var(--f0-border);
-        background: var(--white-background);
+        border: 1px solid var(--db-background);
+        background: var(--white-color);
         @media (width<=350px) {
           margin:  0 auto;
         }
@@ -111,13 +111,13 @@
         b {
           font-size: 16px;
           font-weight: 600;
-          color: var(--black-color);
+          color: var(--black);
         }
 
         p {
           font-size: 14px;
           font-weight: 400;
-          color: var(--_16c0982e-background);
+          color: var(--_073f31-color);
           margin: 2px 0px;
         }
       }
@@ -150,15 +150,15 @@
 
         &.button_connect {
           background-color: var(--_10a37f-background);
-          color: var(--white-background);
+          color: var(--white-color);
           border-radius: 20px;
           line-height: 10px;
           border: none;
         }
 
         &.button_added {
-          background-color: var(--white-background);
-          border: 1px solid var(--cecece-border);
+          background-color: var(--white-color);
+          border: 1px solid var(--db-background);
           border-radius: 20px;
           line-height: 10px;
           -webkit-border-radius: 20px;

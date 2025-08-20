@@ -29,7 +29,7 @@
   display: flex;
   gap: 5px;
   padding: 0 5px;
-  border-right: 1px solid var(--dddddd-border);
+  border-right: 1px solid var(--db-background);
   position: relative;
 }
 
@@ -39,7 +39,7 @@
 
 .formatBtn {
   padding: 5px;
-  border: 1px solid var(--dddddd-border);
+  border: 1px solid var(--db-background);
   background: var(--white-color);
   border-radius: 4px;
   cursor: pointer;
@@ -95,10 +95,10 @@ select.formatBtn {
 }
 
 .emailBody blockquote {
-  border-left: 3px solid var(--dddddd-border);
+  border-left: 3px solid var(--db-background);
   margin: 0;
   padding-left: 10px;
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 
 .emailBody code {
@@ -114,13 +114,13 @@ select.formatBtn {
 .emojiMenu {
   position: fixed;
   background: var(--white-color);
-  border: 1px solid var(--dddddd-border);
+  border: 1px solid var(--db-background);
   border-radius: 8px;
   padding: 10px;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 5px;
-  box-shadow: 0 2px 5px var(--_0000001a-shadow);
+  box-shadow: 0 2px 5px var(--_00000033-background);
   z-index: 1000;
   width: 240px;
 }
@@ -148,7 +148,7 @@ select.formatBtn {
   align-items: center;
   background-color: var(--white-color);
   padding: 5px;
-  border: 1px solid var(--dddddd-border);
+  border: 1px solid var(--db-background);
   background: var(--white-color);
   border-radius: 4px;
   cursor: pointer;

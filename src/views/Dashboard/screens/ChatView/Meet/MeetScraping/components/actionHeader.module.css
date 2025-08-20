@@ -5,7 +5,7 @@
     align-items: baseline;
     justify-content: space-between;
     padding: 6px;
-    border-bottom: 1px solid var(--B3B3B3-border);
+    border-bottom: 1px solid var(--AAA-color);
 
     .infoContainer {
         display: flex;
@@ -58,8 +58,8 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            background: var(--00a3a3-color);
-            color: var(--white);
+            background: var(--_10a37f-background);
+            color: var(--white-color);
             border-radius: 4px;
             border: none;
             cursor: pointer;

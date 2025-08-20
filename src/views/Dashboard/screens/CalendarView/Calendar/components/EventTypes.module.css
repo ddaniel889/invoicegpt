@@ -8,11 +8,11 @@
 	gap: 13px;
 }
 .normalIcon {
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 .infoIconTop {
 	margin-top: -40px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 .columnContainer {
 	display: flex;
@@ -25,7 +25,7 @@
 	top: 43px;
 	left: 0;
 	width: max-content;
-	color: var(--_16c098-background);
+	color: var(--_10a37f-background);
 }
 .formTime {
 	display: flex;
@@ -78,17 +78,17 @@
 	border-radius: 6px;
 	transition: background 0.2s ease-in-out;
 	&:hover {
-		background-color: var(--_16c0982e-background);
+		background-color: var(--_073f31-color);
 	}
 }
 .meetButtonActive {
 	background: var(--_10a37f-background);
-	color: var(--_16c0982e-background);
+	color: var(--_073f31-color);
 	padding: 8px 14px;
 	border-radius: 6px;
 	transition: background 0.2s ease-in-out;
 	&:hover {
-		background-color: var(--_16c098-background);
+		background-color: var(--_10a37f-background);
 	}
 }
 .formLocation {
@@ -142,7 +142,7 @@
 	border-radius: 8px;
 	background-color: white;
 	font-size: 14px;
-	color: var(--e6fff9-background);
+	color: var(--ed-background);
 	cursor: pointer;
 	font-weight: bold;
 	transition:
@@ -394,7 +394,7 @@
 }
 
 .invitedUserCard:hover {
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 }
 
 .closeButtonContainer {
@@ -419,7 +419,7 @@
 }
 
 .closeButton:hover {
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 }
 
 .tooltip {
@@ -476,7 +476,7 @@
 	width: 0;
 	width: 0%;
 	height: 2px;
-	background: var(--_16c098-color);
+	background: var(--_10a37f-background);
 	transition: width 0.3s ease;
 }
 

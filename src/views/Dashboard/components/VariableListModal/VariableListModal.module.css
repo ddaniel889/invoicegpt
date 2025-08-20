@@ -6,7 +6,7 @@
 .variableListModal {
   position: absolute;
   top: 100px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   z-index: 3;
   min-width: 400px;
   border-radius: 8px;
@@ -24,9 +24,9 @@
     p {
       font-weight: 500;
       padding: 10px 5px;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
       &:hover {
-        background-color: var(--f0-border);
+        background-color: var(--db-background);
       }
     }
   }

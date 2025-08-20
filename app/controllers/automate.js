@@ -10,7 +10,8 @@ const axios = require("axios");
 const {
   filterGpt, 
   filterImageGpt, 
-  automateGPT 
+  automateGPT,
+  imageToHtmlGPT 
 } = require("../services/automate/gpt");
 
 const {
@@ -657,6 +658,31 @@ const promptAutomateController = async (req, res) => {
 }
 
 
+const imageToHtmlController = async (req, res) => {
+  try {
+    const { base64 } = req.body;
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    // return false
+    const response = await imageToHtmlGPT({
+      base64,
+      token: user.tokenGPT,
+    })
+
+    return res.status(200).send({
+      success: true,
+      data: response
+    });
+  } catch (error) {
+    console.error("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+}
+
+
 
 
 const getSelectedAutomationsController = async (req, res) => {
@@ -731,4 +757,5 @@ module.exports = {
   getSelectedAutomationsController: catchedAsync(getSelectedAutomationsController),
 
   promptAutomateController: catchedAsync(promptAutomateController),
+  imageToHtmlController: catchedAsync(imageToHtmlController),
 };

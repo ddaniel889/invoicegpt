@@ -23,7 +23,7 @@ justify-content: center;
   align-items: center;
   justify-content: center;
   background: var(--_10a37f-background);
-  color: var(--white);
+  color: var(--white-color);
   font-size: clamp(16px, 2vw, 20px);
   font-weight: 600;
 }
@@ -55,7 +55,7 @@ justify-content: center;
     height: 40%;
     left: 50%;
     bottom: 0px;
-    background-color: var(--9e9e9e-background);
+    background-color: var(--_9b-color);
     transform: translate(-50%);
     -webkit-transform: translate(-50%);
     -moz-transform: translate(-50%);

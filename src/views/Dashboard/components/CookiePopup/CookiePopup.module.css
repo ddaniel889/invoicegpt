@@ -16,7 +16,7 @@ body {
   width: 100vw;
   padding: 16px 30px;
   box-sizing: border-box;
-  /* border: 1px solid var(--f0-border); */
+  /* border: 1px solid var(--db-background); */
 }
 .textCookies{
   width: 100%;

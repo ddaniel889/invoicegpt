@@ -188,8 +188,8 @@
 
 .iconsTypeTable {
     svg {
-      fill: var(--_030303-color);
-      color: var(--_030303-color);
+      fill: var(--black);
+      color: var(--black);
       height: 30px;
       width: 30px;
     }

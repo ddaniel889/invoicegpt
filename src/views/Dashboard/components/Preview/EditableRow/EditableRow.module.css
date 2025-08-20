@@ -37,7 +37,7 @@
     input {
       outline: none;
       border: none;
-      background-color: var(--f4-background);
+      background-color: var(--f5-background);
       padding: 12px;
       box-sizing: border-box;
       font-family: "Inter", sans-serif;
@@ -48,7 +48,7 @@
       -o-border-radius: 5px;
         font-size: 14px;
         font-weight: 400;
-        color: var(--_75-color);
+        color: var(--_67-color);
         min-height: 21px !important;
         box-sizing: border-box;
         width: 100%;

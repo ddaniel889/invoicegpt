@@ -90,7 +90,7 @@
   .button {
     text-decoration: underline;
     cursor: pointer;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     min-width: fit-content;
   }
 }
@@ -155,7 +155,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -265,7 +265,7 @@ input[type="checkbox"] {
 }
 
 .bg {
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   position: fixed;
   top: 0;
   left: 0;
@@ -305,7 +305,7 @@ input[type="checkbox"] {
   }
 
   p {
-    color: var(--black-color);
+    color: var(--black);
     font-weight: 500;
     margin: 0;
   }
@@ -314,7 +314,7 @@ input[type="checkbox"] {
     padding-right: 30px;
 
     span {
-      color: var(--black-color);
+      color: var(--black);
     }
   }
 
@@ -365,7 +365,7 @@ input[type="checkbox"] {
 
     select,
     option {
-      color: var(--_75-color);
+      color: var(--_67-color);
     }
   }
 
@@ -395,7 +395,7 @@ input[type="checkbox"] {
     border: none;
     outline: none;
     text-decoration: underline;
-    color: var(--black-color);
+    color: var(--black);
     font-weight: 600;
     cursor: pointer;
   }

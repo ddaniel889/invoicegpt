@@ -56,12 +56,12 @@
 	height: 46px;
 	border-radius: 5px;
 	transition: background 0.2s ease-in-out;
-	border: 1px solid var(--_16c09821-background);
+	border: 1px solid var(--_122521-background);
 	cursor: pointer;
 	user-select: none;
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	&:hover {
-		background-color: var(--e6fff9-background);
+		background-color: var(--ed-background);
 	}
 }
 .meetAttachButton {
@@ -153,7 +153,7 @@
 	padding-left: 7px;
 	min-height: 38px !important;
 	max-height: 250px;
-	color: var(--_3c3a3a-color) !important;
+	color: var(--_374151-color) !important;
 	font-size: 16px;
 	font-weight: 400 !important;
 	line-height: 1.5;
@@ -169,12 +169,12 @@
 	button {
 		border-radius: 5px;
 		padding: 4px 8px;
-		background-color: var(--_16c0982e-background);
+		background-color: var(--_073f31-color);
 		transition: background 0.2s ease-in-out;
 		font-size: 12px;
 		color: var(--f5-background);
 		&:hover {
-			background-color: var(--_16c0982e-background);
+			background-color: var(--_073f31-color);
 		}
 	}
 }

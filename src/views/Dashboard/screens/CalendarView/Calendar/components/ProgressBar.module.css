@@ -7,20 +7,20 @@
 	user-select: none;
 	align-items: center;
 	justify-content: flex-start;
-	border: 1px solid var(--e6fff9-background);
+	border: 1px solid var(--ed-background);
 	position: relative;
 }
 
 .passedBar {
 	height: 100%;
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 	transition: width 0.3s ease;
 	position: relative;
 }
 
 .remainingBar {
 	height: 100%;
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 	transition: width 0.3s ease;
 	position: relative;
 }

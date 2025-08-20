@@ -78,7 +78,7 @@
           }
 
           .searchContainerIcon {
-            background-color: var(--f0-border);
+            background-color: var(--db-background);
             padding: 4px;
             border-radius: 4px;
             height: 10px;
@@ -136,7 +136,7 @@
     gap: 10px;
 
     svg {
-      fill: var(--_2-color);
+      fill: var(--_292d32-color);
       min-width: 10px;
       min-height: 10px;
     }
@@ -378,7 +378,7 @@
         font-weight: bold;
         font-style: normal;
         text-decoration: none;
-        color: var(--black-color);
+        color: var(--black);
       }
     }
   }

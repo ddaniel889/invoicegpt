@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   z-index: 99999999999;
 }
 
@@ -19,7 +19,7 @@
   top: 0px;
   left: -100vw;
   width: 240px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   height: 100vh;
   transition: left 300ms;
   padding: 10px;
@@ -59,7 +59,7 @@
       justify-content: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
 
       svg {
         width: 15px;
@@ -80,7 +80,7 @@
     }
     .active {
       .svgContainer{
-        background-color: var(--_073f31-background);
+        background-color: var(--_073f31-color);
       }
       svg {
       }
@@ -166,7 +166,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      color: var(--_3-color);
+      color: var(--_374151-color);
       box-sizing: border-box;
       width: 100%;
       padding: 8px;
@@ -183,7 +183,7 @@
       -o-transition: background-color 0.2s ease-in-out;
 
       &.upgradePlan {
-        background: var(--e4fff9-background);
+        background: var(--dcfce7-background);
       }
 
       &:hover {
@@ -191,8 +191,8 @@
       }
 
       svg {
-        color: var(--_0d-color);
-        fill: var(--_0d-color);
+        color: var(--black);
+        fill: var(--black);
       }
     }
   }
@@ -218,10 +218,10 @@
   outline: none;
   border: none;
   cursor: pointer;
-  background: var(--white-background);
+  background: var(--white-color);
   width: 40px;
   height: 40px;
-  border: 2px solid var(--ca-border);
+  border: 2px solid var(--db-background);
   border-radius: 999px;
   -webkit-border-radius: 999px;
   -moz-border-radius: 999px;
@@ -267,7 +267,7 @@
   b {
     font-size: 16px;
     font-weight: 500;
-    color: var(--black-color);
+    color: var(--black);
   }
 
   svg {

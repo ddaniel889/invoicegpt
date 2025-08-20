@@ -3,7 +3,7 @@
   margin: 0 auto;
   margin-top: 100px;
   padding: 50px 0;
-  background: linear-gradient(180deg, var(--white-background) 0%, var(--f5-background) 100%);
+  background: linear-gradient(180deg, var(--white-color) 0%, var(--f5-background) 100%);
   display: flex;
   justify-content: center;
 
@@ -86,11 +86,11 @@ header {
 }
 
 .termsandconditionsection {
-  color: var(--292929-color);
+  color: var(--_292D32-color);
   font-weight: 600;
   margin-top: 30px;
   a {
-    color: var(--_16c098-color);
+    color: var(--_10a37f-background);
   }
   h3,
   h4 {

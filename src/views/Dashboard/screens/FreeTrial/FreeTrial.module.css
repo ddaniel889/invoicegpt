@@ -24,7 +24,7 @@ body {
     P {
       font-size: clamp(30px, 12vw, 60px);
 
-      color: var(--_2-color);
+      color: var(--_292d32-color);
       margin: 0;
       span {
         font-weight: bolder;
@@ -60,7 +60,7 @@ body {
 
   button {
     background-color: var(--white-color);
-    border: 1px solid var(--d9-background);
+    border: 1px solid var(--db-background);
     border-radius: 5px;
     cursor: pointer;
     height: 40px;
@@ -74,7 +74,7 @@ body {
 
   }
   button:hover {
-    background-color: var(--fa-background);
+    background-color: var(--f5-background);
   }
   .safety,
   button {
@@ -98,8 +98,8 @@ body {
     width: 100%;
     max-width: 400px;
     a {
-      background-color: var(--fa-background);
-      border: 1px solid var(--d9-background);
+      background-color: var(--f5-background);
+      border: 1px solid var(--db-background);
       border-radius: 5px;
       display: flex;
       gap: 10px;

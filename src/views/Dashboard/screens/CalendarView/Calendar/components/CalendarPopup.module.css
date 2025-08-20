@@ -41,16 +41,16 @@
 			cursor: pointer;
 			user-select: none;
 			padding: 3px;
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 			color: var(--_10a37f-background);
 			border-radius: 6px;
 			&:hover {
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 				transform: scale(1.05);
 			}
 
 			&:active {
-				background: var(--_16c098-color);
+				background: var(--_10a37f-background);
 				transform: scale(0.95);
 			}
 			svg {

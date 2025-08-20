@@ -144,16 +144,16 @@
   appearance: none;
   width: 20px;
   height: 20px;
-  background: var(--_16c098-color);
+  background: var(--_10a37f-background);
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 0 4px var(--_00000033-shadow);
+  box-shadow: 0 0 4px var(--_00000033-background);
 }
 
 .slider::-moz-range-thumb {
   width: 20px;
   height: 20px;
-  background: var(--_16c098-color);
+  background: var(--_10a37f-background);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -229,7 +229,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: var(--white-background);
+  color: var(--white-color);
   font-size: 18px;
   font-weight: 400;
   background: var(--_10a37f-background);
@@ -280,8 +280,8 @@
   align-items: center;
   justify-content: center;
   gap: 30px;
-  background: var(--white-background);
-  box-shadow: 5px 0px 40px var(--_0000001a-shadow);
+  background: var(--white-color);
+  box-shadow: 5px 0px 40px var(--_00000033-background);
   border-radius: 20px;
   width: 100%;
   flex: 1;
@@ -310,9 +310,9 @@
 }
 
 .trustpilotCard {
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 20px;
-  box-shadow: 4px 4px 40px var(--_0000001a-shadow);
+  box-shadow: 4px 4px 40px var(--_00000033-background);
   width: 475px;
   flex: 1;
   border-radius: 20px;
@@ -330,7 +330,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--white-background);
+  color: var(--white-color);
   padding: 8px;
   font-weight: bold;
   font-size: clamp(24px, 4vw, 32px);

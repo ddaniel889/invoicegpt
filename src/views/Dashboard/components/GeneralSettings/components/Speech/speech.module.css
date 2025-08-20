@@ -9,15 +9,15 @@
   align-items: flex-start;
   gap: 10px;
   align-self: stretch;
-  border-bottom: 1px solid var(--eb-border);
+  border-bottom: 1px solid var(--db-background);
   input {
     border: none;
     outline: none;
     font-size: 14px;
     font-weight: 400;
-    color: var(--_807d7d-color);
+    color: var(--aaa-color);
     min-height: 21px;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     border-radius: 5px;
     box-sizing: border-box;
     width: 100%;

@@ -23,9 +23,9 @@
 }
 
 .secondary {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   color: #555;
-  border: 1px solid var(--d9-background);
+  border: 1px solid var(--db-background);
 }
 
 .secondary:hover {

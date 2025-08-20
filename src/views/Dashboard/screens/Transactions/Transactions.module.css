@@ -5,12 +5,12 @@
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  /* background-color: var(--white-background); */
+  /* background-color: var(--white-color); */
 }
 
 .infoContact {
   display: flex;
-  color: var(--_6-color);
+  color: var(--_67-color);
   gap: 10px;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -25,7 +25,7 @@
   h3,
   p {
     margin: 0;
-    color: var(--black-color);
+    color: var(--black);
   }
   h3 {
     font-weight: bold;
@@ -74,7 +74,7 @@
   padding: 4px;
   display: flex;
   background-color: var(--_10a37f-background);
-  color: var(--white-background);
+  color: var(--white-color);
   align-items: center;
   justify-content: center;
   height: fit-content;
@@ -100,7 +100,7 @@
 
 .tag {
   text-align: center;
-  color: var(--white-background);
+  color: var(--white-color);
   width: fit-content;
   border-radius: 999px;
   height: 20px;
@@ -142,7 +142,7 @@
 }
 
 .pendiente {
-  color: var(--ff9d00-color);
+  color: var(--ff5500-color);
   font-weight: bold;
   font-size: 15px;
   span {
@@ -160,7 +160,7 @@
 }
 
 .vencida {
-  color: var(--c5221f-color);
+  color: var(--d0004b-color);
   font-weight: bold;
   font-size: 15px;
   span {
@@ -184,14 +184,14 @@
   .button {
     text-decoration: underline;
     cursor: pointer;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     min-width: fit-content;
   }
 }
 
 .searchInput {
   padding: 10px 35px 10px 40px; 
-  border: 1px solid var(--ccc-border);
+  border: 1px solid var(--db-background);
   border-radius: 10px;
   font-size: 16px;
   outline: none;
@@ -209,8 +209,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: var(--_233f39-color);
-  color: var(--white-background);
+  background-color: var(--_10a37e6a-background);
+  color: var(--white-color);
   border: none;
   padding: 10px;
   cursor: pointer;
@@ -232,8 +232,8 @@
   gap: 10px;
   height: 40px;
   width: 40px;
-  background-color: var(--_233f39-color);
-  color: var(--white-background);
+  background-color: var(--_10a37e6a-background);
+  color: var(--white-color);
   border: none;
   cursor: pointer;
   font-size: 16px;
@@ -263,7 +263,7 @@
 }
 
 .name {
-  color: var(--_3-color);
+  color: var(--_374151-color);
   font-weight: 600;
 }
 .table {
@@ -272,8 +272,8 @@
       margin: 0;
     }
     tr {
-      border-top: 1px solid var(--eaecf0-border);
-      border-bottom: 1px solid var(--eaecf0-border);
+      border-top: 1px solid var(--db-background);
+      border-bottom: 1px solid var(--db-background);
       height: 20px;
     }
   }
@@ -282,12 +282,12 @@
     padding: 10px; 
     font-weight: 500; 
     width: 150px; 
-    color: var(--_6-color);
+    color: var(--_67-color);
   }
 
   td {
     padding: 10px; 
-    color: var(--_6-color);
+    color: var(--_67-color);
     font-size: 13px;
     height: 20px;
     p {
@@ -355,7 +355,7 @@ input[type="checkbox"] {
 }
 
 .bg {
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   position: fixed;
   top: 0;
   left: 0;
@@ -370,7 +370,7 @@ input[type="checkbox"] {
 }
 .billContainer {
   position: fixed;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   padding-bottom: 20px;
   top: 50%;
   left: 50%;
@@ -426,9 +426,9 @@ input[type="checkbox"] {
   flex: 1;
   gap: 10px;
   button {
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     padding: 7px;
-    border: 1px solid var(--ced4da-border);
+    border: 1px solid var(--db-background);
     border-radius: 6px;
     -webkit-border-radius: 6px;
     -moz-border-radius: 6px;
@@ -449,14 +449,14 @@ input[type="checkbox"] {
   width: 20px;
   top: -7px;
   right: -7px;
-  background-color: var(--dc3545-background);
+  background-color: var(--red-color);
   border-radius: 50%;
   -webkit-border-radius: 50%;
   -moz-border-radius: 50%;
   -ms-border-radius: 50%;
   -o-border-radius: 50%;
   font-size: 20px;
-  color: var(--white-background);
+  color: var(--white-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -468,9 +468,9 @@ input[type="radio"] {
   appearance: none;
   width: 18px;
   height: 18px;
-  border: 1px solid var(--B3B3B3-border);
+  border: 1px solid var(--AAA-color);
   border-radius: 50%;
-  background-color: var(--f9-background);
+  background-color: var(--ed-background);
   cursor: pointer;
   transition: all 0.3s ease;
   -webkit-transition: all 0.3s ease;
@@ -480,9 +480,9 @@ input[type="radio"] {
   padding: 5px;
 }
 input[type="radio"]:checked {
-  border-color: var(--C11515-color);
-  background-color: var(--white-background);
-  border: 4px solid var(--black-color);
+  border-color: var(--D0004B-color);
+  background-color: var(--white-color);
+  border: 4px solid var(--black);
 }
 
 
@@ -504,10 +504,10 @@ input[type="radio"]:checked {
     display: flex;
     justify-content: space-between;
     span {
-      color: var(--92959865-color);
+      color: var(--F5F5F538-background);
     }
     a {
-      color: var(--black-color);
+      color: var(--black);
     }
   }
 
@@ -530,7 +530,7 @@ input[type="radio"]:checked {
   }
 }
 .light {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 
@@ -577,7 +577,7 @@ input[type="radio"]:checked {
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -626,7 +626,7 @@ input[type="radio"]:checked {
 }
 
 .inputContainer {
-  background-color: var(--_52525261-background);
+  background-color: var(--_00000033-background);
   transition: all 300ms;
   width:25px;
   border-radius: 999px;
@@ -704,8 +704,8 @@ grid-template-columns: 3fr 350px;
   button{
     border-radius: 999px;
     svg{
-      color: var(--969595-fill);
-      fill: var(--969595-fill);
+      color: var(--_9B-color);
+      fill: var(--_9B-color);
     }
     .activeBtn{
       color: var(--_10a37f-border);
@@ -759,8 +759,8 @@ grid-template-columns: 3fr 350px;
 svg{
   width: 20px;
   height: 20px;
-  fill: var(--_3-color);
-  color: var(--_3-color);
+  fill: var(--_374151-color);
+  color: var(--_374151-color);
 }
   }
 }

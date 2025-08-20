@@ -15,7 +15,7 @@
   box-sizing: border-box;
   -ms-overflow-style: none;
   scrollbar-width: none;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 20px;
   -webkit-border-radius: 20px;
   -moz-border-radius: 20px;
@@ -32,7 +32,7 @@
     width: 100vw;
     max-width: 100vw;
     z-index: 3;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
   }
 }
 .header {
@@ -57,7 +57,7 @@
 
   .note {
     background-color: var(--_c2f2d3-background);
-    border: 1px solid var(--_0000001d-border);
+    border: 1px solid var(--_00000033-background);
     padding: 10px;
     display: flex;
     flex-direction: column;
@@ -87,7 +87,7 @@
       font-size: 13px;
     }
     input {
-      background-color: var(--_9bd8b1fd-background);
+      background-color: var(--dcfce7-background);
       border: none;
     }
   }
@@ -114,11 +114,11 @@
     outline: none;
     background-color: transparent;
     text-decoration: underline;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     font-weight: bold;
   }
   button:disabled {
-    color: var(--_b4-color);
+    color: var(--_9b-color);
   }
 }
 
@@ -156,7 +156,7 @@
   font-size: 18px;
   font-weight: 500;
   margin: 0;
-  color: var(--_084437-color);
+  color: var(--_073f31-color);
   width: 100%;
   border-radius: 8px;
   padding: 6px;
@@ -165,16 +165,16 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   outline: none;
 }
 
 .title::placeholder {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 .btnSectionsSelector {
-  background-color: var(--f9-background);
+  background-color: var(--ed-background);
   display: flex;
   padding: 4px;
   border-radius: 12px;
@@ -194,12 +194,12 @@
     font-weight: 600;
     border: 1px solid transparent;
     background-color: transparent;
-    color: var(--_b4-color);
+    color: var(--_9b-color);
   }
   .sectionSelect {
-    background-color: var(--white-background);
-    color: var(--_0d-color);
-    border: 1px solid var(--_0000002b-border);
+    background-color: var(--white-color);
+    color: var(--black);
+    border: 1px solid var(--_00000033-background);
   }
 }
 
@@ -239,7 +239,7 @@
     }
 
     button {
-      color: var(--_929598-color);
+      color: var(--_9b-color);
       width: max-content;
       font-family: Inter;
       font-size: 8px;
@@ -268,7 +268,7 @@
   position:sticky;
   z-index: 2;
   top: -10px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   display: flex;
   align-items: center;
   justify-content: space-between;

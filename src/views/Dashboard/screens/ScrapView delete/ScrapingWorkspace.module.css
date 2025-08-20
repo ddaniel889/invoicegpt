@@ -39,8 +39,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--00a3a3-color);
-    color: var(--white-background);
+    background: var(--_10a37f-background);
+    color: var(--white-color);
     border: none;
     border-radius: 10px;
     padding: 10px;
@@ -210,8 +210,8 @@
 .variableCard {
     cursor: pointer;
     padding: 6px;
-    background-color: var(--fa-background);
-    border: 1px solid var(--f0f2f8-background);
+    background-color: var(--f5-background);
+    border: 1px solid var(--db-background);
     border-radius: 8px;
     transition: all 0.2s ease;
 }
@@ -249,7 +249,7 @@
 
 .selectorValue,
 .variableValue {
-    color: var(--4a4a4a-background);
+    color: var(--_4f5660-color);
     font-size: 15px;
     line-height: 20px;
     border-radius: 4px;

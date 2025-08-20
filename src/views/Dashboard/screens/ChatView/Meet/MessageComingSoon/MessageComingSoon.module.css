@@ -74,7 +74,7 @@
     padding: 4px;
 
     .progressBar {
-        background: var(--00a3a3-color);
+        background: var(--_10a37f-background);
         height: 10px;
         border-radius: 10px;
     }
@@ -126,7 +126,7 @@
     }
 
     .configButton {
-        background: var(--00a3a3-color);
+        background: var(--_10a37f-background);
         color: #fff;
         padding: 12px 16px;
         border-radius: 8px;

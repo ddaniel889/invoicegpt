@@ -4,9 +4,9 @@
   display: flex;
   flex-direction: column;
   max-width: 546px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 12px;
-  box-shadow: 0 4px 6px var(--_0000001a-shadow);
+  box-shadow: 0 4px 6px var(--_00000033-background);
   overflow: hidden;
 
   position: fixed;
@@ -183,7 +183,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   font-size: 20px;
   font-weight: 600;
   gap: 33px;
@@ -192,7 +192,7 @@
   h2 {
     font-size: 22px;
     font-weight: 600;
-    color: var(--black-color);
+    color: var(--black);
   }
 
   b {
@@ -208,7 +208,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: var(--f6-background);
+  background: var(--db-background);
   user-select: none;
 }
 
@@ -232,7 +232,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: var(--f6-background);
+  background: var(--db-background);
   user-select: none;
 }
 
@@ -245,11 +245,11 @@
 .searchInputWrapper {
   display: flex;
   align-items: center;
-  background: var(--white-background);
+  background: var(--white-color);
   height: 35px;
   width: 100%;
   min-height: 35px;
-  border: 1px solid var(--d9d9e3-border);
+  border: 1px solid var(--ed-background);
   border-radius: 8px;
   padding: 0px 14px;
   margin-left: 15px;
@@ -261,7 +261,7 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -273,7 +273,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 
 .searchInput {
@@ -285,7 +285,7 @@
 }
 
 .searchInput::placeholder {
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 
 
@@ -295,7 +295,7 @@
 }
 
 .contentContainer {
-  border: 2px dashed var(--f0-border);
+  border: 2px dashed var(--db-background);
   border-radius: 8px;
   max-height: 60vh;
 }
@@ -306,12 +306,12 @@
 }
 
 .contentContainer::-webkit-scrollbar-thumb {
-  background-color: var(--e2-background);
+  background-color: var(--db-background);
   border-radius: 12px;
 }
 
 .contentContainer::-webkit-scrollbar-track {
-  background: var(--white-background);
+  background: var(--white-color);
 }
 
 .noAutomations {
@@ -321,7 +321,7 @@
   gap: 10px;
   flex-direction: column;
   padding: 20px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 }
 
 
@@ -359,7 +359,7 @@
 }
 
 .exploreContainer {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 20px 0px 0px 0px;
   overflow: scroll;
   width: 100%;
@@ -368,7 +368,7 @@
 
 .typeContact {
   display: flex;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -385,7 +385,7 @@
   button {
     background-color: transparent;
     cursor: pointer;
-    color: var(--_6-color);
+    color: var(--_67-color);
     font-family: Inter;
     font-size: 14px;
     font-style: normal;
@@ -409,14 +409,14 @@
   }
 
   .selected {
-    background-color: var(--f0-border);
-    /* color: var(--_0d-color); */
+    background-color: var(--db-background);
+    /* color: var(--black); */
     border-radius: 8px;
     border: none !important;
     box-shadow:
-      0px 0px 2px 0px var(--_00000008-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow);
+      0px 0px 2px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background);
   }
 }
 
@@ -426,7 +426,7 @@
   padding: 20px 15px 10px 15px;
 
   .box {
-    border: 1px solid var(--cb-border);
+    border: 1px solid var(--db-background);
     border-radius: 8px;
     width: 100%;
 
@@ -505,7 +505,7 @@
   .linea {
     flex: 1;
     height: 1px;
-    background-color: var(--cb-border);
+    background-color: var(--db-background);
   }
 }
 
@@ -534,7 +534,7 @@
 
 .chartControls {
   font-size: 12px;
-  color: var(--64748b-color);
+  color: var(--_67-color);
   display: flex;
   align-items: center;
   gap: 8px;

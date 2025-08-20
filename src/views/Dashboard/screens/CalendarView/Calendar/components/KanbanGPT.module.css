@@ -9,7 +9,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    color: var(--_3c3a3a-color);
+    color: var(--_374151-color);
     .content {
         height: 100%;
         padding: 6px;
@@ -92,7 +92,7 @@
                     flex-wrap: wrap;
                     gap: 5px;
                     label{
-                        background: var(--_16c0982e-background);
+                        background: var(--_073f31-color);
                         color: var(--_10a37f-background);
                         font-size: 8px;
                         padding: 2px 4px;
@@ -129,7 +129,7 @@
       height: 24px;
       padding: 4px;
       border-radius: 6px;
-      background: var(--_16c0982e-background);
+      background: var(--_073f31-color);
       .progress {
         height: 100%;
         width: 50%;
@@ -153,8 +153,8 @@
             border: 1px solid var(--_10a37f-background);
             color: var(--_10a37f-background);
             &:hover{
-                background: var(--_16c0982e-background);
-                color: var(--_16c098-background);
+                background: var(--_073f31-color);
+                color: var(--_10a37f-background);
             }
         }
     }

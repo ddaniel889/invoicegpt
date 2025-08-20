@@ -1,9 +1,9 @@
 .wrapper {
   width: 100%;
-  border: 1px solid var(--f0-border);
+  border: 1px solid var(--db-background);
   border-radius: 10px;
   display: flex;
-  background: var(--white-background);
+  background: var(--white-color);
   box-sizing: border-box;
   margin-top: 10px;
   &.open {

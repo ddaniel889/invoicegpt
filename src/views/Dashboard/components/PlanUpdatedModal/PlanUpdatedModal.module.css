@@ -4,7 +4,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -63,14 +63,14 @@
   justify-content: space-between;
   padding: 0 24px;
   height: 64px;
-  border-bottom: 1px solid var(--e3-border);
+  border-bottom: 1px solid var(--db-background);
 }
 
 .headerLeft {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   font-size: 20px;
   font-weight: 600;
   gap: 10px;
@@ -84,7 +84,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: var(--f6-background);
+  background: var(--db-background);
   user-select: none;
 }
 
@@ -101,7 +101,7 @@
 }
 
 .upgradePlanText {
-  color: var(--595959-color);
+  color: var(--_4F5660-color);
   font-size: 16px;
   font-weight: 400;
   line-height: 22px;
@@ -120,7 +120,7 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  border: 1px solid var(--f0-border);
+  border: 1px solid var(--db-background);
 }
 
 
@@ -132,7 +132,7 @@
   background: #233f39;
   display: flex;
   align-items: center;
-  color: var(--white-background);
+  color: var(--white-color);
   justify-content: center;
   font-size: 16px;
   font-weight: 500;

@@ -8,14 +8,14 @@
 }
 
 .miniCalendarTr {
-	border-bottom: 2px solid var(--_16c0982e-background);
+	border-bottom: 2px solid var(--_073f31-color);
 }
 .miniCalendarTr:last-child {
 	border-bottom: none !important;
 }
 .miniCalendarTd {
 	position: relative;
-	border: 2px solid var(--_16c0982e-background) !important;
+	border: 2px solid var(--_073f31-color) !important;
 }
 .miniCalendarTd:first-child {
 	border-left: none !important;
@@ -25,8 +25,8 @@
 }
 .bottomMiniCalendarTd {
 	border: none !important;
-	border-right: 2px solid var(--_16c0982e-background) !important;
-	border-left: 2px solid var(--_16c0982e-background) !important;
+	border-right: 2px solid var(--_073f31-color) !important;
+	border-left: 2px solid var(--_073f31-color) !important;
 }
 .bottomMiniCalendarTd:first-child {
 	border-left: none !important;
@@ -35,7 +35,7 @@
 	border-right: none !important;
 }
 .miniCalendarTh {
-	border: 2px solid var(--_16c0982e-background);
+	border: 2px solid var(--_073f31-color);
 	border-top: none;
 }
 .miniCalendarTh:first-child {
@@ -46,7 +46,7 @@
 }
 .dayCell {
 	border-radius: 50%;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	cursor: pointer;
 	width: 25px !important;
 	height: 25px !important;
@@ -65,10 +65,10 @@
 }
 
 .selectedDayCell {
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	border-radius: 50%;
 	cursor: pointer;
-	color: var(--_16c098-background);
+	color: var(--_10a37f-background);
 	width: 25px !important;
 	height: 25px !important;
 	min-width: 25px !important;
@@ -79,12 +79,12 @@
 	justify-content: center;
 	font-size: 12px;
 	&:hover {
-		background: var(--_16c098-color);
+		background: var(--_10a37f-background);
 	}
 }
 
 .currentDayCell {
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	border-radius: 50%;
 	color: var(--white-color);
 	cursor: pointer;
@@ -98,7 +98,7 @@
 	justify-content: center;
 	font-size: 12px;
 	&:hover {
-		background: var(--_16c098-background);
+		background: var(--_10a37f-background);
 	}
 }
 .eventDotsContainer {

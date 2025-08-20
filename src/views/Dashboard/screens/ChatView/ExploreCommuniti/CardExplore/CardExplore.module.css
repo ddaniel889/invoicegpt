@@ -4,7 +4,7 @@
   padding: 8px;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid var(--cb-border);
+  border-bottom: 1px solid var(--db-background);
 }
 
 .row1 {
@@ -52,7 +52,7 @@
   object-fit: cover;
   flex-shrink: 0;
   margin-right: 16px;
-  background-color: var(var(--10b981-background));
+  background-color: var(var(--_10a37f-background));
 }
 
 .texts {
@@ -63,7 +63,7 @@
 
 .title {
   font-size: 14px;
-  color: var(--black-color);
+  color: var(--black);
   display: flex;
   align-items: center;
   gap: 5px;
@@ -72,7 +72,7 @@
 .subtitles {
   display: flex;
   font-size: 12px;
-  color: var(--_6-color);
+  color: var(--_67-color);
   margin-top: 4px;
 }
 
@@ -85,7 +85,7 @@
 }
 
 .description {
-  color: var(--_6-color);
+  color: var(--_67-color);
   font-size: 0.9rem;
   /* margin: 12px 0;
   margin-bottom: 24px; */
@@ -118,7 +118,7 @@
 
 .inputInButton {
   border: none;
-  background-color: var(--f0-border);
+  background-color: var(--db-background);
   width: 65px;
 }
 .inputInButton::placeholder {
@@ -191,7 +191,7 @@
 
 .appsCard {
   width: 100%;
-  border: 1px solid var(--d9d9e3-border);
+  border: 1px solid var(--ed-background);
   border-radius: 12px;
   padding: 8px;
   display: flex;

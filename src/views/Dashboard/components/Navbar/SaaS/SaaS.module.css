@@ -1,7 +1,7 @@
 .solutionsContainer {
   width: 100%;
   display: none;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -63,7 +63,7 @@
   }
 
   .solutionCard {
-    background-color: var(--f1-background);
+    background-color: var(--white-color);
     padding: 10px;
     border-radius: 8px;
     display: inline-flex;
@@ -81,13 +81,13 @@
 
     button {
       background-color: #e7e7e7;
-      color: var(--_71717a-color);
+      color: var(--_67-color);
     }
 
     &:hover {
       button {
         background-color: var(--_10a37f-background);
-        color: var(--white-background);
+        color: var(--white-color);
       }
     }
 

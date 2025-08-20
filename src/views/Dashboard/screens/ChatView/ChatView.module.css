@@ -17,13 +17,13 @@
   height: 93vh;
   margin: 0;
   padding: 0;
-  /* background-color: var(--white-background); */
+  /* background-color: var(--white-color); */
   font-family: "Inter", serif;
   position: relative;
 }
 
 /* .asideBar {
-  background: linear-gradient(0deg, var(--e9e9e96d-background) 21%, var(--f5-background) 100%);
+  background: linear-gradient(0deg, var(--f5f5f538-background) 21%, var(--f5-background) 100%);
   height: 0px;
   box-sizing: border-box;
   top: 0;
@@ -76,7 +76,7 @@
   label {
     height: 100%;
     width: 100%;
-    color: var(--_646e8a-color);
+    color: var(--_67-color);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -104,7 +104,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--_16c098-color);
+  color: var(--_10a37f-background);
   flex-wrap: wrap;
 }
 
@@ -156,7 +156,7 @@
     .messageSettings {
       text-align: center;
       margin-top: 40px;
-      color: var(--_6-color);
+      color: var(--_67-color);
       font-family: Inter;
       font-size: 12px;
       font-style: normal;
@@ -177,7 +177,7 @@
 
       h2 {
         margin: 0;
-        color: var(--_2-color);
+        color: var(--_292d32-color);
         text-align: center;
         font-family: Inter;
         font-size: clamp(20px, 5vw, 28px);
@@ -207,7 +207,7 @@
             font-weight: 400;
             line-height: 38px;
             /* line-height: 24px; */
-            color: var(--_2-color);
+            color: var(--_292d32-color);
 
             strong {
               color: var(--black);
@@ -227,7 +227,7 @@
       svg {
         width: 200px;
         stroke: var(--_10a37f-background);
-        /* stroke: var(--_16c0982e-background); */
+        /* stroke: var(--_073f31-color); */
       }
     }
   }
@@ -273,8 +273,8 @@
   height: 3px;
   background: linear-gradient(90deg,
       transparent 0%,
-      var(--_16c098-background) 25%,
-      var(--_16c098-background) 75%,
+      var(--_10a37f-background) 25%,
+      var(--_10a37f-background) 75%,
       transparent 100%);
   background-size: 200% 100%;
   animation: loading 2s infinite ease-in-out;
@@ -314,10 +314,10 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     padding: 5px 12px;
     border-radius: 12px;
-    box-shadow: 0 4px 10px -4px var(--_0000001a-shadow);
+    box-shadow: 0 4px 10px -4px var(--_00000033-background);
     
 
     span {
@@ -335,11 +335,11 @@
 
   .upArrow {
     transform: rotate(-45deg);
-    fill: var(--_8a-color);
+    fill: var(--_9b-color);
   }
 
   .downArrow {
-    fill: var(--_8a-color);
+    fill: var(--_9b-color);
     transform: rotate(135deg);
   }
 }
@@ -388,8 +388,8 @@
 
 
     svg {
-      fill: var(--_2-color);
-      color: var(--_2-color);
+      fill: var(--_292d32-color);
+      color: var(--_292d32-color);
     }
 
     .activeIcon {
@@ -421,7 +421,7 @@
       justify-content: center;
       outline: none;
       position: relative;
-      border: 1px solid var(--_00000036-border);
+      border: 1px solid var(--_00000033-background);
       -webkit-border-radius: 50%;
       -moz-border-radius: 50%;
       min-width: 32px;
@@ -430,8 +430,8 @@
       background: transparent;
 
       svg {
-        fill: var(--_6-color);
-        color: var(--_6-color);
+        fill: var(--_67-color);
+        color: var(--_67-color);
       }
 
       &:hover {
@@ -449,7 +449,7 @@
         position: absolute;
         top: calc(120% + 2px);
         padding: 5px 10px;
-        background: var(--_000000cc-background);
+        background: var(--_00000033-background);
         color: var(--white-color);
         border-radius: 4px;
         font-size: 12px;
@@ -467,7 +467,7 @@
         left: 50%;
         transform: translateX(-50%);
         border: 5px solid transparent;
-        border-bottom-color: var(--_000000cc-background);
+        border-bottom-color: var(--_00000033-background);
         opacity: 0;
         visibility: hidden;
         transition: all 0.3s ease;
@@ -500,7 +500,7 @@
     border: none;
     resize: none;
     font-family: "Inter", serif;
-    color: var(--black-color);
+    color: var(--black);
     font-size: 16px;
   }
 
@@ -516,7 +516,7 @@
   }
 
   .sendMessageBtn {
-    background-color: var(--_073f31-background);
+    background-color: var(--_073f31-color);
     height: 40px;
     min-width: 40px;
     display: flex;
@@ -533,25 +533,25 @@
   }
 
   .sendMessageBtn[disabled] {
-    background: var(--_d7-background);
+    background: var(--f5-background);
     cursor: not-allowed;
   }
 
   .ArrowUp {
-    fill: var(--_6-color);
-    color: var(--_6-color);
+    fill: var(--_67-color);
+    color: var(--_67-color);
   }
 
   .PauseIcon {
-    fill: var(--e6fff9-background);
-    color: var(--e6fff9-background);
+    fill: var(--ed-background);
+    color: var(--ed-background);
 
   }
 }
 
 @keyframes fadeBorder {
   0% {
-    border-color: var(--_16c098-background);
+    border-color: var(--_10a37f-background);
   }
 
   50% {
@@ -559,7 +559,7 @@
   }
 
   100% {
-    border-color: var(--_16c098-background);
+    border-color: var(--_10a37f-background);
   }
 }
 
@@ -606,9 +606,9 @@
   margin-top: 10px;
 
   button {
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     color: var(--_67-color);
-    border: 1px solid var(--_00000036-border);
+    border: 1px solid var(--_00000033-background);
     padding: 8px;
     border-radius: 20px;
     -webkit-border-radius: 20px;
@@ -650,8 +650,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--_16c09821-background);
-    color: var(--_16c098-color);
+    background: var(--_122521-background);
+    color: var(--_10a37f-background);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -665,7 +665,7 @@
     height: 26px;
     border-radius: 50%;
     padding: 7px;
-    background: var(--_000000cc-background);
+    background: var(--_00000033-background);
   }
 }
 
@@ -679,7 +679,7 @@
 
   >p {
     font-size: 14px;
-    /* background: var(--e6fff9-background); */
+    /* background: var(--ed-background); */
     background: linear-gradient(135deg, var(--_10a37f-background) 0%, #16c098 100%);
     padding: 10px;
     line-height: 20px;
@@ -709,7 +709,7 @@
     transform: none;
     background: transparent;
     border-radius: 0px;
-    background: var(--fe-background);
+    background: var(--f5-background);
   }
 
   [class^="content"] {
@@ -720,7 +720,7 @@
     margin-top: 10px;
 
     [class^="input"] {
-      background: var(--white-background);
+      background: var(--white-color);
     }
   }
 }
@@ -758,7 +758,7 @@
       overflow: hidden;
       white-space: nowrap;
       background: var(--1e293b-color);
-      color: var(--969595-fill);
+      color: var(--_9B-color);
       border: 1px solid var(--f5-background);
       border-radius: 6px;
       padding: 2px 8px;
@@ -779,7 +779,7 @@
       border-radius: 8px;
       padding: 2px 8px;
       line-height: 24px;
-      color: var(--969595-fill);
+      color: var(--_9B-color);
       outline: none;
       border: none;
     }
@@ -807,8 +807,8 @@
       gap: 10px;
 
       button {
-        background: var(--white-background);
-        border: 1px solid var(--_00000036-border);
+        background: var(--white-color);
+        border: 1px solid var(--_00000033-background);
         padding: 5px;
         border-radius: 5px;
         cursor: pointer;
@@ -821,7 +821,7 @@
           padding: 7px 10px;
 
           &:hover {
-            background: var(--_073f31-background);
+            background: var(--_073f31-color);
             color: var(--white-color);
           }
         }
@@ -857,14 +857,14 @@
     padding: 5px;
     border-radius: 10px;
     cursor: pointer;
-    background: var(--white-background);
+    background: var(--white-color);
 
     .automateItemIcon {
       width: 30px;
       height: 30px;
       min-width: 30px;
       border-radius: 6px;
-      background-color: var(--_000000cc-background);
+      background-color: var(--_00000033-background);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -916,7 +916,7 @@
     margin: 0;
     font-size: 14px;
     line-height: 20px;
-    color: var(--_3c3a3a-color);
+    color: var(--_374151-color);
     font-weight: 400;
   }
 }
@@ -958,7 +958,7 @@
     align-items: center;
     gap: 10px;
     padding: 8px;
-    background-color: var(--_073f31-background);
+    background-color: var(--_073f31-color);
     border-radius: 16px;
     -webkit-border-radius: 16px;
     -moz-border-radius: 16px;
@@ -991,11 +991,11 @@
 
   .userMessageContainer {
     font-size: 14px;
-    background:var(--_16c0982e-background);
+    background:var(--_073f31-color);
     padding: 10px 10px 2px;
     line-height: 20px;
     border-radius: 12px;
-    color: var(--_030303-color);
+    color: var(--black);
     display: flex;
     max-width: 400px;
     flex-direction: column;
@@ -1021,17 +1021,17 @@
     >div {
       max-width: 500px;
       font-size: 14px;
-      background: var(--f9-background);
+      background: var(--ed-background);
       padding: 10px;
       line-height: 22px;
       border-radius: 20px;
-      color: var(--_3c3a3a-color);
+      color: var(--_374151-color);
     }
   }
 }
 
 /* .chatMenu {
-  background: var(--white-background);
+  background: var(--white-color);
   height: 100%;
   width: 100%;
   min-width: 200px;
@@ -1055,14 +1055,14 @@
       font-weight: 600;
       margin: 0;
       font-size: 10px;
-      color: var(--black-color);
+      color: var(--black);
     }
 
     span {
       font-weight: 600;
       margin: 0;
       font-size: 10px;
-      color: var(--_8a-color);
+      color: var(--_9b-color);
       padding: 5px 0;
       text-align: center;
     }
@@ -1105,7 +1105,7 @@
         height: 20px;
 
         &:hover {
-          background-color: var(--f0-border);
+          background-color: var(--db-background);
 
           .pinnedIcon {
             display: none;
@@ -1127,7 +1127,7 @@
           background: transparent;
           font-weight: 600;
           font-size: 10px;
-          color: var(--_8a-color);
+          color: var(--_9b-color);
         }
       }
 
@@ -1160,7 +1160,7 @@
 
       .moreButton:hover {
         opacity: 1 !important;
-        background: var(--ea-background);
+        background: var(--ed-background);
         border-radius: 4px;
       }
 
@@ -1192,8 +1192,8 @@
 
 
         svg {
-          fill: var(--_2-color);
-          color: var(--_2-color);
+          fill: var(--_292d32-color);
+          color: var(--_292d32-color);
           height: 15px;
           width: 15px;
         }
@@ -1216,7 +1216,7 @@
     }
 
     .active {
-      background-color: var(--f0-border);
+      background-color: var(--db-background);
     }
   }
 }
@@ -1231,10 +1231,10 @@
   .searchInputWrapper {
     display: flex;
     align-items: center;
-    background: var(--white-background);
+    background: var(--white-color);
     height: 36px;
     min-height: 36px;
-    border: 1px solid var(--d9d9e3-border);
+    border: 1px solid var(--ed-background);
     border-radius: 8px;
     padding: 0px 9px;
     -webkit-border-radius: 8px;
@@ -1249,7 +1249,7 @@
       justify-content: center;
       width: 24px;
       height: 24px;
-      color: var(--_6-color);
+      color: var(--_67-color);
     }
 
     .searchInput {
@@ -1262,7 +1262,7 @@
       width: 100%;
 
       &::placeholder {
-        color: var(--_6-color);
+        color: var(--_67-color);
       }
     }
   }
@@ -1302,17 +1302,17 @@
   z-index: 999;
   padding: 4px;
   border-radius: 8px;
-  background: var(--fa-background);
-  box-shadow: 0 2px 10px var(--_0000001a-shadow);
+  background: var(--f5-background);
+  box-shadow: 0 2px 10px var(--_00000033-background);
 
   li {
     border-radius: 10px;
-    background: var(--white-background);
+    background: var(--white-color);
     padding: 8px 16px;
     cursor: pointer;
     text-align: left;
     font-size: 14px;
-    color: var(--_3-color);
+    color: var(--_374151-color);
     border-radius: 4px;
 
     &:hover {
@@ -1325,7 +1325,7 @@
       button {
         width: 16px;
         height: 16px;
-        color: var(--black-color);
+        color: var(--black);
         cursor: pointer;
 
 
@@ -1340,7 +1340,7 @@
         li {
           padding: 10px;
           border-radius: 10px;
-          background: var(--white-background);
+          background: var(--white-color);
           cursor: pointer;
           cursor: pointer;
         }
@@ -1355,7 +1355,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -1386,14 +1386,14 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  color: var(--_3a-color);
+  color: var(--_374151-color);
   gap: 10px;
   font-weight: 600;
   justify-content: center;
   padding-top: 0;
   height: 93%;
   text-align: center;
-  border: 2px dashed var(--d9d9e3-border);
+  border: 2px dashed var(--ed-background);
 
   p {
     margin: 0;
@@ -1419,7 +1419,7 @@
 }
 
 .textBlack {
-  color: var(--black-color);
+  color: var(--black);
 }
 
 .recommendesQuestionsContainer::-webkit-scrollbar {
@@ -1445,18 +1445,18 @@
     justify-content: space-between;
     gap: 10px;
     align-self: stretch;
-    border: 1px solid var(--d9d9e3-border);
-    background: var(--white-background);
+    border: 1px solid var(--ed-background);
+    background: var(--white-color);
     cursor: pointer;
     transition: all 0.2s ease;
 
     &:hover {
-      background: var(--fa-background);
+      background: var(--f5-background);
     }
 
     P {
       margin: 0;
-      color: var(--_71-color);
+      color: var(--_67-color);
       font-family: Inter;
       font-size: 14px;
       font-style: normal;
@@ -1486,9 +1486,9 @@
 .chatContainerPage {
   overflow-y: auto;
   height: 100vh;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 20px 0 0 0px !important;
-  /* border: 1px solid var(--f0-border); */
+  /* border: 1px solid var(--db-background); */
   width: 100%;
   -webkit-border-radius: 20px;
   -moz-border-radius: 20px;
@@ -1575,7 +1575,7 @@
 
 .fileContainer {
   width: fit-content;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   padding: 4px;
   box-sizing: border-box;
   display: flex;
@@ -1609,7 +1609,7 @@
   svg {
     height: 20px;
     min-width: 20px;
-    fill: var(--white-background);
+    fill: var(--white-color);
   }
 
   >div {
@@ -1625,7 +1625,7 @@
     span {
       text-transform: uppercase;
       font-size: 13px;
-      color: var(--_71-color);
+      color: var(--_67-color);
     }
   }
 
@@ -1636,7 +1636,7 @@
     justify-content: center;
     top: -5px;
     right: -5px;
-    background-color: var(--_3a-color);
+    background-color: var(--_374151-color);
     color: var(--white-color);
     font-size: 8px;
     height: 15px;
@@ -1661,7 +1661,7 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  border: 2px dashed var(--d9d9e3-border);
+  border: 2px dashed var(--ed-background);
 
   color: var(--_67-color);
   gap: 10px;
@@ -1682,7 +1682,7 @@
     max-width: 110px;
     height: 110px;
     width: 70px;
-    color: var(--_e6-color) !important;
+    color: var(--ed-background) !important;
   }
 } */
 
@@ -1724,7 +1724,7 @@
 
 
 /* .shadowContainer {
-  background-color: var(--_52525261-background);
+  background-color: var(--_00000033-background);
   transition: all 300ms;
   margin-left: 6px;
   width: 15px;
@@ -1750,7 +1750,7 @@
 
 
 .shadowContainerHorizontal {
-  background-color: var(--_52525261-background);
+  background-color: var(--_00000033-background);
   transition: all 300ms;
   margin-top: -2px;
   width: 27px;
@@ -1806,7 +1806,7 @@
 
     p {
       font-size: 16px;
-      color: var(--_71-color);
+      color: var(--_67-color);
       margin: 0;
       line-height: 22px;
       display: -webkit-box;
@@ -1821,7 +1821,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: var(--_71-color);
+    color: var(--_67-color);
 
     svg {
       width: 22px;
@@ -1896,8 +1896,8 @@
 /* .groupTitle {
   font-size: 12px;
   padding: 8px;
-  color: var(--black-color);
-  background-color: var(--f4-background);
+  color: var(--black);
+  background-color: var(--f5-background);
 } */
 
 
@@ -1908,7 +1908,7 @@
   display: inline-flex;
   align-items: flex-start;
   justify-content: center;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 20px 0 0 0;
   position: relative;
 
@@ -1957,13 +1957,13 @@
         outline: none;
 
         &:hover {
-          color: var(--black-color);
+          color: var(--black);
         }
       }
 
       &.loadedAgent {
         .messageDragAgentItem {
-          border: 2px dashed var(--_16c098-background) !important;
+          border: 2px dashed var(--_10a37f-background) !important;
           background: var(--f5f5f538-background) !important;
         }
 
@@ -1992,12 +1992,12 @@
             gap: 5px !important;
 
             b {
-              color: var(--_16c098-background) !important;
+              color: var(--_10a37f-background) !important;
               font-weight: 800 !important;
             }
 
             p {
-              color: var(--_16c098-background) !important;
+              color: var(--_10a37f-background) !important;
               font-weight: 600 !important;
             }
           }
@@ -2010,8 +2010,8 @@
 
         .messageDragAgentItemList {
           .messageDragAgentItemListNumber {
-            border: 2px dashed var(--_16c098-background) !important;
-            color: var(--_16c098-background) !important;
+            border: 2px dashed var(--_10a37f-background) !important;
+            color: var(--_10a37f-background) !important;
             background: var(--f5f5f538-background) !important;
             animation: backgroundChange 2s forwards !important;
           }
@@ -2047,14 +2047,14 @@
         b {
           font-size: 18px;
           font-weight: 600;
-          color: var(--black-color);
+          color: var(--black);
           text-align: center;
         }
 
         p {
           font-size: 14px;
           font-weight: 400;
-          color: var(--black-color);
+          color: var(--black);
           text-align: center;
           margin: 0px 0px 10px;
         }
@@ -2075,7 +2075,7 @@
             border: 1px solid #f2eaea;
             padding: 4px 10px;
             border-radius: 10px;
-            background: var(--_FFFFFF80-background);
+            background: var(--F5F5F538-background);
             width: 100%;
             margin: 0px;
             color: #c6c6c6;
@@ -2101,7 +2101,7 @@
           button {
             font-size: 16px;
             font-weight: 600;
-            color: var(--black-color);
+            color: var(--black);
             text-align: center;
             background: transparent;
             border: none;
@@ -2113,12 +2113,12 @@
             transition: all 300ms;
 
             &:hover {
-              background: var(--_16c098-background);
+              background: var(--_10a37f-background);
               color: #fff;
             }
 
             &.importButton {
-              background: var(--_16c098-background);
+              background: var(--_10a37f-background);
               color: #fff;
             }
           }
@@ -2144,15 +2144,15 @@
         justify-content: center;
         gap: 10px;
         width: 93%;
-        border: 2px dashed var(--ea-background);
-        background: var(--_FFFFFF80-background);
+        border: 2px dashed var(--ed-background);
+        background: var(--F5F5F538-background);
         border-radius: 10px;
         padding: 10px;
         cursor: pointer;
         transition: all 300ms;
 
         &:hover {
-          background: var(--white-background);
+          background: var(--white-color);
         }
 
         .messageDragAgentItemHeader {
@@ -2186,12 +2186,12 @@
             b {
               font-size: 14px;
               font-weight: 600;
-              color: var(--black-color);
+              color: var(--black);
             }
 
             p {
               font-size: 12px;
-              color: var(--595959-color);
+              color: var(--_4F5660-color);
               margin: 0px;
               white-space: nowrap;
               overflow: hidden;
@@ -2210,7 +2210,7 @@
             b {
               font-size: 10px;
               font-weight: 600;
-              color: var(--black-color);
+              color: var(--black);
             }
 
             div {
@@ -2230,7 +2230,7 @@
                 align-items: center;
                 justify-content: center;
                 gap: 5px;
-                background: var(--e5-border);
+                background: var(--ed-background);
                 padding: 3px 5px;
                 border-radius: 6px;
                 width: fit-content;
@@ -2239,11 +2239,11 @@
                 span {
                   font-size: 12px;
                   font-weight: 600;
-                  color: var(--_16c098-background);
+                  color: var(--_10a37f-background);
                 }
 
                 svg {
-                  color: var(--_16c098-background);
+                  color: var(--_10a37f-background);
                   width: 12px;
                   height: 12px;
                 }
@@ -2303,7 +2303,7 @@
               left: 20px;
               top: 0;
               z-index: 0;
-              border-right: 2px dashed var(--_16c098-background);
+              border-right: 2px dashed var(--_10a37f-background);
               animation-fill-mode: forwards;
               opacity: 0;
             }
@@ -2328,7 +2328,7 @@
               font-size: 12px;
               font-weight: 600;
               color: #989898;
-              background: var(--f4-background);
+              background: var(--f5-background);
 
             }
 
@@ -2344,7 +2344,7 @@
               p {
                 font-size: 16px;
                 font-weight: 600;
-                color: var(--black-color);
+                color: var(--black);
                 margin: 0px;
                 white-space: nowrap;
                 overflow: hidden;
@@ -2353,7 +2353,7 @@
 
               span {
                 font-size: 12px;
-                color: var(--_3a-color);
+                color: var(--_374151-color);
                 margin: 0;
                 white-space: nowrap;
                 overflow: hidden;
@@ -2380,7 +2380,7 @@
             &.pending {
               .messageDragAgentItemListContainer {
                 opacity: 1;
-                border: 2px dashed var(--_16c098-background);
+                border: 2px dashed var(--_10a37f-background);
                 animation: borderPulse 1s infinite;
               }
 
@@ -2398,18 +2398,18 @@
 
               .messageDragAgentItemListContainer {
                 opacity: 1;
-                border: 2px dashed var(--_16c098-background);
+                border: 2px dashed var(--_10a37f-background);
                 background: #f1faf8 !important;
 
                 p,
                 span {
-                  color: var(--_16c098-background) !important;
+                  color: var(--_10a37f-background) !important;
                 }
               }
 
               .messageDragAgentItemListNumber {
-                border: 2px dashed var(--_16c098-background);
-                color: var(--_16c098-background);
+                border: 2px dashed var(--_10a37f-background);
+                color: var(--_10a37f-background);
                 background: var(--f5f5f538-background);
                 animation: backgroundChange 2s forwards;
               }
@@ -2467,7 +2467,7 @@
     width: 100%;
     height: -webkit-fill-available;
     border-radius: 10px;
-    border: 2px dashed var(--_16c098-background);
+    border: 2px dashed var(--_10a37f-background);
     padding: 10px;
     background: var(--f5f5f538-background);
     cursor: pointer;
@@ -2475,13 +2475,13 @@
     svg {
       width: 60px;
       height: 60px;
-      color: var(--16C097-fill);
+      color: var(--_10a37f-background);
     }
 
     p {
       margin: 0;
       font-size: 20px;
-      color: var(--_16c098-background);
+      color: var(--_10a37f-background);
     }
   }
 }
@@ -2497,29 +2497,29 @@
   }
 
   100% {
-    background: var(--_16c098-background);
+    background: var(--_10a37f-background);
     color: #fff;
   }
 }
 
 @keyframes backgroundPulse1 {
   0% {
-    background: var(--_16c0982e-background);
-    color: var(--_16c098-background);
+    background: var(--_073f31-color);
+    color: var(--_10a37f-background);
     transform: scale(1);
     opacity: 1;
   }
 
   50% {
     background: #f1faf8 !important;
-    color: var(--_16c098-background);
+    color: var(--_10a37f-background);
     opacity: 0.7;
     transform: scale(1.10);
   }
 
   100% {
-    background: var(--_16c0982e-background);
-    color: var(--_16c098-background);
+    background: var(--_073f31-color);
+    color: var(--_10a37f-background);
     transform: scale(1);
     opacity: 1;
   }
@@ -2545,7 +2545,7 @@
   }
 
   50% {
-    border-color: var(--e0-border);
+    border-color: var(--db-background);
   }
 
   100% {
@@ -2613,12 +2613,12 @@
       b {
         font-size: 20px;
         font-weight: 600;
-        color: var(--black-color);
+        color: var(--black);
       }
 
       p {
         font-size: 12px;
-        color: var(--595959-color);
+        color: var(--_4F5660-color);
         margin: 0px;
         white-space: nowrap;
         overflow: hidden;
@@ -2637,7 +2637,7 @@
       b {
         font-size: 10px;
         font-weight: 600;
-        color: var(--black-color);
+        color: var(--black);
       }
 
       div {
@@ -2657,7 +2657,7 @@
           align-items: center;
           justify-content: center;
           gap: 5px;
-          background: var(--e5-border);
+          background: var(--ed-background);
           padding: 3px 5px;
           border-radius: 6px;
           width: fit-content;
@@ -2666,11 +2666,11 @@
           span {
             font-size: 12px;
             font-weight: 600;
-            color: var(--_16c098-background);
+            color: var(--_10a37f-background);
           }
 
           svg {
-            color: var(--_16c098-background);
+            color: var(--_10a37f-background);
             width: 12px;
             height: 12px;
           }
@@ -2716,7 +2716,7 @@
         left: 22px;
         top: 0;
         z-index: 0;
-        border-right: 2px solid var(--_16c098-background);
+        border-right: 2px solid var(--_10a37f-background);
         animation: loadingBar 1.8s ease forwards;
         animation-delay: calc(var(--index) * .8s);
         opacity: 0;
@@ -2736,14 +2736,14 @@
         width: 26px;
         height: 26px;
         min-width: 26px;
-        border: 2px dashed var(--_16c098-background);
+        border: 2px dashed var(--_10a37f-background);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 12px;
         font-weight: 600;
-        color: var(--_16c098-background);
+        color: var(--_10a37f-background);
         background: var(--f5f5f538-background);
       }
 
@@ -2758,7 +2758,7 @@
         p {
           font-size: 16px;
           font-weight: 600;
-          color: var(--black-color);
+          color: var(--black);
           margin: 0px;
           white-space: nowrap;
           overflow: hidden;
@@ -2767,7 +2767,7 @@
 
         span {
           font-size: 12px;
-          color: var(--595959-color);
+          color: var(--_4F5660-color);
           margin: 0px;
           white-space: nowrap;
           overflow: hidden;
@@ -2796,7 +2796,7 @@
           border-radius: 50%;
           background-color: var(--f5-background);
           margin-right: -20px;
-          box-shadow: 0 0 8px -5px var(--black-color);
+          box-shadow: 0 0 8px -5px var(--black);
         }
       }
 
@@ -2814,15 +2814,15 @@
   flex: 1;
   position: relative;
   width: 100%;
-  background: var(--f1-background);
+  background: var(--white-color);
 }
 
 .communiti {
   all: unset;
   display: flex;
   align-items: center;
-  background-color: var(--_16c0982e-background);
-  color: var(--16C097-fill);
+  background-color: var(--_073f31-color);
+  color: var(--_10a37f-background);
   position: relative;
   bottom: 0;
   margin: 0px 0px 58px 0px;
@@ -3069,21 +3069,21 @@
     font-size: 1.5em;
     font-weight: bold;
     margin: 0.5em 0;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
   }
 
   h2 {
     font-size: 16px;
     font-weight: bold;
     /* margin: 0.4em 0; */
-    color: var(--_2-color);
+    color: var(--_292d32-color);
   }
 
   h3 {
     font-size: 16px;
     font-weight: bold;
     margin: 0.3em 0;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
   }
 
   /* Estilos para negrita */
@@ -3312,7 +3312,7 @@
         p {
           font-size: 14px;
           font-weight: 600;
-          color: var(--00a3a3-color);
+          color: var(--_10a37f-background);
         }
       }
     }
@@ -3493,8 +3493,8 @@
 
 /* Section Indicator Styles */
 .sectionIndicator {
-  background: var(--white-background);
-  color: var(--black-color);
+  background: var(--white-color);
+  color: var(--black);
   padding: 4px 6px;
   border-radius: 8px;
   margin-bottom: 8px;
@@ -3520,7 +3520,7 @@
       .sectionActionBtn {
         background: var(--f5-background);
         border: none;
-        color: var(--6b7280-color);
+        color: var(--_67-color);
         width: 24px;
         height: 24px;
         border-radius: 4px;
