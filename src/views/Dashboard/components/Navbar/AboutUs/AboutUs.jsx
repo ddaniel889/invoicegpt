@@ -145,7 +145,7 @@ headerStyle={{
                   <div className={styles.icon}>{solution.icon}</div>
                   <h3>{solution.name}</h3>
                 </div>
-                <p>{solution.desc}</p>
+                {/* <p>{solution.desc}</p> */}
                 <div className={styles.subOptionsContainer}>
                 {solution?.subOptions?.map((subOption, index) => (
                     <div key={index} className={styles.subOption}>

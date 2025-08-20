@@ -663,7 +663,7 @@ const deleteObjectController = async (req, res) => {
 const emptyFolderController = async (req, res) => {
   try {
     const { key } = req.body;
-
+console.log('key',key)
     if (!key) {
       return res
         .status(400)

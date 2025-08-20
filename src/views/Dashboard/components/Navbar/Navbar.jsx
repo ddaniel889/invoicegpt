@@ -138,7 +138,17 @@ const [width, setWidth] = useState(window.innerWidth);
                 <div
                   key={index}
                   {...(link !== "solutions"
-                    ? { onClick: () => navigate(`/${link == 'home'? 'home' :link}`) }
+                    ? { 
+                      onClick: () => {
+                        if (link === 'demo') {
+                          navigate('/contact');
+                        } else if (link === 'rates') {
+                          navigate('/pricing');
+                        } else {
+                          navigate(`/${link == 'home' ? 'home' : link}`);
+                        }
+                      }
+                    }
                     : {})}
                   className={`${location.pathname.slice(1) !== link
                       ? styles.disabledBtn
