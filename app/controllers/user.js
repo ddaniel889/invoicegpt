@@ -3487,7 +3487,7 @@ const createTableController = async (req, res) => {
     console.log("variables", variables);
 
 
-    const assetVariables = variables.docs[0].assetVariablesDefault;
+    const assetVariables = variables?.docs[0]?.assetVariablesDefault || [];
     // const contactVariables = variables.docs[0].contactVariables;
 
     const newHeaders = assetVariables.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
