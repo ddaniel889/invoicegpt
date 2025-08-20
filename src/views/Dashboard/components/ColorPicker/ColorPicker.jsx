@@ -13,10 +13,10 @@ const ColorPicker = ({
   presetColors,
   setPresetColors,
   setShowColorPicker,
+  selectedFileKey
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch()
-
   const [tempColor, setTempColor] = useState(color);
 
   const handleColorChange = (newColor) => {
@@ -61,6 +61,7 @@ const ColorPicker = ({
           className={styles.colorBox}
           style={{ backgroundColor: tempColor }}
         />
+        {selectedFileKey}
 
         <div className={styles.colorPickerContainer}>
           <SketchPicker

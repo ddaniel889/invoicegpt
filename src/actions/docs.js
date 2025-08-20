@@ -284,11 +284,52 @@ export const fetchQRConfigurations = createAsyncThunk(
 
 
 
+export const getDocsBGColor = createAsyncThunk(
+  "docs/getDocsBGColor",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        "/docs/getDocsBGColor",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data || [];
+    } catch (error) {
+      console.error("Error fetching QR configurations:", error);
+
+    }
+  }
+);
 
 
+export const updateDocBGColorAction = createAsyncThunk(
+  "app/updateDocBGColor",
+  async ({ bgColor, etag }, { getState, rejectWithValue }) => {
+    try {
 
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
 
+      const response = await apiBackend.put(`/docs/updateDocBGColor`, {
+      bgColor,etag
+      }, {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+      );
 
+      return response.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
 
 
 

@@ -580,6 +580,140 @@ const saveAppFiles = async (req, res) => {
     console.error("Error al guardar los archivos:", error);
   }
 }
+const getDocsBGColorController = async (req, res) => {
+  try {
+ const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
+    console.log('db_${selectedWorkspace}_docs', `db_${selectedWorkspace}_docs`)
+
+    // Opción 1: Usar find() con selector vacío y especificar los campos
+    const result = await db.find({
+      selector: {}, // Trae todos los documentos
+      fields: ['_id', 'ETag', 'bgColor','path'], // Solo estos campos
+    });
+console.log('result',result)
+    // Mapear para asegurar consistencia (por si falta algún campo)
+    const docs = result.docs.map(doc => ({
+      _id: doc._id,
+      ETag: doc.ETag || null,
+      bgColor: doc.bgColor || null,
+      path: doc.path || null,
+    }));
+
+    return res.status(200).json({
+      total: docs.length,
+      docs,
+    });
+  } catch (error) {
+    console.error('Error al obtener metadatos de documentos:', error);
+    return res.status(500).json({
+      error: 'Error interno del servidor',
+      details: error.message,
+    });
+  }
+};
+
+
+const updateDocBGColorController = async (req, res) => {
+  try {
+
+    const { bgColor, etag} = req.body;
+console.log('se esta recibiendo esto:',etag)
+    if (!etag) {
+      return res.status(400).json({ error: 'Falta el etag del documento' });
+    }
+
+    if (!bgColor) {
+      return res.status(400).json({ error: 'Falta el color (bgColor)' });
+    }
+
+    // Validación básica de color (opcional)
+    const colorRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$|^(rgba?|hsla?)\(.+\)$/i;
+    if (!colorRegex.test(bgColor.trim())) {
+      return res.status(400).json({
+        error: 'Formato de color inválido',
+        formatos: '#hex, rgb(), rgba(), hsl(), hsla()'
+      });
+    }
+
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+    const dbName = `db_${selectedWorkspace}_docs`;
+
+    const db = await connectDB(dbName);
+
+    // Crear índice si no existe (una vez es suficiente, pero no hace daño)
+    await db.createIndex({
+      index: { fields: ['ETag', 'path'] },
+      name: 'index-by-etag',
+      type: 'json'
+    });
+ let doc = null;
+
+    // 1. Buscar por ETag
+    let result = await db.find({
+      selector: { ETag: etag },
+      limit: 1
+    });
+
+    if (result.docs.length > 0) {
+      doc = result.docs[0];
+    } else {
+      // 2. Si no se encuentra por ETag, buscar por path
+      result = await db.find({
+        selector: { path: etag },
+        limit: 1
+      });
+
+      if (result.docs.length > 0) {
+        doc = result.docs[0];
+      }
+    }
+
+    // Si no se encontró ni por ETag ni por path
+    if (!doc) {
+      return res.status(404).json({
+        error: 'Documento no encontrado',
+        details: `No se encontró un documento con ETag o path: ${etag}`
+      });
+    }
+    // Actualizar solo el campo bgColor
+    const updatedDoc = {
+      ...doc,
+      bgColor: bgColor
+    };
+
+    // Guardar el documento actualizado
+    const response = await db.insert(updatedDoc); // o db.put()
+
+    // Responder con éxito
+    return res.status(200).json({
+      success: true,
+      message: 'Color de fondo actualizado correctamente',
+      _id: doc._id,
+      ETag: doc.ETag,
+      bgColor: bgColor,
+      rev: response.rev
+    });
+  } catch (error) {
+    console.error('Error al actualizar el color por ETag:', error);
+    
+    if (error.name === 'conflict') {
+      return res.status(409).json({
+        error: 'Conflicto de concurrencia',
+        details: 'El documento fue modificado por otro proceso. Intente nuevamente.'
+      });
+    }
+
+    return res.status(500).json({
+      error: 'Error interno del servidor',
+      details: error.message
+    });
+  }
+};
 
 
 
@@ -590,9 +724,8 @@ module.exports = {
   deleteDocsController: catchedAsync(deleteDocsController),
   updateContactId: catchedAsync(updateContactId),
   updateDoc: catchedAsync(updateDoc),
-
   deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
-
-
   saveAppFiles: catchedAsync(saveAppFiles),
+  getDocsBGColorController: catchedAsync(getDocsBGColorController),
+  updateDocBGColorController: catchedAsync(updateDocBGColorController),
 };
