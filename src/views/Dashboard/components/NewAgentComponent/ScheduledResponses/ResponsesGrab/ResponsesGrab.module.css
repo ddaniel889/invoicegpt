@@ -115,8 +115,8 @@ textarea:disabled{
     outline: none;
     font-size: 14px;
     font-weight: 400;
-    color: var(--_75-color);
-    background-color: var(--f4-background);
+    color: var(--_67-color);
+    background-color: var(--f5-background);
     border-radius: 5px;
     box-sizing: border-box;
     width: 100%;
@@ -127,7 +127,7 @@ textarea:disabled{
     box-sizing: border-box;
     resize: none;
     &::placeholder{
-      color: var(--_75-color);
+      color: var(--_67-color);
     }
   }
 }

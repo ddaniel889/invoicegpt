@@ -69,7 +69,7 @@
 	width: 0;
 	width: 0%;
 	height: 2px;
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	transition: width 0.3s ease;
 }
 
@@ -120,18 +120,18 @@
 
 .option:active {
 	color: var(--_10a37f-background);
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 }
 
 .selected {
 	color: var(--_10a37f-background);
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 }
 
 .selected:hover,
 .selected:active {
 	color: var(--_10a37f-background);
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 }
 
 .buttons {

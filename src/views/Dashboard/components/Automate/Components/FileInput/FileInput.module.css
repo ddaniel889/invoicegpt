@@ -14,13 +14,13 @@
   padding: 0;
   cursor: pointer;
   div {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 500;
   }
 
   span {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 300;
 
@@ -61,7 +61,7 @@
     span{
       font-size: 12px;
       font-weight: 300;
-      color: var(--_1f184b-color);
+      color: var(--1e293b-color);
     }
   }
  } 
@@ -71,15 +71,15 @@
 .contentContainer {
   >div >p{
     
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 13px;
     line-height: 1;
     display: flex
 ;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 0px solid var(--e8-border);
-    border-top: 0px solid var(--e8-border);
+    border-bottom: 0px solid var(--db-background);
+    border-top: 0px solid var(--db-background);
     margin-top: 0px;
     margin-bottom: 0px;
     margin-bottom: 6px;
@@ -99,14 +99,14 @@
   font-size: 14px;
   font-weight: 400;
   min-height: 21px !important;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
   padding: 8px;
 
   &::placeholder {
-    color: var(--_75-color);
+    color: var(--_67-color);
   }
 }
 
@@ -121,7 +121,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid var(--e0e3e6-border); 
+    border: 1px solid var(--db-background); 
     align-items: center;
   }
 }
@@ -138,12 +138,12 @@
   gap: 9px;
   padding: 3px 12px;
   border-radius: 30px;
-  border: 1px solid var(--e0e3e6-border) ;
+  border: 1px solid var(--db-background) ;
 
   span {
     font-size: 12px;
     font-weight: 400;
-    color: var(--_2a2e32-color);
+    color: var(--_292d32-color);
     user-select: none;
   }
 }
@@ -165,7 +165,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid var(--e0e3e6-border) ;
+    border: 1px solid var(--db-background) ;
     align-items: center;
     width: fit-content;
   }

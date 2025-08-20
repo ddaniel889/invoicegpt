@@ -9,14 +9,14 @@
 
 .inputContainer label {
   width: 100%;
-  color: var(--_646e8a-color);
+  color: var(--_67-color);
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
   display: flex;
   flex-direction: column;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 8px;
   padding: 10px 10px;
   gap: 6px;
@@ -25,6 +25,6 @@
     margin: 0;
     font-size: 18px;
     font-weight: 600;
-    color: var(--black-color);
+    color: var(--black);
   }
 }

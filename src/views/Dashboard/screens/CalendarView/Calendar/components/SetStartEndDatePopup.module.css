@@ -23,7 +23,7 @@
 	font-size: 18px;
 	font-weight: 500;
 	margin-bottom: 10px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 
 .textArea {
@@ -60,7 +60,7 @@
 }
 
 .saveButton {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 	color: var(--white-color);
 	padding: 8px 16px;
 	border-radius: 4px;
@@ -76,7 +76,7 @@
 }
 
 .checkboxIcon {
-	color: var(--_16c09821-background);
+	color: var(--_122521-background);
 }
 
 .checkedButton {
@@ -146,7 +146,7 @@
 	position: relative;
 	padding: 5px 10px;
 	border-radius: 4px;
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 	color: var(--white-color);
 	cursor: pointer;
 	user-select: none;

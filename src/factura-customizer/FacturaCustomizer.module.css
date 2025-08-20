@@ -47,11 +47,11 @@
 .activeSection {
   font-weight: 500;
   position: relative;
-  color: var(--00a3a3-color);
-  background-color: var(--f0-border);
+  color: var(--_10a37f-background);
+  background-color: var(--db-background);
   border-radius: 15px;
   padding-left: 12px;
-  border-left: 4px solid var(--00a3a3-color);
+  border-left: 4px solid var(--_10a37f-background);
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
 }

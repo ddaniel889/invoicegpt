@@ -9,7 +9,7 @@
 .inputWrapper {
 	display: flex;
 	align-items: center;
-	background: var(--fa-background);
+	background: var(--f5-background);
 	border: 1px solid var(--border-color);
 	height: 100%;
 	border-radius: 4px;
@@ -17,7 +17,7 @@
 .kbWrapper {
 	display: flex;
 	align-items: center;
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	border: 1px solid var(--border-color);
 	padding: 3px 5px;
 	height: 31px !important;
@@ -33,7 +33,7 @@
 	cursor: pointer;
 	font-size: 18px;
 	background: transparent;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 .kbInput {
 	border: none;
@@ -43,7 +43,7 @@
 	cursor: pointer;
 	font-size: 14px;
 	background: transparent;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 
 
@@ -62,7 +62,7 @@
 	z-index: 100000;
 }
 .miniCalendarWrapper {
-	background: var(--fa-background);
+	background: var(--f5-background);
 	border-radius: 10px;
 	padding: 2px;
 	overflow: hidden;
@@ -93,12 +93,12 @@
             border-radius: 6px;
             border: none;
 			&:hover {
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 				transform: scale(1.05);
 			}
 
 			&:active {
-				background: var(--_16c098-color);
+				background: var(--_10a37f-background);
 				transform: scale(0.95);
 			}
 			svg {

@@ -7,7 +7,7 @@
 }
 
 .colorPaletteContainer:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 	border-radius: 8px;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .colorOption:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 	border-radius: 50%;
 }
 .dot {

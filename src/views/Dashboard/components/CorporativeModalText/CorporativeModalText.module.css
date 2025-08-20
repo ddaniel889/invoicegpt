@@ -13,7 +13,7 @@
     margin: 0px auto 10px;
     padding: 15px 10px 10px 10px;
     border-radius: 10px;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
 
     .textContainer {
       margin: 12px 0 24px 0;
@@ -21,12 +21,12 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      color: var(--black-color);
+      color: var(--black);
     }
 
     p {
       font-size: 14px;
-      color: var(--595959-color);
+      color: var(--_4F5660-color);
       text-align: center;
       font-family: Inter;
       font-size: 16px;

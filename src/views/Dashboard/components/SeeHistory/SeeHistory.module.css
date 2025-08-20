@@ -23,7 +23,7 @@
   height: 100%;
 }
 .bg {
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   position: fixed;
   height: 100vh;
   width: 100vw;
@@ -66,11 +66,11 @@
     margin: 20px 0;
   }
   .docs {
-    color: var(--595959-color);
+    color: var(--_4F5660-color);
     margin: 5px 0;
   }
   .payAt {
-    color: var(--595959-color);
+    color: var(--_4F5660-color);
   }
   .title {
     font-weight: 500;
@@ -113,7 +113,7 @@
     -ms-border-radius: 20px;
     -o-border-radius: 20px;
     cursor: pointer;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     font-weight: bold;
     display: flex;
     align-items: center;

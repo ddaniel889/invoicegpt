@@ -14,7 +14,7 @@
         line-height: 16px;
         font-size: 14px;
         font-weight: 600;
-        color: var(--_71-color);
+        color: var(--_67-color);
       }
   
       div {
@@ -37,10 +37,10 @@
           background: transparent;
           font-size: 22px;
           font-weight: 600;
-          color: var(--_71-color);
+          color: var(--_67-color);
   
           &::placeholder {
-            color: var(--_71-color);
+            color: var(--_67-color);
           }
         }
       }
@@ -101,7 +101,7 @@
         span {
           font-size: 14px;
           font-weight: 600;
-          color: var(--_71-color);
+          color: var(--_67-color);
         }
   
         .viewerContainerStats {
@@ -115,7 +115,7 @@
             margin: 0px;
             font-size: 14px;
             font-weight: 600;
-            color: var(--_71-color);
+            color: var(--_67-color);
           }
         }
   
@@ -148,7 +148,7 @@
           span {
             font-size: 12px;
             font-weight: 600;
-            color: var(--_71-color);
+            color: var(--_67-color);
           }
         }
       }
@@ -179,7 +179,7 @@
         button {
           font-size: 14px;
           font-weight: 600;
-          color: var(--_71-color);
+          color: var(--_67-color);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -242,7 +242,7 @@
         button {
           width: 35px;
           height: 35px;
-          color: var(--_71-color);
+          color: var(--_67-color);
           display: flex;
           align-items: center;
           justify-content: center;

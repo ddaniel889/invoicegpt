@@ -4,7 +4,7 @@
 
 :global(.react-datepicker__close-icon::after) {
 	background: var(--f5-background);
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 
 :global(.react-datepicker-popper) {
@@ -31,7 +31,7 @@
 }
 
 :global(.react-datepicker__current-month) {
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-family: inherit;
 }
 
@@ -45,11 +45,11 @@
 
 :global(.react-datepicker__day--selected) {
 	background: var(--_10a37f-background) !important;
-	color: var(--_16c0982e-background) !important;
+	color: var(--_073f31-color) !important;
 }
 
 :global(.react-datepicker__day--keyboard-selected) {
-	background: var(--_16c0982e-background) !important;
+	background: var(--_073f31-color) !important;
 	color: var(--_10a37f-background) !important;
 }
 
@@ -59,7 +59,7 @@
 }
 
 :global(.react-datepicker__day:hover) {
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	color: var(--_10a37f-background) !important;
 }
 
@@ -85,7 +85,7 @@
 				height: 30px;
 				width: 30px;
 				border-radius: 5px;
-				background-color: var(--_16c0982e-background);
+				background-color: var(--_073f31-color);
 				color: var(--_10a37f-background);
 				span {
 					font-size: 18px;
@@ -101,7 +101,7 @@
 				height: 30px;
 				width: 30px;
 				border-radius: 5px;
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 			}
 		}
 		.buttons {
@@ -116,7 +116,7 @@
 				font-family: inherit;
 				border: none;
 				&.doList {
-					background: var(--_16c0982e-background);
+					background: var(--_073f31-color);
 					color: var(--_10a37f-background);
 					display: inline-flex;
 					align-items: center;
@@ -127,7 +127,7 @@
 						color: var(--_10a37f-background);
 					}
 					&:hover {
-						background: var(--_16c0982e-background);
+						background: var(--_073f31-color);
 					}
 				}
 				&.delete {
@@ -136,11 +136,11 @@
 				}
 				&.save {
 					user-select: none;
-					background: var(--e6fff9-background);
+					background: var(--ed-background);
 					color: var(--white-color);
 					transition: background 0.3s ease-in-out;
 					&:hover {
-						background: var(--_16c098-background);
+						background: var(--_10a37f-background);
 					}
 				}
 			}
@@ -207,13 +207,13 @@
 							background: var(--_10a37f-background);
 						}
 						&._101 {
-							background: var(--_16c098-background);
+							background: var(--_10a37f-background);
 						}
 						&._102 {
-							background: var(--e6fff9-background);
+							background: var(--ed-background);
 						}
 						&._103 {
-							background: var(--_16c09821-background);
+							background: var(--_122521-background);
 						}
 						&._200 {
 							background: #dadada;
@@ -291,7 +291,7 @@
 				padding: 2px 6px;
 				border-radius: 5px;
 				background: var(--_10a37f-background);
-				color: var(--_16c0982e-background);
+				color: var(--_073f31-color);
 				font-size: 12px;
 				font-weight: 500;
 				:global(.react-datepicker-wrapper) {
@@ -317,7 +317,7 @@
 	.alert {
 		padding: 10px;
 		border-left: 3px solid var(--_10a37f-background);
-		background: var(--_16c0982e-background);
+		background: var(--_073f31-color);
 		color: var(--_10a37f-background);
 		border-radius: 5px;
 		font-size: 12px;
@@ -329,7 +329,7 @@
 			color: var(--text-color-secondary);
 			cursor: pointer;
 			&:hover {
-				color: var(--_3c3a3a-color);
+				color: var(--_374151-color);
 			}
 		}
 	}
@@ -357,8 +357,8 @@
 		}
 	
 		.you {
-			background: var(--_16c098-background);
-			color: var(--_16c098-color);
+			background: var(--_10a37f-background);
+			color: var(--_10a37f-background);
 			margin-left: auto;
 			border-top-right-radius: 0px;
 		}
@@ -394,12 +394,12 @@
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 			color: var(--_10a37f-background);
 			border-radius: 6px;
 			border: none;
 			&:hover {
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 			}
 			svg {
 				width: 24px;

@@ -8,7 +8,7 @@
 .otpInput {
   width: 40px;
   height: 40px;
-  border: 1px solid var(--e0-border);
+  border: 1px solid var(--db-background);
   border-radius: 8px;
   text-align: center;
   font-size: 18px;
@@ -20,7 +20,7 @@
 .otpInput:focus {
   outline: none;
   border-color: #162d3a;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 }
 
 @media (max-width: 480px) {

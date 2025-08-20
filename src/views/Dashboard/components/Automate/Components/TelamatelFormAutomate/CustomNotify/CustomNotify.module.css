@@ -62,7 +62,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--d9-background);
+  border: 1px solid var(--db-background);
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
   height: 27px;

@@ -101,7 +101,7 @@
     background: linear-gradient(90deg, #16c098 0%, #0a5a47 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    color: var(--_16c098-color);
+    color: var(--_10a37f-background);
     font-weight: 600;
     text-transform: capitalize;
   }
@@ -109,12 +109,12 @@
     background: linear-gradient(90deg, #0f5443 66%, #222222 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    color: var(--_16c098-color);
+    color: var(--_10a37f-background);
     font-weight: 700;
   }
 
   span {
-    color: var(--_2-color);
+    color: var(--_292d32-color);
   }
 }
 @media (max-width: 768px) {
@@ -153,7 +153,7 @@
   max-width: 90vw;
   max-height: 90vh;
   overflow: hidden;
-  box-shadow: 0 4px 20px var(--_00000033-shadow);
+  box-shadow: 0 4px 20px var(--_00000033-background);
 }
 
 .videoWrapper {
@@ -189,5 +189,5 @@
 }
 
 .closeButton:hover {
-  background: var(--_0000001a-shadow);
+  background: var(--_00000033-background);
 }

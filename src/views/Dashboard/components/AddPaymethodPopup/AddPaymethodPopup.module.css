@@ -3,7 +3,7 @@
     gap: 4px;
     span {
       font-size: 13px;
-      color: var(--8C90A2-color);
+      color: var(--AAA-color);
     }
     > div {
       flex: 1;
@@ -20,7 +20,7 @@
     flex: 1 1 100%; 
     padding: 6px;
     box-sizing: border-box;
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
   }
 
   .moreInfoContainer{
@@ -32,7 +32,7 @@
 
 
   .moreInfoContainer:hover {
-  stroke: var(--e0-border);
+  stroke: var(--db-background);
   }
 
   .contentContainer{
@@ -45,7 +45,7 @@
 }
 
 .content{
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     box-sizing: border-box;
     border-radius: 8px;
     width: 95%;

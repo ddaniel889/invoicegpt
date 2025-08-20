@@ -1,5 +1,5 @@
 .container {
-    background: var(--fa-background);
+    background: var(--f5-background);
     width: 100%;
     height: 100vh;
     display: inline-flex;
@@ -10,8 +10,8 @@
     gap: 22px;
 
     .button{
-        background: var(--_16c098-background);
-        color: var(--white-background);
+        background: var(--_10a37f-background);
+        color: var(--white-color);
         border: none;
         font-size: 14px;
         font-weight: 600;
@@ -21,7 +21,7 @@
         transition: all 0.3s ease;
         :hover{
 
-            background: var(--_16c098-background);
+            background: var(--_10a37f-background);
         }
     }
 
@@ -32,7 +32,7 @@
 
     h2{
         font-size: 14px;
-    color: var(--_16c098-background);
+    color: var(--_10a37f-background);
     opacity: 0.6;
     }
 
@@ -106,7 +106,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: var(--_16c098-color);
+    color: var(--_10a37f-background);
     flex-wrap: wrap;
 }
 
@@ -151,27 +151,27 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background-color: var(--e0-border);
-    border: 3px solid var(--white-background);
-    box-shadow: 0 2px 4px var(--_0000001a-shadow);
+    background-color: var(--db-background);
+    border: 3px solid var(--white-color);
+    box-shadow: 0 2px 4px var(--_00000033-background);
     transition: all 0.3s ease;
 }
 
 .stepLabel {
     margin-top: 20px;
     font-size: 10px;
-    color: var(--_6-color);
+    color: var(--_67-color);
     transition: all 0.3s ease;
 }
 
 .progressStep.active .stepIndicator {
-    background-color: var(--_16c098-background);
+    background-color: var(--_10a37f-background);
     transform: scale(1.1);
     box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);
 }
 
 .progressStep.active .stepLabel {
-    color: var(--_16c098-background);
+    color: var(--_10a37f-background);
     font-weight: bold;
 }
 
@@ -180,7 +180,7 @@
     top: 15px;
     left: 0;
     height: 4px;
-    background-color: var(--_16c098-background);
+    background-color: var(--_10a37f-background);
     transition: width 0.5s ease;
     z-index: 0;
 }

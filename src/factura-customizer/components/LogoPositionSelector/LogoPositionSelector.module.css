@@ -6,7 +6,7 @@
 .label {
   display: block;
   font-size: 1rem;
-  color: var(--black-color);
+  color: var(--black);
   font-weight: 500;
   margin-bottom: 12px;
   text-align: left;
@@ -52,7 +52,7 @@
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   text-align: center;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   display: flex;
   gap: 10px;
   align-items: center;

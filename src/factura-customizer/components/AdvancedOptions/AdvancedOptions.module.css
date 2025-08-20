@@ -1,7 +1,7 @@
 .advancedOptions {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 8px;
-  box-shadow: 0 2px 4px var(--_0000001a-shadow);
+  box-shadow: 0 2px 4px var(--_00000033-background);
   overflow: visible;
 }
 
@@ -48,7 +48,7 @@
   padding: 20px 14px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  background-color: var(--f9fafb-background);
+  background-color: var(--f5-background);
   color: #333;
   font-size: 0.9rem;
   cursor: pointer;

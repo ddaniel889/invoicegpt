@@ -31,14 +31,14 @@
 			display: inline-flex;
 			align-items: center;
 			background: var(--_10a37f-background);
-			color: var(--_16c0982e-background);
+			color: var(--_073f31-color);
 			font-size: 16px;
 			font-weight: 600;
 			padding: 4px 10px;
 			border-radius: 6px;
 			gap: 8px;
 			svg {
-				color: var(--_16c0982e-background);
+				color: var(--_073f31-color);
 				width: 14px;
 			}
 		}
@@ -60,7 +60,7 @@
 				height: 40px;
 				border-radius: 50%;
 				background: var(--_10a37f-background);
-				color: var(--_16c0982e-background);
+				color: var(--_073f31-color);
 				align-items: center;
 				justify-content: center;
 				display: inline-flex;
@@ -71,7 +71,7 @@
 			p {
 				font-size: 26px;
 				font-weight: 600;
-				color: var(--_3c3a3a-color);
+				color: var(--_374151-color);
 			}
 		}
 		.right {
@@ -187,15 +187,15 @@
 			background-color: var(--white-color);
 
 			&.active {
-				background: var(--_16c09821-background);
-				border-color: var(--_16c098-color);
-				color: var(--_16c098-color);
+				background: var(--_122521-background);
+				border-color: var(--_10a37f-background);
+				color: var(--_10a37f-background);
 				cursor: pointer;
 
 				&:hover {
-					background: var(--e6fff9-background);
-					border-color: var(--_16c09821-background);
-					color: var(--_16c09821-background);
+					background: var(--ed-background);
+					border-color: var(--_122521-background);
+					color: var(--_122521-background);
 				}
 			}
 		}
@@ -226,9 +226,9 @@
 			}
 
 			th {
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 				color: var(--_10a37f-background);
-				border-color: var(--_16c0982e-background);
+				border-color: var(--_073f31-color);
 				padding: 2px 9px;
 				font-size: 15px;
 				font-weight: 600;
@@ -272,9 +272,9 @@
 			}
 
 			th {
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 				color: var(--_10a37f-background);
-				border-color: var(--_16c0982e-background);
+				border-color: var(--_073f31-color);
 				padding: 2px 9px;
 				font-size: 15px;
 				font-weight: 600;
@@ -296,7 +296,7 @@
 				text-align: center;
 				border-bottom: none;
 				color: var(--_10a37f-background);
-				border-color: var(--_16c0982e-background);
+				border-color: var(--_073f31-color);
 				font-size: 11px;
 				padding-top: 2px;
 			}
@@ -341,7 +341,7 @@
 									min-width: 8px;
 									min-height: 8px;
 									border-radius: 50%;
-									background: var(--_16c0982e-background);
+									background: var(--_073f31-color);
 
 									&.active {
 										background: var(--_10a37f-background);
@@ -390,8 +390,8 @@
 		&.schedule {
 			min-width: 750px;
 			th {
-				border-color: var(--_16c0982e-background);
-				background: var(--_16c0982e-background);
+				border-color: var(--_073f31-color);
+				background: var(--_073f31-color);
 				color: var(--_10a37f-background);
 				font-size: 14px;
 				font-weight: 500;
@@ -458,9 +458,9 @@
 				}
 
 				th {
-					background: var(--_16c0982e-background);
+					background: var(--_073f31-color);
 					color: var(--_10a37f-background);
-					border-color: var(--_16c0982e-background);
+					border-color: var(--_073f31-color);
 					font-size: 12px;
 					font-weight: 600;
 					padding: 6px;
@@ -483,9 +483,9 @@
 				padding: 10px;
 				font-size: 14px;
 				font-weight: 600;
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 				color: var(--_10a37f-background);
-				border-color: var(--_16c0982e-background);
+				border-color: var(--_073f31-color);
 				text-align: left;
 			}
 		}
@@ -735,10 +735,10 @@
 							font-weight: 600;
 							font-family: inherit;
 							cursor: pointer;
-							background: var(--_16c0982e-background);
+							background: var(--_073f31-color);
 							color: var(--_10a37f-background);
 							&:hover {
-								background: var(--_16c0982e-background);
+								background: var(--_073f31-color);
 							}
 						}
 					}
@@ -797,16 +797,16 @@
 
 			width: 25px;
 			height: 25px;
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 			color: var(--_10a37f-background);
 			border-radius: 4px;
 			&:hover {
-				background: var(--_16c0982e-background);
+				background: var(--_073f31-color);
 				transform: scale(1.05);
 			}
 
 			&:active {
-				background: var(--_16c098-color);
+				background: var(--_10a37f-background);
 				transform: scale(0.95);
 			}
 			svg {
@@ -818,7 +818,7 @@
 }
 
 .toDay {
-	border: 1px solid var(--_16c0982e-background);
+	border: 1px solid var(--_073f31-color);
 	border-radius: 4px;
 	width: 40px;
 	min-width: 40px;
@@ -833,7 +833,7 @@
 	margin-right: 5px;
 }
 .actualToday {
-	background: var(--_16c098-background);
+	background: var(--_10a37f-background);
 	border: none;
 	cursor: pointer;
 	font-family: inherit;
@@ -842,7 +842,7 @@
 	min-width: 40px;
 	height: 25px;
 	min-height: 25px;
-	border: 1px solid var(--_16c098-background);
+	border: 1px solid var(--_10a37f-background);
 	width: max-content;
 	border-radius: 4px;
 	font-size: 14px;

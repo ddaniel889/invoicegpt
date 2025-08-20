@@ -7,10 +7,10 @@
 .searchInputWrapper {
   display: flex;
   align-items: center;
-  background: var(--white-background);
+  background: var(--white-color);
   height: 30px;
   min-height: 30px;
-  border: 1px solid var(--d9d9e3-border);
+  border: 1px solid var(--ed-background);
   border-radius: 8px;
   padding: 0px 8px 0px 2px;
   -webkit-border-radius: 8px;
@@ -31,7 +31,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -43,7 +43,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 
 .searchInput {
@@ -52,11 +52,11 @@
   background: transparent;
   font-size: 13px;
   outline: none;
-  color: var(--black-color);
+  color: var(--black);
 }
 
 .searchInput::placeholder {
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 .searchIconsWrappers {
   display: flex;
@@ -64,7 +64,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -82,7 +82,7 @@
 }
 
 .shadowContainer {
-  background-color: var(--_52525261-background);
+  background-color: var(--_00000033-background);
   transition: all 300ms;
   width: 25px;
   height: 27px;
@@ -103,8 +103,8 @@
 
 .count{
   position: absolute;
-  background-color: var(--_2-color);
-  color: var(--white-background);
+  background-color: var(--_292d32-color);
+  color: var(--white-color);
   padding: 2px 3px;
   border-radius: 6px;
   top: -2px;

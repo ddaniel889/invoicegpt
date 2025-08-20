@@ -6,7 +6,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px 0;
-  background: var(--white-background);
+  background: var(--white-color);
 }
 
 .row {
@@ -14,33 +14,33 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 12px;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 8px;
 }
 
 .rowBorderBottom {
-  border-bottom: 1px solid var(--ccc-border);
+  border-bottom: 1px solid var(--db-background);
 }
 
 
 .labelBold {
   font-weight: bold;
-  color: var(--_3-color);
+  color: var(--_374151-color);
 }
 
 .greyText {
-  color: var(--888-contacts-color);
+  color: var(--_9b-color);
 }
 
 .blackText {
-  color: var(--black-color);
+  color: var(--black);
   font-weight: 500;
 }
 
 
 .blockGroup {
-  background: var(--white-background);
-  border: 1px solid var(--ccc-border);
+  background: var(--white-color);
+  border: 1px solid var(--db-background);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -49,7 +49,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid var(--e-border);
+  border-top: 1px solid var(--db-background);
   padding: 20px 16px;
 }
 
@@ -75,7 +75,7 @@
   height: 28px;
   border: none;
   border-radius: 6px;
-  background: var(--e-border);
+  background: var(--db-background);
   font-size: 16px;
   cursor: pointer;
 }
@@ -83,10 +83,10 @@
 .limitInput {
   width: 80px;
   padding: 4px;
-  border: 1px solid var(--ccc-border);
+  border: 1px solid var(--db-background);
   border-radius: 6px;
   text-align: center;
-  background-color: var(--f6-background);
+  background-color: var(--db-background);
 }
 
 .displayColumn{

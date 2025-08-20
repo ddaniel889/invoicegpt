@@ -6,7 +6,7 @@
   padding: 8px;
   background-color: var(--white-color);
   border-radius: 12px;
-  box-shadow: 0 4px 12px var(--_0000001a-shadow);
+  box-shadow: 0 4px 12px var(--_00000033-background);
   max-width: 280px;
   min-width: 200px;
   bottom: 25px;
@@ -38,6 +38,6 @@
 
 .email {
   font-size: 14px;
-  color: var(--_6-color);
+  color: var(--_67-color);
   margin: 0;
 }

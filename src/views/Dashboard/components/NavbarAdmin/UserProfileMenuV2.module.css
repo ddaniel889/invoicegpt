@@ -9,7 +9,7 @@
 }
 
 .menuContainer {
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   width: 260px;
@@ -41,7 +41,7 @@
     height: 0;
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-bottom: 8px solid var(--white-background);
+    border-bottom: 8px solid var(--white-color);
     z-index: 1001;
   }
 
@@ -217,7 +217,7 @@
 }
 
 .workspaceItem.selected {
-  background: var(--f0-border);
+  background: var(--db-background);
 }
 
 .workspaceIcon {
@@ -317,7 +317,7 @@
 }
 
 .menuItem:hover {
-  background:  var(--fa-background);
+  background:  var(--f5-background);
 }
 
 .menuItem.highlighted {
@@ -415,13 +415,13 @@
 
 /* Dark mode support - Solo cuando el tema es dark */
 .menuContainer[data-theme="dark"] {
-  background:var(--f4-background);
+  background:var(--f5-background);
 }
 
 .menuContainer[data-theme="dark"] .userHeader,
 .menuContainer[data-theme="dark"] .workspaceSection,
 .menuContainer[data-theme="dark"] .menuSection {
-  border-color: var(--cb-border);
+  border-color: var(--db-background);
 }
 
 .menuContainer[data-theme="dark"] .userName {

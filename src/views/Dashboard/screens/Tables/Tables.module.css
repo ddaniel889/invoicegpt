@@ -56,9 +56,9 @@
   width: 80px;
   display: flex;
   flex-direction: column;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 8px;
-  box-shadow: 0 2px 10px var(--_0000001a-shadow);
+  box-shadow: 0 2px 10px var(--_00000033-background);
   width: 115px;
   z-index: 9999;
   padding: 4px;
@@ -71,7 +71,7 @@
     text-align: left;
     cursor: pointer;
     font-size: 14px;
-    color: var(--_3-color);
+    color: var(--_374151-color);
     border-radius: 4px;
     box-sizing: border-box;
     transition: background-color 0.2s ease-in-out;
@@ -101,7 +101,7 @@
     width: 100%;
     min-height: 60px;
     max-height: 100%;
-    border: 1px solid var(--f0-border);
+    border: 1px solid var(--db-background);
     border-radius: 12px;
     padding: 8px;
     height: 100%;
@@ -115,7 +115,7 @@
   }
 
   .newTable {
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
     color: var(--_10a37f-background);
     border: 1px solid transparent;
     cursor: pointer;
@@ -200,8 +200,8 @@
 
 .iconsTypeTable {
   svg {
-    fill: var(--_030303-color);
-    color: var(--_030303-color);
+    fill: var(--black);
+    color: var(--black);
     height: 30px;
     width: 30px;
   }
@@ -265,7 +265,7 @@
 }
 
 .inputContainer {
-  background-color: var(--_52525261-background);
+  background-color: var(--_00000033-background);
   transition: all 300ms;
   width: 25px;
   border-radius: 999px;
@@ -335,7 +335,7 @@
 }
 
 .name {
-  color: var(--_3-color);
+  color: var(--_374151-color);
   font-weight: 600;
   display: flex;
   align-items: center;

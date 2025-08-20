@@ -33,18 +33,18 @@
             justify-content: center;
             padding: 6px 10px;
             border-radius: 10px;
-            background: var(--white);
-            border: 1px solid var(--_0000001a-border);
+            background: var(--white-color);
+            border: 1px solid var(--_00000033-background);
             outline: none;
             cursor: pointer;
 
             &:first-child {
-                background: var(--_16c0982e-background);
+                background: var(--_073f31-color);
             }
 
             &:nth-child(2) {
-                color: var(--white);
-                background: var(--e6fff9-background);
+                color: var(--white-color);
+                background: var(--ed-background);
             }
 
             svg {
@@ -62,7 +62,7 @@
     justify-content: center;
     gap: 18px;
     padding: 10px;
-    background: var(--_16c0982e-background);
+    background: var(--_073f31-color);
     border-radius: 10px;
 
     svg {
@@ -75,6 +75,6 @@
     p {
         font-size: 14px;
         line-height: 22px;
-        color: var(--00a3a3-color);
+        color: var(--_10a37f-background);
     }
 }

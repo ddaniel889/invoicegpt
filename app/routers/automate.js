@@ -25,6 +25,7 @@ const {
   importConnectionAttachmentController,
   promptAutomateController,
   getSelectedAutomationsController,
+  imageToHtmlController,
 } = require("../controllers/automate");
 
 
@@ -85,6 +86,7 @@ automationsRouter
 .post("/getSelectedAutomations", authenticateToken, getSelectedAutomationsController)
 
 .post("/promptAutomate", authenticateToken, promptAutomateController)
+.post("/imageToHtml", authenticateToken, imageToHtmlController)
 
 .post("/scrap", authenticateToken, scrapApi)
 

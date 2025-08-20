@@ -45,10 +45,10 @@
 	transition: background 0.01s ease-in-out;
 	svg {
 		font-size: 30px;
-		color: var(--_3c3a3a-color);
+		color: var(--_374151-color);
 	}
 	&:hover {
-		background-color: var(--_16c0982e-background);
+		background-color: var(--_073f31-color);
 	}
 }
 .eventCard {
@@ -74,7 +74,7 @@
 	min-width: 8px;
 	min-height: 8px;
 	border-radius: 50%;
-	background: var(--_16c09821-background);
+	background: var(--_122521-background);
 	margin-top: 4px;
 
 	&.active {
@@ -86,17 +86,17 @@
 	align-items: flex-start;
 	justify-content: flex-start;
 	font-size: 12px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 .dayText {
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-size: 14px;
 	font-weight: 400;
 }
 
 .dayNumber {
 	margin-top: -5px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-size: 35px;
 	font-weight: 500;
 }

@@ -5,7 +5,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: var(--_00000020-background);
+    background-color: var(--_00000033-background);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -28,7 +28,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 20px 10px 20px;
-    border-bottom: 1px solid var(--f0-border);
+    border-bottom: 1px solid var(--db-background);
 }
 
 .calendarCustom button {
@@ -42,7 +42,7 @@
 }
 
 .calendarCustom button:hover {
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
 }
 
 .calendarCustom h2 {
@@ -57,13 +57,13 @@
 }
 
 .calendarCustom h2:hover {
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
 }
 
 .yearMonthPicker {
     padding: 20px;
-    border-bottom: 1px solid var(--f0-border);
-    background-color: var(--fa-background);
+    border-bottom: 1px solid var(--db-background);
+    background-color: var(--f5-background);
 }
 
 .yearMonthPicker label {
@@ -125,7 +125,7 @@
     text-align: center;
     font-size: 12px;
     font-weight: 600;
-    color: var(--_6-color);
+    color: var(--_67-color);
     padding: 8px 4px;
 }
 

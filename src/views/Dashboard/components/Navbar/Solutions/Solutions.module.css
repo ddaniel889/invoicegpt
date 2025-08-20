@@ -1,7 +1,7 @@
 .solutionsContainer {
   width: 100%;
   display: none;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -62,7 +62,7 @@
   }
 
   .solutionCard {
-    background-color: var(--f1-background);
+    background-color: var(--white-color);
     padding: 10px;
     border-radius: 8px;
     display: inline-flex;
@@ -80,13 +80,13 @@
 
           button{
             background-color: #E7E7E7;
-            color: var(--_71717a-color);
+            color: var(--_67-color);
           }
 /* 
           &:hover{
             button{
               background-color: var(--_10a37f-background);
-              color: var(--white-background);
+              color: var(--white-color);
             }
           } */
 
@@ -123,17 +123,17 @@
   &:hover{
     background-color: #10A37F;
     p{
-      color: var(--white-background);
+      color: var(--white-color);
     }
     h3{
-      color: var(--white-background);
+      color: var(--white-color);
       display: flex;
       align-items: center;
       gap: 5px;
     }
     .starPlusIcon{
-      fill: var(--white-background);
-      color: var(--white-background);
+      fill: var(--white-color);
+      color: var(--white-color);
     }
   }
   .starPlusIcon{

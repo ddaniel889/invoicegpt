@@ -40,7 +40,7 @@
 }
 
 .acceptButton {
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 	color: white;
 }
 
@@ -50,7 +50,7 @@
 }
 
 .acceptButton:hover {
-	background-color: var(--e6fff9-background);
+	background-color: var(--ed-background);
 }
 
 .cancelButton:hover {

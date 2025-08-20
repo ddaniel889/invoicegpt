@@ -44,7 +44,7 @@
         b {
             font-size: 12px;
             font-weight: 500;
-            color: var(--black-color);
+            color: var(--black);
         }
 
         svg {
@@ -60,7 +60,7 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        border-bottom: 1px solid var(--cb-border);
+        border-bottom: 1px solid var(--db-background);
         padding: 4px 12px;
 
         &:last-child {
@@ -91,7 +91,7 @@
             margin-left: -4px;
 
             &:hover {
-                background-color: var(--fa-background);
+                background-color: var(--f5-background);
             }
 
             label {
@@ -99,7 +99,7 @@
                 color: var(--black);
                 margin-left: auto;
                 background-color: var(--_10a37f-background);
-                color: var(--white);
+                color: var(--white-color);
                 margin: 0px;
                 margin-left: auto;
                 padding: 2px 4px;
@@ -127,7 +127,7 @@
                     color: var(--black);
 
                     /* fill: var( );
-                    color: var(--_030303-color); */
+                    color: var(--black); */
                 }
 
                 svg.noFill {
@@ -148,7 +148,7 @@
             }
 
             .iconTable path:last-child {
-                fill: var(--white);
+                fill: var(--white-color);
             }
 
         }
@@ -204,7 +204,7 @@
 .tooltip {
     display: none;
     background: var(--black);
-    color: var(--white);
+    color: var(--white-color);
     font-size: 12px;
     padding: 2px 5px;
     border-radius: 6px;
@@ -219,7 +219,7 @@
         border: 5px solid transparent;
         border-bottom-color: #000000;
         /* transform: translateX(-50%); */
-        /* border-bottom-color: var(--_000000cc-background); */
+        /* border-bottom-color: var(--_00000033-background); */
         /* opacity: 0; */
         /* visibility: hidden; */
         transition: all 0.3s ease;

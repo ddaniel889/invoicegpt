@@ -240,7 +240,7 @@
         radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.3) 0%, transparent 50%); */
     background:
         radial-gradient(circle at 20% 30%, var(--f5-background) 0%, transparent 50%),
-        radial-gradient(circle at 80% 70%, var(--f1-background) 0%, transparent 50%);
+        radial-gradient(circle at 80% 70%, var(--white-color) 0%, transparent 50%);
     pointer-events: none;
     z-index: 1;
 }
@@ -290,7 +290,7 @@
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     /* background: rgba(255, 255, 255, 0.7); */
     /* background: var(--f5-background); */
-    background: linear-gradient(135deg, var(--f5-background), var(--f1-background)) !important;
+    background: linear-gradient(135deg, var(--f5-background), var(--white-color)) !important;
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.8);
     box-shadow:
@@ -416,7 +416,7 @@
 .selectedCategoryName {
     font-size: 13px;
     font-weight: 700;
-    color: var(--_6-color);
+    color: var(--_67-color);
     text-align: center;
     text-shadow: 0 1px 2px var(--dark-color);
 }
@@ -663,7 +663,7 @@
             >li::before {
                 content: '>';
                 margin-right: 10px;
-                color: var(--00a3a3-color);
+                color: var(--_10a37f-background);
                 font-size: 12px;
                 font-weight: 600;
                 top: -2px;
@@ -705,7 +705,7 @@
                 min-height: 34px;
                 width: 34px;
                 height: 34px;
-                background: var(--white);
+                background: var(--white-color);
                 border-radius: 50%;
                 display: inline-flex;
                 align-items: center;
@@ -742,8 +742,8 @@
                 color: var(--1e293b-color);
 
                 &.active {
-                    border-color: var(--00a3a3-color);
-                    color: var(--00a3a3-color);
+                    border-color: var(--_10a37f-background);
+                    color: var(--_10a37f-background);
                 }
 
                 label {
@@ -820,7 +820,7 @@
                         display: flex;
                         align-items: center;
                         gap: 10px;
-                        border: 1px solid var(--B3B3B3-border);
+                        border: 1px solid var(--AAA-color);
                         padding: 2px 12px;
                         border-radius: 22px;
                         font-size: 14px;

@@ -8,8 +8,8 @@
   padding: 4px 10px;
   flex: 1;
   margin: 0 10px;
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
-  mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--_292d32-color) 20%, var(--_292d32-color) 30%, transparent);
+  mask-image: linear-gradient(to right, transparent, var(--_292d32-color) 20%, var(--_292d32-color) 30%, transparent);
 
   /* @media (width<=950px) {
     display: none;
@@ -67,7 +67,7 @@
       left: 50%;
       transform: translateX(-50%);
       padding: 5px 10px;
-      background: var(--_000000cc-background);
+      background: var(--_00000033-background);
       color: var(--white-color);
       border-radius: 4px;
       font-size: 12px;
@@ -85,7 +85,7 @@
       left: 50%;
       transform: translateX(-50%);
       border: 5px solid transparent;
-      border-bottom-color: var(--_000000cc-background);
+      border-bottom-color: var(--_00000033-background);
       opacity: 0;
       visibility: hidden;
       transition: all 0.3s ease;

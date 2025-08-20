@@ -14,8 +14,8 @@
 }
 
 .permissionButton {
-  background: var(--4CAF50-background);
-  color: var(--white-background);
+  background: var(--3CB077-background);
+  color: var(--white-color);
   border: none;
   padding: 12px 24px;
   border-radius: 6px;
@@ -25,7 +25,7 @@
 }
 
 .permissionButton:hover {
-  background: var(--45a049-background);
+  background: var(--3cb077-background);
 }
 
 .notificationGrid {
@@ -36,8 +36,8 @@
 }
 
 .demoButton {
-  background: var(--white-background);
-  border: 1px solid var(--dddddd-border);
+  background: var(--white-color);
+  border: 1px solid var(--db-background);
   border-radius: 8px;
   padding: 20px;
   text-align: left;
@@ -52,7 +52,7 @@
 
 .demoButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--_0000001a-border);
+  box-shadow: 0 4px 12px var(--_00000033-background);
 }
 
 .demoButton:disabled {
@@ -74,7 +74,7 @@
 .demoButton p {
   margin: 0;
   font-size: 14px;
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 
 
@@ -91,18 +91,18 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    border-bottom: 1px solid var(--92959865-color);
+    border-bottom: 1px solid var(--F5F5F538-background);
     padding-bottom: 10px;
 
     b {
       font-size: 16px;
       font-weight: 500;
-      color: var(--black-color);
+      color: var(--black);
     }
 
     p {
       font-size: 14px;
-      color: var(--_6-color);
+      color: var(--_67-color);
       margin: 0px;
     }
   }
@@ -143,7 +143,7 @@
         align-items: center;
         gap: 10px;
         width: 100%;
-        border-bottom: 1px solid var(--92959865-color);
+        border-bottom: 1px solid var(--F5F5F538-background);
         /* padding-bottom: 10px; */
         padding: 10px 0px;
 
@@ -159,7 +159,7 @@
           svg {
             width: 22px;
             height: 22px;
-            color: var(--black-color);
+            color: var(--black);
           }
         }
 
@@ -176,13 +176,13 @@
             b {
               font-size: 16px;
               font-weight: 500;
-              color: var(--black-color);
+              color: var(--black);
             }
 
             label {
               width: 6px;
               height: 6px;
-              background: var(--_6-color);
+              background: var(--_67-color);
               border-radius: 50%;
               margin: 0px;
             }
@@ -191,7 +191,7 @@
               margin: 0px;
               font-size: 16px;
               font-weight: 500;
-              color: var(--black-color);
+              color: var(--black);
             }
           }
 
@@ -202,7 +202,7 @@
 
             b {
               font-size: 14px;
-              color: var(--_6-color);
+              color: var(--_67-color);
               margin: 0px;
               font-weight: 400;
             }
@@ -210,14 +210,14 @@
             label {
               width: 4px;
               height: 4px;
-              background: var(--_6-color);
+              background: var(--_67-color);
               border-radius: 50%;
               margin: 0px;
             }
 
             p {
               font-size: 14px;
-              color: var(--_6-color);
+              color: var(--_67-color);
               margin: 0px;
             }
           }
@@ -234,7 +234,7 @@
           svg {
             width: 22px;
             height: 22px;
-            color: var(--00a3a3-color);
+            color: var(--_10a37f-background);
           }
         }
       }
