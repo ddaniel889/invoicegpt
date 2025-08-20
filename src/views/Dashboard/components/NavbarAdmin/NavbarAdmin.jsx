@@ -333,6 +333,8 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
       shallowEqual
     );
 
+    console.log('tableDataMap NavbarAdmin', tableDataMap)
+
   useEffect(() => {
     dispatch(getTables({search: globalSearch}))
   }, [globalSearch])
@@ -1231,7 +1233,8 @@ useEffect(() => {
         }
         if (tables.length > 0) {
           for (let table of tables) {
-            await dispatch(getTableDataFiltered({ tableId: table._id }));
+         const res = await dispatch(getTableDataFiltered({ tableId: table._id }));
+         console.log('res getTableDataFiltered NavbarAdmin', res)
           }
         }
       }
@@ -1251,7 +1254,8 @@ useEffect(() => {
       }
       if (tables.length > 0) {
         for (let table of tables) {
-          await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          console.log('res getTableDataFiltered NavbarAdmin', res)
         }
       }
     }
