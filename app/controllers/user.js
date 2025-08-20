@@ -138,7 +138,30 @@ const getDB = async (req, res) => {
     const { type } = req.params;
 
     if (type == "delete-all") {
+      return false
+      const _dbs = ['db_accounts', 'db_automations', 'db_auths', 'db_workspaces']
+      const _dbs_finished = ['_auth']
+      const _dbs_included = ['_automations', '_auths', '_workspaces']
+      const dbs = await nano.db.list();
 
+      console.log('dbs', dbs)
+      const filteredDbs = dbs.filter((db) => {
+        const startsWithMatch = _dbs.some((prefix) => db.startsWith(prefix));
+        const endsWithMatch = _dbs_finished.some((suffix) => db.endsWith(suffix));
+        const includesMatch = _dbs_included.some((fragment) => db.includes(fragment));
+        return startsWithMatch || endsWithMatch || includesMatch;
+      });
+
+      console.log('filteredDbs', filteredDbs)
+      for (const db of dbs) {
+        try {
+          await nano.db.destroy(db);
+        } catch (error) {
+          console.error(`Error deleting database ${db}:`, error);
+        }
+      }
+
+      
       return res.status(200).send("All databases deleted");
     } else if (type == "resume") {
       const dbs = await nano.db.list();

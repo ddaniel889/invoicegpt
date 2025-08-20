@@ -54,6 +54,7 @@ const DataToSync = ({
   type,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
+  const { variableSelectedToEnpoint } = useSelector((state) => state.automate);
 
   const [variablesEnpoints, setVariablesEnpoints] = useState([]);
   const [indexInterno, setIndexInterno] = useState(0);
@@ -80,6 +81,17 @@ const DataToSync = ({
   const clickTimeout = useRef(null);
   const [variableValue, setVariableValue] = useState('')
   const DOUBLE_CLICK_DELAY = 250;
+
+  const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
+    useState(null);
+  const [showSelectorModule, setShowSelectorModule] = useState(false);
+  const [moduleSelected, setModuleSelected] = useState("Selecciona un Module");
+  const [showDeleteModule, setShowDeleteModule] = useState(false);
+  const [showIndexJsonVariable, setShowIndexJsonVariable] = useState({});
+  const dispatch = useDispatch();
+
+  const inputSearchEnpointRef = useRef(null);
+
 
   const handleClick = () => {
     if (clickTimeout.current !== null) {
@@ -112,31 +124,6 @@ const DataToSync = ({
   }, []);
 
 
-
-  const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
-    useState(null);
-  const [showSelectorModule, setShowSelectorModule] = useState(false);
-  const [moduleSelected, setModuleSelected] = useState("Selecciona un Module");
-  const [showDeleteModule, setShowDeleteModule] = useState(false);
-  const { variableSelectedToEnpoint } = useSelector((state) => state.automate);
-  const [showIndexJsonVariable, setShowIndexJsonVariable] = useState({});
-  const dispatch = useDispatch();
-
-  const inputSearchEnpointRef = useRef(null);
-
-  useEffect(() => {
-    if (
-      configuration.variablesEnpoints &&
-      JSON.stringify(configuration.variablesEnpoints) !==
-      JSON.stringify(variablesEnpoints)
-    ) {
-      setVariablesEnpoints(configuration.variablesEnpoints);
-      setShowAllEndPoints(true);
-    } else if (!configuration.variablesEnpoints) {
-      setVariablesEnpoints([]);
-    }
-  }, [type, configuration.variablesEnpoints]);
-
   useEffect(() => {
     if (variableSelectedToEnpoint) {
       setVariablesEnpoints((prev) => {
@@ -162,7 +149,22 @@ const DataToSync = ({
     }
   }, [variableSelectedToEnpoint]);
 
-  useEffect(() => { }, []);
+
+
+
+  useEffect(() => {
+    if (
+      configuration.variablesEnpoints &&
+      JSON.stringify(configuration.variablesEnpoints) !==
+      JSON.stringify(variablesEnpoints)
+    ) {
+      setVariablesEnpoints(configuration.variablesEnpoints);
+      setShowAllEndPoints(true);
+    } else if (!configuration.variablesEnpoints) {
+      setVariablesEnpoints([]);
+    }
+  }, [type, configuration.variablesEnpoints]);
+
 
   useEffect(() => {
     if (
@@ -403,7 +405,7 @@ const DataToSync = ({
                   )}
                 </SearchIconWithIcon>
               </div>
-            
+
               <div className={styles.customSelector}>
 
                 {showSelectorModule && (

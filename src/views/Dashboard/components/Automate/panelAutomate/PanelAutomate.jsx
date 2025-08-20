@@ -28,9 +28,9 @@ import {
 } from "../../../../../actions/automate";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import i18next from "i18next";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
 import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
+import { set } from "date-fns";
 
 
 const PanelAutomate = ({
@@ -63,70 +63,30 @@ const PanelAutomate = ({
     automateNameTitleOut,
     filteredAutomateSelected,
   } = useSelector((state) => state.automate);
-  const location = useLocation();
-  const data = AutomateDataComponent();
-  const [t] = useTranslation("Panelautomate");
+  const { isEditingAutomation } = useSelector((state) => state.user);
+  const { userAutomations } = useSelector((state) => state.automate);
   const automate = useSelector((state) => state.automate);
+
+  const location = useLocation();
+
+  const data = AutomateDataComponent();
+
+  const [t] = useTranslation("Panelautomate");
+  
   const [dataFilter, setDataFilter] = useState(data);
   const [filterType, setfilterType] = useState(t("all"));
-  const [filterCategory, setfilterCategory] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
-  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
-  const formAutomateContainerRef = useRef(null);
-  const [saveConfiguration, setSaveConfiguration] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [renderKey, setRenderKey] = useState(0);
-  const [filterUserAutomations, setFilterUserAutomations] = useState([]);
+  const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+  const [saveConfiguration, setSaveConfiguration] = useState(false);
+  const [filterCategory, setfilterCategory] = useState(null);
+  const formAutomateContainerRef = useRef(null);
   const [categoryInput, setCategoryInput] = useState(null)
   const [categoryOutput, setCategoryOutput] = useState(null)
+  const [filterUserAutomations, setFilterUserAutomations] = useState([]);
   // Estado global para saber si se está editando
-  const { isEditingAutomation } = useSelector((state) => state.user);
 
-  const { userAutomations } = useSelector((state) => state.automate);
-  const navigate = useNavigate()
-  const dispatch = useDispatch();
-
-  const close = () => {
-    setHideAutomate(false);
-    window.history.pushState({}, "", `${window.location.pathname}`);
-
-    setTimeout(() => {
-      setTypeContentAutomate(false);
-      setIsAnimating(false);
-    }, 300);
-    navigate({
-      pathname: location.pathname,
-      search: '',
-    }, { replace: true });
-  };
-  useEffect(() => {
-    const getAutomate = async () => {
-      const searchParams = new URLSearchParams(location.search);
-      const automationId = searchParams.get("automation");
-  
-      const response = await dispatch(getAutomatesByIds({ ids: [automationId] }));
-  
-      if (response?.payload?.success) {
-        const automation = response.payload.automations[0];
-        const automationType = automation?.type;
-  
-        const matched = data.find(item => item.type === automationType);
-  
-        if (matched) {
-          setRoleAutomate(matched.role);
-          
-        }
-  
-        if(automation){
-          typeContent(automationType, automation);
-        }
-      }
-  
-    };
-  
-    getAutomate();
-  }, [location.search]); 
-  
   const [selectedOption, setSelectedOption] = useState({
     [t("orderByType")]: t('all'),
 
@@ -175,75 +135,12 @@ const PanelAutomate = ({
 
   ];
 
-  useEffect(() => {
-    setfilterType(selectedOption[t("orderByType")]);
-  }, [selectedOption[t("orderByType")]]);
-
-  useEffect(() => {
-    setfilterCategory(selectedOption[t("orderByCategory")]);
-  }, [selectedOption[t("orderByCategory")]]);
-
-  useEffect(() => {
-     setCategoryInput(dataFilter.filter((card) => {
-                     if(card.role === "input")  {
-                      if(filterCategory)  return card.category == filterCategory
-                     else  return card.role === "input"}} ).length)
-
-                      setCategoryOutput(dataFilter.filter((card) => {
-                     if(card.role === "output")  {
-                      if(filterCategory)  return card.category == filterCategory
-                     else  return card.role === "output"}} ).length)
-  }, [filterCategory]);
-
-
-  useEffect(() => {
-    orderedData();
-  }, [selectedOption['Orden Alfabético']]);
-
-  useEffect(() => {
-    if (filterType === t('all')) {
-      setRenderKey((prev) => prev + 1);
-    } else if (filterType === t('input')) {
-      setRenderKey((prev) => prev + 1);
-    }
-  }, [filterType]);
-
-  const handleDataFilter = (searchTerm) => {
-    const filteredData = data.filter((card) =>
-      card.automateName.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setDataFilter(filteredData);
-  };
-
-  useEffect(() => {
-    if (searchTerm === "") {
-      setDataFilter(data);
-    } else {
-      handleDataFilter(searchTerm);
-    }
-  }, [searchTerm]);
-
-  useEffect(() => {
-    const newData = [...data];
-    setDataFilter(newData);
-  }, [filterType]);
-
-
   const [activeCard, setActiveCard] = useState(null);
   const [cardSelected, setCardSelected] = useState(dataFilter.find((card) => card.id === 1));
-  const handleCardClick = (cardId) => {
-    setActiveCard(cardId);
-    const {id,...rest}  = dataFilter.find((card) => card.id === cardId)
-   
-        setCardSelected(rest)
-  };
+  
 
-  const handleAddAutomation = async () => {
 
-    setSaveConfiguration(true);
-    setTimeout(() => setSaveConfiguration(false), 500);
-  };
-
+  
   let title;
   if (type === "Gmail") {
     title = automateNameTitleIn;
@@ -265,6 +162,50 @@ const PanelAutomate = ({
     title = automateNameTitleOut;
   }
 
+
+  const navigate = useNavigate()
+  const dispatch = useDispatch();
+
+  const close = () => {
+    setHideAutomate(false);
+    window.history.pushState({}, "", `${window.location.pathname}`);
+
+    setTimeout(() => {
+      setTypeContentAutomate(false);
+      setIsAnimating(false);
+    }, 300);
+    navigate({
+      pathname: location.pathname,
+      search: '',
+    }, { replace: true });
+  };
+
+ 
+
+  
+  const handleDataFilter = (searchTerm) => {
+    const filteredData = data.filter((card) =>
+      card.automateName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setDataFilter(filteredData);
+  };
+
+
+
+ const handleCardClick = (cardId) => {
+    setActiveCard(cardId);
+    const {id,...rest}  = dataFilter.find((card) => card.id === cardId)
+   
+        setCardSelected(rest)
+  };
+
+  const handleAddAutomation = async () => {
+
+    setSaveConfiguration(true);
+    setTimeout(() => setSaveConfiguration(false), 500);
+  };
+
+
   const handleTestConnection = async () => {
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
@@ -283,25 +224,6 @@ const PanelAutomate = ({
       dispatch(telematelFiles({ ids: automateListId }));
     }
   };
-
-  useEffect(() => {
-    if (userAutomations.length > 0) {
-      const filterUserAutomations = userAutomations?.filter((automate) => {
-        const foundAutomate = data?.find((ele) => {
-          return ele.type === automate.type && ele.role === "input";
-        });
-
-        if (foundAutomate) {
-          return foundAutomate;
-        }
-
-        return null;
-      });
-      setFilterUserAutomations(filterUserAutomations);
-    }
-  }, [userAutomations]);
-
-
 
 
 
@@ -380,6 +302,107 @@ const PanelAutomate = ({
   }
 
 
+  
+
+
+  useEffect(() => {
+    const getAutomate = async () => {
+      const searchParams = new URLSearchParams(location.search);
+      const automationId = searchParams.get("automation");
+  
+      const response = await dispatch(getAutomatesByIds({ ids: [automationId] }));
+  
+      if (response?.payload?.success) {
+        const automation = response.payload.automations[0];
+        const automationType = automation?.type;
+  
+        const matched = data.find(item => item.type === automationType);
+  
+        if (matched) {
+          setRoleAutomate(matched.role);
+          
+        }
+  
+        if(automation){
+          typeContent(automationType, automation);
+        }
+      }
+  
+    };
+  
+    getAutomate();
+  }, [location.search]); 
+  
+  useEffect(() => {
+    setfilterType(selectedOption[t("orderByType")]);
+  }, [selectedOption[t("orderByType")]]);
+
+  useEffect(() => {
+    setfilterCategory(selectedOption[t("orderByCategory")]);
+  }, [selectedOption[t("orderByCategory")]]);
+
+  useEffect(() => {
+    orderedData();
+  }, [selectedOption['Orden Alfabético']]);
+
+
+
+  useEffect(() => {
+     setCategoryInput(dataFilter.filter((card) => {
+                     if(card.role === "input")  {
+                      if(filterCategory)  return card.category == filterCategory
+                     else  return card.role === "input"}} ).length)
+
+                      setCategoryOutput(dataFilter.filter((card) => {
+                     if(card.role === "output")  {
+                      if(filterCategory)  return card.category == filterCategory
+                     else  return card.role === "output"}} ).length)
+  }, [filterCategory]);
+
+
+
+  useEffect(() => {
+    if (searchTerm === "") {
+      setDataFilter(data);
+    } else {
+      handleDataFilter(searchTerm);
+    }
+  }, [searchTerm]);
+
+
+  useEffect(() => {
+    if (filterType === t('all')) {
+      setRenderKey((prev) => prev + 1);
+    } else if (filterType === t('input')) {
+      setRenderKey((prev) => prev + 1);
+    }
+  }, [filterType]);
+
+  useEffect(() => {
+    const newData = [...data];
+    setDataFilter(newData);
+  }, [filterType]);
+
+
+  useEffect(() => {
+    if (userAutomations.length > 0) {
+      const filterUserAutomations = userAutomations?.filter((automate) => {
+        const foundAutomate = data?.find((ele) => {
+          return ele.type === automate.type && ele.role === "input";
+        });
+
+        if (foundAutomate) {
+          return foundAutomate;
+        }
+
+        return null;
+      });
+      setFilterUserAutomations(filterUserAutomations);
+    }
+  }, [userAutomations]);
+
+
+
 
 
   return (
@@ -421,9 +444,17 @@ const PanelAutomate = ({
               }}>
                 
               <MoreInfoIcon className={styles.moreInfoContainer} />
-
             </Button>}
           >
+            <Button
+              action={() => {
+                setConfiguration({})
+                setRoleAutomate('workflow')
+              }}
+            >
+              icon 
+              newWorkflow
+            </Button>
             {selectedEmailConnection.email && handleShowTestConnection() ? (
               <Button
                 action={() => {
@@ -784,7 +815,8 @@ const PanelAutomate = ({
                   setRoleAutomate={setRoleAutomate}
                 />
               ): roleAutomate == 'workflow' ? (
-                <WorkflowComponent   type={type}
+                <WorkflowComponent   
+                type={type}
                 typeContent={typeContent}
                 isAnimating={isAnimating}
                 automationData={automationData}
@@ -810,7 +842,7 @@ const PanelAutomate = ({
                   setToggleChatSettings={(value) => dispatch(setIsEditingAutomation(value))}
                   setRoleAutomate={setRoleAutomate}/>
               ): null}
-              
+
               <div className={styles.footer}>
                 <IconLock />
                 <span>{t("facturaWillAnalyzeData")}</span>

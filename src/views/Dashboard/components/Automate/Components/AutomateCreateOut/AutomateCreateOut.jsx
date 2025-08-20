@@ -45,6 +45,8 @@ import VariableModal from "../../../VariableModal/VariableModal";
 import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+
+
 const AutomateCreateOut = ({
   type,
   configuration,
@@ -69,17 +71,27 @@ const AutomateCreateOut = ({
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
+  const {
+    showEndPointVariables,
+    allVariablesFromEnPointUse,
+    authTelematel,
+    testConnectionFilesOut,
+  } = useSelector((state) => state.automate);
+
+
   const [showAddConnection, setShowAddConnection] = useState(false);
-  // const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
-  // const [showVariableModal, setShowVariableModal] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
   const [authDataTelametel, setAuthDataTelametel] = useState([]);
-  const [searchEndpoint,setSearchEndpoint] = useState('')
+  const [searchEndpoint, setSearchEndpoint] = useState('')
 
-
+  const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
+  const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
+    useState(false);
+  const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] =
+    useState(false);
 
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -94,77 +106,38 @@ const AutomateCreateOut = ({
   });
 
   const iconComponents = {
-    "Telematel": <TelematelIcon/>,
-    "Google Sheets": <GoogleSheetsIcon/>,
-    "XML": <XMLIcon/>,
-    "Odoo": <OdooIcon/>,
-    "Wolters": <WoltersIcon/>,
-    "Notificaciones Whatsapp": <WhatsAppIcon/>,
-    "Agencia Tributaria": <AgencyIcon/>,
-    "FTP": <FTPIcon/>,
-    "Holded": <HoldedIcon/>,
-    "esPúblico Gestiona": <EsPublico/>,
+    "Telematel": <TelematelIcon />,
+    "Google Sheets": <GoogleSheetsIcon />,
+    "XML": <XMLIcon />,
+    "Odoo": <OdooIcon />,
+    "Wolters": <WoltersIcon />,
+    "Notificaciones Whatsapp": <WhatsAppIcon />,
+    "Agencia Tributaria": <AgencyIcon />,
+    "FTP": <FTPIcon />,
+    "Holded": <HoldedIcon />,
+    "esPúblico Gestiona": <EsPublico />,
   };
 
-  const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
-  const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
-    useState(false);
-  const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] =
-    useState(false);
-  const {
-    showEndPointVariables,
-    allVariablesFromEnPointUse,
-    authTelematel,
-    testConnectionFilesOut,
-  } = useSelector((state) => state.automate);
-  
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    return () => {
-      dispatch(cleanTryConnectionAutomate());
-    };
-  }, [type]);
-
-    
-const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
-  variable.title.toLowerCase().includes(searchEndpoint.toLowerCase())
-);
-
-  useEffect(() => {
-    if (type === "Telematel") {
-      if (authTelematel?.success) {
-        const constructorEqualAuthDataTelametel = authTelematel?.data?.map(
-          (ele) => {
-            return {
-              email: ele.host,
-              userId: ele.userId,
-              type: type,
-              id: ele._id,
-            };
-          }
-        );
-        setAuthDataTelametel(constructorEqualAuthDataTelametel);
-      }
-    }
-  }, [authTelematel]);
+  const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
+    variable.title.toLowerCase().includes(searchEndpoint.toLowerCase())
+  );
 
   const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
     setConfiguration(prev => {
       const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
-  
+
       if (index !== null && updatedLabels[index]) {
         const label = { ...updatedLabels[index] };
-  
+
         if (filterIndex !== null && Array.isArray(label.filters)) {
           const updatedFilters = [...label.filters];
           const filter = { ...updatedFilters[filterIndex] };
-  
+
           // ✅ Soporte toggle para 'variables' en filtros
           if (field === "variables") {
             const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
             const exists = currentArray.some(v => v._id === value._id);
-  
+
             filter.variables = exists
               ? currentArray.filter(v => v._id !== value._id)
               : [...currentArray, value];
@@ -172,7 +145,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
             // Resto de campos normales en filtros
             filter[field] = value;
           }
-  
+
           updatedFilters[filterIndex] = filter;
           label.filters = updatedFilters;
         }
@@ -180,15 +153,15 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         else if (["plainTextLabels", "labels", "variables"].includes(field)) {
           label[field] = value;
         }
-  
+
         updatedLabels[index] = label;
-  
+
         return {
           ...prev,
           labels: updatedLabels
         };
       }
-  
+
       // ✅ Fallback global
       return {
         ...prev,
@@ -196,61 +169,11 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
       };
     });
   };
+
   const addConnection = (connection) => {
     handleConfigurationChange(`connectionData${type}`, connection);
     setDataAddConnection(connection);
   };
-
-
-
-  useEffect(() => {
-    if (
-      configuration?.showContentCustomNotify &&
-      JSON.stringify(configuration?.showContentCustomNotify) !==
-      JSON.stringify(showContent)
-    ) {
-      setShowContent(configuration?.showContentCustomNotify);
-    } else if (
-      configuration?.showContentCustomNotify === null ||
-      configuration?.showContentCustomNotify === "" ||
-      configuration?.showContentCustomNotify === undefined
-    ) {
-      setShowContent({
-        info1: false,
-        info2: false,
-        info3: false,
-        info4: false,
-        info5: false,
-        info6: false,
-        info7: false,
-        info8: false,
-        info9: false,
-      });
-    }
-  }, [configuration]);
-
-  useEffect(() => {
-    if (configuration.id) {
-      dispatch(setAutomateNameTitleOut(`${t("modifyYour")} ${type}`));
-    } else {
-      dispatch(setAutomateNameTitleOut(`${t("addYour")} ${type}`));
-    }
-  }, [type, configuration.id]);
-
-  useEffect(() => {
-    setAllVariablesFromEnPoint(allVariablesFromEnPointUse);
-  }, [allVariablesFromEnPointUse]);
-
-  useEffect(() => {
-    if (configuration.selectedEmailConnection) {
-      dispatch(
-        setSelectedEmailConnection(configuration.selectedEmailConnection || "")
-      );
-    }
-    return () => {
-      dispatch(setSelectedEmailConnection(""));
-    };
-  }, [configuration.selectedEmailConnection]);
 
 
   const handleModalAddConnection = (modalType) => {
@@ -304,12 +227,90 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
 
   ];
 
-  const [selectedAutomates,setSelectedAutomates] = useState([])
+  const [selectedAutomates, setSelectedAutomates] = useState([])
+
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    return () => {
+      dispatch(cleanTryConnectionAutomate());
+    };
+  }, [type]);
+
+  useEffect(() => {
+    if (type === "Telematel") {
+      if (authTelematel?.success) {
+        const constructorEqualAuthDataTelametel = authTelematel?.data?.map(
+          (ele) => {
+            return {
+              email: ele.host,
+              userId: ele.userId,
+              type: type,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthDataTelametel(constructorEqualAuthDataTelametel);
+      }
+    }
+  }, [authTelematel]);
+
+  useEffect(() => {
+    if (
+      configuration?.showContentCustomNotify &&
+      JSON.stringify(configuration?.showContentCustomNotify) !==
+      JSON.stringify(showContent)
+    ) {
+      setShowContent(configuration?.showContentCustomNotify);
+    } else if (
+      configuration?.showContentCustomNotify === null ||
+      configuration?.showContentCustomNotify === "" ||
+      configuration?.showContentCustomNotify === undefined
+    ) {
+      setShowContent({
+        info1: false,
+        info2: false,
+        info3: false,
+        info4: false,
+        info5: false,
+        info6: false,
+        info7: false,
+        info8: false,
+        info9: false,
+      });
+    }
+  }, [configuration]);
+
+  useEffect(() => {
+    if (configuration.id) {
+      dispatch(setAutomateNameTitleOut(`${t("modifyYour")} ${type}`));
+    } else {
+      dispatch(setAutomateNameTitleOut(`${t("addYour")} ${type}`));
+    }
+  }, [type, configuration.id]);
+
+  useEffect(() => {
+    setAllVariablesFromEnPoint(allVariablesFromEnPointUse);
+  }, [allVariablesFromEnPointUse]);
+
+  useEffect(() => {
+    if (configuration.selectedEmailConnection) {
+      dispatch(
+        setSelectedEmailConnection(configuration.selectedEmailConnection || "")
+      );
+    }
+    return () => {
+      dispatch(setSelectedEmailConnection(""));
+    };
+  }, [configuration.selectedEmailConnection]);
+
+
 
 
   return (
-    <div  style={{
-      height: toggleChatSettings == 'chat' &&'90%',
+    <div style={{
+      height: toggleChatSettings == 'chat' && '90%',
     }}>
       {testConnectionFilesOut.success && (
         <AttachmentNotificationOut
@@ -333,46 +334,45 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         type={type}
         handleConfigurationChange={handleConfigurationChange}
         CustomDropdownOptionStyles={{
-          maxWidth: "250px", 
+          maxWidth: "250px",
           width: "unset",
         }}
         toggleChatSettings={toggleChatSettings}
         setToggleChatSettings={setToggleChatSettings}
       />
 
-{toggleChatSettings  == 'setting' ? (
-      <>
-
-      <ConfigDataKey
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        setShowSelectOutputLocation={setShowSelectOutputLocation}
-        typeContent={typeContent}
-        type={type}
-        formAutomateContainerRef={formAutomateContainerRef}
-        close={close}
-        setIsModalAutomate={setIsModalAutomate}
-        setHideAutomate={setHideAutomate}
-        typeVariableModal={typeVariableModal}
-        setTypeVariableModal={setTypeVariableModal}
-        showVariableListModal={showVariableListModal}
-        setShowVariableListModal={setShowVariableListModal}
-        showVariableModal={showVariableModal}
-        setShowVariableModal={setShowVariableModal}
-        setRoleAutomate={setRoleAutomate}
-        setSelectedAutomates={setSelectedAutomates}
-        selectedAutomates={selectedAutomates}
-      />
-      <DataToSync
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        formAutomateContainerRef={formAutomateContainerRef}
-        typeContent={typeContent}
-        type={type}
-        setShowVariableModal={setShowVariableModal}
-        setTypeVariableModal={setTypeVariableModal}
-      />
-      {/* <SaveProcessDocument
+      {toggleChatSettings == 'setting' ? (
+        <>
+          <ConfigDataKey
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            setShowSelectOutputLocation={setShowSelectOutputLocation}
+            typeContent={typeContent}
+            type={type}
+            formAutomateContainerRef={formAutomateContainerRef}
+            close={close}
+            setIsModalAutomate={setIsModalAutomate}
+            setHideAutomate={setHideAutomate}
+            typeVariableModal={typeVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+            showVariableListModal={showVariableListModal}
+            setShowVariableListModal={setShowVariableListModal}
+            showVariableModal={showVariableModal}
+            setShowVariableModal={setShowVariableModal}
+            setRoleAutomate={setRoleAutomate}
+            setSelectedAutomates={setSelectedAutomates}
+            selectedAutomates={selectedAutomates}
+          />
+          <DataToSync
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
+            typeContent={typeContent}
+            type={type}
+            setShowVariableModal={setShowVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+          />
+          {/* <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
@@ -402,9 +402,9 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         setShowGmailModalAddConnection={handleModalAddConnection}
       /> */}
 
-      </>    
+        </>
       ) : (
-        <ChatAutomate type={type} configuration={configuration}/>
+        <ChatAutomate type={type} configuration={configuration} />
       )}
 
 
@@ -417,114 +417,115 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
           }}
         />
       )}
+      
       {showAddConnection && (() => {
-  const sharedProps = {
-    close: () => setShowAddConnection(false),
-    addConnection,
-    type,
-    iconType,
-    setQuestion,
-    selectedAgent,
-  };
+        const sharedProps = {
+          close: () => setShowAddConnection(false),
+          addConnection,
+          type,
+          iconType,
+          setQuestion,
+          selectedAgent,
+        };
 
-  const componentsMap = {
-    "esPúblico Gestiona": OutDefaultModalAddConnection,
-    "XML": OutDefaultModalAddConnection,
-    "Odoo": OutDefaultModalAddConnection,
-    "Wolters": OutDefaultModalAddConnection,
-    "Notificaciones Whatsapp": OutDefaultModalAddConnection,
-    "Holded": OutDefaultModalAddConnection,
-    "Google Sheets": ModalAddConnection,
-    "Agencia Tributaria": LeyAntifraudeModalAddConnection,
-    "FTP": FTPModalAddConnection,
-    "Telematel": ModalAddConnection,
-  };
+        const componentsMap = {
+          "esPúblico Gestiona": OutDefaultModalAddConnection,
+          "XML": OutDefaultModalAddConnection,
+          "Odoo": OutDefaultModalAddConnection,
+          "Wolters": OutDefaultModalAddConnection,
+          "Notificaciones Whatsapp": OutDefaultModalAddConnection,
+          "Holded": OutDefaultModalAddConnection,
+          "Google Sheets": ModalAddConnection,
+          "Agencia Tributaria": LeyAntifraudeModalAddConnection,
+          "FTP": FTPModalAddConnection,
+          "Telematel": ModalAddConnection,
+        };
 
-  const Component = componentsMap[type];
+        const Component = componentsMap[type];
 
-  if (!Component) return null;
+        if (!Component) return null;
 
-  // Configuración adicional por tipo
-  const extraProps = {};
-  if (type === "Google Sheets") {
-    extraProps.IconLogin = GmailEnG;
-    extraProps.textLogin = t("signinWithGoogle");
-    extraProps.IconHeader = IconHeaderModAddConnection;
-  } else if (type === "Agencia Tributaria" || type === "Telematel") {
-    extraProps.IconHeader = IconHeaderModAddConnection;
-  } else if (type === "FTP") {
-    extraProps.IconType = iconType;
-  }
+        // Configuración adicional por tipo
+        const extraProps = {};
+        if (type === "Google Sheets") {
+          extraProps.IconLogin = GmailEnG;
+          extraProps.textLogin = t("signinWithGoogle");
+          extraProps.IconHeader = IconHeaderModAddConnection;
+        } else if (type === "Agencia Tributaria" || type === "Telematel") {
+          extraProps.IconHeader = IconHeaderModAddConnection;
+        } else if (type === "FTP") {
+          extraProps.IconType = iconType;
+        }
 
-  return <Component {...sharedProps} {...extraProps} />;
-})()}
+        return <Component {...sharedProps} {...extraProps} />;
+      })()}
 
-     
-{showEndPointVariables && (
-  <AddConnectionModal
-    close={() => dispatch(setShowEndPointVariables(false))}
-    type="Endpoint"
-    custonHeight="auto"
-    customCss={"customCss"}
-    showTitle={false}
-    customCssChildernContent={{ padding: "0px 12px", maxHeight: "60vh",overflow: 'scroll' }}
-    setQuestion={setQuestion}
-    selectedAgent={selectedAgent}
-    showHelpButton={false}
-  >
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "25px",
-        height: "100%",
-        // overflowY: "auto",
-      }}
-    >
 
-<SearchIconWithIcon
-                searchTerm={searchEndpoint}
-                setSearchTerm={setSearchEndpoint}
-                ref={searchInputRef}
-              >
-                <>
-                  <div
-                    style={{ marginLeft: "5px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <img src={KIcon} alt="kIcon" />
-                  </div>
-                 
-                </>
-              </SearchIconWithIcon>
-     
-
-      {filteredVariables.length === 0 ? (
-        <div className={styles.variableContainer}>
-          {t("noVariablesAvailable")}
-        </div>
-      ) : (
-        filteredVariables.map((variable) => (
+      {showEndPointVariables && (
+        <AddConnectionModal
+          close={() => dispatch(setShowEndPointVariables(false))}
+          type="Endpoint"
+          custonHeight="auto"
+          customCss={"customCss"}
+          showTitle={false}
+          customCssChildernContent={{ padding: "0px 12px", maxHeight: "60vh", overflow: 'scroll' }}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
+          showHelpButton={false}
+        >
           <div
-            key={variable.id}
-            className={styles.variableContainer}
-            onClick={() => {
-              dispatch(setVariableSelectedToEnpoint(variable.title));
-              dispatch(setShowEndPointVariables(false));
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "25px",
+              height: "100%",
+              // overflowY: "auto",
             }}
           >
-            <div>{variable.title}</div>
-            <input
-              type="checkbox"
-              checked={variable.selected}
-              onChange={() => {}}
-            />
+
+            <SearchIconWithIcon
+              searchTerm={searchEndpoint}
+              setSearchTerm={setSearchEndpoint}
+              ref={searchInputRef}
+            >
+              <>
+                <div
+                  style={{ marginLeft: "5px" }}
+                  className={styles.searchIconsWrappers}
+                >
+                  <img src={KIcon} alt="kIcon" />
+                </div>
+
+              </>
+            </SearchIconWithIcon>
+
+
+            {filteredVariables.length === 0 ? (
+              <div className={styles.variableContainer}>
+                {t("noVariablesAvailable")}
+              </div>
+            ) : (
+              filteredVariables.map((variable) => (
+                <div
+                  key={variable.id}
+                  className={styles.variableContainer}
+                  onClick={() => {
+                    dispatch(setVariableSelectedToEnpoint(variable.title));
+                    dispatch(setShowEndPointVariables(false));
+                  }}
+                >
+                  <div>{variable.title}</div>
+                  <input
+                    type="checkbox"
+                    checked={variable.selected}
+                    onChange={() => { }}
+                  />
+                </div>
+              ))
+            )}
           </div>
-        ))
+        </AddConnectionModal>
       )}
-    </div>
-  </AddConnectionModal>
-)}
 
 
       {showGmailModalAddConnection && (

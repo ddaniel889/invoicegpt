@@ -72,19 +72,20 @@ const AutomateCreateIn = ({
   const [authOneDrive, setAuthOneDrive] = useState([]);
 
   const iconComponents = {
-    "Gmail": <GmailIcon/>,
-    "Outlook": <OutlookIcon/>,
-    "SMTP": <EmailIcon/>,
-    "Google Drive": <DriveIcon/>,
-    "Dropbox": <DropboxIcon/>,
-    "WhatsApp": <WhatsAppIcon/>,
-    "Sharepoint": <SharepointIcon/>,
-    "One Drive": <OneDriveIcon/>,
+    "Gmail": <GmailIcon />,
+    "Outlook": <OutlookIcon />,
+    "SMTP": <EmailIcon />,
+    "Google Drive": <DriveIcon />,
+    "Dropbox": <DropboxIcon />,
+    "WhatsApp": <WhatsAppIcon />,
+    "Sharepoint": <SharepointIcon />,
+    "One Drive": <OneDriveIcon />,
   };
+
   const [showContent, setShowContent] = useState({
     info1: false,
   });
-  
+
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -96,52 +97,54 @@ const AutomateCreateIn = ({
   const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
     useState(false);
 
+    const [isOpenAutomate, setIsOpenAutomate] = useState(false);
 
 
-    const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
-      setConfiguration(prev => {
-        const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
-    
-        if (index !== null && updatedLabels[index]) {
-          const label = { ...updatedLabels[index] };
-    
-          if (filterIndex !== null && Array.isArray(label.filters)) {
-            const updatedFilters = [...label.filters];
-            const filter = { ...updatedFilters[filterIndex] };
-    
-            if (field === "variables") {
-              const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
-              const exists = currentArray.some(v => v._id === value._id);
-    
-              filter.variables = exists
-                ? currentArray.filter(v => v._id !== value._id)
-                : [...currentArray, value];
-            } else {
-              filter[field] = value;
-            }
-    
-            updatedFilters[filterIndex] = filter;
-            label.filters = updatedFilters;
+
+  const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
+    setConfiguration(prev => {
+      const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
+
+      if (index !== null && updatedLabels[index]) {
+        const label = { ...updatedLabels[index] };
+
+        if (filterIndex !== null && Array.isArray(label.filters)) {
+          const updatedFilters = [...label.filters];
+          const filter = { ...updatedFilters[filterIndex] };
+
+          if (field === "variables") {
+            const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
+            const exists = currentArray.some(v => v._id === value._id);
+
+            filter.variables = exists
+              ? currentArray.filter(v => v._id !== value._id)
+              : [...currentArray, value];
+          } else {
+            filter[field] = value;
           }
-          else if (["plainTextLabels", "labels", "variables"].includes(field)) {
-            label[field] = value;
-          }
-    
-          updatedLabels[index] = label;
-    
-          return {
-            ...prev,
-            labels: updatedLabels
-          };
+
+          updatedFilters[filterIndex] = filter;
+          label.filters = updatedFilters;
         }
-    
+        else if (["plainTextLabels", "labels", "variables"].includes(field)) {
+          label[field] = value;
+        }
+
+        updatedLabels[index] = label;
+
         return {
           ...prev,
-          [field]: value
+          labels: updatedLabels
         };
-      });
-    };
-    
+      }
+
+      return {
+        ...prev,
+        [field]: value
+      };
+    });
+  };
+
   const OutlookAddConnection = (connection) => {
     const updatedConnections = [
       ...(configuration?.emailConnectionData || []),
@@ -166,6 +169,50 @@ const AutomateCreateIn = ({
       );
     }
   };
+
+  
+
+
+  
+  const handleModalAddConnection = (modalType) => {
+    if (modalType === "Gmail") {
+      setShowGmailModalAddConnection(true);
+    } else if (modalType === "Outlook") {
+      setShowOutlookModalAddConnection(true);
+    }
+  };
+
+
+  const handlePromptAutomateAI = async () => {
+    const response = await dispatch(promptAutomate({
+      prompt: configuration.inputValue,
+    }))
+
+
+    if (response.payload && response.payload.success) {
+
+      setConfiguration({
+        ...configuration,
+        ...response.payload.data,
+        showContentFilterInfoDateKey: {
+          info9: true,
+        },
+        showContentSelectInfoToProcess: {
+          info9: true,
+        },
+        showContentImport: {
+          info1: true,
+        },
+        showContentCustomNotify: {
+          info4: true
+        },
+        actionExtractionFrequency: true,
+      })
+
+    }
+  }
+
+
 
   useEffect(() => {
     if (configuration.selectedEmailConnection) {
@@ -257,6 +304,7 @@ const AutomateCreateIn = ({
     automate.userDevices,
     type,
   ]);
+
   useEffect(() => {
     if (configuration.id) {
       dispatch(setAutomateNameTitleIn(`${t("modifyYourInvoices")} ${type}`));
@@ -265,51 +313,10 @@ const AutomateCreateIn = ({
     }
   }, [type, configuration.id]);
 
-  const handleModalAddConnection = (modalType) => {
-    if (modalType === "Gmail") {
-      setShowGmailModalAddConnection(true);
-    } else if (modalType === "Outlook") {
-      setShowOutlookModalAddConnection(true);
-    }
-  };
-
-
-  const handlePromptAutomateAI = async () => {
-    const response = await dispatch(promptAutomate({
-      prompt: configuration.inputValue,
-    }))
-
-
-    if (response.payload && response.payload.success) {
-
-      setConfiguration({
-        ...configuration,
-        ...response.payload.data,
-        showContentFilterInfoDateKey: {
-          info9: true,
-        },
-        showContentSelectInfoToProcess: {
-          info9: true,
-        },
-        showContentImport: {
-          info1: true,
-        },
-        showContentCustomNotify: {
-          info4: true
-        },
-        actionExtractionFrequency: true,
-      })
-
-    }
-  }
-
-
-  const [isOpenAutomate, setIsOpenAutomate] = useState(false);
-
 
   return (
     <div style={{
-      height: toggleChatSettings == 'chat' &&'90%',
+      height: toggleChatSettings == 'chat' && '90%',
     }}>
       {automate.tryConnectionAutomate.success && (
         <AttachmentNotification
@@ -362,111 +369,111 @@ const AutomateCreateIn = ({
         setIsOpenAutomate={setIsOpenAutomate}
         isOpenAutomate={isOpenAutomate}
       />
-      {toggleChatSettings  == 'setting' ? (
-      <div className={styles.automateContainer}>
+      {toggleChatSettings == 'setting' ? (
+        <div className={styles.automateContainer}>
 
-        <StatsAutomate/>
+          <StatsAutomate />
 
-        <div className={styles.inputContainer}>
-        
-          {configuration?.inputValue?.split(' ').length > 3 && (
-            <button
-              className={styles.iconMagic}
-              onClick={handlePromptAutomateAI}>
-              <IconMagic />
-            </button>
-          )}
-        </div>
+          <div className={styles.inputContainer}>
 
-
+            {configuration?.inputValue?.split(' ').length > 3 && (
+              <button
+                className={styles.iconMagic}
+                onClick={handlePromptAutomateAI}>
+                <IconMagic />
+              </button>
+            )}
+          </div>
 
 
-        {/* <FilterInfoDateKey
+
+
+          {/* <FilterInfoDateKey
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
           type={type}
         /> */}
 
-        <SelectInfoToProcess
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          setShowSelectOutputLocation={setShowSelectOutputLocation}
-          formAutomateContainerRef={formAutomateContainerRef}
-          type={type}
-          setShowVariableModal={setShowVariableModal}
-          setTypeVariableModal={setTypeVariableModal}
-        />
-
-        <FileInputImport
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          setShowSelectOutputLocation={setShowSelectOutputLocation}
-          setShowCategory={setShowCategory}
-          formAutomateContainerRef={formAutomateContainerRef}
-          typeVariableModal={typeVariableModal}
-          setTypeVariableModal={setTypeVariableModal}
-          showVariableListModal={showVariableListModal}
-          setShowVariableListModal={setShowVariableListModal}
-          showVariableModal={showVariableModal}
-          setShowVariableModal={setShowVariableModal}
-
-        />
-
-  <CustomAutomationsWrapper
-        Icon={<SearchWhite />}
-        showContent={showContent.info1}
-      >
-        <div
-          className={styles.infoContainerWrapper}
-          onClick={() => setShowContent({...showContent, info1: !showContent.info1})}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            {showContent.info1 && <SearchGreen />}
-            <div className={styles.infoContainer}>
-              <div>{t("configureKeyData")}</div>
-              <span>{t("configureFiltersToExtractKey")}</span>
-            </div>
-          </div>
-          <GrayChevron
-            style={{
-              transform: showContent.info1 ? "rotate(180deg)" : "",
-              transition: "transform 0.3s ease-in-out",
-              fill:'#71717A'
-            }}
+          <SelectInfoToProcess
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            setShowSelectOutputLocation={setShowSelectOutputLocation}
+            formAutomateContainerRef={formAutomateContainerRef}
+            type={type}
+            setShowVariableModal={setShowVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
           />
-        </div>
-        <div
-          className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
-          style={{
-            display: showContent.info1 ? "flex" : "none",
-            flexDirection: "column",
-          }}
+
+          <FileInputImport
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            setShowSelectOutputLocation={setShowSelectOutputLocation}
+            setShowCategory={setShowCategory}
+            formAutomateContainerRef={formAutomateContainerRef}
+            typeVariableModal={typeVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+            showVariableListModal={showVariableListModal}
+            setShowVariableListModal={setShowVariableListModal}
+            showVariableModal={showVariableModal}
+            setShowVariableModal={setShowVariableModal}
+
+          />
+
+          <CustomAutomationsWrapper
+            Icon={<SearchWhite />}
+            showContent={showContent.info1}
           >
-            
-        <FilterInfoDateKey
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          formAutomateContainerRef={formAutomateContainerRef}
-          type={type}
-        />
-          </div>
+            <div
+              className={styles.infoContainerWrapper}
+              onClick={() => setShowContent({ ...showContent, info1: !showContent.info1 })}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                {showContent.info1 && <SearchGreen />}
+                <div className={styles.infoContainer}>
+                  <div>{t("configureKeyData")}</div>
+                  <span>{t("configureFiltersToExtractKey")}</span>
+                </div>
+              </div>
+              <GrayChevron
+                style={{
+                  transform: showContent.info1 ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                  fill: '#71717A'
+                }}
+              />
+            </div>
+            <div
+              className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
+              style={{
+                display: showContent.info1 ? "flex" : "none",
+                flexDirection: "column",
+              }}
+            >
+
+              <FilterInfoDateKey
+                configuration={configuration}
+                handleConfigurationChange={handleConfigurationChange}
+                formAutomateContainerRef={formAutomateContainerRef}
+                type={type}
+              />
+            </div>
           </CustomAutomationsWrapper>
-        {/* <FileInputNotification
+          {/* <FileInputNotification
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
           setShowCategory={setShowCategory}
           setShowGmailModalAddConnection={handleModalAddConnection}
         /> */}
-      </div>
+        </div>
       ) : (
-        <ChatAutomate type={type} configuration={configuration}/>
+        <ChatAutomate type={type} configuration={configuration} />
       )}
 
       {showSelectOutputLocation && (
