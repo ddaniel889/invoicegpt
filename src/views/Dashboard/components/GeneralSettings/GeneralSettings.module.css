@@ -51,10 +51,10 @@
           align-items: center;
           gap: 10px;
           min-width: 160px;
-          color: var(--_6-color);
+          color: var(--_67-color);
 
           svg {
-            color: var(--_0d-color);
+            color: var(--black);
 
             path {
               fill: var(--black);
@@ -84,7 +84,7 @@
 
       .selected {
         border-radius: 6px;
-        background: var(--f0-border);
+        background: var(--db-background);
         color: var(--dark-color);
       }
     }
@@ -93,7 +93,7 @@
       width: 100%;
       height: 100%;
       border-radius: 8px;
-      background: var(--f4-background);
+      background: var(--f5-background);
       padding: 8px 20px 20px 20px;
       box-sizing: border-box;
       margin-right: 10px;

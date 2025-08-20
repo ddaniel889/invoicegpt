@@ -1,8 +1,8 @@
 .sidebar {
     width: 320px;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     /* border-right: 1px solid var(--sidebar-border); */
-    border-right: 1px solid var(--f0f2f8-background);
+    border-right: 1px solid var(--db-background);
 
     display: flex;
     flex-direction: column;
@@ -11,7 +11,7 @@
 
 .sidebarHeader {
     padding: 10px;
-    border-bottom: 1px solid var(--f0f2f8-background);
+    border-bottom: 1px solid var(--db-background);
     background-color: var(--sidebar-accent);
 }
 
@@ -33,9 +33,9 @@
 }
 
 .addButton {
-    border: 1px solid var(--f0f2f8-background);
-    background: var(--white-background);
-    color: var(--_2-color);
+    border: 1px solid var(--db-background);
+    background: var(--white-color);
+    color: var(--_292d32-color);
     border-radius: 6px;
     padding: 6px 8px;
     cursor: pointer;
@@ -56,7 +56,7 @@
     align-items: center;
     padding: 12px;
     background-color: var(--sidebar);
-    border: 1px solid var(--f0f2f8-background);
+    border: 1px solid var(--db-background);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -69,7 +69,7 @@
 
 .layerActive {
     background-color: var(--black);
-    color: var(--white);
+    color: var(--white-color);
     &:hover {
         background-color: var(--sidebar-accent);
     }

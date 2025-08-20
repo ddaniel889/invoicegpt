@@ -8,7 +8,7 @@
     align-items: center;
     gap: 10px;
     color: var(--_10a37f-background);
-    border: 1px solid var(--f4-background);
+    border: 1px solid var(--f5-background);
     background-color: var(--white-color);
     border-radius: 16px;
     -webkit-border-radius: 16px;
@@ -87,7 +87,7 @@
 .editButton,
 .addButton {
   font-size: 12px;
-  color: var(--_16c098-color);
+  color: var(--_10a37f-background);
   background: none;
   border: none;
   cursor: pointer;
@@ -126,7 +126,7 @@
 
 
 .btnSectionsSelector {
-  background-color: var(--f9-background);
+  background-color: var(--ed-background);
   display: flex;
   padding: 4px;
   border-radius: 12px;
@@ -148,12 +148,12 @@
     font-weight: 600;
     border: 1px solid transparent;
     background-color: transparent;
-    color: var(--_b4-color);
+    color: var(--_9b-color);
     padding: 0;
   }
 
   .selected {
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     color: #0d0d0d;
     border: 1px solid #0000002b;
   }
@@ -179,7 +179,7 @@ label {
 
   select,
   option {
-    color: var(--_75-color);
+    color: var(--_67-color);
   }
 }
 
@@ -286,7 +286,7 @@ label {
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;

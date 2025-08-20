@@ -4,7 +4,7 @@
 }
 
 .bg {
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   height: 100vh;
   width: 100vw;
   position: fixed;
@@ -23,7 +23,7 @@
     justify-content: end;
 
     input {
-      background-color: var(--white-background);
+      background-color: var(--white-color);
       width: 50%;
       font-size: 20px;
       padding: 8px;
@@ -35,7 +35,7 @@
       }
 
       &::placeholder {
-        color: var(--_71717a-color);
+        color: var(--_67-color);
       }
     }
 
@@ -57,8 +57,8 @@
 
       button {
         svg {
-          color: var(--969595-fill);
-          fill: var(--969595-fill);
+          color: var(--_9B-color);
+          fill: var(--_9B-color);
         }
 
         .activeBtn {
@@ -138,12 +138,12 @@
 
     span {
       font-size: 14px;
-      color: var(--_71717a-color);
+      color: var(--_67-color);
     }
 
     p {
       margin: 0;
-      color: var(--_22222268-color);
+      color: var(--_00000033-background);
       font-weight: 500;
     }
   }
@@ -157,9 +157,9 @@
 
   .infoLabel,
   .infoLabelIdentification {
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     padding: 10px 20px;
-    border: 1px solid var(--f0-border);
+    border: 1px solid var(--db-background);
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -212,13 +212,13 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   width: 100%;
 }
 
 .typeClient {
   display: flex;
-  background-color: var(--f3-background);
+  background-color: var(--f5-background);
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -232,7 +232,7 @@
   button {
     background-color: transparent;
     cursor: pointer;
-    color: var(--_9-color);
+    color: var(--_9b-color);
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
@@ -253,14 +253,14 @@
   }
 
   .selected {
-    background-color: var(--white-background);
-    color: var(--_0d-color);
+    background-color: var(--white-color);
+    color: var(--black);
     border-radius: 8px;
-    border: 1px solid var(--_0000002b-border) !important;
+    border: 1px solid var(--_00000033-background) !important;
     box-shadow:
-      0 0 2px 0 var(--_00000008-shadow),
-      0 0 0 0 var(--_00000000-shadow),
-      0 0 0 0 var(--_00000000-shadow);
+      0 0 2px 0 var(--_00000033-background),
+      0 0 0 0 var(--_00000033-background),
+      0 0 0 0 var(--_00000033-background);
   }
 }
 
@@ -275,7 +275,7 @@
 
       p {
         margin: 0;
-        color: var(--_2-color);
+        color: var(--_292d32-color);
         font-weight: 500;
       }
     }
@@ -304,10 +304,10 @@
     outline: none;
     font-size: 14px;
     font-weight: 400;
-    color: var(--_75-color);
+    color: var(--_67-color);
     height: 31px;
     min-height: 31px;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     padding: 0 9px;
     box-sizing: border-box;
     width: 100%;
@@ -318,13 +318,13 @@
 
   p {
     margin: 0;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     font-weight: 500;
   }
 
   span {
     font-size: 14px;
-    color: var(--_71717a-color);
+    color: var(--_67-color);
   }
 }
 
@@ -367,7 +367,7 @@
       user-select: none;
       font-size: 14px;
       font-weight: 600;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
     }
   }
 
@@ -378,13 +378,13 @@
 
     span {
       user-select: none;
-      color: var(--_71717a-color);
+      color: var(--_67-color);
     }
 
     input {
       border: none;
       outline: none;
-      background-color: var(--f4-background);
+      background-color: var(--f5-background);
       padding: 12px;
       box-sizing: border-box;
       font-family: "Inter", sans-serif;
@@ -401,7 +401,7 @@
       user-select: none;
       font-size: 14px;
       font-weight: 600;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
       display: none;
     }
 
@@ -422,7 +422,7 @@
   width: 100%;
 
   p {
-    color: var(--black-color);
+    color: var(--black);
   }
 }
 
@@ -439,7 +439,7 @@
     width: 30%;
     border: none;
     outline: none;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     padding: 12px;
     box-sizing: border-box;
     font-family: "Inter", sans-serif;
@@ -457,7 +457,7 @@
 
     border: none;
     outline: none;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     padding: 12px;
     box-sizing: border-box;
     font-family: "Inter", sans-serif;
@@ -465,7 +465,7 @@
 }
 
 .editBtn {
-  border: 1px solid var(--cb-border);
+  border: 1px solid var(--db-background);
   height: 30px;
   min-width: 30px;
   display: flex;
@@ -499,7 +499,7 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   outline: none;
 }
 
@@ -507,10 +507,10 @@
   display: flex;
   width: 100%;
   align-items: center;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
 
   input::placeholder {
-    color: var(--_71717a-color);
+    color: var(--_67-color);
   }
 }
 
@@ -536,7 +536,7 @@
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     outline: none;
   }
 }

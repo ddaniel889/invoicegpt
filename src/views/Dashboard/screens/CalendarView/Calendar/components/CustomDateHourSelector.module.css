@@ -11,7 +11,7 @@
 	align-items: center;
 	justify-content: flex-start;
 	font-size: 16px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-weight: 500;
 	border: 1px solid transparent;
 	position: relative;
@@ -28,7 +28,7 @@
 	justify-content: center;
 	font-size: 16px;
 	margin-left: 22px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-weight: 500;
 	border: 1px solid transparent;
 	cursor: pointer;
@@ -44,7 +44,7 @@
 	align-items: center;
 	justify-content: center;
 	font-size: 16px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-weight: 500;
 	border: 1px solid transparent;
 	cursor: pointer;
@@ -73,20 +73,20 @@
 .option {
 	padding: 8px;
 	cursor: pointer;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	transition: background-color 0.15s;
 	font-size: 13px;
 	font-weight: 500;
 }
 
 .option:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .selected {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .hovered {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }

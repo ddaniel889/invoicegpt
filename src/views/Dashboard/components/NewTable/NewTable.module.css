@@ -22,9 +22,9 @@
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: var(--_75-color);
+        color: var(--_67-color);
         min-height: 21px !important;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         border-radius: 5px;
         font-family: "Inter", sans-serif;
         box-sizing: border-box;
@@ -54,7 +54,7 @@
         display: flex;
         align-items: center;
         padding: 4px 8px;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         flex: 1;
        > svg{
             color: #030303;
@@ -343,9 +343,9 @@ font-size: 14px;
     outline: none;
     font-size: 14px;
     font-weight: 400;
-    color: var(--_75-color);
+    color: var(--_67-color);
     /* min-height: 21px !important; */
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     border-radius: 5px;
     font-family: "Inter", sans-serif;
     box-sizing: border-box;
@@ -358,7 +358,7 @@ font-size: 14px;
       outline: none;
     }
     input::placeholder {
-      color: var(--_71717a-color);
+      color: var(--_67-color);
     }
   }
 

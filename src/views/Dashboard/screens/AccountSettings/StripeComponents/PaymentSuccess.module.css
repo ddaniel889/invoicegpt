@@ -12,13 +12,13 @@
 }
 
 .modal {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 8px;
   padding: 20px;
   width: 320px;
   text-align: center;
-  box-shadow: 0 4px 15px var(--_00000033-shadow);
-  color: var(--black-color);
+  box-shadow: 0 4px 15px var(--_00000033-background);
+  color: var(--black);
 }
 
 .iconContainer {
@@ -30,7 +30,7 @@
 .icon {
   width: 60px;
   height: 60px;
-  background-color: var(--_16c098-color);
+  background-color: var(--_10a37f-background);
   border-radius: 50%;
   display: flex;
   justify-content: center;
@@ -38,7 +38,7 @@
 }
 
 .checkmark {
-  color: var(--white-background);
+  color: var(--white-color);
   font-size: 32px;
   font-weight: bold;
 }
@@ -56,8 +56,8 @@
 }
 
 .dashboardButton {
-  background-color: var(--_16c098-color);
-  color: var(--white-background);
+  background-color: var(--_10a37f-background);
+  color: var(--white-color);
   border: none;
   border-radius: 6px;
   padding: 10px 16px;

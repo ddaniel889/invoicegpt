@@ -18,7 +18,7 @@
     cursor: pointer;
 
     &:hover {
-      background-color: var(--_d7-background);
+      background-color: var(--f5-background);
     }
   }
 }
@@ -33,7 +33,7 @@
   margin: 0px;
 
   .active {
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
 
     a,
     button {
@@ -49,7 +49,7 @@
     display: flex;
     align-items: center;
     padding: 5px;
-    color: var(--black-color);
+    color: var(--black);
 
     a,
     button {
@@ -57,7 +57,7 @@
       background-color: transparent;
       outline: none;
       border: none;
-      color: var(--_3-color);
+      color: var(--_374151-color);
       width: 100%;
       height: 100%;
       display: flex;
@@ -70,8 +70,8 @@
       svg {
         height: 15px;
         width: 15px;
-        color: var(--_6-color);
-        fill: var(--_6-color);
+        color: var(--_67-color);
+        fill: var(--_67-color);
        
       }
       .iconContainer{

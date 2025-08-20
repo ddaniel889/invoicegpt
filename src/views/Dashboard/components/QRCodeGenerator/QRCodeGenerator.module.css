@@ -31,12 +31,12 @@
       width: 22px;
       height: 22px;
       min-width: 22px;
-      color: var(--black-color);
+      color: var(--black);
     }
 
     b {
       font-size: 76px;
-      color: var(--black-color);
+      color: var(--black);
       line-height: 10px;
       font-weight: 500;
       letter-spacing: -3px;
@@ -85,7 +85,7 @@
   border: none;
   font-size: 24px;
   cursor: pointer;
-  color: var(--_6-color);
+  color: var(--_67-color);
   padding: 0;
   margin: 0;
   line-height: 1;
@@ -162,7 +162,7 @@
 .savedConfigItemText {
   font-size: 12px;
   font-weight: 600;
-  color: var(--black-color);
+  color: var(--black);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   text-align: center;

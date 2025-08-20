@@ -33,7 +33,7 @@
       gap: 10px;
       align-items: center;
       cursor: pointer;
-      color: var(--black-color);
+      color: var(--black);
       svg {
         width: 13px;
         height: 13px;
@@ -49,7 +49,7 @@
       justify-content: center;
       width: 18px;
       height: 18px;
-      background: var(--f0-border);
+      background: var(--db-background);
       cursor: pointer;
       user-select: none;
       border-radius: 3px;
@@ -68,7 +68,7 @@
       ul {
         li {
           text-decoration: none;
-          color: var(--_3-color);
+          color: var(--_374151-color);
           width: 100%;
           height: 100%;
           display: flex;
@@ -82,7 +82,7 @@
       .active {
         border-left: 4px solid var(--_10a37f-background);
         border-radius: 10px;
-        background-color: var(--f0-border);
+        background-color: var(--db-background);
         a {
           color: var(--_10a37f-background);
           font-weight: bold;
@@ -117,7 +117,7 @@
       color: #000000;
     }
     span{
-      color: var(--_71-color);
+      color: var(--_67-color);
     }
   }
   

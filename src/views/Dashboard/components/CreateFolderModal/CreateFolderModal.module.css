@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -70,7 +70,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   font-size: 20px;
   font-weight: 600;
   gap: 10px;
@@ -83,7 +83,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: var(--f6-background);
+  background: var(--db-background);
   user-select: none;
 }
 
@@ -94,7 +94,7 @@
   justify-content: flex-end;
   padding: 0 24px;
   height: 64px;
-  border-top: 1px solid var(--e3-border);
+  border-top: 1px solid var(--db-background);
   gap: 16px;
 }
 
@@ -105,7 +105,7 @@
   color: var(--_232222-color);
   padding: 12.5px 24px;
   border-radius: 8px;
-  border: 1px solid var(--cb-border);
+  border: 1px solid var(--db-background);
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -137,7 +137,7 @@
   .content {
     margin: 0 auto;
     width: 90%;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     padding: 20px;
     gap: 20px;
     display: flex;
@@ -157,7 +157,7 @@
   span {
     font-size: 16px;
     font-weight: 500;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
   }
 }
 
@@ -165,7 +165,7 @@
 .label {
   font-size: 14px;
   font-weight: 500;
-  color: var(--_0c1421-color);
+  color: var(--_232222-color);
   margin-bottom: 8px;
   display: flex;
   flex-direction: column;
@@ -179,10 +179,10 @@
   border: none;
   border-radius: 12px;
   font-size: 14px;
-  color: var(--_8897ad-color);
+  color: var(--_9b-color);
   border: none !important;
   outline: none !important;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   height: 48px;
   box-sizing: border-box;
 }
@@ -200,12 +200,12 @@
   gap: 0;
   padding: 0;
   div {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 14px;
     font-weight: 600;
   }
   span {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 300;
   }
@@ -269,7 +269,7 @@
     justify-content: center;
     text-transform: uppercase;
     color: var(--white-color);
-    background-color: var(--_233f39-background);
+    background-color: var(--_122521-background);
     height: 40px;
     width: 40px;
     border-radius: 4px;

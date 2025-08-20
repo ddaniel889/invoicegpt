@@ -96,7 +96,8 @@
   align-items: center;
   gap: 10px;
   width: fit-content;
-  height: 45px;
+  min-height: 45px;
+  position: relative;
   /* justify-content: space-between; */
   /* width: 100%; */
 }
@@ -344,4 +345,31 @@
 
 .operationDropdownContainer{
   width: fit-content;
+}
+
+.buttonsOptions{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+
+.searchIconsWrappers {
+  display: flex
+  ;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      background: var(--ececf1-background);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      border-radius: 3px;
+}
+
+.selectedOptionContainer{
+  position: absolute;
+  background-color: #fff;
 }

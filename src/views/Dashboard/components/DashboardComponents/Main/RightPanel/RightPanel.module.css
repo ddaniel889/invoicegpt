@@ -12,7 +12,7 @@
 }
 
 .chartCard {
-    background: var(--white-background);
+    background: var(--white-color);
     /* border: 1px solid #e2e8f0; */
     border-radius: 12px;
     padding: 10px;
@@ -51,7 +51,7 @@
         font-size: 16px;
         font-weight: 600;
         &.active {
-            color: var(--black-color);
+            color: var(--black);
         }
     }
 
@@ -59,7 +59,7 @@
 
 .chartControls {
     font-size: 12px;
-    color: var(--64748b-color);
+    color: var(--_67-color);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -86,7 +86,7 @@
 
 .bar {
     flex: 1;
-    background: var(--10b981-background);
+    background: var(--_10a37f-background);
     border-radius: 3px 3px 0 0;
     min-height: 12px;
     transition: all 0.2s ease;
@@ -105,7 +105,7 @@
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    color: var(--64748b-color);
+    color: var(--_67-color);
     font-weight: 500;
     gap:10px;
 }
@@ -121,7 +121,7 @@
 .newPanelBtn {
     border: 1px solid #cccccc;
     background: none;
-    color: var(--black-color);
+    color: var(--black);
     cursor: pointer;
     font-size: 16px;
     font-weight: 500;
@@ -136,13 +136,13 @@
 }
 
 .newPanelBtn:hover {
-    background: var(--e5-border);
+    background: var(--ed-background);
 }
 
 
 .chatPanel {
     text-align: center;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     border-radius: 10px;
     display: flex;
     flex-direction: column;
@@ -155,7 +155,7 @@
 .chatDescription {
     font-size: 14px;
 
-    color: var(--64748b-color);
+    color: var(--_67-color);
     margin-bottom: 16px;
 
     font-weight: 500;
@@ -164,8 +164,9 @@
 .chatButton {
     width: 100%;
     padding: 10px 20px;
-    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--_10a37f-background) 100%);
-    color: var(--white-background);
+    
+    background: linear-gradient(135deg, var(var(--_10a37f-background)) 0%, var(--_10a37f-background) 100%);
+    color: var(--white-color);
     border: none;
     border-radius: 8px;
     font-size: 16px;
@@ -185,7 +186,7 @@
 
 .chatButton:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px var(--_16c0982e-background);
+    box-shadow: 0 4px 12px var(--_073f31-color);
 }
 
 .mediaControls {
@@ -208,9 +209,9 @@
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    color: var(--white-background);
+    color: var(--white-color);
     transition: all 0.2s ease;
-    box-shadow: 0 2px 4px var(--_0000001a-shadow);
+    box-shadow: 0 2px 4px var(--_00000033-background);
 
     svg {
         width: 22px;
@@ -230,15 +231,15 @@
 
 .mediaBtn.play {
 
-    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--_10a37f-background) 100%);
+    background: linear-gradient(135deg, var(var(--_10a37f-background)) 0%, var(--_10a37f-background) 100%);
 }
 
 .mediaBtn.pause {
-    background: linear-gradient(135deg, var(--3b82f6-background) 0%, var(--1d4ed8-background) 100%);
+    background: linear-gradient(135deg, var(--0070f3-color) 0%, var(--0070f3-color) 100%);
 }
 
 .mediaBtn.stop {
-    background: linear-gradient(135deg, var(--ef4444-color) 0%, var(--dc2626-color) 100%);
+    background: linear-gradient(135deg, var(--red-color) 0%, var(--d0004b-color) 100%);
 
 }
 
@@ -258,13 +259,13 @@
 }
 
 .timerDisplay.playing {
-    background: var(--e5-border);
+    background: var(--ed-background);
     color: var(--_10a37f-background);
 }
 
 .timerDisplay.paused {
     background: var(--fef2f2-background);
-    color: var(--dc2626-color);
+    color: var(--d0004b-color);
 }
 
 .timeHour {
@@ -434,7 +435,7 @@ width: 60%;
   }
 
   .btnSectionsSelector {
-    background-color: var(--f9-background);
+    background-color: var(--ed-background);
     display: flex;
     padding: 4px;
     border-radius: 12px;
@@ -443,7 +444,7 @@ width: 60%;
     -ms-border-radius: 12px;
     -o-border-radius: 12px;
     svg{
-      fill: var(--_b4-color);
+      fill: var(--_9b-color);
       height: 20px;
       width: 20px;
     }
@@ -463,15 +464,15 @@ width: 60%;
       font-weight: 600;
       border: 1px solid transparent;
       background-color: transparent;
-      color: var(--_b4-color);
+      color: var(--_9b-color);
       padding: 5px 0;
     }
     .sectionSelect {
-      background-color: var(--white-background);
-      color: var(--_0d-color);
-      border: 1px solid var(--_0000002b-border);
+      background-color: var(--white-color);
+      color: var(--black);
+      border: 1px solid var(--_00000033-background);
       svg{
-        fill: var(--_2-color);
+        fill: var(--_292d32-color);
       
       }
     }

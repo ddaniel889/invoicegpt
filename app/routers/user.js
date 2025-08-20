@@ -92,6 +92,8 @@ getTokensController,
   deleteTableController,
   getTableByIdController,
   getAccountLastPaymentController,
+  saveSearchHistory,
+  SearchHistoryInput,
   createTableWithInitialDataController,
   deleteAllTablesAndTableDataController,
   selectedWorkspace,
@@ -220,6 +222,8 @@ userManagerRouter
   .post("/delete-table", authenticateToken, deleteTableController )
   .post("/delete-all-tables", authenticateToken, deleteAllTablesAndTableDataController )
   
+  .post("/saveSearchHistory", authenticateToken, saveSearchHistory )
+  .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController );
 
  

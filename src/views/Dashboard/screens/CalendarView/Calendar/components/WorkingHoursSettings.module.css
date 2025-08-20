@@ -10,7 +10,7 @@
 }
 
 .saveButton {
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 	width: 140px;
 	height: 40px;
 	border: none;
@@ -25,7 +25,7 @@
 	transition: background 0.01s ease-in-out;
 
 	&:hover {
-		background: var(--_16c09821-background);
+		background: var(--_122521-background);
 	}
 }
 
@@ -40,7 +40,7 @@
 }
 
 .enabled {
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	color: var(--white-color);
 }
 
@@ -127,7 +127,7 @@
 }
 
 .dropdownButton:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .dropdownMenu {
@@ -193,7 +193,7 @@
 }
 
 .dropdownItem:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .copyButton {
@@ -204,7 +204,7 @@
 	top: 40px;
 	cursor: pointer;
 	gap: 5px;
-	color: var(--_16c09821-background);
+	color: var(--_122521-background);
 	font-size: 14px;
 }
 
@@ -359,7 +359,7 @@
 		background: var(--f5-background);
 
 		&:hover {
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 		}
 	}
 }
@@ -395,9 +395,9 @@
 }
 
 .hoursDropdownItem:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .dropdownItem:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import styles from "./FileExplorer.module.css";
 import folderIcon from "../../assets/folderClosed.svg";
 import imageIcon from "../../assets/S3/imageIcon.svg";
@@ -46,6 +46,8 @@ import { selectDocument,setGlobalSearch} from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
 import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import ColorPicker from "../ColorPicker/ColorPicker";
+import { getDocsBGColor, updateDocBGColorAction } from "../../../../actions/docs";
 export default function FileExplorer({
   isOpen,
   swiped,
@@ -57,8 +59,7 @@ export default function FileExplorer({
   const { user,globalSearch } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading,fromHome } =
-    useSelector((state) => state.scaleway);
+  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading,fromHome } = useSelector((state) => state.scaleway);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
@@ -78,6 +79,11 @@ export default function FileExplorer({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [filtersCount,setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
+  const [onChangeColorLabel, SetonChangeColorLabel] = useState(false);
+  const [presetColors, setPresetColors] = useState([]);
+  const [showColorPicker,setShowColorPicker] = useState(false)
+  const [colorPk, setColor] = useState("");
+  const [selectedFileKey, setSelectedFileKey] = useState(null);
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;
@@ -123,7 +129,7 @@ export default function FileExplorer({
     // console.log('segmentos:', currentPath ? currentPath.split("/").filter(Boolean).length : 0);
     
     // Solo mostrar menú contextual si estamos dentro de una carpeta (currentPath tiene más de 2 segmentos)
-    if (currentPath && currentPath.split("/").filter(Boolean).length >= 2) {
+    // if (currentPath && currentPath.split("/").filter(Boolean).length >= 2) {
       // Calcular posición ajustada para evitar que se salga de la pantalla
       let x = e.clientX;
       let y = e.clientY;
@@ -142,14 +148,23 @@ export default function FileExplorer({
         x: x,
         y: y
       });
-    } else {
+    // } else {
       console.log('No se muestra menú contextual - no estamos en una subcarpeta');
-    }
+    // }
   };
+  const [selectedColor, setSelectedColor] = useState("");
 
   useEffect(() => {
     setSearchTerm(globalSearch)
   }, [globalSearch]);
+
+  useEffect(() => {
+    handleColorSelect(colorPk);
+  }, [colorPk]);
+
+  const handleColorSelect = useCallback((color) => {
+      setSelectedColor(color);
+    }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -203,6 +218,10 @@ export default function FileExplorer({
 
       setTempPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`));
+    }else{
+      setTempPath(`${user.selectedWorkspace}/`);
+      dispatch(setCurrentPath(`${user.selectedWorkspace}/`));
+
     }
   }, [dispatch, path]);
 
@@ -420,7 +439,7 @@ export default function FileExplorer({
     return fileIcon;
   };
 
-  const getFileBackground = (key) => {
+  const getBackground = (key) => {
     if (key.endsWith("/")) {
       return "#ADD8E6"; // Azul claro para carpetas
     }
@@ -869,6 +888,7 @@ console.log('eliminando', item)
       return userFiles.filter((f) => !f.Key.startsWith(folderKey));
     }
   }
+  console.log('userFiles',userFiles)
 
   const handleShare = (item) => {
     const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
@@ -931,11 +951,13 @@ console.log('eliminando', item)
       (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
       (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
 
+const getDocumentsBackground = () => {
 
+}
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
-
+const [customColors, setCustomColors] = useState({}); // key: color
   const inputRefs = useRef({});
 
   useEffect(() => {
@@ -944,21 +966,52 @@ console.log('eliminando', item)
     }
   }, [renameFolder]);
 
-  const iconToUserFiles = (key) => {
-    return (<>
+  const [bgDocuments,setBgDocuments] = useState([])
+
+  const getBGDocs = async () => {
+    const res = await dispatch(getDocsBGColor())
+    setBgDocuments(res?.payload?.docs)
+  }
+
+useEffect(() => {
+  getBGDocs()
+}, [currentPath,userFilters,])
+
+  const iconToUserFiles = (key,ETag,isFolder) => {
+    let matchedDoc = null;
+
+  if (isFolder) {
+    // Para carpetas: busca por `path`
+    matchedDoc = bgDocuments.find(doc => doc.path === key);
+  } else {
+    // Para archivos: busca por `ETag`
+    matchedDoc = bgDocuments.find(doc => doc.ETag === ETag);
+  }
+
+  const customBgColor = matchedDoc?.bgColor;
+
+  const color = customBgColor || getBackground(key); // Usa el color personalizado o el por defecto
+
+  return (
+    <>
       <div
         style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
         className={styles.loadingImage}
       />
-      {/* {JSON.stringify(key)} */}
-      <img
-        src={getFileIcon(key)}
-        className={`${styles.iconImages} ${key.split('/').pop() == "" ? styles.iconClosed : ""}`}
-        onLoad={() => setIconSkeleton(true)}
-        alt="file-icon"
-      />
-    </>)
-  };
+      <div 
+        style={{ background: color }} 
+        className={styles.backGroundImg}
+      >
+        <img
+          src={getFileIcon(key)}
+          className={`${styles.iconImages} ${key.split('/').pop() === "" ? styles.iconClosed : ""}`}
+          onLoad={() => setIconSkeleton(true)}
+          alt="file-icon"
+        />
+      </div>
+    </>
+  );
+};
 
   return (
     <>
@@ -1064,7 +1117,6 @@ console.log('eliminando', item)
                       onDragEnd={handleDragEnd}
                       onContextMenu={(e) => handleContextMenu(e, item, index)}
                       className={styles.fileItem}
-                      style={{background:`${getFileBackground(item.Key)}`}}
                     >
                       <div onMouseEnter={() => setTruncateActive(index)}
                         onMouseLeave={() => setTruncateActive(false)}
@@ -1096,7 +1148,7 @@ console.log('eliminando', item)
                           }
                         }}
                       >
-                        {iconToUserFiles(item.Key)}
+                        {iconToUserFiles(item.Key,item?.ETag?.replace(/"/g, ""), item?.isFolder)}
                         {renameFolder == item.Key ? (
                           <input
                             ref={(el) => {
@@ -1160,7 +1212,7 @@ console.log('eliminando', item)
                             }}
                           />
                         ) : (
-                          <span className={styles.itemText}>
+                          <span  className={styles.itemText}>
                             {truncateActive === index ? <TruncatedText style={{ width: "100%" }} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
                           </span>
                         )}
@@ -1185,6 +1237,12 @@ console.log('eliminando', item)
                           <FolderOptionsPopup
                             parentRef={optionsButtonRefs.current[index]}
                             onClose={() => setActivePopup(null)}
+                              onChangeColor={() => {
+                                    SetonChangeColorLabel(true);
+                                    console.log('seleccionando esto: ',item)
+                                    // Aquí guardas la key del archivo seleccionado
+                                    setSelectedFileKey(item); // Añade este estado
+                                  }}
                             onRename={() => {
                               setRenameFolder(item.Key);
                               setTempFileNames((prev) => ({
@@ -1226,6 +1284,11 @@ console.log('eliminando', item)
                               navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
                             }}
                             onClose={() => setActivePopup(null)}
+                            onChangeColor={() => {
+                                    SetonChangeColorLabel(true);
+                                    // Aquí guardas la key del archivo seleccionado
+                                    setSelectedFileKey(item); // Añade este estado
+                                  }}
                             style={{
                               position: "fixed",
                               top: `${popupPosition.top}px`,
@@ -1234,6 +1297,27 @@ console.log('eliminando', item)
                             }}
                           />
                         ))}
+                        {onChangeColorLabel && selectedFileKey && (
+                            <ColorPicker
+                            selectedFileKey={selectedFileKey.Key}
+                              setShowColorPicker={() => SetonChangeColorLabel(null)}
+                              color={customColors[selectedFileKey?.Key] || getBackground(selectedFileKey?.Key)}
+                              setColor={ async (newColor) => {
+                              await dispatch(updateDocBGColorAction({bgColor:newColor,etag:selectedFileKey?.ETag?.replace(/^"|"$/g, '') || selectedFileKey?.Key}))
+                              getBGDocs()
+                // await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,userFilters,currentPath })).unwrap();
+                              
+                                // setCustomColors((prev) => ({
+                                //   ...prev,
+                                //   [selectedFileKey]: newColor,
+                                // }));
+                                // Opcional: cerrar el picker después de seleccionar
+                                SetonChangeColorLabel(null);
+                              }}
+                              presetColors={presetColors}
+                              setPresetColors={setPresetColors}
+                            />
+                          )}
                     </div>
                   );
 
@@ -1347,6 +1431,7 @@ console.log('eliminando', item)
             father={'fileExplorer'}
           />
         )}
+        
 
         {showDeleteChatsAgents && (
           <DeleteChatAgents
@@ -1399,7 +1484,7 @@ console.log('eliminando', item)
                 closeContextMenu();
                 await dispatch(emptyFolder({ key: currentPath }));
                 await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,userFilters,currentPath })).unwrap();
-                console.log('Carpeta actual:', currentPath);
+                console.log('Carpeta actualaaaa:', currentPath);
               }}
             >
               {t('emptyFolder')}
@@ -1407,6 +1492,7 @@ console.log('eliminando', item)
         
           </div>
         )}
+        
       </div>
     </>
   );

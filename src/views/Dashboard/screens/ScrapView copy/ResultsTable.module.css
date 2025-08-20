@@ -1,6 +1,6 @@
 .resultsContainer {
     background-color: var(--card);
-    border-top: 1px solid var(--f0f2f8-background);
+    border-top: 1px solid var(--db-background);
     display: flex;
     flex-direction: column;
     max-height: 400px;
@@ -9,7 +9,7 @@
   .resultsHeader {
     padding: 10px 20px;
     background-color: var(--card);
-    border-bottom: 1px solid var(--f0f2f8-background);
+    border-bottom: 1px solid var(--db-background);
     display: flex;
     justify-content: space-between;
     align-items: center;

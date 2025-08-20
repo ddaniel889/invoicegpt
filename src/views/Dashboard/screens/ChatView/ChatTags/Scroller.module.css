@@ -82,7 +82,7 @@
   cursor: pointer;
   width: 240px;
   transition: all 0.3s ease-in-out;
-  color: var(--black-color);
+  color: var(--black);
   svg{
     height: 12px;
     width: 12px;
@@ -96,5 +96,5 @@
 }
 
 .tagList li:hover {
-  background: var(--_0000001a-shadow);
+  background: var(--_00000033-background);
 }

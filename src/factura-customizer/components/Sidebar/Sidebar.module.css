@@ -1,6 +1,6 @@
 .sidebar {
   width: 220px; 
-  background-color: var(--white-background); 
+  background-color: var(--white-color); 
   padding: 25px 0; 
   border-right: 1px solid #e8e8e8; 
   flex-shrink: 0;

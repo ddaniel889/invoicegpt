@@ -2,7 +2,7 @@
 .container {
     position: relative;
     /* background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); */
-    background: linear-gradient(135deg, var(--_10a37f-background) 0%, var(--10b981-background) 50%, var(--_0b745a-background) 100%);
+    background: linear-gradient(135deg, var(--_10a37f-background) 0%, var(--_10a37f-background) 50%, var(--009f7a-color) 100%);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -30,7 +30,7 @@
 @keyframes backgroundDiffusion {
     0% {
         /* background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); */
-        background: linear-gradient(135deg, var(--_10a37f-background) 0%, var(--10b981-background) 50%, var(--_0b745a-background) 100%);
+        background: linear-gradient(135deg, var(--_10a37f-background) 0%, var(--_10a37f-background) 50%, var(--009f7a-color) 100%);
         background-size: 400% 400%;
         background-position: 0% 0%;
     }
@@ -43,7 +43,7 @@
     }
     
     50% {
-        background: linear-gradient(135deg, var(--_10a37f-background-8) 0%, var(--_16c098-background) 20%, var(--e6fff9-background) 40%, rgba(255, 255, 255, 0.6) 80%, rgba(255, 255, 255, 0.8) 100%);
+        background: linear-gradient(135deg, var(--_10a37f-background-8) 0%, var(--_10a37f-background) 20%, var(--ed-background) 40%, rgba(255, 255, 255, 0.6) 80%, rgba(255, 255, 255, 0.8) 100%);
         background-size: 250% 250%;
         background-position: 75% 50%;
     }

@@ -7,7 +7,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   justify-content: center;
   align-items: center;
   z-index: 5;
@@ -18,7 +18,7 @@
   -o-transition: opacity 300ms ease-in-out;
 }
 .upgradePlanContainer {
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -74,14 +74,14 @@
   justify-content: space-between;
   padding: 0 24px;
   height: 64px;
-  border-bottom: 1px solid var(--e3-border);
+  border-bottom: 1px solid var(--db-background);
   background: var(--f5-background);
 }
 .headerLeft {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   font-size: 20px;
   font-weight: 600;
   gap: 10px;
@@ -92,14 +92,14 @@
   justify-content: center;  
   cursor: pointer;
   border-radius: 4px;
-  background: var(--f6-background);
+  background: var(--db-background);
   user-select: none;
   text-decoration: underline;
 }
 .upgradePlanTitle {
   font-size: 16px;
   font-weight: 700;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   margin: 0px;
 }
 
@@ -125,7 +125,7 @@
   overflow-y: auto;
   border-radius: 10px;
   margin: 0px 8px 8px;
-  background: var(--white-background);
+  background: var(--white-color);
   flex: 1.5;
   min-width: 400px;
   max-height: 70vh;
@@ -141,7 +141,7 @@
 }
 
 .leftContainer input::placeholder {
-  color: var(--_75-color);
+  color: var(--_67-color);
 }
 
 .leftContainer::-webkit-scrollbar {
@@ -154,7 +154,7 @@
   gap: 20px;
 }
 .leftContainer::-webkit-scrollbar-thumb {
-  background-color: var(--e2-background);
+  background-color: var(--db-background);
   border-radius: 12px;
 }
 .leftContainer::-webkit-scrollbar-track {
@@ -178,7 +178,7 @@
 }
 
 .rightContainer::-webkit-scrollbar-thumb {
-  background-color: var(--e2-background);
+  background-color: var(--db-background);
   border-radius: 12px;
 }
 .rightContainer::-webkit-scrollbar-track {
@@ -186,7 +186,7 @@
 }
 
 .lightText {
-  color: var(--595959-color);
+  color: var(--_4F5660-color);
   line-height: 18px;
   max-width: 362px;
   font-size: 13px;
@@ -213,7 +213,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   font-size: 13px;
   font-weight: 500;
 }
@@ -222,7 +222,7 @@
   text-align: right;
   font-size: 13px;
   font-weight: 400;
-  color: var(--595959-color);
+  color: var(--_4F5660-color);
 }
 
 .greenTag {
@@ -234,14 +234,14 @@
 .greenText {
   font-size: 13px;
   font-weight: 500;
-  color: var(--_16c098-color);
+  color: var(--_10a37f-background);
   user-select: none;
 }
 
 .separator {
   width: 100%;
   height: 1px;
-  background: var(--e3-border);
+  background: var(--db-background);
   min-height: 1px;
 }
 
@@ -260,12 +260,12 @@
   border: none;
   outline: none;
   font-size: 14px;
-  color: var(--_71717a-color);
+  color: var(--_67-color);
   background-color: transparent;
   font-weight: 400;
 }
 .validateInput::placeholder {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 .validateInput::-webkit-inner-spin-button,
@@ -276,7 +276,7 @@
 .validateButton {
   font-size: 14px;
   font-weight: 600;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   cursor: pointer;
   user-select: none;
 }
@@ -287,14 +287,14 @@
   align-items: center;
   justify-content: center;
   border-radius: 24px;
-  background: var(--_2-color);
+  background: var(--_292d32-color);
   border: none;
   outline: none;
   cursor: pointer;
   user-select: none;
   height: 44px;
   min-height: 44px;
-  color: var(--white-background);
+  color: var(--white-color);
   font-size: 16px;
   font-weight: 500;
   z-index: 999999;
@@ -307,7 +307,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--6d6d6d-color);
+  color: var(--_67-color);
   font-size: 12px;
   font-weight: 400;
   gap: 4px;
@@ -322,7 +322,7 @@
   margin-top: 5px;
   justify-self: center;
   max-width: 362px;
-  color: var(--595959-color);
+  color: var(--_4F5660-color);
   font-size: 12px;
   font-weight: 400;
 }
@@ -336,7 +336,7 @@
 .addPaymentMethod {
   font-size: 14px;
   font-weight: 600;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   cursor: pointer;
   user-select: none;
   text-decoration: underline;
@@ -351,7 +351,7 @@
   gap: 4px;
   span {
     font-size: 13px;
-    color: var(--8C90A2-color);
+    color: var(--AAA-color);
   }
   > div {
     flex: 1;
@@ -368,7 +368,7 @@
   flex: 1 1 100%; 
   padding: 6px;
   box-sizing: border-box;
-  background-color: var(--f0-border);
+  background-color: var(--db-background);
 }
 
 
@@ -382,5 +382,5 @@
 
 
 .moreInfoContainer:hover {
-stroke: var(--e0-border);
+stroke: var(--db-background);
 }

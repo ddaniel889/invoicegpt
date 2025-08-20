@@ -1774,6 +1774,57 @@ export const createVariableTableData = createAsyncThunk(
   }
 );
 
+export const saveSearchHistory = createAsyncThunk(
+  "user/saveSearchHistory",
+  async (data, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;    
+
+      const response = await apiBackend.post(
+        `/user/saveSearchHistory`,
+        {
+          data, 
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error al guardar el historial:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+
+export const SearchHistoryInput = createAsyncThunk(
+  "user/SearchHistoryInput",
+  async (_, { rejectWithValue }) => {
+    try {
+         const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const response = await apiBackend.get(`/user/SearchHistoryInput`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      console.error("Error al cargar el historial de búsqueda:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
 export const deleteVariableTableData = createAsyncThunk(
   "user/delete-variable-table-data",
   async ({ tableId, mainId, data }, { rejectWithValue }) => {

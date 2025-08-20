@@ -67,6 +67,7 @@ const CreateFolderModal = ({
 
     try {
      await  dispatch(createFolder({ folderPath: fullPath }));
+     
       await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,currentPath })).unwrap();
       
       setFolderName("");

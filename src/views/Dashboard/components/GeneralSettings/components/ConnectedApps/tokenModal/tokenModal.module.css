@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,13 +12,13 @@
 }
 
 .modal {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 8px 20px var(--_00000033-shadow);
+  box-shadow: 0 8px 20px var(--_00000033-background);
   animation: fadeInUp 0.3s ease-out;
 }
 
@@ -51,13 +51,13 @@
   flex-direction: column;
   margin-bottom: 10px;
   font-weight: bold;
- color: var(--_3-color);
+ color: var(--_374151-color);
 }
 
 .label span {
   display: contents;
   font-weight: normal;
-  color: var(--_6-color);
+  color: var(--_67-color);
 }
 
 .input {
@@ -77,7 +77,7 @@
   display: flex;
   margin-top: auto;
   width: fit-content;
-  background-color: var(--f1-background);
+  background-color: var(--white-color);
   padding: 2px;
   border-radius: 4px;
 }
@@ -89,13 +89,13 @@
   transition: background-color 0.2s;
   padding: 6px 12px;
   border-radius: 4px;
-  color: var(--_6-color);
+  color: var(--_67-color);
   font-weight: bold;
 }
 
 .button:hover {
-  background-color: var(--white-background);
-  color:var(--black-color)
+  background-color: var(--white-color);
+  color:var(--black)
 }
 
 .left {

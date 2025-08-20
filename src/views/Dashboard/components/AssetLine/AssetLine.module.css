@@ -95,7 +95,7 @@
         textarea::placeholder,
         input::placeholder {
           font-family: "Inter", sans-serif;
-          color: var(--_75-color);
+          color: var(--_67-color);
         }
       }
 
@@ -113,7 +113,7 @@
     }
 
     input {
-      background-color: var(--f4-background);
+      background-color: var(--f5-background);
       color: #75757575;
       border: none;
       outline: none;
@@ -165,7 +165,7 @@
   display: flex;
   justify-content: end;
   align-items: end;
-  color: var(--_6-color);
+  color: var(--_67-color);
   font-size: 14px;
   padding-right: 15px;
 }
@@ -197,7 +197,7 @@
   display: flex;
   justify-content: space-around;
   align-items: center;
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 .expandContentRow2 {

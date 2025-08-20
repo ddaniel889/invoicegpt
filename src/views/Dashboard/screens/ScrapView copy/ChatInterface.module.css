@@ -2,14 +2,14 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--f0f2f8-background);
+    border-right: 1px solid var(--db-background);
     min-width: 400px;
 }
 
 .chatHeader {
     padding: 10px 20px;
     background-color: var(--card);
-    border-bottom: 1px solid var(--f0f2f8-background);
+    border-bottom: 1px solid var(--db-background);
     display: flex;
     justify-content: space-between;
     align-items: center;

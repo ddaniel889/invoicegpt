@@ -8,7 +8,7 @@
   cursor: default;
   gap: 10px;
   &:hover {
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
   }
   .icon {
     width: 50px;
@@ -39,7 +39,7 @@
     }
     span {
       font-size: 12px;
-      color: var(--_6-color);
+      color: var(--_67-color);
     }
     .delete {
       width: 20px;

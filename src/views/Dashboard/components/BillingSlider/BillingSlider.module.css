@@ -51,7 +51,7 @@
   border-radius: 50%;
   background-size: cover;
   cursor: pointer;
-  box-shadow: 0 0 4px var(--_00000033-shadow);
+  box-shadow: 0 0 4px var(--_00000033-background);
   margin-right: 50px;
   box-sizing: border-box;
 }

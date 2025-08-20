@@ -16,7 +16,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   z-index: 9999;
 }
 .popupNewContaier{
@@ -51,7 +51,7 @@
   border-radius: 0 10px 10px 0;
   .searchInput {
     padding: 10px 10px 10px 35px;
-    border: 1px solid var(--ccc-border);
+    border: 1px solid var(--db-background);
     border-radius: 10px;
     font-size: 16px;
     outline: none;
@@ -76,8 +76,8 @@
   justify-content: center;
   gap: 10px;
   height: 40px;
-  background-color: var(--_233f39-background);
-  color: var(--white-background);
+  background-color: var(--_122521-background);
+  color: var(--white-color);
   border: none;
   cursor: pointer;
   font-size: 16px;
@@ -106,14 +106,14 @@
     th {
       text-align: start;
       padding: 10px;
-      color: var(--_3-color); 
+      color: var(--_374151-color); 
       font-weight: bold; 
       width: 150px; 
     }
 
     td {
       padding: 10px; 
-      color: var(--_6-color);
+      color: var(--_67-color);
       font-size: 13px;
       p:first-of-type {
         margin-bottom: 10px;
@@ -130,7 +130,7 @@
 }
 
 .name {
-  color: var(--_3-color);
+  color: var(--_374151-color);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -184,7 +184,7 @@ input[type="checkbox"] {
 }
 
 .bg {
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   position: fixed;
   top: 0;
   left: 0;
@@ -194,7 +194,7 @@ input[type="checkbox"] {
 
 .newContactContainer {
   position: fixed;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   padding-bottom: 20px;
   top: 50%;
   left: 50%;
@@ -232,7 +232,7 @@ input[type="checkbox"] {
   }
 
   p {
-    color: var(--black-color);
+    color: var(--black);
     font-weight: 500;
     margin: 0;
     font-size: 14px;
@@ -240,7 +240,7 @@ input[type="checkbox"] {
   .plan {
     padding-right: 30px;
     span {
-      color: var(--black-color);
+      color: var(--black);
     }
   }
 
@@ -267,7 +267,7 @@ input[type="checkbox"] {
   label,.phoneNumber {
     display: flex;
     flex-direction: column;
-    color: var(--_71-color);
+    color: var(--_67-color);
     gap: 8px;
     padding: 4px 0;
     input,
@@ -286,7 +286,7 @@ input[type="checkbox"] {
 
     select,
     option {
-      color: var(--_75-color);
+      color: var(--_67-color);
     }
   }
 
@@ -316,7 +316,7 @@ input[type="checkbox"] {
 
 
 .subHeader {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
   font-size: 12px;
   font-weight: normal;
 }
@@ -324,7 +324,7 @@ input[type="checkbox"] {
 .table th {
   padding: 16px 8px;
   vertical-align: middle;
-  color: var(--_48-color);
+  color: var(--_4f5660-color);
 
 }
 
@@ -348,7 +348,7 @@ input[type="checkbox"] {
 
 
 .newContactContainer {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   padding-bottom: 20px;
   height:100vh;
   width:100%;
@@ -388,9 +388,9 @@ input[type="checkbox"] {
   }
 
   .infoLabel,.infoLabelIdentification{
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     padding: 10px 20px;
-    border: 1px solid var(--f0-border);
+    border: 1px solid var(--db-background);
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -418,7 +418,7 @@ input[type="checkbox"] {
 }
 .typeContact {
   display: flex;
-  background-color: var(--f3-background);
+  background-color: var(--f5-background);
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -435,7 +435,7 @@ input[type="checkbox"] {
   button {
     background-color: transparent;
     cursor: pointer;
-    color: var(--_9-color);
+    color: var(--_9b-color);
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
@@ -457,14 +457,14 @@ input[type="checkbox"] {
     outline: none;
 }
   .selected {
-    background-color: var(--white-background);
-    color: var(--_0d-color);
+    background-color: var(--white-color);
+    color: var(--black);
     border-radius: 8px;
-    border: 1px solid var(--_0000002b-border) !important;
+    border: 1px solid var(--_00000033-background) !important;
     box-shadow:
-      0px 0px 2px 0px var(--_00000008-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow);
+      0px 0px 2px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background);
   }
 }
 
@@ -483,7 +483,7 @@ input[type="checkbox"] {
   label {
     padding: 10px 0;
     p {
-      color: var(--_1d-color);
+      color: var(--1e293b-color);
       font-weight: 400;
     }
   }
@@ -503,7 +503,7 @@ input[type="checkbox"] {
 
   .payMethodInfoBill{
    .infoBillContainer{
-    border-bottom: 1px solid var(--11a38138-border);
+    border-bottom: 1px solid var(--_10a37e6a-background);
     padding: 10px 0;
    }
   }
@@ -524,7 +524,7 @@ input[type="checkbox"] {
     }
   }
   .editPencilContainer{
-    border: 1px solid var(--cb-border);
+    border: 1px solid var(--db-background);
     height: 30px;
     min-width: 30px;
     display: flex;
@@ -538,7 +538,7 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    border-bottom: 1px solid var(--11a38138-border);
+    border-bottom: 1px solid var(--_10a37e6a-background);
     padding: 10px 0;
     &:last-child{
 
@@ -550,7 +550,7 @@ input[type="checkbox"] {
     align-items: start;
     gap: 5px;
     span {
-      color: var(--_71-color);
+      color: var(--_67-color);
     }
     .defaultAddress {
       display: flex;
@@ -558,7 +558,7 @@ input[type="checkbox"] {
       justify-content: end;
       align-items: center;
       span {
-        color: var(--_2ebc89-color);
+        color: var(--_10a37f-background);
       }
     }
     .infoBillContainer {
@@ -584,7 +584,7 @@ input[type="checkbox"] {
       width: 100%;
       span {
         width: fit-content;
-        color: var(--_71-color);
+        color: var(--_67-color);
         font-weight: 400;
       }
     }
@@ -606,7 +606,7 @@ input[type="checkbox"] {
     gap: 19px;
 
     span {
-      color: var(--_71-color);
+      color: var(--_67-color);
       font-weight: 400;
     }
   }
@@ -634,7 +634,7 @@ input[type="checkbox"] {
   textarea {
     border: none;
     outline: none;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     padding: 12px;
     box-sizing: border-box;
   }
@@ -643,7 +643,7 @@ input[type="checkbox"] {
   select::placeholder,
   option::placeholder,
   textarea::placeholder {
-    color: var(--_75-color);
+    color: var(--_67-color);
   }
 
   input {
@@ -663,8 +663,8 @@ input[type="checkbox"] {
     display: flex;
     gap: 10px;
     flex-direction: column;
-    border: 1px solid var(--_11a3812c-border);
-    color: var(--_1e0045-color);
+    border: 1px solid var(--_10a37e6a-background);
+    color: var(--_18181b-color);
     border-radius: 4px;
     -webkit-border-radius: 4px;
     -moz-border-radius: 4px;
@@ -693,14 +693,14 @@ input[type="checkbox"] {
     }
     p {
       margin: 0;
-      color: var(--_2ebc89-color);
+      color: var(--_10a37f-background);
     }
     input {
       width: fit-content;
     }
   }
   .delete {
-    background-color: var(--dc3545-background);
+    background-color: var(--red-color);
     height: 20px;
     min-width: 20px;
     max-width: 20px;
@@ -731,7 +731,7 @@ input[type="checkbox"] {
   align-items: center;
   justify-content: end;
   input{
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     width: 100%;
     font-size: 20px;
     padding: 8px;
@@ -761,8 +761,8 @@ input[type="checkbox"] {
       gap: 5px;
       button{
         svg{
-          color: var(--969595-fill);
-          fill: var(--969595-fill);
+          color: var(--_9B-color);
+          fill: var(--_9B-color);
         }
         .activeBtn{
           color: var(--_10a37f-border);
@@ -880,7 +880,7 @@ overflow-x: auto;
 .unknown {
   font-size: 14px;
   font-weight: 400;
-  color: var(--_71-color);
+  color: var(--_67-color);
 }
 .phoneNumber {
   display: flex;
@@ -915,7 +915,7 @@ overflow-x: auto;
       }
   }
   .delete {
-    background-color: var(--dc3545-background);
+    background-color: var(--red-color);
     height: 20px;
     min-width: 20px;
     display: flex;
@@ -940,7 +940,7 @@ overflow-x: auto;
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--f0-border);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -987,9 +987,9 @@ margin: 0;
   }
 
   .infoLabel,.infoLabelIdentification{
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     padding: 10px 20px;
-    border: 1px solid var(--f0-border);
+    border: 1px solid var(--db-background);
     border-radius: 16px;
     display: flex;
     flex-direction: column;

@@ -16,7 +16,7 @@
     /* width: 100%; */
     padding: 14px 12px 0px;
     gap: 10px;
-    background: var(--fa-background);
+    background: var(--f5-background);
     margin: 10px;
     height: fit-content;
     border-radius: 20px;
@@ -506,7 +506,7 @@
             padding: 6px 10px;
             font-size: 12px;
             font-weight: 600;
-            background: var(--white-background);
+            background: var(--white-color);
             border-radius: 8px;
         }
     }

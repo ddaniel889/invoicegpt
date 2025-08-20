@@ -9,7 +9,7 @@
 
 .label {
   font-size: 1rem;
-  color: var(--black-color);
+  color: var(--black);
   font-weight: 500;
   margin: 0;
   flex-shrink: 0;

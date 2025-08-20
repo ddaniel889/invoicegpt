@@ -9,7 +9,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-color: var(--_00000033-shadow);
+    background-color: var(--_00000033-background);
     z-index: 5000;
     outline: none;
   }
@@ -19,7 +19,7 @@
     justify-content: center;
     align-items: center;
     width: 512px;
-    background: var(--f4-background);
+    background: var(--f5-background);
     border-radius: 8px;
     padding-bottom: 15px;
   }
@@ -63,7 +63,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-color: var(--_00000033-shadow);
+    background-color: var(--_00000033-background);
     z-index: 5000;
   }
 
@@ -79,7 +79,7 @@
     padding: 22px 22px;
     margin-left: 15px;
     margin-right: 15px;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     border-radius: 8px;
     max-height: 50vh;
     overflow: scroll;
@@ -93,13 +93,13 @@
     width: 100%;
     height: 80px;
     border-radius: 6px;
-    border: 1px solid var(--f4-background);
+    border: 1px solid var(--f5-background);
     padding: 0px;
     font-size: 14px;
     font-weight: 500;
     color: #292a2b;
     resize: none;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     outline: none;
   }
 
@@ -128,7 +128,7 @@
     align-items: center;
     justify-content: center;
     gap: 16px;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     width: auto;
     border-radius: 6px;
     height: 34px;
@@ -168,7 +168,7 @@
     display: flex;
     gap: 4px;
     padding: 8px 16px;
-    background: var(--f1-background);
+    background: var(--white-color);
     border-radius: 6px;
   }
 
@@ -179,7 +179,7 @@
     border: none;
     outline: none;
     background-color: transparent;
-    color: var(--black-color);
+    color: var(--black);
     font-size: 14px;
   }
 
@@ -249,7 +249,7 @@
     bottom: 15px;
     border-radius: 10px;
     font-size: 12px;
-    color: var(--_71717a-color);
+    color: var(--_67-color);
     margin-top: 14px;
     margin-bottom: 10px;
     @media (width<=528px) {

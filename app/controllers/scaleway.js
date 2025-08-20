@@ -33,7 +33,7 @@ const putFolderObject = async (bucketName, folderKey) => {
       Key: folderKey,
       Body: "",
     };
-    await s3.putObject(params).promise();
+     return await s3.putObject(params).promise();
   } catch (error) {
     console.error("Error creating folder:", error);
     throw error;
@@ -401,40 +401,76 @@ const createFolderController = async (req, res) => {
       });
     }
 
-    try {
-      const bucketName = "factura-gpt";
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace;
 
-      let fullFolderKey = folderPath;
-      if (!fullFolderKey.endsWith("/")) {
-        fullFolderKey += "/";
-      }
-
-      const folderExists = await doesFolderExist(bucketName, fullFolderKey);
-      if (!folderExists) {
-        await putFolderObject(bucketName, fullFolderKey);
-
-        const newFolderData = await getFolderData(bucketName, fullFolderKey);
-
-        const data = newFolderData ? [newFolderData] : [];
-        return res.status(200).send(data);
-      } else {
-        const existingFolderData = await getFolderData(
-          bucketName,
-          fullFolderKey
-        );
-
-        const data = existingFolderData ? [existingFolderData] : [];
-        return res.status(200).send(data);
-      }
-    } catch (error) {
-      console.error("Error in createFolderService:", error);
-      throw new Error(error.message);
+    if (!selectedWorkspace) {
+      return res.status(400).json({
+        success: false,
+        message: "Workspace no especificado en el usuario",
+      });
     }
+
+    const bucketName = "factura-gpt";
+
+    // Asegurarse de que la ruta termine en "/"
+    const fullFolderKey = folderPath.endsWith("/") ? folderPath : folderPath + "/";
+
+    try {
+      // Verificar si la carpeta ya existe
+      const folderExists = await doesFolderExist(bucketName, fullFolderKey);
+      if (folderExists) {
+        // Si ya existe, solo devolvemos los datos actuales
+        const existingFolderData = await getFolderData(bucketName, fullFolderKey);
+        return res.status(200).json(existingFolderData ? [existingFolderData] : []);
+      }
+
+      // 1. Crear la carpeta en S3
+      const folderResponse = await putFolderObject(bucketName, fullFolderKey);
+      const ETag = folderResponse.ETag;
+      const cleanETag = ETag.replace(/^"|"$/g, ''); // Limpiar comillas
+
+      // 2. Conectar a la base de datos de CouchDB
+      const dbName = `db_${selectedWorkspace}_docs`;
+      const db = await connectDB(dbName);
+
+      // 3. Crear el documento para la carpeta
+      const createdAt = new Date().toISOString();
+
+      const doc = {
+        _id: cleanETag, // Puedes usar el ETag limpio como _id, o generar uno
+        type: "folder", // Tipo para identificar que es una carpeta
+        ETag: cleanETag,
+        path: fullFolderKey,
+        name: fullFolderKey.split('/').filter(Boolean).pop() || 'root',
+        createdAt,
+        isFolder: true,
+        bgColor: "#ADD8E6", // Color por defecto para carpetas
+      };
+
+      // 4. Guardar en CouchDB
+      await db.insert(doc);
+
+      // 5. Obtener datos actualizados de la carpeta (opcional)
+      const newFolderData = await getFolderData(bucketName, fullFolderKey);
+
+      return res.status(200).json(newFolderData ? [newFolderData] : []);
+
+    } catch (error) {
+      console.error("Error al crear carpeta en S3 o en CouchDB:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al crear la carpeta",
+        details: error.message,
+      });
+    }
+
   } catch (err) {
-    console.error("Error in createFolderController:", err);
-    return res
-      .status(500)
-      .json({ success: false, message: "Error creating folder" });
+    console.error("Error en createFolderController:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Error interno del servidor",
+    });
   }
 };
 
@@ -663,7 +699,7 @@ const deleteObjectController = async (req, res) => {
 const emptyFolderController = async (req, res) => {
   try {
     const { key } = req.body;
-
+console.log('key',key)
     if (!key) {
       return res
         .status(400)

@@ -11,20 +11,20 @@
 		height: 30px;
 		border-radius: 8px;
 		border: none;
-		background: var(--white-background);
-		color: var(--_16c098-background);
+		background: var(--white-color);
+		color: var(--_10a37f-background);
 		cursor: pointer;
 
 		svg {
 			min-width: 26px;
 			min-height: 26px;
-			color: var(--black-color);
+			color: var(--black);
 			fill: transparent;
 			width: 26px;
 		}
 
 		&:hover {
-			color: var(--_16c098-background);
+			color: var(--_10a37f-background);
 		}
 	}
 }

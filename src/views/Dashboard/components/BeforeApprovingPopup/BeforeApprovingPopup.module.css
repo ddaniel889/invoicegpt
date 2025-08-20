@@ -5,13 +5,13 @@
   text-align: center;
   width: 90%;
   margin: 20px auto;
-  background: var(--f9-background);
+  background: var(--ed-background);
   padding: 10px;
   border-radius: 10px;
 
   p {
     font-size: 14px;
-    color: var(--595959-color);
+    color: var(--_4F5660-color);
     text-align: center;
     font-family: Inter;
     font-size: 16px;
@@ -23,7 +23,7 @@
   }
 
   .draft {
-    color: var(--_71717a-color);
+    color: var(--_67-color);
     font-size: 16px;
     font-style: normal;
     font-weight: 400;

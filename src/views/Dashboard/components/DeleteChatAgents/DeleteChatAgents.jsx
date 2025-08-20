@@ -241,11 +241,13 @@ const DeleteChatAgents = ({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if(variant !== "confirm"){
       if (e?.key?.toLowerCase() === "y") {
         verifyPassword();
       }
       if (e?.key?.toLowerCase() === "n") {
         close();
+      }
       }
     };
 

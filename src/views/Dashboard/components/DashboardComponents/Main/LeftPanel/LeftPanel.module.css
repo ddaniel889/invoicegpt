@@ -1,5 +1,5 @@
 .leftPanel {
-    background: var(--white-background);
+    background: var(--white-color);
     display: inline-flex;
     flex-direction: column;
     gap: 10px;
@@ -55,7 +55,7 @@
 }
 
 .navTab:hover {
-    color: var(--334155-color);
+    color: var(--1E293B-color);
 }
 
 .navTab.active {
@@ -76,7 +76,7 @@
     display: flex;
     align-items: center;
     /* padding: 0 10px; */
-    border:1px solid var(--f0-border) ;
+    border:1px solid var(--db-background) ;
     border-radius: 6px;
     /* width: 100%; */
     padding: 0px 5px;
@@ -100,10 +100,10 @@
 
 
 .searchIcon {
-    color: var(--94a3b8-color);
+    color: var(--_9b-color);
     font-size: 12px;
     font-weight: 500;
-    background: var(--f0-border);
+    background: var(--db-background);
     border-radius: 4px;
     font-family: monospace;
     width: 26px;
@@ -128,7 +128,7 @@
     align-items: center;
     padding: 8px;
     background: var(--f5-background);
-    border-bottom: 1px solid var(--f1f5f9-border);
+    border-bottom: 1px solid var(--db-background);
     margin-top: 10px;
 
 }
@@ -147,7 +147,7 @@
     margin-right: 12px;
     width: 16px;
     height: 16px;
-    accent-color: var(var(--10b981-background));
+    accent-color: var(var(--_10a37f-background));
 }
 
 
@@ -218,14 +218,14 @@
 
 .status-approved {
     background: var(--dcfce7-background);
-    color: var(--16a34a-color);
+    color: var(--3cb077-background);
 }
 
 .documentMeta,
 .contactStats {
     display: flex;
     font-size: 12px;
-    color: var(--64748b-color);
+    color: var(--_67-color);
     margin-top: 4px;
     line-height: 1.4;
 }
@@ -263,7 +263,7 @@
 }
 
 .pendingDot {
-    color: var(--f59e0b-color);
+    color: var(--ff5500-color);
 
     font-weight: bold;
 }
@@ -302,7 +302,7 @@
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    color: var(--64748b-color);
+    color: var(--_67-color);
 
     svg {
         width: 42px;
@@ -318,7 +318,7 @@
 
 
 .overdueText {
-    color: var(--ef4444-color);
+    color: var(--red-color);
     font-weight: 600;
 }
 
@@ -328,7 +328,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: var(--black-color);
+    color: var(--black);
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 14px 10px;
@@ -363,7 +363,7 @@
     position: sticky;
     top: 0;
     padding-top: 15px;
-    background: var(--white-background);
+    background: var(--white-color);
     padding-top: 15px;
     z-index: 1;
 }
@@ -371,7 +371,7 @@
 .contactItem {
     display: flex;
     padding: 12px 0px;
-    border-bottom: 1px solid var(--f0-border);
+    border-bottom: 1px solid var(--db-background);
 }
 
 .teamLeftColumn {
@@ -382,7 +382,7 @@
             display: flex;
             gap: 5px;
             align-items: center;
-            color: var(--_2-color);
+            color: var(--_292d32-color);
 
             button {
                 border: none;
@@ -398,7 +398,7 @@
             display: flex;
             gap: 5px;
             font-size: 12px;
-            color: var(--_71-color);
+            color: var(--_67-color);
             margin-top: 4px;
             line-height: 1.4;
             align-items: center;
@@ -410,7 +410,7 @@
             .littlePoint {
                 padding: 1.3px;
                 border-radius: 100%;
-                background-color: var(--_71-color);
+                background-color: var(--_67-color);
             }
         }
     }
@@ -428,8 +428,8 @@
         border-radius: 999px;
 
         svg {
-            color: var(--969595-fill);
-            fill: var(--969595-fill);
+            color: var(--_9B-color);
+            fill: var(--_9B-color);
         }
 
         .activeBtn {
@@ -452,7 +452,7 @@
     width: 100%;
     height: 10px;
     background-color: #c9c9cc;
-    border: 1px solid var(--ced4da-border);
+    border: 1px solid var(--db-background);
     overflow: hidden;
     border-radius: 100px;
     box-sizing: border-box;
@@ -533,7 +533,7 @@
                 }
 
                 .firstSpan {
-                    color: var(--_6-color)
+                    color: var(--_67-color)
                 }
     
                 .secondSpan {
@@ -618,7 +618,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 0px;
-    border-bottom: 1px solid var(--f0-border);
+    border-bottom: 1px solid var(--db-background);
 
     .left {
         span {
@@ -693,7 +693,7 @@
 
 .typeContact {
     display: flex;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     border-radius: 6px;
     -webkit-border-radius: 6px;
     -moz-border-radius: 6px;
@@ -709,7 +709,7 @@
     button {
         background-color: transparent;
         cursor: pointer;
-        color: var(--_6-color);
+        color: var(--_67-color);
         font-family: Inter;
         font-size: 14px;
         font-style: normal;
@@ -735,13 +735,13 @@
 
     .selected {
         background-color: var(--gray-100);
-        /* color: var(--_0d-color); */
+        /* color: var(--black); */
         border-radius: 8px;
         border: none !important;
         box-shadow:
-            0px 0px 2px 0px var(--_00000008-shadow),
-            0px 0px 0px 0px var(--_00000000-shadow),
-            0px 0px 0px 0px var(--_00000000-shadow);
+            0px 0px 2px 0px var(--_00000033-background),
+            0px 0px 0px 0px var(--_00000033-background),
+            0px 0px 0px 0px var(--_00000033-background);
     }
 }
 
@@ -788,11 +788,11 @@
             color: #acacac;
 
             .blackColor {
-                color: var(--_6-color)
+                color: var(--_67-color)
             }
 
             .pointColor {
-                color: var(--_6-color)
+                color: var(--_67-color)
             }
 
             button {
@@ -813,7 +813,7 @@
 .teamItem {
     display: flex;
     padding: 12px 0px;
-    border-bottom: 1px solid var(--f0-border);
+    border-bottom: 1px solid var(--db-background);
     justify-content: space-between;
 }
 
@@ -839,13 +839,13 @@
 
   .noFilesContainerMessage {
     flex: 1;
-    border: 2px dashed var(--d9d9e3-border);
+    border: 2px dashed var(--ed-background);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    color: var(--_3a-color);
+    color: var(--_374151-color);
     gap: 10px;
     font-weight: 600;
     cursor: grab;
@@ -855,13 +855,13 @@
       font-size: 14px;
       text-align: center;
       font-weight: 600;
-      color: var(--_3-color);
+      color: var(--_374151-color);
     }
     svg {
       max-width: 110px;
       height: 110px;
       width: 70px;
-      color: var(--_e6-color) !important;
+      color: var(--ed-background) !important;
     }
   }
   .noFilesContainerMessage {
@@ -874,7 +874,7 @@
   }
 
   .black{
-    color:var(--black-color)
+    color:var(--black)
   }
 
 .notFolderContainer{
@@ -886,7 +886,7 @@
     }
 
     .firstSpan {
-        color: var(--_6-color)
+        color: var(--_67-color)
     }
 
     .secondSpan {
