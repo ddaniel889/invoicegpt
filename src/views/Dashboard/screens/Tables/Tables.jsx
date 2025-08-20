@@ -343,6 +343,7 @@ const Tables = () => {
             handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate}
             handleUpdateTable={handleUpdateTable}
             toggleEditTable={toggleEditTable}
+            id={id}
             toggleEditTableProps={{
                 editingTableId,
                 setEditingTableId,

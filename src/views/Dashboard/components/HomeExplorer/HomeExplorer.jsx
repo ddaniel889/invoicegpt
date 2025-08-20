@@ -58,9 +58,7 @@ import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
-import { createTable, getTablesWithCounts, reorderedTable } from "../../../../actions/user";
-import { getTableDataFiltered } from "../../../../actions/user";
-import { getTables } from "../../../../actions/user";
+import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
@@ -398,7 +396,25 @@ const HomeExplorer = ({
 
             setTables(reordered);
 
-            dispatch(reorderedTable(reordered))
+            const fn = async () => {
+                
+               await dispatch(reorderedTable(reordered))
+    
+                let res;
+                let tables = [];
+                  res = await dispatch(getTables());
+                  if (res.payload?.tables) {
+                    tables = res.payload.tables;
+                  }
+                
+            
+                if (tables.length > 0) {
+                  for (let table of tables) {
+                    await dispatch(getTableDataFiltered({tableId: table._id}));
+                  }
+                }
+            }
+            fn()
 
 
         }
@@ -633,6 +649,7 @@ const HomeExplorer = ({
                                     );
                                   }
                                 }
+                                await dispatch(getTablesWithCounts())
                         }}
                     >
                         <div className={styles.menuItemIcon}>

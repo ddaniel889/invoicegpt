@@ -387,13 +387,13 @@ const SortableItem = ({ parameter,
                         >
                             <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{color:parameter.color}}>
                                 {typeIcons[parameter.type] || typeIcons['contacts']}
-                                 {parameter.rowCount > 0 && isOpen &&  (
-                                <label>{parameter.rowCount}</label>
+                                 {(parameter.rowCount - 1) > 0 && isOpen &&  (
+                                <label>{(parameter.rowCount - 1)}</label>
                             )}
                             </div>
                            { !isOpen && <TruncatedText style={{ width: "100%" }} text={parameter.name || t(parameter.type)} />}
-                            {parameter.rowCount > 0 && (
-                                <label>{parameter.rowCount}</label>
+                            {(parameter.rowCount - 1) > 0 && (
+                                <label>{(parameter.rowCount - 1)}</label>
                             )}
                         </div>
 

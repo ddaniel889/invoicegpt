@@ -63,7 +63,8 @@ export default function TablesContainer ({
   setShowCreateParameterFromPopup,
   setCurrentTableId,
   setInitialParameterType,
-  tableDataMap
+  tableDataMap,
+  id
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -88,9 +89,14 @@ export default function TablesContainer ({
   //tableDataMap es un objeto con los datos de las tablas pasalo a un array 
   console.log('tableDataMap', tableDataMap)
   let tableDataMapArray = Object.values(tableDataMap);
+  console.log('tableDataMapArray sin filtrado', tableDataMapArray)
   tableDataMapArray = tableDataMapArray.map(table => {
     return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]}  ).filter(table => table?.main === true);
     console.log('tableDataMapArray', tableDataMapArray)
+
+    if(id){
+      tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
+    }
     
     useEffect(() => {
       if(editTable !== null){
@@ -98,6 +104,8 @@ export default function TablesContainer ({
         setTags(tableDataMapArray[editTable]?.tags?.length > 0 ? tableDataMapArray[editTable].tags : []);
       }
     }, [editTable])
+
+
 
   return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>

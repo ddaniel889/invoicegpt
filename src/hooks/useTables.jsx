@@ -400,6 +400,7 @@ export default function useTables({ id, styles }) {
     navigate
   ) => {
     await dispatch(deleteTable({ tableId: table.tableId }));
+    await dispatch(getTablesWithCounts())
     await dispatch(
       createVariable({
         variableData: {
