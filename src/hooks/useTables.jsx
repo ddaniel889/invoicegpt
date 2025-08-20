@@ -220,7 +220,7 @@ export default function useTables({ id, styles }) {
    * Applies current search, pagination, and filter options.
    */
   const fetchTableData = async (tableId) => {
-    await dispatch(
+  const res =  await dispatch(
       getTableDataFiltered({
         tableId,
         search: searchTerm,
@@ -233,6 +233,7 @@ export default function useTables({ id, styles }) {
         dateOrder: selectedOption.dateOrder,
       })
     );
+    console.log('res fetchTableData useTables', res)
   };
 
   /**

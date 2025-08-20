@@ -84,8 +84,11 @@ const HomeExplorer = ({
 
     const {
         user,
-        tablesSidebar
+        tablesSidebar,
+        tableDataMap
     } = useSelector((state) => state.user);
+
+    console.log('tableDataMap HomeExplorer', tableDataMap)
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -524,6 +527,7 @@ const HomeExplorer = ({
                                     <SortableItem
                                         key={table._id}
                                         parameter={table}
+                                        tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
                                         index={index}
                                         action={() => {
                                             navigate(`/admin/tables/${table._id}`)
