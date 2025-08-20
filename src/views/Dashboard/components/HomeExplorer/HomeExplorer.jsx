@@ -88,7 +88,7 @@ const HomeExplorer = ({
         tableDataMap
     } = useSelector((state) => state.user);
 
-    console.log('tableDataMap HomeExplorer', tableDataMap)
+    // console.log('tableDataMap HomeExplorer', tableDataMap)
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -639,13 +639,14 @@ const HomeExplorer = ({
                             
                                   const res = await dispatch(getTables());
                                   if (res.payload?.tables) {
-                                    console.log("res.payload.tables", res.payload.tables)
+                                    // console.log("res.payload.tables", res.payload.tables)
                                     tables = res.payload.tables;
                                   }
-                                  console.log("tables", tables);
+                                //   console.log("tables", tables);
                             
                                 if (tables.length > 0) {
                                   for (let table of tables) {
+                                    console.log('table', table._id)
                                     await dispatch(
                                       getTableDataFiltered({
                                         tableId: table._id,

@@ -52,24 +52,26 @@ import { useParams } from "react-router-dom";
     count:2
   });
   const [localLimit, setLocalLimit] = useState(limit)
-  const {user, tableView} = useSelector(state => state.user)
+  const {user, tableView, tableDataMap} = useSelector(state => state.user)
   const [columnSave, setColumnSave] = useState(false)
   const [columnWidths, setColumnWidths] = useState( (tableView?.[fatherWidth] && typeof tableView?.[fatherWidth] === "object" && Object.keys(tableView?.[fatherWidth]).length > 0 )? tableView?.[fatherWidth] :
   ( tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" &&  Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ?  tableView?.widthTables?.[fatherWidth] : {});
   
   const dispatch = useDispatch()
+  // console.log('tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length', tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length)
+  // console.log('tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers', tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers)
 
-
-    const initialOrder = tableView?.[fatherOrder]?.length
-  ? tableView[fatherOrder].map((col) => col.key):
-  tableView?.tables?.[fatherOrder]?.length
-  ? tableView?.tables?.[fatherOrder].map((col) => col.key):
+    const initialOrder = tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length
+  ? tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.map((col) => col.key):
      orderedColumnsInitial?.length
   ? orderedColumnsInitial.map((col) => col.key)
   : columns?.map((c) => c.key);
 
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
+
+// console.log('initialOrder', initialOrder)
+// console.log('columnOrder', columnOrder)
 
 
 
@@ -115,64 +117,69 @@ const handleDragEnd = (event) => {
 let orderedColumns = columnOrder.map((key) => {
   const found = columns.find((col) => col.key === key);
   let newColumn
- if(tableView?.[fatherOrder]?.length){
-  newColumn = tableView?.[fatherOrder].find(col => col.key == key)
-   return newColumn || { key, label: key };
- } else if (tableView?.tables?.[fatherOrder]?.length){
-  newColumn = tableView?.tables?.[fatherOrder].find(col => col.key == key)
+ if (tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length){
+  newColumn = tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.find(col => col.key == key)
    return newColumn || { key, label: key };
  } else  return found || { key, label: key };
 });
+
+// console.log('orderedColumns', orderedColumns)
 
 
   useEffect(() =>{
     setLocalLimit(limit)
   },[])
 
-useEffect(() => {
-  const docs = tableView?.[fatherOrder];
-  if (docs?.length) {
-    const newOrder = docs.map((col) => col.key);
-
-
-    if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-      setColumnOrder(newOrder);
+  useEffect(() => {
+    if(tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length){
+      setColumnOrder(tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.map((col) => col.key))
     }
-  } else {
-    const docs = tableView?.tables?.[fatherOrder];
-    if (docs?.length) {
-    const newOrder = docs.map((col) => col.key);
+  },[tableDataMap])
+
+// useEffect(() => {
+//   const docs = tableView?.[fatherOrder];
+//   if (docs?.length) {
+//     const newOrder = docs.map((col) => col.key);
 
 
-    if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-      setColumnOrder(newOrder);
-    }
-  }
-  }
-
-  if(Object.keys(columnWidths).length === 0){
-    const candidate1 = tableView?.[fatherWidth];
-
-
-  const candidate2 = tableView?.widthTables?.[fatherWidth];
-
-  if (candidate1 && typeof candidate1 === "object" && Object.keys(candidate1).length > 0) {
-    setColumnWidths(candidate1);
-  } else if (candidate2 && typeof candidate2 === "object" && Object.keys(candidate2).length > 0) {
-    setColumnWidths(candidate2);
-  }
-}
+//     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
+//       setColumnOrder(newOrder);
+//     }
+//   } else {
+//     const docs = tableView?.tables?.[fatherOrder];
+//     if (docs?.length) {
+//     const newOrder = docs.map((col) => col.key);
 
 
+//     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
+//       setColumnOrder(newOrder);
+//     }
+//   }
+//   }
+
+//   if(Object.keys(columnWidths).length === 0){
+//     const candidate1 = tableView?.[fatherWidth];
 
 
-}, [tableView]);
+//   const candidate2 = tableView?.widthTables?.[fatherWidth];
+
+//   if (candidate1 && typeof candidate1 === "object" && Object.keys(candidate1).length > 0) {
+//     setColumnWidths(candidate1);
+//   } else if (candidate2 && typeof candidate2 === "object" && Object.keys(candidate2).length > 0) {
+//     setColumnWidths(candidate2);
+//   }
+// }
+
+
+
+
+// }, [tableView]);
 
   useEffect(()=> {
     console.log('orderedColumns', orderedColumns)
-    if(tableView){
-      setOrderedTable && setOrderedTable(orderedColumns,"",tableId,activeId,overId )
-    }
+    // if(tableView){
+    //   setOrderedTable && setOrderedTable(orderedColumns,"",tableId,activeId,overId )
+    // }
   },[columnOrder])
 
 
@@ -412,8 +419,9 @@ useEffect(() => {
     if(response?.meta?.requestStatus == "fulfilled"){
       const res = await dispatch(getTablesWithCounts())
     }
-  }
+  } 
 
+  console.log('orderedColumns', orderedColumns)
 
   return (
     <div ref={combinedRef} className={styles.clientsTable}

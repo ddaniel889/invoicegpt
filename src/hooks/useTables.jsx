@@ -233,7 +233,6 @@ export default function useTables({ id, styles }) {
         dateOrder: selectedOption.dateOrder,
       })
     );
-    console.log('res fetchTableData useTables', res)
   };
 
   /**
@@ -1041,7 +1040,7 @@ export default function useTables({ id, styles }) {
                 {row.averagePrice} {""} {user?.currency || "EUR"}
               </>
             ) : (
-              key.split(".").reduce((acc, part) => acc?.[part], row) || ""
+              key?.split(".")?.reduce((acc, part) => acc?.[part], row) || ""
             );
           return (
             <td
@@ -1673,7 +1672,7 @@ export default function useTables({ id, styles }) {
    * Fetches table data with current filters.
    */
   const getTableWithFilter = (tableId) => {
-    console.log('entra en la funcion getTableWithFilter', tableId)
+    // console.log('entra en la funcion getTableWithFilter', tableId)
     dispatch(
       getTableDataFiltered({
         tableId,
@@ -1837,7 +1836,7 @@ export default function useTables({ id, styles }) {
   };
 
 const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name, accessPermitType, category) => {
-  console.log('colorAndType', colorAndType)
+  // console.log('colorAndType', colorAndType)
   const resUpdate = await dispatch(
     updateTableType({
       tableId: tableId,

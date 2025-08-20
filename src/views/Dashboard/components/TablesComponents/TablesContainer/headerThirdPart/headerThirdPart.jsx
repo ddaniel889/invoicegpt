@@ -52,7 +52,7 @@ export default function HeaderThirdPart({options, table,
 
     useEffect(() => {
         const fn = async () => {
-        getTableWithFilter(table._id);
+        getTableWithFilter(table.tableId);
         };
         fn(table);
       }, [limit, page, searchTerm, selectedOption]);
