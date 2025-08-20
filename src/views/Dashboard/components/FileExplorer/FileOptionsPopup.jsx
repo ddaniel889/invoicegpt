@@ -75,15 +75,17 @@ export const FileOptionsPopup = ({
   onShare,
   onDelete,
   parentRef,
-  onEdit
+  onEdit,
+  onChangeColor
 }) => {
   const { t } = useTranslation("PanelTemplate");
-
+  
   const fileOptions = [
     { label: t('edit'), onClick: onEdit },
     { label: t('download'), onClick: onDownload },
     { label: t('share'), onClick: onShare },
     { label: t('delete'), onClick: onDelete },
+    { label: t('changelabel'), onClick: onChangeColor },
   ];
 
   return (
@@ -102,14 +104,17 @@ export const FolderOptionsPopup = ({
   onRename,
   onDelete,
   parentRef,
+  onChangeColor,
   onDuplicate
 }) => {
   const { t } = useTranslation("PanelTemplate");
 
   const folderOptions = [
     { label: t('rename'), onClick: onRename },
-    { label: t('deleteFolder'), onClick: onDelete },
+    { label: t('deleteFoldereeee'), onClick: onDelete },
     { label: t('duplicateFolder'), onClick: onDuplicate },
+    { label: t('changelabel'), onClick: onChangeColor },
+
   ];
 
   return (

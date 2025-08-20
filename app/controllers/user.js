@@ -2010,6 +2010,7 @@ const uploadFileController = async (req, res) => {
       documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
+      bgColor:"#FFB6C1",
       createdAt,
       path: currentPath,
 
@@ -4415,6 +4416,97 @@ const createVariableTableDataController = async (req, res) => {
     return res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
+const saveSearchHistory = async (req, res) => {
+  try {
+    const { tableId, mainId, data } = req.body;
+    console.log("SOY REQ",req);
+    
+    const userId = req.user._id.split('_').pop();
+    const selectedWorkspace = req.user.selectedWorkspace || 'defaultworkspace';
+
+    const dbName = `db_${selectedWorkspace}_search_history`;
+    const db = await connectDB(dbName);
+
+    // Documento a guardar
+    const historyDoc = {
+      userId,
+      tableId,
+      mainId,
+      searchData: data, // lo que el usuario buscó (puede ser un texto, filtros, etc.)
+      timestamp: new Date().toISOString(),
+      type: 'search_history', // útil para vistas o consultas
+    };
+
+    // Guardar en CouchDB
+    const response = await db.insert(historyDoc);
+    console.log("datos guardados exitosamente");
+    
+    return res.status(201).json({
+      message: 'Búsqueda guardada en historial exitosamente',
+      data: { ...historyDoc, _id: response.id, _rev: response.rev },
+    });
+
+  } catch (error) {
+    console.error('Error al guardar historial de búsqueda:', error);
+
+    // Diferenciar errores de CouchDB
+    if (error.name === 'not_found') {
+      return res.status(404).json({ error: 'Base de datos de historial no encontrada' });
+    }
+
+    if (error.name === 'unauthorized' || error.name === 'forbidden') {
+      return res.status(403).json({ error: 'No tienes permiso para guardar historial' });
+    }
+
+    return res.status(500).json({
+      error: 'Error interno del servidor',
+      details: error.message,
+    });
+  }
+};
+const SearchHistoryInput = async (req, res) => {
+  try {
+    const userId = req.user._id.split('_').pop();
+    const selectedWorkspace = req.user.selectedWorkspace || 'defaultworkspace';
+
+    const dbName = `db_${selectedWorkspace}_search_history`;
+    const db = await connectDB(dbName);
+   // Crear índice si no existe (puedes hacer esto en inicialización también)
+    await db.createIndex({
+      index: { fields: ['userId', 'type', 'timestamp'] },
+      name: 'search-history-timestamp-index',
+      type: 'json'
+    });
+  const query = {
+      selector: {
+        userId,
+        type: 'search_history'
+        // Asegúrate de que todos los docs tengan timestamp
+      },
+      sort: [{ timestamp: 'desc' }],
+      limit: 5
+    };
+
+
+    const result = await db.find(query);
+    console.log("SOY LA RESPUESTA2", result);
+    
+
+    return res.status(200).json(
+      result.docs.map(doc => ({
+        id: doc._id,
+        data: doc.searchData, // o doc.data, según cómo lo guardaste
+        timestamp: doc.timestamp
+      }))
+    );
+  } catch (error) {
+    console.error('Error al obtener historial:', error);
+    return res.status(500).json({
+      error: 'Error al cargar el historial de búsquedas',
+      details: error.message
+    });
+  }
+};
 const deleteVariableTableDataController = async (req, res) => {
   try {
     const { tableId, mainId, data } = req.body;
@@ -4543,4 +4635,6 @@ module.exports = {
   updateVariableTableDataController: catchedAsync(updateVariableTableDataController),
   createVariableTableDataController: catchedAsync(createVariableTableDataController),
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
+  saveSearchHistory: catchedAsync(saveSearchHistory),
+  SearchHistoryInput: catchedAsync(SearchHistoryInput),
 };
