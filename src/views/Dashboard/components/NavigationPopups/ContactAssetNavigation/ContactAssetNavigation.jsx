@@ -72,7 +72,7 @@ import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable } from "../../../../../actions/user";
+import { createVariable, getVariable, updateVariableTableData,getTableDataFiltered } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
@@ -128,6 +128,8 @@ const ContactAssetNavigation = ({
   const [showEyes, setShowEyes] = useState(false)
 
   const dispatch = useDispatch()
+
+  const currentVariables = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
 
   // Limpiar el estado de arrastre grupal cuando termine el drag
   useEffect(() => {
@@ -404,98 +406,103 @@ const handleEditParameter = async (parameter, parameterName, parameterSubName, t
 
 
   const handleHidden = async (boolean, parameter) => {
-    if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
-      if (assetTableId) {
+    await dispatch(updateVariableTableData({tableId: assetTableId, mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id, data: {hidden: boolean, parameter: parameter}}))
 
-        const index = tableView?.tables?.[assetTableId]?.findIndex(param => param.key === parameter.name)
+    await dispatch(getTableDataFiltered({tableId: assetTableId}))
 
-        let newTable = [...tableView.tables?.[assetTableId]]
-        newTable[index] = { ...newTable[index], hidden: boolean }
+    // if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
-        const parameterIndex = tableView?.parametersTables[assetTableId]?.findIndex(param => param.id == parameter.id)
+    //   if (assetTableId) {
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [assetTableId]: [...newTable] },
-              parametersTables: {
-                ...tableView.parametersTables, [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
-                  i === parameterIndex ? { ...item, hidden: boolean } : item
-                )
-              }
-            }
-          }))
-        }
+    //     const index = tableView?.tables?.[assetTableId]?.findIndex(param => param.key === parameter.name)
 
-      } else {
+    //     let newTable = [...tableView.tables?.[assetTableId]]
+    //     newTable[index] = { ...newTable[index], hidden: boolean }
 
-        const index = tableView?.assets.findIndex(param => param.key === parameter.name)
+    //     const parameterIndex = tableView?.parametersTables[assetTableId]?.findIndex(param => param.id == parameter.id)
 
-        let newAssets = [...tableView.assets]
-        newAssets[index] = { ...newAssets[index], hidden: boolean }
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [assetTableId]: [...newTable] },
+    //           parametersTables: {
+    //             ...tableView.parametersTables, [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
+    //               i === parameterIndex ? { ...item, hidden: boolean } : item
+    //             )
+    //           }
+    //         }
+    //       }))
+    //     }
+
+    //   } else {
+
+    //     const index = tableView?.assets.findIndex(param => param.key === parameter.name)
+
+    //     let newAssets = [...tableView.assets]
+    //     newAssets[index] = { ...newAssets[index], hidden: boolean }
 
 
-        const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
+    //     const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", assets: [...newAssets],
-              parametersAssets: tableView.parametersAssets.map((item, i) =>
-                i === parameterIndex ? { ...item, hidden: boolean } : item
-              )
-            }
-          }))
-        }
-      }
-    }
-    else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", assets: [...newAssets],
+    //           parametersAssets: tableView.parametersAssets.map((item, i) =>
+    //             i === parameterIndex ? { ...item, hidden: boolean } : item
+    //           )
+    //         }
+    //       }))
+    //     }
+    //   }
+    // }
+    // else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
 
-      if (contactTableId) {
+    //   if (contactTableId) {
 
-        const index = tableView?.tables?.[contactTableId].findIndex(param => param.key === parameter.name)
+    //     const index = tableView?.tables?.[contactTableId].findIndex(param => param.key === parameter.name)
 
-        let newTable = [...tableView.tables?.[contactTableId]]
-        newTable[index] = { ...newTable[index], hidden: boolean }
+    //     let newTable = [...tableView.tables?.[contactTableId]]
+    //     newTable[index] = { ...newTable[index], hidden: boolean }
 
-        const parameterIndex = tableView?.parametersTables[contactTableId].findIndex(param => param.id == parameter.id)
+    //     const parameterIndex = tableView?.parametersTables[contactTableId].findIndex(param => param.id == parameter.id)
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable] },
-              parametersTables: {
-                ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
-                  i === parameterIndex ? { ...item, hidden: boolean } : item
-                )
-              }
-            }
-          }))
-        }
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable] },
+    //           parametersTables: {
+    //             ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+    //               i === parameterIndex ? { ...item, hidden: boolean } : item
+    //             )
+    //           }
+    //         }
+    //       }))
+    //     }
 
-      } else {
-        const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
+    //   } else {
+    //     const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
 
-        let newContacts = [...tableView.contacts]
-        newContacts[index] = { ...newContacts[index], hidden: boolean }
+    //     let newContacts = [...tableView.contacts]
+    //     newContacts[index] = { ...newContacts[index], hidden: boolean }
 
-        const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
+    //     const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", contacts: [...newContacts],
-              parametersContacts: tableView.parametersContacts.map((item, i) =>
-                i === parameterIndex ? { ...item, hidden: boolean } : item
-              )
-            }
-          }))
-        }
-      }
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", contacts: [...newContacts],
+    //           parametersContacts: tableView.parametersContacts.map((item, i) =>
+    //             i === parameterIndex ? { ...item, hidden: boolean } : item
+    //           )
+    //         }
+    //       }))
+    //     }
+    //   }
 
-    }
-    await dispatch(getVariable({ type: 'tableView' }))
+    // }
+    // await dispatch(getVariable({ type: 'tableView' }))
 
   }
 
@@ -930,18 +937,29 @@ const handleEditParameter = async (parameter, parameterName, parameterSubName, t
   // }, [])
 
   useEffect(() => {
-    console.log('assetTableId', assetTableId)
-    console.log('tableDataMap', tableDataMap)
-    console.log('parameters', parameters)
+    // console.log('assetTableId', assetTableId)
+    // console.log('tableDataMap', tableDataMap)
+    // console.log('parameters', parameters)
+    // console.log('entra en el useEffect de parameters')
     if(parameters?.length == 0 && assetTableId){
-      const table = tableDataMap[assetTableId].filter(tab => tab?.hasOwnProperty("main"))[0]
-      console.log('table', table)
+      const table = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+      // console.log('table', table)
+      // console.log('table?.variables', table?.variables)
       setParameters((prev) => ({
         ...prev,
         parameters: table?.variables
       }))
     }
   }, [parameters])
+
+  useEffect(() => {
+    if(currentVariables?.length > 0){
+      setParameters((prev) => ({
+        ...prev,
+        parameters: currentVariables
+      }))
+    }
+  }, [ currentVariables ])
 
   useEffect(() => {
     //  console.log('entra en useEffect de assets tableView',parameters)

@@ -11,7 +11,7 @@ import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
 import { useTranslation } from 'react-i18next';
 import {ReactComponent as PencilEdit} from '../../../../assets/pencilEdit.svg';
 import NewTag from '../../../NewTag/NewTag';
-import { createTableData, refreshTableInfo, getTableDataFiltered } from '../../../../../../actions/user';
+import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
 import { useDispatch } from 'react-redux';
 
 export default function HeaderSecondPart ({table, 
@@ -101,10 +101,10 @@ export default function HeaderSecondPart ({table,
 
   const addContent = async () => {
     await dispatch(
-      createTableData({ tableId: table._id })
-    ); await dispatch(refreshTableInfo({ tableId: table._id }))
+      createTableData({ tableId: table.tableId })
+    ); await dispatch(refreshTableInfo({ tableId: table.tableId }))
     
-    await dispatch(getTableDataFiltered({tableId:table._id,
+    await dispatch(getTableDataFiltered({tableId:table.tableId,
     }));
   }
 
@@ -251,8 +251,13 @@ export default function HeaderSecondPart ({table,
 
       <div className={styles.rightContainer}>
         <div style={{justifyContent: 'end', gap: '10px'}} className={styles.row}> <Button
-         action={()=>{
-          handleUpdateTable(table._id, tags, selectedTags, colorAndType, name, accessPermitType, category)
+         action={async()=>{
+          // handleUpdateTable(table._id, tags, selectedTags, colorAndType, name, accessPermitType, category)
+          const {color, type  } = colorAndType
+         await dispatch(updateTableData({tableId: table.tableId, data: {tags: tags.length > 0 ? tags : table.tags, selectedTags: selectedTags.length > 0 ? selectedTags : [], 
+            color: color ? color : table.color, type: type ? type : table.type, name: name ? name : table.name, accessPermitType: accessPermitType ? accessPermitType : table.accessPermitType, 
+            category: category ? category : table.category, _id: table._id}}))
+          await dispatch(getTableDataFiltered({tableId: table.tableId}))
           setEditTable(null)}
          }> 
          <SaveIcon /> Guardar</Button> <DeleteButton action={()=>setShowDeleteTableModal(index)} /> </div>

@@ -160,7 +160,7 @@ const Tables = () => {
   const { workspaceSelected } = useSelector((state) => state.workspace);
 
   useEffect(() => {
-    if(tableView?.title === "tableView" && (tableView?.assetVariables?.length == 0 || !(tableView?.assetVariables))){
+    if(tableView?.title === "tableView" && (tableView?.assetVariablesDefault?.length == 0 || !(tableView?.assetVariablesDefault ))){
          createAssetVariables()
 }
   }, [tableView])

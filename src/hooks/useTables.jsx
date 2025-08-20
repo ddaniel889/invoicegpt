@@ -1596,11 +1596,11 @@ export default function useTables({ id, styles }) {
    */
   const saveParameter = async (parameter, tableId) => {
 
-    console.log('parameter', parameter)
-    console.log('tableId', tableId)
-    console.log('tableDataMap', tableDataMap)
+    // console.log('parameter', parameter)
+    // console.log('tableId', tableId)
+    // console.log('tableDataMap', tableDataMap)
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
-    console.log('table', table)
+    // console.log('table', table)
       
   
       if(parameter.hasOwnProperty("code")){
@@ -1609,11 +1609,11 @@ export default function useTables({ id, styles }) {
           {variableData:{category: "tableView", title:"tableView", 
             type:"tableView",
             variables:[parameter,...tableView.variables ],}}))
-            await createVariableTableData(tableId, table._id, parameter)
+            // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
           }
             else {
               await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", variables:[parameter ]}}))
-              await createVariableTableData(tableId, table._id, parameter)
+              // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
             }
           }else{
             const newParameter = {
@@ -1626,15 +1626,19 @@ export default function useTables({ id, styles }) {
       {variableData:{category: "tableView", title:"tableView", 
         type:"tableView",
         variables:[tableView.variables[0], newParameter, ...tableView.variables.slice(1)]}}))
-        await createVariableTableData(tableId, table._id, newParameter)
+        console.log('llega a la parte antes de la funcion createVariableTableData')
+        // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: newParameter}))
       }
             else{ await dispatch(createVariable
               ({variableData:{category: "tableView", title:"tableView", 
                 type:"tableView", variables:[newParameter ]}}))
-                await createVariableTableData(tableId, table._id, newParameter)
+                // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: newParameter}))  
               }
           }
+
+          await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
           await dispatch(getVariable({type:'tableView'}))
+          await dispatch(getTableDataFiltered({tableId}))
 
 
 
