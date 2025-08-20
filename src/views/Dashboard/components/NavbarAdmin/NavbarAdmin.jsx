@@ -67,7 +67,8 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount,createTable, saveSearchHistory, getSearchHistory, SearchHistoryInput } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, 
+  updateAccount,createTable, saveSearchHistory, getSearchHistory, SearchHistoryInput, getTablesWithCounts } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
 import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
@@ -1351,6 +1352,7 @@ useEffect(() => {
                                     );
                                   }
                                 }
+                                await dispatch(getTablesWithCounts())
                         }}>
                 Button Ai
               </button>

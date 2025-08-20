@@ -899,6 +899,8 @@ export const getResumeAccount = createAsyncThunk(
 export const createVariable = createAsyncThunk(
   "variables/createVariable",
   async ({ variableData }) => {
+    // console.log("entra en el createVariable")
+    // console.log("variableData", variableData)
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

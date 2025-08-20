@@ -2562,8 +2562,9 @@ const createVariable = async (req, res) => {
 
     const user = req.user;
 
-    console.log('variableData', variableData.variables.length)
-    console.log('variableData', variableData.assetVariablesDefault.length)
+    // console.log('variableData', variableData.variables.length)
+    // console.log('variableData', variableData?.assetVariablesDefault?.length)
+    // console.log('user', user)
 
 
     if (!variableData?.title || !variableData?.category) {
@@ -2573,6 +2574,9 @@ const createVariable = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
+
+    // console.log('entra en el createVariable')
+    // console.log('variableData', variableData)
 
 
     const existing = await dbVariables.find({
@@ -2585,6 +2589,7 @@ const createVariable = async (req, res) => {
       limit: 1,
     });
 
+    // console.log('existing', existing)
     let result;
 
     if (existing.docs.length > 0) {
@@ -3719,7 +3724,8 @@ const updateTableDataController = async (req, res) => {
   try {
     const { tableId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
-
+    console.log('data', data)
+    console.log('tableId', tableId)
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
@@ -3728,13 +3734,19 @@ const updateTableDataController = async (req, res) => {
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
+
+
     const db = await connectDB(dbName);
+
     const doc = await db.get(data._id);
-    
+
+
     // Preservar el _rev del documento original y combinar con los nuevos datos
     const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
     const updatedDoc = { ...doc, ...dataWithoutRev };
     
+
+    console.log('updatedDoc', updatedDoc.type) 
     await db.insert(updatedDoc);
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
@@ -4354,7 +4366,7 @@ const reorderParametersTable = (table, parametersTable) => {
 
 const updateVariableTableDataController = async (req, res) => {
   try {
-    const { tableId, data } = req.body;
+    const { tableId, mainId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
     if (!tableId) {
@@ -4366,15 +4378,33 @@ const updateVariableTableDataController = async (req, res) => {
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
     const db = await connectDB(dbName);
-    const doc = await db.get(data._id);
+    const doc = await db.get(mainId);
     
-    // Preservar el _rev del documento original y combinar con los nuevos datos
-    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
-    const updatedDoc = { ...doc, ...dataWithoutRev };
+    // // Preservar el _rev del documento original y combinar con los nuevos datos
+    // const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    // const updatedDoc = { ...doc, ...dataWithoutRev };
     
-    await db.insert(updatedDoc);
+    // await db.insert(updatedDoc);
+    console.log('data', data)
+    console.log('doc', doc)
 
-    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+    if(data.hasOwnProperty("hidden")){
+      doc.variables.forEach(variable => {
+        if(variable.id === data.parameter.id){
+          variable.hidden = data.hidden
+        }      
+      })
+      if(data.hidden){
+        const newHeaders = doc.headers.filter(header => header.key !== data.parameter.name)
+        doc.headers = newHeaders
+      }
+    }
+
+    console.log('doc', doc)
+
+    await db.insert(doc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: doc });
 
   } catch (error) {
     console.error('Error al actualizar fila de tabla:', error);
@@ -4384,6 +4414,9 @@ const updateVariableTableDataController = async (req, res) => {
 
 const createVariableTableDataController = async (req, res) => {
   try {
+
+    // console.log('entra en el createVariableTableDataController')
+    // console.log('req.body', req.body)
     const { tableId, mainId, parameter } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
@@ -4398,18 +4431,21 @@ const createVariableTableDataController = async (req, res) => {
     //buscar en dbName el documento con la propiedad main
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
-    console.log('doc', doc)
-    //agregar el parametro al array de variables
-    // doc.variables.push(parameter);
-    // await db.insert(doc);
 
-    
 
-    // const updatedDoc = { ...doc, variables: doc.variables };
-    
-    // await db.insert(updatedDoc);
+    if(parameter.hasOwnProperty("code")){
+      doc.variables.push(parameter);
+        }else if (doc?.variables?.length > 0) {
+          const newParameter = {
+            ...parameter,
+            category: doc?.variables[0]?.code
+          }
+         const newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+        doc.variables = newVariables
+        }
+    await db.insert(doc);
 
-    return res.status(201).json({ message: 'Fila actualizada exitosamente' });
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: doc });
 
   } catch (error) {
     console.error('Error al actualizar fila de tabla:', error);

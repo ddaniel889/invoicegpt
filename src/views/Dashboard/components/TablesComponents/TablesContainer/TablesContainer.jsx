@@ -63,7 +63,8 @@ export default function TablesContainer ({
   setShowCreateParameterFromPopup,
   setCurrentTableId,
   setInitialParameterType,
-  tableDataMap
+  tableDataMap,
+  id
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -84,19 +85,26 @@ export default function TablesContainer ({
   const [tags, setTags] = useState([]);
 
 
-  useEffect(() => {
-    if(editTable !== null){
-      setSelectedTags(tablesFiltered[editTable]?.selectedTags?.length > 0 ? tablesFiltered[editTable].selectedTags : []);
-      setTags(tablesFiltered[editTable]?.tags?.length > 0 ? tablesFiltered[editTable].tags : []);
-    }
-  }, [editTable])
-
+  
   //tableDataMap es un objeto con los datos de las tablas pasalo a un array 
   console.log('tableDataMap', tableDataMap)
   let tableDataMapArray = Object.values(tableDataMap);
-   tableDataMapArray = tableDataMapArray.map(table => {
+  console.log('tableDataMapArray sin filtrado', tableDataMapArray)
+  tableDataMapArray = tableDataMapArray.map(table => {
     return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]}  ).filter(table => table?.main === true);
     console.log('tableDataMapArray', tableDataMapArray)
+
+    if(id){
+      tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
+    }
+    
+    useEffect(() => {
+      if(editTable !== null){
+        setSelectedTags(tableDataMapArray[editTable]?.selectedTags?.length > 0 ? tableDataMapArray[editTable].selectedTags : []);
+        setTags(tableDataMapArray[editTable]?.tags?.length > 0 ? tableDataMapArray[editTable].tags : []);
+      }
+    }, [editTable])
+
 
 
   return tableDataMapArray.map((table, index) => (
