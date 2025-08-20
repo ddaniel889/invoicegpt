@@ -289,7 +289,7 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        console.log('action.payload getTableDataFiltered', action.payload)
+        // console.log('action.payload getTableDataFiltered', action.payload)
         const { tableId, data, total } = action.payload;
         if(total > state.totalPaginationTables ) state.totalPaginationTables = total
         if (tableId && data) {

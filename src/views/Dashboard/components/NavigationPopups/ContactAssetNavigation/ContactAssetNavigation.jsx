@@ -183,131 +183,136 @@ const ContactAssetNavigation = ({
     setActiveId(null);
   };
 
-  const addParameterColumn = async (parameter, id, type) => {
+  const addParameterColumn = async (name, id, type) => {
 
 
     const now = new Date().toISOString();
-    if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
-      if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
-        dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
 
-        const newParametersTables = tableView?.parametersTables?.[assetTableId]?.map((item, i) =>
-          i === index ? { ...item, hidden: false } : item
-        )
-        // console.log('newParametersTables', newParametersTables)
+   await dispatch(updateVariableTableData({tableId: assetTableId, mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id, data: {addParameter: {name: name, id: id, type: type}}}))
 
-        let newParameters = []
-        newParametersTables?.forEach(parameter => {
-          newParameters = [...newParameters, parameter]
-        })
+    await dispatch(getTableDataFiltered({tableId: assetTableId}))
 
-        // Separar objetos con code (subtítulos) y parámetros
-        const codeObjects = newParameters.filter(item => item.code)
-        const parameterObjects = newParameters.filter(item => !item.code)
+    // if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
+    //   if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
+    //     const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
+    //     dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
 
-        // Agrupar parámetros por category
-        const groupedByCategory = {}
-        parameterObjects.forEach(parameter => {
-          if (parameter.category) {
-            if (!groupedByCategory[parameter.category]) {
-              groupedByCategory[parameter.category] = []
-            }
-            groupedByCategory[parameter.category].push(parameter)
-          }
-        })
-        // console.log('useEffect de asset que se actualiza por parametros')
-        // console.log('groupedByCategory', groupedByCategory)
+    //     const newParametersTables = tableView?.parametersTables?.[assetTableId]?.map((item, i) =>
+    //       i === index ? { ...item, hidden: false } : item
+    //     )
+    //     // console.log('newParametersTables', newParametersTables)
 
-        // Ordenar cada grupo por la regla de hidden
-        Object.keys(groupedByCategory).forEach(category => {
-          groupedByCategory[category].sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
-            return getPriority(a) - getPriority(b);
-          });
-        });
+    //     let newParameters = []
+    //     newParametersTables?.forEach(parameter => {
+    //       newParameters = [...newParameters, parameter]
+    //     })
 
-        // console.log('groupedByCategory', groupedByCategory)
-        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
-        const finalArray = []
-        codeObjects.forEach(codeObj => {
-          finalArray.push(codeObj) // Agregar el objeto code
-          if (groupedByCategory[codeObj.code]) {
-            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
-          }
-        })
+    //     // Separar objetos con code (subtítulos) y parámetros
+    //     const codeObjects = newParameters.filter(item => item.code)
+    //     const parameterObjects = newParameters.filter(item => !item.code)
 
-        // console.log('finalArray', finalArray)
+    //     // Agrupar parámetros por category
+    //     const groupedByCategory = {}
+    //     parameterObjects.forEach(parameter => {
+    //       if (parameter.category) {
+    //         if (!groupedByCategory[parameter.category]) {
+    //           groupedByCategory[parameter.category] = []
+    //         }
+    //         groupedByCategory[parameter.category].push(parameter)
+    //       }
+    //     })
+    //     // console.log('useEffect de asset que se actualiza por parametros')
+    //     // console.log('groupedByCategory', groupedByCategory)
 
+    //     // Ordenar cada grupo por la regla de hidden
+    //     Object.keys(groupedByCategory).forEach(category => {
+    //       groupedByCategory[category].sort((a, b) => {
+    //         const getPriority = (item) => {
+    //           if (item.hasOwnProperty("hidden")) {
+    //             return item.hidden ? 1 : 0;
+    //           }
+    //           return 2;
+    //         };
+    //         return getPriority(a) - getPriority(b);
+    //       });
+    //     });
 
+    //     // console.log('groupedByCategory', groupedByCategory)
+    //     // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+    //     const finalArray = []
+    //     codeObjects.forEach(codeObj => {
+    //       finalArray.push(codeObj) // Agregar el objeto code
+    //       if (groupedByCategory[codeObj.code]) {
+    //         finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+    //       }
+    //     })
 
-        const reorderedColumns = reorderTableViewColumns(finalArray, [{
-          label: parameter,
-          key: parameter,
-          createdAt: now,
-          hidden: false,
-          type: type,
-          id: id
-        },
-        ...tableView?.tables?.[assetTableId]
-        ]);
-
-        // console.log('reorderedColumns', reorderedColumns)
-        //aca
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            tables: {
-              ...tableView?.tables,
-              [assetTableId]: reorderedColumns
-            },
-            parametersTables: {
-              ...tableView?.parametersTables,
-              [assetTableId]: finalArray
-            }
-          }
-        }))
-      }
-    }
-    else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
-      if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
-        dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type },  ...tableView?.tables?.[contactTableId]] },
-            parametersTables: {
-              ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
-                i === index ? { ...item, hidden: false } : item
-              )
-            }
-          }
-        }))
+    //     // console.log('finalArray', finalArray)
 
 
 
-      }
-      else if (!(tableView?.contacts?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersContacts?.findIndex(param => param.id == id)
+    //     const reorderedColumns = reorderTableViewColumns(finalArray, [{
+    //       label: parameter,
+    //       key: parameter,
+    //       createdAt: now,
+    //       hidden: false,
+    //       type: type,
+    //       id: id
+    //     },
+    //     ...tableView?.tables?.[assetTableId]
+    //     ]);
 
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView", title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts],
-            parametersContacts: tableView.parametersContacts.map((item, i) =>
-              i === index ? { ...item, hidden: false } : item
-            )
-          }
-        }))
-      }
-    }
-    await dispatch(getVariable({ type: 'tableView' }))
+    //     // console.log('reorderedColumns', reorderedColumns)
+    //     //aca
+    //     await dispatch(createVariable({
+    //       variableData: {
+    //         category: "tableView",
+    //         title: "tableView",
+    //         type: "tableView",
+    //         tables: {
+    //           ...tableView?.tables,
+    //           [assetTableId]: reorderedColumns
+    //         },
+    //         parametersTables: {
+    //           ...tableView?.parametersTables,
+    //           [assetTableId]: finalArray
+    //         }
+    //       }
+    //     }))
+    //   }
+    // }
+    // else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+    //   if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
+    //     const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
+    //     dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
+    //     await dispatch(createVariable({
+    //       variableData: {
+    //         category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type },  ...tableView?.tables?.[contactTableId]] },
+    //         parametersTables: {
+    //           ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+    //             i === index ? { ...item, hidden: false } : item
+    //           )
+    //         }
+    //       }
+    //     }))
+
+
+
+    //   }
+    //   else if (!(tableView?.contacts?.find(param => param.key == parameter))) {
+    //     const index = tableView?.parametersContacts?.findIndex(param => param.id == id)
+
+    //     await dispatch(createVariable({
+    //       variableData: {
+    //         category: "tableView", title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts],
+    //         parametersContacts: tableView.parametersContacts.map((item, i) =>
+    //           i === index ? { ...item, hidden: false } : item
+    //         )
+    //       }
+    //     }))
+    //   }
+    // }
+    // await dispatch(getVariable({ type: 'tableView' }))
 
   }
 //aca

@@ -3429,6 +3429,8 @@ const getInvoicePdf = async (req, res) => {
 
 
 const createTableController = async (req, res) => {
+
+  console.log('entra en el controlador de createTableController')
   try {
     console.log("req.body", req.body);
     const { headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags } = req.body;
@@ -3436,6 +3438,8 @@ const createTableController = async (req, res) => {
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
+
+    // console.log('headers', headers)
 
     const isValid = headers.every(item =>
       typeof item === 'object' &&
@@ -3448,7 +3452,7 @@ const createTableController = async (req, res) => {
 
     // console.log("req.user", req.user);
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
-    console.log("selectedWorkspace", selectedWorkspace);
+    // console.log("selectedWorkspace", selectedWorkspace);
 
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
@@ -3471,7 +3475,7 @@ const createTableController = async (req, res) => {
 
     };
 
-    console.log("newTable", newTable);
+    // console.log("newTable", newTable);
 
     await db.insert(newTable);
 
@@ -3484,7 +3488,7 @@ const createTableController = async (req, res) => {
       },
     });
 
-    console.log("variables", variables);
+    // console.log("variables", variables);
 
 
     const assetVariables = variables?.docs[0]?.assetVariablesDefault || [];
@@ -3503,6 +3507,7 @@ const createTableController = async (req, res) => {
     console.log("newHeaders", newHeaders);
 
     const dbTables = `db_${selectedWorkspace}_table_${newTable._id}`;
+    
 
     const dbTable = await connectDB(dbTables);
 
@@ -3686,6 +3691,7 @@ const getTableByIdController = async (req, res) => {
 
 
 const createTableDataController = async (req, res) => {
+  console.log('entra en el controlador de createTableDataController')
   try {
     const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop();
@@ -3782,6 +3788,7 @@ const updateTableDataController = async (req, res) => {
 
 
 const getTableData = async (req, res) => {
+  console.log('entra en el controlador de getTableData')
   try {
     const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
@@ -3801,6 +3808,7 @@ const getTableData = async (req, res) => {
 };
 
 const getTableDataById = async (req, res) => {
+  console.log('entra en el controlador de getTableDataById')
   try {
     const { tableId, rowId } = req.params;
     const idFormated = req.user._id.split("_").pop();
@@ -3821,10 +3829,13 @@ const getTableDataById = async (req, res) => {
 
 
 const getTableDataFiltered = async (req, res) => {
+  console.log('entra en el controlador de getTableDataFiltered')
   try {
     const { limit, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
     const idFormated = req.user._id.split("_").pop();
+
+    console.log('tableId', tableId)
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -4032,6 +4043,7 @@ const getTableDataFiltered = async (req, res) => {
 };
 
 const createTableWithInitialDataController = async (req, res) => {
+  console.log('entra en el controlador de createTableWithInitialDataController')
   try {
     const { headers, name, type, initialData } = req.body;
     const idFormated = req.user._id.split("_").pop();
@@ -4408,22 +4420,70 @@ const updateVariableTableDataController = async (req, res) => {
     // const updatedDoc = { ...doc, ...dataWithoutRev };
     
     // await db.insert(updatedDoc);
-    console.log('data', data)
-    console.log('doc', doc)
+    // console.log('data', data)
+    // console.log('doc', doc)
 
-    if(data.hasOwnProperty("hidden")){
+    if(data.hasOwnProperty("addParameter")){
+      doc.variables.forEach(variable => {
+        if(variable.id === data.addParameter.id){
+          variable.hidden = false
+        }      
+      })
+
+       let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.addParameter.id)
+          console.log('newHeaders', newHeaders)
+        newHeaders = newHeaders.map(variable => 
+         {
+            return {key: variable.name,
+              label: variable.name,
+              selected: false,
+              title: variable.name,
+              type: "",
+            }
+
+         })
+
+        // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
+        doc.headers = newHeaders
+        console.log('newHeaders dentro del else', newHeaders)
+
+
+
+    }
+
+    else if(data.hasOwnProperty("hidden")){
       doc.variables.forEach(variable => {
         if(variable.id === data.parameter.id){
           variable.hidden = data.hidden
         }      
       })
+      console.log('data.hidden', data.hidden)
       if(data.hidden){
+        console.log('doc.headers', doc.headers)
         const newHeaders = doc.headers.filter(header => header.key !== data.parameter.name)
         doc.headers = newHeaders
+        console.log('newHeaders dentro del if', newHeaders)
+      } else {
+        let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.parameter.id)
+          console.log('newHeaders', newHeaders)
+        newHeaders = newHeaders.map(variable => 
+         {
+            return {key: variable.name,
+              label: variable.name,
+              selected: false,
+              title: variable.name,
+              type: "",
+            }
+
+         })
+
+        // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
+        doc.headers = newHeaders
+        console.log('newHeaders dentro del else', newHeaders)
       }
     }
 
-    console.log('doc', doc)
+    // console.log('doc terminado', doc)
 
     await db.insert(doc);
 
