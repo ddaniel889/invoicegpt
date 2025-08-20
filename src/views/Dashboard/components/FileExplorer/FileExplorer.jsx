@@ -129,7 +129,7 @@ export default function FileExplorer({
     // console.log('segmentos:', currentPath ? currentPath.split("/").filter(Boolean).length : 0);
     
     // Solo mostrar menú contextual si estamos dentro de una carpeta (currentPath tiene más de 2 segmentos)
-    if (currentPath && currentPath.split("/").filter(Boolean).length >= 2) {
+    // if (currentPath && currentPath.split("/").filter(Boolean).length >= 2) {
       // Calcular posición ajustada para evitar que se salga de la pantalla
       let x = e.clientX;
       let y = e.clientY;
@@ -148,9 +148,9 @@ export default function FileExplorer({
         x: x,
         y: y
       });
-    } else {
+    // } else {
       console.log('No se muestra menú contextual - no estamos en una subcarpeta');
-    }
+    // }
   };
   const [selectedColor, setSelectedColor] = useState("");
 
@@ -218,6 +218,10 @@ export default function FileExplorer({
 
       setTempPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`));
+    }else{
+      setTempPath(`${user.selectedWorkspace}/`);
+      dispatch(setCurrentPath(`${user.selectedWorkspace}/`));
+
     }
   }, [dispatch, path]);
 
