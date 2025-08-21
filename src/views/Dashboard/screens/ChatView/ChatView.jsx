@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18.js";
 import { v4 as uuidv4 } from "uuid";
 
+import ChatMenu from "./ChatMenu.jsx";
+
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import styles from "./ChatView.module.css";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -64,6 +66,8 @@ import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
 import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
 
 import Meet from "./Meet/index.jsx";
+
+import { setShowModal } from "../../../../slices/userSlices";
 
 
 import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
@@ -3582,6 +3586,10 @@ export const ChatBody = ({
                         }}
                       />
                     </button>
+                    {isOpen && (
+                          <ChatMenu />
+                        )}
+                        
                     {inputValue && !isAgentPopup && (
                       <>
                         <button
@@ -3593,7 +3601,8 @@ export const ChatBody = ({
                           />
                         </button>
 
-                        {isOpen && (
+                       
+                        {/* {isOpen && (
                           <FloatingMenu
                             isOpen={isOpen}
                             setIsOpen={setIsOpen}
@@ -3619,7 +3628,7 @@ export const ChatBody = ({
                               flexDirection: "column-reverse",
                             }}
                           />
-                        )}
+                        )} */}
 
                       </>
                     )}
@@ -4565,6 +4574,7 @@ const ChatView = ({ }) => {
 
 
   const handleChat = (action) => {
+    console.log('deewsudu', action)
     if (action.id == 0) {
       navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
@@ -4584,6 +4594,8 @@ const ChatView = ({ }) => {
       setIdSelectedAgent(null);
     } else if (action.id == 1) {
       navigate(`/admin/home`);
+    } else if (action.id == 2) {
+      dispatch(setShowModal('newDocument'))
     } else if (action.id == 3 || action.id == 4 || action.id == 5) {
       handleSendMessage({
         text: action.message,
@@ -4591,7 +4603,7 @@ const ChatView = ({ }) => {
       });
     } else if (action.id == 5) {
     } else if (action.id == 6) {
-      navigate(`/contact`);
+      navigate(`/admin/help`);
     } else if (action.id !== 0) {
       handleSendMessage({
         text: action.text,

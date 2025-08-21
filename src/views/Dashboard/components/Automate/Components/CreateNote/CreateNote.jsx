@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import styles from './CreateNote.module.css';
 import { useTranslation } from 'react-i18next';
-import MiniWordDocs from '../TelamatelFormAutomate/MiniWordDocs/MiniWordDocs';
+
+import MiniWordDocs from '../SectionsAutomate/MiniWordDocs/MiniWordDocs';
+
 import CircleTagsComponent from '../../../CircleTagsComponent/CircleTagsComponent';
 
 const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=true,setShowColorPicker,colorNote }) => {
@@ -56,14 +58,14 @@ const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=
         <div className={styles.noteInfo}>
           <div className={styles.containerCreateNotepopup}>
             <div className={styles.contentCreateNotePopup}>
-              <MiniWordDocs
+              {/* <MiniWordDocs
                 configuration={configuration}
                 handleConfigurationChange={(key, value) =>
                   handleConfigurationChangeNote('noteText', value)
                 }
                 initialContent={editorContent} 
                 autoResize={true}
-              />
+              /> */}
               {showCirclesColor && (
                 
                 <CircleTagsComponent

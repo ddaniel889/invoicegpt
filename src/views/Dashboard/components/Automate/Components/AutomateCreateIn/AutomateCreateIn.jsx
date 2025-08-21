@@ -386,7 +386,12 @@ const AutomateCreateIn = ({
           </div>
 
 
-
+          <FilterInfoDateKey
+                configuration={configuration}
+                handleConfigurationChange={handleConfigurationChange}
+                formAutomateContainerRef={formAutomateContainerRef}
+                type={type}
+              />
 
           {/* <FilterInfoDateKey
           configuration={configuration}
@@ -405,7 +410,7 @@ const AutomateCreateIn = ({
             setTypeVariableModal={setTypeVariableModal}
           />
 
-          <FileInputImport
+          {/* <FileInputImport
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowSelectOutputLocation={setShowSelectOutputLocation}
@@ -418,9 +423,9 @@ const AutomateCreateIn = ({
             showVariableModal={showVariableModal}
             setShowVariableModal={setShowVariableModal}
 
-          />
+          /> */}
 
-          <CustomAutomationsWrapper
+          {/* <CustomAutomationsWrapper
             Icon={<SearchWhite />}
             showContent={showContent.info1}
           >
@@ -463,7 +468,7 @@ const AutomateCreateIn = ({
                 type={type}
               />
             </div>
-          </CustomAutomationsWrapper>
+          </CustomAutomationsWrapper> */}
           {/* <FileInputNotification
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}

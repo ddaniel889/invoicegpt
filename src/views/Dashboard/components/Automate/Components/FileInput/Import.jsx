@@ -144,7 +144,7 @@ const FileInputImport = ({
         </div>
         {!renderedInBillComponent && (
           <>
-        <div className={styles.contentInput}>
+        {/* <div className={styles.contentInput}>
           <p
             className={styles.titleContentInput}
             style={{ marginBottom: "6px" }}
@@ -192,7 +192,7 @@ const FileInputImport = ({
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
 
 
 <CustomAutomationsWrapper

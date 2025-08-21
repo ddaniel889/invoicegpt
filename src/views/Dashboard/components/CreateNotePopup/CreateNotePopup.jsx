@@ -4,7 +4,9 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import Toolbar from "../Toolbar/Toolbar";
 import CircleTagsComponent from "../CircleTagsComponent/CircleTagsComponent";
-import MiniWordDocs from "../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
+
+import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
+
 import { useTranslation } from "react-i18next";
 const CreateNotePopup = ({
   hasNote,
@@ -92,11 +94,11 @@ const CreateNotePopup = ({
         <div className={styles.containerCreateNotepopup}>
           <div className={styles.contentCreateNotePopup}>
            
-          <MiniWordDocs
+          {/* <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
 
-            />
+            /> */}
             <CircleTagsComponent
               renderAllTags={true}
               selectedTag={selectedTag}

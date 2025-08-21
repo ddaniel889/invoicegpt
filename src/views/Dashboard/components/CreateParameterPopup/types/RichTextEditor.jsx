@@ -2,7 +2,9 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import styles from "../CreateParameterPopup.module.css";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import MiniWordDocs from "../../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
+
+import MiniWordDocs from "../../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
+
 import Button from "../../Button/Button";
 import EditableField from "../components/EditableField";
 const RichTextEditor = ({
@@ -37,7 +39,7 @@ const RichTextEditor = ({
       <p className={styles.textContent}>{t("richTextEditor")}</p>
       {parameterData.mode === "basic" ? (
         <div>
-          <MiniWordDocs
+          {/* <MiniWordDocs
             configuration={parameterData}
             handleConfigurationChange={(key, value) =>
               handleChange({ name: "noteText", newValue: value })
@@ -47,7 +49,7 @@ const RichTextEditor = ({
             customStyles={{
               width: "100%",
             }}
-          />
+          /> */}
           <div className={styles.richTextEditorControls}>
             <Button>{t("generateWithAI")}</Button>
           </div>

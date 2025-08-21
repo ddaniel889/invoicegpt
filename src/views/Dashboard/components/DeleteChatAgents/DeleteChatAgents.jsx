@@ -46,7 +46,8 @@ const DeleteChatAgents = ({
   table,
   deleteTableAndUpdateViewProps,
   deleteTableAndUpdateView,
-  setShowDeleteTableModal
+  setShowDeleteTableModal,
+  action
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -149,6 +150,16 @@ const DeleteChatAgents = ({
           deleteTableAndUpdateViewProps.id, 
           deleteTableAndUpdateViewProps.navigate)
           setShowDeleteTableModal(null)
+      } else if(type == "automation") {
+        action()
+        // dispatch(deleteAuth(option._id || option.id));
+        //                     type === "Gmail" &&
+        //                       dispatch(setDeleteAuthData(option._id));
+        //                     type === "Google Drive" &&
+        //                       dispatch(setDeleteAuthDrive(option.id));
+        //                     dispatch(setSelectedEmailConnection(""));
+        //                     handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
+        //                     setIsOpen(false);
       }
       else {
         dispatch(getAgents({}));
@@ -236,6 +247,10 @@ const DeleteChatAgents = ({
       title: t("deleteTableTitle"),
       description: t("deleteTableDescription"),
     },
+    automation: {
+      title: t("deleteAutomationTitle"),
+      description: t("deleteAutomationDescription"),
+    },
   };
   const texts = textsByType[type];
 
@@ -268,6 +283,7 @@ const DeleteChatAgents = ({
         maxHeight: "700px",
         maxWidth: "400px",
       }}
+customZIndex={99}
     >
       <HeaderCard
         title={texts.title}

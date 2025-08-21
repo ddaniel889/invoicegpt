@@ -139,7 +139,7 @@ const getDB = async (req, res) => {
 
     if (type == "delete-all") {
       return false
-      const _dbs = ['db_accounts', 'db_automations', 'db_auths', 'db_workspaces']
+      const _dbs = ['db_accounts', 'db_automations', 'db_auths', 'db_workspaces', 'db_agents', 'db_otp']
       const _dbs_finished = ['_auth']
       const _dbs_included = ['_automations', '_auths', '_workspaces']
       const dbs = await nano.db.list();
@@ -149,11 +149,14 @@ const getDB = async (req, res) => {
         const startsWithMatch = _dbs.some((prefix) => db.startsWith(prefix));
         const endsWithMatch = _dbs_finished.some((suffix) => db.endsWith(suffix));
         const includesMatch = _dbs_included.some((fragment) => db.includes(fragment));
-        return startsWithMatch || endsWithMatch || includesMatch;
+        const hasAnyMatch = startsWithMatch || endsWithMatch || includesMatch;
+        return !hasAnyMatch;
       });
 
       console.log('filteredDbs', filteredDbs)
-      for (const db of dbs) {
+
+      
+      for (const db of filteredDbs) {
         try {
           await nano.db.destroy(db);
         } catch (error) {
@@ -4343,6 +4346,103 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
   }
 };
 
+const exportTableController = async (req, res) => {
+  const user = req.user;
+  const { id } = req.body; // tableId
+
+  try {
+    if (!id) {
+      return res.status(400).json({ success: false, message: "Se requiere el ID de la tabla" });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace';
+
+    const userId = user._id.split("_").pop();
+    // Obtener metadatos de la tabla (nombre, etc.)
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
+    let tableMeta = null;
+    try {
+      tableMeta = await dbTables.get(id);
+    } catch (e) {
+      // Si no existe el doc de metadatos, seguimos sin nombre
+    }
+
+    // Conectar a la base de datos de datos/filas de la tabla
+    const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${id}`);
+
+    // Total de documentos
+    const info = await dbTableData.info();
+    const totalCount = info.doc_count || 0;
+
+    // Exportar con límite de 10.000
+    const LIMIT = 10000;
+    const result = await dbTableData.find({ selector: {}, limit: LIMIT });
+    const docs = Array.isArray(result?.docs) ? result.docs : [];
+
+    console.log('34mjjjn')
+    // Preparar columnas a partir de headers definidos en la tabla
+    const headerKeys = Array.isArray(tableMeta?.headers)
+      ? tableMeta.headers.map(h => h?.key).filter(Boolean)
+      : [];
+
+    // Mapear filas solo con las columnas requeridas y sin campos internos
+    const rowsForSheet = docs.map((doc) => {
+      const row = {};
+      if (headerKeys.length > 0) {
+        headerKeys.forEach((key) => {
+          row[key] = doc[key] ?? '';
+        });
+      } else {
+        Object.entries(doc).forEach(([k, v]) => {
+          if (!k.startsWith('_') && !['headers','type','selectedTags','accessPermitType','selectedColumnOption','tags','main','variables','tableId','createdAt','name'].includes(k)) {
+            row[k] = v;
+          }
+        });
+      }
+      return row;
+    });
+
+    // Crear XLSX en base64
+    const XLSX = require('xlsx');
+    console.log('1234')
+    const worksheet = XLSX.utils.json_to_sheet(rowsForSheet, { header: headerKeys.length > 0 ? headerKeys : undefined });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
+    const base64 = XLSX.write(workbook, { type: 'base64', bookType: 'xlsx' });
+    
+    const exportedCount = rowsForSheet.length;
+    const hasAll = exportedCount >= totalCount;
+    console.log('1111')
+    
+    const safeName = (tableMeta?.name || `tabla_${id}`)
+    .toString()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9-_ ]/g, '')
+      .replace(/\s+/g, '_');
+    const fileName = `${safeName}.xlsx`;
+    console.log('5555', fileName)
+
+    return res.status(200).json({
+      success: true,
+      format: 'xlsx-base64',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      fileName,
+      base64,
+      exportedCount,
+      totalCount,
+      hasAll,
+      limit: LIMIT,
+    });
+  } catch (error) {
+    console.error("Error en exportTableController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error exportando la tabla.",
+    });
+  }
+};
+
 const getAccountLastPaymentController = async (req, res) => {
   try {
     const id = req.user._id.split("_").pop();
@@ -4745,6 +4845,7 @@ module.exports = {
   refreshTableInfoController: catchedAsync(refreshTableInfoController),
   deleteTableController: catchedAsync(deleteTableController),
   deleteAllTablesAndTableDataController: catchedAsync(deleteAllTablesAndTableDataController),
+  exportTableController: catchedAsync(exportTableController),
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
