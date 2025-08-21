@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import styles from './WorkflowComponent.module.css';
+
 import CustomAgent from '../SectionsAutomate/CustomAgent/CustomAgent'
+
 import FileInputNotification from '../FileInput/Notification'
 import SaveProcessDocument from '../../../SaveProcessDocument/SaveProcessDocument';
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
@@ -10,7 +12,9 @@ import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGree
 import CustomAutomationsWrapper from '../../../CustomAutomationsWrapper/CustomAutomationsWrapper';
 import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
 import SelectInfoToProcessWorkflow from '../SelectInfoToProcessWorkflow/SelectInfoToProcessWorkflow';
+
 import ConfigDataKey from '../SectionsAutomate/selectInfoToProcces/ConfigDataKey';
+
 import HeaderFormsComponent from '../../../HeadersFormsComponent/HeaderFormsComponent';
 import ChatAutomate from '../AutomateCreateIn/ChatAutomate/ChatAutomate';
 
@@ -212,7 +216,7 @@ const WorkflowComponent = ({
 hello workflow
       {toggleChatSettings == 'setting' ? (
         <>
-          <ConfigDataKey
+          {/* <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowSelectOutputLocation={setShowSelectOutputLocation}
@@ -232,15 +236,15 @@ hello workflow
             setSelectedAutomates={setSelectedAutomates}
             selectedAutomates={selectedAutomates}
             onlyShowConfigDataKey={true}
-          />
+          /> */}
 
-          <CustomAgent
+          {/* <CustomAgent
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
             setShowGmailModalAddConnection={handleModalAddConnection}
-          />
+          /> */}
 
           <SaveProcessDocument
             configuration={configuration}
