@@ -585,7 +585,7 @@
 
 .errorAlert,
 .loading {
-  color: var(--f5f5f538-background);
+  color: var(--_4f5660-color);
   font-size: 12px;
   text-align: center;
 

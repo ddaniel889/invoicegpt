@@ -1293,6 +1293,55 @@ export const getInvoicePdf = createAsyncThunk(
   }
 );
 
+export const exportTable = createAsyncThunk(
+  "user/export-table",
+  async (table, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/export-table`, {
+        id: table.tableId
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = response.data;
+      // Si el backend devuelve base64, disparamos descarga inmediata
+      if (data?.success && data?.format === 'xlsx-base64' && data?.base64) {
+        try {
+          const byteCharacters = atob(data.base64);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          const blob = new Blob([byteArray], { type: data.mimeType || 'application/json' });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = data.fileName || `${table.name || 'tabla'}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+        } catch (e) {
+          console.error('Error al descargar el archivo exportado:', e);
+        }
+      }
+
+      return data;
+
+    } catch (error) {
+      console.error("Error reorderedTable:", error);
+
+    }
+  }
+);
+
 export const reorderedTable = createAsyncThunk(
   "user/create-table",
   async (table, { rejectWithValue }) => {

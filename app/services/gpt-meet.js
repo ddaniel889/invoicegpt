@@ -62,6 +62,7 @@ const meetGPT = async ({
   docId,
   appId,
   scrapId,
+  imageId,
   replyId,
   isRAG,
   isHelper,
