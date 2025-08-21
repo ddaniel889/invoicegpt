@@ -7,11 +7,11 @@ import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircl
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
 import EditableInput from "../FileInput/Input";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
+import ConfigDataKey from "../TelamatelFormAutomate-delete/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
-import CustomAgent from "../TelamatelFormAutomate/CustomAgent/CustomAgent";
+import CustomNotify from "../TelamatelFormAutomate-delete/CustomNotify/CustomNotify";
+import CustomAgent from "../TelamatelFormAutomate-delete/CustomAgent/CustomAgent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import {

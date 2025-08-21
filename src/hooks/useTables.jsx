@@ -150,6 +150,7 @@ export default function useTables({ id, styles }) {
   const timerRef = useRef(null);
 
   const inputRefs = useRef({});
+  const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)  
 
   const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
     useSelector((state) => state.user);
@@ -158,6 +159,22 @@ export default function useTables({ id, styles }) {
   const [selectedElements, setSelectedElements] = useState({
  
   });
+
+  const deleteParameterDB = async (parameter) => {
+
+    if(tableView?.variables?.length > 0 && tableView?.variables?.find(param => param.id == parameter.id)){
+    let newTable = tableView.variables.filter(param => param.id !== parameter.id)
+
+    await dispatch(createVariable({
+              variableData: {
+                category: "tableView", title: "tableView", type: "tableView", variables: newTable,
+              }
+            }))
+            await dispatch(getVariable({ type: 'tableView' }))
+          }
+  
+
+  }
 
 
   useEffect(() => {
@@ -2269,6 +2286,9 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     setState,
     handleTableAccessPermitTypeUpdate,
     handleUpdateTable,
-    createAssetVariables
+    createAssetVariables,
+    deleteParameterDB,
+    showDeleteTableModalParameter,
+    setShowDeleteTableModalParameter
   };
 }

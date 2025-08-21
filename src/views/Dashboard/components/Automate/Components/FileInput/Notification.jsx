@@ -7,7 +7,7 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { AutomateDataComponent } from "../../utils/automatesJson";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
-import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
+import EmailConfiguration from "../TelamatelFormAutomate-delete/EmailConfiguration/EmailConfiguration";
 import { useTranslation } from "react-i18next";
 
 const FileInputNotification = ({

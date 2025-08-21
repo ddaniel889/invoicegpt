@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import styles from './WorkflowComponent.module.css';
-import CustomAgent from '../TelamatelFormAutomate/CustomAgent/CustomAgent'
+import CustomAgent from '../TelamatelFormAutomate-delete/CustomAgent/CustomAgent'
 import FileInputNotification from '../FileInput/Notification'
 import SaveProcessDocument from '../../../SaveProcessDocument/SaveProcessDocument';
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
@@ -10,7 +10,7 @@ import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGree
 import CustomAutomationsWrapper from '../../../CustomAutomationsWrapper/CustomAutomationsWrapper';
 import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
 import SelectInfoToProcessWorkflow from '../SelectInfoToProcessWorkflow/SelectInfoToProcessWorkflow';
-import ConfigDataKey from '../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey';
+import ConfigDataKey from '../TelamatelFormAutomate-delete/selectInfoToProcces/ConfigDataKey';
 import HeaderFormsComponent from '../../../HeadersFormsComponent/HeaderFormsComponent';
 import ChatAutomate from '../AutomateCreateIn/ChatAutomate/ChatAutomate';
 

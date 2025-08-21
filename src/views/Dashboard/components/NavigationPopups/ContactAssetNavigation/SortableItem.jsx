@@ -1,4 +1,4 @@
-import React, { useState }  from "react";
+import React, { useEffect, useRef, useState }  from "react";
 import styles from './ContactAssetNavigation.module.css'
 import { FaChevronUp } from "react-icons/fa";
 
@@ -81,7 +81,7 @@ const SortableItem = ({ parameter,
     const [isEditing, setIsEditing] = useState(false);
     const [parameterName, setParameterName] = useState(parameter.name);
     const [parameterSubName, setParameterSubName] = useState(parameter.subName);
-
+    const firstInputRef = useRef(null);
     const getAdjacentCodeColumns = () => {
       const currentIndex = parameters.findIndex(p => p.id === parameter.id);
       if (currentIndex === -1) return { hasPreviousCode: false, hasNextCode: false };
@@ -214,6 +214,14 @@ const SortableItem = ({ parameter,
 
         const itemSelected = agentItems.find(item => item.id === parameter.type);
 
+        useEffect(() => {
+          if (isEditing && firstInputRef.current) {
+            firstInputRef.current.focus();
+            // if (firstInputRef.current.select) {
+            //   firstInputRef.current.select();
+            // }
+          }
+        }, [ isEditing ]);
       
 
   if(father !== "homeExplorerTable"){
@@ -268,7 +276,7 @@ const SortableItem = ({ parameter,
              !(parameter.hasOwnProperty("type")) && parameter?.name?.length >= 23 ? parameter.name.slice(0,22) + "..." : parameter?.name} 
              </span>) : 
              
-             <input onBlur={(e) => {e.stopPropagation()
+             <input ref={firstInputRef} onBlur={(e) => {e.stopPropagation()
               setIsEditing(false)
               handleEditParameter(parameter, parameterName, parameterSubName, tableId)
              }} 
@@ -308,11 +316,16 @@ const SortableItem = ({ parameter,
             </div>
         </div>  
         <div style={{display: "flex", gap: "5px", alignItems: "center"}}>
-        <PencilForPopup style={{cursor: "pointer"}} onClick={(e) => {
+        <PencilForPopup
+          style={{cursor: "pointer"}}
+          onMouseDown={(e) => { e.preventDefault(); }}
+          onClick={(e) => {
           e.stopPropagation();
-          setIsEditing(!isEditing);
-          if(isEditing){
-            handleEditParameter(parameter, parameterName, parameterSubName, tableId)
+          if (!isEditing) {
+            setIsEditing(true);
+          } else {
+            setIsEditing(false);
+            handleEditParameter(parameter, parameterName, parameterSubName, tableId);
           }
         }}/>
         {parameter.hasOwnProperty("hidden") && <span
@@ -349,7 +362,7 @@ const SortableItem = ({ parameter,
         <DeleteButton
           action={(e) =>{
             e.stopPropagation()
-            deleteParameter(parameter)}}
+            deleteParameter(parameter.id)}}
 
         />
         {parameter.code && <button className={styles.plusCategory}>

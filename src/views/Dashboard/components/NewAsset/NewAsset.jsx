@@ -49,7 +49,7 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo, updateTableData } from "../../../../actions/user";
+import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo, updateTableData, createVariableTableData } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 // const ButtonLabelCommponentWithButton = ({
@@ -249,7 +249,8 @@ const NewProduct = ({
   setShowPopupNewAsset,
   setShowCreateParameterFromPopup,
   tableType,
-  showPopupNewAsset
+  showPopupNewAsset,
+  setShowDeleteTableModalParameterPopup
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -260,7 +261,7 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-  const { category, user } = useSelector(state => state.user)
+  const { category, user, tableDataMap, tables } = useSelector(state => state.user)
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
   const [typeLocation, setTypeLocation] = useState(null)
@@ -285,9 +286,9 @@ const {  contactTableId } = useSelector((state) => state.contacts);
   const financialRef = useRef(null)
   const complementaryRef = useRef(null)
   const parameterAssetRef = useRef(null)
+  const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
+  const [parametersGlobals, setParametersGlobals] = useState([])
 
-
-console.log("tableId", tableId)
 
   const handleAssetInsumoClick = (asset) => {
     setUserData((prev) => ({
@@ -1284,30 +1285,49 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
 
 
   const saveParameter = async (parameter) => {
- if(contactTableId || tableId){
-  let id 
-  contactTableId ? id = contactTableId : tableId ? id = tableId :""
+
   if(parameter.hasOwnProperty("code")){
-    if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+    if(tableView?.variables?.length > 0 )  await dispatch(createVariable(
       {variableData:{category: "tableView", title:"tableView", 
         type:"tableView",
-        parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
-        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
+        variables:[parameter,...tableView.variables ]}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", variables:[parameter ]}}))
       }else{
         const newParameter = {
           ...parameter,
-          category: tableView?.parametersTables?.[id]?.length > 0 ? tableView?.parametersTables?.[id][0]?.code : "",
+          category: tableView?.variables?.length > 0 ? tableView?.variables?.[0]?.code : "",
         }
-if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+if(tableView?.variables?.length > 0 )  await dispatch(createVariable(
   {variableData:{category: "tableView", title:"tableView", 
     type:"tableView",
-    parametersTables:{...tableView.parametersTables, [id]:[tableView.parametersTables[id][0], newParameter, ...tableView.parametersTables[id].slice(1)]}}}))
+    variables:[tableView.variables[0], newParameter, ...tableView.variables.slice(1)]}}))
         else await dispatch(createVariable
           ({variableData:{category: "tableView", title:"tableView", 
-            type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[newParameter ]}}}))
+            type:"tableView", variables:[newParameter ]}}))
       }
-      await dispatch(getVariable({type:'tableView'}))
-    }
+
+      await dispatch(createVariableTableData({tableId: userData.tableId,
+         mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          parameter: parameter}))
+          await dispatch(getVariable({type:'tableView'}))
+          await dispatch(getTableDataFiltered({tableId: userData.tableId}))
+    
+  }
+
+  const deleteParameterDB = async (parameter) => {
+
+    if(tableView?.variables?.length > 0 && tableView?.variables?.find(param => param.id == parameter.id)){
+    let newTable = tableView.variables.filter(param => param.id !== parameter.id)
+
+    await dispatch(createVariable({
+              variableData: {
+                category: "tableView", title: "tableView", type: "tableView", variables: newTable,
+              }
+            }))
+            await dispatch(getVariable({ type: 'tableView' }))
+          }
+  
+
   }
 
 
@@ -1373,6 +1393,8 @@ if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariabl
                assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : tableId }
                saveParameter={saveParameter}
                showPopupNewAsset={showPopupNewAsset}
+               setShowDeleteTableModalParameter={setShowDeleteTableModalParameter}
+               setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameterPopup}
                 
               />
             </div>
@@ -2146,6 +2168,18 @@ if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariabl
           setTypeLocation={setTypeLocation}
           locationParameter={locationParameter}
           setLocationParameter={setLocationParameter}
+        />
+      )}
+
+  {showDeleteTableModalParameter && (
+      <DeleteChatAgents
+          user={user}
+          variant={'confirm'}
+          type={'parameterGlobal'}
+          parametersGlobals={tableView?.variables || []}
+          deleteParameterDB={deleteParameterDB}
+          showDeleteTableModal={showDeleteTableModalParameter}
+          setShowDeleteTableModal={setShowDeleteTableModalParameter}
         />
       )}
     </div>

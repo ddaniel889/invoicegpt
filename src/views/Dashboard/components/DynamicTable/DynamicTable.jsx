@@ -176,7 +176,7 @@ let orderedColumns = columnOrder.map((key) => {
 // }, [tableView]);
 
   useEffect(()=> {
-    console.log('orderedColumns', orderedColumns)
+    // console.log('orderedColumns', orderedColumns)
     // if(tableView){
     //   setOrderedTable && setOrderedTable(orderedColumns,"",tableId,activeId,overId )
     // }
@@ -421,7 +421,7 @@ let orderedColumns = columnOrder.map((key) => {
     }
   } 
 
-  console.log('orderedColumns', orderedColumns)
+  // console.log('orderedColumns', orderedColumns)
 
   return (
     <div ref={combinedRef} className={styles.clientsTable}

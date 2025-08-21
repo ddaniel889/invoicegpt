@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import styles from './CreateNote.module.css';
 import { useTranslation } from 'react-i18next';
-import MiniWordDocs from '../TelamatelFormAutomate/MiniWordDocs/MiniWordDocs';
+import MiniWordDocs from '../TelamatelFormAutomate-delete/MiniWordDocs/MiniWordDocs';
 import CircleTagsComponent from '../../../CircleTagsComponent/CircleTagsComponent';
 
 const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=true,setShowColorPicker,colorNote }) => {

@@ -46,7 +46,10 @@ const DeleteChatAgents = ({
   table,
   deleteTableAndUpdateViewProps,
   deleteTableAndUpdateView,
-  setShowDeleteTableModal
+  setShowDeleteTableModal,
+  parametersGlobals,
+  deleteParameterDB,
+  showDeleteTableModal
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -150,6 +153,10 @@ const DeleteChatAgents = ({
           deleteTableAndUpdateViewProps.navigate)
           setShowDeleteTableModal(null)
       }
+      else if(type == "parameterGlobal"){
+        deleteParameterDB(parametersGlobals.find(param => param.id == showDeleteTableModal))
+        setShowDeleteTableModal(null)
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -236,6 +243,10 @@ const DeleteChatAgents = ({
       title: t("deleteTableTitle"),
       description: t("deleteTableDescription"),
     },
+    parameterGlobal: {
+      title: t("deleteParameterGlobalTitle"),
+      description: t("deleteParameterGlobalDescription"),
+    },
   };
   const texts = textsByType[type];
 
@@ -273,7 +284,7 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if(type == "table") setShowDeleteTableModal(null)
+          if(type == "table" || type == "parameterGlobal") setShowDeleteTableModal(null)
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
