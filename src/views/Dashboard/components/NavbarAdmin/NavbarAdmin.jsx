@@ -2034,7 +2034,7 @@ useEffect(() => {
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
           idWorkspace={paramModal.idWorkspace}
-
+          action={paramModal.action}
         />
       )}
 

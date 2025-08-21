@@ -4,7 +4,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import Toolbar from "../Toolbar/Toolbar";
 import CircleTagsComponent from "../CircleTagsComponent/CircleTagsComponent";
-import MiniWordDocs from "../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
+import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
 import { useTranslation } from "react-i18next";
 const CreateNotePopup = ({
   hasNote,

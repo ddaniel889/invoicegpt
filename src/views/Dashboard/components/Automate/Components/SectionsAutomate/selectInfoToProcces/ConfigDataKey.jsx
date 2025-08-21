@@ -19,6 +19,7 @@ import { AutomateDataComponent } from "../../../utils/automatesJson";
 import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
 import { ReactComponent as SearchGray } from "../../../../../assets/searchGray.svg";
+import { ReactComponent as AdvertencyIcon } from "../../../../../assets/AdvertencyIcon.svg";
 
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
@@ -37,6 +38,9 @@ import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 import EditableInput from "../../FileInput/Input";
 import SearchIconWithIcon from "../../../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../../../utils/useFocusShortcut";
+import Advertency from "../../Advertency/Advertency";
+import Button from "../../../../Button/Button";
+import Alert from "../../Alert/Alert";
 
 const ConfigDataKey = ({
   configuration,
@@ -73,6 +77,7 @@ const ConfigDataKey = ({
   const [symbolSelected, setSymbolSelected] = useState("$");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [showSelectInputOutput, setShowSelectInputOutput] = useState(false);
   const [dataCategoryConcept, setDataCategoryConcept] = useState({
     firstSelected: "",
     secondSelected: "",
@@ -317,6 +322,11 @@ const ConfigDataKey = ({
   useEffect(() => {
 
     getSelectedAutomation()
+    if(configuration?.automateSelected?.length > 0){
+      setShowSelectInputOutput(true)
+    }else{
+      setShowSelectInputOutput(false)
+    }
 
   }, [configuration?.automateSelected])
 
@@ -359,8 +369,8 @@ const ConfigDataKey = ({
             display: showContent.info1 ? "flex" : "none",
             flexDirection: "column",
           }}
-        >
-          <label className={styles.formLabel}>{t("title")}</label>
+          >
+              <label className={styles.formLabel}>{t("title")}</label>
           <EditableInput
             label={t("automationName")}
             name="automatization"
@@ -370,7 +380,17 @@ const ConfigDataKey = ({
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
           />
-          <div>
+            {
+              !showSelectInputOutput && (
+                <Alert text="lorem ipsum">
+                  <Button type="white" rounded={true} action={() => setShowSelectInputOutput(true)}>Empezar ahora</Button>
+                </Alert>
+              )
+            }
+
+        
+        {showSelectInputOutput && (
+            <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
               <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
@@ -456,6 +476,7 @@ const ConfigDataKey = ({
               />
             )}
           </div>
+        )}
 
           {selectedAutomates?.length > 0 && (
             <div className={styles.outputContainer}>
@@ -539,18 +560,24 @@ const ConfigDataKey = ({
                         </div>
                       </div>
                       <div>
-                        {automate?.labels?.map((label, labelIndex) => (
-                          <div key={labelIndex}>
-                            <strong>{label.title}</strong>
-                            <div className={styles.labelsContainer}>
-                              {label.conditions && Array.isArray(label.conditions)
-                                ? label.conditions.map((condition, conditionIndex) => (
-                                  <button className={styles.buttonLabel} key={conditionIndex}>{condition.title}</button>
-                                ))
-                                : "No hay condiciones"}
+                        {Array.isArray(automate?.labels) && automate.labels.length > 0 ? (
+                          automate.labels.map((label, labelIndex) => (
+                            <div key={labelIndex}>
+                              <strong>{label.title}</strong>
+                              <div className={styles.labelsContainer}>
+                                {Array.isArray(label.conditions) && label.conditions.length > 0
+                                  ? label.conditions.map((condition, conditionIndex) => (
+                                      <button className={styles.buttonLabel} key={conditionIndex}>
+                                        {condition.title}
+                                      </button>
+                                    ))
+                                  : "No hay condiciones"}
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))
+                        ) : (
+                          null
+                        )}
                       </div>
 
 

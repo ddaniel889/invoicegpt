@@ -7,7 +7,7 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { AutomateDataComponent } from "../../utils/automatesJson";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
-import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
+import EmailConfiguration from "../SectionsAutomate/EmailConfiguration/EmailConfiguration";
 import { useTranslation } from "react-i18next";
 
 const FileInputNotification = ({
@@ -158,6 +158,7 @@ const FileInputNotification = ({
     <CustomAutomationsWrapper
       Icon={<CampanaBordes />}
       showContent={showContent.info4}
+      hiddenTest={true}
     >
       <div className={styles.infoContainerWrapper}>
         <div

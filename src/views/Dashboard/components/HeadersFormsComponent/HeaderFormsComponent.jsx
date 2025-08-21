@@ -22,7 +22,7 @@ const HeaderFormsComponent = ({
 }) => {
   const {t} = useTranslation('Preview')
 
-
+console.log('emailConnections',emailConnections)
   return (
     <div className={styles.header} style={headerStyle}>
       <div className={styles.headerMail}>
@@ -45,7 +45,7 @@ const HeaderFormsComponent = ({
       </div>
       <div className={styles.addConnection} >
       <p onClick={() => setToggleChatSettings(toggleChatSettings === 'setting' ? 'chat' : 'setting')}>
-        {toggleChatSettings === 'setting' ? 'chat' : 'setting'}
+        {toggleChatSettings === 'setting' ? 'setting' : 'chat'}
       </p>
       {<p className={styles.active} onClick={() => type !== "XML" && action()}>
         {type !== "XML" ? t('addConnection') : ""}

@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import styles from "../CreateParameterPopup.module.css";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import MiniWordDocs from "../../Automate/Components/TelamatelFormAutomate/MiniWordDocs/MiniWordDocs";
+import MiniWordDocs from "../../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
 import Button from "../../Button/Button";
 import EditableField from "../components/EditableField";
 const RichTextEditor = ({

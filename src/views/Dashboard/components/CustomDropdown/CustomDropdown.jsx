@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
 
-import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
+import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
 import {
   setDeleteAuthData,
   setDeleteAuthDrive,
@@ -19,6 +19,7 @@ import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
 import styles from "./CustomDropdown.module.css";
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
+import { setShowModal } from "../../../../slices/userSlices";
 
 const CustomDropdown = ({
   editable = true,
@@ -716,14 +717,27 @@ const CustomDropdown = ({
                         <Deletebutton
                           action={(e) => {
                             e.stopPropagation();
-                            dispatch(deleteAuth(option._id || option.id));
-                            type === "Gmail" &&
-                              dispatch(setDeleteAuthData(option._id));
-                            type === "Google Drive" &&
-                              dispatch(setDeleteAuthDrive(option.id));
-                            dispatch(setSelectedEmailConnection(""));
-                            handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
-                            setIsOpen(false);
+                            console.log('delete',option)
+                            dispatch(setShowModal({
+                              modal: 'deleteChats',
+                              type: 'automation',
+                              variant: 'confirm',
+                              // automation: option,
+                              // typeAutomate: type,
+                              action: async () => {
+                               await dispatch(deleteAuth(option._id || option.id));
+                                type === "Gmail" &&
+                               await dispatch(setDeleteAuthData(option._id));
+                                type === "Google Drive" &&
+                                  await dispatch(setDeleteAuthDrive(option.id));
+                                await dispatch(setSelectedEmailConnection(""));
+                                await handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
+                                setIsOpen(false);
+                                type === "WhatsApp" &&
+                                  await dispatch(getUserDevices(userId));
+                                console.log('se esta eliminando desde el dropdown')
+                              }
+                            }))
                           }}
                         />
                       )}

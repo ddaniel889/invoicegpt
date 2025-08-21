@@ -731,6 +731,7 @@ const filteredData = React.useMemo(() => {
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
+                      console.log('filteredAutomation',filteredAutomation)
                       return (
                         <>
                           <CardAutomate
@@ -744,7 +745,7 @@ const filteredData = React.useMemo(() => {
                             name={filteredAutomation?.automateName}
                             nameTitle={card.inputValue}
                             image={filteredAutomation?.image}
-                            rol={filteredAutomation?.role}
+                            rol={card?.role || filteredAutomation?.role}
                             automationData={card}
                             isBorders={true}
                             last={i === dataFilter.length - 1}
@@ -757,6 +758,8 @@ const filteredData = React.useMemo(() => {
                             setSelectedAutomateToDelete={
                               setSelectedAutomateToDelete
                             }
+                            allowDoubleClick={true}
+                            canSetEditingAutomation={true}
                             close={close}
                             setHideAutomate={setHideAutomate}
                             setRoleAutomate={setRoleAutomate}

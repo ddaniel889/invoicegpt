@@ -95,7 +95,8 @@ const userSlices = createSlice({
           idWorkspace: action.payload.idWorkspace,
           currentChat: action.payload.currentChat,
           agent: action.payload.agent,
-          selectedOptionCommunity: action.payload.selectedOptionCommunity
+          selectedOptionCommunity: action.payload.selectedOptionCommunity,
+          action: action.payload.action
 
         }
       } else {
