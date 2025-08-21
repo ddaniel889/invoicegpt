@@ -12,14 +12,12 @@ import { ReactComponent as LandscapeIcon } from "./assets/landscapeIcon.svg";
 import { ReactComponent as LightToneIcon } from "./assets/lightToneIcon.svg";
 import { ReactComponent as MaskIcon } from "./assets/maskIcon.svg";
 import { ReactComponent as Person } from "./assets/person.svg";
-import { ReactComponent as Pelo } from "./assets/pelo.svg";
 import { ReactComponent as ProportionsIcon } from "./assets/proportionsIcon.svg";
 import { ReactComponent as ScenarioIcon } from "./assets/scenarioIcon.svg";
 import { ReactComponent as Skin } from "./assets/skin.svg";
-import { ReactComponent as Tattoo } from "./assets/tattoo.svg";
 import { ReactComponent as WeatherIcon } from "./assets/weatherIcon.svg";
 
-// Nuevos íconos específicos
+import { ReactComponent as Tattoos } from "./assets/tattoos.svg";
 import { ReactComponent as AddDetails } from "./assets/addDetails.svg";
 import { ReactComponent as Adult } from "./assets/adult.svg";
 import { ReactComponent as Angry } from "./assets/angry.svg";
@@ -85,8 +83,8 @@ const improvementOptions = {
     options: [
       { id: 'clothes', label: 'Ropa', icon: ClothingIcon },
       { id: 'skin', label: 'Piel', icon: Skin },
-      { id: 'hair', label: 'Pelo', icon: Pelo },
-      { id: 'tattoos', label: 'Tatuajes', icon: Tattoo }
+      { id: 'hair', label: 'Pelo', icon: Hair },
+      { id: 'tattoos', label: 'Tatuajes', icon: Tattoos }
     ]
   },
   hairStyle: {
