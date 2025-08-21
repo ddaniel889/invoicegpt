@@ -7,11 +7,11 @@ import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircl
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
 import EditableInput from "../FileInput/Input";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
+// import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
-import CustomAgent from "../TelamatelFormAutomate/CustomAgent/CustomAgent";
+// import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
+// import CustomAgent from "../TelamatelFormAutomate/CustomAgent/CustomAgent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import {
@@ -343,7 +343,7 @@ const AutomateCreateOut = ({
 
       {toggleChatSettings == 'setting' ? (
         <>
-          <ConfigDataKey
+          {/* <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowSelectOutputLocation={setShowSelectOutputLocation}
@@ -362,7 +362,7 @@ const AutomateCreateOut = ({
             setRoleAutomate={setRoleAutomate}
             setSelectedAutomates={setSelectedAutomates}
             selectedAutomates={selectedAutomates}
-          />
+          /> */}
           <DataToSync
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}

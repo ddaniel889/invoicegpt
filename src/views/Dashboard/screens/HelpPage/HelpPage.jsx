@@ -29,7 +29,7 @@ import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWi
 import TemplateArticleHelp from "./TemplateArticleHelp/TemplateArticleHelp";
 import YourAccount from "./YourAccount/YourAccount";
 import Team from "./Team/Team";
-import App from "./Apps/Apps";
+import Table from "./Table/Table";
 import DocumentManagement from "./DocumentManagement/DocumentManagement";
 import ContactManagement from "./ContactManagement/ContactManagement";
 import AssetManagement from "./AssetManagement/AssetManagement";
@@ -42,6 +42,7 @@ import HelpCategory from "./HelpCategory/HelpCategory";
 import { Frame, Subscript } from "lucide-react";
 import FirstSteeps from "./FirstSteeps/FirstSteeps";
 import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
+import Subscription from "./Subscription/Subscription";
 
 const HelpPage = () => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
@@ -198,15 +199,15 @@ const HelpPage = () => {
       name: t("firstSteeps"),
       articles: [
         { title: t("whatIsFacturaGPT"), id: "whatIsFacturaGPT" },
-        { title: t('createAccountAndActivateFirstToken'), id: "createAccountAndActivateFirstToken" },
-        { title: t("tourWorkspace"), id: "tourWorkspace" },
-        { title: t("activeYourFirstIAgent"), id: "activeYourFirstIAgent" },
-        { title: t("CreateFirstDocument"), id: "CreateFirstDocument" },
-        { title: t("automatizeWorkflow"), id: "automatizeWorkflow" },
-        { title: t("useCasesBusiness"), id: "useCasesBusiness" },
-        { title: t("GlosarioBasic"), id: "GlosarioBasic" },
-        { title: t("shortcuts"), id: "shortcuts" },
-        { title: t("nowwhat"), id: "nowwhat" },
+        { title: t('navigation_menu_title'), id: "sessionsKeyNavbar" },
+        { title: t("register_steps_title"), id: "registerSteeptoSteep" },
+        { title: t("first_token_activation"), id: "first_token_activation" },
+        { title: t("workspace_creation_title"), id: "workspace_creation_title" },
+        { title: t("upload_first_document_title"), id: "upload_first_document_title" },
+        { title: t("automate_first_flow_title"), id: "automate_first_flow_title" },
+        { title: t("activate_first_agent_title"), id: "activate_first_agent_title" },
+        { title: t("useCases"), id: "useCases" },
+        { title: t("quick_glossary_and_shortcuts"), id: "quick_glossary_and_shortcuts" },
       ],
     },
     {
@@ -317,7 +318,7 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
-    tables: <App setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
     workflows: (
       <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
     ),
@@ -330,7 +331,7 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
-    subscription: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
   };
 
   useEffect(() => {

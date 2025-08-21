@@ -2,14 +2,19 @@
     background-color: aqua;
 } */
 .subtitle{
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 600;
     color: #10A37F;
     margin: 16px 0;
 }
-.SteepCategory h4, h3{
-    font-size: 16px;
+.SteepCategory{
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.SteepCategory  h3{
     font-weight: 600;
+    font-size: 20px;
 }
 .card{
     background-color: #ECFDF5;
@@ -35,7 +40,13 @@
   padding-left: 0;
   position: relative; /* Necesario para posicionar la línea */
 }
+.textGray{
+  color: #6E6E80;
+  margin: 20px 0;
+  font-size: 17px;
+  font-weight: 600;
 
+}
 /* Línea vertical central - ahora en #f5f5f5 */
 .SteepCategory .olstyle::before {
   content: '';
@@ -121,9 +132,18 @@
 }
 .SteepCategory p{
   padding: 0;
-  margin: 5px;
+  margin: 15px 0;
 }
-
+.DataPersonaContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.containerVideo{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .countClass ol {
  margin: 5px;
  padding: 10px; 

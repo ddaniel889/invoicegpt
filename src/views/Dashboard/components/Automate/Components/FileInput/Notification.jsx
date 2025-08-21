@@ -7,7 +7,7 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { AutomateDataComponent } from "../../utils/automatesJson";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
-import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
+// import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
 import { useTranslation } from "react-i18next";
 
 const FileInputNotification = ({
@@ -186,7 +186,7 @@ const FileInputNotification = ({
         className={`${styles.contentContainer} ${showContent.info4 ? styles.active : styles.disabled}`}
       >
         <div className={styles.messageConfigurationContainer}>
-          <EmailConfiguration
+          {/* <EmailConfiguration
             showContent={showContent.info4}
             mailBox={mailBoxOutlook}
             setMailBox={setMailBoxOutlook}
@@ -251,7 +251,7 @@ const FileInputNotification = ({
             fromWhatsApp={true}
             setShowCategory={setShowCategory}
             keyWordToSetShowCategory={"qr"}
-          />
+          /> */}
         </div>
         {showContent.info4 && (
           <div style={{ marginTop: "20px" }}>
