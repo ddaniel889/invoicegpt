@@ -67,7 +67,7 @@ const addAuthController = async (req, res) => {
   try {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-
+console.log(`creando db_${selectedWorkspace}_auth`)
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const auth = req.body;
@@ -225,6 +225,7 @@ const getAuthController = async (req, res) => {
 const deleteAuthController = async (req, res) => {
   try {
     const { authId } = req.params;
+    console.log('authId',authId)
     const user = req.user;
 
     if (!user) {
@@ -233,7 +234,7 @@ const deleteAuthController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
-
+console.log(`db_${selectedWorkspace}_auth`)
 
     const auth = await dbAutomations.get(authId).catch(() => null);
 

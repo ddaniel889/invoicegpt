@@ -1000,7 +1000,6 @@ const NewAgentComponent = ({
 
   const handleExit = () => {
     const shouldCloseOnly = !!setShowNewAgent;
-
     if (shouldCloseOnly) {
       setShowNewAgent(false);
     } else {
@@ -1013,7 +1012,8 @@ const NewAgentComponent = ({
         accounts: `/admin/accounts`,
         home: `/admin/home`,
       };
-
+      console.log('cerrandooo',shouldCloseOnly)
+      console.log('cerrandooo fatherNewAgent',fatherNewAgent)
       const route = routes[fatherNewAgent] || `/admin/chat/${id}`;
       navigate(route);
     }

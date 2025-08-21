@@ -735,6 +735,7 @@ const Automate = ({
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
+                      console.log('filteredAutomation',filteredAutomation)
                       return (
                         <>
                           <CardAutomate
@@ -748,7 +749,7 @@ const Automate = ({
                             name={filteredAutomation?.automateName}
                             nameTitle={card.inputValue}
                             image={filteredAutomation?.image}
-                            rol={filteredAutomation?.role}
+                            rol={card?.role || filteredAutomation?.role}
                             automationData={card}
                             isBorders={true}
                             last={i === dataFilter.length - 1}
@@ -761,6 +762,8 @@ const Automate = ({
                             setSelectedAutomateToDelete={
                               setSelectedAutomateToDelete
                             }
+                            allowDoubleClick={true}
+                            canSetEditingAutomation={true}
                             close={close}
                             setHideAutomate={setHideAutomate}
                             setRoleAutomate={setRoleAutomate}

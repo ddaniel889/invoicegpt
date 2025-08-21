@@ -41,6 +41,7 @@ const CustomAgent = ({
   const [filteredAgents, setFilteredAgents] = useState([]);
   const [selectedAgents, setSelectedAgents] = useState([]);
   const [showSearchResults, setShowSearchResults] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -79,7 +80,7 @@ const CustomAgent = ({
       dispatch(getAgentsByIds(configuration.agents));
     }
   }, [configuration._id])
-
+console.log('agents',agents)
   useEffect(() => {
     if (agents.success) {
       setFilteredAgents(agents.agents);
@@ -125,6 +126,17 @@ const CustomAgent = ({
     handleConfigurationChange('agents', agentIds);
   };
 
+  const handleSearchFocus = () => {
+    setIsSearchFocused(true);
+  };
+
+  const handleSearchBlur = () => {
+    // Pequeño delay para permitir que se procesen los clics en los resultados
+    setTimeout(() => {
+      setIsSearchFocused(false);
+    }, 200);
+  };
+
   return (
     <CustomAutomationsWrapper
       Icon={<IconAgent />}
@@ -164,21 +176,39 @@ const CustomAgent = ({
               placeholder="Buscar agente"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
+              onFocus={handleSearchFocus}
+              onBlur={handleSearchBlur}
             />
             <div className={styles.searchContainerShortcuts}>
               K
             </div>
           </div>
-          {(showSearchResults && filteredAgents?.length === 0) && (
-            <div className={styles.noResultsContainer}>
-              <span>
-                {t("noResults")}
-              </span>
-              <p>
-                {t("noResultsDescription")}
-              </p>
-            </div>
-          )}
+       {isSearchFocused && (
+         <div className={styles.customAgentsContainer}>
+           {(showSearchResults && filteredAgents?.length === 0) && (
+              <div className={styles.noResultsContainer}>
+                <span>
+                  {t("noResults")}
+                </span>
+                <p>
+                  {t("noResultsDescription")}
+                </p>
+              </div>
+            )}
+              {showSearchResults && filteredAgents?.length > 0 && (
+              <ul className={styles.searchContainerList}>
+                {filteredAgents?.map((item, index) => (
+                  <AgentItem 
+                    key={index} 
+                    agent={item} 
+                    onSelect={handleAgentSelect}
+                    isSelected={selectedAgents.some(selected => selected._id === item._id)}
+                  />
+                ))}
+              </ul>
+            )}
+         </div>
+       )}
           <ul className={styles.containerListAgents}>
             {selectedAgents?.map((item, index) => (
               <AgentItem 
@@ -189,18 +219,7 @@ const CustomAgent = ({
               />
             ))}
           </ul>
-          {showSearchResults && (
-            <ul className={styles.searchContainerList}>
-              {filteredAgents?.map((item, index) => (
-                <AgentItem 
-                  key={index} 
-                  agent={item} 
-                  onSelect={handleAgentSelect}
-                  isSelected={selectedAgents.some(selected => selected._id === item._id)}
-                />
-              ))}
-            </ul>
-          )}
+        
         </div>
       )}
     </CustomAutomationsWrapper>

@@ -358,6 +358,7 @@ console.log('weeks',weeks)
 											handleDateTask(newDate)
 										}
 										if (fromPopup) {
+											console.log('dayObj',dayObj)
 											setSelectedDay({
 												day: dayObj.day,
 												month: dayObj.month,

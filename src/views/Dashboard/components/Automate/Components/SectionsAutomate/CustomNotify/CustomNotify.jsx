@@ -175,6 +175,7 @@ const CustomNotify = ({
       <CustomAutomationsWrapper
         Icon={<CampanaBordes />}
         showContent={showContent.info1}
+        customCss={{overflow: "hidden"}}
       >
         <div
           className={styles.infoContainerWrapper}

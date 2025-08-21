@@ -61,6 +61,7 @@ const CalendarPopup = ({
 					</button>
 				</div>
 			</div>
+			{currentMonth}
 			<div className={styles.miniCalendarWrapper}>
 				<MiniCalendar
 					fromPopup={true}

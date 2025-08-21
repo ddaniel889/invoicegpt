@@ -12,6 +12,7 @@ const Button = ({
   actionCategory,
   fromWhere,
   filteredUserAutomationSelected,
+  rounded = false,
 }) => {
   const typeClasses = {
     green: styles.buttonTemplateGreen,
@@ -28,11 +29,12 @@ const Button = ({
       onClick={actionCategory ? () => actionCategory(true) : action}
       type="button"
       className={`${styles.buttonTemplate} ${typeClasses[type] || ""} ${filteredUserAutomationSelected ? styles.filteredUserAutomationSelected : ""}`}
-      style={
-        fromWhere
+      style={{
+        ...(fromWhere
           ? { background: "var(--white-background)", color: "var(--black-color)", border: "1px solid gray" }
-          : headerStyle
-      }
+          : headerStyle),
+        ...(rounded ? { borderRadius: "999px" } : {})
+      }}
       disabled={disabledOption}
     >
       {children}

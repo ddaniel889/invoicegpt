@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
 import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
@@ -14,10 +14,11 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
 import { ReactComponent as GreenClock } from "../../../../assets/WachtGreen.svg";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+import { MiniCalendar } from "../../../../screens/CalendarView/Calendar/event";
+import { CalendarContext, CalendarContextProvider } from "../../../../screens/CalendarView/CalendarContext";
+import CalendarPopup from "../../../../screens/CalendarView/Calendar/components/CalendarPopup";
 
-
-
-const FilterInfoDateKey = ({
+const FilterInfoDateKeyComponent = ({
   configuration,
   handleConfigurationChange,
   formAutomateContainerRef,
@@ -35,6 +36,44 @@ const FilterInfoDateKey = ({
   const [showContent, setShowContent] = useState({
     info9: false,
   });
+
+  const startDateRef = useRef(null);
+  const endDateRef = useRef(null);
+
+  // Cerrar calendarios cuando se haga clic fuera
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (startDateRef.current && !startDateRef.current.contains(event.target)) {
+        setShowStartDate(false);
+      }
+      if (endDateRef.current && !endDateRef.current.contains(event.target)) {
+        setShowEndDate(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const {
+		selectedDate,
+		setTodayAsSelectedDate,
+		calendar,
+		setCalendar,
+		handleCalendar,
+		handleCellClick,
+		goToActualWeek,
+		currentTimelineDate,
+		goToActualMonth,
+		actualWeek,
+		formattedMonth,
+		handlePreviousMonth,
+		handleNextMonth,
+		currentYear,
+		currentMonth,
+	} = useContext(CalendarContext)
 
   const handleSetShowContent = (infoNumber) => {
     setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
@@ -77,6 +116,8 @@ const FilterInfoDateKey = ({
   const [startDate, setStartDate] = useState("");
   const startDateInputRef = useRef(null);
   const [showStartDate, setShowStartDate] = useState(false);
+  const [selectedStartDay, setSelectedStartDay] = useState(null);
+  
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
       startDateInputRef.current.showPicker(); 
@@ -86,11 +127,82 @@ const FilterInfoDateKey = ({
   const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
   const [showEndDate, setShowEndDate] = useState(false);
+  const [selectedEndDay, setSelectedEndDay] = useState(null);
+  
+  // Estados para navegación del calendario
+  const [calendarYear, setCalendarYear] = useState(currentYear);
+  const [calendarMonth, setCalendarMonth] = useState(currentMonth);
+  
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
       endDateInputRef.current.showPicker();
     }
   };
+
+  const handleCalendarPreviousMonth = () => {
+    if (calendarMonth === 0) {
+      setCalendarMonth(11);
+      setCalendarYear(calendarYear - 1);
+    } else {
+      setCalendarMonth(calendarMonth - 1);
+    }
+  };
+
+  const handleCalendarNextMonth = () => {
+    if (calendarMonth === 11) {
+      setCalendarMonth(0);
+      setCalendarYear(calendarYear + 1);
+    } else {
+      setCalendarMonth(calendarMonth + 1);
+    }
+  };
+
+  // Resetear calendario cuando se abre
+  const handleOpenStartCalendar = () => {
+    setCalendarYear(currentYear);
+    setCalendarMonth(currentMonth);
+    setShowStartDate(!showStartDate);
+  };
+
+  const handleOpenEndCalendar = () => {
+    setCalendarYear(currentYear);
+    setCalendarMonth(currentMonth);
+    setShowEndDate(!showEndDate);
+  };
+
+  const handleStartDateSelect = (date) => {
+    console.log('date controller',date)
+    const formattedDate = `${date.day}/${date.month}/${date.year}`
+    // formattedDate
+    setStartDate(formattedDate);
+    handleConfigurationChange("startDate", formattedDate);
+    setShowStartDate(false);
+  };
+
+  const handleEndDateSelect = (date) => {
+    const formattedDate = `${date.day}/${date.month}/${date.year}`
+    setEndDate(formattedDate);
+    console.log('formattedDate',formattedDate)
+    handleConfigurationChange("endDate", formattedDate);
+    setShowEndDate(false);
+  };
+console.log('configuration',configuration)
+  // Efecto para manejar la selección de fecha inicial
+  useEffect(() => {
+    if (selectedStartDay && selectedStartDay.month === 'current') {
+      handleStartDateSelect(selectedStartDay);
+      setSelectedStartDay(null);
+    }
+  }, [selectedStartDay]);
+  console.log('selectedEndDay',selectedEndDay)
+
+  // Efecto para manejar la selección de fecha final
+  useEffect(() => {
+    if (selectedEndDay && selectedEndDay.month === 'current') {
+      handleEndDateSelect(selectedEndDay);
+      setSelectedEndDay(null);
+    }
+  }, [selectedEndDay]);
 
   useEffect(() => {
     if (
@@ -617,10 +729,10 @@ const FilterInfoDateKey = ({
                 <div
                   className={styles.quantityContent}
                   style={{ position: "relative" }}
-                  onClick={() => setShowStartDate(!showStartDate)}
+                  ref={startDateRef}
                 >
                   <label
-                    onClick={handleLabelClickStartDate}
+                    onClick={handleOpenStartCalendar}
                     style={{
                       cursor: "pointer",
                       width: "100%",
@@ -636,35 +748,29 @@ const FilterInfoDateKey = ({
                   >
                     {startDate ? startDate : t("from")}
                   </label>
-                  <input
-                    ref={startDateInputRef}
-                    id="startDate"
-                    type="date"
-                    onChange={(e) => {
-                      setStartDate(e.target.value);
-                      handleConfigurationChange("startDate", e.target.value);
-                    }}
-                    value={startDate}
-                    style={{
-                      position: "absolute",
-                      top: "100%", 
-                      left: "0",
-                      width: "1px", 
-                      height: "1px",
-                      opacity: 0,
-                      pointerEvents: "none", 
-                    }}
-                  />
+                  {showStartDate && (
+                    <div className={styles.miniMap}>
+                      <CalendarPopup
+ 							selectedDay={selectedStartDay}
+ 							setSelectedDay={setSelectedStartDay}
+ 							onClose={() => setShowStartDate(false)}
+ 							currentYear={calendarYear}
+ 							setCurrentYear={setCalendarYear}
+ 							currentMonth={calendarMonth}
+ 							setCurrentMonth={setCalendarMonth}
+ 						/>
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div
                 className={styles.quantityContent}
                 style={{ position: "relative" }}
-                onClick={() => setShowEndDate(!showEndDate)}
+                ref={endDateRef}
               >
                 <label
-                  onClick={handleLabelClickEndDate}
+                  onClick={handleOpenEndCalendar}
                   style={{
                     cursor: "pointer",
                     width: "100%",
@@ -680,27 +786,22 @@ const FilterInfoDateKey = ({
                 >
                   {endDate ? endDate : t("until")}
                 </label>
-                <input
-                  ref={endDateInputRef}
-                  id="endDate"
-                  type="date"
-                  min={startDate}
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
-                    handleConfigurationChange("endDate", e.target.value);
-                  }}
-                  value={endDate}
-                  style={{
-                    position: "absolute",
-                    top: "100%", 
-                    left: "0",
-                    width: "1px", 
-                    height: "1px",
-                    opacity: 0,
-                    pointerEvents: "none", 
-                  }}
-                  onBlur={() => setShowEndDate(false)}
-                />
+                {showEndDate && (
+                  <div className={styles.miniMap}>
+                    <CalendarPopup
+ 							selectedDay={selectedEndDay}
+ 							setSelectedDay={(date) => {
+                console.log('date',date)
+                setSelectedEndDay(date)
+              }} 
+ 							onClose={() => setShowEndDate(false)}
+ 							currentYear={calendarYear}
+ 							setCurrentYear={setCalendarYear}
+ 							currentMonth={calendarMonth}
+ 							setCurrentMonth={setCalendarMonth}
+ 						/>
+                  </div>
+                )}
               </div>
             </span>
           ) : (
@@ -793,6 +894,14 @@ const FilterInfoDateKey = ({
 
       </div>
     </CustomAutomationsWrapper>
+  );
+};
+
+const FilterInfoDateKey = (props) => {
+  return (
+    <CalendarContextProvider>
+      <FilterInfoDateKeyComponent {...props} />
+    </CalendarContextProvider>
   );
 };
 

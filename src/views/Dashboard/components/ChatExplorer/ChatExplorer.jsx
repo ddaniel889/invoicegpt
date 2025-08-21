@@ -489,14 +489,14 @@ const ChatExplorer = ({
 
 
   useEffect(() => {
-    if ((chatId || agentId) && workspaceSelected) {
+    // Solo ejecutar cuando cambie el workspace, no por chatId o agentId
+    if (workspaceSelected) {
       dispatch(setSelectedAgent(null));
       localStorage.removeItem("selectedAgentId");
       localStorage.removeItem("selectedChatId");
-
       navigate('/admin/chat');
     }
-  }, [workspaceSelected, chatId, agentId]);
+  }, [workspaceSelected]);
 
   const handleTogglePinned = async (agentId, currentPinned = false, agent) => {
     if (!token) {

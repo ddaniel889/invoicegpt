@@ -48,7 +48,9 @@ const CardAutomate = ({
   selectAutomate,
   handleShowContentAutomate,
   showDeleteButton = true,
-  editAutomate
+  editAutomate,
+  allowDoubleClick = false,
+  canSetEditingAutomation = false
 }) => {
   const [t] = useTranslation("Preview");
 
@@ -213,103 +215,206 @@ const CardAutomate = ({
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
 
+  // Función para manejar clic simple y doble clic
+  const handleCardClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Establecer que NO se está editando por defecto (clic simple)
+    // Solo si se permite ejecutar setIsEditingAutomation
+    if (canSetEditingAutomation) {
+      dispatch(setIsEditingAutomation('chat'));
+    }
+    
+    const automateWithLabels = {
+      ...automateSelected,
+      labels: [
+        {
+          name: "",
+          conditions: [
+            {
+              title: "",
+              description: "",
+            },
+          ],
+          newCondition: {
+            title: "",
+            description: "",
+          },
+          filters: [
+            {
+              id: Date.now(),
+              conditionCurrency: {
+                title: "",
+                description: "",
+              },
+              conditionOperator: "CONTAINS",
+              conditionValue: "",
+              type: "Condition",
+            },
+          ],
+        },
+      ],
+    };
+
+    if (selectAutomate) {
+      selectAutomate(automationData)
+      return
+    }
+    console.log('rol',rol)
+    setRoleAutomate && setRoleAutomate(rol)
+    dispatch(setRoleAutomateSlice(rol))
+
+    onCardClick && onCardClick(id)
+    if (fromPanel) {
+      available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate(type, automateWithLabels)
+      if (automationData.id && window.location.search) {
+
+        addFilterPath()
+        setTimeout(() => {
+
+          window.history.pushState(
+            {},
+            "",
+            `${window.location.pathname}?automation=${automationData.id}`
+          );
+        }, 300)
+      } else {
+        window.history.pushState(
+          {},
+          "",
+          `${window.location.pathname}`
+        );
+
+      }
+    } else {
+
+      if (!labelsNames && available) {
+        typeContent ? typeContent(type, automationData) :
+          handleShowContentAutomate(type, automationData)
+      } else {
+        action && action();
+      }
+
+      if (fromWhere === "selectedAutomate") {
+        dispatch(setAutomateSelected(automationData));
+        addFilterPath()
+
+        setTimeout(() => {
+
+          window.history.pushState(
+            {},
+            "",
+            `${window.location.pathname}?automation=${automationData.id}`
+          );
+        }, 300)
+      }
+    }
+  };
+
+  // Función para manejar doble clic
+  const handleCardDoubleClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Establecer que SÍ se está editando (doble clic)
+    // Solo si se permite ejecutar setIsEditingAutomation
+    if (canSetEditingAutomation) {
+      dispatch(setIsEditingAutomation('setting'));
+    }
+    
+    const automateWithLabels = {
+      ...automateSelected,
+      labels: [
+        {
+          name: "",
+          conditions: [
+            {
+              title: "",
+              description: "",
+            },
+          ],
+          newCondition: {
+            title: "",
+            description: "",
+          },
+          filters: [
+            {
+              id: Date.now(),
+              conditionCurrency: {
+                title: "",
+                description: "",
+              },
+              conditionOperator: "CONTAINS",
+              conditionValue: "",
+              type: "Condition",
+            },
+          ],
+        },
+      ],
+    };
+
+    if (selectAutomate) {
+      selectAutomate(automationData)
+      return
+    }
+
+    setRoleAutomate && setRoleAutomate(rol)
+    dispatch(setRoleAutomateSlice(rol))
+
+    onCardClick && onCardClick(id)
+    if (fromPanel) {
+      available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate(type, automateWithLabels)
+      if (automationData.id && window.location.search) {
+
+        addFilterPath()
+        setTimeout(() => {
+
+          window.history.pushState(
+            {},
+            "",
+            `${window.location.pathname}?automation=${automationData.id}`
+          );
+        }, 300)
+      } else {
+        window.history.pushState(
+          {},
+          "",
+          `${window.location.pathname}`
+        );
+
+      }
+    } else {
+
+      if (!labelsNames && available) {
+        typeContent ? typeContent(type, automationData) :
+          handleShowContentAutomate(type, automationData)
+      } else {
+        action && action();
+      }
+
+      if (fromWhere === "selectedAutomate") {
+        dispatch(setAutomateSelected(automationData));
+        addFilterPath()
+
+        setTimeout(() => {
+
+          window.history.pushState(
+            {},
+            "",
+            `${window.location.pathname}?automation=${automationData.id}`
+          );
+        }, 300)
+      }
+    }
+  };
+
 
   return (
     <React.Fragment key={id}>
       <div
-        onClick={(e) => {
-          // Establecer que NO se está editando
-          dispatch(setIsEditingAutomation('chat'));
-          
-          const automateWithLabels = {
-            ...automateSelected,
-            labels: [
-              {
-                name: "",
-                conditions: [
-                  {
-                    title: "",
-                    description: "",
-                  },
-                ],
-                newCondition: {
-                  title: "",
-                  description: "",
-                },
-                filters: [
-                  {
-                    id: Date.now(),
-                    conditionCurrency: {
-                      title: "",
-                      description: "",
-                    },
-                    conditionOperator: "CONTAINS",
-                    conditionValue: "",
-                    type: "Condition",
-                  },
-                ],
-              },
-            ],
-          };
-
-
-          e.preventDefault();
-          e.stopPropagation();
-          if (selectAutomate) {
-            selectAutomate(automationData)
-            return
-          }
-
-          setRoleAutomate && setRoleAutomate(rol)
-          dispatch(setRoleAutomateSlice(rol))
-
-          onCardClick && onCardClick(id)
-          if (fromPanel) {
-            available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate(type, automateWithLabels)
-            if (automationData.id && window.location.search) {
-
-              addFilterPath()
-              setTimeout(() => {
-
-                window.history.pushState(
-                  {},
-                  "",
-                  `${window.location.pathname}?automation=${automationData.id}`
-                );
-              }, 300)
-            } else {
-              window.history.pushState(
-                {},
-                "",
-                `${window.location.pathname}`
-              );
-
-            }
-          } else {
-
-            if (!labelsNames && available) {
-              typeContent ? typeContent(type, automationData) :
-                handleShowContentAutomate(type, automationData)
-            } else {
-              action && action();
-            }
-
-            if (fromWhere === "selectedAutomate") {
-              dispatch(setAutomateSelected(automationData));
-              addFilterPath()
-
-              setTimeout(() => {
-
-                window.history.pushState(
-                  {},
-                  "",
-                  `${window.location.pathname}?automation=${automationData.id}`
-                );
-              }, 300)
-
-            }
-          }
-        }}
+        onClick={handleCardClick}
+        {...(allowDoubleClick && { onDoubleClick: handleCardDoubleClick })}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
         ${isActive ? styles.content_active : ""}
