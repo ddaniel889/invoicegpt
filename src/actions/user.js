@@ -1878,11 +1878,12 @@ export const deleteVariableTableData = createAsyncThunk(
   "user/delete-variable-table-data",
   async ({ tableId, mainId, data }, { rejectWithValue }) => {
     try {
+      console.log('entra en la funcion deleteVariableTableData')
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const response = await apiBackend.put(`/user/delete-variable-table-data`, {
+    await apiBackend.put(`/user/delete-variable-table-data`, {
         tableId, mainId, data
       }, {
         headers: {
@@ -1890,7 +1891,7 @@ export const deleteVariableTableData = createAsyncThunk(
         },
       });
 
-      return response.data;
+    
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);

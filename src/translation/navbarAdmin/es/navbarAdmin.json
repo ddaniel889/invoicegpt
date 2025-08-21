@@ -218,6 +218,8 @@
   "deleteChatDescription": "Si eliminas tus chats, perderás todas las conversaciones y sus historiales asociados." ,
   "deleteTableTitle": "Eliminar tabla",
   "deleteTableDescription": "Si eliminas la tabla, se perderán todos los datos vinculados, como información financiera, proveedor e insumo." ,
+  "deleteParameterGlobalTitle": "Eliminar parámetro global",
+  "deleteParameterGlobalDescription": "¿Estás seguro de que deseas eliminar este parámetro global?",
   "deleteContactDescription": "Si eliminas tus contactos, perderás toda la información guardada de ellos, incluyendo nombres, correos y métodos de pagos.",
   "deleteAssetDescription": "Si eliminas tus activos, se perderán todos los datos vinculados, como información financiera, proveedor e insumo.",
   "deleteAccountDescription": "Si desactivas tu cuenta, perderás temporalmente el acceso a la plataforma. Podrás volver a activarla iniciando sesión nuevamente.",

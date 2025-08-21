@@ -4,6 +4,7 @@ import styles from './WorkflowComponent.module.css';
 
 import CustomAgent from '../SectionsAutomate/CustomAgent/CustomAgent'
 
+
 import FileInputNotification from '../FileInput/Notification'
 import SaveProcessDocument from '../../../SaveProcessDocument/SaveProcessDocument';
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
@@ -14,6 +15,7 @@ import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
 import SelectInfoToProcessWorkflow from '../SelectInfoToProcessWorkflow/SelectInfoToProcessWorkflow';
 
 import ConfigDataKey from '../SectionsAutomate/selectInfoToProcces/ConfigDataKey';
+
 
 import HeaderFormsComponent from '../../../HeadersFormsComponent/HeaderFormsComponent';
 import ChatAutomate from '../AutomateCreateIn/ChatAutomate/ChatAutomate';

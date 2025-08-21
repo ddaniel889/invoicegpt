@@ -4530,25 +4530,165 @@ const updateVariableTableDataController = async (req, res) => {
         }      
       })
 
-       let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.addParameter.id)
-          console.log('newHeaders', newHeaders)
-        newHeaders = newHeaders.map(variable => 
-         {
-            return {key: variable.name,
-              label: variable.name,
-              selected: false,
-              title: variable.name,
-              type: "",
+      // Reconstruir headers visibles
+      let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.addParameter.id)
+      newHeaders = newHeaders.map(variable => ({
+        key: variable.name,
+        label: variable.name,
+        selected: false,
+        title: variable.name,
+        type: "",
+      }))
+      doc.headers = newHeaders
+
+      // Reordenar bloque por category manteniendo posición
+      try {
+        const targetVar = doc.variables.find(v => v && v.id === data.addParameter.id);
+        const categoryCode = targetVar && targetVar.category;
+        if (categoryCode) {
+          let startIndex = doc.variables.findIndex(v => v && v.category === categoryCode);
+          if (startIndex !== -1) {
+            let endIndex = startIndex;
+            while (
+              endIndex + 1 < doc.variables.length &&
+              doc.variables[endIndex + 1] &&
+              doc.variables[endIndex + 1].category === categoryCode
+            ) {
+              endIndex++;
             }
 
-         })
+            const group = doc.variables.slice(startIndex, endIndex + 1);
+            const rankHidden = (v) => {
+              if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
+                return v.hidden === false ? 0 : 1;
+              }
+              return 2;
+            };
+            group.sort((a, b) => rankHidden(a) - rankHidden(b));
 
-        // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
-        doc.headers = newHeaders
-        console.log('newHeaders dentro del else', newHeaders)
+            doc.variables = [
+              ...doc.variables.slice(0, startIndex),
+              ...group,
+              ...doc.variables.slice(endIndex + 1)
+            ];
+          }
+        }
+      } catch (err) {
+        console.error('Error reordenando grupo por categoría (addParameter):', err);
+      }
 
+    }
+    else if(data.hasOwnProperty("editParameter")){
+      let newHeaders = [...doc.headers]
+      const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
 
+      if(variableToEdit.hasOwnProperty("category") && variableToEdit.hidden === false){
 
+       newHeaders = doc.headers.map(header =>{
+
+        if(header.key == variableToEdit.name){
+          return {
+            ...header,
+            label: data.editParameter.name,
+            key: data.editParameter.name,
+            title: data.editParameter.name,
+          }
+          }
+          return header
+        })
+      }
+
+      doc.variables.forEach(variable => {
+        if(variable.id === data.editParameter.id){
+          variable.name = data.editParameter.name
+        }
+      })
+
+      doc.headers = newHeaders
+    }
+    else if(data.hasOwnProperty("reorderParameters")){
+      const proposed = Array.isArray(data.reorderParameters.newParameters) ? data.reorderParameters.newParameters : [];
+
+      // Preparar estructuras auxiliares
+      const codeToChildren = new Map();
+      for (const item of proposed) {
+        if (item && item.category) {
+          const arr = codeToChildren.get(item.category) || [];
+          arr.push(item);
+          codeToChildren.set(item.category, arr);
+        }
+      }
+
+      const rankHidden = (v) => {
+        if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
+          return v.hidden === false ? 0 : 1; // false primero, true después
+        }
+        return 2; // sin propiedad hidden al final
+      };
+
+      // Re-componer lista respetando:
+      // - orden de aparición del padre (objeto con 'code') en 'proposed'
+      // - hijos (category == code) ordenados por hidden
+      // - orfanos (sin code ni category) en su lugar de primera aparición
+      const recomposed = [];
+      const visitedCodes = new Set();
+      const visitedIds = new Set();
+
+      const idToItem = new Map();
+      for (const item of proposed) if (item && item.id) idToItem.set(item.id, item);
+
+      for (const item of proposed) {
+        if (!item) continue;
+        if (Object.prototype.hasOwnProperty.call(item, 'code')) {
+          const code = item.code;
+          if (!visitedCodes.has(code)) {
+            recomposed.push(item);
+            visitedIds.add(item.id);
+            visitedCodes.add(code);
+
+            const children = (codeToChildren.get(code) || []).slice().sort((a, b) => rankHidden(a) - rankHidden(b));
+            for (const child of children) {
+              if (child && !visitedIds.has(child.id)) {
+                recomposed.push(child);
+                visitedIds.add(child.id);
+              }
+            }
+          }
+        } else if (!Object.prototype.hasOwnProperty.call(item, 'category')) {
+          // Orfano
+          if (!visitedIds.has(item.id)) {
+            recomposed.push(item);
+            visitedIds.add(item.id);
+          }
+        } else {
+          // Es hijo, se añadirá cuando aparezca su padre. Si el padre no aparece, lo tratamos después.
+        }
+      }
+
+      // Si quedan hijos sin padre visitado, agruparlos por category al final según prioridad
+      for (const [code, children] of codeToChildren.entries()) {
+        const anyChildNotVisited = children.some(ch => ch && !visitedIds.has(ch.id));
+        if (anyChildNotVisited) {
+          const sorted = children.slice().sort((a, b) => rankHidden(a) - rankHidden(b));
+          for (const ch of sorted) {
+            if (ch && !visitedIds.has(ch.id)) {
+              recomposed.push(ch);
+              visitedIds.add(ch.id);
+            }
+          }
+        }
+      }
+
+      doc.variables = recomposed;
+
+      // Reconstruir headers conforme al nuevo orden de variables
+      const headerByKey = new Map(doc.headers.map(h => [h.key, h]));
+      const newHeaders = [];
+      for (const variable of doc.variables) {
+        const h = headerByKey.get(variable.name);
+        if (h) newHeaders.push(h);
+      }
+      doc.headers = newHeaders;
     }
 
     else if(data.hasOwnProperty("hidden")){
@@ -4557,15 +4697,15 @@ const updateVariableTableDataController = async (req, res) => {
           variable.hidden = data.hidden
         }      
       })
-      console.log('data.hidden', data.hidden)
+      // console.log('data.hidden', data.hidden)
       if(data.hidden){
-        console.log('doc.headers', doc.headers)
+        // console.log('doc.headers', doc.headers)
         const newHeaders = doc.headers.filter(header => header.key !== data.parameter.name)
         doc.headers = newHeaders
-        console.log('newHeaders dentro del if', newHeaders)
+        // console.log('newHeaders dentro del if', newHeaders)
       } else {
         let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.parameter.id)
-          console.log('newHeaders', newHeaders)
+          // console.log('newHeaders', newHeaders)
         newHeaders = newHeaders.map(variable => 
          {
             return {key: variable.name,
@@ -4579,7 +4719,43 @@ const updateVariableTableDataController = async (req, res) => {
 
         // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
         doc.headers = newHeaders
-        console.log('newHeaders dentro del else', newHeaders)
+        // console.log('newHeaders dentro del else', newHeaders)
+      }
+
+      // Reordenar bloque con misma categoría manteniendo su posición original
+      try {
+        const targetVar = doc.variables.find(v => v && v.id === data.parameter.id);
+        const categoryCode = targetVar && targetVar.category;
+        if (categoryCode) {
+          let startIndex = doc.variables.findIndex(v => v && v.category === categoryCode);
+          if (startIndex !== -1) {
+            let endIndex = startIndex;
+            while (
+              endIndex + 1 < doc.variables.length &&
+              doc.variables[endIndex + 1] &&
+              doc.variables[endIndex + 1].category === categoryCode
+            ) {
+              endIndex++;
+            }
+
+            const group = doc.variables.slice(startIndex, endIndex + 1);
+            const rankHidden = (v) => {
+              if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
+                return v.hidden === false ? 0 : 1; // false primero, true después
+              }
+              return 2; // sin propiedad hidden al final
+            };
+            group.sort((a, b) => rankHidden(a) - rankHidden(b));
+
+            doc.variables = [
+              ...doc.variables.slice(0, startIndex),
+              ...group,
+              ...doc.variables.slice(endIndex + 1)
+            ];
+          }
+        }
+      } catch (err) {
+        console.error('Error reordenando grupo por categoría (hidden):', err);
       }
     }
 
@@ -4598,11 +4774,14 @@ const updateVariableTableDataController = async (req, res) => {
 const createVariableTableDataController = async (req, res) => {
   try {
 
-    // console.log('entra en el createVariableTableDataController')
+    console.log('entra en el createVariableTableDataController')
     // console.log('req.body', req.body)
     const { tableId, mainId, parameter } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
+    console.log('tableId', tableId)
+    console.log('mainId', mainId)
+    console.log('parameter', parameter)
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
@@ -4617,15 +4796,62 @@ const createVariableTableDataController = async (req, res) => {
 
 
     if(parameter.hasOwnProperty("code")){
-      doc.variables.push(parameter);
+      console.log('entra en el if de code')
+      doc.variables.unshift(parameter);
         }else if (doc?.variables?.length > 0) {
           const newParameter = {
             ...parameter,
             category: doc?.variables[0]?.code
           }
+          if(newParameter.hasOwnProperty("hidden")){
+            delete newParameter.hidden
+          }
          const newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+
+
+
+
+
+         
         doc.variables = newVariables
+
+        // Reordenar bloque con misma categoría manteniendo su posición original
+        try {
+          const categoryCode = newParameter.category;
+          if (categoryCode) {
+            let startIndex = doc.variables.findIndex(v => v && v.category === categoryCode);
+            if (startIndex !== -1) {
+              let endIndex = startIndex;
+              while (
+                endIndex + 1 < doc.variables.length &&
+                doc.variables[endIndex + 1] &&
+                doc.variables[endIndex + 1].category === categoryCode
+              ) {
+                endIndex++;
+              }
+
+              const group = doc.variables.slice(startIndex, endIndex + 1);
+              const rankHidden = (v) => {
+                if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
+                  return v.hidden === false ? 0 : 1; // false primero, true después
+                }
+                return 2; // sin propiedad hidden al final
+              };
+              group.sort((a, b) => rankHidden(a) - rankHidden(b));
+
+              doc.variables = [
+                ...doc.variables.slice(0, startIndex),
+                ...group,
+                ...doc.variables.slice(endIndex + 1)
+              ];
+            }
+          }
+        } catch (err) {
+          console.error('Error reordenando grupo por categoría:', err);
         }
+        }
+
+
     await db.insert(doc);
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: doc });
@@ -4727,6 +4953,7 @@ const SearchHistoryInput = async (req, res) => {
   }
 };
 const deleteVariableTableDataController = async (req, res) => {
+  console.log('entra en la funcion deleteVariableTableDataController')
   try {
     const { tableId, mainId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
@@ -4741,14 +4968,41 @@ const deleteVariableTableDataController = async (req, res) => {
 
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
-    
-    // Preservar el _rev del documento original y combinar con los nuevos datos
-    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
-    const updatedDoc = { ...doc, ...dataWithoutRev };
-    
-    await db.insert(updatedDoc);
 
-    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+    const deletedVariable = doc.variables.find(variable => variable.id === data.id)
+    // console.log('deletedVariable', deletedVariable)
+    // console.log('doc.variables', doc.variables)
+    // console.log('data', data)
+    if(deletedVariable.hasOwnProperty("code")){
+
+      // eliminar categoria y sus variables
+      const variablesToDelete = doc.variables.filter(variable =>  variable.category === deletedVariable.code)
+      doc.variables = doc.variables.filter(variable => variable.id !== data.id && variable.category !== deletedVariable.code)
+
+      //eliminar las varaibles que estaban en variables de headers
+      doc.headers = doc.headers.filter(header => !variablesToDelete.some(variable => variable.name === header.key))
+
+
+
+
+      //eliminar categoria y reasignar las variables a la categoria padre
+      // doc.variables = doc.variables.filter(variable => variable.id !== data.id)
+      // const newFatherCategory = doc.variables.find(variable => variable.code)
+      // const variablesToChange = doc.variables.filter(variable => variable.category === deletedVariable.code)
+      // variablesToChange.forEach(variable => {
+      //   variable.category = newFatherCategory.code
+      // })
+      // doc.variables = doc.variables.filter(variable => variable.category !== deletedVariable.code)
+      // doc.variables = [doc.variables[0], ...variablesToChange, ...doc.variables.slice(1)]
+      // console.log('doc.variables', doc.variables)
+    }else{
+      doc.variables = doc.variables.filter(variable => variable.id !== data.id)
+      doc.headers = doc.headers.filter(header => header.key !== deletedVariable.name)
+    }
+    await db.insert(doc);
+    
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', });
 
   } catch (error) {
     console.error('Error al actualizar fila de tabla:', error);

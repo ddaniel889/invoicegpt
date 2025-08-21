@@ -10,6 +10,7 @@ import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBorde
 
 import EmailConfiguration from "../SectionsAutomate/EmailConfiguration/EmailConfiguration";
 
+
 import { useTranslation } from "react-i18next";
 
 const FileInputNotification = ({
