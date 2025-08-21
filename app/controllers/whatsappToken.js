@@ -10,7 +10,7 @@ const createWhatsappTokenController = async (req, res) => {
   const { userId, deviceId } = req.body;
   const user = req.user;
   const id = user._id.split("_").pop();
-
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
   if (!userId || !deviceId) {
     return res
@@ -21,7 +21,7 @@ const createWhatsappTokenController = async (req, res) => {
   const docId = `whatsapp_${userId}_${deviceId}`;
 
   try {
-    const dbAuth = await connectDB(`db_${id}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     let deviceDoc = null;
 
@@ -339,7 +339,8 @@ const createWhatsappTokenController = async (req, res) => {
 
 const getUserDevicesController = async (req, res) => {
   const { userId } = req.params;
-
+  const user = req.user;
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   const id = userId.split("_").pop();
 
 
@@ -350,7 +351,7 @@ const getUserDevicesController = async (req, res) => {
   }
 
   try {
-    const dbAuth = await connectDB(`db_${id}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const result = await dbAuth.find({
       selector: {
@@ -385,7 +386,8 @@ const getUserDevicesController = async (req, res) => {
 
 const disconnectDeviceController = async (req, res) => {
   const { userId, deviceId } = req.params;
-
+  const user = req.user;
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   if (!userId || !deviceId) {
     return res
       .status(400)
@@ -399,7 +401,7 @@ const disconnectDeviceController = async (req, res) => {
   ); 
 
   try {
-    const dbAuth = await connectDB(`db_${userId}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     let currentDoc;
     try {
@@ -462,7 +464,8 @@ const disconnectDeviceController = async (req, res) => {
 
 const sendWhatsappMessageController = async (req, res) => {
   const { userId, deviceId, phoneNumber, message } = req.body;
-
+  const user = req.user;
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   if (!userId || !deviceId || !phoneNumber || !message) {
     return res.status(400).json({
       error:
@@ -479,7 +482,7 @@ const sendWhatsappMessageController = async (req, res) => {
   let client = null; 
 
   try {
-    const dbAuth = await connectDB(`db_${userId}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     let deviceDoc;
     try {
@@ -607,7 +610,7 @@ const getChatDetailsController = async (req, res) => {
   let client = null; 
   let allChats = []; 
   let docId;
-  
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAutomate = await connectDB("db_automations");
     const automation = await dbAutomate.get(automationId);
@@ -639,7 +642,7 @@ const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
 
 
 
-    const dbAuth = await connectDB(`db_${idUserAuth}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
     let deviceDoc;
     try {
       deviceDoc = await dbAuth.get(docId);

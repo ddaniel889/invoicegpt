@@ -10,7 +10,8 @@ import ImageIcon from "../../assets/imageIcon.svg";
 import Button from "../Button/Button";
 import HeaderFormsComponent from "../HeadersFormsComponent/HeaderFormsComponent";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import MiniWordDocs from "../Automate/Components/TelamatelFormAutomate-delete/MiniWordDocs/MiniWordDocs";
+import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
+
 import ModalAddConnectionGmail from "../Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
 import { getAuth } from "../../../../actions/automate";
 import { useDispatch } from "react-redux";
@@ -268,11 +269,11 @@ const SendEmailModal = ({
               }
             />
 
-            <MiniWordDocs
+            {/* <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
               autoResize={true}
-            />
+            /> */}
           </div>
         </div>
         <div className={styles.addFileEmail}>

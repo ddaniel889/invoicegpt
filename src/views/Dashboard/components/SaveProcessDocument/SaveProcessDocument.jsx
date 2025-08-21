@@ -147,7 +147,7 @@ const SaveProcessDocument = ({
             fromImport={"fromImport"}
           />
         </div>
-        <div
+        {/* <div
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
           <p style={{ marginBottom: "10px" }} className={styles.formLabel}>
@@ -174,7 +174,7 @@ const SaveProcessDocument = ({
             }
             formAutomateContainerRef={formAutomateContainerRef}
           />
-        </div>
+        </div> */}
         <CustomAutomationsWrapper
           Icon={<TtWhite />}
           showContent={showContent.info2}

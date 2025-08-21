@@ -96,6 +96,7 @@ getTokensController,
   SearchHistoryInput,
   createTableWithInitialDataController,
   deleteAllTablesAndTableDataController,
+  exportTableController,
   selectedWorkspace,
   updateVariableTableDataController,
   createVariableTableDataController,
@@ -221,10 +222,11 @@ userManagerRouter
   .post("/refresh-table-info", authenticateToken, refreshTableInfoController )
   .post("/delete-table", authenticateToken, deleteTableController )
   .post("/delete-all-tables", authenticateToken, deleteAllTablesAndTableDataController )
+  .post("/export-table", authenticateToken, exportTableController )
   
   .post("/saveSearchHistory", authenticateToken, saveSearchHistory )
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
-  .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController );
+  .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
 
  
 module.exports = userManagerRouter;

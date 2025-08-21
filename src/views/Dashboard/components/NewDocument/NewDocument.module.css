@@ -48,6 +48,9 @@
     display: flex;
     gap: 26px;
     align-items: center;
+    p {
+        margin: 0px;
+    }
 }
 
 .containerModal button {
