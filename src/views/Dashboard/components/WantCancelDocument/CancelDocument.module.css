@@ -5,8 +5,8 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
-  background: var(--white-background);
+  border: 1px solid var(--db-background);
+  background: var(--white-color);
   width: 70%;
   margin: 20px auto;
   color: #38343d;

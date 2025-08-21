@@ -3,7 +3,7 @@
   height: 100%;
   margin: 0 auto;
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--db-background);
   background: #fff;
   padding: 8px 20px 20px 20px;
   box-sizing: border-box;
@@ -70,9 +70,9 @@
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: var(--_75-color);
+        color: var(--_67-color);
         min-height: 21px !important;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         border-radius: 5px;
         font-family: "Inter", sans-serif;
         box-sizing: border-box;
@@ -102,9 +102,9 @@
       outline: none;
       font-size: 14px;
       font-weight: 400;
-      color: var(--_75-color);
+      color: var(--_67-color);
       min-height: 21px !important;
-      background-color: var(--f4-background);
+      background-color: var(--f5-background);
       border-radius: 5px;
       font-family: "Inter", sans-serif;
       box-sizing: border-box;
@@ -117,7 +117,7 @@
         outline: none;
       }
       input::placeholder {
-        color: var(--_71717a-color);
+        color: var(--_67-color);
       }
     }
   }
@@ -133,8 +133,8 @@
       color: #c5c5c5;
     }
     .activeMerge {
-      fill: var(--_16c098-background);
-      color: var(--_16c098-background);
+      fill: var(--_10a37f-background);
+      color: var(--_10a37f-background);
     }
   }
 
@@ -159,7 +159,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: var(--c-background);
+    background-color: var(--ed-background);
     transition: 0.4s;
     border-radius: 24px;
   }
@@ -171,13 +171,13 @@
     width: 20px;
     left: 2px;
     bottom: 2px;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     transition: 0.4s;
     border-radius: 50%;
   }
 
   input:checked + .slider {
-    background-color: var(--_16c098-background);
+    background-color: var(--_10a37f-background);
   }
   input:checked + .bgBlack {
     background-color: #000000;

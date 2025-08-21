@@ -20,7 +20,7 @@
 }
 
 .tagWhite {
-    background-color: var(--white-background);
+    background-color: var(--white-color);
   }
   .tagRed {
     background-color: var(--f2c6c2-background);

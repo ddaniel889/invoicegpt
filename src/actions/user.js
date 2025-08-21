@@ -899,6 +899,8 @@ export const getResumeAccount = createAsyncThunk(
 export const createVariable = createAsyncThunk(
   "variables/createVariable",
   async ({ variableData }) => {
+    // console.log("entra en el createVariable")
+    // console.log("variableData", variableData)
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1605,14 +1607,14 @@ export const getTableDataFiltered = createAsyncThunk(
 
 export const updateTableType = createAsyncThunk(
   "user/update-table-type",
-  async ({ tableId, newType, newHeaders, color, accessPermitType }, { rejectWithValue }) => {
+  async ({ tableId, type, newHeaders, color, accessPermitType, tags, selectedTags, name, category }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/update-table-type`, {
-        tableId, newType, newHeaders, color, accessPermitType
+        tableId, type, newHeaders, color, accessPermitType, tags, selectedTags, name, category
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1719,6 +1721,130 @@ export const getLastPayment = createAsyncThunk(
     } catch (error) {
       console.error("Error getAllInvoices:", error);
 
+    }
+  }
+);
+
+export const updateVariableTableData = createAsyncThunk(
+  "user/update-variable-table-data",
+  async ({ tableId, mainId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-variable-table-data`, {
+        tableId, mainId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+export const createVariableTableData = createAsyncThunk(
+  "user/create-variable-table-data",
+  async ({ tableId,mainId, parameter }, { rejectWithValue }) => {
+    try {
+      console.log('entra en la funcion createVariableTableData')
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/create-variable-table-data`, {
+        tableId, mainId, parameter
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+export const saveSearchHistory = createAsyncThunk(
+  "user/saveSearchHistory",
+  async (data, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;    
+
+      const response = await apiBackend.post(
+        `/user/saveSearchHistory`,
+        {
+          data, 
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error al guardar el historial:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+
+export const SearchHistoryInput = createAsyncThunk(
+  "user/SearchHistoryInput",
+  async (_, { rejectWithValue }) => {
+    try {
+         const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const response = await apiBackend.get(`/user/SearchHistoryInput`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      console.error("Error al cargar el historial de búsqueda:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+export const deleteVariableTableData = createAsyncThunk(
+  "user/delete-variable-table-data",
+  async ({ tableId, mainId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/delete-variable-table-data`, {
+        tableId, mainId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
     }
   }
 );

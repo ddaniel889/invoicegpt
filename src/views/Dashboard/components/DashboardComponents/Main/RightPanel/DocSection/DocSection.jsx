@@ -1,6 +1,8 @@
 import React from 'react'
+import styles from '../DataItemCard/DataItemCard.module.css'
 import { ReactComponent as PdfIcon2 } from "../../../../../assets/pdfIcon2.svg";
 import { useSelector } from 'react-redux'
+import DataItemCard from '../DataItemCard/DataItemCard';
 
 const DocSection = () => {
     const { tables, contactsTable, assetsTable, docsTable, tablesFiltered } =
@@ -10,10 +12,12 @@ const DocSection = () => {
   return (
     <div>
       {docsTable.map((doc) => (
-        <div key={doc.id}>
-          <PdfIcon2 />
-          <h3>{doc.documentTitle}</h3>
-        </div>
+      <DataItemCard
+      data={doc}
+      type="doc"
+      showPercentage={true}
+      className={styles.docItem}
+      />
       ))}
     </div>
   )

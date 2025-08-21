@@ -59,9 +59,9 @@ p{
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: var(--_75-color);
+        color: var(--_67-color);
         min-height: 21px !important;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         border-radius: 5px;
         font-family: "Inter", sans-serif;
         box-sizing: border-box;
@@ -97,9 +97,9 @@ p{
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: var(--_75-color);
+        color: var(--_67-color);
         min-height: 21px !important;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         border-radius: 5px;
         font-family: "Inter", sans-serif;
         box-sizing: border-box;
@@ -210,13 +210,13 @@ p{
   }
 
 .typeContact .selected {
-  background-color: var(--white-background);
-  color: var(--_0d-color);
+  background-color: var(--white-color);
+  color: var(--black);
   border-radius: 8px;
-  border: 1px solid var(--_0000002b-border) !important;
-  box-shadow: 0 0 2px 0 var(--_00000008-shadow),
-    0 0 0 0 var(--black-color),
-    0 0 0 0 var(--black-color);
+  border: 1px solid var(--_00000033-background) !important;
+  box-shadow: 0 0 2px 0 var(--_00000033-background),
+    0 0 0 0 var(--black),
+    0 0 0 0 var(--black);
 
   svg {
     color: #0A0A0A;
@@ -245,7 +245,7 @@ p{
   }
   span{
     font-size: 14px;
-    color: var(--_b4-color);
+    color: var(--_9b-color);
     font-weight: 300;
     padding: 0;
     margin: 0;
@@ -283,9 +283,9 @@ input{
   outline: none;
   font-size: 14px;
   font-weight: 400;
-  color: var(--_75-color);
+  color: var(--_67-color);
   min-height: 21px !important;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 5px;
   font-family: "Inter", sans-serif;
   box-sizing: border-box;
@@ -334,7 +334,7 @@ input{
 
 .createRoleContainer{
   width: 100%;
-  /* border-bottom: 1px solid var(--ececf1-border); */
+  /* border-bottom: 1px solid var(--db-background); */
 }
 
 .advancedOptions{
@@ -354,7 +354,7 @@ input{
 
 
 .accessSection{
-  border-bottom: 1px solid var(--ececf1-border);
+  border-bottom: 1px solid var(--db-background);
   padding: 20px 0;
   .accessSectionTitle{
     display: flex;

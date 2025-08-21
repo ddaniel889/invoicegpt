@@ -35,10 +35,10 @@
 
 .formAutomateContainer {
   overflow-x: hidden;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--db-background);
   padding: 0px 12px;
   border-radius: 8px;
-  background: var(--white-background);
+  background: var(--white-color);
   overflow-y: auto;
   margin-bottom: 1px;
   height: 100%;
@@ -61,12 +61,12 @@
 }
 
 .formAutomateContainer::-webkit-scrollbar-thumb {
-  background-color: var(--e2-background);
+  background-color: var(--db-background);
   border-radius: 12px;
 }
 
 .formAutomateContainer::-webkit-scrollbar-track {
-  background: var(--white-background);
+  background: var(--white-color);
 }
 
 .body {
@@ -159,7 +159,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   font-size: 20px;
   font-weight: 600;
   gap: 18px;
@@ -167,7 +167,7 @@
   h2 {
     font-size: 22px;
     font-weight: 600;
-    color: var(--black-color);
+    color: var(--black);
   }
 }
 
@@ -179,7 +179,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: var(--f6-background);
+  background: var(--db-background);
   user-select: none;
 }
 

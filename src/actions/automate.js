@@ -812,6 +812,35 @@ export const sendEmailNotify = createAsyncThunk(
   }
 );
 
+
+
+export const imageToHtml = createAsyncThunk(
+  "automate/imageToHtml",
+  async (formData, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      const res = await apiBackend.post("/automate/imageToHtml", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.data;
+    } catch (error) {
+      console.error(
+        "Error enviando correo:",
+        error.response?.data || error.message
+      );
+
+    }
+  }
+);
+
+
+
 export const getTelematelToken = createAsyncThunk(
   "automate/getTelematelToken",
   async (data) => {

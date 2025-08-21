@@ -1,29 +1,72 @@
-export { default as     CheckList } from './CheckList';
-export { default as Data } from './Data';
-export { default as DoClick } from './DoClick';
-export { default as Drag } from './Drag';
-export { default as FillText } from './FillText';
-export { default as Html } from './Html';
-export { default as Image } from './Image';
-export { default as Link } from './Link';
-export { default as Menu } from './Menu';
-export { default as OnMouse } from './OnMouse';
-export { default as Radio } from './Radio';
-export { default as Reload } from './Reload';
-export { default as Return } from './Return';
-export { default as Screen } from './Screen';
-export { default as Script } from './Script';
-export { default as Scroll } from './Scroll';
-export { default as Source } from './Source';
-export { default as Table } from './Table';
-export { default as Text } from './Text';
-export { default as UploadFile } from './UploadFile';
-export { default as ValidateElement } from './ValidateElement';
-export { default as ValidateText } from './ValidateText';
-export { default as WaitElement } from './WaitElement';
-export { default as WaitLoad } from './WaitLoad';
-export { default as WaitTime } from './WaitTime';
-export { default as WebHook } from './WebHook';
-export { default as Zoom } from './Zoom';
+import CheckList from './CheckList';
+import Data from './Data';
+import DoClick from './DoClick';
+import Drag from './Drag';
+import FillText from './FillText';
+import Html from './Html';
+import Image from './Image';
+import Link from './Link';
+import Menu from './Menu';
+import OnMouse from './OnMouse';
+import Radio from './Radio';
+import Reload from './Reload';
+import Return from './Return';
+import Screen from './Screen';
+import Script from './Script';
+import Scroll from './Scroll';
+import Source from './Source';
+import Table from './Table';
+import Text from './Text';
+import UploadFile from './UploadFile';
+import ValidateElement from './ValidateElement';
+import ValidateText from './ValidateText';
+import WaitElement from './WaitElement';
+import WaitLoad from './WaitLoad';
+import WaitTime from './WaitTime';
+import WebHook from './WebHook';
+import Zoom from './Zoom';
 
 
+
+const Meet = ({
+    type = 'checklist',
+    message,
+    setMessages,
+    conf = {},
+}) => {
+
+    return (
+        <div className={styles.container}>
+            {type === 'checklist' && <CheckList />}
+            {type === 'data' && <Data />}
+            {type === 'do-click' && <DoClick />}
+            {type === 'drag' && <Drag />}
+            {type === 'fill-text' && <FillText />}
+            {type === 'html' && <Html />}
+            {type === 'image' && <Image />}
+            {type === 'link' && <Link />}
+            {type === 'menu' && <Menu />}
+            {type === 'on-mouse' && <OnMouse />}
+            {type === 'radio' && <Radio />}
+            {type === 'reload' && <Reload />}
+            {type === 'return' && <Return />}
+            {type === 'screen' && <Screen />}
+            {type === 'script' && <Script />}
+            {type === 'scroll' && <Scroll />}
+            {type === 'source' && <Source />}
+            {type === 'table' && <Table />}
+            {type === 'text' && <Text />}
+            {type === 'upload-file' && <UploadFile />}
+            {type === 'validate-element' && <ValidateElement />}
+            {type === 'validate-text' && <ValidateText />}
+            {type === 'wait-element' && <WaitElement />}
+            {type === 'wait-load' && <WaitLoad />}
+            {type === 'wait-time' && <WaitTime />}
+            {type === 'web-hook' && <WebHook />}
+            {type === 'zoom' && <Zoom />}
+        </div>
+    )
+
+}
+
+export default Meet;

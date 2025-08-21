@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { use, useEffect, useRef, useState } from "react";
 import CardAutomate from "./Components/CardAutomate/CardAutomate";
 import { AutomateDataComponent } from "./utils/automatesJson";
 import styles from "./automate.module.css";
@@ -9,11 +9,11 @@ import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
 import { ReactComponent as EmptyAutomate } from "../../assets/emptyAutomate.svg";
 import { ReactComponent as AutomateEmpty } from "../../assets/automateEmpty.svg";
-import { ReactComponent as GreenIcon } from "../../assets/checkGreenIcon.svg";
-import { ReactComponent as xGreenIcon } from "../../assets/xGreenIcon.svg";
-import { ReactComponent as walletGreenicon } from "../../assets/walletGreenIcon.svg";
-import { ReactComponent as medicalGreenIcon } from "../../assets/medicalGreenIcon.svg";
-import { ReactComponent as interrogateGreenIcon } from "../../assets/interrogaGreenIcon.svg";
+import { ReactComponent as GreenIcon } from "../../assets/GreenIconBackgroundWhiteCheck.svg";
+import { ReactComponent as XGreenIcon } from "../../assets/xGreenIcon.svg";
+import { ReactComponent as WalletGreenicon } from "../../assets/walletGreenIcon.svg";
+import { ReactComponent as MedicalGreenIcon } from "../../assets/medicalGreenIcon.svg";
+import { ReactComponent as InterrogateGreenIcon } from "../../assets/interrogaGreenIcon.svg";
 import { ReactComponent as AutomateWhiteGrey } from "../../assets/AutomateWhite.svg";
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
@@ -40,6 +40,8 @@ import PaginationTables from "../PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
 import { setAutomateSelected } from "../../../../slices/automateSlices";
 import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { Background } from "reactflow";
 
 const Automate = ({
   close,
@@ -64,6 +66,8 @@ const Automate = ({
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
   const [selectedType, setSelectedType] = useState(t("all"));
+  
+
   const [dataFilter, setDataFilter] = useState(data || newData);
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
@@ -76,7 +80,7 @@ const Automate = ({
   const [filterCategory, setfilterCategory] = useState(null);
   const [filteredDate, setFilteredDate] = useState(null);
   const [selected, setSelected] = useState(1)
-  const [selected2, setSelected2] = useState(1)
+  const [selected2, setSelected2] = useState()
 
   const handleShowContentAutomate = (
     type,
@@ -169,43 +173,55 @@ const Automate = ({
   }, [hideAutomate]);
 
   const searchInputRef = useRef(null);
-
   useFocusShortcut(searchInputRef, "k");
 
-  let filteredData = userAutomations?.filter((item) => {
-    if (selectedType == t("all")) return true;
-    if (selectedType == t(`${item.role}`)) return true;
-  });
-
-  const now = new Date();
-  let limitDate = new Date();
-  switch (filteredDate) {
-    case "1month":
-      limitDate.setMonth(now.getMonth() - 1);
-      break;
-    case "3month":
-      limitDate.setMonth(now.getMonth() - 3);
-      break;
-    case "6month":
-      limitDate.setMonth(now.getMonth() - 6);
-      break;
-    case "1year":
-      limitDate.setFullYear(now.getFullYear() - 1);
-      break;
-    default:
-      limitDate = null;
+const filteredData = React.useMemo(() => {
+  // Si no hay datos, devolvemos array vacío
+  if (!userAutomations || userAutomations.length === 0) {
+    return [];
   }
 
-  if (filterCategory)
-    filteredData = filteredData?.filter(
-      (item) => item.category == filterCategory
-    );
+  let result = [...userAutomations];
+
+  // 1. Filtro por tipo: "all", "input", "output"
+  if (selectedType && selectedType !== "all") {
+    result = result.filter((item) => item.role === selectedType);
+  }
+
+  if (filterCategory) {
+    result = result.filter((item) => item.category === filterCategory);
+  }
+
   if (filteredDate) {
-    filteredData = filteredData?.filter(
-      (item) => item.createdAt && new Date(item.createdAt) >= limitDate
-    );
+    const getLimitDate = (period) => {
+      const now = new Date();
+      switch (period) {
+        case "1month":
+          return new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+        case "3month":
+          return new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+        case "6month":
+          return new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+        case "1year":
+          return new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        default:
+          return null;
+      }
+    };
+
+    const limitDate = getLimitDate(filteredDate);
+    if (limitDate) {
+      result = result.filter((item) => {
+        if (!item.createdAt) return false;
+        const createdAt = new Date(item.createdAt);
+        // Validar que la fecha sea correcta
+        return !isNaN(createdAt.getTime()) && createdAt >= limitDate;
+      });
+    }
   }
 
+  return result;
+}, [userAutomations, selectedType, filterCategory, filteredDate]); // Dependencias correctas
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
     setSearchTerm(inputSearchTerm);
@@ -222,7 +238,7 @@ const Automate = ({
 
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
-    [t("orderByType")]: t("all"),
+    [t("orderByType")]: "all",
   });
   const options = [
     {
@@ -237,9 +253,9 @@ const Automate = ({
       name: t("orderByType"),
       label: t("orderByType"),
       subOptions: [
-        { display: t("all"), value: t("all") },
-        { display: t("input"), value: t("input") },
-        { display: t("output"), value: t("output") },
+        { display: t("all"), value: "all" },
+        { display: t("input"), value: "input" },
+        { display: t("output"), value: "output" },
       ],
     },
     {
@@ -274,7 +290,8 @@ const Automate = ({
       ],
     },
   ];
-  useEffect(() => {
+  
+  useEffect(() => {    
     setSelectedType(selectedOption[t("orderByType")]);
   }, [selectedOption[t("orderByType")]]);
 
@@ -283,13 +300,13 @@ const Automate = ({
   }, [selectedOption[t("orderByCategory")]]);
 
   useEffect(() => {
-    setFilteredDate(selectedOption[t("date")]);
-  }, [selectedOption[t("date")]]);
+    setFilteredDate(selectedOption["date"]);
+  }, [selectedOption["date"]]);
+  
 
   const handleIniAutomate = () => {
     setShowIniAutomate(false);
   };
-
 
   return (
     <>
@@ -314,69 +331,179 @@ const Automate = ({
             <React.Fragment >
               <div className={styles.categorContainerButton}>
                 <GreenIcon/>
-                <button
-                  className={`${styles.categoryButton} ${styles.selected}`}
-                  onClick={() => setSelected(1)}
-                  type="button"
-                >
-                  {t('completedSuccessfully')}
-                  <span>0</span>
-                </button>
-              </div>
-            </React.Fragment>
-            <React.Fragment >
-              <div>
-                <xGreenIcon/>
-                <button
-                  className={`${styles.categoryButton} ${styles.selected}`}
-                  onClick={() => setSelected(2)}
-                  type="button"
-                >
-                  {t('failedByError')}
-                  <span>0</span>
-                </button>
-              </div>
-            </React.Fragment>
-            <React.Fragment >
-              <div>
-                <interrogateGreenIcon/>
-                <button
-                  className={`${styles.categoryButton} ${styles.selected}`}
-                  onClick={() => setSelected(3)}
-                  type="button"
-                >
-                  {t('pendingGluing')}
-                  <span>0</span>
-                </button>
+                <div className={styles.ContainerRowDirection}>
+                  <button
+                    className={`${styles.categoryButton} ${styles.selected}`}
+                    onClick={() => setSelected(1)}
+                    type="button"
+                  >
+                    <p>
+                      {t('completedSuccessfully')}
+                    </p>
+                    <span>0</span>
+                  </button>
+                </div>
               </div>
             </React.Fragment>
             <React.Fragment >
               <div className={styles.categorContainerButton}>
-                <button
-                  className={`${styles.categoryButton} ${styles.selected}`}
-                  onClick={() => setSelected(4)}
-                  type="button"
-                >
-                  {t('tokenConsumption')}
-                  <span>0</span>
-                </button>
+                <XGreenIcon />
+                <div className={styles.ContainerRowDirection}>
+
+                  <button
+                    className={`${styles.categoryButton} ${styles.selected}`}
+                    onClick={() => setSelected(2)}
+                    type="button"
+                  >
+                    <p>
+                      {t('failedByError')}
+                    </p>
+                    <span>0</span>
+                  </button>
+                </div>
               </div>
             </React.Fragment>
             <React.Fragment >
               <div className={styles.categorContainerButton}>
+                <InterrogateGreenIcon />
+                <div className={styles.ContainerRowDirection}>
+                  <button
+                    className={`${styles.categoryButton} ${styles.selected}`}
+                    onClick={() => setSelected(3)}
+                    type="button"
+                  >
+                    <p>
+                      {t('pendingGluing')}
+                    </p>
+                    <span>0</span>
+                  </button>
+                </div>
+              </div>
+            </React.Fragment>
+            <React.Fragment >
+              <div className={styles.categorContainerButton}>
+                <MedicalGreenIcon />
+                <div className={styles.ContainerRowDirection}>
+                  <button
+                    className={`${styles.categoryButton} ${styles.selected}`}
+                    onClick={() => setSelected(4)}
+                    type="button"
+                    >
+                      <p>
+                        {t('tokenConsumption')}
+                      </p>
+                    <span>0</span>
+                  </button>
+                </div>
+              </div>
+            </React.Fragment>
+            <React.Fragment >
+              <div className={styles.categorContainerButton}>
+                <WalletGreenicon />
+                <div className={styles.ContainerRowDirection}>
                   <button
                     className={`${styles.categoryButton} ${styles.selected}`}
                     onClick={() => setSelected(5)}
                     type="button"
                     >
-                    {t('cost')}
+                    <p>
+                      {t('cost')}
+                    </p>
                     <span>0</span>
                   </button>
+                </div>
               </div>
             </React.Fragment>
 
             </div>
+          <div className={styles.filterContainer}>
+            <div className={styles.containerDropdowm}>
+              <CustomDropdown
+              options={[
+                          t("Import"),
+                          t("ERP"),
+                          t("CRM"),
+                          t("PublicAdministration"),
+                          "Files",
+                          "Communications",
+                          "Meetings",
+                          "AI",
+                          "HR",
+                          "Logistics",
+                          "Fintech",
+                          "Ecommerce",
+                        ]}
+                selectedOption={selectedOption[t('orderByCategory')]}
 
+                generalDropdownHeader={{color:'black'}}
+
+                height="31px"
+
+                textStyles={{
+                  display: "flex",
+
+                  gap: "5px",
+                  fontWeight: 500,
+                  color: "#717182",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+               
+                setSelectedOption={(selected) =>
+                  setSelectedOption((prev) => ({
+                    ...prev,
+                    [t('orderByCategory')]: selected
+                  }))
+                }
+              />
+
+            </div>
+            <div className={styles.containerDropdowm}>
+
+              <CustomDropdown
+              options={["all", "input", "output"]}
+                selectedOption={selectedOption[t('orderByType')]}
+                height="31px"
+                textStyles={{
+                  display: "flex",
+
+                  gap: "5px",
+                  fontWeight: 500,
+                  color: "#3d3c42",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selected) =>
+                  setSelectedOption((prev) => ({
+                    ...prev,
+                    [t('orderByType')]: selected
+                  }))
+                }
+              />
+            </div>
+            <div className={styles.containerDropdowm}>
+            <CustomDropdown
+              options={["1month", "6month", "9month", "1year"]}
+                selectedOption={selectedOption[t('date')]}
+                height="31px"
+                textStyles={{
+                  display: "flex",
+
+                  gap: "5px",
+                  fontWeight: 500,
+                  color: "#3d3c42",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selected) =>
+                  setSelectedOption((prev) => ({
+                    ...prev,
+                    [t('date')]: selected
+                  }))
+                }
+              />
+            </div>
+          </div>
    <div className={styles.searchContainer}>
               <div className={styles.searchInputWrapper}>
                 <div className={styles.searchIcon}>
@@ -490,46 +617,46 @@ const Automate = ({
               width: 'auto'}}>
 
 <React.Fragment >
-  <div className={styles.categorContainerButton}>
+  <div >
 
     <button
-      className={`${styles.categoryButton} ${selected2 == 1 && styles.selected}`}
-      onClick={() => {setSelected2(1)
-        setSelectedType(t('all'))
+      className={`${styles.categoryButton} ${selectedType == 'all' && styles.selected}`}
+      onClick={() => {setSelected2('all')
+        setSelectedType('all')
       }}
       type="button"
     >
       {t('allSingular')}
-      {selected2 == 1 && <span>0</span>}
+      {selectedType == 'all' && <span>{filteredData.length}</span>}
     </button>
   </div>
 
 </React.Fragment>
 <React.Fragment >
-  <div className={styles.categorContainerButton}>
+  <div>
     <button
-      className={`${styles.categoryButton} ${selected2 == 2 && styles.selected}`}
-      onClick={() => {setSelected2(2)
-        setSelectedType(t('ERP'))
+      className={`${styles.categoryButton} ${selectedType == 'input' && styles.selected}`}
+      onClick={() => {setSelected2('input')
+        setSelectedType('input')
       }}
       type="button"
     >
-      {t('ERP')}
-      {selected2 == 2 && <span>0</span>}
+      {t('input')}
+      {selectedType == 'input' && <span>{filteredData.length}</span>}
     </button>
   </div>
 </React.Fragment>
 <React.Fragment >
-  <div className={styles.categorContainerButton}>
+  <div>
     <button
-      className={`${styles.categoryButton} ${selected2 == 3 && styles.selected}`}
-      onClick={() => {setSelected2(3)
-        setSelectedType(t('CMR'))
+      className={`${styles.categoryButton} ${selectedType == 'output' && styles.selected}`}
+      onClick={() => {setSelected2('output')
+        setSelectedType('output')
       }}
       type="button"
     >
-      {t('CMR')}
-      {selected2 == 3 && <span>0</span>}
+      {t('output')}
+      {selectedType == 'output' && <span>{filteredData.length}</span>}
     </button>
   </div>
 </React.Fragment>

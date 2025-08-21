@@ -33,7 +33,7 @@
 .menuIcon {
   width: 20px;
   height: 20px;
-  color: var(--6b7280-color);
+  color: var(--_67-color);
 }
 
 
@@ -65,8 +65,8 @@
   a {
     font-size: 12px;
     padding: 10px;
-    border: 1px solid var(--d9-background);
-    background-color: var(--fa-background);
+    border: 1px solid var(--db-background);
+    background-color: var(--f5-background);
     outline: none;
     border-radius: 6px;
     -webkit-border-radius: 6px;
@@ -116,8 +116,8 @@
 }
 
 .dragOver {
-  border: 2px dashed var(--3b82f6-background);
-  background-color: var(--e0f2fe-background);
+  border: 2px dashed var(--0070f3-color);
+  background-color: var(--fff6d4-background);
 }
 
 
@@ -143,7 +143,7 @@
 
 .containerEditableInput {
   padding: 0px 10px 10px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--db-background);
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -152,7 +152,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 
   .state {
     display: flex;
@@ -168,7 +168,7 @@
 }
 
 .searchContainerIcon {
-  background-color: var(--ececf1-background);
+  background-color: var(--db-background);
   padding: 4px;
   border-radius: 4px;
   height: 10px;
@@ -186,7 +186,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--ececf1-background);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -224,7 +224,7 @@
     }
 
     button {
-      color: var(--_929598-color);
+      color: var(--_9b-color);
       font-family: Inter;
       font-size: 8px;
       font-style: normal;
@@ -251,7 +251,7 @@
 
 .note {
   background-color: var(--_c2f2d3-background);
-  border: 1px solid var(--_0000001d-border);
+  border: 1px solid var(--_00000033-background);
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -285,13 +285,13 @@
   }
 
   input {
-    background-color: var(--_9bd8b1fd-background);
+    background-color: var(--dcfce7-background);
     border: none;
   }
 }
 
 .tagWhite {
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 }
 
 .tagRed {
@@ -342,12 +342,12 @@
     outline: none;
     background-color: transparent;
     text-decoration: underline;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     font-weight: bold;
   }
 
   button:disabled {
-    color: var(--_b4-color);
+    color: var(--_9b-color);
   }
 }
 
@@ -370,7 +370,7 @@
   padding-bottom: 10px;
   flex-wrap: wrap;
   gap: 10px;
-  border-bottom: 1px solid var(--_11a3813c-border);
+  border-bottom: 1px solid var(--_10a37e6a-background);
 }
 
 .dropdownCurrencyContainer {
@@ -387,7 +387,7 @@
   font-size: 18px;
   font-weight: 500;
   margin: 0;
-  color: var(--_084437-color);
+  color: var(--_073f31-color);
   width: 100%;
   border-radius: 8px;
   padding: 6px;
@@ -396,12 +396,12 @@
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   outline: none;
 }
 
 .title::placeholder {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 .optionsPopupContainer {
@@ -433,7 +433,7 @@
     }
 
     .canceledDoc {
-      color: var(--c5221f-color);
+      color: var(--d0004b-color);
     }
 
 
@@ -459,9 +459,9 @@
   gap: 10px;
   align-self: stretch;
   border-radius: 12px;
-  border: 1px solid var(--f4-chatAdmin-background);
+  border: 1px solid var(--gray-300);
   background: var(--fff6d4-background);
-  color: var(--c5221f-color);
+  color: var(--d0004b-color);
   font-family: Inter;
   font-size: 14px;
   font-style: normal;
@@ -479,8 +479,8 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
-  background: var(--white-background);
+  border: 1px solid var(--db-background);
+  background: var(--white-color);
 }
 
 .qrContainer {
@@ -490,8 +490,8 @@
   gap: 15px;
   flex: 1 0 0;
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
-  background: var(--white-background);
+  border: 1px solid var(--db-background);
+  background: var(--white-color);
 
   .qrHeader {
     display: inline-flex;
@@ -504,7 +504,7 @@
       font-weight: 500;
       -webkit-user-select: none;
       user-select: none;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
     }
 
     button {

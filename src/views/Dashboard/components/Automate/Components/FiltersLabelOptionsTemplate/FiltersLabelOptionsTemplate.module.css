@@ -29,7 +29,7 @@
   }
   .transparentBG {
     background-color: transparent;
-    border: 1px solid var(--d9-background);
+    border: 1px solid var(--db-background);
   }
   .carouselContainer {
     position: relative;
@@ -44,7 +44,7 @@
 
 
   .chevronIcon {
-    color: var(--_71717a-color);
+    color: var(--_67-color);
     padding: 0px 6px;
   }
 
@@ -64,8 +64,8 @@
   }
 
   .variablesContainer{
-    background-color: var(--white-background);
-    border: 1px solid var(--_e6-color);
+    background-color: var(--white-color);
+    border: 1px solid var(--ed-background);
     border-radius: 8px;
     position: absolute;
     top: 100%;
@@ -79,10 +79,10 @@
     padding: 5px 8px;
     display: flex;
     gap: 5px;
-    /* border: 1px solid var(--_e6-color); */
+    /* border: 1px solid var(--ed-background); */
     align-items: center;
     p{
-      color: var(--_2-color);
+      color: var(--_292d32-color);
       margin: 0;
       span{
         margin: 0;

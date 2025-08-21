@@ -61,13 +61,13 @@
 }
 .activeCard .clientName,
 .activeCard .text {
-  color: var(--_2-color);
+  color: var(--_292d32-color);
 }
 .activeCard {
   background: var(--white-color);
   transform: scale(1);
   opacity: 1;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   transition: all 0.2s ease-in-out;
   -webkit-transition: all 0.2s ease-in-out;
   -moz-transition: all 0.2s ease-in-out;
@@ -99,7 +99,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
 }
 
 
@@ -117,7 +117,7 @@
   font-size: clamp(16px, 1vw, 20px);
   user-select: none;
   font-weight: 300;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   line-height: 1.2;
   padding: 0 5px;
   width: 100%;
@@ -140,9 +140,9 @@
   align-items: center;
   border: none;
   border-radius: 50%;
-  border: 1px solid var(--9ca3af-color);
-  background: var(--white-background);
-  color: var(--white-background);
+  border: 1px solid var(--aaa-color);
+  background: var(--white-color);
+  color: var(--white-color);
   font-size: 15px;
   cursor: pointer;
   transition: background 0.3s ease;
@@ -152,7 +152,7 @@
     -ms-transition: background 0.3s ease;
     -o-transition: background 0.3s ease;
 
-    color: var(--_16c098-color);
+    color: var(--_10a37f-background);
   }
 }
 
@@ -160,7 +160,7 @@
   background: #1c987b;
   border: 1px solid #1c987b;
   svg {
-    color: var(--white-background);
+    color: var(--white-color);
   }
 }
 

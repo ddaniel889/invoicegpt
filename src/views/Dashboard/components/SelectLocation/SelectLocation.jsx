@@ -42,10 +42,12 @@ const SelectLocation = ({
 
   const { user } = useSelector((state) => state.user);
   const { userFiles } = useSelector((state) => state.scaleway);
+  
   const [isClosing, setIsClosing] = useState(false);
   const [expandedPaths, setExpandedPaths] = useState(new Set());
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState(user?.id + "/");
+  const { workspaceSelected } = useSelector((state) => state.workspace);
+  const [selectedLocation, setSelectedLocation] = useState(workspaceSelected?._id + "/");
 
 
   const buildFolderStructure = (files) => {
@@ -89,11 +91,10 @@ const SelectLocation = ({
       return newSet;
     });
   };
-  useCloseOnEsc(onClose)
 
 
 
-
+  
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
@@ -129,7 +130,7 @@ const SelectLocation = ({
           <div
             style={{
               backgroundColor:
-                currentPath === `${user?.id}/` ? "#F4F4F4" : "#fff",
+                currentPath === `${workspaceSelected?._id}/` ? "#F4F4F4" : "#fff",
             }}
             className={styles.folderInnerContainer}
             onClick={() => {
@@ -137,7 +138,7 @@ const SelectLocation = ({
             }}
           >
             {subFolders &&
-              currentPath !== `${user?.id}/` &&
+              currentPath !== `${workspaceSelected?._id}/` &&
               Object.keys(subFolders).length > 0 && (
                 <img
                   style={{
@@ -154,8 +155,8 @@ const SelectLocation = ({
               onChange={(e) => {
                 e.stopPropagation();
                 setSelectedLocation((prev) =>
-                  prev === currentPath && currentPath !== user?.id + "/"
-                    ? `${user?.id}/`
+                  prev === currentPath && currentPath !== workspaceSelected?._id + "/"
+                    ? `${workspaceSelected?._id}/`
                     : currentPath
                 );
               }}
@@ -182,7 +183,7 @@ const SelectLocation = ({
               )}
 
               <span>
-                 {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
+                 {folderName === `${workspaceSelected?._id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
               </span>
             </div>
           </div>
@@ -260,6 +261,12 @@ const SelectLocation = ({
       console.error("Error in handleUploadFile:", error);
     }
   };
+  
+  useCloseOnEsc(onClose)
+
+
+
+
 
   return (
     <div

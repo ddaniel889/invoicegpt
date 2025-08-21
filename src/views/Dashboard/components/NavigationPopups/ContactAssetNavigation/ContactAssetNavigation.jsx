@@ -72,7 +72,7 @@ import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable } from "../../../../../actions/user";
+import { createVariable, getVariable, updateVariableTableData,getTableDataFiltered } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
@@ -122,10 +122,14 @@ const ContactAssetNavigation = ({
   const navigate = useNavigate()
   const [showButtonAdd, setShowButtonAdd] = useState(false)
   const { tableView,currentTableNew } = useSelector(state => state.user)
+  const { tables, tableDataMap } =
+    useSelector((state) => state.user);
   const [showEye, setShowEye] = useState(false)
   const [showEyes, setShowEyes] = useState(false)
 
   const dispatch = useDispatch()
+
+  const currentVariables = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
 
   // Limpiar el estado de arrastre grupal cuando termine el drag
   useEffect(() => {
@@ -179,131 +183,136 @@ const ContactAssetNavigation = ({
     setActiveId(null);
   };
 
-  const addParameterColumn = async (parameter, id, type) => {
+  const addParameterColumn = async (name, id, type) => {
 
 
     const now = new Date().toISOString();
-    if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
-      if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
-        dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
 
-        const newParametersTables = tableView?.parametersTables?.[assetTableId]?.map((item, i) =>
-          i === index ? { ...item, hidden: false } : item
-        )
-        // console.log('newParametersTables', newParametersTables)
+   await dispatch(updateVariableTableData({tableId: assetTableId, mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id, data: {addParameter: {name: name, id: id, type: type}}}))
 
-        let newParameters = []
-        newParametersTables?.forEach(parameter => {
-          newParameters = [...newParameters, parameter]
-        })
+    await dispatch(getTableDataFiltered({tableId: assetTableId}))
 
-        // Separar objetos con code (subtítulos) y parámetros
-        const codeObjects = newParameters.filter(item => item.code)
-        const parameterObjects = newParameters.filter(item => !item.code)
+    // if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
+    //   if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
+    //     const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
+    //     dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
 
-        // Agrupar parámetros por category
-        const groupedByCategory = {}
-        parameterObjects.forEach(parameter => {
-          if (parameter.category) {
-            if (!groupedByCategory[parameter.category]) {
-              groupedByCategory[parameter.category] = []
-            }
-            groupedByCategory[parameter.category].push(parameter)
-          }
-        })
-        // console.log('useEffect de asset que se actualiza por parametros')
-        // console.log('groupedByCategory', groupedByCategory)
+    //     const newParametersTables = tableView?.parametersTables?.[assetTableId]?.map((item, i) =>
+    //       i === index ? { ...item, hidden: false } : item
+    //     )
+    //     // console.log('newParametersTables', newParametersTables)
 
-        // Ordenar cada grupo por la regla de hidden
-        Object.keys(groupedByCategory).forEach(category => {
-          groupedByCategory[category].sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
-            return getPriority(a) - getPriority(b);
-          });
-        });
+    //     let newParameters = []
+    //     newParametersTables?.forEach(parameter => {
+    //       newParameters = [...newParameters, parameter]
+    //     })
 
-        // console.log('groupedByCategory', groupedByCategory)
-        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
-        const finalArray = []
-        codeObjects.forEach(codeObj => {
-          finalArray.push(codeObj) // Agregar el objeto code
-          if (groupedByCategory[codeObj.code]) {
-            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
-          }
-        })
+    //     // Separar objetos con code (subtítulos) y parámetros
+    //     const codeObjects = newParameters.filter(item => item.code)
+    //     const parameterObjects = newParameters.filter(item => !item.code)
 
-        // console.log('finalArray', finalArray)
+    //     // Agrupar parámetros por category
+    //     const groupedByCategory = {}
+    //     parameterObjects.forEach(parameter => {
+    //       if (parameter.category) {
+    //         if (!groupedByCategory[parameter.category]) {
+    //           groupedByCategory[parameter.category] = []
+    //         }
+    //         groupedByCategory[parameter.category].push(parameter)
+    //       }
+    //     })
+    //     // console.log('useEffect de asset que se actualiza por parametros')
+    //     // console.log('groupedByCategory', groupedByCategory)
 
+    //     // Ordenar cada grupo por la regla de hidden
+    //     Object.keys(groupedByCategory).forEach(category => {
+    //       groupedByCategory[category].sort((a, b) => {
+    //         const getPriority = (item) => {
+    //           if (item.hasOwnProperty("hidden")) {
+    //             return item.hidden ? 1 : 0;
+    //           }
+    //           return 2;
+    //         };
+    //         return getPriority(a) - getPriority(b);
+    //       });
+    //     });
 
+    //     // console.log('groupedByCategory', groupedByCategory)
+    //     // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+    //     const finalArray = []
+    //     codeObjects.forEach(codeObj => {
+    //       finalArray.push(codeObj) // Agregar el objeto code
+    //       if (groupedByCategory[codeObj.code]) {
+    //         finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+    //       }
+    //     })
 
-        const reorderedColumns = reorderTableViewColumns(finalArray, [{
-          label: parameter,
-          key: parameter,
-          createdAt: now,
-          hidden: false,
-          type: type,
-          id: id
-        },
-        ...tableView?.tables?.[assetTableId]
-        ]);
-
-        // console.log('reorderedColumns', reorderedColumns)
-        //aca
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            tables: {
-              ...tableView?.tables,
-              [assetTableId]: reorderedColumns
-            },
-            parametersTables: {
-              ...tableView?.parametersTables,
-              [assetTableId]: finalArray
-            }
-          }
-        }))
-      }
-    }
-    else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
-      if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
-        dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type },  ...tableView?.tables?.[contactTableId]] },
-            parametersTables: {
-              ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
-                i === index ? { ...item, hidden: false } : item
-              )
-            }
-          }
-        }))
+    //     // console.log('finalArray', finalArray)
 
 
 
-      }
-      else if (!(tableView?.contacts?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersContacts?.findIndex(param => param.id == id)
+    //     const reorderedColumns = reorderTableViewColumns(finalArray, [{
+    //       label: parameter,
+    //       key: parameter,
+    //       createdAt: now,
+    //       hidden: false,
+    //       type: type,
+    //       id: id
+    //     },
+    //     ...tableView?.tables?.[assetTableId]
+    //     ]);
 
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView", title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts],
-            parametersContacts: tableView.parametersContacts.map((item, i) =>
-              i === index ? { ...item, hidden: false } : item
-            )
-          }
-        }))
-      }
-    }
-    await dispatch(getVariable({ type: 'tableView' }))
+    //     // console.log('reorderedColumns', reorderedColumns)
+    //     //aca
+    //     await dispatch(createVariable({
+    //       variableData: {
+    //         category: "tableView",
+    //         title: "tableView",
+    //         type: "tableView",
+    //         tables: {
+    //           ...tableView?.tables,
+    //           [assetTableId]: reorderedColumns
+    //         },
+    //         parametersTables: {
+    //           ...tableView?.parametersTables,
+    //           [assetTableId]: finalArray
+    //         }
+    //       }
+    //     }))
+    //   }
+    // }
+    // else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+    //   if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
+    //     const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
+    //     dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
+    //     await dispatch(createVariable({
+    //       variableData: {
+    //         category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type },  ...tableView?.tables?.[contactTableId]] },
+    //         parametersTables: {
+    //           ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+    //             i === index ? { ...item, hidden: false } : item
+    //           )
+    //         }
+    //       }
+    //     }))
+
+
+
+    //   }
+    //   else if (!(tableView?.contacts?.find(param => param.key == parameter))) {
+    //     const index = tableView?.parametersContacts?.findIndex(param => param.id == id)
+
+    //     await dispatch(createVariable({
+    //       variableData: {
+    //         category: "tableView", title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts],
+    //         parametersContacts: tableView.parametersContacts.map((item, i) =>
+    //           i === index ? { ...item, hidden: false } : item
+    //         )
+    //       }
+    //     }))
+    //   }
+    // }
+    // await dispatch(getVariable({ type: 'tableView' }))
 
   }
 //aca
@@ -402,98 +411,103 @@ const handleEditParameter = async (parameter, parameterName, parameterSubName, t
 
 
   const handleHidden = async (boolean, parameter) => {
-    if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
-      if (assetTableId) {
+    await dispatch(updateVariableTableData({tableId: assetTableId, mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id, data: {hidden: boolean, parameter: parameter}}))
 
-        const index = tableView?.tables?.[assetTableId]?.findIndex(param => param.key === parameter.name)
+    await dispatch(getTableDataFiltered({tableId: assetTableId}))
 
-        let newTable = [...tableView.tables?.[assetTableId]]
-        newTable[index] = { ...newTable[index], hidden: boolean }
+    // if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
-        const parameterIndex = tableView?.parametersTables[assetTableId]?.findIndex(param => param.id == parameter.id)
+    //   if (assetTableId) {
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [assetTableId]: [...newTable] },
-              parametersTables: {
-                ...tableView.parametersTables, [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
-                  i === parameterIndex ? { ...item, hidden: boolean } : item
-                )
-              }
-            }
-          }))
-        }
+    //     const index = tableView?.tables?.[assetTableId]?.findIndex(param => param.key === parameter.name)
 
-      } else {
+    //     let newTable = [...tableView.tables?.[assetTableId]]
+    //     newTable[index] = { ...newTable[index], hidden: boolean }
 
-        const index = tableView?.assets.findIndex(param => param.key === parameter.name)
+    //     const parameterIndex = tableView?.parametersTables[assetTableId]?.findIndex(param => param.id == parameter.id)
 
-        let newAssets = [...tableView.assets]
-        newAssets[index] = { ...newAssets[index], hidden: boolean }
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [assetTableId]: [...newTable] },
+    //           parametersTables: {
+    //             ...tableView.parametersTables, [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
+    //               i === parameterIndex ? { ...item, hidden: boolean } : item
+    //             )
+    //           }
+    //         }
+    //       }))
+    //     }
+
+    //   } else {
+
+    //     const index = tableView?.assets.findIndex(param => param.key === parameter.name)
+
+    //     let newAssets = [...tableView.assets]
+    //     newAssets[index] = { ...newAssets[index], hidden: boolean }
 
 
-        const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
+    //     const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", assets: [...newAssets],
-              parametersAssets: tableView.parametersAssets.map((item, i) =>
-                i === parameterIndex ? { ...item, hidden: boolean } : item
-              )
-            }
-          }))
-        }
-      }
-    }
-    else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", assets: [...newAssets],
+    //           parametersAssets: tableView.parametersAssets.map((item, i) =>
+    //             i === parameterIndex ? { ...item, hidden: boolean } : item
+    //           )
+    //         }
+    //       }))
+    //     }
+    //   }
+    // }
+    // else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
 
-      if (contactTableId) {
+    //   if (contactTableId) {
 
-        const index = tableView?.tables?.[contactTableId].findIndex(param => param.key === parameter.name)
+    //     const index = tableView?.tables?.[contactTableId].findIndex(param => param.key === parameter.name)
 
-        let newTable = [...tableView.tables?.[contactTableId]]
-        newTable[index] = { ...newTable[index], hidden: boolean }
+    //     let newTable = [...tableView.tables?.[contactTableId]]
+    //     newTable[index] = { ...newTable[index], hidden: boolean }
 
-        const parameterIndex = tableView?.parametersTables[contactTableId].findIndex(param => param.id == parameter.id)
+    //     const parameterIndex = tableView?.parametersTables[contactTableId].findIndex(param => param.id == parameter.id)
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable] },
-              parametersTables: {
-                ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
-                  i === parameterIndex ? { ...item, hidden: boolean } : item
-                )
-              }
-            }
-          }))
-        }
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable] },
+    //           parametersTables: {
+    //             ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+    //               i === parameterIndex ? { ...item, hidden: boolean } : item
+    //             )
+    //           }
+    //         }
+    //       }))
+    //     }
 
-      } else {
-        const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
+    //   } else {
+    //     const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
 
-        let newContacts = [...tableView.contacts]
-        newContacts[index] = { ...newContacts[index], hidden: boolean }
+    //     let newContacts = [...tableView.contacts]
+    //     newContacts[index] = { ...newContacts[index], hidden: boolean }
 
-        const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
+    //     const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
 
-        if (index !== -1) {
-          await dispatch(createVariable({
-            variableData: {
-              category: "tableView", title: "tableView", type: "tableView", contacts: [...newContacts],
-              parametersContacts: tableView.parametersContacts.map((item, i) =>
-                i === parameterIndex ? { ...item, hidden: boolean } : item
-              )
-            }
-          }))
-        }
-      }
+    //     if (index !== -1) {
+    //       await dispatch(createVariable({
+    //         variableData: {
+    //           category: "tableView", title: "tableView", type: "tableView", contacts: [...newContacts],
+    //           parametersContacts: tableView.parametersContacts.map((item, i) =>
+    //             i === parameterIndex ? { ...item, hidden: boolean } : item
+    //           )
+    //         }
+    //       }))
+    //     }
+    //   }
 
-    }
-    await dispatch(getVariable({ type: 'tableView' }))
+    // }
+    // await dispatch(getVariable({ type: 'tableView' }))
 
   }
 
@@ -549,114 +563,114 @@ const handleEditParameter = async (parameter, parameterName, parameterSubName, t
   useEffect(() => {
     // console.log('entra en el useEffect de assets que abre por showPopupNewAsset', parameters)
 
-    if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
+    // if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
-      if (assetTableId) {
-        let newParameters = []
-        tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
-          newParameters = [...newParameters, parameter]
-        })
+    //   if (assetTableId) {
+    //     let newParameters = []
+    //     tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
+    //       newParameters = [...newParameters, parameter]
+    //     })
 
-        // Separar objetos con code (subtítulos) y parámetros
-        const codeObjects = newParameters.filter(item => item.code)
-        const parameterObjects = newParameters.filter(item => !item.code)
+    //     // Separar objetos con code (subtítulos) y parámetros
+    //     const codeObjects = newParameters.filter(item => item.code)
+    //     const parameterObjects = newParameters.filter(item => !item.code)
 
-        // Agrupar parámetros por category
-        const groupedByCategory = {}
-        parameterObjects.forEach(parameter => {
-          if (parameter.category) {
-            if (!groupedByCategory[parameter.category]) {
-              groupedByCategory[parameter.category] = []
-            }
-            groupedByCategory[parameter.category].push(parameter)
-          }
-        })
-        // console.log('entra en el useEffect de assets que abre por showPopupNewAsset')
-        // console.log('showPopupNewAsset', showPopupNewAsset)
-        // console.log('groupedByCategory', groupedByCategory)
+    //     // Agrupar parámetros por category
+    //     const groupedByCategory = {}
+    //     parameterObjects.forEach(parameter => {
+    //       if (parameter.category) {
+    //         if (!groupedByCategory[parameter.category]) {
+    //           groupedByCategory[parameter.category] = []
+    //         }
+    //         groupedByCategory[parameter.category].push(parameter)
+    //       }
+    //     })
+    //     // console.log('entra en el useEffect de assets que abre por showPopupNewAsset')
+    //     // console.log('showPopupNewAsset', showPopupNewAsset)
+    //     // console.log('groupedByCategory', groupedByCategory)
 
-        // Ordenar cada grupo por la regla de hidden
-        Object.keys(groupedByCategory).forEach(category => {
-          groupedByCategory[category].sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
-            return getPriority(a) - getPriority(b);
-          });
-        });
+    //     // Ordenar cada grupo por la regla de hidden
+    //     Object.keys(groupedByCategory).forEach(category => {
+    //       groupedByCategory[category].sort((a, b) => {
+    //         const getPriority = (item) => {
+    //           if (item.hasOwnProperty("hidden")) {
+    //             return item.hidden ? 1 : 0;
+    //           }
+    //           return 2;
+    //         };
+    //         return getPriority(a) - getPriority(b);
+    //       });
+    //     });
 
-        // console.log('groupedByCategory', groupedByCategory)
-        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
-        const finalArray = []
-        codeObjects.forEach(codeObj => {
-          finalArray.push(codeObj) // Agregar el objeto code
-          if (groupedByCategory[codeObj.code]) {
-            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
-          }
-        })
+    //     // console.log('groupedByCategory', groupedByCategory)
+    //     // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+    //     const finalArray = []
+    //     codeObjects.forEach(codeObj => {
+    //       finalArray.push(codeObj) // Agregar el objeto code
+    //       if (groupedByCategory[codeObj.code]) {
+    //         finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+    //       }
+    //     })
 
-        // console.log('finalArray', finalArray)
+    //     // console.log('finalArray', finalArray)
 
-        setParameters((prev) => ({
-          ...prev,
-          parameters: finalArray
-        }));
-      } 
+    //     setParameters((prev) => ({
+    //       ...prev,
+    //       parameters: finalArray
+    //     }));
+    //   } 
 
-    }
-    else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
-      if (contactTableId) {
-        let newParameters = []
-        tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
-          newParameters = [...newParameters, parameter]
-        })
+    // }
+    // else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+    //   if (contactTableId) {
+    //     let newParameters = []
+    //     tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
+    //       newParameters = [...newParameters, parameter]
+    //     })
 
-        // Separar objetos con code (subtítulos) y parámetros
-        const codeObjects = newParameters.filter(item => item.code)
-        const parameterObjects = newParameters.filter(item => !item.code)
+    //     // Separar objetos con code (subtítulos) y parámetros
+    //     const codeObjects = newParameters.filter(item => item.code)
+    //     const parameterObjects = newParameters.filter(item => !item.code)
 
-        // Agrupar parámetros por category
-        const groupedByCategory = {}
-        parameterObjects.forEach(parameter => {
-          if (parameter.category) {
-            if (!groupedByCategory[parameter.category]) {
-              groupedByCategory[parameter.category] = []
-            }
-            groupedByCategory[parameter.category].push(parameter)
-          }
-        })
+    //     // Agrupar parámetros por category
+    //     const groupedByCategory = {}
+    //     parameterObjects.forEach(parameter => {
+    //       if (parameter.category) {
+    //         if (!groupedByCategory[parameter.category]) {
+    //           groupedByCategory[parameter.category] = []
+    //         }
+    //         groupedByCategory[parameter.category].push(parameter)
+    //       }
+    //     })
 
-        // Ordenar cada grupo por la regla de hidden
-        Object.keys(groupedByCategory).forEach(category => {
-          groupedByCategory[category].sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
-            return getPriority(a) - getPriority(b);
-          });
-        });
+    //     // Ordenar cada grupo por la regla de hidden
+    //     Object.keys(groupedByCategory).forEach(category => {
+    //       groupedByCategory[category].sort((a, b) => {
+    //         const getPriority = (item) => {
+    //           if (item.hasOwnProperty("hidden")) {
+    //             return item.hidden ? 1 : 0;
+    //           }
+    //           return 2;
+    //         };
+    //         return getPriority(a) - getPriority(b);
+    //       });
+    //     });
 
-        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
-        const finalArray = []
-        codeObjects.forEach(codeObj => {
-          finalArray.push(codeObj) // Agregar el objeto code
-          if (groupedByCategory[codeObj.code]) {
-            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
-          }
-        })
+    //     // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+    //     const finalArray = []
+    //     codeObjects.forEach(codeObj => {
+    //       finalArray.push(codeObj) // Agregar el objeto code
+    //       if (groupedByCategory[codeObj.code]) {
+    //         finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+    //       }
+    //     })
 
-        setParameters((prev) => ({
-          ...prev,
-          parameters: finalArray
-        }));
-      } 
-    }
+    //     setParameters((prev) => ({
+    //       ...prev,
+    //       parameters: finalArray
+    //     }));
+    //   } 
+    // }
 
   },
     [
@@ -913,112 +927,151 @@ const handleEditParameter = async (parameter, parameterName, parameterSubName, t
     },
   };
 
+  // useEffect(() => {
+  //   console.log('assetTableId', assetTableId)
+  //   console.log('tableDataMap', tableDataMap)
+  //   console.log('parameters', parameters)
+  //   if(parameters?.length == 0 && assetTableId){
+  //     const table = tableDataMap[assetTableId].filter(tab => tab?.hasOwnProperty("main"))[0]
+  //     console.log('table', table)
+  //     setParameters((prev) => ({
+  //       ...prev,
+  //       parameters: table?.variables
+  //     }))
+  //   }
+  // }, [])
+
+  useEffect(() => {
+    // console.log('assetTableId', assetTableId)
+    // console.log('tableDataMap', tableDataMap)
+    // console.log('parameters', parameters)
+    // console.log('entra en el useEffect de parameters')
+    if(parameters?.length == 0 && assetTableId){
+      const table = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+      // console.log('table', table)
+      // console.log('table?.variables', table?.variables)
+      setParameters((prev) => ({
+        ...prev,
+        parameters: table?.variables
+      }))
+    }
+  }, [parameters])
+
+  useEffect(() => {
+    if(currentVariables?.length > 0){
+      setParameters((prev) => ({
+        ...prev,
+        parameters: currentVariables
+      }))
+    }
+  }, [ currentVariables ])
+
   useEffect(() => {
     //  console.log('entra en useEffect de assets tableView',parameters)
-    if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
-      if (tableView?.title === "tableView") {
-        if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
+    // if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
+    //   if (tableView?.title === "tableView") {
+    //     if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
 
-          // console.log('entra en useEffect de assets cuando no hay parametros')
-          // const defaultParameters =  tableView.tables?.[assetTableId]?.map(column => {return {
-          //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
-          //   }})
-          const fnContacts = async () => {
-            console.log('entra en fnContacts')
-            await dispatch(createVariable({
-              variableData: {
-                category: "tableView", title: "tableView", type: "tableView", parametersTables:
-                {
-                  ...tableView.parametersTables, [assetTableId]:
-                  [
-                    { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+    //       // console.log('entra en useEffect de assets cuando no hay parametros')
+    //       // const defaultParameters =  tableView.tables?.[assetTableId]?.map(column => {return {
+    //       //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
+    //       //   }})
+    //       const fnContacts = async () => {
+    //         console.log('entra en fnContacts')
+    //         await dispatch(createVariable({
+    //           variableData: {
+    //             category: "tableView", title: "tableView", type: "tableView", parametersTables:
+    //             {
+    //               ...tableView.parametersTables, [assetTableId]:
+    //               [
+    //                 { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
 
-                    { name: "AssetName",subName:"Nombre", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "Category",subName:"Categoría", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "Lorem Ipsum...",subName:"Descripción", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                    { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                    { name: "ContactName",subName:"Provedor", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "location",subName:"Ubicación", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "Contactos",subName:"Tabla", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-
-
-                    { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-
-                    { name: "Compra", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "Tipo de gasto", subName: "Categoría", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "00,00 EUR", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "Impuesto", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                    { name: "Retención", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                    { name: "00,00 EUR", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "00,00 EUR", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                    { name: "00,00 EUR", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "AssetName",subName:"Nombre", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "Category",subName:"Categoría", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "Lorem Ipsum...",subName:"Descripción", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+    //                 { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+    //                 { name: "ContactName",subName:"Provedor", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "location",subName:"Ubicación", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "Contactos",subName:"Tabla", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
 
 
-                    { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
-                    { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                    { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+    //                 { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+    //                 { name: "Compra", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "Tipo de gasto", subName: "Categoría", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "00,00 EUR", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "Impuesto", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+    //                 { name: "Retención", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+    //                 { name: "00,00 EUR", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "00,00 EUR", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+    //                 { name: "00,00 EUR", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
 
 
-                    { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
-                    { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                    { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-
-                    { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                    { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-
-                    { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
-                    { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
-                    { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
-                    { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+    //                 { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
+    //                 { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+    //                 { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
 
 
+    //                 { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+    //                 { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+    //                 { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+    //                 { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    //                 { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+    //                 { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+    //                 { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    //                 { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+    //                 { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+    //                 { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
+    //                 { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
 
 
-                  ]
-                }
-              }
-            }))
 
-            await dispatch(getVariable({ type: 'tableView' }))
-          }
-          fnContacts()
 
-        }
-      }
+    //               ]
+    //             }
+    //           }
+    //         }))
 
-    } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
-      if (tableView?.title === "tableView") {
-        if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
-        //  const defaultParameters =  tableView.tables?.[cont actTableId]?.map(column => {return {
-        //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
-        //   }})
+    //         await dispatch(getVariable({ type: 'tableView' }))
+    //       }
+    //       fnContacts()
 
-          // console.log('entra en useEffect de contacts')
-          const fnContacts = async () => {
-            await dispatch(createVariable({
-              variableData: {
-                category: "tableView", title: "tableView", type: "tableView", parametersTables:
-                {
-                  ...tableView.parametersTables, [contactTableId]: 
-                    [
-                      { name: "Dirección", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Teléfono", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Localidad", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "País", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    ]
-                }
-              }
-            }))
+    //     }
+    //   }
 
-            await dispatch(getVariable({ type: 'tableView' }))
-          }
-          fnContacts()
+    // } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
+    //   if (tableView?.title === "tableView") {
+    //     if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
+    //     //  const defaultParameters =  tableView.tables?.[cont actTableId]?.map(column => {return {
+    //     //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
+    //     //   }})
 
-        }
-      }
-    }
+    //       // console.log('entra en useEffect de contacts')
+    //       const fnContacts = async () => {
+    //         await dispatch(createVariable({
+    //           variableData: {
+    //             category: "tableView", title: "tableView", type: "tableView", parametersTables:
+    //             {
+    //               ...tableView.parametersTables, [contactTableId]: 
+    //                 [
+    //                   { name: "Dirección", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    //                   { name: "Teléfono", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    //                   { name: "Localidad", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    //                   { name: "País", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    //                 ]
+    //             }
+    //           }
+    //         }))
+
+    //         await dispatch(getVariable({ type: 'tableView' }))
+    //       }
+    //       fnContacts()
+
+    //     }
+    //   }
+    // }
   }, [tableView]);
 
 
@@ -1039,107 +1092,107 @@ const handleEditParameter = async (parameter, parameterName, parameterSubName, t
   useEffect(() => {
     // console.log('entra en el useEffect de assets que se actualiza por parametros',parameters)
     // No ejecutar este useEffect si estamos en modo subtítulos para evitar que sobrescriba el estado local
-    if (showSubtitlesOnly) {
-      return;
-    }
+    // if (showSubtitlesOnly) {
+    //   return;
+    // }
 
-    if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
-      if (assetTableId) {
+    // if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
+    //   if (assetTableId) {
 
-        // console.log('esto es tableView?.parametersTables?.[assetTableId]', tableView?.parametersTables?.[assetTableId])
-        // console.log('esto es parameters', parameters)
+    //     // console.log('esto es tableView?.parametersTables?.[assetTableId]', tableView?.parametersTables?.[assetTableId])
+    //     // console.log('esto es parameters', parameters)
 
-        const isOrderValid = validateParametersOrder(parameters, tableView?.parametersTables?.[assetTableId]);
-        // console.log('isOrderValid', isOrderValid)
-        if ((tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[assetTableId]?.length)
-           || (tableView?.parametersTables?.[assetTableId]?.length > 0 && !isOrderValid)) {
+    //     const isOrderValid = validateParametersOrder(parameters, tableView?.parametersTables?.[assetTableId]);
+    //     // console.log('isOrderValid', isOrderValid)
+    //     if ((tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[assetTableId]?.length)
+    //        || (tableView?.parametersTables?.[assetTableId]?.length > 0 && !isOrderValid)) {
 
 
 
-          let newParameters = []
-          tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
-            newParameters = [...newParameters, parameter]
-          })
+    //       let newParameters = []
+    //       tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
+    //         newParameters = [...newParameters, parameter]
+    //       })
   
-          // Separar objetos con code (subtítulos) y parámetros
-          const codeObjects = newParameters.filter(item => item.code)
-          const parameterObjects = newParameters.filter(item => !item.code)
+    //       // Separar objetos con code (subtítulos) y parámetros
+    //       const codeObjects = newParameters.filter(item => item.code)
+    //       const parameterObjects = newParameters.filter(item => !item.code)
   
-          // Agrupar parámetros por category
-          const groupedByCategory = {}
-          parameterObjects.forEach(parameter => {
-            if (parameter.category) {
-              if (!groupedByCategory[parameter.category]) {
-                groupedByCategory[parameter.category] = []
-              }
-              groupedByCategory[parameter.category].push(parameter)
-            }
-          })
-          // console.log('useEffect de asset que se actualiza por parametros')
-          // console.log('groupedByCategory', groupedByCategory)
+    //       // Agrupar parámetros por category
+    //       const groupedByCategory = {}
+    //       parameterObjects.forEach(parameter => {
+    //         if (parameter.category) {
+    //           if (!groupedByCategory[parameter.category]) {
+    //             groupedByCategory[parameter.category] = []
+    //           }
+    //           groupedByCategory[parameter.category].push(parameter)
+    //         }
+    //       })
+    //       // console.log('useEffect de asset que se actualiza por parametros')
+    //       // console.log('groupedByCategory', groupedByCategory)
   
-          // Ordenar cada grupo por la regla de hidden
-          Object.keys(groupedByCategory).forEach(category => {
-            groupedByCategory[category].sort((a, b) => {
-              const getPriority = (item) => {
-                if (item.hasOwnProperty("hidden")) {
-                  return item.hidden ? 1 : 0;
-                }
-                return 2;
-              };
-              return getPriority(a) - getPriority(b);
-            });
-          });
+    //       // Ordenar cada grupo por la regla de hidden
+    //       Object.keys(groupedByCategory).forEach(category => {
+    //         groupedByCategory[category].sort((a, b) => {
+    //           const getPriority = (item) => {
+    //             if (item.hasOwnProperty("hidden")) {
+    //               return item.hidden ? 1 : 0;
+    //             }
+    //             return 2;
+    //           };
+    //           return getPriority(a) - getPriority(b);
+    //         });
+    //       });
   
-          // console.log('groupedByCategory', groupedByCategory)
-          // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
-          const finalArray = []
-          codeObjects.forEach(codeObj => {
-            finalArray.push(codeObj) // Agregar el objeto code
-            if (groupedByCategory[codeObj.code]) {
-              finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
-            }
-          })
+    //       // console.log('groupedByCategory', groupedByCategory)
+    //       // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+    //       const finalArray = []
+    //       codeObjects.forEach(codeObj => {
+    //         finalArray.push(codeObj) // Agregar el objeto code
+    //         if (groupedByCategory[codeObj.code]) {
+    //           finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+    //         }
+    //       })
   
-          // console.log('finalArray', finalArray)
+    //       // console.log('finalArray', finalArray)
   
-          setParameters((prev) => ({
-            ...prev,
-            parameters: finalArray
-          }));
+    //       setParameters((prev) => ({
+    //         ...prev,
+    //         parameters: finalArray
+    //       }));
 
-        }
-      }
+    //     }
+    //   }
 
-    } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
-      if (contactTableId) {
-        if (tableView?.parametersTables?.[contactTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
+    // } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
+    //   if (contactTableId) {
+    //     if (tableView?.parametersTables?.[contactTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
 
-          let newParameters = []
-          tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
-            newParameters = [...newParameters, parameter]
-          })
+    //       let newParameters = []
+    //       tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
+    //         newParameters = [...newParameters, parameter]
+    //       })
 
-          const ordenado = newParameters.sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
+    //       const ordenado = newParameters.sort((a, b) => {
+    //         const getPriority = (item) => {
+    //           if (item.hasOwnProperty("hidden")) {
+    //             return item.hidden ? 1 : 0;
+    //           }
+    //           return 2;
+    //         };
 
 
-            return getPriority(a) - getPriority(b);
-          });
+    //         return getPriority(a) - getPriority(b);
+    //       });
 
-          setParameters((prev) => ({
-            ...prev,
-            parameters: ordenado
-          }));
+    //       setParameters((prev) => ({
+    //         ...prev,
+    //         parameters: ordenado
+    //       }));
 
-        }
-      }
-    }
+    //     }
+    //   }
+    // }
 
   }, [parameters, showSubtitlesOnly]);
 

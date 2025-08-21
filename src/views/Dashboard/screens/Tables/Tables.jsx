@@ -25,6 +25,7 @@ import {
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import useTables from "../../../../hooks/useTables";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
+import { useSelector } from "react-redux";
 
 
 
@@ -151,15 +152,23 @@ const Tables = () => {
     setTalkToAIAssetInfo,
     talkToAi,
     setState,
-    handleTableAccessPermitTypeUpdate
+    handleTableAccessPermitTypeUpdate,
+    handleUpdateTable,
+    createAssetVariables
   } = useTables({ id, styles });
 
-  
+  const { workspaceSelected } = useSelector((state) => state.workspace);
+
+  useEffect(() => {
+    if(tableView?.title === "tableView" && (tableView?.assetVariablesDefault?.length == 0 || !(tableView?.assetVariablesDefault ))){
+         createAssetVariables()
+}
+  }, [tableView])
 
 
   useEffect(() => {
     getAllTables();
-  }, [id]);
+  }, [id,workspaceSelected]);
 
   
 
@@ -280,6 +289,7 @@ const Tables = () => {
   };
 
   const [tablesFiltered, setTablesFiltered] = useState(tables);
+  const [initialParameterType, setInitialParameterType] = useState(null);
 
   // console.log('tablesFiltered', tablesFiltered)
 
@@ -331,8 +341,9 @@ const Tables = () => {
             setTableSelectedColor={setTableSelectedColor}
             inputRefs={inputRefs}
             handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate}
-
+            handleUpdateTable={handleUpdateTable}
             toggleEditTable={toggleEditTable}
+            id={id}
             toggleEditTableProps={{
                 editingTableId,
                 setEditingTableId,
@@ -402,6 +413,10 @@ const Tables = () => {
             }}
             options={options}
              getTableWithFilter={getTableWithFilter}
+             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+             setCurrentTableId={setCurrentTableId}
+             setInitialParameterType={setInitialParameterType}
+            tableDataMap={tableDataMap}
           />
 
 
@@ -416,7 +431,7 @@ const Tables = () => {
               isGlobalTables={true}
               createData={createData}
               tableType={activeTable.type}
-              tableId={activeTable._id}
+              tableId={activeTable.tableId}
               headers={activeTable.headers}
             />
           </>
@@ -437,7 +452,7 @@ const Tables = () => {
             isGlobalTables={true}
             createData={createData}
             tableType={activeTable.type}
-            tableId={activeTable._id}
+            tableId={activeTable.tableId}
             headers={activeTable.headers}
             fn={() => {}}
           />
@@ -449,7 +464,7 @@ const Tables = () => {
             isGlobalTables={true}
             createData={createData}
             tableType={activeTable.type}
-            tableId={activeTable._id}
+            tableId={activeTable.tableId}
             headers={activeTable.headers}
           />
         )}
@@ -627,6 +642,7 @@ const Tables = () => {
           setShowCreateParameter={setShowCreateParameterFromPopup}
           setState={setState}
           tableId={currentTableId}
+          initialParameterType={initialParameterType}
         />
       )}
 

@@ -57,7 +57,7 @@
 		}
 
 		.toDay {
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 			border: 1px solid var(--border-color) !important;
 			padding: 6px 12px;
 			border-radius: 4px;
@@ -102,17 +102,17 @@
 				border-radius: 4px;
 				border: 1px solid var(--border-color);
 				background: var(--_10a37f-background);
-				color: var(--_16c098-background);
+				color: var(--_10a37f-background);
 				cursor: pointer;
 				svg {
 					min-width: 26px;
 					min-height: 26px;
-					color: var(--_16c0982e-background);
+					color: var(--_073f31-color);
 					fill: transparent;
 					width: 26px;
 				}
 				&:hover {
-					background: var(--_16c098-background);
+					background: var(--_10a37f-background);
 					color: var(--_10a37f-background);
 				}
 			}
@@ -140,7 +140,7 @@
 		gap: 4px;
 
 		button {
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 			border: none;
 			outline: none;
 			cursor: pointer;
@@ -158,8 +158,8 @@
 			}
 
 			&:hover {
-				border-color: var(--_16c098-background);
-				color: var(--_16c098-background);
+				border-color: var(--_10a37f-background);
+				color: var(--_10a37f-background);
 			}
 
 			svg {
@@ -231,7 +231,7 @@
 	display: flex;
 	width: 100%;
 	margin-right: 2px;
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	padding: 2px 5px;
 	flex-direction: column;
 	border-radius: 4px;
@@ -302,7 +302,7 @@
 	flex-direction: column;
 }
 .dayText {
-	color: var(--_16c098-background);
+	color: var(--_10a37f-background);
 	font-weight: 500;
 	font-size: 12px;
 }
@@ -316,7 +316,7 @@
 	font-size: 26px;
 	padding-right: 1px;
 	font-weight: 500;
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	color: var(--white-color);
 }
 .selectedDayCircle {
@@ -367,15 +367,15 @@
 			background-color: var(--white-color);
 
 			&.active {
-				background: var(--_16c09821-background);
-				border-color: var(--_16c098-color);
-				color: var(--_16c098-color);
+				background: var(--_122521-background);
+				border-color: var(--_10a37f-background);
+				color: var(--_10a37f-background);
 				cursor: pointer;
 
 				&:hover {
-					background: var(--e6fff9-background);
-					border-color: var(--_16c09821-background);
-					color: var(--_16c09821-background);
+					background: var(--ed-background);
+					border-color: var(--_122521-background);
+					color: var(--_122521-background);
 				}
 			}
 		}
@@ -407,9 +407,9 @@
 	}
 
 	th {
-		background: var(--_16c0982e-background);
+		background: var(--_073f31-color);
 		color: var(--_10a37f-background);
-		border-color: var(--_16c0982e-background);
+		border-color: var(--_073f31-color);
 		padding: 2px 9px;
 		font-size: 15px;
 		font-weight: 600;
@@ -452,9 +452,9 @@
 	}
 
 	th {
-		background: var(--_16c0982e-background);
+		background: var(--_073f31-color);
 		color: var(--_10a37f-background);
-		border-color: var(--_16c0982e-background);
+		border-color: var(--_073f31-color);
 		padding: 2px 9px;
 		font-size: 15px;
 		font-weight: 600;
@@ -502,7 +502,7 @@
 		text-align: center;
 		border-bottom: none;
 		color: var(--_10a37f-background);
-		border-color: var(--_16c0982e-background);
+		border-color: var(--_073f31-color);
 		font-size: 11px;
 		padding-top: 2px;
 	}
@@ -547,7 +547,7 @@
 							min-width: 8px;
 							min-height: 8px;
 							border-radius: 50%;
-							background: var(--_16c0982e-background);
+							background: var(--_073f31-color);
 
 							&.active {
 								background: var(--_10a37f-background);
@@ -640,7 +640,7 @@
 	justify-content: center;
 	height: 25px;
 	font-weight: 400 !important;
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	color: var(--white-color);
 }
 .selectedMonthDayContainer {
@@ -686,7 +686,7 @@
 	text-align: center;
 	padding: 10px;
 	font-weight: bold;
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 	color: var(--_10a37f-background);
 	border-radius: 5px;
 	margin-right: 2px;
@@ -704,14 +704,14 @@
 	margin-right: 2px;
 	border-radius: 4px;
 	position: relative;
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 	box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.2);
 }
 
 
 
 .eventText {
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	padding: 5px;
 	border-radius: 5px;
 	color: var(--_10a37f-background);
@@ -751,7 +751,7 @@
 
 
 .navArrow {
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	color: var(--white-color);
 	border: none;
 	height: 100%;
@@ -766,18 +766,18 @@
 		background 0.2s ease-in-out,
 		transform 0.1s ease-in-out;
 	&:hover {
-		background: var(--e6fff9-background);
+		background: var(--ed-background);
 		transform: scale(1.05);
 	}
 
 	&:active {
-		background: var(--_16c09821-background);
+		background: var(--_122521-background);
 		transform: scale(0.95);
 	}
 }
 
 .navArrowRight {
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	color: var(--white-color);
 	border: none;
 	height: 100%;
@@ -792,12 +792,12 @@
 		background 0.2s ease-in-out,
 		transform 0.1s ease-in-out;
 	&:hover {
-		background: var(--e6fff9-background);
+		background: var(--ed-background);
 		transform: scale(1.05);
 	}
 
 	&:active {
-		background: var(--_16c09821-background);
+		background: var(--_122521-background);
 		transform: scale(0.95);
 	}
 }
@@ -817,7 +817,7 @@
 	align-items: center;
 	font-size: 14px;
 	font-weight: 600;
-	color: var(--_16c09821-background);
+	color: var(--_122521-background);
 }
 
 .eventsContainer {
@@ -856,7 +856,7 @@
 	justify-content: flex-start;
 	border-radius: 3px;
 	&:hover {
-		background-color: var(--_16c0982e-background);
+		background-color: var(--_073f31-color);
 		.eventDesc {
 			color: var(--white-color);
 		}
@@ -893,7 +893,7 @@
 	font-weight: bold;
 	border-radius: 50px;
 	color: var(--white-color);
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 }
 .eventData {
 	display: flex;
@@ -903,7 +903,7 @@
 	flex-direction: column;
 }
 .eventTitle {
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-size: 13px;
 	white-space: nowrap;
 	overflow: hidden;
@@ -934,7 +934,7 @@
 }
 
 .showMoreButton {
-	color: var(--_16c0982e-background);
+	color: var(--_073f31-color);
 	cursor: pointer;
 	font-size: 12px;
 	margin-left: -2px;
@@ -942,7 +942,7 @@
 	text-align: center;
 	width: 100%;
 	&:hover {
-		color: var(--_16c098-color);
+		color: var(--_10a37f-background);
 	}
 }
 
@@ -956,7 +956,7 @@
 	width: 100%;
 	flex-direction: column;
 	border-radius: 5px;
-	border: 1px solid var(--_16c0982e-background);
+	border: 1px solid var(--_073f31-color);
 	background-color: var(--white-color);
 }
 

@@ -30,7 +30,7 @@
 	align-items: center;
 	justify-content: center;
 	border-radius: 3px;
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 	color: var(--_10a37f-background);
 	cursor: pointer;
 	user-select: none;
@@ -63,7 +63,7 @@
 	user-select: none;
 	position: relative;
 	&:hover {
-		background: var(--_16c0982e-background);
+		background: var(--_073f31-color);
 	}
 }
 
@@ -114,7 +114,7 @@
 	font-size: 14px;
 	line-height: 1;
 	font-weight: bold;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 
 .userEmail {

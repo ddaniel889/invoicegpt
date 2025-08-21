@@ -29,17 +29,17 @@
     .messageHelperItem {
         display: flex;
         padding: 10px;
-        background: var(--white);
+        background: var(--white-color);
         border-radius: 10px;
         align-items: center;
         justify-content: flex-start;
         gap: 10px;
-        border: 1px solid var(--A8A8A859-background);
+        border: 1px solid var(--F5F5F538-background);
         cursor: pointer;
         transition: all 0.3s ease;
 
         &:hover {
-            background: var(--A8A8A859-background);
+            background: var(--F5F5F538-background);
         }
 
         svg {

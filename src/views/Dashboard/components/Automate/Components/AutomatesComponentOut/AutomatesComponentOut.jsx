@@ -13,13 +13,13 @@ import { updateChatsAgents } from "../../../../../../actions/agents";
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
 import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
-
 import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
 import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
 import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
 import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
+
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentOut.module.css";
@@ -36,7 +36,7 @@ const AutomatesComponentOut = ({
   setIsModalAutomate,
   typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal,setHideAutomate,cardSelected,
+  showVariableModal, setShowVariableModal, setHideAutomate, cardSelected,
   setQuestion,
   selectedAgent,
   configuration,
@@ -45,11 +45,13 @@ const AutomatesComponentOut = ({
   setToggleChatSettings,
   setRoleAutomate
 }) => {
+  const dispatch = useDispatch();
+
   const [t] = useTranslation("AutomatesComponent");
+
   const { user } = useSelector((state) => state.user);
   const gloabalstate = useSelector((state) => state.automate);
   const [showCategory, setShowCategory] = useState(false);
-  const dispatch = useDispatch();
 
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
   const [deviceName, setDeviceName] = useState("");
@@ -57,12 +59,7 @@ const AutomatesComponentOut = ({
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
 
-  useEffect(() => {
-    setQr(whatsappQr);
-    return () => {
-      setQr("");
-    };
-  }, [whatsappQr]);
+
 
   const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
     useState({
@@ -284,84 +281,6 @@ const AutomatesComponentOut = ({
     inputType: false,
   });
 
-
-  useEffect(() => {
-    function clearObject(obj) {
-      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
-        return Object.fromEntries(
-          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
-        );
-      }
-      return "";
-    }
-
-    setConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    
-  }, [type]);
-
-  useEffect(() => {
-    if (automationData) {
-      setConfiguration(automationData);
-     
-    }
-  }, [automationData]);
-
-  useEffect(() => {
-    if (saveConfiguration) {
-      const handleAddAutomation = async () => {
-
-        let selectedAutomationData;
-
-        selectedAutomationData = {
-          ...configuration,
-          type: type,
-        };
-       
-        if (
-          type === "Telematel" ||
-          type === "esPúblico Gestiona" ||
-          type === "Google Sheets" ||
-          type === "XML" ||
-          type === "Odoo" ||
-          type === "Wolters" ||
-          type === "Agencia Tributaria" ||
-          type === "whatsApp notifications" ||
-          type === "Holded" ||
-          type === "FTP" ||
-          type === "Acrobat"
-        ) {
-          if (user && selectedAutomationData?.id) {
-            dispatch(
-              updateAutomation({
-                automationId: selectedAutomationData?.id,
-                toUpdate: {...cardSelected, ...selectedAutomationData},
-                userId: user?.id,
-              })
-            );
-
-            dispatch(updateChatsAgents({
-              automationId: selectedAutomationData?.id,
-              userId: user?.id,
-              agents: selectedAutomationData?.agents,
-            }))
-          } else if (user) {
-            dispatch(
-              createAutomation({
-                userId: user?.id,
-                email: user?.email,
-                automationData: {...cardSelected,...selectedAutomationData},
-              })
-            );
-          }
-        }
-      };
-      handleAddAutomation();
-    }
-  }, [saveConfiguration]);
-
   const generateQR = async (e) => {
     e.preventDefault();
     dispatch(getWhatssapQr({ userId: user.id, deviceName }));
@@ -379,41 +298,132 @@ const AutomatesComponentOut = ({
   };
 
 
+
+
+
+  useEffect(() => {
+    setQr(whatsappQr);
+    return () => {
+      setQr("");
+    };
+  }, [whatsappQr]);
+
+
+  useEffect(() => {
+    function clearObject(obj) {
+      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+        return Object.fromEntries(
+          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+        );
+      }
+      return "";
+    }
+
+    setConfiguration((prev) => {
+      const newConfigurationData = clearObject(prev);
+      return newConfigurationData;
+    });
+
+  }, [type]);
+
+  useEffect(() => {
+    if (automationData) {
+      setConfiguration(automationData);
+
+    }
+  }, [automationData]);
+
+  useEffect(() => {
+    if (saveConfiguration) {
+      const handleAddAutomation = async () => {
+
+        let selectedAutomationData;
+
+        selectedAutomationData = {
+          ...configuration,
+          type: type,
+        };
+
+        if (
+          type === "Telematel" ||
+          type === "esPúblico Gestiona" ||
+          type === "Google Sheets" ||
+          type === "XML" ||
+          type === "Odoo" ||
+          type === "Wolters" ||
+          type === "Agencia Tributaria" ||
+          type === "whatsApp notifications" ||
+          type === "Holded" ||
+          type === "FTP" ||
+          type === "Acrobat"
+        ) {
+          if (user && selectedAutomationData?.id) {
+            dispatch(
+              updateAutomation({
+                automationId: selectedAutomationData?.id,
+                toUpdate: { ...cardSelected, ...selectedAutomationData },
+                userId: user?.id,
+              })
+            );
+
+            dispatch(updateChatsAgents({
+              automationId: selectedAutomationData?.id,
+              userId: user?.id,
+              agents: selectedAutomationData?.agents,
+            }))
+          } else if (user) {
+            dispatch(
+              createAutomation({
+                userId: user?.id,
+                email: user?.email,
+                automationData: { ...cardSelected, ...selectedAutomationData },
+              })
+            );
+          }
+        }
+      };
+      handleAddAutomation();
+    }
+  }, [saveConfiguration]);
+
+
+
+
   return (
     <>
-     <AutomateCreateOut
-                type={type}
-                configuration={configuration}
-                setConfiguration={setConfiguration}
-                typeContent={typeContent}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<EsPublico height={25} width={25} />}
-                IconHeaderModAddConnection={EsPublico}
-                close={close}
-                setIsModalAutomate={setIsModalAutomate}
-                setHideAutomate={setHideAutomate}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModal}
-                setShowVariableModal={setShowVariableModal}
-                setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-                toggleChatSettings={toggleChatSettings}
-                setToggleChatSettings={setToggleChatSettings}
-                setRoleAutomate={setRoleAutomate}
-              />
-     
-           <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={configuration}
-                setConfiguration={setConfiguration}
-              />
-      
+      <AutomateCreateOut
+        type={type}
+        configuration={configuration}
+        setConfiguration={setConfiguration}
+        typeContent={typeContent}
+        setShowCategory={handlePopUps}
+        formAutomateContainerRef={formAutomateContainerRef}
+        iconType={<EsPublico height={25} width={25} />}
+        IconHeaderModAddConnection={EsPublico}
+        close={close}
+        setIsModalAutomate={setIsModalAutomate}
+        setHideAutomate={setHideAutomate}
+        typeVariableModal={typeVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
+        showVariableListModal={showVariableListModal}
+        setShowVariableListModal={setShowVariableListModal}
+        showVariableModal={showVariableModal}
+        setShowVariableModal={setShowVariableModal}
+        setQuestion={setQuestion}
+        selectedAgent={selectedAgent}
+        toggleChatSettings={toggleChatSettings}
+        setToggleChatSettings={setToggleChatSettings}
+        setRoleAutomate={setRoleAutomate}
+      />
+
+      <VariableModal
+        setShowVariableModal={setShowCategory}
+        VariableModal={showCategory}
+        type={"category"}
+        configuration={configuration}
+        setConfiguration={setConfiguration}
+      />
+
       {showQrWhatsApp && (
         <AddConnectionModal
           close={() => handlePopUps("qr")}

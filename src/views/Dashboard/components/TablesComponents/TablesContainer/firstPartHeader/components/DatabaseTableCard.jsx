@@ -4,6 +4,7 @@ import {ReactComponent as ManyCoinIcon} from '../assets/manyCoinIcon.svg';
 import {ReactComponent as HeaderTableIcon1} from '../assets/headerTableIcon1.svg';
 import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 
+
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
   category = "Público",
@@ -28,7 +29,9 @@ export default function DatabaseTableCard({
   deleteTableAndUpdateView,
   deleteTableAndUpdateViewProps,
   selectRef,
-  t
+  t,
+  setShowDeleteTableModal,
+  setEditTable
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
 
@@ -55,9 +58,9 @@ export default function DatabaseTableCard({
                 </div>
               </div>
               
-              <div className={styles.categorySection}>
+              <div className={styles.categorySection}>  
                 <div className={styles.categoryLabel}>
-                  <p>Categoría</p>
+                  <p>{t(table.type)}</p>
                 </div>
                 <div className={styles.privateSection}>
                     <div className={styles.lockIcon}>
@@ -67,7 +70,7 @@ export default function DatabaseTableCard({
                       </svg>}
                     </div>
                     <div className={styles.privateText}>
-                      <p>Público</p>
+                      <p>{t("public")}</p>
                     </div>
                   </div>
              
@@ -79,7 +82,7 @@ export default function DatabaseTableCard({
                       </svg>}
                     </div>
                     <div className={styles.privateText}>
-                      <p>Privado</p>
+                      <p>{t("private")}</p>
                     </div>
                   </div>
               
@@ -121,8 +124,8 @@ export default function DatabaseTableCard({
                     <p>{table.createdAt ? formatAgoDate({ dateString: table.createdAt, t }): t("just_now")}</p>
                   </div>
                 </div>
-
-                <button className={styles.actionButton} onClick={onEdit}>
+                      {/* aca es el boton de editar */}
+                <button className={styles.actionButton} onClick={()=>{setEditTable(index)}}>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.editIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 13 13">
@@ -236,13 +239,11 @@ export default function DatabaseTableCard({
 
                 {activeSelectIndex === index && (
               <div className={styles.selectContainer} ref={selectRef}>
-                <div onClick={() => deleteTableAndUpdateView(
-                  dispatch, 
-                  table, 
-                  deleteTableAndUpdateViewProps.tableView, 
-                  deleteTableAndUpdateViewProps.setActiveSelectIndex, 
-                  deleteTableAndUpdateViewProps.id, 
-                  deleteTableAndUpdateViewProps.navigate)}>
+                <div 
+                
+                onClick={() =>
+                  setShowDeleteTableModal(index)          
+                  }>
                   {t("delete")}
                 </div>
               </div>
@@ -250,25 +251,13 @@ export default function DatabaseTableCard({
               </div>
 
               <div className={styles.tagsSection}>
-                {currentTags.map((tag, index) => (
-                  <div key={index} className={styles.tag}>
+                {table.selectedTags.map((tag, index) => (
+                  <div key={index} className={styles.tag} style={{backgroundColor: tag.color + '50'}}>
                     <div className={styles.tagText}>
-                      <p>{tag}</p>
+                      <p style={{color: tag.color}}>{tag.name}</p>
                     </div>
-                    <button
-                      className={styles.tagCloseButton}
-                      onClick={() => handleRemoveTag(index)}
-                    >
-                      <div className={styles.tagCloseText}>
-                        <p>×</p>
-                      </div>
-                    </button>
                   </div>
                 ))}
-                
-                <button className={styles.addTagButton} onClick={onAddTag}>
-                   <HeaderTableIcon1 />
-                </button>
               </div>
             </div>
           </div>

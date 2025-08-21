@@ -32,7 +32,7 @@
     user-select: none;
     font-size: 14px;
     font-weight: 600;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     opacity: 0;
   }
 
@@ -49,20 +49,20 @@
   }
 
   p {
-    color: var(--black-color);
+    color: var(--black);
     font-weight: 500;
     margin: 0;
   }
   .plan {
     padding-right: 30px;
     span {
-      color: var(--black-color);
+      color: var(--black);
     }
   }
 
   .taxes {
     font-weight: 300;
-    color: var(--black-color);
+    color: var(--black);
   }
 
   label {
@@ -92,7 +92,7 @@
 
     select,
     option {
-      color: var(--_75-color);
+      color: var(--_67-color);
     }
     .error {
       color: #b40e1b;
@@ -105,7 +105,7 @@
     option[readonly],
     input::placeholder,
     select::placeholder {
-      color: var(--_75-color);
+      color: var(--_67-color);
     }
 
     input,
@@ -134,7 +134,7 @@
     right: 10px;
     top: 50%;
     font-size: 14px;
-    color: var(--black-color);
+    color: var(--black);
     cursor: pointer;
   }
 

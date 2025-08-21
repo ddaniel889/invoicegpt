@@ -13,7 +13,10 @@ import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import PaginationTables from "../../PaginationTables/PaginationTables";
 import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
+import { useSelector } from "react-redux";
+import NewTag from "../../NewTag/NewTag";
 
 export default function TablesContainer ({
   tables,
@@ -55,7 +58,13 @@ export default function TablesContainer ({
   handleTableAccessPermitTypeUpdate,
   options,
   getTableWithFilter,
-  tablesFiltered
+  tablesFiltered,
+  handleUpdateTable,
+  setShowCreateParameterFromPopup,
+  setCurrentTableId,
+  setInitialParameterType,
+  tableDataMap,
+  id
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -65,14 +74,44 @@ export default function TablesContainer ({
     { value: "docs", label: "docs" },
     { value: "blank", label: "undefined" },
   ]
+
+  const {user} = useSelector((state) => state.user);
   const {editingTableId,setEditingTableId} = toggleEditTableProps;
+  const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
+  const [editTable, setEditTable] = useState(null);
+  const [showAddRelationModal, setShowAddRelationModal] = useState(null);
+  const [showAddTags, setShowAddTags] = useState(null);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
+
 
   
+  //tableDataMap es un objeto con los datos de las tablas pasalo a un array 
+  console.log('tableDataMap', tableDataMap)
+  let tableDataMapArray = Object.values(tableDataMap);
+  console.log('tableDataMapArray sin filtrado', tableDataMapArray)
+  tableDataMapArray = tableDataMapArray.map(table => {
+    return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]}  ).filter(table => table?.main === true);
+    console.log('tableDataMapArray', tableDataMapArray)
 
-  return tablesFiltered.map((table, index) => (
+    if(id){
+      tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
+    }
+    
+    useEffect(() => {
+      if(editTable !== null){
+        setSelectedTags(tableDataMapArray[editTable]?.selectedTags?.length > 0 ? tableDataMapArray[editTable].selectedTags : []);
+        setTags(tableDataMapArray[editTable]?.tags?.length > 0 ? tableDataMapArray[editTable].tags : []);
+      }
+    }, [editTable])
+
+
+
+  return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
       <div className={styles.tableHeader}>
-
+        {editTable != index && 
+        <div className={styles.fadeInUp} style={{width: '100%'}}>
         <App table={table}
         processTableSelection={processTableSelection}
         processTableSelectionProps={processTableSelectionProps}
@@ -84,8 +123,16 @@ export default function TablesContainer ({
         deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
         selectRef={selectRef}
         t={t}
+        setShowDeleteTableModal={setShowDeleteTableModal}
+        setEditTable={setEditTable}
+        setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+        setCurrentTableId={setCurrentTableId}
+        setInitialParameterType={setInitialParameterType}
         />
-        <HeaderSecondPart table={table} 
+        </div>}
+        {editTable == index && 
+        // <div className={styles.fadeInUp} style={{width: '100%'}}>
+          <HeaderSecondPart table={table} 
         handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate} 
         handleChangeColor={handleChangeColor}
         tableSelectedColor={tableSelectedColor}
@@ -104,8 +151,22 @@ export default function TablesContainer ({
         toggleEditTable={toggleEditTable}
         toggleEditTableProps={toggleEditTableProps}
         setEditingTableId={setEditingTableId}
+        handleUpdateTable={handleUpdateTable}
+        setShowDeleteTableModal={setShowDeleteTableModal}
+        index={index}
+        setEditTable={setEditTable}
+        editTable={editTable}
+        setShowAddRelationModal={setShowAddRelationModal}
+        setShowAddTags={setShowAddTags}
+        selectedTags={selectedTags}
+        setSelectedTags={setSelectedTags}
+        tags={tags}
+        setTags={setTags}
         />
+        // </div>
+        }
         <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
+        readOnly={showDeleteTableModal !== null}
           {...typedTableProps}/>
         {/* <div>
           <CustomDropdown
@@ -225,7 +286,30 @@ export default function TablesContainer ({
           </div>
 
           
-          <TypedTable table={table} {...typedTableProps} />
+          <TypedTable table={table} {...typedTableProps} styles={styles} tablesFiltered={tablesFiltered} index={index} />
+
+          {showDeleteTableModal == index && (
+      <DeleteChatAgents
+          user={user}
+          variant={'confirm'}
+          type={'table'}
+          table={table}
+          deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
+          deleteTableAndUpdateView={deleteTableAndUpdateView}
+          setShowDeleteTableModal={setShowDeleteTableModal}
+
+        />
+      )}
+
+{showAddTags === index && (
+        <NewTag
+          setShowNewTagModal={() => setShowAddTags(null)}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
+        />
+      )}
 
     </div>
   ))

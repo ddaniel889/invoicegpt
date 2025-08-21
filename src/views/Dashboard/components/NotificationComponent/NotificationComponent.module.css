@@ -6,13 +6,13 @@
   width: 100%;
   margin: 0 auto;
   min-height: fit-content;
-  border-bottom: 1px solid var(--ececf1-border);
+  border-bottom: 1px solid var(--db-background);
   /* padding-bottom: 20px; */
   cursor: pointer;
   gap: 10px;
 
   &:hover {
-    background: var(--f5f5f538-background-hover);
+    background: var(--f5f5f538-background);
     border-radius: 10px;
     transition: all .3s ease;
 
@@ -68,7 +68,7 @@
         min-width: 10px;
         min-height: 10px;
         border-radius: 50%;
-        background-color: var(--_16c09821-background);
+        background-color: var(--_122521-background);
       }
 
       p {
@@ -99,7 +99,7 @@
     bottom: 5px;
     right: 20px;
     font-size: 13px;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     gap: 10px;
   } */
 }
@@ -139,7 +139,7 @@
     span {
       font-size: 12px;
       font-weight: 600;
-      color: var(--7b7575-color);
+      color: var(--_67-color);
       cursor: pointer;
       margin-left: auto;
     }
@@ -181,14 +181,14 @@
 
 
 .gray {
-  color: var(--7b7575-color);
+  color: var(--_67-color);
   font-weight: 600;
   cursor: pointer;
 }
 
 .green,
 .delete {
-  color: var(--_084437-color);
+  color: var(--_073f31-color);
   font-weight: 600;
   cursor: pointer;
   font-size: 12px;
@@ -241,14 +241,14 @@
   width: 90%;
   margin: 0 auto;
   min-height: fit-content;
-  border-bottom: 1px solid var(--ececf1-border);
+  border-bottom: 1px solid var(--db-background);
   padding-bottom: 20px;
   cursor: pointer;
 
 
   p {
     margin: 0;
-    color: var(--_71-color);
+    color: var(--_67-color);
   }
 
   .info {
@@ -270,13 +270,13 @@
     bottom: 5px;
     right: 20px;
     font-size: 13px;
-    color: var(--_2-color);
+    color: var(--_292d32-color);
     gap: 10px;
   }
 }
 
 .p {
-  color: var(--black-color) !important;
+  color: var(--black) !important;
 
   &:empty::after {
     content: "21:11 PM";
@@ -285,7 +285,7 @@
     font-style: italic;
     position: relative;
     transform: translate(-40px, -10px);
-    background: linear-gradient(90deg, var(--f5-background) 0%, var(--white-background) 50%, var(--f5-background) 100%);
+    background: linear-gradient(90deg, var(--f5-background) 0%, var(--white-color) 50%, var(--f5-background) 100%);
     background-size: 200% 100%;
     animation: wave 2s ease-in-out infinite;
     padding: 5px 8px;

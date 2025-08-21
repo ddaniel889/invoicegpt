@@ -110,7 +110,7 @@
     line-height: 30px;
   }
   span {
-    color: var(--_16c098-color);
+    color: var(--_10a37f-background);
     font-weight: 700;
   }
 } */
@@ -120,7 +120,7 @@
   align-items: center;
   width: 728px;
   height: 90px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid #ccc;
@@ -134,11 +134,11 @@
   padding: 0 17px;
   font-size: 32px;
   font-weight: 400;
-  color: var(--_75-color);
+  color: var(--_67-color);
 }
 
 .button {
-  background-color: var(--_16c098-color);
+  background-color: var(--_10a37f-background);
   border: none;
   width: 90px;
   height: 100%;
@@ -293,7 +293,7 @@
 }
 
 .subtitle {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
   font-size: clamp(
     16px,
     4vw,

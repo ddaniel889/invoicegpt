@@ -150,7 +150,7 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
         },
         {
           name: t("technicalSupport"),
-          desc: t("technicalSupportDesc"),
+          desc: t("technicalSupportDesc4"),
           icon: <HelpCenter />,
         },
         {
@@ -160,7 +160,7 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
         },
         {
           name: t("helpCenter"),
-          desc: t("helpCenterDesc"),
+          desc: t("helpCenterDesc2"),
           icon: <HelpcenterCircleIcon />,
         }
    

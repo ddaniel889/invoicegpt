@@ -9,7 +9,7 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    color: var(--dc3545-background);
+    color: var(--red-color);
     gap: 7px;
     font-family: Inter;
     font-size: 12px;
@@ -33,7 +33,7 @@
     gap: 10px;
     align-items: center;
     cursor: pointer;
-    color: var(--black-color);
+    color: var(--black);
     pointer-events: auto;
     svg {
       width: 13px;
@@ -46,7 +46,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: var(--ececf1-background);
+    background: var(--db-background);
     cursor: pointer;
     user-select: none;
     border-radius: 3px;
@@ -69,7 +69,7 @@
         all:unset;
         /* padding: 5px 0px; */
         text-decoration: none;
-        color: var(--_3-color);
+        color: var(--_374151-color);
         width: 100%;
         display: flex;
         align-items: center;
@@ -89,7 +89,7 @@
     .active {
       border-left: 4px solid var(--_10a37f-background);
       border-radius: 10px;
-      background-color: var(--ececf1-background);
+      background-color: var(--db-background);
       a {
         color: var(--_10a37f-background);
         font-weight: bold;
@@ -105,7 +105,7 @@
 
       a {
         text-decoration: none;
-        color: var(--_3-color);
+        color: var(--_374151-color);
         width: 100%;
         height: 100%;
         display: flex;
@@ -165,10 +165,10 @@
   pointer-events: auto;
   p{
     margin: 0px;
-    color: #000000;
+    color: var(--black);
   }
   span{
-    color: var(--_71-color);
+    color: var(--_67-color);
   }
 }
 
@@ -194,7 +194,7 @@
   min-width: 20px;
   height: 20px;
      font-size: 16px;
-     background-color: var(--f0-border);
+     background-color: var(--db-background);
      display: flex;
      align-items: center;
      justify-content: center;
@@ -259,7 +259,7 @@ display: flex;
     display: flex;
     flex-direction: column;
     .span1{
-      color: var(--black-color);
+      color: var(--black);
     }
     .span2{
       color: #8E8E93;
@@ -290,8 +290,8 @@ display: flex;
 .iconParameter{
   width: 12px;
   height: 12px;
-  fill: var(--white);
-  color: var(--white);
+  fill: var(--white-color);
+  color: var(--white-color);
   cursor: grab;
 }
 
@@ -299,7 +299,7 @@ display: flex;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--_3-color);
+  color: var(--_374151-color);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -319,7 +319,7 @@ display: flex;
                 }
             }
             .iconTable path:last-child {
-                fill: var(--white);
+                fill: var(--white-color);
             }
 
             .menuItemIcon {
@@ -337,8 +337,8 @@ display: flex;
                   width: 21px;
                   height: 21px;
                   position: relative;
-                  /* fill: var(--_030303-color);
-                  color: var(--_030303-color); */
+                  /* fill: var(--black);
+                  color: var(--black); */
               }
 
               label{
@@ -362,7 +362,7 @@ display: flex;
           align-items: center;
           justify-content: center;
           gap: 2px;
-          border-bottom: 1px solid var(--e0e0e0-background);
+          border-bottom: 1px solid var(--gray-100);
           /* padding: 4px 12px; */
   
           &:last-child {
@@ -392,12 +392,12 @@ display: flex;
               margin-left: -4px;
   
               &:hover {
-                  background-color: var(--fa-background);
+                  background-color: var(--f5-background);
               }
   
               label {
                   font-size: 10px;
-                  color: var(--white);
+                  color: var(--white-color);
                   margin-left: auto;
                   background: red;
                   margin: 0px;
@@ -423,8 +423,8 @@ display: flex;
                       width: 21px;
                       height: 21px;
                       position: relative;
-                      /* fill: var(--_030303-color);
-                      color: var(--_030303-color); */
+                      /* fill: var(--black);
+                      color: var(--black); */
                   }
   
                   label{
@@ -436,8 +436,8 @@ display: flex;
               }
               .tablesIcon{
                   svg{
-                  /* fill: var(--_0b745a-background);
-                  color: var(--_0b745a-background); */
+                  /* fill: var(--009f7a-color);
+                  color: var(--009f7a-color); */
                   }
               }
           }
@@ -476,13 +476,13 @@ display: flex;
         }
 
         .nameParameter{
-          color: var(--black-color);
+          color: var(--black);
         
 
         }
 
         .subNameParameter{
-          color: var(--_71-color);
+          color: var(--_67-color);
        
         
         }

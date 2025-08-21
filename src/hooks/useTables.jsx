@@ -13,8 +13,10 @@ import {
   getTablesWithCounts,
   getVariable,
   refreshTableInfo,
+  updateTableData,
   updateTableName,
   updateTableType,
+  createVariableTableData,
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -218,7 +220,7 @@ export default function useTables({ id, styles }) {
    * Applies current search, pagination, and filter options.
    */
   const fetchTableData = async (tableId) => {
-    await dispatch(
+  const res =  await dispatch(
       getTableDataFiltered({
         tableId,
         search: searchTerm,
@@ -397,7 +399,8 @@ export default function useTables({ id, styles }) {
     id,
     navigate
   ) => {
-    await dispatch(deleteTable({ tableId: table._id }));
+    await dispatch(deleteTable({ tableId: table.tableId }));
+    await dispatch(getTablesWithCounts())
     await dispatch(
       createVariable({
         variableData: {
@@ -405,13 +408,13 @@ export default function useTables({ id, styles }) {
           title: "tableView",
           type: "tableView",
           tables: Object.entries(tableView.tables)
-            .filter(([id, _]) => id !== table._id)
+            .filter(([id, _]) => id !== table.tableId)
             .reduce((acc, [id, data]) => {
               acc[id] = data;
               return acc;
             }, {}),
           parametersTables: Object.entries(tableView.parametersTables)
-            .filter(([id, _]) => id !== table._id)
+            .filter(([id, _]) => id !== table.tableId)
             .reduce((acc, [id, data]) => {
               acc[id] = data;
               return acc;
@@ -419,7 +422,7 @@ export default function useTables({ id, styles }) {
           widthTables:  tableView.widthTables &&  Object.entries(
             tableView.widthTables
           )
-            .filter(([id, _]) => id !== table._id)
+            .filter(([id, _]) => id !== table.tableId)
             .reduce((acc, [id, data]) => {
               acc[id] = data;
               return acc;
@@ -1037,7 +1040,7 @@ export default function useTables({ id, styles }) {
                 {row.averagePrice} {""} {user?.currency || "EUR"}
               </>
             ) : (
-              key.split(".").reduce((acc, part) => acc?.[part], row) || ""
+              key?.split(".")?.reduce((acc, part) => acc?.[part], row) || ""
             );
           return (
             <td
@@ -1593,42 +1596,83 @@ export default function useTables({ id, styles }) {
    * Saves a new parameter for a table.
    */
   const saveParameter = async (parameter, tableId) => {
-    if (tableView?.parametersTables?.[tableId]?.length > 0)
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            parametersTables: {
-              ...tableView.parametersTables,
-              [tableId]: [parameter, ...tableView.parametersTables[tableId]],
-            },
-          },
-        })
-      );
-    else
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            parametersTables: {
-              ...tableView.parametersTables,
-              [tableId]: [parameter],
-            },
-          },
-        })
-      );
-    await dispatch(getVariable({ type: "tableView" }));
+
+    // console.log('parameter', parameter)
+    // console.log('tableId', tableId)
+    // console.log('tableDataMap', tableDataMap)
+    let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
+    // console.log('table', table)
+      
+  
+      if(parameter.hasOwnProperty("code")){
+        if(table?.variables?.length > 0 ) {
+           await dispatch(createVariable(
+          {variableData:{category: "tableView", title:"tableView", 
+            type:"tableView",
+            variables:[parameter,...tableView.variables ],}}))
+            // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
+          }
+            else {
+              await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", variables:[parameter ]}}))
+              // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
+            }
+          }else{
+            const newParameter = {
+              ...parameter,
+              category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
+            }
+    if(tableView?.variables?.length > 0 ) {
+      console.log('entra en la funcion createVariable')
+      await dispatch(createVariable(
+      {variableData:{category: "tableView", title:"tableView", 
+        type:"tableView",
+        variables:[tableView.variables[0], newParameter, ...tableView.variables.slice(1)]}}))
+        console.log('llega a la parte antes de la funcion createVariableTableData')
+        // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: newParameter}))
+      }
+            else{ await dispatch(createVariable
+              ({variableData:{category: "tableView", title:"tableView", 
+                type:"tableView", variables:[newParameter ]}}))
+                // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: newParameter}))  
+              }
+          }
+
+          await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
+          await dispatch(getVariable({type:'tableView'}))
+          await dispatch(getTableDataFiltered({tableId}))
+
+
+
+        //   let id = tableId
+        //   if(parameter.hasOwnProperty("code")){
+        //     if(tableView?.parametersTables?.[id]?.length > 0 ) 
+        //        await dispatch(createVariable(
+        //       {variableData:{category: "tableView", title:"tableView", 
+        //         type:"tableView",
+        //         parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
+        //         else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
+        //       }else{
+        //         const newParameter = {
+        //           ...parameter,
+        //           category: tableView?.parametersTables?.[id]?.length > 0 ? tableView?.parametersTables?.[id][0]?.code : "",
+        //         }
+        // if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+        //   {variableData:{category: "tableView", title:"tableView", 
+        //     type:"tableView",
+        //     parametersTables:{...tableView.parametersTables, [id]:[tableView.parametersTables[id][0], newParameter, ...tableView.parametersTables[id].slice(1)]}}}))
+        //         else await dispatch(createVariable
+        //           ({variableData:{category: "tableView", title:"tableView", 
+        //             type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[newParameter ]}}}))
+        //       }
+        //       await dispatch(getVariable({type:'tableView'}))
+        
   };
 
   /**
    * Fetches table data with current filters.
    */
   const getTableWithFilter = (tableId) => {
-    console.log('entra en la funcion getTableWithFilter', tableId)
+    // console.log('entra en la funcion getTableWithFilter', tableId)
     dispatch(
       getTableDataFiltered({
         tableId,
@@ -1643,6 +1687,109 @@ export default function useTables({ id, styles }) {
       })
     );
   };
+
+
+  const createAssetVariables = async () => {
+    await dispatch( 
+      createVariable({
+        variableData: {
+          category: "tableView",
+          title: "tableView",
+          type: "tableView",
+        variables:
+                [
+                  { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+
+                  { name: "AssetName",subName:"Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Category",subName:"Categoría", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Lorem Ipsum...",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "ContactName",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "location",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Contactos",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+                  { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                  { name: "Compra", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Tipo de gasto", subName: "Categoría", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "00,00 EUR", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Impuesto", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  { name: "Retención", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  { name: "00,00 EUR", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "00,00 EUR", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "00,00 EUR", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+                  { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
+                  { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                  { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+
+                  { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+                  { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                  { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+                  { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                  { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                  { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+                  { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
+                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                ],
+                assetVariablesDefault:
+                [
+                  { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+
+                  { name: "AssetName",subName:"Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Category",subName:"Categoría", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Lorem Ipsum...",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "ContactName",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "location",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Contactos",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+                  { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                  { name: "Compra", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Tipo de gasto", subName: "Categoría", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "00,00 EUR", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "Impuesto", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  { name: "Retención", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  { name: "00,00 EUR", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "00,00 EUR", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "00,00 EUR", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+                  { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
+                  { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                  { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+
+                  { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+                  { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                  { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+                  { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                  { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                  { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+                  { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
+                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                ]
+              
+            
+        },
+      })
+    );
+    }
 
   /**
    * Handles color change for a table.
@@ -1678,7 +1825,7 @@ export default function useTables({ id, styles }) {
         tableId: table._id,
         newType: type || table.type,
         newHeaders: "",
-        color: color,
+        color: color || table.color,
       })
     );
 
@@ -1687,6 +1834,26 @@ export default function useTables({ id, styles }) {
       }
     }
   };
+
+const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name, accessPermitType, category) => {
+  // console.log('colorAndType', colorAndType)
+  const resUpdate = await dispatch(
+    updateTableType({
+      tableId: tableId,
+      tags: tags,
+      selectedTags: selectedTags,
+      color: colorAndType.color,
+      type: colorAndType.type,
+      name: name,
+      accessPermitType: accessPermitType,
+      category: category,
+    })
+  );
+
+  if (resUpdate?.payload?.success) {
+      await getAllTables();
+    }
+}
 
   const contactFn = async () => {
     await dispatch(
@@ -2100,6 +2267,8 @@ export default function useTables({ id, styles }) {
     setTalkToAIAssetInfo,
     talkToAi,
     setState,
-    handleTableAccessPermitTypeUpdate
+    handleTableAccessPermitTypeUpdate,
+    handleUpdateTable,
+    createAssetVariables
   };
 }

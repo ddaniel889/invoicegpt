@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--_16c098-background);
+  background: var(--_10a37f-background);
   color: var(--white-color);
   font-size: 16px;
   font-weight: 600;
@@ -97,7 +97,7 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  border-right: 1px solid var(--_e6-color);
+  border-right: 1px solid var(--ed-background);
   margin-right: 24px;
   gap: 4px;
 
@@ -127,7 +127,7 @@
 
 .statTitle {
   font-size: 14px;
-  color: var(--b5b7c0-color);
+  color: var(--aaa-color);
   font-weight: 500;
   margin-bottom: 4px;
 }
@@ -144,7 +144,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 60px;
 }
 
@@ -163,7 +163,7 @@
 }
 
 .positive {
-  color: var(--_233f39-color);
+  color: var(--_10a37e6a-background);
 }
 
 .negative {
@@ -182,11 +182,11 @@
   border-radius: 50%;
   background-size: cover;
   margin-left: -8px;
-  border: 2px solid var(--white-border);
+  border: 2px solid var(--db-background);
 }
 
 .tableSection {
-  background: var(--white-background);
+  background: var(--white-color);
   padding: 24px 10px;
   width: 98%;
   overflow-y: auto;
@@ -205,7 +205,7 @@
   align-items: center;
   justify-content: center;
   width: max-content;
-  background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
+  background: linear-gradient(90deg, var(--_10a37f-background) 0%, var(--009f7a-color) 100%);
   color: var(--white-color);
   outline: none;
   height: 20px;
@@ -222,7 +222,7 @@
   font-size: 22px;
   font-weight: 600;
   line-height: 20px;
-  color: var(--black-color);
+  color: var(--black);
   margin-top: -9px;
   display: flex;
   flex-direction: row;
@@ -242,7 +242,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  border: 1px solid var(--d8-border);
+  border: 1px solid var(--db-background);
   gap: 8px;
   width: 300px;
   overflow: hidden;
@@ -257,7 +257,7 @@
   background: none;
   font-size: 12px;
   font-weight: 400;
-  color: var(--b5b7c0-color);
+  color: var(--aaa-color);
   flex: 1;
 }
 
@@ -278,16 +278,16 @@
 }
 
 .tableHeader {
-  background: var(--fa-background);
+  background: var(--f5-background);
   border-radius: 3px;
-  color: var(--_48-color);
+  color: var(--_4f5660-color);
   font-weight: 500;
   font-size: 14px;
 }
 
 .tableRow {
   color: var(--_292d32-color);
-  border-bottom: 1px solid var(--e-border);
+  border-bottom: 1px solid var(--db-background);
 }
 
 .tableRow:last-child {
@@ -325,7 +325,7 @@
 
 .columnMonth {
   flex: 0.20;
-  color: var(--_16c098-color);
+  color: var(--_10a37f-background);
   text-align: center;
 }
 
@@ -358,7 +358,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--c-background);
+  background-color: var(--ed-background);
   border-radius: 34px;
   cursor: pointer;
   transition: 0.4s;
@@ -371,13 +371,13 @@
   width: 14px;
   left: 3px;
   bottom: 3px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 50%;
   transition: 0.4s;
 }
 
 input:checked+.slider {
-  background-color: var(--_16c098-background);
+  background-color: var(--_10a37f-background);
 }
 
 input:checked+.slider:before {
@@ -390,7 +390,7 @@ input:checked+.slider:before {
   align-items: center;
   padding: 16px 0;
   font-size: 14px;
-  color: var(--b5b7c0-color);
+  color: var(--aaa-color);
 }
 
 .paginationControls {
@@ -415,15 +415,15 @@ input:checked+.slider:before {
   min-width: 55px;
   min-height: 55px;
   border-radius: 50%;
-  background: linear-gradient(to right, var(--d8ffea-background) 0%, var(--effff6-background) 37%, var(--effff6-background) 100%);
+  background: linear-gradient(to right, var(--_c2f2d3-background) 0%, var(--db-background) 37%, var(--db-background) 100%);
 }
 
 .pageNumber:hover {
-  background-color: var(--f8f9fa-background);
+  background-color: var(--db-background);
 }
 
 .chevron {
-  color: var(--b5b7c0-color);
+  color: var(--aaa-color);
   cursor: pointer;
 }
 
@@ -452,7 +452,7 @@ input:checked+.slider:before {
   user-select: none;
   align-items: center;
   justify-content: flex-start;
-  background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
+  background: linear-gradient(90deg, var(--_10a37f-background) 0%, var(--009f7a-color) 100%);
   color: var(--white-color);
   outline: none;
   padding: 0px 10px;
@@ -466,7 +466,7 @@ input:checked+.slider:before {
 }
 
 .tableSpan {
-  color: var(--_16c098-color);
+  color: var(--_10a37f-background);
   font-size: 14px;
   font-weight: 400;
 }
@@ -481,9 +481,9 @@ input:checked+.slider:before {
 .filterSort {
   font-size: 12px;
   font-weight: 400;
-  color: var(--_7e-color);
+  color: var(--_67-color);
   height: 40px;
-  border: 1px solid var(--d8-border);
+  border: 1px solid var(--db-background);
   border-radius: 10px;
   padding: 0px 12px;
   width: 240px;
@@ -496,7 +496,7 @@ input:checked+.slider:before {
 
 .filterSort b {
   font-weight: 600;
-  color: var(--_3d3c42-color);
+  color: var(--_4f5660-color);
   margin-left: 6px;
 }
 
@@ -511,9 +511,9 @@ input:checked+.slider:before {
   left: 0;
   width: 100%;
   margin-top: 4px;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 10px;
-  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
+  box-shadow: 0px 4px 8px var(--_00000033-background);
   z-index: 1000;
   overflow: hidden;
 }
@@ -522,13 +522,13 @@ input:checked+.slider:before {
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--_9c9d9f-color);
+  color: var(--_9b-color);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .dropdownOption:hover {
-  background-color: var(--f0f2f8-background);
+  background-color: var(--db-background);
 }
 
 
@@ -536,7 +536,7 @@ input:checked+.slider:before {
 
 .greenButton {
   width: 100px;
-  background: linear-gradient(90deg, var(--_11a380-background) 0%, var(--_0c6d56-background) 100%);
+  background: linear-gradient(90deg, var(--_10a37f-background) 0%, var(--009f7a-color) 100%);
 
   color: var(--white-color);
   font-size: 11px;
@@ -554,7 +554,7 @@ input:checked+.slider:before {
 
 .homeContainer {
   width: 100%;
-  /* background-color: var(--white-background); */
+  /* background-color: var(--white-color); */
   /* border-radius: 20px 0px 0px 0px; */
   min-height: 100vh;
   overflow-y: scroll;
@@ -607,7 +607,7 @@ input:checked+.slider:before {
   }
 
   span {
-    color: var(--a6-color);
+    color: var(--aaa-color);
     font-weight: bold;
     text-transform: uppercase;
   }
@@ -630,7 +630,7 @@ input:checked+.slider:before {
 .divider {
   width: 100%;
   height: 8px;
-  background-color: var(--f3-background);
+  background-color: var(--f5-background);
   border-radius: 99px;
   -webkit-border-radius: 99px;
   -moz-border-radius: 99px;
@@ -689,9 +689,9 @@ input:checked+.slider:before {
   border-radius: 8px;
   background: var(--_10a37f-background);
   box-shadow:
-    0px 0px 2px 0px var(--_00000008-shadow),
-    0px 0px 0px 0px var(--_00000000-shadow),
-    0px 0px 0px 0px var(--_00000000-shadow);
+    0px 0px 2px 0px var(--_00000033-background),
+    0px 0px 0px 0px var(--_00000033-background),
+    0px 0px 0px 0px var(--_00000033-background);
   color: var(--white-color);
   font-family: Inter;
   font-size: 16px;
@@ -734,7 +734,7 @@ input:checked+.slider:before {
   }
 
   span {
-    color: var(--a6-color);
+    color: var(--aaa-color);
     font-weight: bold;
     font-size: 20px;
     text-transform: uppercase;
@@ -751,7 +751,7 @@ input:checked+.slider:before {
   span {
     text-transform: initial;
     font-size: 16px;
-    color: var(--_00000035-color);
+    color: var(--_00000033-background);
   }
 }
 
@@ -764,7 +764,7 @@ input:checked+.slider:before {
     height: var(--percent, 2px);
     min-height: 2px;
     width: 100%;
-    background-color: var(--_2b0e50-background);
+    background-color: var(--1e293b-color);
     display: block;
     position: absolute;
     top: 0px;
@@ -803,13 +803,13 @@ input:checked+.slider:before {
       justify-content: space-between;
 
       p {
-        color: var(--black-color);
+        color: var(--black);
         font-weight: bold;
       }
     }
 
     span {
-      color: var(--_22024b-color);
+      color: var(--1e293b-color);
       min-width: 150px;
     }
   }
@@ -824,7 +824,7 @@ input:checked+.slider:before {
   span {
     text-transform: initial;
     font-size: 16px;
-    color: var(--_00000035-color);
+    color: var(--_00000033-background);
     font-weight: bold;
     cursor: pointer;
   }
@@ -833,7 +833,7 @@ input:checked+.slider:before {
     font-weight: bold;
     font-size: 20px;
     margin: 0;
-    color: var(--black-color);
+    color: var(--black);
   }
 }
 
@@ -846,7 +846,7 @@ input:checked+.slider:before {
     background-color: transparent;
     border: none;
     outline: none;
-    color: var(--_b4-color);
+    color: var(--_9b-color);
     font-family: Inter;
     font-style: normal;
     font-weight: 500;
@@ -862,12 +862,12 @@ input:checked+.slider:before {
   }
 
   .selectedTabBtn {
-    color: var(--_0d-color);
-    border: 1px solid var(--_0000001a-border);
+    color: var(--black);
+    border: 1px solid var(--_00000033-background);
     box-shadow:
-      0px 0px 2px 0px var(--_00000008-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow);
+      0px 0px 2px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background);
   }
 }
 
@@ -896,8 +896,8 @@ input:checked+.slider:before {
     align-items: center;
     justify-content: center;
     border-radius: 5px;
-    background-color: var(--white-background);
-    border: 1px solid var(--_0000001a-border);
+    background-color: var(--white-color);
+    border: 1px solid var(--_00000033-background);
   }
 }
 
@@ -930,7 +930,7 @@ input:checked+.slider:before {
 }
 
 .modalContent {
-  background: var(--white-background);
+  background: var(--white-color);
   padding: 24px;
   border-radius: 12px;
   max-width: 500px;
@@ -941,14 +941,14 @@ input:checked+.slider:before {
 
 .modalContent h2 {
   margin: 0 0 16px 0;
-  color: var(--black-color);
+  color: var(--black);
   font-size: 20px;
   font-weight: 600;
 }
 
 .modalContent p {
   margin: 8px 0;
-  color: var(--b5b7c0-color);
+  color: var(--aaa-color);
   font-size: 14px;
 }
 
@@ -959,7 +959,7 @@ input:checked+.slider:before {
 
 .modalContent li {
   margin: 4px 0;
-  color: var(--b5b7c0-color);
+  color: var(--aaa-color);
   font-size: 14px;
 }
 

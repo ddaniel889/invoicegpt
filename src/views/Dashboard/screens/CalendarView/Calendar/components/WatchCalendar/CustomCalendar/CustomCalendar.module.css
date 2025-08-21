@@ -27,7 +27,7 @@
 		border-radius: 4px;
 		&:hover {
 			font-weight: 600;
-			background: var(--_16c0982e-background);
+			background: var(--_073f31-color);
 			border: 1px solid var(--_10a37f-background);
 		}
 	}
@@ -37,10 +37,10 @@
 	}
 }
 .occupiedHour {
-	border: 1px solid var(--e6fff9-background);
+	border: 1px solid var(--ed-background);
 	color: var(--white-color);
 	padding: 10px 5px;
-	background: var(--e6fff9-background);
+	background: var(--ed-background);
 	margin: 2px;
 	width: 80px;
 	text-align: center;
@@ -51,8 +51,8 @@
 	transition: all 0.2s ease;
 	&:hover {
 		font-weight: 600;
-		background: var(--_16c098-background);
-		border: 1px solid var(--_16c098-background);
+		background: var(--_10a37f-background);
+		border: 1px solid var(--_10a37f-background);
 	}
 }
 .disabledHour {

@@ -64,7 +64,8 @@ const SortableItem = ({ parameter,
   searchTerm = "",
   parameters = [],
   handleEditParameter = null,
-  tableId = null
+  tableId = null,
+  tableData = null
 }) => {
     const {
       attributes,
@@ -382,18 +383,18 @@ const SortableItem = ({ parameter,
                             key={parameter._id}
                             className={styles.menuItem}
                             onClick={() => {action()}}
-                            onMouseEnter={(e) => isHover(e, parameter.name)}
+                            onMouseEnter={(e) => isHover(e, tableData.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{color:parameter.color}}>
-                                {typeIcons[parameter.type] || typeIcons['contacts']}
-                                 {parameter.rowCount > 0 && isOpen &&  (
-                                <label>{parameter.rowCount}</label>
+                            <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{color:tableData.color}}>
+                                {typeIcons[tableData.type] || typeIcons['contacts']}
+                                 {(parameter.rowCount - 1) > 0 && isOpen &&  (
+                                <label>{(parameter.rowCount - 1)}</label>
                             )}
                             </div>
-                           { !isOpen && <TruncatedText style={{ width: "100%" }} text={parameter.name || t(parameter.type)} />}
-                            {parameter.rowCount > 0 && (
-                                <label>{parameter.rowCount}</label>
+                           { !isOpen && <TruncatedText style={{ width: "100%" }} text={tableData.name || t(tableData.type)} />}
+                            {(parameter.rowCount - 1) > 0 && (
+                                <label>{(parameter.rowCount - 1)}</label>
                             )}
                         </div>
 

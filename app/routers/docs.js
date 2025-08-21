@@ -16,6 +16,8 @@ const {
 
 
   saveAppFiles,
+  getDocsBGColorController,
+  updateDocBGColorController,
 
 } = require("../controllers/docs");
 
@@ -31,8 +33,8 @@ docsByClientRouter
   .post("/addDocs",  upload.array("files"),authenticateToken, addDoc)
   .put("/updateContactId", authenticateToken, updateContactId)
   .put("/updateDoc", authenticateToken, updateDoc)
-
-
   .post("/saveApp", authenticateToken, saveAppFiles)
+  .get("/getDocsBGColor", authenticateToken, getDocsBGColorController)
+  .put("/updateDocBGColor", authenticateToken, updateDocBGColorController)
 
 module.exports = docsByClientRouter;

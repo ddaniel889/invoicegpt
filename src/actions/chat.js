@@ -237,12 +237,15 @@ export const createAgent = createAsyncThunk(
 
 export const getPublicAgents = createAsyncThunk(
   "/chat/getPublicAgents",
-  async ({ searchTerm }, { rejectWithValue }) => {
+  async ({ searchTerm, workspaceId }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
     try {
-      const res = await apiBackend.get(`/chat/get-public-agents/${searchTerm}`, {
+      const res = await apiBackend.post(`/chat/get-public-agents`, {
+        searchTerm,
+        workspaceId
+      }, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

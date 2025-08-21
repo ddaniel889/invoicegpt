@@ -58,9 +58,7 @@ import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
-import { createTable, getTablesWithCounts, reorderedTable } from "../../../../actions/user";
-import { getTableDataFiltered } from "../../../../actions/user";
-import { getTables } from "../../../../actions/user";
+import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
@@ -82,11 +80,15 @@ const HomeExplorer = ({
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
+    const { workspaceSelected } = useSelector((state) => state.workspace);
 
     const {
         user,
-        tablesSidebar
+        tablesSidebar,
+        tableDataMap
     } = useSelector((state) => state.user);
+
+    // console.log('tableDataMap HomeExplorer', tableDataMap)
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -190,7 +192,7 @@ const HomeExplorer = ({
         name: t('newDocument'),
         icon: <IconAddTransaction />,
         action: () => {
-            dispatch(setShowModal('newBill'));
+            dispatch(setShowModal('newDocument'));
         }
     }, {
         name: t('uploadFile'),
@@ -379,7 +381,7 @@ const HomeExplorer = ({
             const res = await dispatch(getTablesWithCounts())
         }
         getTables()
-    }, [])
+    }, [workspaceSelected])
 
 
     const sensors = useSensors(useSensor(PointerSensor));
@@ -397,7 +399,25 @@ const HomeExplorer = ({
 
             setTables(reordered);
 
-            dispatch(reorderedTable(reordered))
+            const fn = async () => {
+                
+               await dispatch(reorderedTable(reordered))
+    
+                let res;
+                let tables = [];
+                  res = await dispatch(getTables());
+                  if (res.payload?.tables) {
+                    tables = res.payload.tables;
+                  }
+                
+            
+                if (tables.length > 0) {
+                  for (let table of tables) {
+                    await dispatch(getTableDataFiltered({tableId: table._id}));
+                  }
+                }
+            }
+            fn()
 
 
         }
@@ -507,6 +527,7 @@ const HomeExplorer = ({
                                     <SortableItem
                                         key={table._id}
                                         parameter={table}
+                                        tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
                                         index={index}
                                         action={() => {
                                             navigate(`/admin/tables/${table._id}`)
@@ -618,13 +639,14 @@ const HomeExplorer = ({
                             
                                   const res = await dispatch(getTables());
                                   if (res.payload?.tables) {
-                                    console.log("res.payload.tables", res.payload.tables)
+                                    // console.log("res.payload.tables", res.payload.tables)
                                     tables = res.payload.tables;
                                   }
-                                  console.log("tables", tables);
+                                //   console.log("tables", tables);
                             
                                 if (tables.length > 0) {
                                   for (let table of tables) {
+                                    console.log('table', table._id)
                                     await dispatch(
                                       getTableDataFiltered({
                                         tableId: table._id,
@@ -632,6 +654,7 @@ const HomeExplorer = ({
                                     );
                                   }
                                 }
+                                await dispatch(getTablesWithCounts())
                         }}
                     >
                         <div className={styles.menuItemIcon}>

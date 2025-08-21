@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef, createContext, useContext } from "react";
 import {
   DndContext,
   closestCenter,
@@ -23,8 +23,194 @@ import { ReactComponent as IconClock } from "../../../../assets/ClockTimerIcon.s
 import { ReactComponent as IconPlus } from "../../../../assets/addPlus.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as IconGrab } from "../../../../assets/grabIcon.svg";
+import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
+import Button from "../../../Button/Button";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
+import OptionContent from "./OptionContent";
+
+// Contexto para manejar el estado global de las opciones
+const OptionsContext = createContext();
+
+// Hook personalizado para usar el contexto de opciones
+const useOptionsContext = () => {
+  const context = useContext(OptionsContext);
+  if (!context) {
+    throw new Error('useOptionsContext debe usarse dentro de OptionsProvider');
+  }
+  return context;
+};
+
+/**
+ * Hook personalizado para manejar las opciones de botones
+ */
+const useButtonOptions = (relationshipId) => {
+  const { t } = useTranslation();
+  const {
+    openButtonOptionsId,
+    openOptionContentId,
+    openButtonOptions,
+    closeButtonOptions,
+    openOptionContent,
+    closeOptionContent
+  } = useOptionsContext();
+
+  // Estado local para guardar la opción seleccionada
+  const [selectedOptionType, setSelectedOptionType] = useState(null);
+
+  const buttonOptions = [
+    { key: 'variable', label: t('variable'), icon: '📊', description: t('Add a variable to the formula') },
+    { key: 'operator', label: t('operator'), icon: '🔧', description: t('Add an operator to the formula') },
+    { key: 'value', label: t('value'), icon: '💎', description: t('Add a specific value') },
+    // { key: 'parenthesis', label: t('parenthesis'), icon: '📝', description: t('Add parentheses for grouping') },
+    { key: 'action', label: t('action'), icon: '⚡', description: t('Add an action or function') },
+    { key: 'automate', label: t('automate'), icon: '🤖', description: t('Add automation logic') }
+  ];
+
+  const handleButtonOptionClick = useCallback((optionKey) => {
+    // Guardar la opción seleccionada en el estado local
+    setSelectedOptionType(optionKey);
+    
+    // Cerrar los botones de opciones
+    closeButtonOptions();
+    
+    // Abrir el contenido de la opción
+    openOptionContent(relationshipId);
+    
+    // Aquí puedes agregar la lógica específica para cada opción
+    console.log(`Opción seleccionada: ${optionKey}`);
+    setSelectedOptionType(optionKey);
+    return optionKey;
+  }, [closeButtonOptions, openOptionContent, relationshipId]);
+
+  // Función para limpiar la opción seleccionada
+  const clearSelectedOptionType = useCallback(() => {
+    setSelectedOptionType(null);
+  }, []);
+
+  const isButtonOptionsOpen = openButtonOptionsId === relationshipId;
+  const isOptionContentOpen = openOptionContentId === relationshipId;
+
+  return {
+    showButtonsOptions: isButtonOptionsOpen,
+    selectedOption: selectedOptionType, // Ahora retorna la opción real seleccionada
+    buttonOptions,
+    handleButtonOptionClick,
+    closeButtonsOptions: closeButtonOptions,
+    openButtonsOptions: () => openButtonOptions(relationshipId),
+    closeOptionContent: () => {
+      closeOptionContent();
+      clearSelectedOptionType(); // Limpiar la opción seleccionada al cerrar
+    },
+    isOptionContentOpen,
+    clearSelectedOptionType
+  };
+};
+
+// Provider del contexto de opciones
+const OptionsProvider = ({ children }) => {
+  const [openButtonOptionsId, setOpenButtonOptionsId] = useState(null);
+  const [openOptionContentId, setOpenOptionContentId] = useState(null);
+
+  const openButtonOptions = useCallback((id) => {
+    // Cerrar cualquier opción de contenido abierta
+    setOpenOptionContentId(null);
+    // Abrir los botones de opciones para este ID
+    setOpenButtonOptionsId(id);
+  }, []);
+
+  const closeButtonOptions = useCallback(() => {
+    setOpenButtonOptionsId(null);
+  }, []);
+
+  const openOptionContent = useCallback((id) => {
+    // Cerrar cualquier botón de opciones abierto
+    setOpenButtonOptionsId(null);
+    // Abrir el contenido de opción para este ID
+    setOpenOptionContentId(id);
+  }, []);
+
+  const closeOptionContent = useCallback(() => {
+    setOpenOptionContentId(null);
+  }, []);
+
+  const closeAllOptions = useCallback(() => {
+    setOpenButtonOptionsId(null);
+    setOpenOptionContentId(null);
+  }, []);
+
+  // Cerrar todas las opciones cuando se presiona Escape
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === 'Escape' && (openButtonOptionsId || openOptionContentId)) {
+        closeAllOptions();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [openButtonOptionsId, openOptionContentId, closeAllOptions]);
+
+  return (
+    <OptionsContext.Provider value={{
+      openButtonOptionsId,
+      openOptionContentId,
+      openButtonOptions,
+      closeButtonOptions,
+      openOptionContent,
+      closeOptionContent,
+      closeAllOptions
+    }}>
+      {children}
+    </OptionsContext.Provider>
+  );
+};
+
+/**
+ * Componente ButtonOptions optimizado y reutilizable
+ */
+const ButtonOptions = React.memo(({ 
+  showButtonsOptions, 
+  buttonOptions, 
+  onButtonClick, 
+  onClose 
+}) => {
+  if (!showButtonsOptions) return null;
+
+  return (
+    <div 
+      className={styles.buttonsOptions}
+      role="dialog"
+      aria-label="Opciones de fórmula"
+      aria-modal="true"
+    >
+      {buttonOptions.map(({ key, label, icon, description }) => (
+        <Button 
+          key={key}
+          action={() => onButtonClick(key)}
+          headerStyle={{ 
+            borderRadius: "999px",
+            transition: "all 0.2s ease-in-out",
+            minWidth: "120px",
+            justifyContent: "center",
+            gap: "8px"
+          }}
+          type="white"
+          title={description || `${label} - ${key}`}
+          aria-label={`Agregar ${label.toLowerCase()}`}
+        >
+          <span role="img" aria-label={key} style={{ fontSize: '16px' }}>
+            {icon}
+          </span>
+          <span>{label}</span>
+        </Button>
+      ))}
+    </div>
+  );
+});
+
+ButtonOptions.displayName = 'ButtonOptions';
 
 /**
  * Componente RelationshipsFormulas
@@ -46,11 +232,43 @@ const SortableRelationship = React.memo(({
   onDataChange, 
   isFirstLevel = false,
   onMoveRelationship,
-  maxLevels = 2
+  maxLevels = 2,
+  customContent // Prop para contenido personalizado
 }) => {
   const [isOver, setIsOver] = useState(false);
   const { t } = useTranslation();
   
+  // Usar el hook personalizado para las opciones de botones
+  const {
+    showButtonsOptions,
+    selectedOption,
+    buttonOptions,
+    handleButtonOptionClick,
+    closeButtonsOptions,
+    openButtonsOptions,
+    closeOptionContent,
+    isOptionContentOpen,
+    clearSelectedOptionType
+  } = useButtonOptions(id);
+
+  // Función para manejar la confirmación de una opción
+  const handleOptionConfirm = useCallback((optionType, selectedValue) => {
+    console.log(`Opción confirmada: ${optionType} - ${selectedValue}`);
+    
+    // Aquí puedes agregar la lógica para agregar la opción seleccionada a la fórmula
+    // Por ejemplo, actualizar el estado local o llamar a una función del padre
+    
+    // Cerrar el contenido de la opción
+    closeOptionContent();
+    clearSelectedOptionType(); // Limpiar la opción seleccionada al confirmar
+  }, [closeOptionContent, clearSelectedOptionType]);
+
+  // Función para cerrar el contenido de la opción
+  const handleCloseOptionContent = useCallback(() => {
+    closeOptionContent();
+    clearSelectedOptionType(); // Limpiar la opción seleccionada al cerrar
+  }, [closeOptionContent, clearSelectedOptionType]);
+
   const {
     attributes,
     listeners,
@@ -241,7 +459,7 @@ const SortableRelationship = React.memo(({
         {level < maxLevels && (
         <div 
           className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
-          onClick={level >= maxLevels ? undefined : handleAddChild}
+          onClick={openButtonsOptions}
           title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : `Agregar relación de nivel ${level + 1}`}
           style={{ 
             opacity: level >= maxLevels ? 0.5 : 1,
@@ -250,6 +468,30 @@ const SortableRelationship = React.memo(({
         >
           <IconPlus />
         </div>
+        )}
+        
+        {/* Opciones de botones optimizadas */}
+        {showButtonsOptions && (
+          <ButtonOptions
+            showButtonsOptions={showButtonsOptions}
+            buttonOptions={buttonOptions}
+            onButtonClick={handleButtonOptionClick}
+            onClose={closeButtonsOptions}
+          />
+        )}
+        
+        {/* Contenido de la opción seleccionada - se posiciona de forma absoluta */}
+        {isOptionContentOpen && (
+          <OptionContent
+            selectedOption={selectedOption} // Pasar la opción seleccionada al OptionContent
+            onClose={handleCloseOptionContent}
+            onConfirm={handleOptionConfirm}
+            customContent={customContent}
+            position={{
+              top: '100%', // Posicionar debajo del header
+              left: '0'
+            }}
+          />
         )}
       </div>
       
@@ -265,6 +507,7 @@ const SortableRelationship = React.memo(({
               onDataChange={(change) => handleChildDataChange(change, index)}
               onMoveRelationship={onMoveRelationship}
               maxLevels={maxLevels}
+              customContent={customContent}
             />
           ))}
         </div>
@@ -298,7 +541,8 @@ const Relationship = React.memo(({
   onDataChange, 
   isFirstLevel = false,
   onMoveRelationship,
-  maxLevels = 2
+  maxLevels = 2,
+  customContent // Prop para contenido personalizado
 }) => {
   const { t } = useTranslation();
   
@@ -309,6 +553,37 @@ const Relationship = React.memo(({
   useEffect(() => {
     setLocalData(data);
   }, [data]);
+
+  // Usar el hook personalizado para las opciones de botones
+  const {
+    showButtonsOptions,
+    buttonOptions,
+    handleButtonOptionClick,
+    closeButtonsOptions,
+    openButtonsOptions,
+    closeOptionContent,
+    isOptionContentOpen,
+    clearSelectedOptionType,
+    selectedOption
+  } = useButtonOptions(data.id);
+
+  // Función para manejar la confirmación de una opción
+  const handleOptionConfirm = useCallback((optionType, selectedValue) => {
+    console.log(`Opción confirmada: ${optionType} - ${selectedValue}`);
+    
+    // Aquí puedes agregar la lógica para agregar la opción seleccionada a la fórmula
+    // Por ejemplo, actualizar el estado local o llamar a una función del padre
+    
+    // Cerrar el contenido de la opción
+    closeOptionContent();
+    clearSelectedOptionType(); // Limpiar la opción seleccionada al confirmar
+  }, [closeOptionContent, clearSelectedOptionType]);
+
+  // Función para cerrar el contenido de la opción
+  const handleCloseOptionContent = useCallback(() => {
+    closeOptionContent();
+    clearSelectedOptionType(); // Limpiar la opción seleccionada al cerrar
+  }, [closeOptionContent, clearSelectedOptionType]);
 
   const handleAddChild = useCallback(() => {
     // Verificar si se puede agregar un nivel adicional
@@ -439,7 +714,7 @@ customIconStyles={{
         {/* Botón para agregar relación de siguiente nivel */}
         <div 
           className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
-          onClick={level >= maxLevels ? undefined : handleAddChild}
+          onClick={level >= maxLevels ? undefined : openButtonsOptions}
           title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : `Agregar relación de nivel ${level + 1}`}
           style={{ 
             opacity: level >= maxLevels ? 0.5 : 1,
@@ -449,6 +724,29 @@ customIconStyles={{
           <IconPlus />
         </div>
         
+        {/* Opciones de botones optimizadas */}
+        {showButtonsOptions && (
+          <ButtonOptions
+            showButtonsOptions={showButtonsOptions}
+            buttonOptions={buttonOptions}
+            onButtonClick={handleButtonOptionClick}
+            onClose={closeButtonsOptions}
+          />
+        )}
+        
+        {/* Contenido de la opción seleccionada - se posiciona de forma absoluta */}
+        {isOptionContentOpen && (
+          <OptionContent
+            selectedOption={selectedOption} // Pasar la opción seleccionada al OptionContent
+            onClose={handleCloseOptionContent}
+            onConfirm={handleOptionConfirm}
+            customContent={customContent}
+            position={{
+              top: '100%', // Posicionar debajo del header
+              left: '0'
+            }}
+          />
+        )}
       </div>
       
       {/* Contenedor para relaciones hijas */}
@@ -463,6 +761,7 @@ customIconStyles={{
               onDataChange={(change) => handleChildDataChange(change, index)}
               onMoveRelationship={onMoveRelationship}
               maxLevels={maxLevels}
+              customContent={customContent}
             />
           ))}
         </div>
@@ -480,7 +779,12 @@ customIconStyles={{
 
 Relationship.displayName = 'Relationship';
 
-const RelationshipsFormulas = ({ parameterData, handleChange, maxLevels = 2 }) => {
+const RelationshipsFormulas = ({ 
+  parameterData, 
+  handleChange, 
+  maxLevels = 2,
+  customContent = {} // Prop para contenido personalizado por opción
+}) => {
   const { t } = useTranslation();
   console.log(parameterData);
   
@@ -498,6 +802,20 @@ const RelationshipsFormulas = ({ parameterData, handleChange, maxLevels = 2 }) =
       children: []
     };
   });
+
+  // Estado para manejar la opción seleccionada a nivel principal
+  const [mainSelectedOption, setMainSelectedOption] = useState(null);
+
+  // Función para manejar la confirmación de una opción a nivel principal
+  const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
+    console.log(`Opción principal confirmada: ${optionType} - ${selectedValue}`);
+    setMainSelectedOption(null);
+  }, []);
+
+  // Función para cerrar la opción principal
+  const handleCloseMainOption = useCallback(() => {
+    setMainSelectedOption(null);
+  }, []);
 
   // Sensores para dnd-kit
   const sensors = useSensors(
@@ -653,31 +971,125 @@ const RelationshipsFormulas = ({ parameterData, handleChange, maxLevels = 2 }) =
         }
       }}
     >
-      <div className={styles.relationshipsFormulasContainer}>
-      
-        
-        {/* Relación principal (primer nivel) */}
-        <Relationship
-          level={1}
-          data={relationships}
-          onDataChange={updateMainRelationship}
-          isFirstLevel={true}
-          onMoveRelationship={moveRelationship}
-          maxLevels={maxLevels}
-        />
-        
-        {/* Botón para agregar más relaciones de primer nivel */}
-        {/* <div 
-          className={styles.addFirstLevelRelationship}
-          onClick={addFirstLevelRelationship}
-          style={{ marginTop: '10px', cursor: 'pointer' }}
-        >
-          <IconPlus /> {t("Agregar relación de primer nivel")}
-        </div> */}
-      </div>
+      <OptionsProvider>
+        <div className={styles.relationshipsFormulasContainer}>
+          
+          {/* Relación principal (primer nivel) */}
+          <Relationship
+            level={1}
+            data={relationships}
+            onDataChange={updateMainRelationship}
+            isFirstLevel={true}
+            onMoveRelationship={moveRelationship}
+            maxLevels={maxLevels}
+            customContent={customContent}
+          />
+          
+          {/* Contenido de opción seleccionada a nivel principal */}
+          {mainSelectedOption && (
+            <OptionContent
+              selectedOption={mainSelectedOption}
+              onClose={handleCloseMainOption}
+              onConfirm={handleMainOptionConfirm}
+              customContent={customContent}
+              position={{
+                top: '50px', // Posicionar desde la parte superior del contenedor
+                left: '20px'
+              }}
+            />
+          )}
+          
+          {/* Botón para agregar más relaciones de primer nivel */}
+          {/* <div 
+            className={styles.addFirstLevelRelationship}
+            onClick={addFirstLevelRelationship}
+            style={{ marginTop: '10px', cursor: 'pointer' }}
+          >
+            <IconPlus /> {t("Agregar relación de primer nivel")}
+          </div> */}
+        </div>
+      </OptionsProvider>
     </DndContext>
   );
 };
 
 export default RelationshipsFormulas;
 
+/*
+ * SISTEMA DE CONTENIDO PERSONALIZADO PARA BUTTONSOPTIONS:
+ * 
+ * El componente ahora soporta contenido personalizado para cada opción seleccionada.
+ * 
+ * SISTEMA DE CONTEXTO GLOBAL:
+ * - Solo se puede abrir UN ButtonOptions a la vez
+ * - Solo se puede abrir UN OptionContent a la vez
+ * - Al abrir una opción, se cierra automáticamente la otra
+ * - Control centralizado del estado de todas las opciones
+ * 
+ * ESTRUCTURA SEPARADA:
+ * - ButtonOptions: Se muestra cuando se hace clic en el botón +
+ * - OptionContent: Se muestra por separado cuando se selecciona una opción
+ * - Ambos componentes se renderizan independientemente
+ * 
+ * POSICIONAMIENTO:
+ * - ButtonOptions: Se posiciona inline con el header
+ * - OptionContent: Se posiciona de forma absoluta (position: absolute)
+ * - Se puede personalizar la posición con la prop 'position'
+ * 
+ * CONTROL DE ESTADO:
+ * - OptionsContext: Maneja el estado global de todas las opciones
+ * - useButtonOptions: Hook personalizado que usa el contexto
+ * - Cada relación tiene un ID único para identificar qué opción está abierta
+ * - Cierre automático con tecla Escape
+ * 
+ * USO:
+ * 
+ * 1. Pasar contenido personalizado como prop:
+ *    <RelationshipsFormulas
+ *      parameterData={data}
+ *      handleChange={handleChange}
+ *      maxLevels={3}
+ *      customContent={{
+ *        variable: (
+ *          <div>
+ *            <h4>Variables Personalizadas</h4>
+ *            <p>Contenido completamente personalizado para variables</p>
+ *            <Button>Variable A</Button>
+ *            <Button>Variable B</Button>
+ *          </div>
+ *        ),
+ *        operator: (
+ *          <div>
+ *            <h4>Operadores Especiales</h4>
+ *            <p>Operadores matemáticos avanzados</p>
+ *            <Button>√</Button>
+ *            <Button>^</Button>
+ *          </div>
+ *        )
+ *      }}
+ *    />
+ * 
+ * 2. Si no se proporciona customContent, se usa el contenido por defecto
+ * 
+ * 3. Los botones y el contenedor se muestran por separado:
+ *    - Primero aparecen los botones de opciones
+ *    - Al seleccionar una opción, aparece el contenedor de contenido
+ * 
+ * 4. Cada opción puede tener su propio contenido y lógica
+ * 
+ * 5. El componente OptionContent está en un archivo separado para mejor mantenimiento
+ * 
+ * FUNCIONALIDADES:
+ * - Contenido personalizable por opción
+ * - Estado de opción seleccionada
+ * - Cierre automático con Escape
+ * - Barra de búsqueda integrada
+ * - Botón de cierre para cada opción
+ * - Callbacks para confirmación y cierre
+ * - Soporte para internacionalización
+ * - Componentes memoizados para mejor rendimiento
+ * - Posicionamiento absoluto configurable
+ * - Separación de responsabilidades en archivos diferentes
+ * - Control global de estado para evitar múltiples opciones abiertas
+ * - Cierre automático de opciones al abrir nuevas
+ */

@@ -11,14 +11,22 @@ export default function App({
   deleteTableAndUpdateView,
   deleteTableAndUpdateViewProps,
   selectRef,
-  t
+  t,
+  setShowDeleteTableModal,
+  setEditTable,
+  setShowAddRelationModal,
+  setShowCreateParameterFromPopup,
+  setCurrentTableId,
+  setInitialParameterType
 }) {
   const handleEdit = () => {
     console.log('Editar tabla');
   };
 
   const handleAddRelation = () => {
-    console.log('Añadir relación');
+    setShowCreateParameterFromPopup(true)
+    setCurrentTableId(table.tableId)
+    setInitialParameterType("formula")
   };
 
   const handleAddRecord = () => {
@@ -65,6 +73,8 @@ export default function App({
           deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
           selectRef={selectRef}
           t={t}
+          setShowDeleteTableModal={setShowDeleteTableModal}
+          setEditTable={setEditTable}
         />
       </div>
     </div>

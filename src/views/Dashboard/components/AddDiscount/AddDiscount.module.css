@@ -6,7 +6,7 @@
   position: fixed;
   height: 100vh;
   width: 100vw;
-  background-color: var(--_00000020-background);
+  background-color: var(--_00000033-background);
   top: 0;
   left: 0;
 }
@@ -59,7 +59,7 @@
       outline: none;
       padding: 8px 10px;
       box-sizing: border-box;
-      color: var(--black-color);
+      color: var(--black);
     }
     .compuesto {
       display: flex;
@@ -86,10 +86,10 @@
     max-width: 30px;
   }
   .selectedRow {
-    background-color: var(--eeeeef-background);
+    background-color: var(--gray-100);
   }
   .tableTaxes {
-    border-bottom: 1px solid var(--_3a-color);
+    border-bottom: 1px solid var(--_374151-color);
     padding-bottom: 30px;
     button {
       background-color: transparent;

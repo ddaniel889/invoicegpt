@@ -15,7 +15,7 @@
     outline: none;
     font-size: 14px;
     font-weight: 400;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     border-radius: 5px;
     box-sizing: border-box;
     padding: 8px;
@@ -52,7 +52,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: var(--ececf1-background);
+    background: var(--db-background);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -87,7 +87,7 @@
     color: white;
     font-size: 12px;
     font-weight: bold;
-    border: 1px solid var(--f0-border);
+    border: 1px solid var(--db-background);
     border-radius: 12px;
     svg {
       height: 90%;
@@ -122,16 +122,16 @@
   }
 
   .activeService {
-    background-color: var(--f0-border);
+    background-color: var(--db-background);
   }
 }
 
 .labelInput {
-  color: var(--_1f184b-color);
+  color: var(--1e293b-color);
   font-size: 13px;
   line-height: 1;
-  border-bottom: 0px solid var(--e8-border);
-  border-top: 0px solid var(--e8-border);
+  border-bottom: 0px solid var(--db-background);
+  border-top: 0px solid var(--db-background);
   margin-top: 0px;
   margin-bottom: 0px;
   margin-bottom: 6px;
@@ -142,7 +142,7 @@
   display: flex;
   gap: 8px;
   padding: 5px 16px;
-  background: var(--f1-background);
+  background: var(--white-color);
   border-radius: 6px;
   align-items: center;
   width: 100%;
@@ -161,7 +161,7 @@
   border: none;
   outline: none;
   background-color: transparent;
-  color: var(--black-color);
+  color: var(--black);
   font-size: 14px;
 }
 
@@ -174,7 +174,7 @@
   border-radius: 8px;
   border: none;
   outline: none;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   color: #4f5660;
   font-size: 12px;
   cursor: pointer;
@@ -297,7 +297,7 @@ font-weight: 500;
 
 .describeContainer{
   width: 100%;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 12px;
   overflow: hidden;
   padding: 4px;
@@ -309,7 +309,7 @@ font-weight: 500;
 }
 
 .automateStep1Container{
-  border: 1px solid var(--f0-border);
+  border: 1px solid var(--db-background);
   padding: 8px 16px;
   border-radius: 8px;
   text-align: center;

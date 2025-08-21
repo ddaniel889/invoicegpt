@@ -231,7 +231,7 @@ const navigate= useNavigate()
                 <div
                   className={styles.workspaceContainer}
                   onClick={() => {
-                    workspace?.currentMember.status !== "pending" &&
+                    workspace?.currentMember?.status !== "pending" &&
                       handleSaveUpgrade(workspace,workspace._id);
 
                       
@@ -244,7 +244,7 @@ const navigate= useNavigate()
                         <div className={styles.workspaceTitle}>
                           <h3>{workspace.title || t("workspaceName")}</h3>
                           <GreenStarIcon />
-                          {workspace?.currentMember.status !== "pending" && (
+                          {workspace?.currentMember?.status !== "pending" && (
                             <span className={styles.workspacesDate}>
                               {formatAgoDate({
                                 dateString:
@@ -298,7 +298,7 @@ const navigate= useNavigate()
                       {workspace._id == selectedWorkspaceId && (
                         <BlackCircleChecked />
                       )}
-                      {workspace?.currentMember.status !== "pending" && (
+                      {workspace?.currentMember?.status !== "pending" && (
                         <OptionsDots
                           style={{
                             transform: "rotate(90deg)",
@@ -348,7 +348,7 @@ const navigate= useNavigate()
                     </div>
                   </div>
                   <div className={styles.workspaceFooter}>
-                    {workspace?.currentMember.status == "pending" && (
+                    {workspace?.currentMember?.status == "pending" && (
                       <>
                         <Button
                           type="gray"

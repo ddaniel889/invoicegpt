@@ -44,10 +44,8 @@ const HeaderFormsComponent = ({
         />
       </div>
       <div className={styles.addConnection} >
-      <p onClick={() => setToggleChatSettings((prev) => 
-        prev === 'setting' ? 'chat' : 'setting'
-      )}>
-        {toggleChatSettings === 'setting' ? 'setting' : 'chat'}
+      <p onClick={() => setToggleChatSettings(toggleChatSettings === 'setting' ? 'chat' : 'setting')}>
+        {toggleChatSettings === 'setting' ? 'chat' : 'setting'}
       </p>
       {<p className={styles.active} onClick={() => type !== "XML" && action()}>
         {type !== "XML" ? t('addConnection') : ""}

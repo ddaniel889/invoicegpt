@@ -37,7 +37,7 @@
   /* width: calc(100% - 200px); */
   height: 100%;
   border-radius: 20px 0 0 0 !important;
-  background: var(--white-background);
+  background: var(--white-color);
   gap: 2px;
   transition: border-radius 0.5s ease-in-out;
   overflow-y: auto;
@@ -65,7 +65,7 @@
 .inputContainer label {
   height: 100%;
   width: 100%;
-  color: var(--_646e8a-color);
+  color: var(--_67-color);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -78,7 +78,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--_FFFFFF80-background) ;
+  background-color: var(--F5F5F538-background) ;
   z-index: 998;
 }
 
@@ -93,12 +93,12 @@
   top: 0px;
   left: -100vw;
   width: 240px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   z-index: 1000;
   height: 100vh;
   transition: left 300ms;
   padding: 10px;
-  border-left: 1px solid var(--f5-border);
+  border-left: 1px solid var(--f5-background);
   -webkit-transition: left 300ms;
   -moz-transition: left 300ms;
   -ms-transition: left 300ms;
@@ -134,7 +134,7 @@
       justify-content: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--_2-color);
+      color: var(--_292d32-color);
 
       svg {
         width: 20px;
@@ -166,7 +166,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--_16c098-background);
+      background: var(--_10a37f-background);
       color: var(--white-color);
       font-size: 20px;
       font-weight: 600;

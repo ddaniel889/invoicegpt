@@ -8,8 +8,8 @@ import styles from "./NavbarNews.module.css";
 import { setTheme } from "../../../../slices/themeSlices";
 
 
-import { ReactComponent as IconArrowDown } from "../../screens/News/asset/icon-arrow-down.svg";
-import { ReactComponent as IconArrowUp } from "../../screens/News/asset/icon-arrow-up.svg";
+import { ReactComponent as IconArrowDown } from "../../screens/News/assets/icon-arrow-down.svg";
+import { ReactComponent as IconArrowUp } from "../../screens/News/assets/icon-arrow-up.svg";
 
 
 const NavbarNews = () => {
@@ -52,22 +52,22 @@ const NavbarNews = () => {
     ];
 
     useEffect(() => {
-        const getNews = async () => {
-            try {
-                const res = await dispatch(syncNews());
-                if (res.payload && res.payload.data?.length > 0) {
-                    setNews(res.payload.data.slice(0, 20));
-                } else {
-                    setNews(fakeNews);
-                }
-            } catch (error) {
-                console.error("Error getting news:", error);
-                setNews(fakeNews);
-            }
-        };
-        getNews();
-        const theme = localStorage.getItem("theme");
-        dispatch(setTheme(theme || "light"));
+        // const getNews = async () => {
+        //     try {
+        //         const res = await dispatch(syncNews());
+        //         if (res.payload && res.payload.data?.length > 0) {
+        //             setNews(res.payload.data.slice(0, 20));
+        //         } else {
+        //             setNews(fakeNews);
+        //         }
+        //     } catch (error) {
+        //         console.error("Error getting news:", error);
+        //         setNews(fakeNews);
+        //     }
+        // };
+        // getNews();
+        // const theme = localStorage.getItem("theme");
+        // dispatch(setTheme(theme || "light"));
     }, []);
 
 

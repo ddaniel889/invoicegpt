@@ -26,6 +26,7 @@ const CreateFolderModal = ({
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
   const { createFolderLoading ,currentPath} = useSelector((state) => state.scaleway);
+  const { workspaceSelected } = useSelector((state) => state.workspace);
   const { t } = useTranslation("navbarAdmin");
   
   const userLocalStorage = localStorage.getItem("user");
@@ -66,6 +67,7 @@ const CreateFolderModal = ({
 
     try {
      await  dispatch(createFolder({ folderPath: fullPath }));
+     
       await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,currentPath })).unwrap();
       
       setFolderName("");
@@ -131,7 +133,7 @@ const CreateFolderModal = ({
             action={() => {
               handleCreateFolder();
               !createFolderLoading && handleClose();
-              setSelectedLocationNew && setSelectedLocationNew( user?.id + "/");
+              setSelectedLocationNew && setSelectedLocationNew( workspaceSelected?._id + "/");
             }}
           >
             {createFolderLoading ? t("creating") : t("save")}
@@ -157,7 +159,7 @@ const CreateFolderModal = ({
               <span className={styles.titleContentInput}>{t("ubication")}</span>
               <InputComponent
                 readOnly={true}
-                value={location.replace(user.id, "Inicio")}
+                value={location.replace(workspaceSelected?._id, "Inicio")}
                 textButton={
                   createFile === "dont show" ? "" : t("selectUbication")
                 }

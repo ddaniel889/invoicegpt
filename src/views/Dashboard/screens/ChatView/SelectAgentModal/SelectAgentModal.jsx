@@ -33,6 +33,7 @@ const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globa
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  console.log('filteredAgents',filteredAgents)
   const [limit, setLimit] = useState(20);
     const [page, setPage] = useState( 0);
      const [searchTerm, setSearchTerm] = useState("");

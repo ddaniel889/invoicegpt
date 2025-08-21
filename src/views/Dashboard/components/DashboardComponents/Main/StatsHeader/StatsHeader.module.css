@@ -8,7 +8,7 @@
 }
 
 .statCard {
-  background: var(--white-background);
+  background: var(--white-color);
   padding: 8px 14px 0px;
   border-radius: 12px;
   height: -webkit-fill-available;
@@ -21,26 +21,26 @@
   gap: 4px;
 
   .title{
-    color:var(--black-color)
+    color:var(--black)
   }
 
   &.default {
-    border: 1px solid var(--e2e8f0-border);
+    border: 1px solid var(--db-background);
   }
 
   &.green {
-    background: var(--059669-background);
+    background: var(--_10a37f-background);
   }
 }
 
 .statCard.container {
-  border: 1px solid var(--d9-background);
+  border: 1px solid var(--db-background);
   border-radius: 12px;
 }
 
 .statCard h3 {
   font-size: 13px;
-  color: var(--64748b-color);
+  color: var(--_67-color);
 
   margin: 0px;
   font-weight: bold;
@@ -53,17 +53,17 @@
 }
 
 .statCard.green .statValue {
-  color: var(--059669-color);
+  color: var(--_10a37f-background);
 }
 
 .statCard.green-bg {
-  background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
+  background: linear-gradient(135deg, var(var(--_10a37f-background)) 0%, var(--_10a37f-background) 100%);
   color: var(--white-color);
 }
 
 .statCard.green-bg h3,
 .statCard.green-bg .statSubtitle {
-  color: var(--white-stastHeader-color);
+  color: var(--f5-background);
 }
 
 .statValue {
@@ -78,12 +78,12 @@
 }
 
 .statValue.border {
-  border-bottom: 3px solid var(--d9-background);
+  border-bottom: 3px solid var(--db-background);
 }
 
 .statSubtitle {
   font-size: 12px;
-  color: var(--94a3b8-color);
+  color: var(--_9b-color);
   text-align: right;
   display: flex;
   align-items: center;
@@ -93,10 +93,10 @@
 
   .statSubtitleValue {
     font-weight: 600;
-    color:var(--94a3b8-color);
+    color:var(--_9b-color);
   }
    .grey{
-    color:var(--94a3b8-color);
+    color:var(--_9b-color);
   }
   .statSubtitleText{
     font-weight: 500;

@@ -6,19 +6,19 @@
   input {
     outline: none;
     border: none;
-    background-color: var(--f4-background);
-    color: var(--_75-color);
+    background-color: var(--f5-background);
+    color: var(--_67-color);
     padding: 12px;
     box-sizing: border-box;
   }
   input::placeholder {
-    color: var(--_75-color);
+    color: var(--_67-color);
   }
 }
 .row {
   width: 100%;
   font-weight: 500;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
 }
 .containerColumn {
   display: flex;
@@ -29,7 +29,7 @@
     flex: 1;
     box-sizing: border-box;
     font-weight: 500;
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   }
 }
 .defaultAddress {

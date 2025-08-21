@@ -42,19 +42,19 @@
 	}
 
 	th:nth-child(1) {
-		background: var(--fa-background);
+		background: var(--f5-background);
 	}
 }
 .leftTimezone {
 	height: 65px;
-	background: var(--fa-background);
+	background: var(--f5-background);
 	width: 70px;
 	display: flex;
 	align-items: flex-end;
 	justify-content: center;
 	z-index: 999999;
 	font-size: 11px;
-	color: var(--_16c098-background);
+	color: var(--_10a37f-background);
 	font-weight: 600;
 	padding-bottom: 8px;
 	border-radius: 5px;
@@ -82,7 +82,7 @@
 	padding-top: 5px;
 	width: calc(100% + 1px);
 	padding-bottom: 5px;
-	background: var(--fa-background);
+	background: var(--f5-background);
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
@@ -99,7 +99,7 @@
 }
 
 .dayText {
-	color: var(--_16c098-background);
+	color: var(--_10a37f-background);
 	font-weight: 500;
 	font-size: 12px;
 }
@@ -113,8 +113,8 @@
 	font-size: 26px;
 	padding-right: 1px;
 	font-weight: 500;
-	background-color: var(--_16c0982e-background);
-	color: var(--_16c098-color);
+	background-color: var(--_073f31-color);
+	color: var(--_10a37f-background);
 }
 .selectedDayCircle {
 	width: 45px;
@@ -126,7 +126,7 @@
 	font-size: 26px;
 	padding-right: 1px;
 	font-weight: 500;
-	background-color: var(--_16c098-background);
+	background-color: var(--_10a37f-background);
 	color: var(--white-color);
 }
 
@@ -134,7 +134,7 @@
 	position: absolute;
 	/* top: -9px; */
 	right: 10px;
-	/* background: var(--fa-background); */
+	/* background: var(--f5-background); */
 	width: calc(100% - 10px);
 	padding-right: 5px;
 	z-index: 110000;

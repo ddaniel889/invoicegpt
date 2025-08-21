@@ -92,10 +92,14 @@ getTokensController,
   deleteTableController,
   getTableByIdController,
   getAccountLastPaymentController,
+  saveSearchHistory,
+  SearchHistoryInput,
   createTableWithInitialDataController,
   deleteAllTablesAndTableDataController,
   selectedWorkspace,
-
+  updateVariableTableDataController,
+  createVariableTableDataController,
+  deleteVariableTableDataController,
 
 } = require("../controllers/user");
 
@@ -204,6 +208,9 @@ userManagerRouter
   .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
   .put("/update-table-data", authenticateToken, updateTableDataController)
+  .put("/update-variable-table-data", authenticateToken, updateVariableTableDataController)
+  .put("/create-variable-table-data", authenticateToken, createVariableTableDataController)
+  .put("/delete-variable-table-data", authenticateToken, deleteVariableTableDataController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
@@ -215,6 +222,8 @@ userManagerRouter
   .post("/delete-table", authenticateToken, deleteTableController )
   .post("/delete-all-tables", authenticateToken, deleteAllTablesAndTableDataController )
   
+  .post("/saveSearchHistory", authenticateToken, saveSearchHistory )
+  .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController );
 
  

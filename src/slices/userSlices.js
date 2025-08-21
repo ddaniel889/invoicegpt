@@ -289,7 +289,7 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        
+        // console.log('action.payload getTableDataFiltered', action.payload)
         const { tableId, data, total } = action.payload;
         if(total > state.totalPaginationTables ) state.totalPaginationTables = total
         if (tableId && data) {
@@ -315,10 +315,8 @@ const userSlices = createSlice({
       })
 
       .addCase(getTables.fulfilled, (state, action) => {
-        console.log('action.payload', action.payload)
         if (action.payload?.search) state.tablesFiltered = action.payload?.tables
         else{
-          console.log('entra en el else')
           state.assetsTable= []
           state.contactsTable=[]
           state.docsTable=[]

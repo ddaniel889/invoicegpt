@@ -7,7 +7,7 @@
 	top: 4px;
 	left: 8px;
 	font-size: 12px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	user-select: none;
 	pointer-events: none;
 	margin-bottom: 4px;
@@ -59,20 +59,20 @@
 .option {
 	padding: 8px;
 	cursor: pointer;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	transition: background-color 0.15s;
 	font-size: 13px;
 	font-weight: 500;
 }
 
 .option:hover {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .selected {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }
 
 .hovered {
-	background-color: var(--_16c0982e-background);
+	background-color: var(--_073f31-color);
 }

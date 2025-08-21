@@ -16,7 +16,8 @@ import {
   getImagesAgents,
   getPublicAgents,
   emptyChat,
-  fetchByChat
+  fetchByChat,
+  deleteAgent
 } from '../../../../actions/chat';
 import { setMessages, setSelectedAgent, clearCurrentChat, setChatList, setEmptyChat } from '../../../../slices/chatSlices';
 
@@ -48,13 +49,13 @@ import { set } from 'date-fns';
 
 
 const ChatExplorer = ({
-  isOpen, 
+  isOpen,
 
   leftWidth,
 
   handleSendMessage,
   setNewChat,
-  
+
 }) => {
 
   const { agentId: agentIdParam } = useParams();
@@ -66,9 +67,7 @@ const ChatExplorer = ({
   );
 
 
-  const { workspaceSelected } = useSelector(
-    (state) => state.workspace
-  );
+  const { workspaceSelected } = useSelector((state) => state.workspace);
 
 
   const { user, globalSearch } = useSelector((state) => state.user);
@@ -81,7 +80,7 @@ const ChatExplorer = ({
 
   useEffect(() => {
     setSearchTerm(globalSearch)
-  },[globalSearch])
+  }, [globalSearch])
 
   useEffect(() => {
     const fn = async () => {
@@ -100,10 +99,10 @@ const ChatExplorer = ({
     fn();
   }, [agentIdParam]);
   const [selectedOption, setSelectedOption] = useState(false);
-  
+
   // Ref para los botones moreButton de cada agente
   const moreButtonRefs = useRef({});
-  
+
   // Ref para los botones moreButton de cada chat
   const chatMoreButtonRefs = useRef({});
 
@@ -111,7 +110,7 @@ const ChatExplorer = ({
   const handleContextMenuContainer = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     // Simular el comportamiento de crear nuevo agente
     // Usar la misma posición que el click
     setSelectedOption({
@@ -125,7 +124,7 @@ const ChatExplorer = ({
   const handleContextMenuChatsContainer = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     setSelectedOption({
       type: 'chatsContainer',
       x: e.clientX,
@@ -141,19 +140,19 @@ const ChatExplorer = ({
     // Obtener la posición del botón moreButton del chat específico
     const chatMoreButtonRef = chatMoreButtonRefs.current[chat.id];
     let top, left;
-    
+
     if (chatMoreButtonRef) {
       // Usar la posición del botón moreButton
       const rect = chatMoreButtonRef.getBoundingClientRect();
       const popupHeight = 120;
-      
+
       // Calcular posición vertical
       if (rect.bottom + popupHeight > window.innerHeight) {
         top = rect.top - popupHeight + 15;
       } else {
         top = rect.bottom;
       }
-      
+
       // Usar la posición horizontal del botón
       left = rect.left;
     } else {
@@ -177,19 +176,19 @@ const ChatExplorer = ({
     // Obtener la posición del botón moreButton del agente específico
     const moreButtonRef = moreButtonRefs.current[agent._id];
     let top, left;
-    
+
     if (moreButtonRef) {
       // Usar la posición del botón moreButton
       const rect = moreButtonRef.getBoundingClientRect();
       const popupHeight = 120;
-      
+
       // Calcular posición vertical
       if (rect.bottom + popupHeight > window.innerHeight) {
         top = rect.top - popupHeight + 15;
       } else {
         top = rect.bottom;
       }
-      
+
       // Usar la posición horizontal del botón
       left = rect.left;
     } else {
@@ -224,7 +223,7 @@ const ChatExplorer = ({
     // Usar mousedown en lugar de click para evitar conflictos
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
-    
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
@@ -250,10 +249,10 @@ const ChatExplorer = ({
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchTermState }));
-  }, [searchTermState, dispatch]);
+  }, [searchTermState, dispatch, workspaceSelected]);
 
   useEffect(() => {
-    
+
     if (chatList?.length > 0) {
       dispatch(setChatList(chatList));
     }
@@ -263,25 +262,25 @@ const ChatExplorer = ({
     chatList?.length === 0
       ? {}
       : chatList?.reduce((acc, chat) => {
-          if (chat?.typeChat === "agentConfiguration") return acc;
+        if (chat?.typeChat === "agentConfiguration") return acc;
 
-          const older = chat.older || 0;
-          let groupKey;
-          
-          // Agrupar por rangos de días en lugar de días individuales
-          if (older === 0) groupKey = 0; // Hoy
-          else if (older === 1) groupKey = 1; // Ayer
-          else if (older > 1 && older < 7) groupKey = "week1"; // Esta semana (2-6 días)
-          else if (older >= 7 && older < 14) groupKey = "week2"; // Semana pasada (7-13 días)
-          else if (older >= 14 && older < 30) groupKey = "month1"; // Este mes (14-29 días)
-          else if (older >= 30 && older < 60) groupKey = "month2"; // Mes pasado (30-59 días)
-          else groupKey = "ancient"; // Varios meses atrás (60+ días)
-          
-          if (!acc[groupKey]) acc[groupKey] = [];
-          acc[groupKey].push(chat);
-          return acc;
-        }, {});
-console.log('sortChat',sortChat)
+        const older = chat.older || 0;
+        let groupKey;
+
+        // Agrupar por rangos de días en lugar de días individuales
+        if (older === 0) groupKey = 0; // Hoy
+        else if (older === 1) groupKey = 1; // Ayer
+        else if (older > 1 && older < 7) groupKey = "week1"; // Esta semana (2-6 días)
+        else if (older >= 7 && older < 14) groupKey = "week2"; // Semana pasada (7-13 días)
+        else if (older >= 14 && older < 30) groupKey = "month1"; // Este mes (14-29 días)
+        else if (older >= 30 && older < 60) groupKey = "month2"; // Mes pasado (30-59 días)
+        else groupKey = "ancient"; // Varios meses atrás (60+ días)
+
+        if (!acc[groupKey]) acc[groupKey] = [];
+        acc[groupKey].push(chat);
+        return acc;
+      }, {});
+
   const searchInputRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
@@ -360,22 +359,61 @@ console.log('sortChat',sortChat)
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
 
+  // Obtener agentes cuando cambie el workspace o el token
   useEffect(() => {
-    if (token) {
-      dispatch(getAgents({ token }));
+    if (token && workspaceSelected) {
+      // Limpiar agentes anteriores antes de obtener los nuevos
+      dispatch(getAgents({
+        token,
+        search: searchTerm,
+        workspaceId: workspaceSelected._id || workspaceSelected.id
+      }));
     }
-  }, [dispatch, token,workspaceSelected]);
+  }, [dispatch, token, workspaceSelected, searchTerm]);
+
+  // Limpiar agentes filtrados cuando cambie el workspace
+  // useEffect(() => {
+  //   setPrivateAgentsFiltered([]);
+  //   setPublicAgentsFiltered([]);
+  //   setFilteredAgents([]);
+
+  //   // También limpiar el estado de agents del Redux si es necesario
+  //   // Esto asegura que no se muestren agentes del workspace anterior
+  //   if (workspaceSelected && agents?.agents) {
+  //     // Solo limpiar si hay un workspace seleccionado y hay agentes
+  //     // Los agentes se volverán a cargar en el siguiente useEffect
+  //   }
+  // }, [workspaceSelected]);
 
 
-
+  // Procesar y filtrar agentes privados cuando cambien los agentes o el workspace
   useEffect(() => {
-    const filtered =
-      searchTerm.trim() === ""
-        ? agents?.agents
-        : agents?.agents?.filter((agent) =>
-          agent.name.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+    // Solo procesar agentes si están disponibles y hay un workspace seleccionado
+    if (!agents?.agents || !workspaceSelected) {
+      setPrivateAgentsFiltered([]);
+      return;
+    }
 
+    // Filtrar agentes por workspace actual
+    const workspaceId = workspaceSelected._id || workspaceSelected.id;
+    console.log('agents.agents', agents.agents)
+
+    // Filtrar agentes que pertenezcan al workspace actual
+    const agentsInWorkspace = agents.agents
+    // .filter(agent => 
+    //   agent.workspaceId === workspaceId || agent.workspace === workspaceId
+    // );
+
+
+    const filtered = agentsInWorkspace
+    // searchTerm.trim() === ""
+    //   ? agentsInWorkspace
+    //   : agentsInWorkspace
+    //   .filter((agent) =>
+    //     agent.name.toLowerCase().includes(searchTerm.toLowerCase())
+    //   );
+    console.log('Agentes filtrados por búsqueda:', filtered?.length);
+    // console.log('filtered',filtered)
     const agentIds = filtered?.map((agent) => agent._id);
 
     if (agentIds?.length > 0) {
@@ -400,53 +438,133 @@ console.log('sortChat',sortChat)
 
       fetchImages();
     } else {
-      setPrivateAgentsFiltered(filtered);
+      setPrivateAgentsFiltered(filtered || []);
     }
-  }, [searchTerm, agents, dispatch,workspaceSelected]);
+  }, [searchTerm, agents.agents, dispatch, workspaceSelected]);
 
+  // Obtener agentes públicos cuando cambie el término de búsqueda o el workspace
   useEffect(() => {
     const searchPublicAgent = async () => {
-      if (searchTerm) {
+      // Solo buscar agentes públicos si hay un workspace seleccionado
+      if (!workspaceSelected) {
+        setPublicAgentsFiltered([]);
+        return;
+      }
 
-        const response = await dispatch(getPublicAgents({ searchTerm: searchTerm || 'test' }));
+      try {
+        const response = await dispatch(getPublicAgents({
+          searchTerm: searchTerm,
+          workspaceId: workspaceSelected._id || workspaceSelected.id
+        }));
+
+        console.log('response de agentes publicos', response)
 
         if (response.payload.success && response.payload.agents.length > 0) {
           setPublicAgentsFiltered(response.payload.agents);
         } else {
           setPublicAgentsFiltered([]);
         }
+      } catch (error) {
+        console.error("Error al obtener agentes públicos:", error);
+        setPublicAgentsFiltered([]);
       }
     };
 
     searchPublicAgent();
-  }, [searchTerm,workspaceSelected]);
+  }, [searchTerm, workspaceSelected, dispatch, agents.agents]);
 
+  // Combinar agentes privados y públicos cuando cambien o cuando cambie el workspace
   useEffect(() => {
+    // Solo combinar agentes si hay un workspace seleccionado
+    if (!workspaceSelected) {
+      setFilteredAgents([]);
+      return;
+    }
+
     setFilteredAgents([
       ...(privateAgentsFiltered || []),
       ...(publicAgentsFiltered || [])
     ]);
-  }, [privateAgentsFiltered, publicAgentsFiltered]);
+  }, [privateAgentsFiltered, publicAgentsFiltered, workspaceSelected]);
 
-  const handleTogglePinned = async (agentId, currentPinned = false) => {
+
+  useEffect(() => {
+    if ((chatId || agentId) && workspaceSelected) {
+      dispatch(setSelectedAgent(null));
+      localStorage.removeItem("selectedAgentId");
+      localStorage.removeItem("selectedChatId");
+
+      navigate('/admin/chat');
+    }
+  }, [workspaceSelected, chatId, agentId]);
+
+  const handleTogglePinned = async (agentId, currentPinned = false, agent) => {
     if (!token) {
       console.error("Token no disponible, evitando la petición");
       return;
     }
+    console.log('este es el agente a fijar', agent)
 
     try {
-
-      const res = await apiBackend.put(
-        `/chat/pin-agents/${agentId}`,
-        { pinned: !currentPinned },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      if (agent.isGlobalCopy) {
+        // const res = await dispatch(duplicateAgent({ agent: agent }))
+        const res = await dispatch(
+          deleteAgent({
+            agentId: agent._id,
+            agentName: agent.name,
+          })
+        )
+        console.log('res de la eliminacion', res)
+        if (res) dispatch(getAgents({ token }));
+      }
+      // Aquí validamos si ya existe una copia privada del agente público.
+      const hasPrivateCopy = privateAgentsFiltered?.some(
+        (privateAgent) => privateAgent.idOriginalAgent === agent._id
       );
-      dispatch(getAgents({ token }));
+
+      if (agent.isGlobal) {
+        if (hasPrivateCopy) {
+          // Si ya existe una copia privada, la eliminamos
+          const privateCopy = privateAgentsFiltered.find(
+            (privateAgent) => privateAgent.idOriginalAgent === agent._id
+          );
+          if (privateCopy) {
+            const res = await dispatch(
+              deleteAgent({
+                agentId: privateCopy._id,
+                agentName: privateCopy.name,
+              })
+            );
+            console.log('res de la eliminación de la copia privada', res);
+            if (res) dispatch(getAgents({ token }));
+          }
+        } else {
+          // Si no existe copia privada, la creamos (duplicamos)
+          const res = await dispatch(duplicateAgent({ agent: agent }));
+          console.log('res de la duplicación', res);
+          if (res) dispatch(getAgents({ token }));
+        }
+      } else if (agent.type == 'private' && !agent.isGlobalCopy && !agent.isGlobal) {
+
+        const res = await apiBackend.put(
+          `/chat/pin-agents/${agentId}`,
+          { pinned: !currentPinned },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        dispatch(getAgents({ token }));
+      }
+      // if (agent.type == 'public') {
+      // } else 
+      // {
+
+      // }
+      // {
+      // }
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
@@ -533,16 +651,14 @@ console.log('sortChat',sortChat)
 
   const agent = selectedAgent || selectedOption?.agent;
 
-  const onClicNewChat = (e) => {       
+  const onClicNewChat = (e) => {
 
-      const new_id = uuidv4();
-      localStorage.setItem("selectedChatId", "");
-     navigate(`/admin/chat/${agentId}/${new_id}`);
+    const new_id = uuidv4();
+    localStorage.setItem("selectedChatId", "");
+    navigate(`/admin/chat/${agentId}/${new_id}`);
 
   }
 
-  console.log('agent',agent)
-  console.log('chatList',chatList)
 
   return (
     <div
@@ -557,9 +673,7 @@ console.log('sortChat',sortChat)
       <div
         className={`${styles.asideBar} ${isMobile ? styles.mobileMenu : ""} ${swiped ? "" : styles.offAsideBar}`}
       >
-      
-
-                 <div className={styles.chatsContainer} onContextMenu={handleContextMenuChatsContainer}>
+        <div className={styles.chatsContainer} onContextMenu={handleContextMenuChatsContainer}>
           {selectedAgent && (
             <>
               <div className={styles.goToAgents}>
@@ -625,120 +739,120 @@ console.log('sortChat',sortChat)
                     return order[a] - order[b];
                   })
                   .map(([group, chatArray]) => {
-                    console.log('sortChat',sortChat)
-                  let groupTitle = t("ancient");
-console.log('chatArray',chatArray)
-                  console.log('group',group)
-                                     if (group === 0 || group === "0") groupTitle = t("today");
-                   else if (group === 1 || group === "1") groupTitle = t("yesterday");
-                   else if (group === "week1") groupTitle = t("thisWeek");
-                   else if (group === "week2") groupTitle = t("lastWeek");
-                   else if (group === "month1") groupTitle = t("thisMonth");
-                   else if (group === "month2") groupTitle = t("lastMonth");
-                   else if (group === "ancient") groupTitle = t("severalMonthAgo");
-                  const filteredChats = chatArray.filter(
-                    (chat) =>
-                      chat.agent === agent._id &&
-                      (chat.name || "")
-                        .toLowerCase()
-                        .includes(searchTerm.toLowerCase())
-                  );
-                  if (filteredChats.length === 0) return null;
+                    console.log('sortChat', sortChat)
+                    let groupTitle = t("ancient");
+                    console.log('chatArray', chatArray)
+                    console.log('group', group)
+                    if (group === 0 || group === "0") groupTitle = t("today");
+                    else if (group === 1 || group === "1") groupTitle = t("yesterday");
+                    else if (group === "week1") groupTitle = t("thisWeek");
+                    else if (group === "week2") groupTitle = t("lastWeek");
+                    else if (group === "month1") groupTitle = t("thisMonth");
+                    else if (group === "month2") groupTitle = t("lastMonth");
+                    else if (group === "ancient") groupTitle = t("severalMonthAgo");
+                    const filteredChats = chatArray.filter(
+                      (chat) =>
+                        chat.agent === agent._id &&
+                        (chat.name || "")
+                          .toLowerCase()
+                          .includes(searchTerm.toLowerCase())
+                    );
+                    if (filteredChats.length === 0) return null;
 
-                  return (
-                    <div key={group}>
-                      <div className={styles.groupTitle}    >
-                        <strong>{groupTitle}</strong>
-                      </div>
-                      <ul>
-                        {filteredChats
+                    return (
+                      <div key={group}>
+                        <div className={styles.groupTitle}    >
+                          <strong>{groupTitle}</strong>
+                        </div>
+                        <ul>
+                          {filteredChats
 
-                          .sort((a, b) => b.pinned - a.pinned)
-                          .map((chat) => (
-                                                         <li
-                               key={chat.id}
-                               className={`${chatId === chat.id ? styles.active : ""}`}
-                               onClick={() => {
-                                 localStorage.setItem("selectedChatId", chat.id);
-                                 dispatch(setGlobalSearch(""))
-                                 navigate(
-                                   `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
-                                 );
-                               }}
-                               onContextMenu={(e) => handleContextMenuChat(e, chat)}
-                             >
-                              {selectedChat != chat?.id ? (
-                                <>
-                                  <span>
-                                    {tempChatNames[chat.id] ||
-                                      chat.name ||
-                                      t("newChat")}
-                                  </span>
-                                  <div className={styles.pinnedIcon}>
-                                    {chat.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
-                                  </div>
-                                </>
-                              ) : (
-                                <input
-                                  ref={(el) => (inputRefs.current[chat.id] = el)}
-                                  type="text"
-                                  value={tempChatNames[chat.id] || ""}
-                                  className={
-                                    selectedChat == chat?.id &&
-                                    styles.selectedChat
-                                  }
-                                  onBlur={(e) => {
-                                    setSelectedChat(null);
-                                    handleChageNameChat(
-                                      chat.id,
-                                      tempChatNames[chat.id]
-                                    );
-                                  }}
-                                  onChange={(e) =>
-                                    setTempChatNames((prev) => ({
-                                      ...prev,
-                                      [chat.id]: e.target.value,
-                                    }))
-                                  }
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
+                            .sort((a, b) => b.pinned - a.pinned)
+                            .map((chat) => (
+                              <li
+                                key={chat.id}
+                                className={`${chatId === chat.id ? styles.active : ""}`}
+                                onClick={() => {
+                                  localStorage.setItem("selectedChatId", chat.id);
+                                  dispatch(setGlobalSearch(""))
+                                  navigate(
+                                    `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
+                                  );
+                                }}
+                                onContextMenu={(e) => handleContextMenuChat(e, chat)}
+                              >
+                                {selectedChat != chat?.id ? (
+                                  <>
+                                    <span>
+                                      {tempChatNames[chat.id] ||
+                                        chat.name ||
+                                        t("newChat")}
+                                    </span>
+                                    <div className={styles.pinnedIcon}>
+                                      {chat.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
+                                    </div>
+                                  </>
+                                ) : (
+                                  <input
+                                    ref={(el) => (inputRefs.current[chat.id] = el)}
+                                    type="text"
+                                    value={tempChatNames[chat.id] || ""}
+                                    className={
+                                      selectedChat == chat?.id &&
+                                      styles.selectedChat
+                                    }
+                                    onBlur={(e) => {
                                       setSelectedChat(null);
                                       handleChageNameChat(
                                         chat.id,
                                         tempChatNames[chat.id]
                                       );
+                                    }}
+                                    onChange={(e) =>
+                                      setTempChatNames((prev) => ({
+                                        ...prev,
+                                        [chat.id]: e.target.value,
+                                      }))
                                     }
-                                  }}
-                                />
-                              )}
-                              <div className={styles.chatMenuSettings}>
-                                                                 <button
-                                   ref={(el) => (chatMoreButtonRefs.current[chat.id] = el)}
-                                   className={styles.moreButton}
-                                   onClick={(e) => {
-                                     setOptionsSelectedAgent(false);
-                                     setSelectedOption({
-                                       chat,
-                                       x: e.clientX,
-                                       y: e.clientY,
-                                     });
-                                   }}
-                                 >
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") {
+                                        setSelectedChat(null);
+                                        handleChageNameChat(
+                                          chat.id,
+                                          tempChatNames[chat.id]
+                                        );
+                                      }
+                                    }}
+                                  />
+                                )}
+                                <div className={styles.chatMenuSettings}>
+                                  <button
+                                    ref={(el) => (chatMoreButtonRefs.current[chat.id] = el)}
+                                    className={styles.moreButton}
+                                    onClick={(e) => {
+                                      setOptionsSelectedAgent(false);
+                                      setSelectedOption({
+                                        chat,
+                                        x: e.clientX,
+                                        y: e.clientY,
+                                      });
+                                    }}
+                                  >
 
-                                  <div className={styles.dotsWrapperHoverHorizontal}>
-                                    <img src={horizontalDots} alt="horizontalDots" />
-                                    <div className={styles.shadowContainerHorizontal} ></div>
-                                  </div>
+                                    <div className={styles.dotsWrapperHoverHorizontal}>
+                                      <img src={horizontalDots} alt="horizontalDots" />
+                                      <div className={styles.shadowContainerHorizontal} ></div>
+                                    </div>
 
-                                  {" "}
-                                </button>
-                              </div>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                  );
-                })
+                                    {" "}
+                                  </button>
+                                </div>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    );
+                  })
               )}
             </>
           )}
@@ -747,12 +861,12 @@ console.log('chatArray',chatArray)
             <div className={styles.agentsContainer} onContextMenu={handleContextMenuContainer}>
               {filteredAgents?.length > 0 ? (
                 <ul>
-                  {[...filteredAgents]
-                    .filter((agent) => agent.type !== "public")
+                  {[...(privateAgentsFiltered || [])]
+                    // .filter((agent) => agent.type !== "public")
                     .sort((a, b) => b.pinned - a.pinned)
                     .map((agent) => (
                       <li
-                        key={agent._id}
+                        key={agent?._id}
                         onClick={() => {
                           dispatch(setSelectedAgent(agent));
                           dispatch(setGlobalSearch(""))
@@ -770,7 +884,7 @@ console.log('chatArray',chatArray)
                             <span>
                               {t("have")}{" "}
                               {
-                              agent.totalChats || 0
+                                agent?.totalChats || 0
                               }{" "}
                               {t("conversations")}
                             </span>
@@ -781,7 +895,7 @@ console.log('chatArray',chatArray)
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
-                            ref={(el) => (moreButtonRefs.current[agent._id] = el)}
+                            ref={(el) => (moreButtonRefs.current[agent?._id] = el)}
                             className={styles.moreButton}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -801,14 +915,14 @@ console.log('chatArray',chatArray)
                       </li>
                     ))}
 
-                  {[...filteredAgents].some((agent) => agent.type === "public") && (
+                  {publicAgentsFiltered?.length > 0 && (
                     <li className={`${styles.liSinHover}`}>
                       <strong>{t("publicBots")}</strong>
                     </li>
                   )}
 
-                  {[...filteredAgents]
-                    .filter((agent) => agent.type === "public")
+                  {[...(publicAgentsFiltered || [])]
+                    // .filter((agent) => agent.type === "public")
                     .sort((a, b) => b.pinned - a.pinned)
                     .map((agent) => (
                       <li
@@ -830,14 +944,23 @@ console.log('chatArray',chatArray)
                             <span>
                               {t("have")}{" "}
                               {
-                               agent.totalChats || 0
+                                agent?.totalChats || 0
                               }{" "}
                               {t("conversations")}
                             </span>
                           </p>
                         </div>
                         <div className={styles.pinnedIcon}>
-                          {agent?.pinned ? <Pinned className={styles.pinnedIconSvg} /> : <NotPinned />}
+                          {(() => {
+                            // Verificar si este agente público tiene una copia en agentes privados
+                            const hasPrivateCopy = privateAgentsFiltered.some(
+                              privateAgent => privateAgent.idOriginalAgent === agent._id
+                            );
+                            // Si tiene copia privada, mostrar icono pinned, si no, notpinned
+                            return hasPrivateCopy ?
+                              <Pinned className={styles.pinnedIconSvg} /> :
+                              <NotPinned />;
+                          })()}
                         </div>
                         <div className={styles.chatMenuSettings}>
                           <button
@@ -877,131 +1000,159 @@ console.log('chatArray',chatArray)
               left: selectedOption.x,
             }}
           >
-                         {selectedOption?.type === 'container' ? (
-               <>
-                 <li
-                   onClick={() => {
-                     setSelectedOption(null);
-                     // Navegar a crear nuevo agente
-                     navigate('/admin/bot');
-                   }}
-                 >
-                   {t('newAgent')}
-                 </li>
-               </>
-             ) : selectedOption?.type === 'chatsContainer' ? (
-               <>
-                 <li
-              onClick={async () => {
-           console.log('chatList',chatList)
-                dispatch(setShowModal({
-                 modal: 'deleteChats',
-                 type: 'emptyAgent',
-                 variant: 'confirm',
-                 chatList: chatList,
-                  agent: selectedAgent
-               }))
-               dispatch(setGlobalSearch(""))
-                // dispatch(setEmptyChat("all"))
-                // setSelectedOption(null);
-               }}
-                 >
-                   {t('emptyAgent')}
-                 </li>
-                
-               </>
-             ) : !selectedAgent || optionsSelectedAgent ? (
+            {selectedOption?.type === 'container' ? (
               <>
-                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
+                <li
+                  onClick={() => {
+                    setSelectedOption(null);
+                    // Navegar a crear nuevo agente
+                    navigate('/admin/bot');
+                  }}
+                >
+                  {t('newAgent')}
+                </li>
+              </>
+            ) : selectedOption?.type === 'chatsContainer' ? (
+              <>
+                <li
+                  onClick={async () => {
+                    console.log('chatList', chatList)
+                    dispatch(setShowModal({
+                      modal: 'deleteChats',
+                      type: 'emptyAgent',
+                      variant: 'confirm',
+                      chatList: chatList,
+                      agent: selectedAgent
+                    }))
+                    dispatch(setGlobalSearch(""))
+                    // dispatch(setEmptyChat("all"))
+                    // setSelectedOption(null);
+                  }}
+                >
+                  {t('emptyAgent')}
+                </li>
 
-                  <li
-                    onClick={() => {
-                      if (selectedAgent) {
-                        dispatch(setSelectedAgent(selectedAgent));
-                        navigate(`/admin/bot/${selectedAgent._id}`);
-                      } else {
-                        dispatch(setSelectedAgent(selectedOption.agent));
-                        navigate(`/admin/bot/${selectedOption.agent._id}`);
-                      }
-                      setSelectedOption(null);
-                    }}
-                  >
-                    {t("editBot")}
-                  </li>
-                )}
+              </>
+            ) : !selectedAgent || optionsSelectedAgent ? (
+              <>
+                {
+                  (agent?.isGlobal === true
+                    ? user?.id?.split("_").pop() === agent?.createdBy
+                    : true
+                  ) && (
+
+                    <li
+                      onClick={() => {
+                        if (selectedAgent) {
+                          dispatch(setSelectedAgent(selectedAgent));
+                          navigate(`/admin/bot/${selectedAgent._id}`);
+                        } else {
+                          dispatch(setSelectedAgent(selectedOption.agent));
+                          navigate(`/admin/bot/${selectedOption.agent._id}`);
+                        }
+                        setSelectedOption(null);
+                      }}
+                    >
+                      {t("editBot")}
+                    </li>
+                  )}
                 <li
                   onClick={async () => {
                     if (selectedAgent) {
-                      if (user?.id?.split("_").pop() !== agent?.createdBy) {
-                        const res = await dispatch(duplicateAgent({ agent: agent }))
-                        if (res) dispatch(getAgents({ token }));
-                      } else {
+                      // if (user?.id?.split("_").pop() !== agent?.createdBy) {
 
-                        handleTogglePinned(
-                          selectedAgent._id,
-                          selectedAgent.pinned
-                        );
-                        dispatch(setSelectedAgent((prev) => ({
-                          ...prev,
-                          pinned: !prev.pinned,
-                        })));
-                      }
+
+                      handleTogglePinned(
+                        selectedAgent._id,
+                        selectedAgent.pinned,
+                        agent
+                      );
+                      dispatch(setSelectedAgent((prev) => ({
+                        ...prev,
+                        pinned: !prev.pinned,
+                      })));
                     } else {
-                      if (user?.id?.split("_").pop() !== agent?.createdBy) {
-                        const res = await dispatch(duplicateAgent({ agent: agent }))
-                        if (res) dispatch(getAgents({ token }));
-                      } else {
+                      // if (user?.id?.split("_").pop() !== agent?.createdBy) {
 
-                        handleTogglePinned(
-                          selectedOption.agent._id,
-                          selectedOption.agent?.pinned
-                        );
-                      }
+
+                      handleTogglePinned(
+                        selectedOption.agent._id,
+                        selectedOption.agent?.pinned,
+                        agent
+                      );
+
                     }
                     setSelectedOption(null);
                   }}
                 >
 
-                  {agent?.pinned ? `${t("unpin")} `
-                    : `${t("pin")} `}
+                  {
+                    agent?.type === "private"
+                      ? (
+                        agent?.isGlobalCopy === true
+                          ? `${t("unpin")} `
+                          : (agent?.pinned ? `${t("unpin")} ` : `${t("pin")} `)
+                      )
+                      : agent?.type === "public"
+                        ? (
+                          privateAgentsFiltered?.some(
+                            privateAgent => privateAgent.idOriginalAgent === agent._id
+                          )
+                            ? `${t("unpin")} `
+                            : `${t("pin")} `
+                        )
+                        : (agent?.pinned ? `${t("unpin")} ` : `${t("pin")} `)
+                  }
                   {t("bot")}
                 </li>
-                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
-                  <li
-                    onClick={async () => {
+                {/* {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && ( */}
+                {
+                  (
+                    // Solo mostrar si NO es copia global
+                    !agent?.isGlobalCopy &&
+                    // Si es global, solo el creador puede eliminar; si no es global, cualquiera puede eliminar
+                    (
+                      (agent?.isGlobal === true
+                        ? user?.id?.split("_").pop() === agent?.createdBy
+                        : true
+                      )
+                    )
+                  ) && (
+                    <li
+                      onClick={async () => {
 
-                      dispatch(setShowModal({
-                        modal: 'deleteChats',
-                        type: 'agents',
-                        variant: 'confirm',
-                        selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
-                      }))
-                      dispatch(setSelectedAgent(null));
-                      setSelectedOption(null);
-                      dispatch(getAgents({}));
-                    }}
-                  >
-                    {t("deleteBot")}
-                  </li>
-                )}
-                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
-                  <li
-                    onClick={async () => {
-           
-                     dispatch(setShowModal({
+                        dispatch(setShowModal({
+                          modal: 'deleteChats',
+                          type: 'agents',
+                          variant: 'confirm',
+                          selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+                        }))
+                        dispatch(setSelectedAgent(null));
+                        setSelectedOption(null);
+                        dispatch(getAgents({}));
+                      }}
+                    >
+                      {t("deleteBot")}
+                    </li>
+                  )}
+                {/* {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && ( */}
+                <li
+                  onClick={async () => {
+
+                    dispatch(setShowModal({
                       modal: 'deleteChats',
                       type: 'emptyAgent',
                       variant: 'confirm',
                       chatList: chatList,
                       agent: agent
                     }))
-                     dispatch(setEmptyChat("all"))
-                     setSelectedOption(null);
-                    }}
-                  >
-                    {t("emptyAgent")}
-                  </li>
-                )}
+                    dispatch(setEmptyChat("all"))
+                    setSelectedOption(null);
+                  }}
+                >
+                  {t("emptyAgent")}
+                </li>
+                {/* )} */}
               </>
             ) : (
               <>
@@ -1013,7 +1164,7 @@ console.log('chatArray',chatArray)
                     selectedOption: selectedOption.chat
                   }))
 
-                
+
                 }}>
                   {t("deleteChat")}
                 </li>
@@ -1031,15 +1182,15 @@ console.log('chatArray',chatArray)
                 <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
                   {t("changeName")}
                 </li>
-                 <li onClick={async () =>{
-                       dispatch(setShowModal({
-                        modal: 'deleteChats',
-                        type: 'emptyChat',
-                        variant: 'confirm',
-                        currentChat: currentChat,
-                      }))
-                 setSelectedOption(null);
-                  }}>
+                <li onClick={async () => {
+                  dispatch(setShowModal({
+                    modal: 'deleteChats',
+                    type: 'emptyChat',
+                    variant: 'confirm',
+                    currentChat: currentChat,
+                  }))
+                  setSelectedOption(null);
+                }}>
                   {t("emptyChat")}
                 </li>
               </>
@@ -1048,37 +1199,40 @@ console.log('chatArray',chatArray)
         )}
 
 
-          <div 
-            className={styles.newChatContainer}
-            style={{
-              // maxWidth: `${leftWidth || 0}px`,
-              // maxWidth: "42%",
-              width: isMobile ? "0px" : `${leftWidth ? leftWidth - 10 : 0}px`,
+        <div
+          className={styles.newChatContainer}
+          style={{
+            // maxWidth: `${leftWidth || 0}px`,
+            // maxWidth: "42%",
+            width: isMobile ? "0px" : `${leftWidth ? leftWidth - 10 : 0}px`,
+          }}
+        >
+
+          <button
+            className={styles.communiti}
+            onClick={(e) => {
+              e.stopPropagation()
+              selectedAgent ? onClicNewChat(e) : addMessage()
             }}
-          >  
-         <div className={styles.imageHover} onClick={(e) => { e.stopPropagation()
-          selectedAgent? onClicNewChat(e) : addMessage()
-            }}>
-          {selectedAgent ?  
-            <NewChatIconGreen />
-            : <>
-            <NewAgentIconGreen/>
-            
-            </>
-          }
-          <div>{selectedAgent ? t('newChat') : t('newAgent')  }</div>
-          </div>
-        <div className={styles.communitiContainer}>
-          <button onClick={(e) => {
-            e.stopPropagation()
-            navigate('/admin/marketplace')
-          }} className={styles.communiti}>
+          >
+            {selectedAgent ?
+              <NewChatIconGreen />
+              : <>
+                <NewAgentIconGreen />
+              </>
+            }
+            <div>{selectedAgent ? t('newChat') : t('newAgent')}</div>
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              navigate('/admin/marketplace')
+            }}
+            className={styles.communiti}
+          >
             <ExploreCommunitiIcon /> {t("exploreCommunity")}
           </button>
         </div>
-        </div>
-
-
 
       </div>
     </div>

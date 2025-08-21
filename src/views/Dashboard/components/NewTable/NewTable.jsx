@@ -20,7 +20,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import Columns from "./Columns";
 import AccessPermit from "./AccessPermit";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import { createTable, getTableDataFiltered, getTables } from "../../../../actions/user";
+import { createTable, getTableDataFiltered, getTables, getTablesWithCounts } from "../../../../actions/user";
 
 
 const NewTable = () => {
@@ -140,6 +140,7 @@ const NewTable = () => {
         );
       }
     }
+    await dispatch(getTablesWithCounts())
       close();
   };
 

@@ -5,6 +5,9 @@ const { getGPTData } = require("../services/automate/gpt");
 const { getGPTDataTelematel } = require("../services/automate/pdf");
 const { filterGoogleSheet } = require("../services/automate/api/googlesheet")
 
+const { meetScraping } = require("../services/meet/scraping");
+const { meetGraph } = require("../services/meet/graph");
+
 const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
 
 const { sendTextData } = require("../services/processChat.js");
@@ -718,14 +721,15 @@ const createAgentController = async (req, res) => {
       ...agent,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      pinned: agent?.type === 'public' ? true : false,
     };
 
-    const result = await dbAgent.insert(newAgent);
+    const result = await dbAgent.insert({...newAgent,isGlobalCopy: agent.type === 'public' ? true : false,idOriginalAgent:newAgent._id});
 
     let resultPublic = null;
 
     if (agent.type === 'public' || agent.type === 'key') {
-      resultPublic = await dbPlubicAgent.insert(newAgent);
+      resultPublic = await dbPlubicAgent.insert({ ...newAgent, isGlobal: true });
 
       if (agent.image && agent.image.startsWith("data:image")) {
         const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
@@ -956,29 +960,31 @@ const getAgentsByIdsController = async (req, res) => {
 
 
 const getPublicAgentsController = async (req, res) => {
-  const { searchTerm } = req.params; 
+  const { searchTerm } = req.body; 
   const user = req.user;
   const id = user._id.split("_").pop();
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAgent = await connectDB("db_agents");
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
+    let result;
+
+    // Si searchTerm no existe o está vacío, traer todos los agentes
     if (!searchTerm || searchTerm.trim() === "") {
-      return res.status(200).json({
-        success: true,
-        message: "No se encontraron agentes, el término de búsqueda está vacío",
-        agents: [],
+      result = await dbAgent.find({
+        selector: {},
+      });
+    } else {
+      result = await dbAgent.find({
+        selector: {
+          name: {
+            $regex: `(?i)${searchTerm}`,
+          },
+        },
       });
     }
-
-    const result = await dbAgent.find({
-      selector: {
-        name: {
-          $regex: `(?i)${searchTerm}`,
-        },
-      },
-    });
-    
+    // console.log('result',result)
     const agentsWithChatCount = await Promise.all(
       result.docs.map(async (agent) => {
         const cloned = { ...agent };
@@ -993,7 +999,6 @@ const getPublicAgentsController = async (req, res) => {
             ]
           }
         });
-        
 
         cloned.totalChats = chatResult.docs.length;
 
@@ -1614,9 +1619,12 @@ const duplicateAgent = async (req, res) => {
 
     const newAgent = {
       ...agent,
+      isGlobal: false,
+      idOriginalAgent: agent._id,
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       type: "private",                      
+      isGlobalCopy: true,
       createdBy: user._id, 
       pinned:true,
       duplicated:true
@@ -1718,168 +1726,257 @@ const getAllAgentsWithCreatorController = async (req, res) => {
   }
 };
 
+// const scrapingController = async (req, res) => {
+//   try {
+//     const { url, action } = JSON.parse(req.body);
+//     const user = req.user;
+//     const id = user._id.split("_").pop();
+//     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+
+//     res.writeHead(200, {
+//       'Content-Type': 'text/plain',
+//       'Transfer-Encoding': 'chunked',
+//       'Cache-Control': 'no-cache',
+//       'Connection': 'keep-alive'
+//     });
+
+//     const { performWebScraping } = require('../services/meet/scraping');
+
+    
+//     if (action === 'validatePage') {
+//       try {
+
+//         const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
+//         const tempChatId = uuidv4();
+        
+//         const tempChat = {
+//           _id: tempChatId,
+//           name: `Validation - ${url}`,
+//           createdAt: new Date().toISOString(),
+//           updatedAt: new Date().toISOString(),
+//           messages: [],
+//           agent: null,
+//           pinned: false,
+//           typeChat: 'scraping',
+//           state: {
+//             step: 'initial',
+//             websiteUrl: null,
+//             websiteScreenshot: null,
+//             websitePdf: null,
+//             userScreenshot: null,
+//             userText: null,
+//             matchedComponent: null,
+//             extractedData: {},
+//             templates: [],
+//             currentTemplate: null
+//           }
+//         };
+
+//         await dbChat.insert(tempChat);
+
+//         await performWebScraping({
+//           res,
+//           token: user.tokenGPT,
+//           websiteUrl: url,
+//           userId: id,
+//           agentId: null,
+//           chatId: tempChatId,
+//           conf: {
+//             userId: id,
+//             agentId: null,
+//             chatId: tempChatId,
+//             scrapId: tempChatId
+//           },
+//           isValidation: true 
+//         });
+
+//         res.end();
+//         return;
+//       } catch (validationError) {
+//         console.error('Validation error:', validationError);
+        
+//         const errorData = JSON.stringify({
+//           type: 'info',
+//           timestamp: new Date().toISOString(),
+//           data: {
+//             id: 'validation-error',
+//             type: 'error',
+//             input: { token: 0, price: 0 },
+//             output: { token: 0, price: 0 },
+//             text: {
+//               status: 'validation-error',
+//               text: "❌ Error al validar la página web",
+//               error: validationError.message
+//             },
+//             timestamp: new Date().toISOString(),
+//             finishedAt: new Date().toISOString(),
+//           },
+//         });
+
+//         res.write(errorData + '\n');
+//         res.end();
+//         return;
+//       }
+//     }
+
+//     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
+//     const tempChatId = uuidv4();
+    
+//     const tempChat = {
+//       _id: tempChatId,
+//       name: `Scraping - ${url}`,
+//       createdAt: new Date().toISOString(),
+//       updatedAt: new Date().toISOString(),
+//       messages: [],
+//       agent: null,
+//       pinned: false,
+//       typeChat: 'scraping',
+//       state: {
+//         step: 'initial',
+//         websiteUrl: null,
+//         websiteScreenshot: null,
+//         websitePdf: null,
+//         userScreenshot: null,
+//         userText: null,
+//         matchedComponent: null,
+//         extractedData: {},
+//         templates: [],
+//         currentTemplate: null
+//       }
+//     };
+
+//     await dbChat.insert(tempChat);
+
+//     await performWebScraping({
+//       res,
+//       token: user.tokenGPT,
+//       websiteUrl: url,
+//       userId: id,
+//       agentId: null,
+//       chatId: tempChatId,
+//       conf: {
+//         userId: id,
+//         agentId: null,
+//         chatId: tempChatId,
+//         scrapId: tempChatId
+//       }
+//     });
+
+//     res.end();
+
+//   } catch (error) {
+//     console.error('Error en scrapingController:', error);
+    
+//     const errorData = JSON.stringify({
+//       type: 'info',
+//       timestamp: new Date().toISOString(),
+//       data: {
+//         id: 'error',
+//         type: 'error',
+//         input: { token: 0, price: 0 },
+//         output: { token: 0, price: 0 },
+//         text: {
+//           text: "❌ Error al procesar la solicitud de scraping",
+//           error: error.message
+//         },
+//         timestamp: new Date().toISOString(),
+//         finishedAt: new Date().toISOString(),
+//       },
+//     });
+
+//     res.write(errorData + '\n');
+//     res.end();
+//   }
+// };
+
 const scrapingController = async (req, res) => {
   try {
-    const { url, action } = JSON.parse(req.body);
+    const { agentId, chatId } = req.params;
+    const { value, scrapId } =  JSON.parse(req.body);
+    console.log('scrapingController', value, scrapId);
+
     const user = req.user;
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+    // res.writeHead(200, {
+    //   'Content-Type': 'text/plain',
+    //   'Transfer-Encoding': 'chunked',
+    //   'Cache-Control': 'no-cache',
+    //   'Connection': 'keep-alive'
+    // });
 
-    res.writeHead(200, {
-      'Content-Type': 'text/plain',
-      'Transfer-Encoding': 'chunked',
-      'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive'
-    });
 
-    const { performWebScraping } = require('../services/meet/scraping');
-
-    
-    if (action === 'validatePage') {
-      try {
-
-        const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
-
-        const tempChatId = uuidv4();
-        
-        const tempChat = {
-          _id: tempChatId,
-          name: `Validation - ${url}`,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          messages: [],
-          agent: null,
-          pinned: false,
-          typeChat: 'scraping',
-          state: {
-            step: 'initial',
-            websiteUrl: null,
-            websiteScreenshot: null,
-            websitePdf: null,
-            userScreenshot: null,
-            userText: null,
-            matchedComponent: null,
-            extractedData: {},
-            templates: [],
-            currentTemplate: null
-          }
-        };
-
-        await dbChat.insert(tempChat);
-
-        await performWebScraping({
-          res,
-          token: user.tokenGPT,
-          websiteUrl: url,
-          userId: id,
-          agentId: null,
-          chatId: tempChatId,
-          conf: {
-            userId: id,
-            agentId: null,
-            chatId: tempChatId,
-            scrapId: tempChatId
-          },
-          isValidation: true 
-        });
-
-        res.end();
-        return;
-      } catch (validationError) {
-        console.error('Validation error:', validationError);
-        
-        const errorData = JSON.stringify({
-          type: 'info',
-          timestamp: new Date().toISOString(),
-          data: {
-            id: 'validation-error',
-            type: 'error',
-            input: { token: 0, price: 0 },
-            output: { token: 0, price: 0 },
-            text: {
-              status: 'validation-error',
-              text: "❌ Error al validar la página web",
-              error: validationError.message
-            },
-            timestamp: new Date().toISOString(),
-            finishedAt: new Date().toISOString(),
-          },
-        });
-
-        res.write(errorData + '\n');
-        res.end();
-        return;
-      }
-    }
-
-    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
-
-    const tempChatId = uuidv4();
-    
-    const tempChat = {
-      _id: tempChatId,
-      name: `Scraping - ${url}`,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      messages: [],
-      agent: null,
-      pinned: false,
-      typeChat: 'scraping',
-      state: {
-        step: 'initial',
-        websiteUrl: null,
-        websiteScreenshot: null,
-        websitePdf: null,
-        userScreenshot: null,
-        userText: null,
-        matchedComponent: null,
-        extractedData: {},
-        templates: [],
-        currentTemplate: null
-      }
-    };
-
-    await dbChat.insert(tempChat);
-
-    await performWebScraping({
+    await meetScraping({
       res,
       token: user.tokenGPT,
-      websiteUrl: url,
-      userId: id,
-      agentId: null,
-      chatId: tempChatId,
+      prompt: req.body,
+      type: 'scraping',
+      value: value,
       conf: {
         userId: id,
-        agentId: null,
-        chatId: tempChatId,
-        scrapId: tempChatId
+        agentId: agentId,
+        chatId: chatId,
+        scrapId: scrapId
       }
-    });
+    })
+
 
     res.end();
 
   } catch (error) {
     console.error('Error en scrapingController:', error);
-    
-    const errorData = JSON.stringify({
-      type: 'info',
-      timestamp: new Date().toISOString(),
-      data: {
-        id: 'error',
-        type: 'error',
-        input: { token: 0, price: 0 },
-        output: { token: 0, price: 0 },
-        text: {
-          text: "❌ Error al procesar la solicitud de scraping",
-          error: error.message
-        },
-        timestamp: new Date().toISOString(),
-        finishedAt: new Date().toISOString(),
-      },
-    });
+  
 
     res.write(errorData + '\n');
+    res.end();
+  }
+};
+
+const graphController = async (req, res) => {
+  try {
+    const { agentId, chatId } = req.params;
+    const { value, status, graphId } =  JSON.parse(req.body);
+    console.log('graphController', value, status, graphId);
+
+    const user = req.user;
+    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    // res.writeHead(200, {
+    //   'Content-Type': 'text/plain',
+    //   'Transfer-Encoding': 'chunked',
+    //   'Cache-Control': 'no-cache',
+    //   'Connection': 'keep-alive'
+    // });
+
+
+    await meetGraph({
+      res,
+      token: user.tokenGPT,
+      prompt: req.body,
+      type: 'scraping',
+      value: value,
+      status: status,
+      conf: {
+        userId: id,
+        agentId: agentId,
+        chatId: chatId,
+        scrapId: graphId
+      }
+    })
+
+
+    res.end();
+
+  } catch (error) {
+    console.error('Error en scrapingController:', error);
+  
+
+    // res.write(errorData + '\n');
     res.end();
   }
 };
@@ -1941,6 +2038,7 @@ module.exports = {
   duplicateAgent,
   getAllAgentsWithCreatorController,
   scrapingController,
+  graphController,
   templateSaveController
 };
 

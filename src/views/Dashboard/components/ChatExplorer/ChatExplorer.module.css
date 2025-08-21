@@ -9,17 +9,17 @@
     z-index: 999;
     padding: 4px;
     border-radius: 8px;
-    background: var(--fa-background);
-    box-shadow: 0 2px 10px var(--_0000001a-shadow);
+    background: var(--f5-background);
+    box-shadow: 0 2px 10px var(--_00000033-background);
 
     li {
         border-radius: 10px;
-        background: var(--white-background);
+        background: var(--white-color);
         padding: 8px 16px;
         cursor: pointer;
         text-align: left;
         font-size: 14px;
-        color: var(--_3-color);
+        color: var(--_374151-color);
         border-radius: 4px;
 
         &:hover {
@@ -34,14 +34,14 @@
 .groupTitle {
     font-size: 12px;
     padding: 8px;
-    color: var(--black-color);
-    background-color: var(--f4-background);
+    color: var(--black);
+    background-color: var(--f5-background);
 }
 
 
 
 .chatMenu {
-    background: var(--white-background);
+    background: var(--white-color);
     height: 100%;
     width: 100%;
     min-width: 200px;
@@ -68,14 +68,14 @@
             font-weight: 600;
             margin: 0;
             font-size: 10px;
-            color: var(--black-color);
+            color: var(--black);
         }
 
         span {
             font-weight: 600;
             margin: 0;
             font-size: 10px;
-            color: var(--_8a-color);
+            color: var(--_9b-color);
             padding: 5px 0;
             text-align: center;
         }
@@ -115,10 +115,10 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 5px;
-                height: 26px;
+                height: 44px;
 
                 &:hover {
-                    background-color: var(--ececf1-background);
+                    background-color: var(--db-background);
 
                     .pinnedIcon {
                         display: none;
@@ -140,7 +140,7 @@
                     background: transparent;
                     font-weight: 600;
                     font-size: 10px;
-                    color: var(--_8a-color);
+                    color: var(--_9b-color);
                 }
             }
 
@@ -178,7 +178,7 @@
 
             .moreButton:hover {
                 opacity: 1 !important;
-                background: var(--ea-background);
+                background: var(--ed-background);
                 border-radius: 4px;
             }
 
@@ -201,6 +201,7 @@
 
                     span {
                         padding: 0;
+                        text-align: left;
                     }
                 }
             }
@@ -220,8 +221,8 @@
 
 
                 svg {
-                    fill: var(--_2-color);
-                    color: var(--_2-color);
+                    fill: var(--_292d32-color);
+                    color: var(--_292d32-color);
                     height: 15px;
                     width: 15px;
                 }
@@ -244,7 +245,7 @@
         }
 
         .active {
-            background-color: var(--ececf1-background);
+            background-color: var(--db-background);
         }
     }
 }
@@ -259,10 +260,10 @@
     .searchInputWrapper {
         display: flex;
         align-items: center;
-        background: var(--white-background);
+        background: var(--white-color);
         height: 36px;
         min-height: 36px;
-        border: 1px solid var(--d9d9e3-border);
+        border: 1px solid var(--ed-background);
         border-radius: 8px;
         padding: 0px 9px;
         -webkit-border-radius: 8px;
@@ -277,7 +278,7 @@
             justify-content: center;
             width: 24px;
             height: 24px;
-            color: var(--_6-color);
+            color: var(--_67-color);
         }
 
         .searchInput {
@@ -290,7 +291,7 @@
             width: 100%;
 
             &::placeholder {
-                color: var(--_6-color);
+                color: var(--_67-color);
             }
         }
     }
@@ -333,7 +334,7 @@
 
 
 .shadowContainer {
-    background-color: var(--_52525261-background);
+    background-color: var(--_00000033-background);
     transition: all 300ms;
     margin-left: 6px;
     width: 15px;
@@ -362,14 +363,14 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    color: var(--_3a-color);
+    color: var(--_374151-color);
     gap: 10px;
     font-weight: 600;
     justify-content: center;
     padding-top: 0;
     height: 93%;
     text-align: center;
-    border: 2px dashed var(--d9d9e3-border);
+    border: 2px dashed var(--ed-background);
 
     p {
         margin: 0;
@@ -393,7 +394,7 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    border: 2px dashed var(--d9d9e3-border);
+    border: 2px dashed var(--ed-background);
     color: var(--_67-color);
     gap: 10px;
     font-weight: 600;
@@ -413,14 +414,14 @@
         max-width: 110px;
         height: 110px;
         width: 70px;
-        color: var(--_e6-color) !important;
+        color: var(--ed-background) !important;
     }
 }
 
 
 
 .asideBar {
-    background: linear-gradient(0deg, var(--e9e9e96d-background) 21%, var(--f5-background) 100%);
+    background: linear-gradient(0deg, var(--f5f5f538-background) 21%, var(--f5-background) 100%);
     height: 100%;
     box-sizing: border-box;
     top: 0;
@@ -465,7 +466,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: var(--ececf1-background);
+    background: var(--db-background);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -566,7 +567,7 @@
 
 
 .shadowContainerHorizontal {
-    background-color: var(--_52525261-background);
+    background-color: var(--_00000033-background);
     transition: all 300ms;
     margin-top: -1.2px;
     width: 12px;
@@ -604,8 +605,8 @@
     all: unset;
     display: flex;
     align-items: center;
-    background-color: var(--_16c0982e-background);
-    color: var(--16C097-fill);
+    background-color: var(--_c2f2d33b-background);
+    color: var(--_10a37f-background);
     position: relative;
     bottom: 0;
     /* margin: 0px 0px 58px 0px; */
@@ -620,7 +621,7 @@
 
     svg {
         width: 22px;
-        fill: var(--16C097-fill);
+        fill: var(--_10a37f-background);
     }
 
     &:hover {
@@ -628,11 +629,11 @@
     }
 }
 
-.imageHover {
+/* .imageHover {
     display: flex;
     align-items: center;
-    background-color: var(--_16c0982e-background);
-    color: var(--16C097-fill);
+    background-color: var(--_073f31-color);
+    color: var(--_10a37f-background);
     position: relative;
     bottom: 0;
     margin-bottom: 10px;
@@ -646,8 +647,8 @@
     cursor: pointer;
 
     svg {
-        color: var(--16C097-fill);
-        fill: var(--16C097-fill);
+        color: var(--_10a37f-background);
+        fill: var(--_10a37f-background);
         width: 22px;
         padding: 0px
     }
@@ -660,7 +661,7 @@
     &:hover {
         background-color: var(--f5-background);
     }
-}
+} */
 
 /* .imageHover:hover {
     .shadowContainerSearch {
@@ -669,7 +670,7 @@
   }
   
 .shadowContainerSearch{
-    background-color: var(--_52525261-background);
+    background-color: var(--_00000033-background);
     transition: all 300ms;
     width: 29px;
     height: 30px;
@@ -690,8 +691,8 @@
 
 .count {
     position: absolute;
-    background-color: var(--_2-color);
-    color: var(--white-background);
+    background-color: var(--_292d32-color);
+    color: var(--white-color);
     padding: 2px 3px;
     border-radius: 6px;
     top: -2px;
@@ -702,14 +703,10 @@
 .newChatContainer {
     position: fixed;
     bottom: 10px;
-    left: 0;
-    background: var(--f5-background);
     left: 58px;
-    /* padding: 14px 6px; */
     z-index: 10;
     display: flex;
     flex-direction: column;
-    /* gap: 12px; */
     max-width: 42%;
     @media (width >=850px) {
         max-width: 43%;
@@ -732,9 +729,9 @@
 
 .optionsPopup {
   position: fixed;
-  background: var(--white-background);
+  background: var(--white-color);
   border-radius: 8px;
-  box-shadow: 0 2px 10px var(--_0000001a-shadow);
+  box-shadow: 0 2px 10px var(--_00000033-background);
   width: 115px;
   z-index: 9999;
   padding: 4px;
@@ -760,7 +757,7 @@
   text-align: left;
   cursor: pointer;
   font-size: 14px;
-  color: var(--_3-color);
+  color: var(--_374151-color);
   border-radius: 4px;
   transition: background-color 0.2s ease-in-out;
 }

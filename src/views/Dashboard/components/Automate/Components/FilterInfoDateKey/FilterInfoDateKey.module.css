@@ -23,13 +23,13 @@
   gap: 0;
   padding: 0;
   div {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 500;
   }
   span {
     max-width: 360px;
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 300;
   }
@@ -51,14 +51,14 @@
 }
 
 .titleContentInput {
-  color: var(--_1f184b-color);
+  color: var(--1e293b-color);
   font-size: 13px;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 0px solid var(--e8-border);
-  border-top: 0px solid var(--e8-border);
+  border-bottom: 0px solid var(--db-background);
+  border-top: 0px solid var(--db-background);
   margin-top: 0px;
   margin-bottom: 0px;
   .optionsContentInput {
@@ -70,7 +70,7 @@
 }
 
 .titleContentInputFromRulesFilter {
-  color: var(--_1f184b-color);
+  color: var(--1e293b-color);
   font-size: 18px;
   line-height: 1;
   margin-bottom: 8px;
@@ -97,11 +97,11 @@
   gap: 9px;
   padding: 3px 12px;
   border-radius: 30px;
-  border: 1px solid var(--e0e3e6-border);
+  border: 1px solid var(--db-background);
   span {
     font-size: 12px;
     font-weight: 400;
-    color: var(--_2a2e32-color);
+    color: var(--_292d32-color);
     user-select: none;
   }
 }
@@ -112,7 +112,7 @@
   cursor: pointer;
   user-select: none;
   border-radius: 50%;
-  background: var(--dc3545-background);
+  background: var(--red-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,7 +135,7 @@
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    color: var(--_1e0045-color);
+    color: var(--_18181b-color);
     input {
       background-color: var(--f5-background);
       display: flex;
@@ -186,11 +186,11 @@
   width: 108%;
   display: flex;
   flex-direction: column;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 4px;
   color: var(--_264f88-color);
   font-size: 14px;
-  box-shadow: 0 2px 4px var(--_0000001a-shadow);
+  box-shadow: 0 2px 4px var(--_00000033-background);
   z-index: 1;
   overflow: hidden;
 
@@ -202,7 +202,7 @@
     user-select: none;
     justify-content: flex-start;
     &:hover {
-      background-color: var(--ececf1-background);
+      background-color: var(--db-background);
     }
   }
 }
@@ -216,7 +216,7 @@
   gap: 10px;
   align-self: stretch;
   border-radius: 5px;
-  background: var(--f4-background);
+  background: var(--f5-background);
   .conditions {
     display: flex;
     width: 100%;
@@ -228,13 +228,13 @@
       align-items: center;
       gap: 8px;
       border-radius: 30px;
-      border: 1px solid var(--e0e3e6-border);
-      background: var(--white-background);
+      border: 1px solid var(--db-background);
+      background: var(--white-color);
       -webkit-border-radius: 30px;
       -moz-border-radius: 30px;
       -ms-border-radius: 30px;
       -o-border-radius: 30px;
-      color: var(--_2a2e32-color);
+      color: var(--_292d32-color);
       font-family: Inter;
       font-size: 12px;
       font-style: normal;
@@ -272,7 +272,7 @@
     line-height: 21px; 
     box-sizing: border-box;
     &::placeholder {
-      color: var(--_71717a-color);
+      color: var(--_67-color);
       font-family: Inter;
       font-size: 14px;
       font-style: normal;
@@ -290,7 +290,7 @@
     left: 50%;
     transform: translateX(-50%);
     padding: 5px 10px;
-    background: var(--_000000cc-background);
+    background: var(--_00000033-background);
     color: var(--white-color);
     border-radius: 4px;
     font-size: 12px;
@@ -311,7 +311,7 @@
     left: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
-    border-bottom-color: var(--_000000cc-background);
+    border-bottom-color: var(--_00000033-background);
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
@@ -335,18 +335,18 @@
   border-radius: 4px;
   outline: none;
   border: none;
-  color: var(--black-color);
+  color: var(--black);
   font-size: 14px;
   font-weight: 400;
 
   &::placeholder {
-    color: var(--black-color);
+    color: var(--black);
   }
 
 
 }
 .labelName input:not([disabled]) {
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
@@ -357,7 +357,7 @@
   -o-border-radius: 5px;
 }
 .filtersLabelOptions {
-  border-left: 1px solid var(--c3-border);
+  border-left: 1px solid var(--db-background);
   display: flex;
   padding-left: 12px;
   margin-left: 10px;
@@ -380,7 +380,7 @@
   gap: 10px;
   align-self: stretch;
   border-radius: 12px;
-  background: var(--f9-background);
+  background: var(--ed-background);
   > button {
     display: flex;
     justify-content: center;
@@ -389,13 +389,13 @@
     flex: 1 0 0;
     border-radius: 8px;
     box-shadow:
-      0px 0px 2px 0px var(--_00000008-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow)
-      0px 0px 0px 0px var(--_00000000-shadow);
+      0px 0px 2px 0px var(--_00000033-background),
+      0px 0px 0px 0px var(--_00000033-background)
+      0px 0px 0px 0px var(--_00000033-background);
     background-color: transparent;
     outline: none;
     border: 1px solid transparent;
-    color: var(--_b4-color);
+    color: var(--_9b-color);
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
@@ -409,13 +409,13 @@
     gap: 10px;
     flex: 1 0 0;
     border-radius: 8px;
-    border: 1px solid var(--_0000001a-border);
-    background: var(--white-background);
+    border: 1px solid var(--_00000033-background);
+    background: var(--white-color);
     box-shadow:
-    0px 0px 2px 0px var(--_00000008-shadow),
-    0px 0px 0px 0px var(--_00000000-shadow)
-    0px 0px 0px 0px var(--_00000000-shadow);
-    color: var(--_0d-color);
+    0px 0px 2px 0px var(--_00000033-background),
+    0px 0px 0px 0px var(--_00000033-background)
+    0px 0px 0px 0px var(--_00000033-background);
+    color: var(--black);
   }
 }
 .buttonAddFilter {
@@ -426,8 +426,8 @@
   align-items: center;
   gap: 10px;
   border-radius: 8px;
-  border: 1px solid var(--cb-border);
-  background: var(--white-background);
+  border: 1px solid var(--db-background);
+  background: var(--white-color);
   cursor: pointer;
   flex: 1;
   box-sizing: border-box;
@@ -445,7 +445,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid var(--e0e3e6-border);
+    border: 1px solid var(--db-background);
     align-items: center;
   }
 }
@@ -460,11 +460,11 @@
   top: -5px;
   cursor: pointer;
   border-radius: 99px;
-  border: 1px solid var(--cb-border);
+  border: 1px solid var(--db-background);
   justify-content: center;
   align-items: center;
   padding: 10px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
 }
 
 .labelNameFromRulesFilter {
@@ -481,16 +481,16 @@
   border-radius: 4px;
   outline: none;
   border: none;
-  color: var(--black-color);
+  color: var(--black);
   font-size: 14px;
   font-weight: 400;
 
   &::placeholder {
-    color: var(--black-color);
+    color: var(--black);
   }
 }
 .labelNameFromRulesFilter input:not([disabled]) {
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
@@ -515,7 +515,7 @@
   align-items: center;
   gap: 10px;
   border-radius: 8px;
-  border: 0px solid var(--cb-border);
+  border: 0px solid var(--db-background);
   background: var(--_10a37f-background);
   cursor: pointer;
   flex: 1;
@@ -539,24 +539,24 @@
   align-items: center;
   gap: 10px;
   border-radius: 8px;
-  border: 0px solid var(--cb-border);
+  border: 0px solid var(--db-background);
   background: transparent;
   font-size: 14px;
   font-family: Roboto;
   font-weight: 400;
   line-height: 21px;
-  color: var(--_63-color);
+  color: var(--_67-color);
   cursor: pointer;
 }
 
 .buttonRetry:hover {
-  background-color: var(--e6-background);
+  background-color: var(--db-background);
 }
 
 .descriptionInput {
   width: 535px;
   height: 100%;
-  border: 1px solid var(--e0-border);
+  border: 1px solid var(--db-background);
   border-radius: 4px;
   padding: 10px;
   margin-bottom: 5px;
@@ -566,16 +566,16 @@
 .labelContainer {
   display: flex;
   flex-direction: column;
-  background: var(--white-background);
+  background: var(--white-color);
   padding: 10px;
   margin: 8px 0;
   border-radius: 5px;
-  box-shadow: 0 2px 5px var(--_00000033-shadow);
+  box-shadow: 0 2px 5px var(--_00000033-background);
   transition: background 0.2s ease;
 }
 
 .labelContainer:hover {
-  background: var(--f8f9fa-background);
+  background: var(--db-background);
 }
 
 
@@ -592,7 +592,7 @@
   position: absolute;
   inset: 0px;
   border-radius: 50%;
-  border: 5px solid var(--white-border);
+  border: 5px solid var(--db-background);
   animation: prixClipFix 2s linear infinite ;
 }
 
@@ -601,14 +601,14 @@
   border: none;
   width: 100%;
   height: 32px;
-  color: var(--_1e0045-color);
+  color: var(--_18181b-color);
   font-weight: 300;
   padding: 8px;
   box-sizing: border-box;
   font-size: 13px;
   outline: none;
   &::placeholder {
-    color: var(--_71717a-color);
+    color: var(--_67-color);
   }
 }
 

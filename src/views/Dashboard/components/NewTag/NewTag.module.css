@@ -1,5 +1,5 @@
 .bg {
-  background-color: var(--_00000033-shadow);
+  background-color: var(--_00000033-background);
   height: 100%;
   width: 100%;
   position: fixed;
@@ -45,7 +45,7 @@
     display: flex;
     justify-content: space-between;
     flex-direction: row;
-    border-bottom: 1px solid var(--e3-border);
+    border-bottom: 1px solid var(--db-background);
     padding: 15px;
   }
   img {
@@ -55,7 +55,7 @@
   .newTagBody {
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid var(--e3-border);
+    border-bottom: 1px solid var(--db-background);
     padding: 15px;
     gap: 20px;
     .circleContainer {

@@ -85,7 +85,7 @@
   .newAgentSection {
     background-color: white;
     border-radius: 8px;
-    border: 1px solid var(--f0-border);
+    border: 1px solid var(--db-background);
   
     padding: 8px;
     -webkit-border-radius: 8px;

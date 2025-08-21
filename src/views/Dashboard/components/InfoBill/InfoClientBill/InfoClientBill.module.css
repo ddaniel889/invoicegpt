@@ -22,7 +22,7 @@
       gap: 10px;
       .button {
         text-decoration: underline;
-        color: var(--_2-color);
+        color: var(--_292d32-color);
         font-weight: 500;
         cursor: pointer;
       }
@@ -50,10 +50,10 @@
     }
 
     p {
-      color: var(--_09090b-color);
+      color: var(--black);
     }
     span {
-      color: var(--_6-color);
+      color: var(--_67-color);
       font-size: 13px;
     }
     .profile {
@@ -71,7 +71,7 @@
         -moz-border-radius: 8px;
         -ms-border-radius: 8px;
         -o-border-radius: 8px;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         outline: none;
       }
       textarea {
@@ -80,7 +80,7 @@
 
       .infoSpan{
         font-size: 13px;
-        color: var(--8C90A2-color);
+        color: var(--AAA-color);
       }
     }
   }
@@ -89,7 +89,7 @@
     width: 100%;
     resize: none;
     font-family: "Inter", sans-serif;
-    color: var(--_71717a-color);
+    color: var(--_67-color);
     resize: none;
     field-sizing: content;
     min-height: 60px;
@@ -99,9 +99,9 @@
     display: flex;
     width: 100%;
     align-items: center;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     input::placeholder {
-      color: var(--_71717a-color);
+      color: var(--_67-color);
     }
   }
   textarea,
@@ -126,7 +126,7 @@
       -moz-border-radius: 8px;
       -ms-border-radius: 8px;
       -o-border-radius: 8px;
-      background-color: var(--f4-background);
+      background-color: var(--f5-background);
       outline: none;
     }
   }
@@ -141,8 +141,8 @@
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  background-color: var(--white-background);
-  border: 1px solid var(--ececf1-border);
+  background-color: var(--white-color);
+  border: 1px solid var(--db-background);
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -165,10 +165,10 @@
       object-fit: cover;
     }
     p {
-      color: var(--_09090b-color);
+      color: var(--black);
     }
     span {
-      color: var(--_6-color);
+      color: var(--_67-color);
       font-size: 13px;
     }
   }
@@ -184,7 +184,7 @@
 }
 
 .searchContainerIcon {
-  background-color: var(--ececf1-background);
+  background-color: var(--db-background);
   padding: 4px;
   border-radius: 4px;
   height: 10px;

@@ -11,7 +11,7 @@
 .title {
 	font-size: 22px;
 	font-weight: 600;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 }
 .addGuestsContainer {
 	align-items: center;
@@ -87,7 +87,7 @@
 }
 
 .invitedUserCard:hover {
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 }
 
 .closeButtonContainer {
@@ -112,7 +112,7 @@
 }
 
 .closeButton:hover {
-	background-color: var(--_16c098-color);
+	background-color: var(--_10a37f-background);
 }
 
 .tooltip {
@@ -169,7 +169,7 @@
 	width: 0;
 	width: 0%;
 	height: 2px;
-	background: var(--_16c098-color);
+	background: var(--_10a37f-background);
 	transition: width 0.3s ease;
 }
 
@@ -188,12 +188,12 @@
 	justify-content: center;
 	padding: 10px 20px;
 	color: var(--white-color);
-	background: var(--_16c09821-background);
+	background: var(--_122521-background);
 	cursor: pointer;
 	user-select: none;
 	transition: background 0.3s ease-in-out;
 	&:hover {
-		background: var(--e6fff9-background);
+		background: var(--ed-background);
 	}
 }
 
@@ -203,7 +203,7 @@
 	align-items: center;
 	justify-content: center;
 	padding: 10px 20px;
-	background: var(--_16c0982e-background);
+	background: var(--_073f31-color);
 	color: var(--white-color);
 	cursor: pointer;
 	user-select: none;

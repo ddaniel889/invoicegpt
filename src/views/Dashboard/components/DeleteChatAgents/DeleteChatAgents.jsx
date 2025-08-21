@@ -42,7 +42,11 @@ const DeleteChatAgents = ({
   deleteFileS3,
   agent,
   currentChat,
-  idWorkspace
+  idWorkspace,
+  table,
+  deleteTableAndUpdateViewProps,
+  deleteTableAndUpdateView,
+  setShowDeleteTableModal
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -52,6 +56,7 @@ const DeleteChatAgents = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+
   const verifyPassword = async () => {
     if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
@@ -135,7 +140,17 @@ const DeleteChatAgents = ({
       } else if(type == 'deleteWorkspace') {
         await dispatch(deleteWorkspace({ workspaceId: idWorkspace }));
         await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
-      } else {
+      } else if(type == "table") {
+        deleteTableAndUpdateView(
+          dispatch, 
+          table, 
+          deleteTableAndUpdateViewProps.tableView, 
+          deleteTableAndUpdateViewProps.setActiveSelectIndex, 
+          deleteTableAndUpdateViewProps.id, 
+          deleteTableAndUpdateViewProps.navigate)
+          setShowDeleteTableModal(null)
+      }
+      else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
       }
@@ -217,16 +232,22 @@ const DeleteChatAgents = ({
       title: t("deleteWorkspaceTitle"),
       description: t("deleteWorkspaceDescription"),
     },
+    table: {
+      title: t("deleteTableTitle"),
+      description: t("deleteTableDescription"),
+    },
   };
   const texts = textsByType[type];
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if(variant !== "confirm"){
       if (e?.key?.toLowerCase() === "y") {
         verifyPassword();
       }
       if (e?.key?.toLowerCase() === "n") {
         close();
+      }
       }
     };
 
@@ -250,7 +271,10 @@ const DeleteChatAgents = ({
     >
       <HeaderCard
         title={texts.title}
-        setState={setDeleteChats}
+        setState={() => {
+          dispatch(setShowModal(false))
+          if(type == "table") setShowDeleteTableModal(null)
+        }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
         {variant == "confirm" && (

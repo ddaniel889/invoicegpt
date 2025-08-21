@@ -18,7 +18,7 @@
     -moz-border-radius: 4px;
     -ms-border-radius: 4px;
     -o-border-radius: 4px;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     border: none;
     outline: none;
     padding: 4px;
@@ -30,9 +30,9 @@
     display: flex;
     gap: 10px;
   }
-  color: var(--_2-color);
+  color: var(--_292d32-color);
   .light {
-    color: var(--_71717a-color);
+    color: var(--_67-color);
     font-size: 13px;
   }
   p {
@@ -75,7 +75,7 @@
     }
   }
   .btnSectionsSelector {
-    background-color: var(--f9-background);
+    background-color: var(--ed-background);
     display: flex;
     padding: 4px;
     border-radius: 12px;
@@ -84,7 +84,7 @@
     -ms-border-radius: 12px;
     -o-border-radius: 12px;
     svg{
-      fill: var(--_b4-color);
+      fill: var(--_9b-color);
     }
     button {
       flex: 1;
@@ -97,14 +97,14 @@
       font-weight: 600;
       border: 1px solid transparent;
       background-color: transparent;
-      color: var(--_b4-color);
+      color: var(--_9b-color);
     }
     .sectionSelect {
-      background-color: var(--white-background);
-      color: var(--_0d-color);
-      border: 1px solid var(--_0000002b-border);
+      background-color: var(--white-color);
+      color: var(--black);
+      border: 1px solid var(--_00000033-background);
       svg{
-        fill: var(--_2-color);
+        fill: var(--_292d32-color);
       }
     }
   }
@@ -293,7 +293,7 @@
   }
 }
 .light {
-  color: var(--_71717a-color);
+  color: var(--_67-color);
 }
 
 .delete {
@@ -337,13 +337,13 @@
   padding: 0;
 
   div {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 500;
   }
 
   span {
-    color: var(--_1f184b-color);
+    color: var(--1e293b-color);
     font-size: 12px;
     font-weight: 300;
 
@@ -380,14 +380,14 @@
   font-size: 14px;
   font-weight: 400;
   min-height: 21px !important;
-  background-color: var(--f4-background);
+  background-color: var(--f5-background);
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
   padding: 12px;
 
   &::placeholder {
-    color: var(--_75-color);
+    color: var(--_67-color);
   }
 }
 
@@ -402,7 +402,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid var(--e0e3e6-border);
+    border: 1px solid var(--db-background);
     align-items: center;
   }
 }
@@ -419,12 +419,12 @@
   gap: 9px;
   padding: 3px 12px;
   border-radius: 30px;
-  border: 1px solid var(--e0e3e6-border) ;
+  border: 1px solid var(--db-background) ;
 
   span {
     font-size: 12px;
     font-weight: 400;
-    color: var(--_2a2e32-color);
+    color: var(--_292d32-color);
     user-select: none;
   }
 }
@@ -446,7 +446,7 @@
     gap: 9px;
     padding: 3px 12px;
     border-radius: 30px;
-    border: 1px solid var(--e0e3e6-border) ;
+    border: 1px solid var(--db-background) ;
     align-items: center;
     width: fit-content;
   }
@@ -456,9 +456,9 @@
     display: flex;
     width: 100%;
     align-items: center;
-    background-color: var(--f4-background);
+    background-color: var(--f5-background);
     input::placeholder {
-      color: var(--_71717a-color);
+      color: var(--_67-color);
     }
   }
 
@@ -485,13 +485,13 @@
       -moz-border-radius: 8px;
       -ms-border-radius: 8px;
       -o-border-radius: 8px;
-      background-color: var(--f4-background);
+      background-color: var(--f5-background);
       outline: none;
     }
   }
 
   .searchContainerIcon {
-    background-color: var(--ececf1-background);
+    background-color: var(--db-background);
     padding: 4px;
     border-radius: 4px;
     height: 10px;

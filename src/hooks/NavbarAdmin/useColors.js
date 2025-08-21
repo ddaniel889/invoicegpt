@@ -22,7 +22,6 @@ export default function useColors() {
       setLoading(true);
       try {
         const res = await dispatch(getVariable({ type: THEME_SETTINGS_CATEGORY, search: "" }));
-        console.log("jjj getVariable themeSettings", res.payload?.data[0]?.value);
         let loadedPresetColors = [];
         let loadedThemeColor = defaultColor;
         let loadedTheme = "light";
@@ -76,9 +75,8 @@ export default function useColors() {
           category: THEME_SETTINGS_CATEGORY,
           value: themeConfiguration
         }}));
-        console.log("jjj createVariable themeSettings", themeConfiguration, res);
       } catch (e) {
-        console.log("jjj error createVariable themeSettings", e);
+        console.error("error createVariable themeSettings", e);
       }
     }
     saveThemeSettings();
@@ -96,7 +94,6 @@ export default function useColors() {
 
 
   const updatePresetColors = (newColors) => {
-    console.log("jjj updating presetColors with newColors", newColors);
     
     setPresetColors((prevColors) => {
       const newColor = newColors[newColors.length - 1];

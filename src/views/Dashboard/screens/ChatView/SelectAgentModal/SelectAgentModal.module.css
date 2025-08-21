@@ -3,7 +3,8 @@
   flex-direction: column;
   width: 95%;
   margin: 0px 10px 10px;
-  background: var(--f9-background);
+  background: var(--ed-background);
+  color: var(--_67-color);
   padding: 0px auto 10px;
   border-radius: 10px;
 
@@ -49,7 +50,7 @@
       font-weight: 600;
       margin: 0;
       font-size: 10px;
-      color: var(--_8a-color);
+      color: var(--_9b-color);
       padding: 0px 0;
       text-align: center;
     }
@@ -71,7 +72,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: var(--ececf1-background);
+  background: var(--db-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;

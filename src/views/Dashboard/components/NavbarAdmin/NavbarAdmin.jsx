@@ -67,7 +67,8 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount,createTable } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, 
+  updateAccount,createTable, saveSearchHistory, getSearchHistory, SearchHistoryInput, getTablesWithCounts } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
 import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
@@ -89,11 +90,12 @@ import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
+import NewDocument from "../NewDocument/NewDocument.jsx";
 
 
 
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
+const NavbarAdmin = ({ fromPath,  setFromPath = () => { }, setIsOpenSidebar, setActiveFileExplore, } ) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -324,14 +326,14 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
   const showModal = useSelector((state) => state.user.showModal);
 
-
-
   const { paramModal, user, showNotification, showAutomation, isWorkBackend,
     typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
     globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable,tablesFiltered } = useSelector(
       (state) => state.user,
       shallowEqual
     );
+
+    // console.log('tableDataMap NavbarAdmin', tableDataMap)
 
   useEffect(() => {
     dispatch(getTables({search: globalSearch}))
@@ -620,7 +622,7 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
-    user?.id + "/"
+    user?.selectedWorkspace + "/"
   );
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -899,33 +901,15 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   const categoryRef = useRef(null);
   const profileIconRef = useRef(null);
   const stored = localStorage.getItem('messageChatView');
+  const [lastSentMessage, setLastSentMessage] = useState([]);
 
-  const [lastSentMessage, setLastSentMessage] = useState(JSON.parse(stored) || []);
-
- const handleSendMessage = (message) => {
+ const handleSendMessage = async (message) => {
   // Validar que el mensaje no esté vacío
   const messageObject = {
     text: message.trim(),
   };
+  dispatch(saveSearchHistory(message))
 
-  const stored = localStorage.getItem('messageChatView');
-  const storedMessage = JSON.parse(stored) || [];
-  const mensajeExiste = storedMessage.some(msj => msj.text === message);
-
-  let updatedMessages = storedMessage;
-
-  if (!mensajeExiste) {
-    updatedMessages = [...storedMessage, messageObject];
-
-    if (updatedMessages.length > 5) {
-      updatedMessages = updatedMessages.slice(1);
-    }
-  }
-
-  localStorage.setItem('messageChatView', JSON.stringify(updatedMessages));
-  setLastSentMessage(updatedMessages);
-
-  
   if (selectedAgent?._id) {
     const navigationState = {
       rowId: messageObject.text,
@@ -1162,7 +1146,11 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
-  
+
+  const  handleSearchHistorial = async () => {
+    const resp = await dispatch(SearchHistoryInput())
+    setLastSentMessage(resp?.payload);
+  }
 
 useEffect(() => {
   function handleClickOutside(event) {
@@ -1245,7 +1233,8 @@ useEffect(() => {
         }
         if (tables.length > 0) {
           for (let table of tables) {
-            await dispatch(getTableDataFiltered({ tableId: table._id }));
+         const res = await dispatch(getTableDataFiltered({ tableId: table._id }));
+        //  console.log('res getTableDataFiltered NavbarAdmin', res)
           }
         }
       }
@@ -1265,14 +1254,15 @@ useEffect(() => {
       }
       if (tables.length > 0) {
         for (let table of tables) {
-          await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          // console.log('res getTableDataFiltered NavbarAdmin', res)
         }
       }
     }
 
     fn()
 
-  }, [globalSearch])
+  }, [globalSearch, workspaceSelected])
   const clickTimeout = useRef(null);
 
   // Función para extraer el nombre después de /admin/ en la URL
@@ -1287,7 +1277,11 @@ useEffect(() => {
     return null; // Retorna null si no hay nada después de /admin/
   };
 
-  console.log('finalTranscript', finalTranscript)
+  useEffect(() => {
+    setSelectedLocationNew(workspaceSelected?._id + "/")
+    console.log('workspaceSelected',workspaceSelected)
+  }, [workspaceSelected])
+
 
   return (
     <>
@@ -1362,6 +1356,7 @@ useEffect(() => {
                                     );
                                   }
                                 }
+                                await dispatch(getTablesWithCounts())
                         }}>
                 Button Ai
               </button>
@@ -1406,6 +1401,7 @@ useEffect(() => {
             )}
 
           </a>
+          {selectedLocationNew}
           <div
             onClick={() => setMenuOpen(true)}
             className={styles.MenuMobileIcon}
@@ -1424,6 +1420,7 @@ useEffect(() => {
                 onChange={(e) => {
                   setSearchTerm(e.target.value)
                   dispatch(setGlobalSearch(e.target.value))
+                  handleSearchHistorial()
                 }}
                 placeholder={`Buscar documentos, contactos, activos y otras tablas`}
                 onFocus={() => setIsFocus(true)}
@@ -1518,7 +1515,7 @@ useEffect(() => {
                                   
                                   setGlobalSearchValidate(true)
                                   e.preventDefault();
-                                    handleSendMessage(msg.text);
+                                    handleSendMessage(msg.data);
                                 }}
                                 style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }} // Hace claro que es clickeable
                                 role="button"
@@ -1530,7 +1527,7 @@ useEffect(() => {
                                 <div className={styles.NavarSearchExpandItemContentText} style={{alignItems: 'baseline'}}>
                                   
                                   <p className={styles.NavarSearchExpandItemContentTextDescription}>
-                                    {msg.text}
+                                    {msg.data}
                                   </p>
                                 </div>
                               </div>
@@ -2036,7 +2033,6 @@ useEffect(() => {
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
-
           idWorkspace={paramModal.idWorkspace}
 
         />
@@ -2258,7 +2254,13 @@ useEffect(() => {
           setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
-
+       {showModal == 'newDocument' && (
+        <NewDocument
+          setIsOpenSidebar={setIsOpenSidebar}
+          setActiveFileExplore={setActiveFileExplore}
+          setShowModal={setShowModal}
+        />
+      )}
       {showModal == 'selectAgent' && (
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}

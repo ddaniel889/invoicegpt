@@ -188,12 +188,27 @@
 
 .iconsTypeTable {
     svg {
-      fill: var(--_030303-color);
-      color: var(--_030303-color);
+      fill: var(--black);
+      color: var(--black);
       height: 30px;
       width: 30px;
     }
   }
 .editButton {
     cursor: pointer;
+  }
+
+.fadeInUp {
+    animation: fadeInUp 220ms ease-out both;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }

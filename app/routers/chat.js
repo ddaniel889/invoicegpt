@@ -30,6 +30,7 @@ const {
   duplicateAgent,
   getAllAgentsWithCreatorController,
   scrapingController,
+  graphController,
   templateSaveController
 } = require("../controllers/chat");
 
@@ -56,7 +57,7 @@ chatByClientRouter
   .post("/create-agent", authenticateToken, createAgentController)
   .get("/get-agents", authenticateToken, getAgentsController)
   .post("/get-agents-by-ids", authenticateToken, getAgentsByIdsController)
-  .get("/get-public-agents/:searchTerm", authenticateToken, getPublicAgentsController)
+  .post("/get-public-agents", authenticateToken, getPublicAgentsController)
   .put("/pin-agents/:agentId", authenticateToken, updateAgentPinnedController)
   .get("/search-agent/:agentId", authenticateToken, getAgentByIdController)
   .put("/update-agent/:agentId", authenticateToken, updateAgentController)
@@ -66,7 +67,8 @@ chatByClientRouter
   .post("/get-images-agents", authenticateToken, getAgentImagesController)
   .post("/duplicate-agent", authenticateToken, duplicateAgent)
   .post("/get-public-agents-with-creator", authenticateToken, getAllAgentsWithCreatorController)
-  .post("/scraping", authenticateToken, scrapingController)
-  .post("/template-save", authenticateToken, templateSaveController)
+  // .post("/template-save", authenticateToken, templateSaveController)
+  .post("/scraping/:agentId/:chatId", authenticateToken, scrapingController)
+  .post("/graph/:agentId/:chatId", authenticateToken, graphController)
 
 module.exports = chatByClientRouter;

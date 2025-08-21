@@ -138,7 +138,30 @@ const getDB = async (req, res) => {
     const { type } = req.params;
 
     if (type == "delete-all") {
+      return false
+      const _dbs = ['db_accounts', 'db_automations', 'db_auths', 'db_workspaces']
+      const _dbs_finished = ['_auth']
+      const _dbs_included = ['_automations', '_auths', '_workspaces']
+      const dbs = await nano.db.list();
 
+      console.log('dbs', dbs)
+      const filteredDbs = dbs.filter((db) => {
+        const startsWithMatch = _dbs.some((prefix) => db.startsWith(prefix));
+        const endsWithMatch = _dbs_finished.some((suffix) => db.endsWith(suffix));
+        const includesMatch = _dbs_included.some((fragment) => db.includes(fragment));
+        return startsWithMatch || endsWithMatch || includesMatch;
+      });
+
+      console.log('filteredDbs', filteredDbs)
+      for (const db of dbs) {
+        try {
+          await nano.db.destroy(db);
+        } catch (error) {
+          console.error(`Error deleting database ${db}:`, error);
+        }
+      }
+
+      
       return res.status(200).send("All databases deleted");
     } else if (type == "resume") {
       const dbs = await nano.db.list();
@@ -505,6 +528,8 @@ const createAccountController = async (req, res) => {
         bucketCreated: false,
         secondFactorAuth: false,
         selectedWorkspace: workspaceId,
+        workspacesMember: [workspaceId],
+        workspacesOwner: [workspaceId],
       };
 
       await dbAccounts.insert(newAccount);
@@ -1954,12 +1979,13 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
 
     const docId = uuidv4();
 
     const file = req.file;
-    const path = `${user._id}/`;
+    const path = `${selectedWorkspace}/`;
     const bucketName = "factura-gpt";
     const newPath = location == '/Inicio/' ? path : location
     const params = {
@@ -1985,7 +2011,6 @@ const uploadFileController = async (req, res) => {
     const cleanETag = ETag.replace(/^"|"$/g, "");
 
     const modifiedFilename = `${cleanETag}-${req.file?.originalname || ''}`;
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_docs`);
     let parsedInfoBill = {};
@@ -2008,6 +2033,7 @@ const uploadFileController = async (req, res) => {
       documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
+      bgColor:"#FFB6C1",
       createdAt,
       path: currentPath,
 
@@ -2559,6 +2585,10 @@ const createVariable = async (req, res) => {
 
     const user = req.user;
 
+    // console.log('variableData', variableData.variables.length)
+    // console.log('variableData', variableData?.assetVariablesDefault?.length)
+    // console.log('user', user)
+
 
     if (!variableData?.title || !variableData?.category) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
@@ -2567,6 +2597,9 @@ const createVariable = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
+
+    // console.log('entra en el createVariable')
+    // console.log('variableData', variableData)
 
 
     const existing = await dbVariables.find({
@@ -2579,6 +2612,7 @@ const createVariable = async (req, res) => {
       limit: 1,
     });
 
+    // console.log('existing', existing)
     let result;
 
     if (existing.docs.length > 0) {
@@ -3395,6 +3429,8 @@ const getInvoicePdf = async (req, res) => {
 
 
 const createTableController = async (req, res) => {
+
+  console.log('entra en el controlador de createTableController')
   try {
     console.log("req.body", req.body);
     const { headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags } = req.body;
@@ -3402,6 +3438,8 @@ const createTableController = async (req, res) => {
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
+
+    // console.log('headers', headers)
 
     const isValid = headers.every(item =>
       typeof item === 'object' &&
@@ -3414,7 +3452,7 @@ const createTableController = async (req, res) => {
 
     // console.log("req.user", req.user);
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
-    console.log("selectedWorkspace", selectedWorkspace);
+    // console.log("selectedWorkspace", selectedWorkspace);
 
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
@@ -3434,11 +3472,62 @@ const createTableController = async (req, res) => {
       accessPermitType,
       selectedColumnOption,
       tags
+
     };
 
-    console.log("newTable", newTable);
+    // console.log("newTable", newTable);
 
     await db.insert(newTable);
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
+
+    const variables = await dbVariables.find({
+      selector: {
+        category: "tableView",
+        title: "tableView",
+      },
+    });
+
+    // console.log("variables", variables);
+
+
+    const assetVariables = variables?.docs[0]?.assetVariablesDefault || [];
+    // const contactVariables = variables.docs[0].contactVariables;
+
+    const newHeaders = assetVariables.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
+      return {
+        key: variable.name,
+        label: variable.name,
+        type: "",
+        title: variable.name,
+        selected: false,
+      }
+    });
+
+    console.log("newHeaders", newHeaders);
+
+    const dbTables = `db_${selectedWorkspace}_table_${newTable._id}`;
+    
+
+    const dbTable = await connectDB(dbTables);
+
+    await dbTable.insert({
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      name: newTable.name,
+      headers: [...newHeaders, ...newTable.headers],
+      type: newTable.type,
+      color: newTable.color,
+      selectedTags: newTable.selectedTags,
+      userEmail: newTable.userEmail,
+      activateAlerts: newTable.activateAlerts,
+      accessPermitType: newTable.accessPermitType,
+      selectedColumnOption: newTable.selectedColumnOption,
+      tags: newTable.tags,
+      main:true,
+      variables: type == "asset" ? assetVariables : assetVariables,
+      tableId: newTable._id
+    });
 
     return res.status(201).json({ message: 'Tabla creada con éxito', tableId: newTable._id });
   } catch (error) {
@@ -3560,8 +3649,6 @@ const getTablesController = async (req, res) => {
     const result = await db.find({
       selector: selector
     });
-    console.log('search', search)
-    console.log('result', result.docs)
 
     return res.status(200).json({
       tables: result.docs,
@@ -3604,13 +3691,20 @@ const getTableByIdController = async (req, res) => {
 
 
 const createTableDataController = async (req, res) => {
+  console.log('entra en el controlador de createTableDataController')
   try {
     const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
-    if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
+    if (
+      // !Array.isArray(headers) || headers.length === 0 ||
+      !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
     }
+
+    let newData
+
+    if(Array.isArray(headers) && headers.length > 0){
 
     const emptyData = headers.reduce((acc, header) => {
       if (header.key) {
@@ -3619,7 +3713,8 @@ const createTableDataController = async (req, res) => {
       return acc;
     }, {});
 
-    const newData = {
+
+    newData = {
       _id: uuidv4(),
       tableId,
       createdAt: new Date().toISOString(),
@@ -3627,6 +3722,15 @@ const createTableDataController = async (req, res) => {
       ...data,
       type: type || 'blank'
     };
+  } else {
+    newData = {
+      _id: uuidv4(),
+      tableId,
+      createdAt: new Date().toISOString(),
+      ...data,
+      type: type || 'blank'
+    };
+  }
 
     const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3649,7 +3753,8 @@ const updateTableDataController = async (req, res) => {
   try {
     const { tableId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
-
+    console.log('data', data)
+    console.log('tableId', tableId)
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
@@ -3658,13 +3763,19 @@ const updateTableDataController = async (req, res) => {
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
+
+
     const db = await connectDB(dbName);
+
     const doc = await db.get(data._id);
-    
+
+
     // Preservar el _rev del documento original y combinar con los nuevos datos
     const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
     const updatedDoc = { ...doc, ...dataWithoutRev };
     
+
+    console.log('updatedDoc', updatedDoc.type) 
     await db.insert(updatedDoc);
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
@@ -3677,6 +3788,7 @@ const updateTableDataController = async (req, res) => {
 
 
 const getTableData = async (req, res) => {
+  console.log('entra en el controlador de getTableData')
   try {
     const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
@@ -3696,6 +3808,7 @@ const getTableData = async (req, res) => {
 };
 
 const getTableDataById = async (req, res) => {
+  console.log('entra en el controlador de getTableDataById')
   try {
     const { tableId, rowId } = req.params;
     const idFormated = req.user._id.split("_").pop();
@@ -3716,16 +3829,26 @@ const getTableDataById = async (req, res) => {
 
 
 const getTableDataFiltered = async (req, res) => {
+  console.log('entra en el controlador de getTableDataFiltered')
   try {
     const { limit, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
     const idFormated = req.user._id.split("_").pop();
 
+    console.log('tableId', tableId)
+
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
+    // const TableDb = await connectDB(`db_${selectedWorkspace}_table`);
+    // const table = await TableDb.get(tableId);
+
+
+
     let selector = {};
+
+    // selector.accessPermitType = table.accessPermitType;
 
     let limitDate = null;
     if (sortDate) {
@@ -3920,6 +4043,7 @@ const getTableDataFiltered = async (req, res) => {
 };
 
 const createTableWithInitialDataController = async (req, res) => {
+  console.log('entra en el controlador de createTableWithInitialDataController')
   try {
     const { headers, name, type, initialData } = req.body;
     const idFormated = req.user._id.split("_").pop();
@@ -4008,14 +4132,14 @@ const createTableWithInitialDataController = async (req, res) => {
 const updateTableTypeController = async (req, res) => {
   try {
     const { user } = req
-    const { tableId, newType, newHeaders, color, accessPermitType } = req.body;
+    const { tableId, type, newHeaders, color, accessPermitType, tags, selectedTags, name, category } = req.body;
     const idFormated = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const table = await db.get(tableId);
-    if (newType) table.type = newType;
+    if (type) table.type = type;
 
     if (Array.isArray(newHeaders)) {
       if (newHeaders.length > 0) table.headers = newHeaders;
@@ -4024,6 +4148,12 @@ const updateTableTypeController = async (req, res) => {
     if (color) table.color = color;
 
     if (accessPermitType) table.accessPermitType = accessPermitType
+
+    if (tags) table.tags = tags;
+    if (selectedTags) table.selectedTags = selectedTags;
+
+    if (name) table.name = name;
+    if (category) table.category = category;
 
     const result = await db.insert(table);
     return res.status(200).json({ success: true, result });
@@ -4268,6 +4398,264 @@ const reorderParametersTable = (table, parametersTable) => {
   return reorderedTable;
 };
 
+
+const updateVariableTableDataController = async (req, res) => {
+  try {
+    const { tableId, mainId, data } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+    const doc = await db.get(mainId);
+    
+    // // Preservar el _rev del documento original y combinar con los nuevos datos
+    // const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    // const updatedDoc = { ...doc, ...dataWithoutRev };
+    
+    // await db.insert(updatedDoc);
+    // console.log('data', data)
+    // console.log('doc', doc)
+
+    if(data.hasOwnProperty("addParameter")){
+      doc.variables.forEach(variable => {
+        if(variable.id === data.addParameter.id){
+          variable.hidden = false
+        }      
+      })
+
+       let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.addParameter.id)
+          console.log('newHeaders', newHeaders)
+        newHeaders = newHeaders.map(variable => 
+         {
+            return {key: variable.name,
+              label: variable.name,
+              selected: false,
+              title: variable.name,
+              type: "",
+            }
+
+         })
+
+        // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
+        doc.headers = newHeaders
+        console.log('newHeaders dentro del else', newHeaders)
+
+
+
+    }
+
+    else if(data.hasOwnProperty("hidden")){
+      doc.variables.forEach(variable => {
+        if(variable.id === data.parameter.id){
+          variable.hidden = data.hidden
+        }      
+      })
+      console.log('data.hidden', data.hidden)
+      if(data.hidden){
+        console.log('doc.headers', doc.headers)
+        const newHeaders = doc.headers.filter(header => header.key !== data.parameter.name)
+        doc.headers = newHeaders
+        console.log('newHeaders dentro del if', newHeaders)
+      } else {
+        let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.parameter.id)
+          console.log('newHeaders', newHeaders)
+        newHeaders = newHeaders.map(variable => 
+         {
+            return {key: variable.name,
+              label: variable.name,
+              selected: false,
+              title: variable.name,
+              type: "",
+            }
+
+         })
+
+        // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
+        doc.headers = newHeaders
+        console.log('newHeaders dentro del else', newHeaders)
+      }
+    }
+
+    // console.log('doc terminado', doc)
+
+    await db.insert(doc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: doc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const createVariableTableDataController = async (req, res) => {
+  try {
+
+    // console.log('entra en el createVariableTableDataController')
+    // console.log('req.body', req.body)
+    const { tableId, mainId, parameter } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    //buscar en dbName el documento con la propiedad main
+    const db = await connectDB(dbName);
+    const doc = await db.get(mainId);
+
+
+    if(parameter.hasOwnProperty("code")){
+      doc.variables.push(parameter);
+        }else if (doc?.variables?.length > 0) {
+          const newParameter = {
+            ...parameter,
+            category: doc?.variables[0]?.code
+          }
+         const newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+        doc.variables = newVariables
+        }
+    await db.insert(doc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: doc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+const saveSearchHistory = async (req, res) => {
+  try {
+    const { tableId, mainId, data } = req.body;
+    console.log("SOY REQ",req);
+    
+    const userId = req.user._id.split('_').pop();
+    const selectedWorkspace = req.user.selectedWorkspace || 'defaultworkspace';
+
+    const dbName = `db_${selectedWorkspace}_search_history`;
+    const db = await connectDB(dbName);
+
+    // Documento a guardar
+    const historyDoc = {
+      userId,
+      tableId,
+      mainId,
+      searchData: data, // lo que el usuario buscó (puede ser un texto, filtros, etc.)
+      timestamp: new Date().toISOString(),
+      type: 'search_history', // útil para vistas o consultas
+    };
+
+    // Guardar en CouchDB
+    const response = await db.insert(historyDoc);
+    console.log("datos guardados exitosamente");
+    
+    return res.status(201).json({
+      message: 'Búsqueda guardada en historial exitosamente',
+      data: { ...historyDoc, _id: response.id, _rev: response.rev },
+    });
+
+  } catch (error) {
+    console.error('Error al guardar historial de búsqueda:', error);
+
+    // Diferenciar errores de CouchDB
+    if (error.name === 'not_found') {
+      return res.status(404).json({ error: 'Base de datos de historial no encontrada' });
+    }
+
+    if (error.name === 'unauthorized' || error.name === 'forbidden') {
+      return res.status(403).json({ error: 'No tienes permiso para guardar historial' });
+    }
+
+    return res.status(500).json({
+      error: 'Error interno del servidor',
+      details: error.message,
+    });
+  }
+};
+const SearchHistoryInput = async (req, res) => {
+  try {
+    const userId = req.user._id.split('_').pop();
+    const selectedWorkspace = req.user.selectedWorkspace || 'defaultworkspace';
+
+    const dbName = `db_${selectedWorkspace}_search_history`;
+    const db = await connectDB(dbName);
+   // Crear índice si no existe (puedes hacer esto en inicialización también)
+    await db.createIndex({
+      index: { fields: ['userId', 'type', 'timestamp'] },
+      name: 'search-history-timestamp-index',
+      type: 'json'
+    });
+  const query = {
+      selector: {
+        userId,
+        type: 'search_history'
+        // Asegúrate de que todos los docs tengan timestamp
+      },
+      sort: [{ timestamp: 'desc' }],
+      limit: 5
+    };
+
+
+    const result = await db.find(query);
+    console.log("SOY LA RESPUESTA2", result);
+    
+
+    return res.status(200).json(
+      result.docs.map(doc => ({
+        id: doc._id,
+        data: doc.searchData, // o doc.data, según cómo lo guardaste
+        timestamp: doc.timestamp
+      }))
+    );
+  } catch (error) {
+    console.error('Error al obtener historial:', error);
+    return res.status(500).json({
+      error: 'Error al cargar el historial de búsquedas',
+      details: error.message
+    });
+  }
+};
+const deleteVariableTableDataController = async (req, res) => {
+  try {
+    const { tableId, mainId, data } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+    const doc = await db.get(mainId);
+    
+    // Preservar el _rev del documento original y combinar con los nuevos datos
+    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    const updatedDoc = { ...doc, ...dataWithoutRev };
+    
+    await db.insert(updatedDoc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
 module.exports = {
 
 
@@ -4363,5 +4751,9 @@ module.exports = {
   getTokensById, 
   selectedWorkspace: catchedAsync(selectedWorkspace),
   reorderParametersTable, // Exportar la nueva función
-
+  updateVariableTableDataController: catchedAsync(updateVariableTableDataController),
+  createVariableTableDataController: catchedAsync(createVariableTableDataController),
+  deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
+  saveSearchHistory: catchedAsync(saveSearchHistory),
+  SearchHistoryInput: catchedAsync(SearchHistoryInput),
 };

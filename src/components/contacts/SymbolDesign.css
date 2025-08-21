@@ -10,14 +10,14 @@
 .symbol {
     font-size: 24px;
     font-weight: bold;
-    background-color: var(--f5-chatAdmin-body-background);
+    background-color: var(--white-color);
     width: 40px;
     height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    border: 1px solid var(--cb-border);
+    border: 1px solid var(--db-background);
     transition: all 0.3s ease;
     cursor: pointer;
 
@@ -29,9 +29,9 @@
 }
 
 .symbol:hover {
-    background-color: var(--_16c0982e-background);
+    background-color: var(--_073f31-color);
     transform: scale(1.1);
-    box-shadow: 0 4px 8px var(--black-005-shadow);
+    box-shadow: 0 4px 8px var(--_00000033-background);
 }
 
 

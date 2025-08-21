@@ -35,7 +35,7 @@
 	padding: 4px 6px;
 	width: max-content;
 	border-radius: 4px;
-	background: var(--_3c3a3a-color);
+	background: var(--_374151-color);
 	color: var(--white-color);
 }
 .icon:hover {
@@ -53,7 +53,7 @@
 	font-size: 17px;
 	text-wrap: nowrap;
 	gap: 13px;
-	color: var(--_3c3a3a-color);
+	color: var(--_374151-color);
 	font-weight: bold;
 }
 
@@ -61,7 +61,7 @@
 	display: inline-block;
 	width: 12px;
 	height: 12px;
-	background-color: var(--_16c09821-background);
+	background-color: var(--_122521-background);
 	border-radius: 3px;
 	margin-right: 8px;
 }
@@ -104,13 +104,13 @@
 		background: var(--_10a37f-background);
 	}
 	&._101 {
-		background: var(--_16c098-background);
+		background: var(--_10a37f-background);
 	}
 	&._102 {
-		background: var(--e6fff9-background);
+		background: var(--ed-background);
 	}
 	&._103 {
-		background: var(--_16c09821-background);
+		background: var(--_122521-background);
 	}
 	&._200 {
 		background: #dadada;

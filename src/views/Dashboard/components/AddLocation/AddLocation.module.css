@@ -6,7 +6,7 @@
     position: fixed;
     height: 100vh;
     width: 100vw;
-    background-color: var(--_00000020-background);
+    background-color: var(--_00000033-background);
     top: 0;
     left: 0;
     z-index: 7;
@@ -64,7 +64,7 @@
       max-width: 30px;
     }
     .selectedRow {
-      background-color: var(--eeeeef-background);
+      background-color: var(--gray-100);
     }
 
   }

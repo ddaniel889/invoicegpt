@@ -4,11 +4,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid var(--db-background);
 }
 .deleteChatsContainer {
   width: 80%;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   margin: 0 auto;
   padding: 8px;
   display: flex;
@@ -31,9 +31,9 @@
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: var(--_75-color);
+        color: var(--_67-color);
         min-height: 21px;
-        background-color: var(--f4-background);
+        background-color: var(--f5-background);
         border-radius: 5px;
         box-sizing: border-box;
         width: 100%;

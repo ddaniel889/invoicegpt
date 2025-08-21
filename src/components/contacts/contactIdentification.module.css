@@ -13,7 +13,7 @@
 }
 
 .containerForm {
-    background: var(--white-background);
+    background: var(--white-color);
     padding: 15px;
     border-radius: 8px;
 }
@@ -28,7 +28,7 @@
 .sectionTitle {
     font-weight: 600;
     font-size: 15px;
-    color: var(--_3-color);
+    color: var(--_374151-color);
     margin-bottom: 8px;
 }
 

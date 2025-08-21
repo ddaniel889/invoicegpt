@@ -1,9 +1,9 @@
 /* @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"); */
 
 .navbar {
-  background: var(--ffffffdb-background); 
+  background: var(--f5-background); 
   backdrop-filter: blur(10px); 
-  color: var(--black-color);
+  color: var(--black);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -75,7 +75,7 @@
 }
 
 .navLinks li:hover {
-  color: var(--ec-color);
+  color: var(--db-background);
 }
 
 .buttonContainer {
@@ -101,15 +101,15 @@
 }
 
 .button:hover {
-  background-color: var(--_0c8e6d-background);
+  background-color: var(--009f7a-color);
 }
 
 .buttonLogIn {
-  background-color: var(--_6e6e80-background);
+  background-color: var(--_9b-color);
   color: var(--white-color);
 }
 .buttonLogIn:hover {
-  background-color: var(--_5a5a67-background);
+  background-color: var(--_67-color);
 }
 .navFlex {
   display: flex;
@@ -243,7 +243,7 @@
     left: -100%;
     width: 70%;
     height: 100vh;
-    background-color: var(--white-background);
+    background-color: var(--white-color);
     flex-direction: column;
 
     align-items: start;
@@ -305,13 +305,13 @@
     height: 35px;
   }
   .button:hover {
-    background-color: var(--_0d8b6d-background);
+    background-color: var(--009f7a-color);
   }
 }
 .navFlex {
   .disabledBtn {
     height: 100%;
-    color: var(--_6e6e80-background);
+    color: var(--_9b-color);
     display: flex;
     align-items: center;
     
@@ -346,7 +346,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--_16c098-background);
+    background: var(--_10a37f-background);
     color: var(--white-color);
     font-size: 20px;
     font-weight: 600;
@@ -396,11 +396,11 @@
     display: none;
     top: calc(100%);
     flex-direction: column;
-    background: var(--ffffffdb-background);
+    background: var(--f5-background);
     backdrop-filter: blur(10px);
 
     border-radius: 8px;
-    box-shadow: 0 2px 10px var(--_0000001a-shadow);
+    box-shadow: 0 2px 10px var(--_00000033-background);
     padding: 4px;
     -webkit-border-radius: 8px;
     -moz-border-radius: 8px;
@@ -461,7 +461,7 @@
     left: 50%;
     transform: translateX(-50%);
     padding: 5px 10px;
-    background: var(--_000000cc-background);
+    background: var(--_00000033-background);
     color: var(--white-color);
     border-radius: 4px;
     font-size: 12px;
@@ -479,7 +479,7 @@
     left: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
-    border-bottom-color: var(--_000000cc-background);
+    border-bottom-color: var(--_00000033-background);
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;

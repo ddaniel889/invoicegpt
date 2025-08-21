@@ -14,14 +14,14 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
-const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration,uniqueVariable,bgCustom={} }) => {
+const VariableModal = ({ setShowVariableModal, type, VariableModal, configuration, setConfiguration, uniqueVariable, bgCustom = {} }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [typeInput,setTypeInput] = useState('')
-  const [required,setRequired] = useState(false)
+  const [typeInput, setTypeInput] = useState('')
+  const [required, setRequired] = useState(false)
   const variables = useSelector((state) => state.variables.variables);
   const [showVariables, setShowVariables] = useState([]);
   const [selectedVariables, setSelectedVariables] = useState([]);
@@ -29,29 +29,21 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
   const [localVariables, setLocalVariables] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
-  useEffect(() => {
-    dispatch(getVariable({ type }));
-  }, [dispatch, type]);
+  const allVariables = [...showVariables, ...localVariables];
 
-  useEffect(() => {
-    const backendVars = Array.isArray(variables.data) ? variables.data : [];
-    setShowVariables(backendVars);
 
-    const preSelected = backendVars.filter((v) => v.selected).map((v) => v._id);
-    setSelectedIds(new Set(preSelected));
-  }, [variables]);
 
   const handleAddTax = () => {
     if (title.trim() === "") return;
 
     const newLocal = {
-      _id: `local-${Date.now()}`, 
+      _id: `local-${Date.now()}`,
       title,
       description,
-      category:type,
+      category: type,
       selected: false,
       isLocal: true,
-      type:typeInput,
+      type: typeInput,
       required
     };
 
@@ -80,7 +72,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
       });
     }
   };
-  
+
 
   const handleDeleteVariable = async (variable) => {
     if (variable.isLocal) {
@@ -95,8 +87,9 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
       dispatch(getVariable({ type }));
     }
   };
+
   const handleSave = async () => {
-    if(configuration){
+    if (configuration) {
       setConfiguration((prev) => ({
         ...prev,
         selectedVariables: selectedVariables
@@ -112,8 +105,8 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
             description: v.description,
             category: v.category,
             selected: selectedIds.has(v._id),
-            type:v.type,
-            required:v.required
+            type: v.type,
+            required: v.required
           },
         })
       )
@@ -136,17 +129,32 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
     dispatch(getVariable({ type }));
     setShowVariableModal(false);
   };
-  
-  const allVariables = [...showVariables, ...localVariables];
+
+
+
+
+  useEffect(() => {
+    dispatch(getVariable({ type }));
+  }, [dispatch, type]);
+
+  useEffect(() => {
+    const backendVars = Array.isArray(variables.data) ? variables.data : [];
+    setShowVariables(backendVars);
+
+    const preSelected = backendVars.filter((v) => v.selected).map((v) => v._id);
+    setSelectedIds(new Set(preSelected));
+  }, [variables]);
+
 
   if (!VariableModal) {
     return null;
   }
+
   return (
     <div className={styles.overlay}>
       <div
-         className={styles.bg}
-         style={bgCustom}
+        className={styles.bg}
+        style={bgCustom}
         onClick={() => setShowVariableModal(false)}
       ></div>
 
@@ -176,35 +184,35 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                   ? t("selectCategory")
                   : t("selectVariable_generic", { type })}
             </p>
-         <div className={styles.titleTypeContainer}>
-         <input
-              type="text"
-              placeholder={t('title')}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-              {type === 'global'  &&(
-             <CustomDropdown
-              options={['uuid','string','inter']}
-              selectedOption={typeInput}
-              height="26px"
-              textStyles={{
-                display: "flex",
-                textWrap:"nowrap",
-                gap: "5px",
-                fontWeight: 500,
-                color: "#3d3c42",
-                colorHeader: "#3d3c42",
-                marginLeft: "6px",
-                userSelect: "none",
-                borderRadius:"8px"
-              }}
-              setSelectedOption={(selected) =>
-                setTypeInput(selected)
-              }
-            />
-                )}
-         </div>
+            <div className={styles.titleTypeContainer}>
+              <input
+                type="text"
+                placeholder={t('title')}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+              {type === 'global' && (
+                <CustomDropdown
+                  options={['uuid', 'string', 'inter']}
+                  selectedOption={typeInput}
+                  height="26px"
+                  textStyles={{
+                    display: "flex",
+                    textWrap: "nowrap",
+                    gap: "5px",
+                    fontWeight: 500,
+                    color: "#3d3c42",
+                    colorHeader: "#3d3c42",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                    borderRadius: "8px"
+                  }}
+                  setSelectedOption={(selected) =>
+                    setTypeInput(selected)
+                  }
+                />
+              )}
+            </div>
             {type === "concept" || type === 'global' && (
               <textarea
                 type="text"
@@ -213,8 +221,8 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                 onChange={(e) => setDescription(e.target.value)}
               />
             )}
-             
-            {type === 'global'  && (
+
+            {type === 'global' && (
               <div className={styles.requiredContainer}>
                 <input
                   type="checkbox"
@@ -232,10 +240,10 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
               headerStyle={{ width: "fit-content", borderRadius: "999px" }}
             >
               <PlusIcon />  {type === "concept"
-            ? t("newConcept")
-            : type === "category"
-              ? t("newCategory")
-              : t("newVariable_generic", { type })}
+                ? t("newConcept")
+                : type === "category"
+                  ? t("newCategory")
+                  : t("newVariable_generic", { type })}
             </Button>
 
             {type === "concept" && (
@@ -251,9 +259,9 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                     <div className={styles.leftSideVariableItem}>
                       {type !== 'global' && (
                         <input
-                        type="checkbox"
-                        checked={selectedIds.has(variable._id)}
-                        onChange={() => toggleSelected(variable._id, variable)}
+                          type="checkbox"
+                          checked={selectedIds.has(variable._id)}
+                          onChange={() => toggleSelected(variable._id, variable)}
                         />
                       )}
                       <div className={styles.infoVariable}>

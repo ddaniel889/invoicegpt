@@ -19,7 +19,7 @@
   z-index: 50;
 
   @media (width<=768px) {
-    background-color: var(--_FFFFFF80-background) ;
+    background-color: var(--F5F5F538-background) ;
   }
 }
 
@@ -28,9 +28,9 @@
   top: 50px;
   gap: 3px;
   right: 110px;
-  background-color: var(--white-background);
+  background-color: var(--white-color);
   border-radius: 8px;
-  box-shadow: 0 4px 20px var(--_00000026-shadow);
+  box-shadow: 0 4px 20px var(--_00000033-background);
   padding: 3px;
   min-width: 230px;
   opacity: 0;
@@ -79,10 +79,10 @@
   text-align: left;
   .shortcut {
     font-size: 12px;
-    background-color: var(--ececf1-background);
+    background-color: var(--db-background);
     border-radius: 4px;
     padding: 4px 6px;
-    color: var(--818181-color);
+    color: var(--_9B-color);
     font-weight: 400;
     margin-left: auto;
     margin-right: 14px;
@@ -95,7 +95,7 @@
   opacity: 0.5;
 }
 .menuItem:hover {
-  background-color: var(--f3f4f6-background);
+  background-color: var(--f5-background);
 }
 
 .menuIcon {
@@ -114,7 +114,7 @@
 .menuText {
   font-size: 16px;
   font-weight: 600;
-  color: var(--_494e54-color);
+  color: var(--_374151-color);
 }
 
 .icon {

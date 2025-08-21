@@ -54,7 +54,8 @@ const NavigationPopups = ({
   contactTableId,
   assetTableId,
   saveParameter,
-  showPopupNewAsset
+  showPopupNewAsset,
+  initialParameterType
   
 }) => {
   const components = [
@@ -147,6 +148,7 @@ const NavigationPopups = ({
       Component: () => (
         <ParameterNavigation
         setParameterType={setParameterType}
+        initialParameterType={initialParameterType}
         />
       ),
     },

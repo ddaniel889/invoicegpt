@@ -1,157 +1,79 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import styles from './checklist.module.css';
 
 const Checklist = ({ 
-  title = "Lista de Verificación",
-  initialItems = [],
-  prompts = [
-    "Agregar nueva tarea...",
-    "¿Qué necesitas verificar?",
-    "Siguiente elemento...",
-    "Añadir otro punto...",
-    "¿Algo más por revisar?"
-  ],
-  onItemsChange = () => {}
+  title = "Lista de verificación",
+  items = [],
+  allowMultiple = true,
+  onChange = () => {}
 }) => {
-  const [items, setItems] = useState(initialItems.length > 0 ? initialItems : [
-    { id: Date.now(), text: '', completed: false, isEditing: true }
-  ]);
-  const [promptIndex, setPromptIndex] = useState(0);
+  const [selectedItems, setSelectedItems] = useState(new Set());
 
-  const addNewItem = () => {
-    const newItem = {
-      id: Date.now(),
-      text: '',
-      completed: false,
-      isEditing: true
-    };
-    const updatedItems = [...items, newItem];
-    setItems(updatedItems);
-    setPromptIndex((prevIndex) => (prevIndex + 1) % prompts.length);
-    onItemsChange(updatedItems);
-  };
-
-  const updateItem = (id, text) => {
-    const updatedItems = items.map(item =>
-      item.id === id ? { ...item, text, isEditing: false } : item
-    );
-    setItems(updatedItems);
-    onItemsChange(updatedItems);
-  };
-
-  const toggleComplete = (id) => {
-    const updatedItems = items.map(item =>
-      item.id === id ? { ...item, completed: !item.completed } : item
-    );
-    setItems(updatedItems);
-    onItemsChange(updatedItems);
-  };
-
-  const removeItem = (id) => {
-    const updatedItems = items.filter(item => item.id !== id);
-    setItems(updatedItems);
-    onItemsChange(updatedItems);
-  };
-
-  const startEditing = (id) => {
-    setItems(items.map(item =>
-      item.id === id ? { ...item, isEditing: true } : item
-    ));
-  };
-
-  const handleKeyPress = (e, id) => {
-    if (e.key === 'Enter') {
-      const item = items.find(i => i.id === id);
-      if (item && item.text.trim()) {
-        updateItem(id, item.text.trim());
+  const handleItemChange = (itemId) => {
+    let newSelected;
+    
+    if (allowMultiple) {
+      // Modo checkbox - permite múltiples selecciones
+      newSelected = new Set(selectedItems);
+      if (newSelected.has(itemId)) {
+        newSelected.delete(itemId);
+      } else {
+        newSelected.add(itemId);
+      }
+    } else {
+      // Modo radio - solo una selección
+      newSelected = new Set();
+      if (!selectedItems.has(itemId)) {
+        newSelected.add(itemId);
       }
     }
-  };
-
-  const handleTextChange = (id, text) => {
-    setItems(items.map(item =>
-      item.id === id ? { ...item, text } : item
-    ));
-  };
-
-  const getCurrentPrompt = () => {
-    return prompts[promptIndex] || prompts[0];
+    
+    setSelectedItems(newSelected);
+    onChange(Array.from(newSelected));
   };
 
   return (
     <div className={styles.checklist}>
+      {/* Header con título */}
       <div className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
-        <div className={styles.progress}>
-          {items.filter(item => item.completed).length} / {items.length}
-        </div>
       </div>
 
+      {/* Lista de items */}
       <div className={styles.items}>
-        {items.map((item) => (
-          <div key={item.id} className={`${styles.item} ${item.completed ? styles.completed : ''}`}>
-            <div className={styles.checkbox}>
-              <input
-                type="checkbox"
-                checked={item.completed}
-                onChange={() => toggleComplete(item.id)}
-                className={styles.checkboxInput}
-              />
-              <span className={styles.checkmark}></span>
-            </div>
+        {items.map((item) => {
+          const isSelected = selectedItems.has(item.id);
 
-            <div className={styles.content}>
-              {item.isEditing ? (
+          return (
+            <div 
+              key={item.id} 
+              className={`${styles.item} ${isSelected ? styles.completed : ''}`}
+            >
+              {/* Input (checkbox o radio) */}
+              <div className={styles.checkbox}>
                 <input
-                  type="text"
-                  value={item.text}
-                  onChange={(e) => handleTextChange(item.id, e.target.value)}
-                  onBlur={() => {
-                    if (item.text.trim()) {
-                      updateItem(item.id, item.text.trim());
-                    } else {
-                      removeItem(item.id);
-                    }
-                  }}
-                  onKeyPress={(e) => handleKeyPress(e, item.id)}
-                  placeholder={getCurrentPrompt()}
-                  className={styles.input}
-                  autoFocus
+                  type={allowMultiple ? "checkbox" : "radio"}
+                  id={`item-${item.id}`}
+                  name={allowMultiple ? undefined : "checklist-group"}
+                  className={styles.checkboxInput}
+                  checked={isSelected}
+                  onChange={() => handleItemChange(item.id)}
                 />
-              ) : (
-                <span
+                <div className={styles.checkmark}></div>
+              </div>
+
+              {/* Contenido del item */}
+              <div className={styles.content}>
+                <label 
+                  htmlFor={`item-${item.id}`}
                   className={styles.text}
-                  onClick={() => startEditing(item.id)}
                 >
                   {item.text}
-                </span>
-              )}
+                </label>
+              </div>
             </div>
-
-            <button
-              className={styles.removeBtn}
-              onClick={() => removeItem(item.id)}
-              title="Eliminar elemento"
-            >
-              ×
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <button
-        className={styles.addBtn}
-        onClick={addNewItem}
-      >
-        + Agregar elemento
-      </button>
-
-      <div className={styles.summary}>
-        <div className={styles.stats}>
-          <span>Total: {items.length}</span>
-          <span>Completados: {items.filter(item => item.completed).length}</span>
-          <span>Pendientes: {items.filter(item => !item.completed).length}</span>
-        </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 .newAgentSection {
   background-color: var(--white-color);
   border-radius: 8px;
-  border: 1px solid var(--ececf1-border);
+  border: 1px solid var(--db-background);
 
   padding: 20px;
   -webkit-border-radius: 8px;
@@ -21,7 +21,7 @@
   }
 
   span {
-    color: var(--_71717a-color);
+    color: var(--_67-color);
   }
 }
 
@@ -61,7 +61,7 @@
   width: 100%;
   height: 25px;
   background-color: transparent;
-  border: 1px solid var(--ced4da-border);
+  border: 1px solid var(--db-background);
   overflow: hidden;
   border-radius: 4px;
   padding: 4px;
