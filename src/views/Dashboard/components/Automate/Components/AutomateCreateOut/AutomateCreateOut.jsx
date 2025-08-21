@@ -69,7 +69,8 @@ const AutomateCreateOut = ({
   setShowVariableModal,
   setTypeVariableModal,
   typeVariableModal,
-  setRoleAutomate
+  setRoleAutomate,
+  showSections
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -345,7 +346,8 @@ const AutomateCreateOut = ({
 
       {toggleChatSettings == 'setting' ? (
         <>
-          {/* <ConfigDataKey
+        
+          <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowSelectOutputLocation={setShowSelectOutputLocation}
@@ -364,7 +366,8 @@ const AutomateCreateOut = ({
             setRoleAutomate={setRoleAutomate}
             setSelectedAutomates={setSelectedAutomates}
             selectedAutomates={selectedAutomates}
-          /> */}
+            onlyShowConfigDataKey={true}
+          />
           <DataToSync
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
@@ -374,7 +377,7 @@ const AutomateCreateOut = ({
             setShowVariableModal={setShowVariableModal}
             setTypeVariableModal={setTypeVariableModal}
           />
-          <SaveProcessDocument
+          {/* <SaveProcessDocument
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         setShowCategory={setShowCategory}
@@ -402,7 +405,7 @@ const AutomateCreateOut = ({
         formAutomateContainerRef={formAutomateContainerRef}
         setShowCategory={setShowCategory}
         setShowGmailModalAddConnection={handleModalAddConnection}
-      />
+      /> */}
 
         </>
       ) : (
