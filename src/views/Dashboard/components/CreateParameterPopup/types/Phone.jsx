@@ -88,6 +88,8 @@ const Phone = ({
         country: countryInfo ? countryInfo.country : "",
         default: false
       };
+
+      handleChange({ target: { name: 'phone', value: [...(parameterData.phone || []), newPhone] } });
       
       setPhoneData(prev => ({ 
         ...prev, 

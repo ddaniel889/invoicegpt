@@ -3756,7 +3756,7 @@ const updateTableDataController = async (req, res) => {
   try {
     const { tableId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
-    console.log('data', data)
+    // console.log('data', data)
     console.log('tableId', tableId)
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
@@ -4500,9 +4500,12 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
+  console.log('entra en el updateVariableTableDataController')
+  console.log('req.body', req.body)
   try {
     const { tableId, mainId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
+
 
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
@@ -4581,8 +4584,8 @@ const updateVariableTableDataController = async (req, res) => {
     else if(data.hasOwnProperty("editParameter")){
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
-
-      if(variableToEdit.hasOwnProperty("category") && variableToEdit.hidden === false){
+      console.log('variableToEdit', variableToEdit)
+      if(variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false){
 
        newHeaders = doc.headers.map(header =>{
 
@@ -4597,12 +4600,32 @@ const updateVariableTableDataController = async (req, res) => {
           return header
         })
       }
-
-      doc.variables.forEach(variable => {
+      console.log('doc.variables', doc.variables)
+      const newVariables = doc.variables.map(variable => {
         if(variable.id === data.editParameter.id){
-          variable.name = data.editParameter.name
+          if(data.editParameter.hasOwnProperty("parameter")){
+           return {...variable, ...data.editParameter.parameter}
+          }else{
+            return {...variable, name: data.editParameter.name}
+          }
         }
+        return variable
       })
+
+      doc.variables = newVariables
+
+
+      console.log('doc.variables', doc.variables)
+
+      if(data.editParameter.hasOwnProperty("parameter")){
+        console.log('entra en el if de parameter')
+        console.log('data.editParameter.parameter', data.editParameter.parameter)
+        console.log('data.editParameter.parameter.rowId', data.editParameter.parameter.rowId)
+        console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
+        const doc = await db.get(data.editParameter.parameter.rowId);
+        doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type]
+        await db.insert(doc);
+      }
 
       doc.headers = newHeaders
     }

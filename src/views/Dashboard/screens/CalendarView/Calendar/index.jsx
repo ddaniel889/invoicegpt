@@ -36,7 +36,7 @@ import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
 import { setModal } from '@src/slices/calendarSlices'
 
 
-import { setNotification } from "@src/actions/notifications";
+import { setNotification } from "@src/slices/notificationsSlices";
 
 const Calendar = () => {
 	const navigate = useNavigate()

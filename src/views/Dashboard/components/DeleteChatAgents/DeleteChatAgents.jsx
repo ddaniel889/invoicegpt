@@ -20,9 +20,11 @@ import {
 import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
 import {
   deleteAllTables,
-  deleteNotification,
+  // deleteNotification,
   logicalDeletedAccount,
 } from "../../../../actions/user";
+import { deleteNotification } from "../../../../actions/notifications";
+
 import { useNavigate } from "react-router-dom";
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";

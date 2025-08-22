@@ -75,7 +75,7 @@ const Email = ({
     // Actualizar parameterData.emails
     handleChange({ 
       target: { 
-        name: 'emails', 
+        name: 'email', 
         value: updatedEmails 
       } 
     });
@@ -125,7 +125,7 @@ const Email = ({
          </div>
           <DynamicTable
             columns={tableHeaders}
-            data={parameterData.emails || []}
+            data={parameterData.email || []}
             renderRow={renderRow}
             hideCheckbox={true}
             father={"pricing"}
@@ -137,8 +137,14 @@ const Email = ({
                   border={"none"}
                   marginLeft={"0"}
                   isChecked={parameterData?.corporateEmailOnly || false}
-                  setIsChecked={(value) =>
-                    handleChange("corporateEmailOnly", value)
+                  setIsChecked={(value) => {
+                    if(parameterData?.corporateEmailOnly){
+                      handleChange({ target: { name: 'corporateEmailOnly', value: false } })
+                    } else {
+                      handleChange({ target: { name: 'corporateEmailOnly', value: true } })
+                    }
+                    // handleChange("corporateEmailOnly", value)
+                    }
                   }
                 />
                 <p>{t("corporateEmailOnly")}</p>

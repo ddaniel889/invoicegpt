@@ -3,7 +3,7 @@ import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 
-import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/userSlices";
+import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/notificationsSlices";
 
 export const sendNotification = createAsyncThunk(
   "notifications/sendNotification",
@@ -94,24 +94,26 @@ export const getAllNotifications = createAsyncThunk(
       }
     }
   );
-  // export const getAllNotificationsNotViewed = createAsyncThunk(
-  //   "user/getAllNotificationsNotViewed",
-  //   async (
-  //     _,
-  //     { rejectWithValue, dispatch }
-  //   ) => {
-  //     try {
-  //       const res = await getNotificationsViewed()
-  //       dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
-  //       return {
-  //         success: true,
-  //       };
-  //     } catch (error) {
-  //       console.error("Error fetching user automations:", error);
+
+
+  export const getAllNotificationsNotViewed = createAsyncThunk(
+    "user/getAllNotificationsNotViewed",
+    async (
+      _,
+      { rejectWithValue, dispatch }
+    ) => {
+      try {
+        // const res = await getNotificationsViewed()
+        // dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
+        return {
+          success: true,
+        };
+      } catch (error) {
+        console.error("Error fetching user automations:", error);
   
-  //     }
-  //   }
-  // );
+      }
+    }
+  );
 
 
 
