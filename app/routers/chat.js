@@ -31,7 +31,8 @@ const {
   getAllAgentsWithCreatorController,
   scrapingController,
   graphController,
-  templateSaveController
+  templateSaveController,
+  getDefaultAutomateAgentController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -70,5 +71,6 @@ chatByClientRouter
   // .post("/template-save", authenticateToken, templateSaveController)
   .post("/scraping/:agentId/:chatId", authenticateToken, scrapingController)
   .post("/graph/:agentId/:chatId", authenticateToken, graphController)
+  .get("/default-automate-agent", authenticateToken, getDefaultAutomateAgentController)
 
 module.exports = chatByClientRouter;

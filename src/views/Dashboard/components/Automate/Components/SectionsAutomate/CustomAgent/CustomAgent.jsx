@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./CustomAgent.module.css";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
-import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
+import { ReactComponent as AutomateBlack } from "../../../../../assets/automateBlack.svg";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import { getAgents, getAgentsByIds } from "../../../../../../../actions/agents";
+import { getImagesAgents } from "../../../../../../../actions/chat";
 
 
 import { ReactComponent as IconOpenAI } from "../../../../../assets/icon-openai.svg";
@@ -89,26 +90,98 @@ console.log('agents',agents)
           configuration.agents.includes(agent._id)
         );
         setSelectedAgents(initialSelectedAgents);
+        
+        // Aplicar imágenes a selectedAgents también
+        fetchImages(initialSelectedAgents).then(updatedAgents => {
+          if (updatedAgents) {
+            setSelectedAgents(updatedAgents);
+          }
+        });
       }
       setShowSearchResults(true);
     }
   }, [agents]);
 
-  useEffect(() => {
-    if (searchValue) {
-      const filtered = agents.agents?.filter(agent =>
-        agent.name.toLowerCase().includes(searchValue.toLowerCase()) &&
-        !selectedAgents.some(selected => selected._id === agent._id)
-      );
-      setFilteredAgents(filtered);
-      setShowSearchResults(true);
-    } else {
-      const filtered = agents.agents?.filter(agent =>
-        !selectedAgents.some(selected => selected._id === agent._id)
-      );
-      setFilteredAgents(filtered);
+  // Función para obtener las imágenes de los agentes
+  const fetchImages = async (agentsList) => {
+    console.log('colocando imagenes', agentsList.length);
+    try {
+      if (!agentsList || agentsList.length === 0) return;
+      
+      const agentIds = agentsList.map(agent => agent._id);
+      console.log('agentIds para obtener imágenes:', agentIds);
+      
+      const response = await dispatch(getImagesAgents({ agentIds }));
+      const images = response.payload.images;
+      console.log('imágenes obtenidas:', images);
+
+      const updatedAgents = agentsList.map((agent) => {
+        const image = images.find((img) => img._id === agent._id)?.image;
+        console.log(`Agente ${agent.name}: imagen encontrada:`, image);
+        return {
+          ...agent,
+          image,
+        };
+      });
+
+      console.log('agentes actualizados con imágenes:', updatedAgents);
+      return updatedAgents;
+    } catch (error) {
+      console.error("Error al obtener las imágenes de los agentes:", error);
+      return agentsList;
     }
-  }, [searchValue, agents, selectedAgents]);
+  };
+
+  // Aplicar imágenes a filteredAgents solo al cargar
+  useEffect(() => {
+    console.log('useEffect fetchImages ejecutándose');
+    console.log('filteredAgents.length:', filteredAgents.length);
+    console.log('agents.success:', agents.success);
+    
+    if (filteredAgents.length > 0 && agents.success) {
+      // Solo ejecutar fetchImages si no se han obtenido las imágenes antes
+      const hasImages = filteredAgents.some(agent => agent.image);
+      console.log('¿Ya tiene imágenes?', hasImages);
+      
+      if (!hasImages) {
+        console.log('Ejecutando fetchImages...');
+        fetchImages(filteredAgents).then(updatedAgents => {
+          if (updatedAgents) {
+            console.log('Actualizando filteredAgents con imágenes');
+            setFilteredAgents(updatedAgents);
+          }
+        });
+      } else {
+        console.log('Ya tiene imágenes, no se ejecuta fetchImages');
+      }
+    }
+  }, [agents.success]); // Solo al cargar los agentes
+
+  // Controlar cuándo mostrar resultados de búsqueda
+  useEffect(() => {
+    if (searchValue || filteredAgents.length > 0) {
+      setShowSearchResults(true);
+    }
+  }, [searchValue, filteredAgents.length]);
+
+  // Función para obtener agentes filtrados al momento de renderizar
+  const getFilteredAgentsForRender = () => {
+    let filtered = filteredAgents;
+    
+    // Aplicar filtro de búsqueda
+    if (searchValue) {
+      filtered = filtered.filter(agent =>
+        agent.name.toLowerCase().includes(searchValue.toLowerCase())
+      );
+    }
+    
+    // Excluir agentes ya seleccionados
+    filtered = filtered.filter(agent =>
+      !selectedAgents.some(selected => selected._id === agent._id)
+    );
+    
+    return filtered;
+  };
 
   const handleAgentSelect = (agent) => {
     const isSelected = selectedAgents.some(selected => selected._id === agent._id);
@@ -117,7 +190,9 @@ console.log('agents',agents)
     if (isSelected) {
       newSelectedAgents = selectedAgents.filter(selected => selected._id !== agent._id);
     } else {
-      newSelectedAgents = [...selectedAgents, agent];
+      // Asegurar que el agente tenga su imagen antes de agregarlo
+      const agentWithImage = agent.image ? agent : { ...agent, image: null };
+      newSelectedAgents = [...selectedAgents, agentWithImage];
     }
     
     setSelectedAgents(newSelectedAgents);
@@ -185,7 +260,7 @@ console.log('agents',agents)
           </div>
        {isSearchFocused && (
          <div className={styles.customAgentsContainer}>
-           {(showSearchResults && filteredAgents?.length === 0) && (
+           {(showSearchResults && getFilteredAgentsForRender()?.length === 0) && (
               <div className={styles.noResultsContainer}>
                 <span>
                   {t("noResults")}
@@ -195,9 +270,9 @@ console.log('agents',agents)
                 </p>
               </div>
             )}
-              {showSearchResults && filteredAgents?.length > 0 && (
+              {showSearchResults && getFilteredAgentsForRender()?.length > 0 && (
               <ul className={styles.searchContainerList}>
-                {filteredAgents?.map((item, index) => (
+                {getFilteredAgentsForRender()?.map((item, index) => (
                   <AgentItem 
                     key={index} 
                     agent={item} 
@@ -241,9 +316,9 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
   return (
     <li
       className={styles.agentItem}
-      onClick={() => openAgentModal(agent)}
+      onClick={() => onSelect(agent)}
     >
-      <input 
+      {/* <input 
         type="checkbox" 
         checked={isSelected}
         onChange={(e) => {
@@ -251,33 +326,42 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
           e.stopPropagation();
           onSelect(agent);
         }}
-      />
-      <div className={styles.agentItemIcon}>
-        <IconAgent />
+      /> */}
+      {agent.image ? (
+        <div className={styles.agentItemIcon}>
+          <img src={agent.image} alt="agent" />
+        </div>
+      ) : (
+
+        <div className={styles.agentItemIcon}>
+         <IconAgent />
       </div>
+      )}
       <div className={styles.agentItemInfo}>
         <p>
           {agent.name}
+          {' '}
+          <IconStar />
+
         </p>
         <span>
-          Descripcion
+          {agent.description}
 
         </span>
       </div>
       <div className={styles.agentItemActions}>
-        <div className={styles.agentItemActionsInfo}>
+        {/* <div className={styles.agentItemActionsInfo}>
           FacturaGPT
-          <IconStar />
           <IconVerify />
-        </div>
+        </div> */}
         <div className={styles.agentItemActionsItem}>
+          <span>
+            {formatAgoDate({dateString: agent.createdAt,t})}
+          </span>
           <div className={styles.agentItemActionsItemLabel}>
-            <IconAttach />
+            <AutomateBlack />
             5
           </div>
-          <span>
-            {formatAgoDate({createdAt: agent.createdAt,t})}
-          </span>
         </div>
       </div>
     </li>

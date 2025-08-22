@@ -75,7 +75,8 @@ const WorkflowComponent = ({
   toggleChatSettings,
   setToggleChatSettings,
   saveConfiguration,
-  cardSelected
+  cardSelected,
+  roleAutomate
 }) => {
   const { t } = useTranslation();
   const [showContent, setShowContent] = useState({
@@ -196,7 +197,7 @@ const WorkflowComponent = ({
 
   return (
     <div>
-      {/* <HeaderFormsComponent
+      <HeaderFormsComponent
         selectedEmailConnection={configuration?.selectedEmailConnection}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
@@ -216,10 +217,9 @@ const WorkflowComponent = ({
         }}
         toggleChatSettings={toggleChatSettings}
         setToggleChatSettings={setToggleChatSettings}
-      /> */}
- <p onClick={() => setToggleChatSettings(toggleChatSettings === 'setting' ? 'chat' : 'setting')}>
-        {toggleChatSettings === 'setting' ? 'setting' : 'chat'}
-      </p>
+        roleAutomate={roleAutomate}
+      />
+ 
 hello workflow
       {toggleChatSettings == 'setting' ? (
         <>
