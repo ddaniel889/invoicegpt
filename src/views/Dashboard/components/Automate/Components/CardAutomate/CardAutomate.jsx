@@ -261,7 +261,7 @@ const CardAutomate = ({
       selectAutomate(automationData)
       return
     }
-    console.log('rol',rol)
+    console.log('type',type)
     setRoleAutomate && setRoleAutomate(rol)
     dispatch(setRoleAutomateSlice(rol))
 

@@ -50,6 +50,8 @@ import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointC
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 import { useDispatch, useSelector } from 'react-redux';
 import { createAutomation, updateAutomation } from '../../../../../../actions/automate';
+import DataToSync from '../DataToSync/DataToSync';
+import CustomNotify from '../SectionsAutomate/CustomNotify/CustomNotify';
 const WorkflowComponent = ({
   type,
   typeContent,
@@ -73,7 +75,8 @@ const WorkflowComponent = ({
   toggleChatSettings,
   setToggleChatSettings,
   saveConfiguration,
-  cardSelected
+  cardSelected,
+  roleAutomate
 }) => {
   const { t } = useTranslation();
   const [showContent, setShowContent] = useState({
@@ -214,11 +217,13 @@ const WorkflowComponent = ({
         }}
         toggleChatSettings={toggleChatSettings}
         setToggleChatSettings={setToggleChatSettings}
+        roleAutomate={roleAutomate}
       />
+ 
 hello workflow
       {toggleChatSettings == 'setting' ? (
         <>
-          {/* <ConfigDataKey
+          <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowSelectOutputLocation={setShowSelectOutputLocation}
@@ -237,18 +242,30 @@ hello workflow
             setRoleAutomate={setRoleAutomate}
             setSelectedAutomates={setSelectedAutomates}
             selectedAutomates={selectedAutomates}
-            onlyShowConfigDataKey={true}
-          /> */}
+            // onlyShowConfigDataKey={true}
+          />
 
-          {/* <CustomAgent
+{/* <DataToSync
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
+            typeContent={typeContent}
+            type={type}
+            setShowVariableModal={setShowVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+          />   */}
+
+
+<CustomAgent
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
             setShowGmailModalAddConnection={handleModalAddConnection}
-          /> */}
+          />
 
-          <SaveProcessDocument
+          
+<SaveProcessDocument
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowCategory={setShowCategory}
@@ -260,13 +277,22 @@ hello workflow
             showVariableModal={showVariableModal}
             setShowVariableModal={setShowVariableModal}
           />
-          <FileInputNotification
+
+<CustomNotify
+        showContent={showContent.info7}
+        handleConfigurationChange={handleConfigurationChange}
+        configuration={configuration}
+        formAutomateContainerRef={formAutomateContainerRef}
+        setShowCategory={setShowCategory}
+        setShowGmailModalAddConnection={handleModalAddConnection}
+      />
+          {/* <FileInputNotification
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
             setShowGmailModalAddConnection={handleModalAddConnection}
-          />
+          /> */}
         </>
       ) :
         (

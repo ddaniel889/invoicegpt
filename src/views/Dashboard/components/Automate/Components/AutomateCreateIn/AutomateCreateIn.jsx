@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./AutomateCreateIn.module.css";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
-import { useDispatch, useSelector } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
 import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
@@ -43,6 +43,7 @@ import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
 import StatsAutomate from "../StatsAutomate/StatsAutomate";
 import ChatAutomate from "./ChatAutomate/ChatAutomate";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import { ReactComponent as FacturagptIcon } from "../../../../assets/logo-facturagpt.svg";
 
 const AutomateCreateIn = ({
   type,
@@ -70,7 +71,7 @@ const AutomateCreateIn = ({
   const [authDrive, setAuthDrive] = useState([]);
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
-
+console.log('userDevices',userDevices)
   const iconComponents = {
     "Gmail": <GmailIcon />,
     "Outlook": <OutlookIcon />,
@@ -80,12 +81,19 @@ const AutomateCreateIn = ({
     "WhatsApp": <WhatsAppIcon />,
     "Sharepoint": <SharepointIcon />,
     "One Drive": <OneDriveIcon />,
+    "facturagpt": <FacturagptIcon />,
   };
 
   const [showContent, setShowContent] = useState({
     info1: false,
   });
-
+  const { workspaces, selectedWorkspaceId } = useSelector(
+    (state) => ({
+      workspaces: state.workspace.workspaces,
+      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+    }),
+    shallowEqual
+  );
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -345,6 +353,13 @@ const AutomateCreateIn = ({
                   ? userDevices
                   : type === "One Drive"
                     ? authOneDrive
+                    : type === "facturagpt"
+                      ? workspaces.map(workspace => ({
+                        email: workspace.title,
+                        userId: workspace.createdBy,
+                        type: 'facturagpt',
+                        id: workspace._id,
+                      }))
                     : []
         }
         action={() => {

@@ -31,6 +31,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
 import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
 import { set } from "date-fns";
+import { createAgent } from "../../../../../actions/chat";
+import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
+import { v4 as uuidv4 } from 'uuid';
 
 
 const PanelAutomate = ({
@@ -63,7 +66,7 @@ const PanelAutomate = ({
     automateNameTitleOut,
     filteredAutomateSelected,
   } = useSelector((state) => state.automate);
-  const { isEditingAutomation } = useSelector((state) => state.user);
+  const { isEditingAutomation,user } = useSelector((state) => state.user);
   const { userAutomations } = useSelector((state) => state.automate);
   const automate = useSelector((state) => state.automate);
 
@@ -142,7 +145,9 @@ const PanelAutomate = ({
 
   
   let title;
-  if (type === "Gmail") {
+  if (roleAutomate === 'workflow') {
+    title = t('updateWorkflow');
+  } else if (type === "Gmail") {
     title = automateNameTitleIn;
   } else if (type === "Outlook") {
     title = automateNameTitleIn;
@@ -157,6 +162,8 @@ const PanelAutomate = ({
   } else if (type === "Sharepoint") {
     title = automateNameTitleIn;
   } else if (type === "SMTP") {
+    title = automateNameTitleIn;
+  } else if (type === "facturagpt") {
     title = automateNameTitleIn;
   } else {
     title = automateNameTitleOut;
@@ -428,18 +435,70 @@ const PanelAutomate = ({
             setIsModalAutomate={setIsModalAutomate}
             setHideAutomate={setHideAutomate}
             childrenLeft={<Button headerStyle={{ all: "unset" }}
-              action={() => {
-                if (selectedAgent._id) {
-                  navigate(`/admin/chat/${selectedAgent._id}`, {
+              action={async () => {
+                const responseDefaultAgent = await dispatch(getDefaultAutomateAgent());
+                if(responseDefaultAgent?.payload?.count == 0){
+                  const updatedUserData = {
+                    name: 'agentDefault',
+                    description: '',
+                    category: '',
+                    createdBy:user._id,
+                    tone: 50,
+                    answer: 50,
+                    type: "private",
+                    isGlobal: false,
+                    isGlobalCopy: true,
+                    isAutomateDefault: true,
+                    Capabilities: [
+                      {
+                        webSearch: false,
+                        dallEImageGeneration: false,
+                        facturaGPTCodeInterpretor: false
+                      }
+                    ],
+                  }
+                  const responseCreateAgent = await dispatch(
+                    createAgent({ userData: updatedUserData })
+                  );
+                  console.log('responseCreateAgent',responseCreateAgent?.payload?.agent._id)
+                  if(responseCreateAgent?.payload?.agent._id){
+                    navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
+                      state: {
+                        rowId: `${t('automationQuestion', { type })}`,
+                        selectedAgentState: responseCreateAgent?.payload?.agent
+                      },
+                    });
+                    // Cerrar después de un pequeño delay para asegurar que el navigate se complete
+                    await dispatch(getAgents({}))
+                    setTimeout(() => {
+                      close();
+                    }, 100);
+                  }
+                }else{
+                  navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
                     state: {
                       rowId: `${t('automationQuestion', { type })}`,
-                      selectedAgentState: selectedAgent
+                      selectedAgentState: responseDefaultAgent?.payload?.agents[0]
                     },
                   });
-                  dispatch(setShowModal(false))
-                }else{
-                  dispatch(setShowModal('selectAgent'))
+                  await dispatch(getAgents({}))
+                  // Cerrar después de un pequeño delay para asegurar que el navigate se complete
+                  setTimeout(() => {
+                    close();
+                  }, 100);
                 }
+          
+                // if (selectedAgent._id) {
+                //   navigate(`/admin/chat/${selectedAgent._id}`, {
+                //     state: {
+                //       rowId: `${t('automationQuestion', { type })}`,
+                //       selectedAgentState: selectedAgent
+                //     },
+                //   });
+                //   dispatch(setShowModal(false))
+                // }else{
+                //   dispatch(setShowModal('selectAgent'))
+                // }
 
               }}>
                 
@@ -840,6 +899,7 @@ const PanelAutomate = ({
                   setConfiguration={setConfiguration}
                   toggleChatSettings={isEditingAutomation}
                   setToggleChatSettings={(value) => dispatch(setIsEditingAutomation(value))}
+                  roleAutomate={roleAutomate}
                   setRoleAutomate={setRoleAutomate}/>
               ): null}
 

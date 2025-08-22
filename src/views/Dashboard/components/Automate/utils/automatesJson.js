@@ -39,6 +39,7 @@ import shipOverseas from "../../../assets/shipOverseas.svg"
 import DHL from "../../../assets/DHL.svg"
 import fedEx from "../../../assets/fedEx.svg"
 import shopify from "../../../assets/shopify.svg"
+import facturagpt from "../../../assets/logo-facturagpt.svg"
 import { useTranslation } from "react-i18next";
 export const AutomateDataComponent = () => {
   
@@ -567,7 +568,17 @@ const [t] = useTranslation('Automate')
     category: t('Ecommerce'),
     description: t('Shopify'),
   },
-
+  {
+    id: 48,
+    automateName: t('facturagpt'),
+    image: facturagpt,
+    contactType: "example@gmail.com",
+    type: "facturagpt",
+    role: "input",
+    available: true,
+    category: t('facturagpt'),
+    description: t('facturagpt'),
+  },
 
 ];
 }

@@ -108,3 +108,27 @@ export const duplicateAgent = createAsyncThunk(
   }
 );
 
+
+export const getDefaultAutomateAgent = createAsyncThunk(
+  "/chat/default-automate-agent",
+  async (_,{ rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      const res = await apiBackend.get(`/chat/default-automate-agent`,
+         {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+
+    }
+  }
+);
+
