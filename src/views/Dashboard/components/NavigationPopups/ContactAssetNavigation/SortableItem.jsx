@@ -65,7 +65,10 @@ const SortableItem = ({ parameter,
   parameters = [],
   handleEditParameter = null,
   tableId = null,
-  tableData = null
+  tableData = null,
+  addParameter = null,
+  setCurrentParameter = null,
+  data = null
 }) => {
     const {
       attributes,
@@ -82,6 +85,14 @@ const SortableItem = ({ parameter,
     const [parameterName, setParameterName] = useState(parameter.name);
     const [parameterSubName, setParameterSubName] = useState(parameter.subName);
     const firstInputRef = useRef(null);
+    useEffect(() => {
+      if (isEditing && firstInputRef.current) {
+        firstInputRef.current.focus();
+        // if (firstInputRef.current.select) {
+        //   firstInputRef.current.select();
+        // }
+      }
+    }, [ isEditing ]);
     const getAdjacentCodeColumns = () => {
       const currentIndex = parameters.findIndex(p => p.id === parameter.id);
       if (currentIndex === -1) return { hasPreviousCode: false, hasNextCode: false };
@@ -214,14 +225,7 @@ const SortableItem = ({ parameter,
 
         const itemSelected = agentItems.find(item => item.id === parameter.type);
 
-        useEffect(() => {
-          if (isEditing && firstInputRef.current) {
-            firstInputRef.current.focus();
-            // if (firstInputRef.current.select) {
-            //   firstInputRef.current.select();
-            // }
-          }
-        }, [ isEditing ]);
+        
       
 
   if(father !== "homeExplorerTable"){
@@ -294,7 +298,7 @@ const SortableItem = ({ parameter,
               e.stopPropagation();
               setParameterName(e.target.value)}}/>}
              {parameter.hasOwnProperty("subName") && !isEditing ?
-             <span className={styles.subNameParameter}>{ parameter?.subName?.length >= 21 ? parameter.subName.slice(0,20) + "..." : parameter?.subName}</span> 
+             <span className={styles.subNameParameter}>{ data[parameter.name] ? ( typeof data[parameter.name] === "string" ? data[parameter.name] : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0,20) + "..." : parameter?.subName}</span> 
              : parameter.hasOwnProperty("subName") && isEditing ? 
              
              <input  onBlur={(e) => {e.stopPropagation()
@@ -321,11 +325,17 @@ const SortableItem = ({ parameter,
           onMouseDown={(e) => { e.preventDefault(); }}
           onClick={(e) => {
           e.stopPropagation();
-          if (!isEditing) {
-            setIsEditing(true);
-          } else {
-            setIsEditing(false);
-            handleEditParameter(parameter, parameterName, parameterSubName, tableId);
+          if(parameter.hasOwnProperty("category")) {
+            addParameter();
+            setCurrentParameter({...parameter, rowId: data._id});
+          } 
+          else {
+            if (!isEditing) {
+              setIsEditing(true);
+            } else {
+              setIsEditing(false);
+              handleEditParameter(parameter, parameterName, parameterSubName, tableId);
+            }
           }
         }}/>
         {parameter.hasOwnProperty("hidden") && <span
@@ -405,9 +415,9 @@ const SortableItem = ({ parameter,
                                 <label>{(parameter.rowCount - 1)}</label>
                             )}
                             </div>
-                           { !isOpen && <TruncatedText style={{ width: "100%" }} text={tableData.name || t(tableData.type)} />}
+                            { !isOpen && tableData.name && <TruncatedText style={{ width: "100%" }} text={tableData.name} />}
                             {(parameter.rowCount - 1) > 0 && (
-                                <label>{(parameter.rowCount - 1)}</label>
+                                <label>{(parameter.rowCount - 1)}</label> 
                             )}
                         </div>
 

@@ -155,12 +155,12 @@ const Date = ({
         <div className={styles.availablesDaysContainer}>
 <div>
   <span>{t('minValue')}</span>
-<input type="text" placeholder="YYYY-MM-DD"/>
+<input value={parameterData?.minValueDate} type="text" placeholder="YYYY-MM-DD" onChange={(e) => handleChange({ name: "minValueDate", newValue: e.target.value })}/>
 
 </div>
 <div>
   <span>{t('maxValue')}</span>
-<input type="text" placeholder="YYYY-MM-DD"/>
+<input value={parameterData?.maxValueDate} type="text" placeholder="YYYY-MM-DD" onChange={(e) => handleChange({ name: "maxValueDate", newValue: e.target.value })}/>
 
 </div>
         </div>

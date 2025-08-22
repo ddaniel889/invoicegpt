@@ -57,7 +57,10 @@ const NavigationPopups = ({
   showPopupNewAsset,
   initialParameterType,
   setShowDeleteTableModalParameter,
-  setShowDeleteTableModalParameterPopup
+  setShowDeleteTableModalParameterPopup,
+  setCurrentParameter,
+  reloadVariable,
+  setReloadVariable
   
 }) => {
   const components = [
@@ -100,7 +103,10 @@ const NavigationPopups = ({
           saveParameter={saveParameter} 
           showPopupNewAsset={showPopupNewAsset}
           setShowDeleteTableModalParameter={setShowDeleteTableModalParameter}
-          setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameterPopup}
+          setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameterPopup} 
+          setCurrentParameter={setCurrentParameter}
+          reloadVariable={reloadVariable}
+          setReloadVariable={setReloadVariable}
         />
       ),
     },

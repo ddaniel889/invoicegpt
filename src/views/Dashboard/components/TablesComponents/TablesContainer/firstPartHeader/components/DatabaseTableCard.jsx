@@ -5,6 +5,8 @@ import { ReactComponent as HeaderTableIcon1 } from '../assets/headerTableIcon1.s
 import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 
 import { exportTable } from '../../../../../../../actions/user'
+import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
+import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
 
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
@@ -71,25 +73,17 @@ export default function DatabaseTableCard({
                   </div>
                   <div className={styles.privateSection}>
                     <div className={styles.lockIcon}>
-                      {table.accessPermitType === "private" &&
-                        <svg fill="none" preserveAspectRatio="none" viewBox="0 0 7 9">
-                          <path d="M3.5 0C4.7078 0 5.68728 0.906064 5.6875 2.02344V2.83301H6.125C6.6079 2.83301 6.99983 3.19585 7 3.64258V7.69043C7 8.13729 6.608 8.5 6.125 8.5H0.875C0.392005 8.5 0 8.13729 0 7.69043V3.64258C0.000165616 3.19585 0.392107 2.83301 0.875 2.83301H1.3125V2.02344C1.31272 0.906065 2.29219 2.15691e-06 3.5 0ZM3.5 0.80957C2.77517 0.80957 2.1876 1.35289 2.1875 2.02344V2.83301H4.8125V2.02344C4.8124 1.35289 4.22483 0.809571 3.5 0.80957Z" fill="#71717A" />
-                        </svg>}
+                      {table.accessPermitType === "private" ?
+                        // <svg fill="none" preserveAspectRatio="none" viewBox="0 0 7 9">
+                        //   <path d="M3.5 0C4.7078 0 5.68728 0.906064 5.6875 2.02344V2.83301H6.125C6.6079 2.83301 6.99983 3.19585 7 3.64258V7.69043C7 8.13729 6.608 8.5 6.125 8.5H0.875C0.392005 8.5 0 8.13729 0 7.69043V3.64258C0.000165616 3.19585 0.392107 2.83301 0.875 2.83301H1.3125V2.02344C1.31272 0.906065 2.29219 2.15691e-06 3.5 0ZM3.5 0.80957C2.77517 0.80957 2.1876 1.35289 2.1875 2.02344V2.83301H4.8125V2.02344C4.8124 1.35289 4.22483 0.809571 3.5 0.80957Z" fill="#71717A" />
+                        // </svg> 
+                        <TableLockClose />
+                        :
+                       <TableLockOpen />
+                      }
                     </div>
                     <div className={styles.privateText}>
-                      <p>{t("public")}</p>
-                    </div>
-                  </div>
-
-                  <div className={styles.privateSection}>
-                    <div className={styles.lockIcon}>
-                      {table.accessPermitType === "public" &&
-                        <svg fill="none" preserveAspectRatio="none" viewBox="0 0 7 9">
-                          <path d="M3.5 0C4.7078 0 5.68728 0.906064 5.6875 2.02344V2.83301H6.125C6.6079 2.83301 6.99983 3.19585 7 3.64258V7.69043C7 8.13729 6.608 8.5 6.125 8.5H0.875C0.392005 8.5 0 8.13729 0 7.69043V3.64258C0.000165616 3.19585 0.392107 2.83301 0.875 2.83301H1.3125V2.02344C1.31272 0.906065 2.29219 2.15691e-06 3.5 0ZM3.5 0.80957C2.77517 0.80957 2.1876 1.35289 2.1875 2.02344V2.83301H4.8125V2.02344C4.8124 1.35289 4.22483 0.809571 3.5 0.80957Z" fill="#71717A" />
-                        </svg>}
-                    </div>
-                    <div className={styles.privateText}>
-                      <p>{t("private")}</p>
+                      <p>{ table.accessPermitType === "public" ? t("public") : t("private")}</p>
                     </div>
                   </div>
 

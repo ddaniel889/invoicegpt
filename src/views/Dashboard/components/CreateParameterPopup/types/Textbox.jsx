@@ -41,8 +41,8 @@ const Textbox = ({
           <p className={styles.textContent}>{t("textBox")}</p>
 
           <textarea
-            name="textbox"
-            value={parameterData.textbox}
+            name="textBox"
+            value={parameterData.textBox}
             onChange={handleChange}
             placeholder={t("parameterValue")}
           />

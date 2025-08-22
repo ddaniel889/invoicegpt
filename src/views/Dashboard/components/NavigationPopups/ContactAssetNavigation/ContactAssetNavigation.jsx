@@ -112,7 +112,10 @@ const ContactAssetNavigation = ({
   assetTableId,
   saveParameter,
   showPopupNewAsset,
-  setShowDeleteTableModalParameterPopup
+  setShowDeleteTableModalParameterPopup,
+  setCurrentParameter,
+  reloadVariable,
+  setReloadVariable
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -132,7 +135,7 @@ const ContactAssetNavigation = ({
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null)
   const dispatch = useDispatch()
 
-  const currentVariables = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  const currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
 
   // Limpiar el estado de arrastre grupal cuando termine el drag
   useEffect(() => {
@@ -194,9 +197,6 @@ const ContactAssetNavigation = ({
 
   const addParameterColumn = async (name, id, type) => {
 
-
-    const now = new Date().toISOString();
-
    await dispatch(updateVariableTableData({tableId: assetTableId,
      mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: {addParameter: {name: name, id: id, type: type}}}))
@@ -209,10 +209,10 @@ const ContactAssetNavigation = ({
 const handleEditParameter = async (parameter, parameterName, parameterSubName, tableId) => {
   try {
 
-    await dispatch(updateVariableTableData({tableId: assetTableId, 
+    await dispatch(updateVariableTableData({tableId: assetTableId || contactTableId, 
       mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
        data: {editParameter: {name: parameterName, id: parameter.id}}}))
-    await dispatch(getTableDataFiltered({tableId: assetTableId}))
+    await dispatch(getTableDataFiltered({tableId: assetTableId || contactTableId}))
 
   } catch (error) {
     console.error('Error al editar el parámetro:', error);
@@ -1405,7 +1405,7 @@ const reorderTableViewColumns = (newParameters, tableViewTables) => {
                 }} />}
               </div>
             </li>
-          }).slice(0, 5)}
+          }).slice(0, 8)}
         </ul>
       </div>
 
@@ -1578,6 +1578,9 @@ const reorderTableViewColumns = (newParameters, tableViewTables) => {
                   onSubtitleClick={handleSubtitleClick}
                   searchTerm={searchTerm}
                   handleEditParameter={handleEditParameter}
+                  addParameter={addParameter}
+                  setCurrentParameter={setCurrentParameter}
+                  data={data}
                 />
               ))}
             </ul>
@@ -1613,6 +1616,7 @@ const reorderTableViewColumns = (newParameters, tableViewTables) => {
                   onSubtitleClick={handleSubtitleClick}
                   searchTerm={""}
                   handleEditParameter={handleEditParameter}
+                  data={data}
                 />
               ))}
             </ul>

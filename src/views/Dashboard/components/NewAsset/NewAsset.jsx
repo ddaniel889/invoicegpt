@@ -250,7 +250,10 @@ const NewProduct = ({
   setShowCreateParameterFromPopup,
   tableType,
   showPopupNewAsset,
-  setShowDeleteTableModalParameterPopup
+  setShowDeleteTableModalParameterPopup,
+  setCurrentParameter,
+  reloadVariable,
+  setReloadVariable
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -348,6 +351,16 @@ const {  contactTableId } = useSelector((state) => state.contacts);
       }
     }, 100);
   };
+
+  useEffect(() => {
+    if(reloadVariable){
+      setUserData((prev) => ({
+        ...prev,
+        ...tableDataMap[tableId]?.find(tab => tab._id === userData._id)
+      }))
+      setReloadVariable(false)
+    }
+  },[reloadVariable])
 
   useEffect(() => {
     if (showInput && inputRef.current) {
@@ -1395,6 +1408,9 @@ if(tableView?.variables?.length > 0 )  await dispatch(createVariable(
                showPopupNewAsset={showPopupNewAsset}
                setShowDeleteTableModalParameter={setShowDeleteTableModalParameter}
                setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameterPopup}
+               setCurrentParameter={setCurrentParameter}
+               reloadVariable={reloadVariable}
+               setReloadVariable={setReloadVariable}
                 
               />
             </div>
