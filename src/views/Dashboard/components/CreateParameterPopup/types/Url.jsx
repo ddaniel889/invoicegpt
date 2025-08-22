@@ -20,7 +20,7 @@ const Url = ({ parameterData, handleChange, editingInput, setEditingInput }) => 
   const handleAddUrls = () => {
     if (!urlInput.trim()) return;
     const urls = urlInput.split(',').map(url => url.trim());
-    handleChange({ target: { name: 'urls', value: urls } });
+    handleChange({ target: { name: 'url', value: urls } });
     setUrlInput("");
   };
 
@@ -66,7 +66,7 @@ return (
        </div>
         <DynamicTable
           columns={tableHeaders}
-          data={parameterData.urls || []}
+          data={parameterData.url || []}
           renderRow={renderRow}
           hideCheckbox={true}
           father={"pricing"}
@@ -79,8 +79,14 @@ return (
                 border={"none"}
                 marginLeft={"0"}
                 isChecked={parameterData?.ignoreHttp || false}
-                setIsChecked={(value) =>
-                  handleChange("ignoreHttp", value)
+                setIsChecked={() =>
+                {
+                  if(parameterData?.ignoreHttp){
+                    handleChange({ target: { name: 'ignoreHttp', value: false } })
+                  } else {
+                    handleChange({ target: { name: 'ignoreHttp', value: true } })
+                  }
+                }
                 }
               />
               <p>{t("ignoreHttp")}</p>
@@ -90,8 +96,14 @@ return (
                 border={"none"}
                 marginLeft={"0"}
                 isChecked={parameterData?.ignoreExtension || false}
-                setIsChecked={(value) =>
-                  handleChange("ignoreExtension", value)
+                setIsChecked={() =>
+                  {
+                    if(parameterData?.ignoreExtension){
+                      handleChange({ target: { name: 'ignoreExtension', value: false } })
+                    } else {
+                      handleChange({ target: { name: 'ignoreExtension', value: true } })
+                    }
+                  }
                 }
               />
               <p>{t("ignoreExtension")}</p>

@@ -17,6 +17,7 @@ import {
   updateTableName,
   updateTableType,
   createVariableTableData,
+  updateVariableTableData
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -82,7 +83,7 @@ export default function useTables({ id, styles }) {
   const [showPopupNewAsset, setShowPopupNewAsset] = useState(false);
   const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
   const [docSelected, setDocSelected] = useState(false);
-
+  const [reloadVariable, setReloadVariable] = useState(false);
   const location = useLocation();
   const searchInputRef = useRef(null);
   const [isChecked, setIsChecked] = useState(false);
@@ -113,6 +114,7 @@ export default function useTables({ id, styles }) {
   const [selectedAgent, setSelectedAgent] = useState(false);
   const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] =
     useState(false);
+  const [currentParameter, setCurrentParameter] = useState(null)
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   // const optionsDropdown = [
   //   t("#0000ff"),
@@ -418,35 +420,35 @@ export default function useTables({ id, styles }) {
   ) => {
     await dispatch(deleteTable({ tableId: table.tableId }));
     await dispatch(getTablesWithCounts())
-    await dispatch(
-      createVariable({
-        variableData: {
-          category: "tableView",
-          title: "tableView",
-          type: "tableView",
-          tables: Object.entries(tableView.tables)
-            .filter(([id, _]) => id !== table.tableId)
-            .reduce((acc, [id, data]) => {
-              acc[id] = data;
-              return acc;
-            }, {}),
-          parametersTables: Object.entries(tableView.parametersTables)
-            .filter(([id, _]) => id !== table.tableId)
-            .reduce((acc, [id, data]) => {
-              acc[id] = data;
-              return acc;
-            }, {}),
-          widthTables:  tableView.widthTables &&  Object.entries(
-            tableView.widthTables
-          )
-            .filter(([id, _]) => id !== table.tableId)
-            .reduce((acc, [id, data]) => {
-              acc[id] = data;
-              return acc;
-            }, {}),
-        },
-      })
-    );
+    // await dispatch(
+    //   createVariable({
+    //     variableData: {
+    //       category: "tableView",
+    //       title: "tableView",
+    //       type: "tableView",
+    //       tables: Object.entries(tableView.tables)
+    //         .filter(([id, _]) => id !== table.tableId)
+    //         .reduce((acc, [id, data]) => {
+    //           acc[id] = data;
+    //           return acc;
+    //         }, {}),
+    //       parametersTables: Object.entries(tableView.parametersTables)
+    //         .filter(([id, _]) => id !== table.tableId)
+    //         .reduce((acc, [id, data]) => {
+    //           acc[id] = data;
+    //           return acc;
+    //         }, {}),
+    //       widthTables:  tableView.widthTables &&  Object.entries(
+    //         tableView.widthTables
+    //       )
+    //         .filter(([id, _]) => id !== table.tableId)
+    //         .reduce((acc, [id, data]) => {
+    //           acc[id] = data;
+    //           return acc;
+    //         }, {}),
+    //     },
+    //   })
+    // );
     setActiveSelectIndex(null);
     if (id) {
       navigate("/admin/tables");
@@ -1070,7 +1072,7 @@ export default function useTables({ id, styles }) {
                     : "transparent",
               }}
             >
-              {value}
+              {typeof value === "string" ? value : "ver variable"}
             </td>
           );
         })}
@@ -1614,11 +1616,7 @@ export default function useTables({ id, styles }) {
    */
   const saveParameter = async (parameter, tableId) => {
 
-    // console.log('parameter', parameter)
-    // console.log('tableId', tableId)
-    // console.log('tableDataMap', tableDataMap)
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
-    // console.log('table', table)
       
   
       if(parameter.hasOwnProperty("code")){
@@ -1627,11 +1625,9 @@ export default function useTables({ id, styles }) {
           {variableData:{category: "tableView", title:"tableView", 
             type:"tableView",
             variables:[parameter,...tableView.variables ],}}))
-            // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
           }
             else {
               await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", variables:[parameter ]}}))
-              // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
             }
           }else{
             const newParameter = {
@@ -1639,18 +1635,14 @@ export default function useTables({ id, styles }) {
               category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
             }
     if(tableView?.variables?.length > 0 ) {
-      console.log('entra en la funcion createVariable')
       await dispatch(createVariable(
       {variableData:{category: "tableView", title:"tableView", 
         type:"tableView",
         variables:[tableView.variables[0], newParameter, ...tableView.variables.slice(1)]}}))
-        console.log('llega a la parte antes de la funcion createVariableTableData')
-        // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: newParameter}))
       }
             else{ await dispatch(createVariable
               ({variableData:{category: "tableView", title:"tableView", 
-                type:"tableView", variables:[newParameter ]}}))
-                // await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: newParameter}))  
+                type:"tableView", variables:[newParameter ]}})) 
               }
           }
 
@@ -1684,6 +1676,16 @@ export default function useTables({ id, styles }) {
         //       await dispatch(getVariable({type:'tableView'}))
         
   };
+
+  const updateParameter = async (parameter, tableId) => {
+    console.log('parameter', parameter)
+
+    await dispatch(updateVariableTableData({tableId: tableId,
+      mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+       data: {editParameter: {name: parameter.name, id: parameter.id, parameter: parameter}}}))
+     await dispatch(getTableDataFiltered({tableId: tableId}))
+     setReloadVariable(true)
+  }
 
   /**
    * Fetches table data with current filters.
@@ -2289,6 +2291,11 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     createAssetVariables,
     deleteParameterDB,
     showDeleteTableModalParameter,
-    setShowDeleteTableModalParameter
+    setShowDeleteTableModalParameter,
+    currentParameter,
+    setCurrentParameter,
+    updateParameter,
+    reloadVariable,
+    setReloadVariable
   };
 }
