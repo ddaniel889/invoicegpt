@@ -13,11 +13,16 @@ import NewAsset from "./components/NewAsset/NewAsset";
 import {
   getResumeAccount,
 
-  addNotification,
-  deleteResume,
+  // addNotification,
+  // deleteResume,
   addRandom,
   deleteRandom
 } from "@src/actions/user";
+
+import {
+  addNotification,
+  deleteResume
+} from "@src/actions/notifications"
 
 import {
   getAllContacts
