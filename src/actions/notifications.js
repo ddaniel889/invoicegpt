@@ -3,7 +3,7 @@ import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 
-import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/userSlices";
+import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/notificationsSlices";
 
 export const sendNotification = createAsyncThunk(
   "notifications/sendNotification",

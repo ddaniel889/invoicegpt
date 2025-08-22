@@ -508,7 +508,7 @@ const HelpPage = () => {
           <div onClick={handleDownload}>
             download here
           </div>
-          <div 
+          {/* <div 
          
           style={{
             position: "relative",
@@ -517,23 +517,11 @@ const HelpPage = () => {
             float: "right",
           }}
           >
-            {/* <SubcategoriesList
-              subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
-              onSelectSubCategory={SelectedSubCategory}
-              selectedCategoryName={categories.find(cat => cat.id === selectedCategory)?.name || ""}
-              article={articles.find(article => article.title === categories.find(cat => cat.id === selectedCategory)?.name)}
-              icon={selectedArticle?.icon}
-              selectedCategory={selectedCategory}
-              setSelectedCategory={setSelectedCategory}
-              handleScrollTo={handleScrollTo}
-            /> */}
+           
             <AllCategoryList
              ref={pdfRef} 
-            //  setSelectedCategory={setSelectedCategory}
               />
-
-              ---
-          </div>
+          </div> */}
         </div>
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>

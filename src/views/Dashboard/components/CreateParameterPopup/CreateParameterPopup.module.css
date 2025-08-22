@@ -9,7 +9,6 @@
 .CreateParameterPopup {
   height: 100%;
   width: 100%;
-
   position: fixed;
   top: 50%;
   left: 50%;
@@ -47,6 +46,7 @@
   flex-direction: column;
 
   .contentContiner {
+    height: 60vh;
     max-height: calc(100% - 40px);
     flex: 1;
     min-height: 0;
@@ -66,10 +66,14 @@
       flex-direction: column;
       border-radius: 14px;
       -webkit-border-radius: 14px;
-      /* height: calc(100vh - 140px); */
-      flex: 1;
-      min-height: 0;
+
+      height: 100%;
+
       overflow-y: scroll;
+
+      &::-webkit-scrollbar{
+        display: none;
+      }
 
       .textContent {
         margin: 0px 0px 10px;
