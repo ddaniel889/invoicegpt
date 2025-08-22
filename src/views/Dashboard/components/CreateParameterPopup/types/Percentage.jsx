@@ -8,7 +8,7 @@ import DynamicTable from '../../DynamicTable/DynamicTable'
 
 const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) => {
   const [t] = useTranslation("");
-  const [percentages, setPercentages] = useState([]);
+  const [percentages, setPercentages] = useState( parameterData.percentage || []);
   const [currentRateName, setCurrentRateName] = useState('');
   const [currentPercentage, setCurrentPercentage] = useState('');
   const [currentCompound, setCurrentCompound] = useState(false);
@@ -30,6 +30,7 @@ const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) 
       };
       
       setPercentages([...percentages, newPercentage]);
+      handleChange({ target: { name: "percentage", value: [...percentages, newPercentage] } });
       setCurrentPercentage('');
       setCurrentRateName('');
       setCurrentCompound(false);

@@ -50,7 +50,7 @@ import {
     TooltipShowcase,
     UserTooltip,
 
-} from "./type";
+} from "../../../../../../../components/type";
 
 
 const ToolbarSection = () => {

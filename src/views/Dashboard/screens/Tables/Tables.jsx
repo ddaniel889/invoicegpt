@@ -158,7 +158,12 @@ const Tables = () => {
     createAssetVariables,
     deleteParameterDB,
     showDeleteTableModalParameter,
-    setShowDeleteTableModalParameter
+    setShowDeleteTableModalParameter,
+    currentParameter,
+    setCurrentParameter,
+    updateParameter,
+    reloadVariable,
+    setReloadVariable
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -591,6 +596,9 @@ const Tables = () => {
             tableId={currentTableId}
             tableType={currentTableType}
             showPopupNewAsset={showPopupNewAsset}
+            setCurrentParameter={setCurrentParameter}
+            reloadVariable={reloadVariable}
+            setReloadVariable={setReloadVariable}
           />
         </div>
         <div
@@ -645,10 +653,17 @@ const Tables = () => {
       {showCreateParameterFromPopup && (
         <CreateParameterPopup
           saveParameter={saveParameter}
-          setShowCreateParameter={setShowCreateParameterFromPopup}
+          updateParameter={updateParameter}
+          setShowCreateParameter={() => {
+            setShowCreateParameterFromPopup(false)
+            setInitialParameterType(null)
+          }}
           setState={setState}
           tableId={currentTableId}
           initialParameterType={initialParameterType}
+          setInitialParameterType={setInitialParameterType}
+          currentParameter={currentParameter}
+          setCurrentParameter={setCurrentParameter}
         />
       )}
 

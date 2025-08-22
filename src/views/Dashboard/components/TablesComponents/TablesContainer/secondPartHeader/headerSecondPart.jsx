@@ -220,28 +220,31 @@ export default function HeaderSecondPart ({table,
         </div>
         <div className={styles.row}>
         <div className={styles.privatePublicButton}>
-            <div>
-              { accessPermitType === "private" ? <TableLockOpen /> : <TableLockClose />}
-              <span>{t("private")}</span>
+           <div>
+              { accessPermitType === "private" ? <TableLockClose /> : <TableLockOpen /> }
+            { accessPermitType === "private" ? <span>{t("private")}</span> : <span>{t("public")}</span> }
               <OptionsSwitchComponent
                 blackBg={true}
-                isChecked={accessPermitType === "private"}
+                isChecked={accessPermitType === "public"}
                 setIsChecked={ () => {
-                  // handleTableAccessPermitTypeUpdate(table, "private")
-                  setAccessPermitType("private")
+                  if(accessPermitType === "private"){ 
+                    setAccessPermitType("public")
+                  } else {
+                    setAccessPermitType("private")
+                  }
                 } } />
-            </div>
-            <div>
-              { accessPermitType === "public" ? <TableLockOpen /> : <TableLockClose />}
+            </div> 
+          {/* { accessPermitType === "public" && <div>
+             <TableLockOpen />
               <span>{t("public")}</span>
               <OptionsSwitchComponent
                 blackBg={true}
                 isChecked={accessPermitType === "public"}
                 setIsChecked={ () => {
                   // handleTableAccessPermitTypeUpdate(table, "public")
-                  setAccessPermitType("public")
+                  setAccessPermitType("private")
                 } } />
-            </div>
+            </div> } */}
           </div>
           <button onClick={()=>addContent()} className={styles.addTagButton} >
           Agregar contenido
