@@ -45,6 +45,7 @@ const AssetManagement = ({setSelectedCategory}) => {
       />
         <div className={styles.SteepCategory}>
         <section id="documents">
+          <h2>{t('documents')}</h2>
           <p>{t('documents_description')}</p>
           <p>{t('facturagpt_turns_files_into_knowledge')}</p>
         </section>
