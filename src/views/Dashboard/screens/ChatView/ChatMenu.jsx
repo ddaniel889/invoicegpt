@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import styles from "./ChatMenu.module.css";
 
@@ -34,14 +34,39 @@ import { ReactComponent as IconGraphRadar } from "./assets/menu/icon-graph-radar
 import { ReactComponent as IconAdd } from "./assets/menu/icon-add.svg";
 import { ReactComponent as IconAddTable } from "./assets/menu/icon-add-table.svg";
 
-const ChatMenu = () => {
+import { ReactComponent as IconAgent } from "./assets/menu/icon-agent.svg";
+import { ReactComponent as IconOrchestrator } from "./assets/menu/icon-orchestrator.svg";
+// import { ReactComponent as IconImage } from "./assets/menu/icon-image.svg";
+// import { ReactComponent as IconWeb } from "./assets/menu/icon-web-navigator.svg";
+// import { ReactComponent as IconBluetoothConnection } from "./assets/menu/icon-bluetooth-connection.svg";
+import { ReactComponent as IconEditAgent } from "./assets/menu/icon-edit-agent.svg";
+
+
+const ChatMenu = ({ setOpen, setIsOpen }) => {
 
     const [state, setState] = useState('create');
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                const closeSetter = setOpen || setIsOpen;
+                if (typeof closeSetter === 'function') {
+                    closeSetter(false);
+                }
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside, true);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside, true);
+        };
+    }, [setOpen, setIsOpen]);
 
     return (
-        <div style={{ position: 'relative' }}>
+        <div ref={menuRef} style={{ position: 'relative' }}>
             <ChatMenuHome setState={setState} />
             {state == 'create' && <ChatMenuCreate setState={setState} />}
+            {state == 'agent' && <ChatMenuAgent setState={setState} />}
             {state == 'contact' && <ChatMenuContact setState={setState} />}
             {state == 'asset' && <ChatMenuAsset setState={setState} />}
             {state == 'table' && <ChatMenuTable setState={setState} />}
@@ -49,6 +74,8 @@ const ChatMenu = () => {
             {state == 'automate' && <ChatMenuAutomate setState={setState} />}
             {state == 'document' && <ChatMenuDocument setState={setState} />}
             {state == 'app' && <ChatMenuApp setState={setState} />}
+            {state == 'image' && <ChatMenuImage setState={setState} />}
+            {state == 'scrap' && <ChatMenuScrap setState={setState} />}
         </div>
     )
 }
@@ -58,53 +85,58 @@ export default ChatMenu;
 const ChatMenuHome = ({ setState }) => {
     return (
         <ul className={styles.menu}>
-            <li onClick={() => setState('document')}>
-                <IconDocument />
-                Documentos
-            </li>
-            <li onClick={() => setState('contact')}>
-                <IconContact />
-                Contactos
-            </li>
-            <li onClick={() => setState('asset')}>
-                <IconAsset />
-                Activos
+            <li onClick={() => setState('create')}>
+                <div className={styles.icon}>
+                    <IconAdd />
+                </div>
+                Crear
             </li>
             <li onClick={() => setState('table')}>
-                <IconTable />
-                Más Tablas
-            </li>
-            <li onClick={() => setState('graph')}>
-                <IconGraph />
-                Gráficas
-            </li>
-            <li onClick={() => setState('web')}>
-                <IconWeb />
-                Extracción Web
+                <div className={styles.icon}>
+                    <IconTable />
+                </div>
+                Tablas
             </li>
             <li onClick={() => setState('automate')}>
-                <IconAutomate />
+                <div className={styles.icon}>
+                    <IconAutomate />
+                </div>
                 Automatizaciones
+                {true && (
+                    <label className={styles.label}>
+                        3
+                    </label>
+                )}
+            </li>
+            <li onClick={() => setState('graph')}>
+                <div className={styles.icon}>
+                    <IconImage />
+                </div>
+                Galeria
+            </li>
+            <li onClick={() => setState('graph')}>
+                <div className={styles.icon}>
+                    <IconGraph />
+                </div>
+                Gráficas
+            </li>
+            <li onClick={() => setState('scrap')}>
+                <div className={styles.icon}>
+                    <IconWeb />
+                </div>
+                Extracción Web
             </li>
             <li onClick={() => setState('app')}>
-                <IconApp />
+                <div className={styles.icon}>
+                    <IconApp />
+                </div>
                 Apps
             </li>
-            <li onClick={() => alert('image')}>
-                <IconImage />
-                Generación de imágen
-            </li>
-            <li onClick={() => alert('web')}>
-                <IconWeb />
-                Navegación Web
-            </li>
-            <li onClick={() => alert('bluetooth')}>
-                <IconBluetooth />
-                Conexión Bluetooth
-            </li>
-            <li onClick={() => setState('create')}>
-                <IconAdd />
-                Crear
+            <li onClick={() => setState('agent')}>
+                <div className={styles.icon}>
+                    <IconAgent />
+                </div>
+                Agente
             </li>
         </ul>
     )
@@ -114,14 +146,13 @@ const ChatMenuHome = ({ setState }) => {
 const ChatMenuCreate = ({ setState }) => {
     return (
         <ul className={`${styles.menu} ${styles.create}`}>
-            <li onClick={() => setState('folder')}>
-                <IconAddFolder />
-                Nueva Carpeta
-                <IconAddFolder />
-            </li>
             <li onClick={() => setState('contact')}>
                 <IconAddContact />
                 Nuevo Contacto
+            </li>
+            <li onClick={() => setState('document')}>
+                <IconAddDoc />
+                Nuevo Documento
             </li>
             <li onClick={() => setState('asset')}>
                 <IconAddAsset />
@@ -135,10 +166,6 @@ const ChatMenuCreate = ({ setState }) => {
                 <IconAddAutomate />
                 Nueva Automatización
             </li>
-            <li onClick={() => setState('document')}>
-                <IconAddDoc />
-                Nuevo Documento
-            </li>
             <li onClick={() => setState('app')}>
                 <IconAddApp />
                 Nueva App
@@ -146,6 +173,62 @@ const ChatMenuCreate = ({ setState }) => {
         </ul>
     )
 }
+
+
+const ChatMenuAgent = ({ setState }) => {
+    return (
+        <ul className={`${styles.menu} ${styles.agent}`}>
+
+            <li>
+                <div className={styles.icon}>
+                    <IconOrchestrator />
+                </div>
+                Orquestador
+                <label className={styles.switch}>
+                    <input type="checkbox" />
+                    <span className={styles.slider}></span>
+                </label>
+            </li>
+            <li>
+                <div className={styles.icon}>
+                    <IconImage />
+                </div>
+                Generacion de imagenes
+                <label className={styles.switch}>
+                    <input type="checkbox" />
+                    <span className={styles.slider}></span>
+                </label>
+            </li>
+            <li>
+                <div className={styles.icon}>
+                    <IconWeb />
+                </div>
+                Navegacion Web
+                <label className={styles.switch}>
+                    <input type="checkbox" />
+                    <span className={styles.slider}></span>
+                </label>
+            </li>
+            <li>
+                <div className={styles.icon}>
+                    <IconBluetooth />
+                </div>
+                Conexión Bluetooth
+                <label className={styles.switch}>
+                    <input type="checkbox" />
+                    <span className={styles.slider}></span>
+                </label>
+            </li>
+            <li>
+                <div className={styles.icon}>
+                    <IconEditAgent />
+                </div>
+                Editar agente
+            </li>
+        </ul>
+    )
+}
+
 
 const ChatMenuContact = ({ setState }) => {
     return (
@@ -275,7 +358,7 @@ const ChatMenuGraph = ({ setState }) => {
             < ul >
                 <li>
                     <div className={styles.image}>
-                        <ImageDefault />
+                        <IconGraphCircle />
                     </div>
                     <div className={styles.info}>
                         <b>
@@ -288,7 +371,7 @@ const ChatMenuGraph = ({ setState }) => {
                 </li>
                 <li>
                     <div className={styles.image}>
-                        <ImageDefault />
+                        <IconGraphArea />
                     </div>
                     <div className={styles.info}>
                         <b>
@@ -301,7 +384,7 @@ const ChatMenuGraph = ({ setState }) => {
                 </li>
                 <li>
                     <div className={styles.image}>
-                        <ImageDefault />
+                        <IconGraphRadar />
                     </div>
                     <div className={styles.info}>
                         <b>
@@ -314,7 +397,7 @@ const ChatMenuGraph = ({ setState }) => {
                 </li>
                 <li>
                     <div className={styles.image}>
-                        <ImageDefault />
+                        <IconGraphLineal />
                     </div>
                     <div className={styles.info}>
                         <b>
@@ -327,7 +410,7 @@ const ChatMenuGraph = ({ setState }) => {
                 </li>
                 <li>
                     <div className={styles.image}>
-                        <ImageDefault />
+                        <IconGraphDona />
                     </div>
                     <div className={styles.info}>
                         <b>
@@ -340,7 +423,7 @@ const ChatMenuGraph = ({ setState }) => {
                 </li>
                 <li>
                     <div className={styles.image}>
-                        <ImageDefault />
+                        <IconGraphRadar />
                     </div>
                     <div className={styles.info}>
                         <b>
@@ -362,6 +445,50 @@ const ChatMenuGraph = ({ setState }) => {
 
 
 
+
+
+const ChatMenuDocument = ({ setState }) => {
+    return (
+        <div className={styles.list}>
+            <div className={styles.search}>
+                <div className={styles.icon}>
+                    <IconSearch />
+                </div>
+                <input type="text" placeholder="Buscar..." />
+                <div className={styles.label}>
+                    /
+                </div>
+            </div>
+            <ul>
+                <li>
+                    <div className={styles.image}>
+                        <ImageDefault />
+                    </div>
+                    <div className={styles.info}>
+                        <b>
+                            Nombre de la automatización
+                        </b>
+                        <div>
+                            <label>
+                                /ubicacion
+                            </label>
+                            <span>
+                                15 páginas
+                            </span>
+                            <span>
+                                Hace 2 horas
+                            </span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+            <button>
+                <IconAddAutomate />
+                Nueva Automatización
+            </button>
+        </div>
+    )
+}
 
 
 const ChatMenuAutomate = ({ setState }) => {
@@ -425,17 +552,19 @@ const ChatMenuApp = ({ setState }) => {
                         <b>
                             Nombre de la app
                         </b>
-                        <label>
-                            Categoría
-                        </label>
-                        <span>
-                            15 páginas
-                        </span>
+                        <div>
+                            <label>
+                                Categoría
+                            </label>
+                            <span>
+                                15 páginas
+                            </span>
+                            ·
+                            <span>
+                                Hace 2 horas
+                            </span>
+                        </div>
                     </div>
-                    ·
-                    <span>
-                        Hace 2 horas
-                    </span>
                 </li>
             </ul>
             <button>
@@ -449,7 +578,7 @@ const ChatMenuApp = ({ setState }) => {
 
 
 
-const ChatMenuDocument = ({ setState }) => {
+const ChatMenuScrap = ({ setState }) => {
     return (
         <div className={styles.list}>
             <div className={styles.search}>
@@ -467,12 +596,17 @@ const ChatMenuDocument = ({ setState }) => {
                         <ImageDefault />
                     </div>
                     <div className={styles.info}>
-                        <label>
-                            elperiodico.es
-                        </label>
-                        <span>
-                            Hace 2 horas
-                        </span>
+                        <b>
+                            Nombre de la automatización
+                        </b>
+                        <div>
+                            <label>
+                                elperiodico.es
+                            </label>
+                            <span>
+                                Hace 2 horas
+                            </span>
+                        </div>
                     </div>
                 </li>
             </ul >

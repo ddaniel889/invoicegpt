@@ -239,6 +239,27 @@ const addSubscriptionController = async (req, res) => {
   }
 };
 
+const deleteNotification = async (req, res) => {
+  try {
+    const { user } = req;
+    const { notification } = req.body;
+  } catch (error) {
+    console.error("Error al eliminar la notificación:", error);
+  }
+
+}
+
+
+const sendNotification = async (req, res) => {
+  try {
+    const { user } = req;
+    const { notification } = req.body;
+  } catch (error) {
+    console.error("Error al enviar la notificación:", error);
+  }
+}
+
+
 
 
 module.exports = {
@@ -250,5 +271,8 @@ module.exports = {
   updateSubscriptionController: updateSubscriptionController,
   deleteSubscriptionController: deleteSubscriptionController,
   addSubscriptionController: addSubscriptionController,
+
+  sendNotification: sendNotification,
+  deleteNotification: deleteNotification,
 
 };

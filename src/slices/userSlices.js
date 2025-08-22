@@ -31,11 +31,10 @@ const userSlices = createSlice({
     updatingAccountLoading: false,
     loginLoading: false,
     error: false,
-    showNotification: {},
+    
     isWorkBackend: false,
     loading: false,
     totalAccounts: 0,
-    totalNotification: 0,
     totalAssets: 0,
     totalContacts: 0,
     totalDocs: 0,
@@ -51,33 +50,33 @@ const userSlices = createSlice({
     docsTableLength: 0,
     firstTimeDocs: false,
     category: {},
-    countNotificationNoViewed: 0,
+   
     showModal: false,
     paramModal: {},
     invoices: [],
     tablesSidebar: [],
     tables: [],
-    contactsTable:[],
-    assetsTable:[],
-    docsTable:[],
+    contactsTable: [],
+    assetsTable: [],
+    docsTable: [],
     tableDataMap: {},
     tokens: [],
     lastPayment: '',
     question: '',
-    fatherNewBill:"",
-    fatherIdNewBill:"",
-    totalPaginationTables:0,
+    fatherNewBill: "",
+    fatherIdNewBill: "",
+    totalPaginationTables: 0,
     notes: [],
-    typeContentAutomateSlice:"",
-    selectedAutomationDataSlice:"",
-    roleAutomateSlice:"",
-    selectedAutomateToDeleteSlice:"",
+    typeContentAutomateSlice: "",
+    selectedAutomationDataSlice: "",
+    roleAutomateSlice: "",
+    selectedAutomateToDeleteSlice: "",
     isEditingAutomation: 'chat',
-    tutorialAgain:false,
-    currentTableNew:[],
-    tablesFiltered:[],
-    globalSearch:'',
-    isAppleOS:false,
+    tutorialAgain: false,
+    currentTableNew: [],
+    tablesFiltered: [],
+    globalSearch: '',
+    isAppleOS: false,
     categories: [{
       ref: "editNote",
       name: "Editar nota",
@@ -86,10 +85,10 @@ const userSlices = createSlice({
   },
   reducers: {
     setShowModal: (state, action) => {
-        if (typeof action.payload === 'object' && action.payload?.modal) {
-          state.showModal = action.payload.modal;
-          state.paramModal = {
-            type: action.payload.type,
+      if (typeof action.payload === 'object' && action.payload?.modal) {
+        state.showModal = action.payload.modal;
+        state.paramModal = {
+          type: action.payload.type,
           variant: action.payload.variant,
           selectedOption: action.payload.selectedOption,
           idWorkspace: action.payload.idWorkspace,
@@ -114,18 +113,11 @@ const userSlices = createSlice({
     setCategories: (state, action) => {
       state.categories = action.payload;
     },
-    setNotification: (state, action) => {
-      state.showNotification = action.payload;
-    },
-    setNotificationNotViewed: (state, action) => {
-      state.countNotificationNoViewed = action.payload;
-    },
+
     setShowAutomation: (state, action) => {
       state.showAutomation = action.payload;
     },
-    setTotalNotification: (state, action) => {
-      state.totalNotification = action.payload;
-    },
+
     selectDocument: (state, action) => {
       state.selectedDocument = action.payload;
     },
@@ -183,7 +175,7 @@ const userSlices = createSlice({
     setIsAppleOS: (state, action) => {
       state.isAppleOS = action.payload;
     },
-    
+
   },
   extraReducers: (builder) => {
     builder
@@ -211,7 +203,7 @@ const userSlices = createSlice({
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;
       })
-    
+
 
       .addCase(updateAccount.pending, (state) => {
         state.updatingAccountLoading = true;
@@ -292,23 +284,23 @@ const userSlices = createSlice({
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
         // console.log('action.payload getTableDataFiltered', action.payload)
         const { tableId, data, total } = action.payload;
-        if(total > state.totalPaginationTables ) state.totalPaginationTables = total
+        if (total > state.totalPaginationTables) state.totalPaginationTables = total
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
-          if(data.length > 0 ){
+          if (data.length > 0) {
             data.forEach(row => {
-              if(row.type === "assets"){
-                if (!state.assetsTable.find(rowTable => rowTable._id === row._id))  state.assetsTable = [...state.assetsTable, row]
-                }
-              if(row.type === "contacts"){
+              if (row.type === "assets") {
+                if (!state.assetsTable.find(rowTable => rowTable._id === row._id)) state.assetsTable = [...state.assetsTable, row]
+              }
+              if (row.type === "contacts") {
                 if (!state.contactsTable.find(rowTable => rowTable._id === row._id)) state.contactsTable = [...state.contactsTable, row]
-                }
-              if(row.type === "docs") {
-                if (!state.docsTable.find(rowTable => rowTable._id === row._id))state.docsTable = [...state.docsTable, row]
-                }
+              }
+              if (row.type === "docs") {
+                if (!state.docsTable.find(rowTable => rowTable._id === row._id)) state.docsTable = [...state.docsTable, row]
+              }
             })
           }
-          
+
         }
       })
       .addCase(getTableData.rejected, (state, action) => {
@@ -317,15 +309,16 @@ const userSlices = createSlice({
 
       .addCase(getTables.fulfilled, (state, action) => {
         if (action.payload?.search) state.tablesFiltered = action.payload?.tables
-        else{
-          state.assetsTable= []
-          state.contactsTable=[]
-          state.docsTable=[]
-        const rawTables = action.payload?.tables || [];
-        state.tables = rawTables.map((t) => ({
-          ...t,
-          headers: [...t.headers], 
-        }))}
+        else {
+          state.assetsTable = []
+          state.contactsTable = []
+          state.docsTable = []
+          const rawTables = action.payload?.tables || [];
+          state.tables = rawTables.map((t) => ({
+            ...t,
+            headers: [...t.headers],
+          }))
+        }
       })
       .addCase(getTables.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
@@ -336,7 +329,7 @@ const userSlices = createSlice({
         if (table) {
           state.tables = [{
             ...table,
-            headers: [...table.headers], 
+            headers: [...table.headers],
           }];
         }
       })
@@ -349,27 +342,27 @@ const userSlices = createSlice({
       .addCase(getLastPayment.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
-      
+
       .addCase(deleteAccount.fulfilled, (state, action) => {
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
-      
+
       .addCase(getVariable.fulfilled, (state, action) => {
         if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
-        
+
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
       })
 
       .addCase(upgradeNote.fulfilled, (state, action) => {
-        if(action.payload.category){
+        if (action.payload.category) {
           const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
-          if(index == -1){
+          if (index == -1) {
             state.categories.push(action.payload.category)
           }
         }
 
-        if(action.payload.data){
-          state.notes.push(action.payload.data) 
+        if (action.payload.data) {
+          state.notes.push(action.payload.data)
         }
       })
       .addCase(upgradeNote.rejected, (state, action) => {
@@ -387,12 +380,12 @@ const userSlices = createSlice({
         state.error = action.payload?.error || "Error al actualizar notas";
       })
       .addCase(deleteCategoryNote.fulfilled, (state, action) => {
-        if(action.payload && action.payload.data.id){
+        if (action.payload && action.payload.data.id) {
           const index = state.categories.findIndex(category => category._id === action.payload.data.id)
-          if(index !== -1){
+          if (index !== -1) {
             state.categories.splice(index, 1)
           }
-        } else if(action.payload && action.payload.data === 'all'){
+        } else if (action.payload && action.payload.data === 'all') {
           state.categories = []
           state.notes = []
         }
@@ -403,9 +396,9 @@ const userSlices = createSlice({
   },
 });
 
-export const { setuser,
-  setTotalNotification,
-  setNotification,
+export const { 
+  setuser,
+ 
   setShowAutomation,
   selectDocument,
   setContactsTableLength,

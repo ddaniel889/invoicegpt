@@ -381,7 +381,7 @@
   background-color: var(--_c2f2d33b-background);
   border: 1px solid var(--db-background);
   border-radius: 12px;
-  padding:  20px 10px 2px;
+  padding:  16px 10px ;
   margin: 20px;
   gap: 20px;
   height: fit-content;

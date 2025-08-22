@@ -1,9 +1,8 @@
-import { getAllNotifications } from "@src/actions/user";
+
+// import { updateNotificationDB } from "../../../../utils/notification";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteNotification } from "../../../../actions/user";
-import { updateNotificationDB } from "../../../../utils/notification";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import Button from "../../components/Button/Button";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
@@ -12,6 +11,8 @@ import NotificationComponent from "../../components/NotificationComponent/Notifi
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import styles from "./NotificationsView.module.css";
+
+import { getAllNotifications, deleteNotification } from "@src/actions/notifications";
 
 const ButtonsOptions = ({ option, index }) => {
   const { t } = useTranslation("ArticlesTransactions");
@@ -83,7 +84,7 @@ const NotificationsView = () => {
       ...prev,
       [id]: !prev[id],
     }));
-    await updateNotificationDB(notification?._id);
+    // await updateNotificationDB(notification?._id);
 
   };
 

@@ -153,8 +153,8 @@ const WorkflowComponent = ({
       };
     });
   };
-  console.log('saveConfiguration',saveConfiguration)
-  console.log('type',type)
+  console.log('saveConfiguration', saveConfiguration)
+  console.log('type', type)
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
@@ -166,24 +166,24 @@ const WorkflowComponent = ({
           role: 'workflow'
         }
 
-        
-          console.log('guardando workflow',selectedAutomationData)
-          if (user && selectedAutomationData?.id) {
-            dispatch(
-              updateAutomation({
-                automationId: selectedAutomationData?._id,
-                toUpdate: { ...cardSelected, ...selectedAutomationData },
-                userId: user?.id,
-              })
-            );
-          } else if (user) {
-            dispatch(
-              createAutomation({
-                userId: user?.id,
-                email: user?.email,
-                automationData: { ...cardSelected, ...selectedAutomationData },
-              })
-            );
+
+        console.log('guardando workflow', selectedAutomationData)
+        if (user && selectedAutomationData?.id) {
+          dispatch(
+            updateAutomation({
+              automationId: selectedAutomationData?._id,
+              toUpdate: { ...cardSelected, ...selectedAutomationData },
+              userId: user?.id,
+            })
+          );
+        } else if (user) {
+          dispatch(
+            createAutomation({
+              userId: user?.id,
+              email: user?.email,
+              automationData: { ...cardSelected, ...selectedAutomationData },
+            })
+          );
         }
       };
       handleAddAutomation();
@@ -213,7 +213,7 @@ const WorkflowComponent = ({
         toggleChatSettings={toggleChatSettings}
         setToggleChatSettings={setToggleChatSettings}
       />
-hello workflow
+      hello workflow
       {toggleChatSettings == 'setting' ? (
         <>
           {/* <ConfigDataKey
@@ -269,7 +269,6 @@ hello workflow
       ) :
         (
           <ChatAutomate type={type} configuration={configuration} />
-
         )
       }
     </div>

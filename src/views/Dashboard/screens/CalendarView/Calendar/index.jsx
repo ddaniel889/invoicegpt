@@ -36,6 +36,7 @@ import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
 import { setModal } from '@src/slices/calendarSlices'
 
 
+import { setNotification } from "@src/actions/notifications";
 
 const Calendar = () => {
 	const navigate = useNavigate()
@@ -244,12 +245,35 @@ const Calendar = () => {
 
 	const [timezonePosition, setTimezonePosition] = useState({ top: 0, left: 0 })
 
+
+	const handleNotification = (type) => {
+		console.log('type', type)
+		if (type === 'push') {
+	
+			dispatch(sendNotification())
+		} else if (type === 'pay5') {
+			dispatch(sendNotification())
+		} else if (type === 'pay10') {
+			dispatch(sendNotification())
+		} else if (type === 'normal') {
+			dispatch(sendNotification())
+		}
+
+
+		dispatch(setNotification({
+			id: 'is-loading',
+			type: 'folder',
+			text: 'notification #1'
+		  }));
+	}
+
 	if (
 		!calendar ||
 		!selectedCalendar ||
 		Object.keys(selectedCalendarData).length === 0
-	)
+	) {
 		return null
+	}
 	return (
 		<div className={styles.container}>
 			{modal && (
@@ -260,9 +284,22 @@ const Calendar = () => {
 				</div>
 			)}
 
+			<div>
+				<button onClick={() => handleNotification('push')}>
+					Push Not.
+				</button>
+				<button onClick={() => handleNotification('pay5')}>
+					Not. 5$
+				</button>
+				<button onClick={() => handleNotification('pay10')}>
+					Not. 10$
+				</button>
+				<button onClick={() => handleNotification('normal')}>
+					Not. Normal
+				</button>
+			</div>
 			<div className={styles.app}>
 				<CustomToast />
-
 				<div className={styles.calendarContainer}>
 					{(tag === 'day' || tag === 'week') && <div
 						className={styles.leftTimezone}
@@ -339,7 +376,7 @@ const Calendar = () => {
 								Citas
 							</button>
 						)} */}
-							<button
+						<button
 							className={`${tag === 'options' ? styles.active : ''}`}
 							onClick={() => handleCalendar('options')}
 						>
@@ -400,7 +437,7 @@ const Calendar = () => {
 						</button>
 
 
-					
+
 					</div>
 				</div>
 				<div className={`${styles.menu} ${isShowExpand ? styles.expand : ''}`}>
@@ -528,7 +565,7 @@ const Calendar = () => {
 			</div>
 
 
-		
+
 
 		</div>
 	)

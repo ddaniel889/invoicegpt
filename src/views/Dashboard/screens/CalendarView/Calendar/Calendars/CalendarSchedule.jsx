@@ -11,9 +11,9 @@ import { useTranslation } from "react-i18next";
 
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
-import { getAllNotifications } from '@src/actions/user'
-import { updateNotificationDB } from '../../../../../../utils/notification'
-import { deleteNotification } from '../../../../../../actions/user'
+import { deleteNotification, getAllNotifications } from '@src/actions/notifications'
+// import { updateNotificationDB } from '../../../../../../utils/notification'
+// import { deleteNotification } from '../../../../../../actions/user'
 
 
 import Button from "../../../../components/Button/Button"
@@ -139,7 +139,7 @@ const CalendarSchedule = () => {
 	useFocusShortcut(searchInputRef, "k");
 
 	const { notifications: notificationsState, totalNotifications } = useSelector((state) => state.notifications)
-	const { countNotificationNoViewed } = useSelector((state) => state.user);
+	const { countNotificationNoViewed } = useSelector((state) => state.notifications);
 
 
 	const [expandedNotifications, setExpandedNotifications] = useState({});
@@ -197,7 +197,7 @@ const CalendarSchedule = () => {
 			...prev,
 			[id]: !prev[id],
 		}));
-		await updateNotificationDB(notification?._id);
+		// await updateNotificationDB(notification?._id);
 
 
 	};

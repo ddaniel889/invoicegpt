@@ -16,7 +16,8 @@ import i18n from "./i18.js";
 import "./index.css";
 import tinycolor from 'tinycolor2';
 
-import { loginToManager, getAllNotificationsNotViewed } from "./actions/user";
+import { loginToManager } from "./actions/user";
+import { getAllNotificationsNotViewed } from "./actions/notifications";
 import { getAllUserAutomations } from "./actions/automate";
 import { getUserFiles } from "./actions/scaleway";
 
