@@ -47,6 +47,9 @@ const DeleteChatAgents = ({
   deleteTableAndUpdateViewProps,
   deleteTableAndUpdateView,
   setShowDeleteTableModal,
+  parametersGlobals,
+  deleteParameterDB,
+  showDeleteTableModal,
   action
 }) => {
   const { t } = useTranslation("navbarAdmin");
@@ -161,6 +164,10 @@ const DeleteChatAgents = ({
         //                     handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
         //                     setIsOpen(false);
       }
+      else if(type == "parameterGlobal"){
+        deleteParameterDB(parametersGlobals.find(param => param.id == showDeleteTableModal))
+        setShowDeleteTableModal(null)
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -247,9 +254,15 @@ const DeleteChatAgents = ({
       title: t("deleteTableTitle"),
       description: t("deleteTableDescription"),
     },
+
+    parameterGlobal: {
+      title: t("deleteParameterGlobalTitle"),
+      description: t("deleteParameterGlobalDescription"),
+    },
     automation: {
       title: t("deleteAutomationTitle"),
       description: t("deleteAutomationDescription"),
+
     },
   };
   const texts = textsByType[type];
@@ -289,7 +302,7 @@ customZIndex={99}
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if(type == "table") setShowDeleteTableModal(null)
+          if(type == "table" || type == "parameterGlobal") setShowDeleteTableModal(null)
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >

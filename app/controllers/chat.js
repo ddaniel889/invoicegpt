@@ -2009,6 +2009,45 @@ const templateSaveController = async (req, res) => {
   }
 }
 
+const getDefaultAutomateAgentController = async (req, res) => {
+  try {
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
+
+    // Buscar agentes con isAutomateDefault en true
+    const result = await dbAgent.find({
+      selector: {
+        isAutomateDefault: true
+      }
+    });
+
+    if (result.docs.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No se encontraron agentes con automatización por defecto",
+        agents: [],
+        count: 0
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Agentes con automatización por defecto encontrados",
+      agents: result.docs,
+      count: result.docs.length
+    });
+
+  } catch (error) {
+    console.error("Error en getDefaultAutomateAgentController:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error al buscar agentes con automatización por defecto"
+    });
+  }
+};
+
 module.exports = {
   getChatListController,
   getChatMessagesController,
@@ -2039,7 +2078,8 @@ module.exports = {
   getAllAgentsWithCreatorController,
   scrapingController,
   graphController,
-  templateSaveController
+  templateSaveController,
+  getDefaultAutomateAgentController
 };
 
 

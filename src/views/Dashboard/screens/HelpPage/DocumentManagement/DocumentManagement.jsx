@@ -27,6 +27,7 @@ const DocumentManagement = ({ setSelectedCategory }) => {
       />
        <div className={styles.SteepCategory}>
   <section id="automations">
+    <h2>{t('automations')}</h2>
     
     <p>{t('automations_description')}</p>
   </section>

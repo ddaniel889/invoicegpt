@@ -127,7 +127,9 @@ const AutomatesComponentIn = ({
           type === "Google Drive" ||
           type === "Dropbox" ||
           type === "One Drive" ||
-          type === "Sharepoint"
+          type === "Sharepoint" ||
+          type === "facturagpt" 
+
         ) {
           if (user && selectedAutomationData?.id) {
             dispatch(

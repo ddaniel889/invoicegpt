@@ -159,6 +159,7 @@ export const ChatBody = ({
   apiUrl,
   chatList,
   scrapingPanelActive,
+  typeChat
 }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
 
@@ -3860,7 +3861,7 @@ export const ChatBody = ({
   );
 };
 
-const ChatView = ({ }) => {
+const ChatView = ({typeChat }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
@@ -4920,6 +4921,7 @@ const ChatView = ({ }) => {
           apiUrl={apiUrl}
           chatList={chatList}
           scrapingPanelActive={!!lastMessageScrapId}
+          typeChat={typeChat}
         />
       </div>
 
