@@ -434,18 +434,12 @@ export const ChatBody = ({
     const windowWidth = window.innerWidth;
     const element = contactsRef.current;
 
-    console.log('windowWidth', windowWidth)
-    console.log('containerWidth', containerWidth)
-    console.log('element', element)
 
     if (element) {
       const rect = element.getBoundingClientRect();
       const spaceToRight = windowWidth - rect.right;
       const spaceToLeft = rect.left;
 
-      console.log('rect', rect)
-      console.log('spaceToRight', spaceToRight)
-      console.log('spaceToLeft', spaceToLeft)
 
       // Si hay menos espacio a la derecha que el ancho del popup, posicionar a la derecha
       if (spaceToRight < popupWidth) {
@@ -477,19 +471,8 @@ export const ChatBody = ({
   const parseText = (text) => {
     const regex = /(?:^|\s)(@\w*)/g;
     const parts = text.split(regex);
-    // console.log('parts', parts)
     return parts.map((part, index) => {
-      // Verificar que empiece con @ Y que tenga espacio antes o sea el primer carácter
-      // console.log('part', part)
-      // console.log('index', index)
-      // console.log('(index + 1) / 2) - 1', ((index + 1) / 2) - 1)
-      // console.log('part.startsWith(@)', part?.startsWith('@'))
-      // console.log('parts[index - 1].endsWith()', parts[index - 1]?.endsWith(' '))
-      // console.log('parts[index - 1] === " "', parts[index - 1] === ' ')
-      // console.log('text.startsWith(part)', text?.startsWith(part))
-      // console.log('index === 0', index === 0)
       if (part.startsWith('@')) {
-        // console.log('part', part)
         return (
           <span
             onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
@@ -693,7 +676,6 @@ export const ChatBody = ({
       clearTimeout(dragTimeoutRef.current);
     }
     dragCounterRef.current = 0;
-
 
     const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
     const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
@@ -1001,10 +983,6 @@ export const ChatBody = ({
     } catch (error) {
     }
   }
-
-
-
-
 
   const sendTranscriptIfReady = () => {
     const transcript = finalTranscriptRef.current.trim();
@@ -1637,7 +1615,7 @@ export const ChatBody = ({
     };
 
     try {
-      if (fileExtension === "xlsx") {
+      if (fileExtension === "xlsx" || fileExtension === "xls" || fileExtension === "csv") {
         fileInfo.content = await handleExcelFile(file);
       } else if (fileType.startsWith("text/") || fileExtension === "json") {
         fileInfo.content = await readFileAsText(file);
@@ -1679,9 +1657,16 @@ export const ChatBody = ({
   };
 
   const handleExcelFile = async (file) => {
-    const arrayBuffer = await file.arrayBuffer();
-    const data = new Uint8Array(arrayBuffer);
-    const workbook = XLSX.read(data, { type: "array" });
+    const ext = file.name.split(".").pop().toLowerCase();
+    let workbook;
+    if (ext === "csv") {
+      const text = await file.text();
+      workbook = XLSX.read(text, { type: "string" });
+    } else {
+      const arrayBuffer = await file.arrayBuffer();
+      const data = new Uint8Array(arrayBuffer);
+      workbook = XLSX.read(data, { type: "array" });
+    }
     const sheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[sheetName];
     return XLSX.utils.sheet_to_json(sheet);
@@ -1786,7 +1771,7 @@ export const ChatBody = ({
         setLastMessageTime(Date.now())
       }
 
-      if (messageContainerRef.current) {
+      if (messageContainerRef?.current) {
         setTimeout(() => {
           messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
         }, 100);
@@ -2044,23 +2029,23 @@ export const ChatBody = ({
 
 
   useEffect(() => {
-    if (messages?.length > 0) {
-      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
-      const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
-      if (messages?.length > realIndex + 1) {
-        const tokenAccepted = messages[realIndex + 1].type == "bot" && messages[realIndex + 1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
-        if (tokenAccepted) {
-          const token = messages[realIndex].text
-          const fined = tokens?.tokens?.find(tok => tok.token == token)
-          const fn = async () => {
-            dispatch(getTokens({ id: user?.id?.split("_").pop() }))
-          }
-          if (!fined) fn()
+    // if (messages?.length > 0) {
+    //   const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
+    //   const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
+    //   if (messages?.length > realIndex + 1) {
+    //     const tokenAccepted = messages[realIndex + 1].type == "bot" && messages[realIndex + 1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
+    //     if (tokenAccepted) {
+    //       const token = messages[realIndex].text
+    //       const fined = tokens?.tokens?.find(tok => tok.token == token)
+    //       const fn = async () => {
+    //         dispatch(getTokens({ id: user?.id?.split("_").pop() }))
+    //       }
+    //       if (!fined) fn()
 
-        }
+    //     }
 
-      }
-    }
+    //   }
+    // }
   }, [messages])
 
 
@@ -2693,6 +2678,7 @@ export const ChatBody = ({
           <div
             ref={attachmentAreaRef}
             className={styles.messageDragAttachment}
+            onDrop={handleDrop}
             style={{
               display: isDropping ? 'none' : 'flex'
             }}
@@ -2718,9 +2704,6 @@ export const ChatBody = ({
                 <span>{activeDateLabel}</span>
               </div>
             )}
-
-
-
             {!agentId ? (
               <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
@@ -2811,7 +2794,6 @@ export const ChatBody = ({
 
                       {messagesForDay.map((message, index) => (
                         <>
-                          {/* {JSON.stringify(message)} */}
                           {message.type == "me" ? (
                             <div className={styles.messageUserContainer}>
                               <div
@@ -2867,7 +2849,6 @@ export const ChatBody = ({
                                     )}
 
                                     <span className={styles.messageText}>
-
                                       {safeText(message.text)}
                                     </span>
                                     <span className={styles.date}>
@@ -2931,7 +2912,6 @@ export const ChatBody = ({
                               data-timestamp={message.timestamp}
                               className={`${styles.message} ${styles.botMessage}`}
                             >
-                              {/* {JSON.stringify(message)} */}
                               <div className={styles.message}>
                                 <img
                                   src={facturaGPTBlack}
@@ -2948,49 +2928,11 @@ export const ChatBody = ({
                                     message={message}
                                   />
                                 ) : message.appId ? (
-                                  <>
-                                    <Meet
-                                      type="app"
-                                      message={message}
-                                    />
-                                    {/* <div className={styles.isApp}>
-                                  <p className={styles.appHint}>
-                                    💡 El preview se actualiza automáticamente cuando editas el código
-                                  </p>
-                                  <p>
-                                    {safeText(message.text)}
-                                  </p>
-                                  <FileExplorer
-                                    appData={safeText(message.text)}
-                                    onFileUpdate={handleFileUpdateCallback}
-                                    appId={message.appId}
-                                    messageTimestamp={message.timestamp}
-                                    onFolderSelect={(path) => {
-                                      setSelectedFolderPath(path);
-                                      setHasUserInteracted(true);
-                                      setIsInitialLoad(false);
-                                      setHasBeenManuallyTriggered(true);
-                                      setShowFolderIndicator(true);
-                                    }}
-                                    onAppSelect={(appData) => {
-                                      setSelectedAppData(appData);
-                                      setShowAppIndicator(true);
-                                    }}
+                                  <Meet
+                                    type="app"
+                                    message={message}
                                   />
-                                </div> */}
-                                  </>
                                 ) :
-                                  // message.scrapId ? (
-                                  //   scrapingPanelActive ? (
-                                  //     <></>
-                                  //   ) : (
-                                  //     <Meet
-                                  //       type="scraping"
-                                  //       message={message}
-                                  //     />
-                                  //   )
-                                  // ) 
-
                                   (message.scrapId && !message.isScript) ? (
                                     <Meet
                                       type="scraping"
@@ -3064,13 +3006,10 @@ export const ChatBody = ({
                                       message={message}
                                     />
                                   ) : message.isToken ? (
-                                    <>
-                                      isotken
-                                      <Meet
-                                        type="token"
-                                        message={message}
-                                      />
-                                    </>
+                                    <Meet
+                                      type="token"
+                                      message={message}
+                                    />
                                   ) : message.isTable ? (
                                     <Meet
                                       type="table"
@@ -3176,16 +3115,10 @@ export const ChatBody = ({
 
                     <div className={styles.initialMessageContainer}>
                       <div>
-                        {/* <b>
-                      Obtén <strong>respuestas</strong>.
-                      Encuentra <strong>inspiración</strong>.
-                      Aumente su <strong>productividad</strong>.
-                    </b> */}
                         <b>
                           ¿En qué puedo ayudarte?
                         </b>
                       </div>
-                      {/* <h2>{t("howCanHelpYou")}</h2> */}
                     </div>
                   </div>
                 ) : (
@@ -3201,7 +3134,6 @@ export const ChatBody = ({
                           ¿En qué puedo ayudarte?
                         </b>
                       </div>
-                      {/* <h2>{t("howCanHelpYou")}</h2> */}
                     </div>
                   </div>
                 ))
@@ -3507,8 +3439,6 @@ export const ChatBody = ({
                       setTokenInput(inputValue?.length);
 
                       if (itemsSelected?.length > 0) {
-
-
                         const items = itemsSelected.map(item => {
                           if (item.contactName) {
                             return {
@@ -3588,9 +3518,9 @@ export const ChatBody = ({
                       />
                     </button>
                     {isOpen && (
-                          <ChatMenu />
-                        )}
-                        
+                      <ChatMenu setOpen={setIsOpen} />
+                    )}
+
                     {inputValue && !isAgentPopup && (
                       <>
                         <button
@@ -3602,7 +3532,7 @@ export const ChatBody = ({
                           />
                         </button>
 
-                       
+
                         {/* {isOpen && (
                           <FloatingMenu
                             isOpen={isOpen}
@@ -3636,7 +3566,7 @@ export const ChatBody = ({
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".pdf, .jpg, .jpeg, .xlsx,.png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
+                      accept=".pdf, .jpg, .jpeg, .xlsx, .xls, .csv, .png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
                       style={{ display: "none" }}
                       onChange={handleFileChange}
                     />
@@ -4201,18 +4131,6 @@ const ChatView = ({typeChat }) => {
     newChat,
   }) => {
 
-    // console.log('🎤 handleSendMessage llamado con:', {
-    //   text,
-    //   type,
-    //   timestamp,
-    //   agentName,
-    //   agentId,
-    //   record,
-    //   isRAG,
-    //   file,
-    //   newChat,
-    // });
-
     if (readerMessageRef.current) {
       readerMessageRef.current.cancel();
       readerMessageRef.current = null;
@@ -4606,12 +4524,34 @@ const ChatView = ({typeChat }) => {
     } else if (action.id == 6) {
       navigate(`/admin/help`);
     } else if (action.id !== 0) {
-      handleSendMessage({
-        text: action.text,
-        agentName: selectedAgent?.name,
-        agentId: selectedAgent?._id,
-        file: action.file
-      });
+
+      console.log('action!!', action)
+      if (action.file.name) {
+        setMessages((prevMessages) => {
+
+          return [
+            ...prevMessages, {
+              type: "me",
+              fileName: action.file.name,
+              text: {
+              },
+            }, {
+              type: "bot",
+              text: {
+                text: `${action.file.name} se ha procesado correctamente`,
+                data: action.file.content || []
+              },
+              isTable: true,
+            }]
+        });
+      } else {
+        handleSendMessage({
+          text: action.text,
+          agentName: selectedAgent?.name,
+          agentId: selectedAgent?._id,
+          file: action.file
+        });
+      }
     }
 
     if (action.type === 'scraping_execute') {
@@ -4969,7 +4909,8 @@ const ChatView = ({typeChat }) => {
           searchInWeb={searchInWeb}
           setSearchInWeb={setSearchInWeb}
           setNewChat={setNewChat}
-          filePayload={filePayload} setFilePayload={setFilePayload}
+          filePayload={filePayload}
+          setFilePayload={setFilePayload}
           setContainsArroba={setContainsArroba}
           containsArroba={containsArroba}
           handleSelectItem={handleSelectItem}

@@ -24,7 +24,7 @@ import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
 import { menuOptions } from "./menuOptions.js";
 import UserProfileMenuV2 from "./UserProfileMenuV2";
 
-import { setNotification } from "@src/actions/user";
+import { setNotification } from "@src/actions/notifications";
 import { MdLightMode } from "react-icons/md";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -67,8 +67,24 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, 
-  updateAccount,createTable, saveSearchHistory, getSearchHistory, SearchHistoryInput, getTablesWithCounts } from "../../../../actions/user";
+import { 
+  createVariable, 
+  getTableDataFiltered, 
+  getTables, 
+  getVariable, 
+  selectedWorkspaceUserId, 
+  updateAccount,
+  createTable, 
+  saveSearchHistory, 
+  getSearchHistory, 
+  SearchHistoryInput, 
+  getTablesWithCounts 
+} from "../../../../actions/user";
+
+import {
+  getAllNotifications, 
+} from "../../../../actions/notifications";
+
 import AudioWaves from "../AudioWaves/AudioWaves";
 
 import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
@@ -326,12 +342,29 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
   const showModal = useSelector((state) => state.user.showModal);
 
-  const { paramModal, user, showNotification, showAutomation, isWorkBackend,
-    typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
-    globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable,tablesFiltered } = useSelector(
-      (state) => state.user,
-      shallowEqual
-    );
+  const { 
+    paramModal, 
+    user, 
+    // showNotification, 
+    showAutomation, 
+    isWorkBackend,
+    typeContentAutomateSlice, 
+    selectedAutomationDataSlice, 
+    roleAutomateSlice, 
+    selectedAutomateToDeleteSlice,
+    globalSearch, 
+    tables, 
+    tableDataMap, 
+    assetsTable, 
+    contactsTable, 
+    docsTable,
+    tablesFiltered 
+  } = useSelector((state) => state.user, shallowEqual);
+
+
+  const  {
+    showNotification,
+  } = useSelector((state) => state.notifications, shallowEqual);
 
     // console.log('tableDataMap NavbarAdmin', tableDataMap)
 
@@ -1820,8 +1853,19 @@ useEffect(() => {
                 className={styles.profileContainer}
               >
               <div className={styles.profileText}>
-                {user?.nombre?.length >= 23 && <a style={{ width: "auto", fontSize: "15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
-                {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
+                {user?.nombre?.length >= 23 && (
+                  <a style={{ width: "auto", fontSize: "15px" }} 
+                className={styles.pWithTooltip} 
+                data-tooltip={user?.nombre} 
+                onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
+                </a>)}
+                {user?.nombre?.length <= 22 && (
+                  <a 
+                  className={styles.pWithTooltip} 
+                  data-tooltip={user?.nombre} 
+                  onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
+                  </a>
+                  )}
                 <div onClick={(e) => {
                   console.log('Span clicked');
                   e.preventDefault();

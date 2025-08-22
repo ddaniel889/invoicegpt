@@ -11,7 +11,12 @@ const {
 
     updateSubscriptionController,
     deleteSubscriptionController,
-    addSubscriptionController
+    addSubscriptionController,
+
+
+    sendNotification,
+    deleteNotification,
+    // getNotificationsStatusNotViewed
 
 } = require('../controllers/notifications');
 
@@ -19,7 +24,15 @@ const {
 router
 .post('/send-test', sendTestNotification)
 .put('/view-notification',authenticateToken, catchedAsync(updateViewNotification))
-.get('/get-notifications-status-viewed',authenticateToken, catchedAsync(getNotificationsStatusNotViewed))
+.get('/get-notifications-status-viewed', authenticateToken, catchedAsync(getNotificationsStatusNotViewed))
+.post('/get-notifications-status-not-viewed', authenticateToken, catchedAsync(getNotificationsStatusNotViewed))
+
+
+// new
+.post('/send-notification', authenticateToken, catchedAsync(sendNotification))
+.post('/delete-notification', authenticateToken, catchedAsync(deleteNotification))
+
+
 
 .get('/vapidPublicKey', getVapidPublicKey)
 .post("/update-subscription", authenticateToken, updateSubscriptionController)

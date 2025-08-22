@@ -739,10 +739,7 @@ const ChatExplorer = ({
                     return order[a] - order[b];
                   })
                   .map(([group, chatArray]) => {
-                    console.log('sortChat', sortChat)
                     let groupTitle = t("ancient");
-                    console.log('chatArray', chatArray)
-                    console.log('group', group)
                     if (group === 0 || group === "0") groupTitle = t("today");
                     else if (group === 1 || group === "1") groupTitle = t("yesterday");
                     else if (group === "week1") groupTitle = t("thisWeek");

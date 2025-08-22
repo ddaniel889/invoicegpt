@@ -312,7 +312,7 @@
   color: #000000;
 
   svg {
-    fill: red;
+    fill: var(--1e293b-color);
   }
 }
 

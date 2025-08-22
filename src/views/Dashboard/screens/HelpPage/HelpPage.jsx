@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
+import html2pdf from "html2pdf.js";
 import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
@@ -43,6 +44,8 @@ import { Frame, Subscript } from "lucide-react";
 import FirstSteeps from "./FirstSteeps/FirstSteeps";
 import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
 import Subscription from "./Subscription/Subscription";
+import AllCategoryList from "./AllCategoryList/AllCategoryList";
+
 
 const HelpPage = () => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
@@ -53,24 +56,25 @@ const HelpPage = () => {
   const navigate = useNavigate();
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
+  const pdfRef = useRef(null);
 
   const pageAdmin = useMemo(() => {
-    if(location.pathname.includes('/admin')){
+    if (location.pathname.includes('/admin')) {
       return true;
     }
     return false;
   })
-  
+
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
-  
+
   const UpdateHelpCategory = (category) => {
     setSelectedCategory(category);
     navigate(`/help/${category}`);
   }
 
-  
+
   const articles = [
-    
+
     {
       icon: (
         <>
@@ -163,28 +167,28 @@ const HelpPage = () => {
     },
   ];
   const handleScrollTo = (id) => {
-  const element = document.getElementById(id);
-  if (element) {
-    const offset = -100; // Subir 5px
-    const elementPosition = element.getBoundingClientRect().top; // Posición del elemento respecto al viewport
-    const offsetPosition = elementPosition + window.pageYOffset + offset;
+    const element = document.getElementById(id);
+    if (element) {
+      const offset = -100; // Subir 5px
+      const elementPosition = element.getBoundingClientRect().top; // Posición del elemento respecto al viewport
+      const offsetPosition = elementPosition + window.pageYOffset + offset;
 
-    window.scrollTo({
-      top: offsetPosition,
-      behavior: "smooth",
-    });
-  }
-};
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    }
+  };
   const categories = [
     {
       id: "yourAccount",
       name: t("yourAccount"),
       articles: [
-        { title: t("generalSettings"),id: "generalSettings" },
+        { title: t("generalSettings"), id: "generalSettings" },
         { title: t('profileSettings'), id: "profileSettings" },
-        { title: t("device") , id: "device" },
-        { title: t("speech") , id: "speech" },
-        { title: t("actualPlan") , id: "actualPlan" },
+        { title: t("device"), id: "device" },
+        { title: t("speech"), id: "speech" },
+        { title: t("actualPlan"), id: "actualPlan" },
         { title: t("Workspace"), id: "Workspace" },
         { title: t("teamRolsAndAccess"), id: "teamRolsAndAccess" },
         { title: t("invite"), id: "invite" },
@@ -308,30 +312,30 @@ const HelpPage = () => {
         return { ...category, articles: filteredArticles };
       }
 
-      return null; 
+      return null;
     })
-    .filter(Boolean); 
-const [selectedSubCategory, setSelectedSubCategory] = useState(null);
+    .filter(Boolean);
+  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
-    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     workflows: (
-      <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
+      <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />
     ),
     agents: (
-      <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
+      <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />
     ),
     docs: (
-      <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>
+      <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />
     ),
     activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
-    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory}/>,
+    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
   };
 
   useEffect(() => {
@@ -349,19 +353,105 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     () => {
       const translationId = localStorage.getItem("translationId");
       document.title = `${translationId?.replace(translationId
-          ?.slice(translationId?.length - 3, translationId?.length),'GPT')
-          ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t('helpCenter')}`;
-    },[]
+        ?.slice(translationId?.length - 3, translationId?.length), 'GPT')
+        ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t('helpCenter')}`;
+    }, []
   )
   const selectedCategoryData = categories.find(cat => cat.id === selectedCategory);
   const selectedArticle = articles.find(
     article => article.title === selectedCategoryData?.name
   );
-  
+
+
+  const handleDownload = async () => {
+    try {
+      if (!pdfRef.current) return;
+
+      const node = pdfRef.current;
+
+      const elementWidth = Math.max(
+        node.scrollWidth,
+        node.clientWidth,
+        node.offsetWidth
+      );
+      const elementHeight = Math.max(
+        node.scrollHeight,
+        node.clientHeight,
+        node.offsetHeight
+      );
+
+      // Compute a safe scale to avoid exceeding browser canvas limits
+      const MAX_CANVAS_DIMENSION = 16384; // common browser limit
+      const maxDim = Math.max(elementWidth, elementHeight);
+      const scale = Math.min(1, Math.max(0.1, MAX_CANVAS_DIMENSION / Math.max(1, maxDim)));
+
+      console.log("pdf node size:", { elementWidth, elementHeight, scale });
+
+      // Clone the node to avoid issues with floats/transforms/overflow
+      const clone = node.cloneNode(true);
+      clone.style.position = "fixed";
+      clone.style.left = "0px";
+      clone.style.top = "0px";
+      clone.style.width = `${elementWidth}px`;
+      clone.style.maxWidth = "none";
+      clone.style.background = "#ffffff";
+      clone.style.zIndex = "-1";
+      clone.style.opacity = "1";
+      clone.style.transform = "none";
+      clone.style.float = "none";
+      document.body.appendChild(clone);
+
+      const options = {
+        margin: [10, 10, 10, 10],
+        filename: "help-center.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale,
+          useCORS: true,
+          allowTaint: true,
+          foreignObjectRendering: true,
+          backgroundColor: "#ffffff",
+          letterRendering: true,
+          scrollX: 0,
+          // Use negative window scroll to avoid cropping when page is scrolled
+          scrollY: -window.scrollY,
+          windowWidth: Math.max(
+            clone.scrollWidth || elementWidth,
+            document.documentElement.clientWidth
+          ),
+          windowHeight: Math.max(
+            clone.scrollHeight || elementHeight,
+            document.documentElement.clientHeight
+          ),
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] },
+      };
+
+      // Ensure images inside the node are loaded before rendering
+      const images = Array.from(clone.querySelectorAll("img"));
+      await Promise.all(
+        images.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((res) => {
+                img.onload = img.onerror = res;
+              })
+        )
+      );
+
+      await html2pdf().set(options).from(clone).save();
+
+      // Cleanup clone
+      document.body.removeChild(clone);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+    }
+  }
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
-      <div className={styles.HelpPageContent}>
+      <div className={styles.HelpPageContent} >
         <h2>
           <HelpIcon /> {t("helpCenter")}
         </h2>
@@ -384,36 +474,65 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
                 className={styles.searchContainerIcon}
               />
             </SearchIconWithIcon>
-          {searchTerm && isFocused && filteredCategories.length > 0 && (
-            <div className={styles.recomendQuestions}>
-              {filteredCategories.map((category, index) => (
-                <div key={index} className={styles.recommendationItem}>
-                  {category.articles.map((article, articleIndex) => (
-                    <div
-                      key={articleIndex}
-                      onMouseDown={() => {
-                        navigate(`${baseHelpPath}/${category.id}`);
-                        setSelectedCategory(category.id);
-                        // 👇 Aquí va el setTimeout con handleScrollTo
-                        setTimeout(() => {
-                          handleScrollTo(article.id);
-                        }, 100);
-                      }}
-                      className={styles.articleItem}
-                    >
-                      <div>
-                        <p>
-                          <strong>{category.name}</strong>
-                        </p>
-                        <span>{article.title}</span>
+            {searchTerm && isFocused && filteredCategories.length > 0 && (
+              <div className={styles.recomendQuestions}>
+                {filteredCategories.map((category, index) => (
+                  <div key={index} className={styles.recommendationItem}>
+                    {category.articles.map((article, articleIndex) => (
+                      <div
+                        key={articleIndex}
+                        onMouseDown={() => {
+                          navigate(`${baseHelpPath}/${category.id}`);
+                          setSelectedCategory(category.id);
+                          // 👇 Aquí va el setTimeout con handleScrollTo
+                          setTimeout(() => {
+                            handleScrollTo(article.id);
+                          }, 100);
+                        }}
+                        className={styles.articleItem}
+                      >
+                        <div>
+                          <p>
+                            <strong>{category.name}</strong>
+                          </p>
+                          <span>{article.title}</span>
+                        </div>
+                        <Arrow />
                       </div>
-                      <Arrow />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div onClick={handleDownload}>
+            download here
+          </div>
+          <div 
+         
+          style={{
+            position: "relative",
+            width: "100%",
+            backgroundColor: "red",
+            float: "right",
+          }}
+          >
+            {/* <SubcategoriesList
+              subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
+              onSelectSubCategory={SelectedSubCategory}
+              selectedCategoryName={categories.find(cat => cat.id === selectedCategory)?.name || ""}
+              article={articles.find(article => article.title === categories.find(cat => cat.id === selectedCategory)?.name)}
+              icon={selectedArticle?.icon}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+              handleScrollTo={handleScrollTo}
+            /> */}
+            <AllCategoryList
+             ref={pdfRef} 
+            //  setSelectedCategory={setSelectedCategory}
+              />
+
+              ---
           </div>
         </div>
         {!selectedCategory ? (
@@ -442,16 +561,16 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
           </div>
         ) : (
           <div className={styles.selectedCategoryContainer}>
-            <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory}/>
+            <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
             <div className={styles.categoryArticles}>
               {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
             </div>
-            <SubcategoriesList 
+            <SubcategoriesList
               subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
               onSelectSubCategory={SelectedSubCategory}
               selectedCategoryName={categories.find(cat => cat.id === selectedCategory)?.name || ""}
               article={articles.find(article => article.title === categories.find(cat => cat.id === selectedCategory)?.name)}
-              icon={selectedArticle?.icon} 
+              icon={selectedArticle?.icon}
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               handleScrollTo={handleScrollTo}

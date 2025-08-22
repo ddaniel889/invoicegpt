@@ -1,6 +1,10 @@
   
 import { createSlice } from "@reduxjs/toolkit";
-import { deleteNotification, getAllNotifications, seenNotification } from "../actions/user";
+import { 
+  deleteNotification, 
+  getAllNotifications, 
+  seenNotification 
+} from "../actions/notifications";
 const countUnseen = (notifications) => {
   let count = 0;
   for (const n of notifications) {
@@ -21,11 +25,24 @@ const notificationsSlice = createSlice({
     unseenCount: 0,
     loading: false,
     error: null,
+
+    showNotification: {},
+    countNotificationNoViewed: 0,
+    totalNotification: 0,
   },
   reducers: {
     clearNotifications: (state) => {
       state.notifications = [];
       state.totalNotifications = 0;
+    },
+    setNotification: (state, action) => {
+      state.showNotification = action.payload;
+    },
+    setNotificationNotViewed: (state, action) => {
+      state.countNotificationNoViewed = action.payload;
+    },
+    setTotalNotification: (state, action) => {
+      state.totalNotification = action.payload;
     },
   },
   
@@ -95,6 +112,10 @@ const notificationsSlice = createSlice({
   },
 });
 
-export const { clearNotifications } = notificationsSlice.actions;
+export const { 
+  clearNotifications,
+  setTotalNotification,
+  setNotification,
+} = notificationsSlice.actions;
 
 export default notificationsSlice.reducer;

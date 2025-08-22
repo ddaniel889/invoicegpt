@@ -22,7 +22,7 @@ const arrayRoutes = [
 const PanelTemplateWrapper = (({ children, ...props }) => {
     const location = useLocation();
     const { t } = useTranslation(["dashboard", "ChatView"]);
-    const { countNotificationNoViewed } = useSelector((state) => state.user);
+    const { countNotificationNoViewed } = useSelector((state) => state.notifications);
 
     const useMatchedBaseRoute = (pathname) => {
 
