@@ -4,7 +4,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: var(--db-background);
+  background-color: var(--f5-background);
   transform: translate(-50%, -50%);
   z-index: 5;
   -webkit-transform: translate(-50%, -50%);
@@ -13,6 +13,7 @@
   -o-transform: translate(-50%, -50%);
   overflow-x: hidden;
   overflow-y: auto;
+  
 
   animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards;
@@ -59,7 +60,7 @@
   position: sticky;
   top: 0px;
   z-index: 1;
-  background: var(--db-background);
+  background: var(--f5-background);
 }
 
 .modalTemplateInfo {
@@ -205,5 +206,5 @@
 }
 
 .popupContentContainer{
-  background-color: var(--db-background);
+  background-color: var(--f5-background);
 }
