@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './Device.module.css';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/user';
+import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/notifications';
 
 
 import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';

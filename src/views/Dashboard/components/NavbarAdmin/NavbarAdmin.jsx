@@ -24,7 +24,7 @@ import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
 import { menuOptions } from "./menuOptions.js";
 import UserProfileMenuV2 from "./UserProfileMenuV2";
 
-import { setNotification } from "@src/actions/notifications";
+import { setNotification } from "@src/slices/notificationsSlices";
 import { MdLightMode } from "react-icons/md";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";

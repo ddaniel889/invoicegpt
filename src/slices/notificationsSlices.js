@@ -113,6 +113,7 @@ const notificationsSlice = createSlice({
 });
 
 export const { 
+  setNotificationNotViewed,
   clearNotifications,
   setTotalNotification,
   setNotification,

@@ -407,7 +407,7 @@ export const {
   setFirstTimeAssets,
   setDocsTableLength,
   setFirstTimeDocs,
-  setNotificationNotViewed,
+  
   setShowModal,
   setQuestion,
   setFatherNewBill,

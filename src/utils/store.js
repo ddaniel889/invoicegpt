@@ -4,7 +4,7 @@ import automateSlices from '../slices/automateSlices';
 import scalewaySlices from '../slices/scalewaySlices';
 import contactsSlices from '../slices/contactsSlices';
 import assetsSlices from '../slices/assetsSlices';
-import notificationsSlices from '../slices/notificationsSlice';
+import notificationsSlices from '../slices/notificationsSlices';
 import userSlices from '../slices/userSlices';
 import docsSlices from '../slices/docsSlices';
 import chatSlices from '../slices/chatSlices';

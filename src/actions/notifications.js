@@ -94,24 +94,26 @@ export const getAllNotifications = createAsyncThunk(
       }
     }
   );
-  // export const getAllNotificationsNotViewed = createAsyncThunk(
-  //   "user/getAllNotificationsNotViewed",
-  //   async (
-  //     _,
-  //     { rejectWithValue, dispatch }
-  //   ) => {
-  //     try {
-  //       const res = await getNotificationsViewed()
-  //       dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
-  //       return {
-  //         success: true,
-  //       };
-  //     } catch (error) {
-  //       console.error("Error fetching user automations:", error);
+
+
+  export const getAllNotificationsNotViewed = createAsyncThunk(
+    "user/getAllNotificationsNotViewed",
+    async (
+      _,
+      { rejectWithValue, dispatch }
+    ) => {
+      try {
+        // const res = await getNotificationsViewed()
+        // dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
+        return {
+          success: true,
+        };
+      } catch (error) {
+        console.error("Error fetching user automations:", error);
   
-  //     }
-  //   }
-  // );
+      }
+    }
+  );
 
 
 
