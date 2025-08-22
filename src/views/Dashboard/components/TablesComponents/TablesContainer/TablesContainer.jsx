@@ -87,12 +87,12 @@ export default function TablesContainer ({
 
   
   //tableDataMap es un objeto con los datos de las tablas pasalo a un array 
-  console.log('tableDataMap', tableDataMap)
+  // console.log('tableDataMap', tableDataMap)
   let tableDataMapArray = Object.values(tableDataMap);
-  console.log('tableDataMapArray sin filtrado', tableDataMapArray)
+  // console.log('tableDataMapArray sin filtrado', tableDataMapArray)
   tableDataMapArray = tableDataMapArray.map(table => {
     return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]}  ).filter(table => table?.main === true);
-    console.log('tableDataMapArray', tableDataMapArray)
+    // console.log('tableDataMapArray', tableDataMapArray)
 
     if(id){
       tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)

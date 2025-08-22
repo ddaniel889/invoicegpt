@@ -391,9 +391,9 @@
 }
 
 .currentDayCell {
-	background: var(--_073f31-color);
+	background: var(--_16c0982e-background);
+    color: var(--009f7a-color);
 	border-radius: 6px;
-	color: var(--16C097-fille);
 	cursor: pointer;
 	width: 25px !important;
 	height: 25px !important;

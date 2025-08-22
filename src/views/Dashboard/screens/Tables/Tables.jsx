@@ -26,6 +26,7 @@ import { TableStatsComponent } from "../../components/TablesComponents/TableStat
 import useTables from "../../../../hooks/useTables";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { useSelector } from "react-redux";
+import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
 
 
 
@@ -154,10 +155,14 @@ const Tables = () => {
     setState,
     handleTableAccessPermitTypeUpdate,
     handleUpdateTable,
-    createAssetVariables
+    createAssetVariables,
+    deleteParameterDB,
+    showDeleteTableModalParameter,
+    setShowDeleteTableModalParameter
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
+  const { user } = useSelector((state) => state.user);
 
   useEffect(() => {
     if(tableView?.title === "tableView" && (tableView?.assetVariablesDefault?.length == 0 || !(tableView?.assetVariablesDefault ))){
@@ -582,6 +587,7 @@ const Tables = () => {
               setShowPopupNewAsset(boolean);
             }}
             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameter}
             tableId={currentTableId}
             tableType={currentTableType}
             showPopupNewAsset={showPopupNewAsset}
@@ -643,6 +649,18 @@ const Tables = () => {
           setState={setState}
           tableId={currentTableId}
           initialParameterType={initialParameterType}
+        />
+      )}
+
+{showDeleteTableModalParameter && (
+      <DeleteChatAgents
+          user={user}
+          variant={'confirm'}
+          type={'parameterGlobal'}
+          parametersGlobals={tableView?.variables || []}
+          deleteParameterDB={deleteParameterDB}
+          showDeleteTableModal={showDeleteTableModalParameter}
+          setShowDeleteTableModal={setShowDeleteTableModalParameter}
         />
       )}
 

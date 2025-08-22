@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 
-import { setNotification } from "@src/actions/user";
+import { setNotification } from "@src/actions/notifications";
 
 import { filterImageGpt } from "@src/actions/automate";
 

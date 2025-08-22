@@ -13,7 +13,7 @@ import { ReactComponent as HouseContainer } from "../../assets/blackHouse.svg";
 import FolderClosed from "../../assets/folderClosed.svg";
 import Button from "../Button/Button";
 
-import { setNotification } from "@src/actions/user";
+import { setNotification } from "@src/actions/notifications";
 import { getUserFiles } from "../../../../actions/scaleway";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";

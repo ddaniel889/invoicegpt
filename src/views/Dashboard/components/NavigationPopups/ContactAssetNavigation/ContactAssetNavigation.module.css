@@ -271,9 +271,11 @@ display: flex;
 .expandableContainer {
     width: 100%;
   overflow: hidden;
+  display: none;
   transition: max-height 1s ease; /* Animación suave si querés */
    max-height: 0px; /* Comienza colapsado */
    pointer-events: auto;
+   background: var(--db-background);
 
   ul{
     padding: 0;
@@ -283,8 +285,14 @@ display: flex;
 }
 
 .searchOpen {
-  max-height: 500px; /* Estimación suficientemente grande */
+  max-height: 700px; /* Estimación suficientemente grande */
   overflow: visible; /* Permite que el contenido se muestre */
+  position: absolute;
+    background: var(--db-background);
+    bottom: 0;
+    margin-bottom: 50px;
+    display: block;
+    min-height: 150px;
 }
 
 .iconParameter{
@@ -525,4 +533,19 @@ display: flex;
   font-style: normal;
   font-weight: 700;
   line-height: 16.9px;
+}
+
+.checkCircleFeatures{
+
+  svg{
+
+    stroke: #10a37f;
+    height: 20px;
+    width: 20px;
+}
+}
+
+.parametersOpacityContainer{
+  opacity: 0.5;
+  pointer-events: none;
 }

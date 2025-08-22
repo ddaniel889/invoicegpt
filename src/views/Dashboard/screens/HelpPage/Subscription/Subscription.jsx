@@ -20,6 +20,7 @@ export default function Subscription({setSelectedCategory}) {
       />
         <div className={styles.SteepCategory}>
   <section id="subscription">
+      <h2>{t('yourAccount')}</h2>
     <p>{t('subscription_description')}</p>
   </section>
 

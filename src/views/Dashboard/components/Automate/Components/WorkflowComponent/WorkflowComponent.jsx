@@ -4,6 +4,7 @@ import styles from './WorkflowComponent.module.css';
 
 import CustomAgent from '../SectionsAutomate/CustomAgent/CustomAgent'
 
+
 import FileInputNotification from '../FileInput/Notification'
 import SaveProcessDocument from '../../../SaveProcessDocument/SaveProcessDocument';
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
@@ -14,6 +15,7 @@ import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
 import SelectInfoToProcessWorkflow from '../SelectInfoToProcessWorkflow/SelectInfoToProcessWorkflow';
 
 import ConfigDataKey from '../SectionsAutomate/selectInfoToProcces/ConfigDataKey';
+
 
 import HeaderFormsComponent from '../../../HeadersFormsComponent/HeaderFormsComponent';
 import ChatAutomate from '../AutomateCreateIn/ChatAutomate/ChatAutomate';
@@ -48,6 +50,8 @@ import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointC
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 import { useDispatch, useSelector } from 'react-redux';
 import { createAutomation, updateAutomation } from '../../../../../../actions/automate';
+import DataToSync from '../DataToSync/DataToSync';
+import CustomNotify from '../SectionsAutomate/CustomNotify/CustomNotify';
 const WorkflowComponent = ({
   type,
   typeContent,
@@ -71,7 +75,8 @@ const WorkflowComponent = ({
   toggleChatSettings,
   setToggleChatSettings,
   saveConfiguration,
-  cardSelected
+  cardSelected,
+  roleAutomate
 }) => {
   const { t } = useTranslation();
   const [showContent, setShowContent] = useState({
@@ -153,8 +158,8 @@ const WorkflowComponent = ({
       };
     });
   };
-  console.log('saveConfiguration',saveConfiguration)
-  console.log('type',type)
+  console.log('saveConfiguration', saveConfiguration)
+  console.log('type', type)
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
@@ -166,24 +171,24 @@ const WorkflowComponent = ({
           role: 'workflow'
         }
 
-        
-          console.log('guardando workflow',selectedAutomationData)
-          if (user && selectedAutomationData?.id) {
-            dispatch(
-              updateAutomation({
-                automationId: selectedAutomationData?._id,
-                toUpdate: { ...cardSelected, ...selectedAutomationData },
-                userId: user?.id,
-              })
-            );
-          } else if (user) {
-            dispatch(
-              createAutomation({
-                userId: user?.id,
-                email: user?.email,
-                automationData: { ...cardSelected, ...selectedAutomationData },
-              })
-            );
+
+        console.log('guardando workflow', selectedAutomationData)
+        if (user && selectedAutomationData?.id) {
+          dispatch(
+            updateAutomation({
+              automationId: selectedAutomationData?._id,
+              toUpdate: { ...cardSelected, ...selectedAutomationData },
+              userId: user?.id,
+            })
+          );
+        } else if (user) {
+          dispatch(
+            createAutomation({
+              userId: user?.id,
+              email: user?.email,
+              automationData: { ...cardSelected, ...selectedAutomationData },
+            })
+          );
         }
       };
       handleAddAutomation();
@@ -212,11 +217,12 @@ const WorkflowComponent = ({
         }}
         toggleChatSettings={toggleChatSettings}
         setToggleChatSettings={setToggleChatSettings}
+        roleAutomate={roleAutomate}
       />
-hello workflow
+
       {toggleChatSettings == 'setting' ? (
         <>
-          {/* <ConfigDataKey
+          <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowSelectOutputLocation={setShowSelectOutputLocation}
@@ -235,18 +241,30 @@ hello workflow
             setRoleAutomate={setRoleAutomate}
             setSelectedAutomates={setSelectedAutomates}
             selectedAutomates={selectedAutomates}
-            onlyShowConfigDataKey={true}
-          /> */}
+            // onlyShowConfigDataKey={true}
+          />
 
-          {/* <CustomAgent
+{/* <DataToSync
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
+            typeContent={typeContent}
+            type={type}
+            setShowVariableModal={setShowVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
+          />   */}
+
+
+<CustomAgent
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
             setShowGmailModalAddConnection={handleModalAddConnection}
-          /> */}
+          />
 
-          <SaveProcessDocument
+          
+<SaveProcessDocument
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowCategory={setShowCategory}
@@ -258,18 +276,26 @@ hello workflow
             showVariableModal={showVariableModal}
             setShowVariableModal={setShowVariableModal}
           />
-          <FileInputNotification
+
+<CustomNotify
+        showContent={showContent.info7}
+        handleConfigurationChange={handleConfigurationChange}
+        configuration={configuration}
+        formAutomateContainerRef={formAutomateContainerRef}
+        setShowCategory={setShowCategory}
+        setShowGmailModalAddConnection={handleModalAddConnection}
+      />
+          {/* <FileInputNotification
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
             setShowGmailModalAddConnection={handleModalAddConnection}
-          />
+          /> */}
         </>
       ) :
         (
           <ChatAutomate type={type} configuration={configuration} />
-
         )
       }
     </div>
