@@ -90,8 +90,12 @@ const CreateParameterPopup = ({
   setTypeLocation,
   locationParameter,
   saveParameter,
+  updateParameter,
   tableId,
-  initialParameterType
+  initialParameterType,
+  setInitialParameterType,
+  setCurrentParameter,
+  currentParameter
 }) => {
   const [t] = useTranslation("Contacts");
 
@@ -99,14 +103,14 @@ const CreateParameterPopup = ({
   const [editingTitle, setEditingTitle] = useState(false);
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState(null);
-  const [parameterType, setParameterType] = useState(initialParameterType || "textBox");
+  const [parameterType, setParameterType] = useState(initialParameterType || currentParameter?.type || "textBox");
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [parameterData, setParameterData] = useState({
     name: "",
-    type: "input",
-    value: "",
+    type:"input",
+    value:"",
     value2: "",
     mode: "basic",
     maxMBFiles: 1000000,
@@ -114,11 +118,14 @@ const CreateParameterPopup = ({
     databaseRelationship: t('oneToOne'),
     modeRelationship: "basic",
     currency:{
-      name:"Euro",
-      code:"EUR",
-      symbol:"€"
-    }
+      name: "Euro",
+      code: "EUR",
+      symbol: "€"
+    },
+    ...currentParameter
   });
+
+  console.log("currentParameter", currentParameter);
 
   const handleChange = (eOrObj) => {
     console.log("eOrObj", eOrObj);
@@ -151,6 +158,14 @@ const CreateParameterPopup = ({
       return;
     }
 
+    if (currentParameter) {
+      console.log('parameterData', parameterData)
+      updateParameter({...parameterData, id: currentParameter.id, rowId: currentParameter.rowId, type: parameterType}, tableId);
+      setCurrentParameter(null)
+      setShowCreateParameter(false);
+    } else {
+     
+
     const newParam = {
       ...parameterData,
       subName: "",
@@ -164,7 +179,7 @@ const CreateParameterPopup = ({
       ...prev,
       parameters: [...(prev.parameters || []), newParam],
     }));
-
+    setInitialParameterType(null)
     setShowCreateParameter(false);
 
     setParameterData({
@@ -175,6 +190,8 @@ const CreateParameterPopup = ({
     });
 
     saveParameter(newParam, tableId);
+
+  }
   };
 
   const currenciesOptions = [
@@ -960,7 +977,7 @@ const CreateParameterPopup = ({
                 type={"parameter"}
                 text={t("parameter")}
                 setParameterType={setParameterType}
-                initialParameterType={initialParameterType}
+                initialParameterType={initialParameterType || currentParameter?.type}
               />
             </div>
             <div className={styles.contentParameter}>
@@ -971,7 +988,7 @@ const CreateParameterPopup = ({
                    <input
                      type="text"
                      name="name"
-                     value={parameterData.title}
+                     value={parameterData.name}
                      onChange={handleChange}
                      onBlur={handleTitleSave}
                      onKeyPress={handleTitleKeyPress}
@@ -981,7 +998,7 @@ const CreateParameterPopup = ({
                  ) : (
                    <div className={styles.titleDisplay}>
                      <span className={styles.titleText}>
-                       {parameterData.title || t("parameterTitle")}
+                       {parameterData.name || t("parameterTitle")}
                      </span>
                      <PencilEditIcon 
                        className={styles.editIcon}
