@@ -60,7 +60,8 @@ const Table = ({setSelectedCategory}) => {
       />
         <div className={styles.SteepCategory}>
   <section id="dynamicTables">
- 
+    <h2>{t('dynamic_tables')}</h2>
+    
     <p>{t('dynamic_tables_description')}</p>
 
     <p>{t('tables_as_smart_repositories')}</p>

@@ -25,7 +25,7 @@ const ContactManagement = ({setSelectedCategory}) => {
       />
         <div className={styles.SteepCategory}>
   <section id="agents">
-   
+    <h2>{t('agents')}</h2>
     <p>{t('agents_description')}</p>
     <p>
       {t('agents_require_token')}{' '}

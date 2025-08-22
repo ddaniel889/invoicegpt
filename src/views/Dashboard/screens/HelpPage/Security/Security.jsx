@@ -37,6 +37,8 @@ const Security = ({ setSelectedCategory }) => {
       />
         <div className={styles.SteepCategory}>
           <section id="security">
+          <h2>{t('security')}</h2>
+
             <p>{t('facturagpt_processes_your_data_securely')}</p>
             <p>
               {t('for_more_information_consult')}:{' '}

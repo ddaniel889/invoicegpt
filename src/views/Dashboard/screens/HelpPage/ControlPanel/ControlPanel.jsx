@@ -23,6 +23,7 @@ const ControlPanel = ({setSelectedCategory}) => {
       />
         <div className={styles.SteepCategory}>
   <section id="community">
+      <h2>{t('community')}</h2>
     <p>{t('community_description')}</p>
     <p>{t('ideal_place_to_learn_discover_expand')}</p>
   </section>

@@ -24,7 +24,8 @@ const Transactions = ({setSelectedCategory}) => {
       />
        <div className={styles.SteepCategory}>
   <section id="activity">
-   
+      <h2>{t('system_activity')}</h2>
+    
     <p>{t('system_activity_description')}</p>
     <p>{t('everything_stored_with_date_user_action')}</p>
   </section>
