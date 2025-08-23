@@ -1,54 +1,20 @@
 import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import styles from "../FirstSteeps/FirstSteeps.module.css";
+// import styles from "../FirstSteeps/FirstSteeps.module.css";
+import styles from "../HelpCenter.module.css";
 import { ReactComponent as GreenDotsAppIcon } from "../../../assets/GreenDotsAppIcon.svg";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarningIcon.svg";
-import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as Gmail } from "../../../assets/gmailCircle.svg";
-import { ReactComponent as OutlookCircle } from "../../../assets/outlookCircle.svg";
-import { ReactComponent as DriveCircle } from "../../../assets/driveCircle.svg";
-import { ReactComponent as SharePointCircle } from "../../../assets/sharePointCircle.svg";
-import { ReactComponent as OneDriveCircle } from "../../../assets/oneDriveCircle.svg";
-import { ReactComponent as Droopbox } from "../../../assets/droopbox.svg";
-import { ReactComponent as GestionaEsPubliconNewLogoCircle } from "../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-import { ReactComponent as ExcelCircle } from "../../../assets/excelCircle.svg";
-import { ReactComponent as AgenciaTributariaCircle } from "../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as PdfCircle } from "../../../assets/PdfCircle.svg";
-import { ReactComponent as OdooCircleNew } from "../../../assets/OdooCircleNew.svg";
-import { ReactComponent as A3Circle } from "../../../assets/a3Circle.svg";
-import { ReactComponent as HubSportCircleWhite } from "../../../assets/HubSportCircleWhite.svg";
-import { ReactComponent as Telematel } from "../../../assets/telematel.svg";
-import { ReactComponent as WhatsappCircleWhite } from "../../../assets/WhatsappCircleWhite.svg";
-import { ReactComponent as StripeCircleWhite } from "../../../assets/StripeCircleWhite.svg";
-import { ReactComponent as HoldedCircleWhite } from "../../../assets/HoldedCircleWhite.svg";
-import { ReactComponent as RocketIcon} from "../../../assets/rocketIcon.svg";
+
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as Lockicon } from "../../../assets/LockIconHelp.svg";
+import { ReactComponent as LockiconOpen } from "../../../assets/LockOpenIcon.svg";
+import { ReactComponent as MenuNavigationIcon } from "../../../assets/MenuNavigationIcon.svg";
+import { ReactComponent as AddTag } from "../../../assets/AddTagIcon.svg";
 
 import { useTranslation } from "react-i18next";
+import ParameterNavigation from "../../../components/NavigationPopups/ParameterNavigation/ParameterNavigation";
 const Table = ({setSelectedCategory}) => {
   const { t } = useTranslation("helpPage");
 
- 
-  // const icons = [
-  //   { id: 1, component: <Gmail /> },
-  //   { id: 2, component: <OutlookCircle /> },
-  //   { id: 3, component: <DriveCircle /> },
-  //   { id: 4, component: <SharePointCircle /> },
-  //   { id: 5, component: <OneDriveCircle /> },
-  //   { id: 6, component: <Droopbox /> },
-  //   { id: 7, component: <GestionaEsPubliconNewLogoCircle /> },
-  //   { id: 8, component: <ExcelCircle /> },
-  //   { id: 9, component: <AgenciaTributariaCircle /> },
-  //   { id: 10, component: <PdfCircle /> },
-  //   { id: 11, component: <OdooCircleNew /> },
-  //   { id: 12, component: <A3Circle /> },
-  //   { id: 13, component: <HubSportCircleWhite /> },
-  //   { id: 14, component: <Telematel /> },
-  //   { id: 15, component: <WhatsappCircleWhite /> },
-  //   { id: 16, component: <StripeCircleWhite /> },
-  //   { id: 17, component: <HoldedCircleWhite /> },
-  // ];
   return (
     <div>
       <TemplateArticleHelp
@@ -74,19 +40,24 @@ const Table = ({setSelectedCategory}) => {
       <li>{t('query_classify_edit')}</li>
       <li>{t('connect_elements_metrics')}</li>
     </ul>
-    <p>{t('each_workspace_has_own_tables')}</p>
+    <div className={styles.card}>
+          <GreenExclamationIcon />
+          <div className={styles.cardContent}>
+            <p>{t('each_workspace_has_own_tables')}</p>
+          </div>
+        </div>
   </section>
 
   <section id="accessAndPermissions">
     <h3>{t('access_and_permissions')}</h3>
     <p>{t('you_can_access_tables_via')}</p>
-    <ol className={styles.olstyle}>
+    <ul >
       <li>{t('sidebar_tables')}</li>
       <li>
         {t('shortcut')}: <kbd>⌘+T</kbd> ({t('mac')}) {t('or')} <kbd>Shift+Ctrl+T</kbd> ({t('windows')})
       </li>
       <li>{t('from_chat_with_mentions')}</li>
-    </ol>
+    </ul>
     <p>{t('each_workspace_has_own_tables')}</p>
 
     <div className={styles.textGray}>{t('permissions_by_role')}</div>
@@ -131,52 +102,64 @@ const Table = ({setSelectedCategory}) => {
 
   <section id="tableTypesAndUseCases">
     <h3>{t('table_types_and_use_cases')}</h3>
-    <table className={styles.table}>
-      <thead>
-        <tr>
-          <th>{t('table_type')}</th>
-          <th>{t('main_use')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>{t('assets')}</td>
-          <td>{t('inventory_tracking')}</td>
-        </tr>
-        <tr>
-          <td>{t('contacts')}</td>
-          <td>{t('manage_clients_suppliers')}</td>
-        </tr>
-        <tr>
-          <td>{t('documents')}</td>
-          <td>{t('structure_files_financial')}</td>
-        </tr>
-        <tr>
-          <td>{t('custom_table')}</td>
-          <td>{t('full_flexibility_fields')}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div className={styles.tableWrapper}>
+      <table className={styles.customTable}>
+        <thead>
+          <tr>
+            <th>{t('table_type')}</th>
+            <th>{t('main_use')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{t('assets')}</td>
+            <td>{t('inventory_tracking')}</td>
+          </tr>
+          <tr>
+            <td>{t('contacts')}</td>
+            <td>{t('manage_clients_suppliers')}</td>
+          </tr>
+          <tr>
+            <td>{t('documents')}</td>
+            <td>{t('structure_files_financial')}</td>
+          </tr>
+          <tr>
+            <td>{t('custom_table')}</td>
+            <td>{t('full_flexibility_fields')}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section id="defaultTables">
-    <h3>{t('default_tables')}</h3>
+    <h3 className={styles.textGray}>{t('default_tables')}</h3>
     <p>{t('default_tables_on_workspace_creation')}</p>
     <ul>
-      <li><strong>{t('contacts')}</strong>: {t('manage_key_entities')}</li>
-      <li><strong>{t('assets')}</strong>: {t('control_inventory_products')}</li>
-      <li><strong>{t('documents')}</strong>: {t('classify_and_structure_files')}</li>
+      <li>{t('contacts')}→ {t('manage_key_entities')}</li>
+      <li>{t('assets')}→ {t('control_inventory_products')}</li>
+      <li>{t('documents')}→ {t('classify_and_structure_files')}</li>
     </ul>
     <p>{t('default_tables_essential_for')}</p>
-    <p>{t('tables_update_automatically')}</p>
+      <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        <p>{t('tables_update_automatically')}</p>
+      </div>
+    </div>
   </section>
 
   <section id="customTables">
-    <h3>{t('custom_tables')}</h3>
+    <h3 className={styles.textGray}>{t('custom_tables')}</h3>
     <p>{t('beyond_defaults_create_custom')}</p>
-    <p>{t('structured_contacts_enhance_ia')}</p>
+      <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        <p>{t('structured_contacts_enhance_ia')}</p>
+      </div>
+    </div>
 
-    <div className={styles.textGray}>{t('examples_of_use')}</div>
+    <div className={styles.semibold}>{t('examples_of_use')}</div>
     <ul>
       <li>{t('architectural_plans')}</li>
       <li>{t('technical_sheets')}</li>
@@ -202,10 +185,8 @@ const Table = ({setSelectedCategory}) => {
       <li>{t('query_from_chat_with_at')}</li>
       <li>{t('use_ia_for_reports')}</li>
     </ul>
-  </section>
 
-  <section id="tableOptionsMenu">
-    <h3>{t('table_options_menu')}</h3>
+    <h3 className={styles.textGray}>{t('table_options_menu')}</h3>
     <p>{t('next_to_table_name_youll_find')}</p>
     <ul>
       <li><strong>{t('import')}</strong>: {t('upload_data_from_file')}</li>
@@ -216,18 +197,26 @@ const Table = ({setSelectedCategory}) => {
       <li><strong>{t('add_tag')}</strong>: {t('tag_for_search')}</li>
       <li><strong>{t('delete_table')}</strong>: {t('permanently_delete_table')}</li>
     </ul>
-    <p>{t('tables_update_automatically')}</p>
+     <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        <p>{t('tables_update_automatically')}</p>
+      </div>
+    </div>
   </section>
+
 
   <section id="createNewTableStepByStep">
     <h3>{t('create_new_table_step_by_step')}</h3>
     <ol className={styles.olstyle}>
-      <li>
-        <p>{t('click_new_table_sidebar')}</p>
+      <li >
+        <p className={`${styles.semibold} ${styles.InLine}`}>{t('click_new_table_sidebar')} <MenuNavigationIcon/></p>
       </li>
       <li>
-        <p>{t('choose_table_type')}</p>
+        <p className={styles.semibold}>{t('choose_table_type')}</p>
+        
         <ul>
+          <span>{t("choose_between_default_options")}</span>
           <li>{t('assets_for_products')}</li>
           <li>{t('contacts_for_clients')}</li>
           <li>{t('documents_for_files')}</li>
@@ -235,21 +224,42 @@ const Table = ({setSelectedCategory}) => {
         </ul>
       </li>
       <li>
-        <p>{t('configure_table_visibility')}</p>
+        <p className={styles.semibold}>{t('configure_table_visibility')}</p>
+        <span className={styles.InLine} style={{color:"#6E6E80"}}>
+          <span  className={styles.InLine}><Lockicon/> {t("private_")}</span>
+          <span  className={styles.InLine}><LockiconOpen/>{t("public_")}</span>
+        </span>
         <ul>
-          <li><strong>{t('public')}</strong>: {t('visible_to_all_workspace')}</li>
-          <li><strong>{t('private')}</strong>: {t('visible_only_to_you')}</li>
+          <li><span className={styles.semibold}>{t('public')}</span>: {t('visible_to_all_workspace')}</li>
+          <li><span className={styles.semibold}>{t('private')}</span>: {t('visible_only_to_you')}</li>
+          <li>{t('can_modify_later')}</li>
         </ul>
-        <p>{t('can_modify_later')}</p>
       </li>
       <li>
-        <p>{t('assign_tags_optional')}</p>
+        <p className={styles.semibold}>{t('assign_tags_optional')}</p>
+        <span  className={styles.InLine}><AddTag/>{t('critery_or_utils_notes')}</span>
       </li>
       <li>
-        <p>{t('save_and_start_working')}</p>
+        <p className={styles.semibold}>{t('save_and_start_working')}</p>
+        <ul>
+          <span>
+            { t('create_instruction') }
+          </span>
+          <ul>
+            <li>{t('add_manual') }</li>
+            <li>{t('add_scanned') }</li>
+            <li>{t('add_automated') }</li>
+            <li>{t('add_import') }</li>
+          </ul>
+        </ul>
       </li>
     </ol>
-    <p>{t('only_owner_admin_editor_can_create_public_tables')}</p>
+      <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        <p>{t('only_owner_admin_editor_can_create_public_tables')}</p>
+      </div>
+    </div>
   </section>
 
   <section id="documentsTable">
@@ -275,14 +285,37 @@ const Table = ({setSelectedCategory}) => {
       <li>
         <p>{t('ways_to_add_document')}</p>
         <ul>
-          <li>{t('from_tables_section_upload')}</li>
-          <li>{t('generate_document_via_ia')}</li>
+          <li>{t('from_tables_section_upload')}
+              <span>{t('table_documents_in')}</span>
+          </li>
+          <li>
+            {t('buttom_new_doc')}
+            <ul>
+              <span>{t('from_here_can_upload')}</span>
+              <li>{t('upload_file_manual')}</li>
+              <li>{t('generate_document_via_ia')}</li>
+            </ul>
+          </li>
+          <div className={styles.card}>
+            <GreenExclamationIcon />
+            <div className={styles.cardContent}>
+              <p>
+                {t('visite_agents_chat_to_generate_ia_docs')}
+              </p>
+            </div>
+          </div>
+          
           <li>
             {t('via_automation')}{' '}
-            <a href="https://tudominio.com/ayuda/automatizaciones" target="_blank">
-              {t('help_center')} &gt; {t('help_center_automations')}
-            </a>
           </li>
+          <div className={styles.card}>
+            <GreenExclamationIcon />
+            <div className={styles.cardContent}>
+            <p href="#" target="_blank">
+              {t('help_center')} &gt; {t('help_center_automations') } {t('to_look_configuration')}
+            </p>
+            </div>
+          </div>
         </ul>
       </li>
       <li>{t('select_destination_folder')}</li>
@@ -297,7 +330,7 @@ const Table = ({setSelectedCategory}) => {
       <div className={styles.cardContent}>
         <p>
           {t('learn_more_about_upload')}{' '}
-          <a href="https://tudominio.com/ayuda/documentos" target="_blank">
+          <a href="#" target="_blank">
             {t('help_center')} &gt; {t('help_center_documents')}
           </a>
         </p>
@@ -318,10 +351,8 @@ const Table = ({setSelectedCategory}) => {
       <li>{t('relate_to_documents_assets')}</li>
       <li>{t('automate_flows_based_on')}</li>
     </ul>
-  </section>
-
-  <section id="contactActions">
-    <h3>{t('contact_actions')}</h3>
+ 
+    <h3 className={styles.textGray}>{t('contact_actions')}</h3>
     <p>{t('from_contacts_table_or_individual')}</p>
     <ul>
       <li>{t('edit_delete_contacts')}</li>
@@ -338,32 +369,43 @@ const Table = ({setSelectedCategory}) => {
     <ol className={styles.olstyle}>
       <li>
         <h4>{t('manual_upload')}</h4>
-        <ol className={styles.olstyle}>
-          <li>{t('go_to_tables_contacts_add')}</li>
-          <li>{t('click_new_contact')}</li>
-          <li>{t('fill_main_fields')}</li>
-          <li>{t('add_tags_categories')}</li>
-          <li>{t('add_additional_variables')}</li>
-          <li>{t('save_contact')}</li>
-        </ol>
+          <div className={styles.InLine}>
+            <div className={styles.gptVideo}></div>
+            <div>
+              <ol className={styles.olstyle}>
+                  <li>{t('go_to_tables_contacts_add')}</li>
+                  <li>{t('click_new_contact')}</li>
+                  <li>{t('fill_main_fields')}</li>
+                  <li>{t('add_tags_categories')}</li>
+                  <li>{t('add_additional_variables')}</li>
+                  <li>{t('save_contact')}</li>
+              </ol>
+            </div>
+          </div>
       </li>
       <li>
         <h4>{t('auto_scan_from_documents')}</h4>
-        <p>{t('facturagpt_detects_contact_data')}</p>
-        <p>
-          <a href="https://tudominio.com/ayuda/documentos" target="_blank">
+        <span>{t('facturagpt_detects_contact_data')}</span>
+        <span style={{color: '#10A37F'}}>
+          <a style={{color: '#10A37F'}} href="#" target="_blank">
             {t('help_center')} &gt; {t('help_center_documents')}
           </a>
-        </p>
+        </span>
       </li>
       <li>
         <h4>{t('automated_flows_for_contacts')}</h4>
-        <p>{t('automate_contact_creation')}</p>
-        <p>
-          <a href="https://tudominio.com/ayuda/automatizaciones" target="_blank">
+        <span>{t('automate_contact_creation')}</span>
+        <ul>
+          <li>{t('extract_data_important')}</li>
+          <li>{t('create_new_contact_table')}</li>
+          <li>{t('add_necesary_variable')}</li>
+        </ul>
+        <span>
+          {t('learnind_to_do')}
+          <a style={{color: '#10A37F'}} href="https://tudominio.com/ayuda/automatizaciones" target="_blank">
             {t('help_center')} &gt; {t('help_center_automations')}
           </a>
-        </p>
+        </span>
       </li>
       <li>
         <h4>{t('import_contacts_from_file')}</h4>
@@ -394,7 +436,7 @@ const Table = ({setSelectedCategory}) => {
   </section>
 
   <section id="assetActions">
-    <h3>{t('asset_actions')}</h3>
+    <h3 className={styles.textGray}>{t('asset_actions')}</h3>
     <ul>
       <li>{t('edit_delete_assets')}</li>
       <li>{t('add_tags_categories')}</li>
@@ -412,20 +454,24 @@ const Table = ({setSelectedCategory}) => {
   <section id="createNewAsset">
     <h3>{t('how_to_create_new_asset')}</h3>
     <ol className={styles.olstyle}>
-      <li>
-        <h4>{t('manual_upload')}</h4>
-        <ol className={styles.olstyle}>
-          <li>{t('go_to_tables_assets_add')}</li>
-          <li>{t('click_new_asset')}</li>
-          <li>{t('enter_fields_name_type')}</li>
-          <li>{t('add_tags_variables')}</li>
-          <li>{t('save_asset')}</li>
-        </ol>
-      </li>
+      <div className={styles.InLine}>
+        <div className={styles.gptVideo}></div>
+        <li>
+          <h4>{t('manual_upload')}</h4>
+          <ol className={styles.olstyle}>
+            <li>{t('go_to_tables_assets_add')}</li>
+            <li>{t('click_new_asset')}</li>
+            <li>{t('enter_fields_name_type')}</li>
+            <li>{t('add_tags_variables')}</li>
+            <li>{t('save_asset')}</li>
+          </ol>
+        </li>
+      </div>
       <li>
         <h4>{t('scan_from_documents')}</h4>
         <p>
-          <a href="https://tudominio.com/ayuda/documentos" target="_blank">
+          {t('facturaGtp_detected_active')}
+          <a style={{color: '#10A37F'}} href="#" target="_blank">
             {t('help_center')} &gt; {t('help_center_documents')}
           </a>
         </p>
@@ -433,7 +479,8 @@ const Table = ({setSelectedCategory}) => {
       <li>
         <h4>{t('automated_flows')}</h4>
         <p>
-          <a href="https://tudominio.com/ayuda/automatizaciones" target="_blank">
+          {t('automatize_creation')}
+          <a style={{color: '#10A37F'}} href="#" target="_blank">
             {t('help_center')} &gt; {t('help_center_automations')}
           </a>
         </p>
@@ -454,27 +501,39 @@ const Table = ({setSelectedCategory}) => {
   <section id="tableVisibility">
     <h3>{t('table_visibility')}</h3>
     <ul>
-      <li><strong>{t('public')}</strong>: {t('visible_to_all_members')}</li>
-      <li><strong>{t('private')}</strong>: {t('visible_only_to_you_or_invited')}</li>
+      <li><span className={styles.semibold}>{t('public')}</span >→ {t('visible_to_all_members')}</li>
+      <li><span className={styles.semibold}>{t('private')}</span >→ {t('visible_only_to_you_or_invited')}</li>
     </ul>
-    <p>{t('if_workspace_published_community')}</p>
+     <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        
+        <p>{t('if_workspace_published_community')}</p>
+        
+      </div>
+    </div>
   </section>
 
   <section id="importExportData">
     <h3>{t('import_export_data')}</h3>
     <ul>
-      <li><strong>{t('import')}</strong>: {t('from_csv_excel_google_sheets_api')}</li>
-      <li><strong>{t('export')}</strong>: {t('download_csv_excel')}</li>
-      <li><strong>{t('automation')}</strong>: {t('keep_tables_synced_with_crms')}</li>
+      <li><span className={styles.semibold}>{t('import')}</span >: {t('from_csv_excel_google_sheets_api')}</li>
+      <li><span className={styles.semibold}>{t('export')}</span >: {t('download_csv_excel')}</li>
+      <li><span className={styles.semibold}>{t('automation')}</span >: {t('keep_tables_synced_with_crms')}</li>
     </ul>
-    <p>{t('remember_connect_table_with_automations')}</p>
+    <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>        
+        <p>{t('remember_connect_table_with_automations')}</p>
+      </div>
+    </div>
   </section>
 
   <section id="variablesTypesAndBestPractices">
     <h3>{t('variables_types_and_best_practices')}</h3>
     <p>{t('variables_are_the_base')}</p>
 
-    <div className={styles.textGray}>{t('what_are_variables_for')}</div>
+    <div className={styles.semibold}>{t('what_are_variables_for')}</div>
     <ul>
       <li>{t('customize_visible_fields')}</li>
       <li>{t('automate_flows_conditions')}</li>
@@ -483,81 +542,43 @@ const Table = ({setSelectedCategory}) => {
       <li>{t('feed_chat_responses_with_at')}</li>
     </ul>
 
-    <h4>{t('types_of_variables')}</h4>
+    <p className={styles.semibold}>{t('types_of_variables')}</p>
     <ul>
       <li>
-        <strong>{t('global_variables')}</strong>: {t('columns_added_to_table')}
+        <span className={styles.semibold}>{t('global_variables')}</span>: {t('columns_added_to_table')}
         <ul>
-          <li>{t('example_add_proveedor_column')}</li>
           <li>{t('managed_from_table_config')}</li>
           <li>{t('used_for_filters_conditions')}</li>
+          <li>{t('example_add_proveedor_column')}</li>
         </ul>
       </li>
       <li>
-        <strong>{t('per_record_variables')}</strong>: {t('values_entered_per_row')}
+        <span className={styles.semibold}>{t('per_record_variables')}</span >: {t('values_entered_per_row')}
       </li>
     </ul>
 
     <div className={styles.textGray}>{t('where_are_variables_used')}</div>
     <ul>
-      <li><strong>{t('contacts')}</strong>: {t('variables_contacts_examples')}</li>
-      <li><strong>{t('assets')}</strong>: {t('variables_assets_examples')}</li>
-      <li><strong>{t('documents')}</strong>: {t('variables_documents_examples')}</li>
-      <li><strong>{t('custom_tables')}</strong>: {t('variables_custom_tables_examples')}</li>
+      <span>{t('var_can_add_and_use_in')}</span>
+      <li><span className={styles.semibold}>→{t('contacts')}</span>: {t('variables_contacts_examples')}</li>
+      <li><span className={styles.semibold}>→{t('assets')}</span>: {t('variables_assets_examples')}</li>
+      <li><span className={styles.semibold}>→{t('documents')}</span>: {t('variables_documents_examples')}</li>
+      <li><span className={styles.semibold}>→{t('custom_tables')}</span>: {t('variables_custom_tables_examples')}</li>
     </ul>
   </section>
 
   <section id="availableVariableTypes">
-    <h3>{t('available_variable_types')}</h3>
+    <h3 className={styles.textGray}>{t('available_variable_types')}</h3>
     <div className={styles.variableTypesGrid}>
-      <div>{t('text')}</div>
-      <div>{t('number')}</div>
-      <div>{t('amount')}</div>
-      <div>{t('unit_of_measure')}</div>
-      <div>{t('percentages')}</div>
-      <div>{t('emails')}</div>
-      <div>{t('urls')}</div>
-      <div>{t('phones')}</div>
-      <div>{t('date')}</div>
-      <div>{t('time')}</div>
-      <div>{t('datetime')}</div>
-      <div>{t('duration')}</div>
-      <div>{t('rich_text')}</div>
-      <div>{t('html')}</div>
-      <div>{t('tags')}</div>
-      <div>{t('array')}</div>
-      <div>{t('object')}</div>
-      <div>{t('expression')}</div>
-      <div>{t('multiple_files')}</div>
-      <div>{t('voice_recorder')}</div>
-      <div>{t('checklist')}</div>
-      <div>{t('json')}</div>
-      <div>{t('xml')}</div>
-      <div>{t('currency')}</div>
-      <div>{t('uuid')}</div>
-      <div>{t('qr')}</div>
-      <div>{t('barcode')}</div>
-      <div>{t('digital_signature')}</div>
-      <div>{t('coordinates')}</div>
-      <div>{t('map')}</div>
-      <div>{t('status')}</div>
-      <div>{t('contact_selector')}</div>
-      <div>{t('asset_selector')}</div>
-      <div>{t('language')}</div>
-      <div>{t('location')}</div>
-      <div>{t('dimensions')}</div>
-      <div>{t('dataset')}</div>
-      <div>{t('image')}</div>
-      <div>{t('video')}</div>
-      <div>{t('audio')}</div>
-      <div>{t('color')}</div>
-      <div>{t('password')}</div>
-      <div>{t('rating')}</div>
+      <ParameterNavigation 
+        FunctionsValidation={false}
+      />
     </div>
   </section>
 
   <section id="howToAddVariables">
-    <h3>{t('how_to_add_variables')}</h3>
+    <h3 className={styles.textGray}>{t('how_to_add_variables')}</h3>
+    <span>{t('can_add_variables_fast_shape')}</span>
     <ol className={styles.olstyle}>
       <li>
         <h4>{t('from_record_view')}</h4>
@@ -577,18 +598,23 @@ const Table = ({setSelectedCategory}) => {
           <li>{t('use_commands_add_variable')}</li>
           <li>{t('ia_suggests_variables')}</li>
           <li>{t('confirm_save_interactive')}</li>
+          <li>{t('applied_automatically')}</li>
         </ol>
-        <p>{t('applied_automatically')}</p>
       </li>
       <li>
         <h4>{t('via_automated_flows')}</h4>
-        <p>{t('automate_creation_update')}</p>
-        <p>
-          <a href="https://tudominio.com/ayuda/automatizaciones" target="_blank">
+        <p>{t('automate_creation_update')}
+          <a href="#" style={{color:"#10A37F"}} target="_blank">
             {t('help_center')} &gt; {t('help_center_automations')}
-          </a>
-        </p>
-        <p>{t('contact_sales_for_advanced')}</p>
+          </a></p>
+      
+
+         <div className={styles.card}>
+          <GreenExclamationIcon />
+          <div className={styles.cardContent}>        
+            <p>{t('contact_sales_for_advanced')}</p>
+          </div>
+        </div>
       </li>
       <li>
         <h4>{t('from_table_settings_global_variable')}</h4>
@@ -606,42 +632,67 @@ const Table = ({setSelectedCategory}) => {
     <h3>{t('data_table_relationships')}</h3>
     <p>{t('relationships_allow_connect')}</p>
 
-    <h4>{t('types_of_relationships')}</h4>
+    <h4 className={styles.textGray}>{t('types_of_relationships')}</h4>
     <ul>
-      <li><strong>1:1</strong>: {t('one_to_one_description')}</li>
-      <li><strong>1:N</strong>: {t('one_to_many_description')}</li>
-      <li><strong>N:N</strong>: {t('many_to_many_description')}</li>
+      <li><span className={styles.semibold}>1:1</span>: {t('one_to_one_description')}</li>
+      <li><span className={styles.semibold}>1:N</span>: {t('one_to_many_description')}</li>
+      <li><span className={styles.semibold}>N:N</span>: {t('many_to_many_description')}</li>
+      <p>{t('example_one_to_many')}</p>
     </ul>
-    <p>{t('example_one_to_many')}</p>
 
-    <h4>{t('relationships_between_global_variables')}</h4>
+    <h4 className={styles.textGray}>{t('relationships_between_global_variables')}</h4>
     <p>{t('link_columns_between_tables')}</p>
     <ul>
-      <li><strong>{t('example1')}</strong>: {t('example1_description')}</li>
-      <li><strong>{t('example2')}</strong>: {t('example2_description')}</li>
+      <li>
+        <span className={styles.semibold}>{t('example1')}</span >
+        <ul>
+          <li>
+          {t('example1_description')}
+          </li>
+          <li>
+          {t('example1_subdescription')}
+          </li>
+        </ul>
+      </li>
+        <li>
+          <span className={styles.semibold}>
+          {t('example2')}
+          </span>
+          <ul>
+            <li>{t('example2_description')}</li>
+            <li>{t('example2_subdescription')}</li>
+          </ul>
+        </li>
     </ul>
   </section>
 
   <section id="createRelationshipFromChat">
-    <h3>{t('create_relationship_from_chat')}</h3>
-    <p>{t('use_mentions_with_at')}</p>
-    <pre>@{t('invoices')}.Email = @{t('contacts')}.Email</pre>
-    <pre>@{t('maintenance')}.ActivoID = @{t('inventory')}.ActivoID</pre>
+    <h3 className={styles.textGray}>{t('create_relationship_from_chat')}</h3>
+    <div>
+      <p>{t('use_mentions_with_at')}</p>
+      <p>@Factura.Email = @Contactos.Email @Mantenimiento.ActivoID = @Inventario.ActivoID</p>
+    </div>
+
+    <div className={styles.gptVideo}></div>
+
   </section>
 
   <section id="createRelationshipFromTables">
-    <h3>{t('create_relationship_from_tables')}</h3>
+    <h3 className={styles.textGray}>{t('create_relationship_from_tables')}</h3>
     <ol className={styles.olstyle}>
-      <li>{t('go_to_tables_select_table_add_relation')}</li>
+      <li>{t('go_to')}<em>{t('go_to_tables_select_table_add_relation')}</em></li>
       <li>{t('define_relation_type')}</li>
       <li>{t('select_other_table_variable')}</li>
       <li>{t('save_relation_appears')}</li>
     </ol>
+    <div className={styles.gptVideo}></div>
+
   </section>
 
   <section id="advancedFunctionsWithIA">
-    <h3>{t('advanced_functions_with_ia')}</h3>
+    <h3>{t('advanced_functions_with_ia_and_best_practices')}</h3>
     <ul>
+    <h3 className={styles.textGray}>{t('advanced_functions_with_ia')}</h3>
       <li>{t('table_ia_query_natural_language')}</li>
       <li>{t('auto_generation_from_documents')}</li>
       <li>{t('smart_summaries_ask_ia')}</li>
@@ -650,9 +701,9 @@ const Table = ({setSelectedCategory}) => {
   </section>
 
   <section id="bestPracticesAndUsageTips">
-    <h3>{t('best_practices_and_usage_tips')}</h3>
-    <div className={styles.textGray}>{t('table_structure_and_setup')}</div>
+    <h3 className={styles.textGray}>{t('best_practices_and_usage_tips')}</h3>
     <ul>
+    <span className={styles.semibold}>{t('table_structure_and_setup')}</span>
       <li>{t('define_structure_with_globals')}</li>
       <li>{t('use_clear_names_no_spaces')}</li>
       <li>{t('use_dropdowns_tags_colors')}</li>
@@ -660,35 +711,41 @@ const Table = ({setSelectedCategory}) => {
       <li>{t('use_date_variables_for_tracking')}</li>
     </ul>
 
-    <div className={styles.textGray}>{t('automation_operational_intelligence')}</div>
     <ul>
+    <span className={styles.semibold}>{t('automation_operational_intelligence')}</span>
       <li>{t('use_variables_as_conditions')}</li>
       <li>{t('relate_variables_between_tables')}</li>
       <li>{t('activate_classification_automations')}</li>
       <li>{t('leverage_chat_with_ia')}</li>
     </ul>
 
-    <div className={styles.textGray}>{t('document_management_analysis')}</div>
     <ul>
+    <span className={styles.semibold}>{t('document_management_analysis')}</span>
       <li>{t('attach_relevant_files')}</li>
       <li>{t('query_key_metrics')}</li>
       <li>{t('visualize_patterns_history')}</li>
     </ul>
 
-    <div className={styles.textGray}>{t('data_maintenance_consistency')}</div>
     <ul>
+    <span className={styles.semibold}>{t('data_maintenance_consistency')}</span>
       <li>{t('periodic_import_export')}</li>
       <li>{t('connect_to_external_sources')}</li>
       <li>{t('review_duplicates_standardize')}</li>
     </ul>
 
-    <div className={styles.textGray}>{t('access_visibility')}</div>
     <ul>
-      <li>{t('configure_visibility_sensitive')}</li>
+    <span className={styles.semibold}>{t('access_visibility')}</span>
+      <li>
+        {t('configure_visibility_sensitive')}
+        <ul>
+          <li>{t('public_share_data')}</li>
+          <li>{t('private_sensible_data')}</li>
+        </ul>
+        </li>
     </ul>
 
-    <div className={styles.textGray}>{t('advanced_customization')}</div>
     <ul>
+    <span className={styles.semibold}>{t('advanced_customization')}</span>
       <li>{t('create_custom_tables_fields')}</li>
       <li>{t('add_any_variable_type')}</li>
       <li>{t('create_dynamic_filters')}</li>

@@ -6,15 +6,17 @@ import styles from "./HelpPage.module.css";
 import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
 import KIcon from "../../assets/KIcon.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
-import { ReactComponent as SettingGreenIcon } from "../../assets/SettingGreenIcon.svg";
-import { ReactComponent as TeamWithHearthGreenIcon } from "../../assets/TeamWithHearthGreenIcon.svg";
-import { ReactComponent as GreenDotsAppIcon } from "../../assets/GreenDotsAppIcon.svg";
-import { ReactComponent as GreenFolderIcon } from "../../assets/GreenFolderIcon.svg";
-import { ReactComponent as ContactsGreenIcon } from "../../assets/ContactsGreenIcon.svg";
-import { ReactComponent as AssetsGreenIcon } from "../../assets/AssetsGreenIcon.svg";
-import { ReactComponent as TransactionsGreenIcon } from "../../assets/TransactionsGreenIcon.svg";
-import { ReactComponent as ControlPanelGreenIcon } from "../../assets/ControlPanelGreenIcon.svg";
-import { ReactComponent as SecurityGreenIcon } from "../../assets/SecurityGreenIcon.svg";
+import { ReactComponent as ControlPanelIcon } from "../../assets/ControlPanelIcon.svg";
+import { ReactComponent as WebNewsOportunityIcon } from "../../assets/WebNewsOportunityIcon.svg";
+import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
+import { ReactComponent as BlackProfileIcon } from "../../assets/BlackProfileIcon.svg";
+import { ReactComponent as ManagementIcon } from "../../assets/ManagementIcon.svg";
+import { ReactComponent as SpeechAndAccesibilityIcon } from "../../assets/SpeechAndAccesibilityIcon.svg";
+import { ReactComponent as CubeIcon } from "../../assets/CubeIcon.svg";
+import { ReactComponent as InviteMembersIcon } from "../../assets/InviteMembersIcon.svg";
+import { ReactComponent as AppsMOdelAndLanguage } from "../../assets/AppsMOdelAndLanguage.svg";
+import { ReactComponent as DataControlHelpIcon } from "../../assets/DataControlHelpIcon.svg";
+
 import { ReactComponent as Rocket } from "../../assets/Rocket.svg";
 import { ReactComponent as Account } from "../../assets/account.svg";
 import { ReactComponent as Bd } from "../../assets/bd.svg";
@@ -99,7 +101,7 @@ const HelpPage = () => {
           <Bd />
         </>
       ),
-      title: t("Apps"),
+      title: t("tables"),
       quantity: 3,
     },
     {
@@ -108,7 +110,7 @@ const HelpPage = () => {
           <Workflows />
         </>
       ),
-      title: t("documentManagement"),
+      title: t("automatize"),
       quantity: 3,
     },
     {
@@ -117,7 +119,7 @@ const HelpPage = () => {
           <Agent />
         </>
       ),
-      title: t("contactManagement"),
+      title: t("agents"),
       quantity: 5,
     },
     {
@@ -126,7 +128,7 @@ const HelpPage = () => {
           <ClipPath />
         </>
       ),
-      title: t("assetManagement"),
+      title: t("docs"),
       quantity: 5,
     },
     {
@@ -135,7 +137,7 @@ const HelpPage = () => {
           <ButtonIcon />
         </>
       ),
-      title: t("transactions"),
+      title: t("activity"),
       quantity: 6,
     },
     {
@@ -144,7 +146,7 @@ const HelpPage = () => {
           <Vector />
         </>
       ),
-      title: t("controlPanel"),
+      title: t("comunity"),
       quantity: 3,
     },
     {
@@ -184,18 +186,17 @@ const HelpPage = () => {
       id: "yourAccount",
       name: t("yourAccount"),
       articles: [
-        { title: t("generalSettings"), id: "generalSettings" },
-        { title: t('profileSettings'), id: "profileSettings" },
-        { title: t("device"), id: "device" },
-        { title: t("speech"), id: "speech" },
-        { title: t("actualPlan"), id: "actualPlan" },
-        { title: t("Workspace"), id: "Workspace" },
-        { title: t("teamRolsAndAccess"), id: "teamRolsAndAccess" },
-        { title: t("invite"), id: "invite" },
-        { title: t("DataControls"), id: "DataControls" },
-        { title: t("apps"), id: "apps" },
-        { title: t("controlPanel"), id: "controlPanel" },
-        { title: t("nowwhat"), id: "nowwhat" },
+        { title: t("controlPanel"), id: "controlPanel", icon: <ControlPanelIcon/> },
+        { title: t('news_and_opportunities'), id: "news_and_opportunities" , icon: <WebNewsOportunityIcon/> },
+        { title: t("access_to_settings"), id: "access_to_settings" },
+        { title: t("general_settings"), id: "general_settings", icon :<IconSettings/> },
+        { title: t("account_profile"), id: "account_profile", icon :<BlackProfileIcon/> },
+        { title: t("device_session_management"), id: "device_session_management", icon :<ManagementIcon/> },
+        { title: t("speech_and_accessibility"), id: "speech_and_accessibility", icon :<SpeechAndAccesibilityIcon/> },
+        { title: t("workspaces"), id: "workspaces", icon :<CubeIcon/> },
+        { title: t("invite_team_roles_access"), id: "invite_team_roles_access", icon :<InviteMembersIcon/> },
+        { title: t("connected_apps_llms"), id: "connected_apps_llms", icon :<AppsMOdelAndLanguage/> },
+        { title: t("data_control"), id: "data_control", icon :<DataControlHelpIcon/> },
       ],
     },
     {
@@ -215,8 +216,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "Apps",
-      name: t("Apps"),
+      id: "tables",
+      name: t("tables"),
       articles: [
         { title: t("createYourGPTs"), id: "createYourGPTs" },
         { title: t("automate"), id: "automate" },
@@ -224,8 +225,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "documentManagement",
-      name: t("documentManagement"),
+      id: "automatize",
+      name: t("automatize"),
       articles: [
         { title: t("fileUpload"), id: "fileUpload" },
         { title: t("navigateFolders"), id: "navigateFolders" },
@@ -234,8 +235,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "contactManagement",
-      name: t("contactManagement"),
+      id: "agents",
+      name: t("agents"),
       articles: [
         { title: t("contactRegistrationControl"), id: "contactRegistrationControl" },
         { title: t("importContacts"), id: "importContacts" },
@@ -245,8 +246,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "assetManagement",
-      name: t("assetManagement"),
+      id: "docs",
+      name: t("docs"),
       articles: [
         { title: t("assetRegistrationControl"), id: "assetRegistrationControl" },
         { title: t("discountsTaxes"), id: "discountsTaxes" },
@@ -256,8 +257,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "transactions",
-      name: t("transactions"),
+      id: "activity",
+      name: t("activity"),
       articles: [
         { title: t("invoiceManagement"), id: "invoiceManagement" },
         { title: t("transactionQueries"), id: "transactionQueries" },
@@ -268,8 +269,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "controlPanel",
-      name: t("controlPanel"),
+      id: "comunity",
+      name: t("comunity"),
       articles: [
         { title: t("kpiMonitoring"), id: "kpiMonitoring" },
         { title: t("incomeExpenses"), id: "incomeExpenses" },
@@ -323,15 +324,9 @@ const HelpPage = () => {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    workflows: (
-      <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />
-    ),
-    agents: (
-      <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />
-    ),
-    docs: (
-      <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />
-    ),
+    automatize: <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    agents: <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    docs: <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,

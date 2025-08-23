@@ -95,7 +95,22 @@
   color: black;
   margin: 6px;
 }
-
+.SteepCategory  h3{
+    font-weight: 600;
+    font-size: 17px;
+}
+.SteepCategory  h4{
+    font-weight: 600;
+    font-size: 16px;
+}
+.SteepCategory  h5{
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0;
+}
+.SteepCategory p, span, li, td, th{
+  font-size: 13px;
+}
 .SteepCategory ul li::before {
   content: "•";
   position: absolute;

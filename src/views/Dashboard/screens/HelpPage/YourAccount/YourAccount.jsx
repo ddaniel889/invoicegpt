@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-// import styles from "../FirstSteeps/FirstSteeps.module.css";
+
 import styles from "../YourAccount/YourAccount.module.css";
 import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
 import { ReactComponent as Flag_of_UnitedStates } from "../../../assets/Flag_of_UnitedStates.svg";
@@ -191,9 +191,9 @@ const languageFlags = [
 
       />
       <div className={styles.SteepCategory}>
-  <section id="helpCenterAccount">
+  <section id="controlPanel">
+    <h2>{t('yourAccount')}</h2>
     <p>
-      <h2>{t('yourAccount')}</h2>
       {t('your_account_description')}
     </p>
 
@@ -252,7 +252,7 @@ const languageFlags = [
     </ul>
   </section>
 
-  <section id="newsAndOpportunities">
+  <section id="news_and_opportunities">
     <h3>{t('news_and_opportunities')}</h3>
     <p>{t('news_and_opportunities_description')}</p>
 
@@ -317,7 +317,7 @@ const languageFlags = [
     </div>
   </section>
 
-  <section id="accessToSettings">
+  <section id="access_to_settings">
     <h3>{t('access_to_settings')}</h3>
     <div>{t('where_to_find_it')}</div>
 
@@ -336,7 +336,7 @@ const languageFlags = [
     </div>
   </section>
 
-  <section id="generalSettings">
+  <section id="general_settings">
     <h3>{t('general_settings')}</h3>
     <p>{t('general_settings_description')} <br />
       {t('where_to_find_it')} {t('settings_general')}
@@ -494,7 +494,7 @@ const languageFlags = [
     </div>
   </section>
 
-  <section id="accountProfile">
+  <section id="account_profile">
     <h3>{t('account_profile')}</h3>
     <span>{t('account_profile_description')}</span>
     <div><span className={styles.semibold}>{t('where_to_find_it')}</span> {t('settings_account')}</div>
@@ -515,32 +515,32 @@ const languageFlags = [
                 <li>País.</li>
               </ul>
             </li>
+        </ul>
+       </li>
           <div className={styles.card}>
             <GreenExclamationIcon />
             <div className={styles.cardContent}>
               <p>{t('onlyCargos_method_default')}</p>
             </div>
           </div>
-        </ul>
-       </li>
         <li>
           <span className={styles.semibold}>{t('fiscal_number')}</span>: {t('enter_nif_cif_vat')}
+        </li>
           <div className={styles.card}>
             <GreenExclamationIcon />
             <div className={styles.cardContent}>
               <p>{t('ifYouOwnerWorkspace')}</p>
             </div>
           </div>
-        </li>
         <li>
           <span className={styles.semibold}>{t('identity_document')}</span>: {t('add_dni_nie_passport')}
+        </li>
           <div className={styles.card}>
             <GreenExclamationIcon />
             <div className={styles.cardContent}>
               <p>{t('ifYouMemberAddDocs')}</p>
             </div>
           </div>
-        </li>
         <li><span className={styles.semibold}>{t('corporate_website')}</span>: {t('add_company_website')}</li>
         <li><span className={styles.semibold}>{t('corporate_logo')}</span>: {t('upload_logos_png_jpg_svg')}</li>
         <li><span className={styles.semibold}>{t('signature')}</span>: {t('upload_signature_image')}</li>
@@ -554,7 +554,7 @@ const languageFlags = [
     </div>
   </section>
 
-  <section id="deviceAndSessionManagement">
+  <section id="device_session_management">
     <h3>{t('device_session_management')}</h3>
     <span>{t('manage_active_sessions')}</span>
 
@@ -593,7 +593,7 @@ const languageFlags = [
     </ul>
   </section>
 
-  <section id="speechAndAccessibility">
+  <section id="speech_and_accessibility">
     <h3>{t('speech_and_accessibility')}</h3>
     <span>{t('voice_input_output_functions')}</span>
 
@@ -760,7 +760,7 @@ const languageFlags = [
     </div>
   </section>
 
-  <section id="inviteTeamRolesAccess">
+  <section id="invite_team_roles_access">
     <h3>{t('invite_team_roles_access')}</h3>
     <span>{t('manage_team_members')}</span>
 
@@ -894,7 +894,7 @@ const languageFlags = [
     </ul>
   </section>
      
-  <section id="connectedAppsAndLLMs">
+  <section id="connected_apps_llms">
     <h3>{t('connected_apps_llms')}</h3>
     <span>{t('connect_manage_models_apps')}</span>
 
@@ -1035,7 +1035,7 @@ const languageFlags = [
     </ul>
   </section>
 
-  <section id="dataControl">
+  <section id="data_control">
     <h3>{t('data_control')}</h3>
     <p>{t('centralized_data_management')}</p>
 
