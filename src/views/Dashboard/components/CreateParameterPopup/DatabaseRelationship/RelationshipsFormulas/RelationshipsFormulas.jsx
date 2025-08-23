@@ -251,17 +251,58 @@ const SortableRelationship = React.memo(({
     clearSelectedOptionType
   } = useButtonOptions(id);
 
+  const [localData, setLocalData] = useState(data);
+  
+  // Ref para el relationshipHeader
+  const headerRef = useRef(null);
+  
+  // Efecto para detectar clics fuera del header cuando showButtonsOptions está abierto
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
+        closeButtonsOptions();
+      }
+    };
+
+    if (showButtonsOptions) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showButtonsOptions, closeButtonsOptions]);
+  
   // Función para manejar la confirmación de una opción
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
     console.log(`Opción confirmada: ${optionType} - ${selectedValue}`);
     
-    // Aquí puedes agregar la lógica para agregar la opción seleccionada a la fórmula
-    // Por ejemplo, actualizar el estado local o llamar a una función del padre
+    // Si es un operador, crear un nuevo relationship hijo
+    if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
+      const newChild = {
+        id: `relationship-${Date.now()}-${Math.random()}`,
+        level: level + 1,
+        selectedOption: selectedValue.name,
+        operatorData: selectedValue, // Guardar los datos del operador
+        children: []
+      };
+      
+      const updatedData = {
+        ...localData,
+        children: [...(localData.children || []), newChild]
+      };
+      
+      console.log('Operador guardado:', selectedValue);
+      console.log('Datos actualizados:', updatedData);
+      
+      setLocalData(updatedData);
+      onDataChange(updatedData);
+    }
     
     // Cerrar el contenido de la opción
     closeOptionContent();
     clearSelectedOptionType(); // Limpiar la opción seleccionada al confirmar
-  }, [closeOptionContent, clearSelectedOptionType]);
+  }, [closeOptionContent, clearSelectedOptionType, level, localData, onDataChange]);
 
   // Función para cerrar el contenido de la opción
   const handleCloseOptionContent = useCallback(() => {
@@ -285,7 +326,6 @@ const SortableRelationship = React.memo(({
   };
 
   // Estado local para este nivel de relación
-  const [localData, setLocalData] = useState(data);
   
   // Sincronizar con los datos del padre cuando cambien
   useEffect(() => {
@@ -372,128 +412,145 @@ const SortableRelationship = React.memo(({
       onDragLeave={() => setIsOver(false)}
       style={{ marginLeft: `${(level - 1) * 30}px`, ...style }}
     >
-      <div className={styles.relationshipHeader}>
-        {!isFirstLevel && (
-          <div 
-            className={styles.grabHandle}
-            {...attributes}
-            {...listeners}
-            style={{ cursor: 'grab' }}
-          >
-            <IconGrab />
-          </div>
-        )}
-            {!isFirstLevel && level < maxLevels && (
-      <>
-          <div className={styles.openCloseOperation}>
-           (
-          </div>
-     
-      </>
-        )}
-            {!isFirstLevel  && (
-     <div className={styles.operationDropdownContainer}>
-     <CustomDropdown
-          editable={true}
-          editing={true}
-          placeholder={'+'}
-          options={[
-            "+",
-            '-',
-            '*',
-            '/',
-          ]}
-          generalStyleFilterSort={{width: "fit-content",minWidth: "fit-content"}}
-        />
-     </div>
-        )}
-         <div className={styles.relationshipDropdownContainer}>
-              <div className={styles.relationshipDropdownIcon}>
-                <IconClock />
+      <div className={styles.relationshipHeader} ref={headerRef}>
+        {/* Solo mostrar elementos cuando no estén abiertos los botones de opciones */}
+        {!showButtonsOptions && (
+          <>
+            {!isFirstLevel && (
+              <div 
+                className={styles.grabHandle}
+                {...attributes}
+                {...listeners}
+                style={{ cursor: 'grab' }}
+              >
+                <IconGrab />
               </div>
-              <CustomDropdown
-                editable={true}
-                editing={true}
-                options={[
-                  t("length"),
-                  t("weight"),
-                  t("volumen"),
-                  t("time"),
-                  t("speed"),
-                ]}
-                selectedOption={localData?.oneToOneSelectedOption}
-                setSelectedOption={handleOptionChange}
-                father={"automate"}
-                placeholder={t("table/Variable")}
-              />
-            </div>
-
+            )}
             {!isFirstLevel && level < maxLevels && (
-          <div className={styles.openCloseOperation}>
-           )
-          </div>
-        )}
-        
-        {/* Botón para eliminar (solo si no es el primer nivel) */}
-        {!isFirstLevel && (
-          <DeleteButton
-          action={() => handleRemove()}
-          type={"black"}
-          CustonIcon={WhiteXCloseIcon}
-          customIconStyles={{
-            height: "20px",
-            minWidth: "20px",
-            maxWidth:"20px",
-            background: "#6E6E80",
-          }}
-          />
-          // <div 
-          //   className={styles.removeRelationshipContainer}
-          //   onClick={handleRemove}
-          //   title="Eliminar relación"
-          // >
-          //   ×
-          // </div>
-        )}
-        {/* Botón para agregar relación de siguiente nivel */}
-        {level < maxLevels && (
-        <div 
-          className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
-          onClick={openButtonsOptions}
-          title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : `Agregar relación de nivel ${level + 1}`}
-          style={{ 
-            opacity: level >= maxLevels ? 0.5 : 1,
-            cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
-          }}
-        >
-          <IconPlus />
-        </div>
-        )}
-        
-        {/* Opciones de botones optimizadas */}
-        {showButtonsOptions && (
-          <ButtonOptions
-            showButtonsOptions={showButtonsOptions}
-            buttonOptions={buttonOptions}
-            onButtonClick={handleButtonOptionClick}
-            onClose={closeButtonsOptions}
-          />
-        )}
-        
-        {/* Contenido de la opción seleccionada - se posiciona de forma absoluta */}
-        {isOptionContentOpen && (
-          <OptionContent
-            selectedOption={selectedOption} // Pasar la opción seleccionada al OptionContent
-            onClose={handleCloseOptionContent}
-            onConfirm={handleOptionConfirm}
-            customContent={customContent}
-            position={{
-              top: '100%', // Posicionar debajo del header
-              left: '0'
+              <>
+                <div className={styles.openCloseOperation}>
+                 (
+                </div>
+              </>
+            )}
+            {!isFirstLevel  && (
+              <div className={styles.operationDropdownContainer}>
+              {console.log('Renderizando OperationDropdownContainer con operador/acción:', localData?.operatorData)}
+              <CustomDropdown
+                   editable={true}
+                   editing={true}
+                   placeholder={localData?.operatorData ? (
+                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                       {localData.operatorData.icon}
+                       {/* <span>{localData.operatorData.name}</span> */}
+                     </div>
+                   ) : '+'}
+                   options={localData?.operatorData ? [
+                     {
+                       label: localData.operatorData.name,
+                       icon: localData.operatorData.icon,
+                       value: localData.operatorData
+                     }
+                   ] : [
+                     "+",
+                     '-',
+                     '*',
+                     '/',
+                   ]}
+                   selectedOption={localData?.operatorData ? {
+                     label: localData.operatorData.name,
+                     icon: localData.operatorData.icon,
+                     value: localData.operatorData
+                   } : null}
+                   hasObject={true}
+                   generalStyleFilterSort={{width: "fit-content",minWidth: "fit-content"}}
+                 />
+              </div>
+            )}
+            <div className={styles.relationshipDropdownContainer}>
+                  <div className={styles.relationshipDropdownIcon}>
+                    <IconClock />
+                  </div>
+                  <CustomDropdown
+                    editable={true}
+                    editing={true}
+                    options={[
+                      t("length"),
+                      t("weight"),
+                      t("volumen"),
+                      t("time"),
+                      t("speed"),
+                    ]}
+                    selectedOption={localData?.oneToOneSelectedOption}
+                    setSelectedOption={handleOptionChange}
+                    father={"automate"}
+                    placeholder={t("table/Variable")}
+                  />
+                </div>
+
+                {!isFirstLevel && level < maxLevels && (
+            <div className={styles.openCloseOperation}>
+             )
+            </div>
+          )}
+          
+          {/* Botón para eliminar (solo si no es el primer nivel) */}
+          {!isFirstLevel && (
+            <DeleteButton
+            action={() => handleRemove()}
+            type={"black"}
+            CustonIcon={WhiteXCloseIcon}
+            customIconStyles={{
+              height: "20px",
+              minWidth: "20px",
+              maxWidth:"20px",
+              background: "#6E6E80",
             }}
-          />
-        )}
+            />
+          )}
+        </>
+      )}
+      
+      {/* Botón para agregar relación de siguiente nivel - siempre visible */}
+      {level < maxLevels && (
+      <div 
+        className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
+        onClick={showButtonsOptions ? closeButtonsOptions : openButtonsOptions}
+        title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : showButtonsOptions ? 'Cerrar opciones' : `Agregar relación de nivel ${level + 1}`}
+        style={{ 
+          opacity: level >= maxLevels ? 0.5 : 1,
+          cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
+        }}
+      >
+        <IconPlus />
       </div>
+      )}
+      
+      {/* Opciones de botones optimizadas */}
+      {showButtonsOptions && (
+        <ButtonOptions
+          showButtonsOptions={showButtonsOptions}
+          buttonOptions={buttonOptions}
+          onButtonClick={handleButtonOptionClick}
+          onClose={closeButtonsOptions}
+        />
+      )}
+      
+      {/* Contenido de la opción seleccionada - se posiciona de forma absoluta */}
+      {isOptionContentOpen && (
+        <OptionContent
+          selectedOption={selectedOption} // Pasar la opción seleccionada al OptionContent
+          onClose={handleCloseOptionContent}
+          onConfirm={handleOptionConfirm}
+          customContent={customContent}
+          onOperatorSelect={handleOptionConfirm} // Pasar la función para manejar operadores
+          position={{
+            top: '100%', // Posicionar debajo del header
+            left: '0'
+          }}
+        />
+      )}
+    </div>
       
       {/* Contenedor para relaciones hijas */}
       {localData.children && localData.children.length > 0 && (
@@ -515,10 +572,8 @@ const SortableRelationship = React.memo(({
       
       {/* Indicador visual para mostrar que se puede soltar aquí */}
       {isOver && (
-        <div className={styles.dropIndicator}>
-          <div className={styles.dropZone}>
-            <span>📥 Soltar aquí</span>
-          </div>
+        <div className={styles.dropZone}>
+          <span>📥 Soltar aquí</span>
         </div>
       )}
       
@@ -545,17 +600,7 @@ const Relationship = React.memo(({
   customContent // Prop para contenido personalizado
 }) => {
   const { t } = useTranslation();
-  
-  // Estado local para este nivel de relación
-  const [localData, setLocalData] = useState(data);
-  
-  // Sincronizar con los datos del padre cuando cambien
-  useEffect(() => {
-    setLocalData(data);
-  }, [data]);
-
-  // Usar el hook personalizado para las opciones de botones
-  const {
+    const {
     showButtonsOptions,
     buttonOptions,
     handleButtonOptionClick,
@@ -567,17 +612,63 @@ const Relationship = React.memo(({
     selectedOption
   } = useButtonOptions(data.id);
 
+  // Estado local para este nivel de relación
+  const [localData, setLocalData] = useState(data);
+  
+  // Ref para el relationshipHeader
+  const headerRef = useRef(null);
+  
+  // Efecto para detectar clics fuera del header cuando showButtonsOptions está abierto
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
+        closeButtonsOptions();
+      }
+    };
+
+    if (showButtonsOptions) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showButtonsOptions, closeButtonsOptions]);
+  
+  // Sincronizar con los datos del padre cuando cambien
+  useEffect(() => {
+    setLocalData(data);
+  }, [data]);
+
+  // Usar el hook personalizado para las opciones de botones
+
   // Función para manejar la confirmación de una opción
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
     console.log(`Opción confirmada: ${optionType} - ${selectedValue}`);
     
-    // Aquí puedes agregar la lógica para agregar la opción seleccionada a la fórmula
-    // Por ejemplo, actualizar el estado local o llamar a una función del padre
+    // Si es un operador, crear un nuevo relationship hijo
+    if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
+      const newChild = {
+        id: `relationship-${Date.now()}-${Math.random()}`,
+        level: level + 1,
+        selectedOption: selectedValue.name,
+        operatorData: selectedValue, // Guardar los datos del operador
+        children: []
+      };
+      
+      const updatedData = {
+        ...localData,
+        children: [...(localData.children || []), newChild]
+      };
+      
+      setLocalData(updatedData);
+      onDataChange(updatedData);
+    }
     
     // Cerrar el contenido de la opción
     closeOptionContent();
     clearSelectedOptionType(); // Limpiar la opción seleccionada al confirmar
-  }, [closeOptionContent, clearSelectedOptionType]);
+  }, [closeOptionContent, clearSelectedOptionType, level, localData, onDataChange]);
 
   // Función para cerrar el contenido de la opción
   const handleCloseOptionContent = useCallback(() => {
@@ -652,70 +743,105 @@ const Relationship = React.memo(({
   return (
     <div className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}>
 
-      <div className={styles.relationshipHeader}>
-        {isFirstLevel && localData.children && localData.children.length > 0 && maxLevels !== 2 && (
-          <div className={styles.openCloseOperation}>
-           (
-          </div>
+      <div className={styles.relationshipHeader} ref={headerRef}>
+        {/* Solo mostrar elementos cuando no estén abiertos los botones de opciones */}
+        {!showButtonsOptions && (
+          <>
+            {isFirstLevel && localData.children && localData.children.length > 0 && maxLevels !== 2 && (
+              <div className={styles.openCloseOperation}>
+               (
+              </div>
+            )}
+            {!isFirstLevel && (
+              <div className={styles.grabHandle}>
+                <IconGrab />
+              </div>
+            )}
+            {!isFirstLevel &&  (
+              <div className={styles.openCloseOperation}>
+               (
+              </div>
+            )}
+            
+            {/* Contenedor para mostrar operadores seleccionados */}
+            {!isFirstLevel && (
+              <div className={styles.operationDropdownContainer}>
+              {console.log('Renderizando OperationDropdownContainer con operador/acción:', localData?.operatorData)}
+              <CustomDropdown
+                   editable={true}
+                   editing={true}
+                   placeholder={localData?.operatorData ? (
+                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                       {localData.operatorData.icon}
+                       {/* <span>{localData.operatorData.name}</span> */}
+                     </div>
+                   ) : '+'}
+                   options={localData?.operatorData ? [
+                     {
+                       label: localData.operatorData.name,
+                       icon: localData.operatorData.icon,
+                       value: localData.operatorData
+                     }
+                   ] : [
+                     "+",
+                     '-',
+                     '*',
+                     '/',
+                   ]}
+                   selectedOption={localData?.operatorData ? {
+                     label: localData.operatorData.name,
+                     icon: localData.operatorData.icon,
+                     value: localData.operatorData
+                   } : null}
+                   hasObject={true}
+                   generalStyleFilterSort={{width: "fit-content",minWidth: "fit-content"}}
+                 />
+              </div>
+            )}
+            
+            <div className={styles.relationshipDropdownContainer}>
+              <div className={styles.relationshipDropdownIcon}>
+                <IconClock />
+              </div>
+              <CustomDropdown
+                editable={true}
+                editing={true}
+                options={[
+                  t("length"),
+                  t("weight"),
+                  t("volumen"),
+                  t("time"),
+                  t("speed"),
+                ]}
+                selectedOption={localData?.selectedOption}
+                setSelectedOption={handleOptionChange}
+                father={"automate"}
+                placeholder={t("table/Variable")}
+              />
+            </div>
+          
+            {/* Botón para eliminar (solo si no es el primer nivel) */}
+            {!isFirstLevel && (
+              <DeleteButton
+              action={() => handleRemove()}
+              type={"black"}
+              CustonIcon={WhiteXCloseIcon}
+              customIconStyles={{
+                height: "20px",
+                minWidth: "20px",
+                maxWidth:"20px",
+                background: "#6E6E80",
+              }}
+              />
+            )}
+          </>
         )}
-        {!isFirstLevel && (
-          <div className={styles.grabHandle}>
-            <IconGrab />
-          </div>
-        )}
-           {!isFirstLevel &&  (
-          <div className={styles.openCloseOperation}>
-           (
-          </div>
-        )}
-        <div className={styles.relationshipDropdownContainer}>
-          <div className={styles.relationshipDropdownIcon}>
-            <IconClock />
-          </div>
-          <CustomDropdown
-            editable={true}
-            editing={true}
-            options={[
-              t("length"),
-              t("weight"),
-              t("volumen"),
-              t("time"),
-              t("speed"),
-            ]}
-            selectedOption={localData?.selectedOption}
-            setSelectedOption={handleOptionChange}
-            father={"automate"}
-            placeholder={t("table/Variable")}
-          />
-        </div>
-      
-        {/* Botón para eliminar (solo si no es el primer nivel) */}
-        {!isFirstLevel && (
-
-<DeleteButton
-action={() => handleRemove()}
-type={"black"}
-CustonIcon={WhiteXCloseIcon}
-customIconStyles={{
-  height: "20px",
-  minWidth: "20px",
-  maxWidth:"20px",
-  background: "#6E6E80",
-}}
-/>
-          // <div 
-          //   className={styles.removeRelationshipContainer}
-          //   onClick={handleRemove}
-          //   title="Eliminar relación"
-          // >
-          //   ×
-          // </div>
-        )}
-        {/* Botón para agregar relación de siguiente nivel */}
+        
+        {/* Botón para agregar relación de siguiente nivel - siempre visible */}
         <div 
           className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
-          onClick={level >= maxLevels ? undefined : openButtonsOptions}
-          title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : `Agregar relación de nivel ${level + 1}`}
+          onClick={showButtonsOptions ? closeButtonsOptions : openButtonsOptions}
+          title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : showButtonsOptions ? 'Cerrar opciones' : `Agregar relación de nivel ${level + 1}`}
           style={{ 
             opacity: level >= maxLevels ? 0.5 : 1,
             cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
@@ -741,6 +867,7 @@ customIconStyles={{
             onClose={handleCloseOptionContent}
             onConfirm={handleOptionConfirm}
             customContent={customContent}
+            onOperatorSelect={handleOptionConfirm} // Pasar la función para manejar operadores
             position={{
               top: '100%', // Posicionar debajo del header
               left: '0'
@@ -755,7 +882,7 @@ customIconStyles={{
           {localData.children.map((child, index) => (
             <SortableRelationship
               key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
-              id={child.id || `child-${level}-${index}`}
+              id={child.id || `child-${index}-${child.selectedOption || 'empty'}`}
               level={level + 1}
               data={child}
               onDataChange={(change) => handleChildDataChange(change, index)}
@@ -786,7 +913,7 @@ const RelationshipsFormulas = ({
   customContent = {} // Prop para contenido personalizado por opción
 }) => {
   const { t } = useTranslation();
-  console.log(parameterData);
+  console.log('parameterData', parameterData);
   
   // Estado local para manejar las relaciones anidadas
   const [relationships, setRelationships] = useState(() => {
@@ -809,6 +936,23 @@ const RelationshipsFormulas = ({
   // Función para manejar la confirmación de una opción a nivel principal
   const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
     console.log(`Opción principal confirmada: ${optionType} - ${selectedValue}`);
+    
+    // Si es un operador, crear un nuevo relationship hijo
+    if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
+      const newChild = {
+        id: `relationship-${Date.now()}-${Math.random()}`,
+        level: 2,
+        selectedOption: selectedValue.name,
+        operatorData: selectedValue, // Guardar los datos del operador
+        children: []
+      };
+      
+      setRelationships(prev => ({
+        ...prev,
+        children: [...(prev.children || []), newChild]
+      }));
+    }
+    
     setMainSelectedOption(null);
   }, []);
 
@@ -951,14 +1095,15 @@ const RelationshipsFormulas = ({
 
   // Sincronizar cambios locales con el estado padre
   useEffect(() => {
-    // Solo sincronizar si hay cambios reales
-    if (JSON.stringify(parameterData?.relationships) !== JSON.stringify(relationships)) {
+    // Solo sincronizar si hay cambios reales y no es la primera vez
+    const currentRelationships = parameterData?.relationships;
+    if (currentRelationships && JSON.stringify(currentRelationships) !== JSON.stringify(relationships)) {
       handleChange({
         name: "relationships",
         newValue: relationships,
       });
     }
-  }, [relationships, handleChange, parameterData?.relationships]);
+  }, [relationships, handleChange]);
 
   return (
     <DndContext
@@ -992,6 +1137,7 @@ const RelationshipsFormulas = ({
               onClose={handleCloseMainOption}
               onConfirm={handleMainOptionConfirm}
               customContent={customContent}
+              onOperatorSelect={handleMainOptionConfirm} // Pasar la función para manejar operadores
               position={{
                 top: '50px', // Posicionar desde la parte superior del contenedor
                 left: '20px'

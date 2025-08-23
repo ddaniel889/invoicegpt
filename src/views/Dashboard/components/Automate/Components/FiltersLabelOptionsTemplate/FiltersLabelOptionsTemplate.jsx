@@ -9,6 +9,7 @@ import MentionInput from "../MentionInput/MentionInput";
 import { getVariable } from "../../../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { setShowModal } from "../../../../../../slices/userSlices";
+import RelationshipsFormulas from "../../../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas";
 
 const FiltersLabelOptionsTemplate = ({
   conditionOperator,
@@ -278,17 +279,22 @@ const FiltersLabelOptionsTemplate = ({
           </button>
         </div>
       ) : (
-        <CustomDropdown
-          editable={true}
-          editing={true}
-          options={optionsSecond}
-          selectedOption={conditionOperator}
-          setSelectedOption={setConditionOperator}
-          customStyles={styles.transparentBG}
-          formAutomateContainerRef={formAutomateContainerRef}
-        />
+        <></>
+        // <CustomDropdown
+        //   editable={true}
+        //   editing={true}
+        //   options={optionsSecond}
+        //   selectedOption={conditionOperator}
+        //   setSelectedOption={setConditionOperator}
+        //   customStyles={styles.transparentBG}
+        //   formAutomateContainerRef={formAutomateContainerRef}
+        // />
       )}
-      <MentionInput
+
+<RelationshipsFormulas parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} handleChange={(name, text) =>
+          handleConfigurationChange(name, text, index, filterIndex)} maxLevels={99} />
+
+      {/* <MentionInput
         mentionOptions={combinedMentionOptions || []}
         textConfiguration={
           configuration?.labels?.[index]?.filters[filterIndex].labels || ""
@@ -304,7 +310,7 @@ const FiltersLabelOptionsTemplate = ({
         onPlainTextChange={(text) =>
           handleConfigurationChange("plainTextLabels", text, index, filterIndex)
         }
-      />
+      /> */}
     </div>
   );
 };

@@ -29,7 +29,6 @@ const Coordinates = ({parameterData, handleChange}) => {
         }
       />
 
-      {parameterData.mode === "basic" ? (
         <div>
             
             <EditableField
@@ -49,7 +48,7 @@ const Coordinates = ({parameterData, handleChange}) => {
             placeholder="0.0000"
           />
         </div>
-      ) : (
+        {parameterData.mode !== "basic" && (
         <div>
                <div className={`${styles.advancedModeTextbox} ${styles.coordinatesPrecision}`}>
           <div>

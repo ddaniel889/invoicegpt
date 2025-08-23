@@ -26,7 +26,7 @@ const Uuid = ({parameterData, handleChange}) => {
   }
  />
 
- {parameterData.mode === "basic" ? (
+
     <div>
         <div className={styles.uuidRow}>
         <EditableField
@@ -167,7 +167,7 @@ const Uuid = ({parameterData, handleChange}) => {
   );
 })()}
     </div>
- ) : (
+    {parameterData.mode !== "basic" && (
     <div>
 
 {(() => {

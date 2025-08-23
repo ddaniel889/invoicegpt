@@ -40,7 +40,7 @@ const NumberComponent = ({parameterData, handleChange,editingInput,setEditingInp
         onModeChange={handleModeChange}
       />
 {/* <LabelParameters value={parameterData.number} text={'number'} editingInput={editingInput} setEditingInput={setEditingInput}> */}
-{parameterData.mode === 'basic' ? (
+ 
  <>
  <EditableField
   title={t("number")}
@@ -51,7 +51,7 @@ const NumberComponent = ({parameterData, handleChange,editingInput,setEditingInp
   placeholder={t('number')}
  />
  </>
-) :  (
+ {parameterData.mode !== "basic" && (
   <div className={styles.advancedModeTextbox}>
   <div>
     <p>{t("minValue")}</p>

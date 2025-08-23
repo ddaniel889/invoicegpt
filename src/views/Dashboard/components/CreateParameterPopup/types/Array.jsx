@@ -146,7 +146,7 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
           handleChange({ target: { name: "mode", value: mode } })
         }
       />
-{parameterData.mode === "basic" ? (
+
         <>
           <div className={styles.headerWithButton}>
             <p className={styles.textContent}>{t("array") || "Array"}</p>
@@ -187,7 +187,7 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
           
           </div>
         </>
-      ) : (
+        {parameterData.mode !== "basic" && (
         <div>
           {/* Modo avanzado - aquí puedes agregar la funcionalidad avanzada */}
           <div className={styles.switchContainer}>

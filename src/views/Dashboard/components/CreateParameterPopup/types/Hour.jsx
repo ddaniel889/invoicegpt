@@ -17,7 +17,7 @@ const Hour = ({parameterData, handleChange}) => {
       selectedMode={parameterData.mode}
       onModeChange={handleModeChange}
     />
-    {parameterData.mode === "basic" ? (
+    
       <>
         {!parameterData?.hourRange && (
           <>
@@ -90,7 +90,7 @@ const Hour = ({parameterData, handleChange}) => {
           </>
         )}
       </>
-    ) : (
+      {parameterData.mode !== "basic" && (
       <div className={styles.dateFormatContainer}>
             <p className={styles.textContent}>{t("hourFormat")}</p>
 

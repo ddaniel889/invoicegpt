@@ -36,7 +36,6 @@ const Textbox = ({
       />
 
       {/* <LabelParameters value={parameterData.number} text={'textBox'} editingInput={editingInput} setEditingInput={setEditingInput} direction="column"> */}
-      {parameterData.mode === "basic" ? (
         <>
           <p className={styles.textContent}>{t("textBox")}</p>
 
@@ -47,67 +46,68 @@ const Textbox = ({
             placeholder={t("parameterValue")}
           />
         </>
-      ) : (
-        <div className={styles.advancedModeTextbox}>
-          <div>
-            <p>{t("minLength")}</p>
-            <div>
-              <Button 
-                type="white" 
-                action={() => handleDecrement("minLength")}
-              >
-                -
-              </Button>
-              <input
-                type="number"
-                name="minLength"
-                value={parameterData.minLength || 0}
-                onChange={handleChange}
-              />
-              <Button 
-                type="white" 
-                action={() => handleIncrement("minLength")}
-              >
-                +
-              </Button>
-            </div>
-          </div>
-          <div>
-            <p>{t("maxLength")}</p>
-            <div>
-              <Button 
-                type="white" 
-                action={() => handleDecrement("maxLength")}
-              >
-                -
-              </Button>
-              <input
-                type="number"
-                name="maxLength"
-                value={parameterData.maxLength || 0}
-                onChange={handleChange}
-              />
-              <Button 
-                type="white" 
-                action={() => handleIncrement("maxLength")}
-              >
-                +
-              </Button>
-            </div>
-          </div>
-      
         
-          <EditableField
-            title={t("regex")}
-            type="text"
-            name="regex"
-            value={parameterData.regex}
-            onChange={handleChange}
-            placeholder="~[a-zA-Z]+$"
-            defaultValue="~[a-zA-Z]+$"
-          />
-        </div>
-      )}
+        {parameterData.mode !== "basic" && (
+          <div className={styles.advancedModeTextbox}>
+            <div>
+              <p>{t("minLength")}</p>
+              <div>
+                <Button 
+                  type="white" 
+                  action={() => handleDecrement("minLength")}
+                >
+                  -
+                </Button>
+                <input
+                  type="number"
+                  name="minLength"
+                  value={parameterData.minLength || 0}
+                  onChange={handleChange}
+                />
+                <Button 
+                  type="white" 
+                  action={() => handleIncrement("maxLength")}
+                >
+                  +
+                </Button>
+              </div>
+            </div>
+            <div>
+              <p>{t("maxLength")}</p>
+              <div>
+                <Button 
+                  type="white" 
+                  action={() => handleDecrement("maxLength")}
+                >
+                  -
+                </Button>
+                <input
+                  type="number"
+                  name="maxLength"
+                  value={parameterData.maxLength || 0}
+                  onChange={handleChange}
+                />
+                <Button 
+                  type="white" 
+                  action={() => handleIncrement("maxLength")}
+                >
+                  +
+                </Button>
+              </div>
+            </div>
+          
+          
+            <EditableField
+              title={t("regex")}
+              type="text"
+              name="regex"
+              value={parameterData.regex}
+              onChange={handleChange}
+              placeholder="~[a-zA-Z]+$"
+              defaultValue="~[a-zA-Z]+$"
+            />
+          </div>
+        )}
       {/* </LabelParameters> */}
     </div>
   );

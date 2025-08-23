@@ -17,7 +17,7 @@ const Qr = ({parameterData, handleChange}) => {
       onModeChange={handleModeChange}
     />
 
-    {parameterData.mode === 'basic' ? (
+ 
         <div>
              <EditableField
           title={t("informationToBeEncoded")}
@@ -35,7 +35,7 @@ const Qr = ({parameterData, handleChange}) => {
           />
           </div>
             </div>
-    ) : (
+            {parameterData.mode !== "basic" && (
         <div>
           
         </div>

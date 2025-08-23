@@ -1,4 +1,5 @@
 import styles from './index.module.css'
+import { useState, useMemo } from 'react'
 
 
 
@@ -101,7 +102,9 @@ import { ReactComponent as IconBrackets } from './assets/icon-brackets.svg'
 import { ReactComponent as IconAutomate } from './assets/icon-automate.svg'
 
 
-const ActionsView = ({setFilteredScrapActions}) => {
+const ActionsView = ({ onActionSelect, onClose }) => {
+
+    const [searchTerm, setSearchTerm] = useState('')
 
     const actions = [{
         icon: <IconNavegacion />,
@@ -237,30 +240,75 @@ const ActionsView = ({setFilteredScrapActions}) => {
         }]
     }]
 
+    // Filtrar acciones basado en el término de búsqueda
+    const filteredActions = useMemo(() => {
+        if (!searchTerm.trim()) {
+            return actions
+        }
 
-    const handleAddAction = (action) => {
-        setFilteredScrapActions((prev) => [...prev, {
-            id: 1,
-            icon: action.icon,
-            name: action.name,
-            description: action.description,
-            actions: action.actions,
-            data: [],
-            time: 'Hace 1 min',
-        }])
+        const searchLower = searchTerm.toLowerCase()
+        
+        return actions.filter(category => {
+            // Buscar en el nombre de la categoría
+            const categoryMatch = category.name.toLowerCase().includes(searchLower) ||
+                                category.description.toLowerCase().includes(searchLower)
+            
+            // Buscar en las acciones individuales
+            const actionsMatch = category.actions.some(action => 
+                action.name.toLowerCase().includes(searchLower) ||
+                action.description.toLowerCase().includes(searchLower)
+            )
+            
+            return categoryMatch || actionsMatch
+        }).map(category => {
+            // Si la categoría coincide, mostrar todas las acciones
+            // Si solo las acciones coinciden, filtrar solo esas
+            if (category.name.toLowerCase().includes(searchLower) ||
+                category.description.toLowerCase().includes(searchLower)) {
+                return category
+            } else {
+                return {
+                    ...category,
+                    actions: category.actions.filter(action =>
+                        action.name.toLowerCase().includes(searchLower) ||
+                        action.description.toLowerCase().includes(searchLower)
+                    )
+                }
+            }
+        }).filter(category => category.actions.length > 0)
+    }, [searchTerm, actions])
+
+    // Función para manejar la selección de una acción
+    const handleActionSelect = (action) => {
+        if (onActionSelect) {
+            console.log('action', action)
+            onActionSelect('action', action);
+        }
+    };
+
+    // Función para manejar el cambio en el input de búsqueda
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value)
     }
 
     return (
         <div className={styles.container}>
         <div className={styles.search}>
-            <div>
+            <div className={styles.icon}>
                 <IconSearch />
             </div>
-            <input type="text" placeholder="Buscar..." />
-            <div>/</div>
+            <input 
+                type="text" 
+                placeholder="Buscar..." 
+                value={searchTerm}
+                onChange={handleSearchChange}
+            />
+            <div className={styles.button}>
+                /
+            </div>
         </div>
         <ul className={styles.actions}>
-            {actions.map((action) => (
+            {filteredActions.map((action) => (
                 <li 
                 key={action.name}
                
@@ -282,7 +330,9 @@ const ActionsView = ({setFilteredScrapActions}) => {
                         {action?.actions?.map((ac) => (
                             <li 
                             key={ac.name}  
-                            onClick={() => handleAddAction(ac)}
+                            onClick={() => handleActionSelect(ac)}
+                            style={{ cursor: 'pointer' }}
+                            title="Haz clic para seleccionar esta acción"
                             >
                                 <div className={styles.icon}>
                                     {ac.icon}
@@ -292,7 +342,6 @@ const ActionsView = ({setFilteredScrapActions}) => {
                                         {ac.name}
                                     </b>
                                     <p>
-                                        
                                         {ac.description}
                                     </p>
                                 </div>

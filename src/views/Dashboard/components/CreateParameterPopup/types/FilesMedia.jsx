@@ -127,7 +127,7 @@ const FilesMedia = ({
         }
       />
 
-{parameterData.mode === "basic" ? (
+
       <>
           <p className={styles.textContent}>{t("filesMedia")}</p>
 
@@ -169,7 +169,7 @@ const FilesMedia = ({
       ))}
       </div>
     </>
-):(
+    {parameterData.mode !== "basic" && (
   <div className={`${styles.advancedModeTextbox} ${styles.maxMBFilesContainer}`}>
      <div>
           <p>{t("maximumCapacity")}</p>

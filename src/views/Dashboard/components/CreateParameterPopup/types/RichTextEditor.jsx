@@ -38,7 +38,7 @@ const RichTextEditor = ({
         onModeChange={handleModeChange}
       />
       <p className={styles.textContent}>{t("richTextEditor")}</p>
-      {parameterData.mode === "basic" ? (
+       
         <div>
           {/* <MiniWordDocs
             configuration={parameterData}
@@ -55,7 +55,7 @@ const RichTextEditor = ({
             <Button>{t("generateWithAI")}</Button>
           </div>
         </div>
-      ) : (
+        {parameterData.mode !== "basic" && (
         <div>
           <div className={styles.advancedModeTextbox}>
           
