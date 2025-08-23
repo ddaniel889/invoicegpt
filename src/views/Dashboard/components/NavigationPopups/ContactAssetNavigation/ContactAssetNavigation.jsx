@@ -151,7 +151,7 @@ const ContactAssetNavigation = ({
   }, [activeId]);
 
   useEffect(() => {
-    if(tableView.title !== "tableView"){
+    if(tableView?.title !== "tableView"){
       dispatch(getVariable({type: "tableView"}))
     }
   },[])

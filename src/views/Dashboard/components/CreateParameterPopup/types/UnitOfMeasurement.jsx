@@ -170,7 +170,7 @@ import DynamicTable from '../../DynamicTable/DynamicTable';
       />
       {/* <LabelParameters value={parameterData.UnitOfMeasurement} text={'unitOfMeasurement'} editingInput={editingInput} setEditingInput={setEditingInput} > */}
       <p className={styles.textContent}>{t("unitOfMeasurement")}</p>
-      {parameterData.mode === "basic" ? (
+     
         <>
 <div className={styles.unitOfMeasurementHeader}>
   <Button type="white" headerStyle={{borderRadius: "999px"}} action={handleAddValue}>{t('addValue')}</Button>
@@ -184,58 +184,8 @@ import DynamicTable from '../../DynamicTable/DynamicTable';
           father={"pricing"}
         />
         </>
-        // <EditableField
-        //   title={t("amount")}
-        //   type="number"
-        //   name="amount"
-        //   value={parameterData?.amount}
-        //   onChange={handleChange}
-        //   placeholder='00.00'
-        // />
-        // <div className={styles.unitMeasure}>
-        //       <CustomDropdown
-        //         editable={true}
-        //         editing={true}
-        //         options={[
-        //           t("length"),
-        //           t("weight"),
-        //           t("volumen"),
-        //           t("time"),
-        //           t("speed"),
-        //         ]}
-        //         customStyles={styles.noPadding}
-        //         selectedOption={parameterData?.physicalQuantities}
-        //         setSelectedOption={(option) =>
-        //           handleChange({ name: "physicalQuantities", newValue: option })
-        //         }
-        //         father={'automate'}
-        //       />
-        //       <input
-        //     type="text"
-        //     value={parameterData?.UnitOfMeasurement}
-        //     name={'UnitOfMeasurement'}
-        //     onChange={handleChange}
-        //     placeholder='00.00'
-        //   />
-        //       <CustomDropdown
-        //         editable={true}
-        //         editing={true}
-        //         options={[
-        //           t("length"),
-        //           t("weight"),
-        //           t("volumen"),
-        //           t("time"),
-        //           t("speed"),
-        //         ]}
-        //         customStyles={styles.noPadding}
-        //         selectedOption={parameterData?.unitMeasure}
-        //         setSelectedOption={(option) =>
-        //           handleChange({ name: "unitMeasure", newValue: option })
-        //         } 
-        //         father={'automate'}
-        //       />
-        //     </div>
-      ) : ( 
+     
+        {parameterData.mode !== "basic" && ( 
         <div className={styles.advancedModeTextbox}>
         <div>
           <p>{t("minValue")}</p>

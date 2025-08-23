@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Button from "../../../Button/Button";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
@@ -20,13 +20,39 @@ const OptionContent = React.memo(({
   onClose, 
   onConfirm,
   customContent,
-  position = { top: 0, left: 0 } // Posición para el posicionamiento absoluto
+  position = { top: 0, left: 0 }, // Posición para el posicionamiento absoluto
+  onOperatorSelect // Nueva prop para manejar la selección de operadores
 }) => {
   const { t } = useTranslation();
   const [searchOption, setSearchOption] = useState("");
   const searchInputOptionRef = useRef(null);
+  const containerRef = useRef(null);
 
   if (!selectedOption) return null;
+
+  // Función para manejar la selección de un operador
+  const handleOperatorSelect = (optionType, operatorData) => {
+    if (onOperatorSelect) {
+      onOperatorSelect(optionType, operatorData);
+    }
+  };
+
+  // Efecto para detectar clics fuera del contenedor
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        onClose();
+      }
+    };
+
+    // Agregar event listener para clics en el documento
+    document.addEventListener('mousedown', handleClickOutside);
+    
+    // Cleanup: remover event listener cuando el componente se desmonte
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [onClose]);
 
   // Contenido personalizado por opción
   const renderCustomContent = () => {
@@ -43,7 +69,10 @@ const OptionContent = React.memo(({
       
       case 'operator':
         return (
-         <OperatorView/>
+         <OperatorView 
+           onOperatorSelect={handleOperatorSelect}
+           onClose={onClose}
+         />
         );
       
       case 'value':
@@ -65,7 +94,10 @@ const OptionContent = React.memo(({
       
       case 'action':
         return (
-        <ActionsView/>
+        <ActionsView 
+           onActionSelect={handleOperatorSelect}
+           onClose={onClose}
+        />
         );
       
       case 'automate':
@@ -84,6 +116,7 @@ const OptionContent = React.memo(({
 
   return (
     <div 
+      ref={containerRef}
       className={styles.selectedOptionContainer}
       style={{
         position: 'absolute',
@@ -94,7 +127,7 @@ const OptionContent = React.memo(({
         maxWidth: '400px'
       }}
     >
-      <div className={styles.optionHeader}>
+      {/* <div className={styles.optionHeader}>
         <h3>{t(selectedOption)}</h3>
         <Button 
           action={onClose}
@@ -109,7 +142,7 @@ const OptionContent = React.memo(({
         >
           ×
         </Button>
-      </div>
+      </div> */}
       
       {renderCustomContent()}
       

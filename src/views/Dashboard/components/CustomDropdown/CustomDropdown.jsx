@@ -631,8 +631,13 @@ const CustomDropdown = ({
                     >
                       {hasObject ? (
                         <>
-                          {option.label}
-                          {option?.value}
+                          {option.icon && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              {option.icon}
+                              <span>{option.label}</span>
+                            </div>
+                          )}
+                          {!option.icon && option.label}
                         </>
                       ) : option == "es" ? (
                         <>

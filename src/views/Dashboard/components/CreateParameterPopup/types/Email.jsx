@@ -104,7 +104,6 @@ const Email = ({
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-      {parameterData.mode === "basic" ? (
         <>
          <div className={styles.addEmailContainer}>
          <EditableField
@@ -131,25 +130,26 @@ const Email = ({
             father={"pricing"}
           />
         </>
-      ) : (
-        <div className={styles.corporateEmailContainer}>
-           <OptionsSwitchComponent
-                  border={"none"}
-                  marginLeft={"0"}
-                  isChecked={parameterData?.corporateEmailOnly || false}
-                  setIsChecked={(value) => {
-                    if(parameterData?.corporateEmailOnly){
-                      handleChange({ target: { name: 'corporateEmailOnly', value: false } })
-                    } else {
-                      handleChange({ target: { name: 'corporateEmailOnly', value: true } })
+        
+        {parameterData.mode !== "basic" && (
+          <div className={styles.corporateEmailContainer}>
+             <OptionsSwitchComponent
+                    border={"none"}
+                    marginLeft={"0"}
+                    isChecked={parameterData?.corporateEmailOnly || false}
+                    setIsChecked={(value) => {
+                      if(parameterData?.corporateEmailOnly){
+                        handleChange({ target: { name: 'corporateEmailOnly', value: false } })
+                      } else {
+                        handleChange({ target: { name: 'corporateEmailOnly', value: true } })
+                      }
+                      // handleChange("corporateEmailOnly", value)
+                      }
                     }
-                    // handleChange("corporateEmailOnly", value)
-                    }
-                  }
-                />
-                <p>{t("corporateEmailOnly")}</p>
-        </div>
-      )}
+                  />
+                  <p>{t("corporateEmailOnly")}</p>
+          </div>
+        )}
     </div>
   );
 };

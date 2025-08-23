@@ -31,7 +31,6 @@ const Date = ({
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-      {parameterData.mode === "basic" ? (
         <>
           {!parameterData?.dateRange && (
             <>
@@ -106,7 +105,8 @@ const Date = ({
             </>
           )}
         </>
-      ) : (
+        
+        {parameterData.mode !== "basic" && (
         <div className={styles.dateFormatContainer}>
               <p className={styles.textContent}>{t("dateFormat")}</p>
 

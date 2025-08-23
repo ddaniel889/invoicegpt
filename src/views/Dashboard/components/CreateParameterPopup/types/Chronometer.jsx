@@ -164,7 +164,7 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
       />
       <p className={styles.textContent}>{t("chronometer")}</p>
 
-      {parameterData.mode === "basic" ? (
+ 
         <div className={styles.chronometerContainer}>
           <div className={styles.timeDisplayContainer}>
             <div className={styles.timeDisplay}>
@@ -269,7 +269,7 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
             </div>
           </div>
         </div>
-      ) : (
+        {parameterData.mode !== "basic" && (
         <div>
           <div className={styles.chronometersOptions}>
             <OptionsSwitchComponent

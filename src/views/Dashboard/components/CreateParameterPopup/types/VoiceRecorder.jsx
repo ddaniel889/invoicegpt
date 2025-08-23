@@ -606,7 +606,7 @@ const VoiceRecorder = ({
    onModeChange={handleModeChange}
  />
 
- {parameterData.mode === "basic" ? (
+
      <div className={styles.voiceRecorderContainer}>
              {!showVoiceRecorder ? (
             <div
@@ -797,7 +797,7 @@ const VoiceRecorder = ({
           </div>
         )} */}
      </div>
-     ) : (
+     {parameterData.mode !== "basic" && (
       <div className={`${styles.advancedModeTextbox} ${styles.maxMBFilesContainer}`}>
       <div>
            <p>{t("allowedSize")}</p>

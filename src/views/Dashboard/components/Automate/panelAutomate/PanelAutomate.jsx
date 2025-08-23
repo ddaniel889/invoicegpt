@@ -445,7 +445,7 @@ const PanelAutomate = ({
                     createdBy:user._id,
                     tone: 50,
                     answer: 50,
-                    type: "private",
+                    type: "public",
                     isGlobal: false,
                     isGlobalCopy: true,
                     isAutomateDefault: true,

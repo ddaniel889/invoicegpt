@@ -175,7 +175,6 @@ console.log('phoneData', phoneData)
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-      {parameterData.mode === "basic" ? (
         <>
              <div>
        <FlagPhoneDropdown
@@ -209,7 +208,8 @@ console.log('phoneData', phoneData)
       />
                                   
         </>
-             ) : (
+        
+        {parameterData.mode !== "basic" && (
          <div>
          <p className={styles.textContent}>{t("countryAvailable")}</p>
          {/* Renderizar los países seleccionados */}

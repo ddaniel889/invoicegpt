@@ -73,7 +73,7 @@ const Amount = ({parameterData, handleChange,editingInput,setEditingInput,showSe
         onModeChange={handleModeChange}
       />
         {/* <LabelParameters value={parameterData.amount} text={'amount'} editingInput={editingInput} setEditingInput={setEditingInput}> */}
-      {parameterData.mode === "basic" ? (
+     
         <EditableField
           title={t("amount")}
           type="number"
@@ -88,7 +88,7 @@ const Amount = ({parameterData, handleChange,editingInput,setEditingInput,showSe
           </div>}
 
         />
-      ) : (
+        {parameterData.mode !== "basic" && (
       <>
         <div className={styles.advancedModeTextbox}>
         <div>

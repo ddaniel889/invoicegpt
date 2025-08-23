@@ -51,7 +51,7 @@ const Currency = ({parameterData, handleChange}) => {
   }
  />
 
- {parameterData.mode === "basic" ? (
+
      <div>
         <p className={styles.textContent}>{t("currency")}</p>
     <CustomDropdown
@@ -75,7 +75,7 @@ const Currency = ({parameterData, handleChange}) => {
       father="automate"
     />
     </div>
- ) : (
+    {parameterData.mode !== "basic" && (
     <div>
         {(() => {
   // Aseguramos que currenciesAvailable siempre sea un array

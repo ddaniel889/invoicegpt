@@ -1,4 +1,5 @@
 import styles from './index.module.css'
+import { useState, useMemo } from 'react'
 
 
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
@@ -93,7 +94,9 @@ import { ReactComponent as IconComparacion } from './assets/icon-comparacion.svg
 
 
 
-const OperatorView = () => {
+const OperatorView = ({ onOperatorSelect, onClose }) => {
+
+    const [searchTerm, setSearchTerm] = useState('')
 
     const operators = [{
         icon: <IconComparacion />,
@@ -367,19 +370,75 @@ const OperatorView = () => {
         }]
     }]
 
+    // Filtrar operadores basado en el término de búsqueda
+    const filteredOperators = useMemo(() => {
+        if (!searchTerm.trim()) {
+            return operators
+        }
+
+        const searchLower = searchTerm.toLowerCase()
+        
+        return operators.filter(category => {
+            // Buscar en el nombre de la categoría
+            const categoryMatch = category.name.toLowerCase().includes(searchLower) ||
+                                category.description.toLowerCase().includes(searchLower)
+            
+            // Buscar en los operadores individuales
+            const operatorsMatch = category.operators.some(operator => 
+                operator.name.toLowerCase().includes(searchLower) ||
+                operator.description.toLowerCase().includes(searchLower)
+            )
+            
+            return categoryMatch || operatorsMatch
+        }).map(category => {
+            // Si la categoría coincide, mostrar todos los operadores
+            // Si solo los operadores coinciden, filtrar solo esos
+            if (category.name.toLowerCase().includes(searchLower) ||
+                category.description.toLowerCase().includes(searchLower)) {
+                return category
+            } else {
+                return {
+                    ...category,
+                    operators: category.operators.filter(operator =>
+                        operator.name.toLowerCase().includes(searchLower) ||
+                        operator.description.toLowerCase().includes(searchLower)
+                    )
+                }
+            }
+        }).filter(category => category.operators.length > 0)
+    }, [searchTerm, operators])
+
+    // Función para manejar la selección de un operador
+    const handleOperatorSelect = (operator) => {
+        if (onOperatorSelect) {
+            console.log('operator', operator)
+            onOperatorSelect('operator', operator);
+        }
+    };
+
+    // Función para manejar el cambio en el input de búsqueda
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value)
+    }
+
     return (
         <div className={styles.container}>
         <div className={styles.search}>
             <div className={styles.icon}>
                 <IconSearch />
             </div>
-            <input type="text" placeholder="Buscar..." />
+            <input 
+                type="text" 
+                placeholder="Buscar..." 
+                value={searchTerm}
+                onChange={handleSearchChange}
+            />
             <div className={styles.button}>
                 /
             </div>
         </div>
         <ul className={styles.operators}>
-            {operators.map((operator) => (
+            {filteredOperators.map((operator) => (
                 <li key={operator.name}>
                     <div className={styles.item}>
                         <div className={styles.icon}>
@@ -396,7 +455,12 @@ const OperatorView = () => {
                     </div>
                     <ul className={styles.list}>
                         {operator?.operators?.map((op) => (
-                            <li key={op.name}>
+                            <li 
+                                key={op.name}
+                                onClick={() => handleOperatorSelect(op)}
+                                style={{ cursor: 'pointer' }}
+                                title="Haz clic para seleccionar este operador"
+                            >
                                 <div className={styles.icon}>
                                     {op.icon}
                                 </div>
