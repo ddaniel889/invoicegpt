@@ -10,6 +10,8 @@ const SubcategoriesList = ({ subcategories, onSelectSubCategory, selectedCategor
         onSelectSubCategory(id);
         setActiveSubcategory(id);
     }
+    console.log(subcategories);
+    
   return (
     <div className={styles.subcategoriesContainer}>
       <span className={styles.title}>{icon} {selectedCategoryName}</span>
@@ -25,6 +27,9 @@ const SubcategoriesList = ({ subcategories, onSelectSubCategory, selectedCategor
                         }}
             className={`${styles.subcategoryItem} ${activeSubcategory == sub.id? styles.active : ""}`}
           >
+            {sub.icon &&(
+              <span>{sub.icon}</span>
+            )}
             <span>{sub.title}</span>
           </button>
         ))}

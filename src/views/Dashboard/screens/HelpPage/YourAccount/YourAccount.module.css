@@ -27,7 +27,7 @@
 }
 .card{
     background-color: #ECFDF5;
-    padding: 16px;
+    padding: 10px;
     border-radius: 10px;
     margin-bottom: 10px;
     border: #10A37F 1px solid;
@@ -154,8 +154,8 @@
   justify-content: space-between;
 }
 .containerFlags p svg{
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-radius: 15px;
 }
 .contentFlags{
@@ -167,7 +167,7 @@
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
-  max-height: 200px;
+  max-height: 250px;
 }
 
 .coinItem {
@@ -214,6 +214,7 @@
   border-collapse: collapse;
   font-size: 14px;
   table-layout: fixed; /* Opcional: para controlar anchos de columnas */
+  border-bottom: 1px solid #e0e0e0;
 }
 
 /* Cabecera: fondo gris */
@@ -234,6 +235,7 @@
 .customTable tbody td {
   padding: 8px 8px;
   color: #333;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .semibold{

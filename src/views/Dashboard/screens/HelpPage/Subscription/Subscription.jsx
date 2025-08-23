@@ -13,14 +13,13 @@ export default function Subscription({setSelectedCategory}) {
     <div>
         <TemplateArticleHelp
         title={t('transactions')}
-        description={t('transactionsDesc')}
         Icon={Star}
         setSelectedCategory={setSelectedCategory}
         validate={false}
       />
         <div className={styles.SteepCategory}>
   <section id="subscription">
-      <h2>{t('yourAccount')}</h2>
+      <h2>{t('suscription')}</h2>
     <p>{t('subscription_description')}</p>
   </section>
 
