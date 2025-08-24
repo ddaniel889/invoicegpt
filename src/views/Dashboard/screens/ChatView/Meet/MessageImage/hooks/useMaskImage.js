@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { apiUrl } from "../../../../../../../apiBackend";
-import { imageUrlToBase64 } from "../util";
 
 const useMaskImage = ({
   url,
@@ -15,9 +14,6 @@ const useMaskImage = ({
     try {
       let imageBase64;
 
-      if (url && url.startsWith('http')) {
-        imageBase64 = await imageUrlToBase64(url);
-      }
 
       const userStorage = localStorage.getItem("user");
       const userJson = JSON.parse(userStorage);

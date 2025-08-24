@@ -183,7 +183,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-agent",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-image" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-agent",
       
         "data": {
           "key": "value"
@@ -220,6 +220,7 @@ const meetGPT = async ({
       - add-tables: Si el usuario te pide agregar una tabla
       
       - edit-docs: Si el usuario te pide editar un documento o parametro de él
+      - edit-image: Si el usuario te pide editar una imagen
       - edit-assets: Si el usuario te pife editar un activo o parametro de él
       - edit-contacts: Si el usuario te pide editar un contacto o parametro de él
       - edit-agents: Si el usuario te pide editar un agente o parametro de él
@@ -233,7 +234,7 @@ const meetGPT = async ({
       - search-workspaces: Si el usuario te pide un workspace o quiere buscarlo
       - search-apps: Si el usuario te pide un workspace o quiere buscarlo
       - search-tables: Si el usuario te pide una tabla o quiere buscarla
-      
+
       Especiales:
       - helper: Si el usuario te pide ayuda, o quiere saber más sobre algo de la plataforma.
       - location:  Si el usuario quiere una ubicación, quiere ver un mapa, o la ubicación de algo.
@@ -245,6 +246,9 @@ const meetGPT = async ({
       - script: Si el usuario te pide una conexión api, como whatsapp, email.. 
       - deliver: Si el usuario quiere pedir un delivery o un pedido, o en un restaurante.
       - news: Si el usuario quiere saber las noticias de algo.
+      - analyze-image: Si el usuario te pide analizar una imagen
+      - improve-image: Si el usuario te pide opciones de mejora para la una imagen o pregunta como puede mejorar una imagen
+      - image-variation: Si el usuario te pide una variacion de la imagen
       
       - coming-soon: Cuando el usuario te hable sobre DEPORTEGPT, EDUGPT, EVENTOSGPT, LEGALGPT, TALENTO GPT, TURISMO GPT, GRÁFICAS
       - coming-soon: Cuando el usuario te hable sobre APPS, MAPA, CRONOMETRO y TEMPORIZADOR, BLUETOOTH, TAREAS, GENERAR DOCUMENTOS, TAREAS, CALENDAR CHAT
@@ -517,17 +521,24 @@ const meetGPT = async ({
           }
         })
 
-      } else if (json_response?.type === 'image') {
+      } else if (
+        imageId || 
+        json_response?.type === 'image' || 
+        json_response?.type === 'edit-image' || 
+        json_response?.type === 'improve-image' ||
+        json_response?.type === 'image-variation' || 
+        json_response?.type === 'analyze-image') {
 
         await meetImage({
           res,
           token,
           prompt,
-          type: 'image',
+          type: json_response?.type ?? 'imageId',
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            imageId: imageId,
           }
         })
 

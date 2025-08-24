@@ -3980,6 +3980,7 @@ const ChatView = ({typeChat }) => {
     appId,
     scrapId,
     replyId,
+    imageId,
     isRAG,
     isRecord,
     isGraph,
@@ -4009,7 +4010,7 @@ const ChatView = ({typeChat }) => {
 
       let accumulatedText = "";
 
-      if (scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent) {
+      if (imageId || scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent) {
         accumulatedText = text;
       } else {
         accumulatedText += text;
@@ -4069,6 +4070,7 @@ const ChatView = ({typeChat }) => {
           ...(appId && { appId: appId }),
           ...(scrapId && { scrapId: scrapId }),
           ...(replyId && { replyId: replyId }),
+          ...(imageId && { imageId: imageId }),
           ...(isLocation && { isLocation: isLocation }),
           ...(isTimer && { isTimer: isTimer }),
           ...(isClock && { isClock: isClock }),
@@ -4102,6 +4104,7 @@ const ChatView = ({typeChat }) => {
           ...(appId && { appId: appId }),
           ...(scrapId && { scrapId: scrapId }),
           ...(replyId && { replyId: replyId }),
+          ...(imageId && { imageId: imageId }),
           ...(isLocation && { isLocation: isLocation }),
           ...(isTimer && { isTimer: isTimer }),
           ...(isClock && { isClock: isClock }),
@@ -4215,6 +4218,7 @@ const ChatView = ({typeChat }) => {
       let docId = null
       let appId = null
       let scrapId = null
+      let imageId = null
 
       if (newChat) {
         // setMessages("");
@@ -4225,6 +4229,7 @@ const ChatView = ({typeChat }) => {
         docId = lastMessage?.docId || null
         appId = lastMessage?.appId || null
         scrapId = lastMessage?.scrapId || null
+        imageId = lastMessage?.imageId || null
       }
 
       if (selectedSectionId) {
@@ -4249,6 +4254,8 @@ const ChatView = ({typeChat }) => {
           ...(docId && { docId: docId }),
           ...(appId && { appId: appId }),
           ...(scrapId && { scrapId: scrapId }),
+          ...(imageId && { imageId: imageId }),
+
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -4338,7 +4345,7 @@ const ChatView = ({typeChat }) => {
                         return newMessages;
                       });
                     } else if (type == "image") {
-                      insertMessage({ text, isImage: true, timestamp });
+                      insertMessage({ text, isImage: true, imageId, timestamp });
                     } else if (type == "audio") {
                       insertMessage({ text, isAudio: true, timestamp });
                     } else if (type == "online") {
@@ -4526,7 +4533,7 @@ const ChatView = ({typeChat }) => {
     } else if (action.id !== 0) {
 
       console.log('action!!', action)
-      if (action.file.name) {
+      if (action.file?.name) {
         setMessages((prevMessages) => {
 
           return [

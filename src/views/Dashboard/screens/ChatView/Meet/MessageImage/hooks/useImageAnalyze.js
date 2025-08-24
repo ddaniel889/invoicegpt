@@ -66,12 +66,14 @@ const useImageAnalyze = ({
         }),
       });
 
+      /*
+
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
 
       const { success, data, error } = await response.json();
-      
+      console.log("Respuesta de análisis de imagen:", { success, data, error });
       if (success && data) {
         // El contexto debe ser un array con las claves más relevantes de improvementOptions
         if (data.context && Array.isArray(data.context)) {
@@ -88,12 +90,12 @@ const useImageAnalyze = ({
       } else {
         throw new Error(error || 'Respuesta de API inválida');
       }
-
+*/
     } catch (error) {
       console.error('Error al analizar la imagen:', error);
       // Fallback: mostrar opciones por defecto si hay error
-      const fallbackOptions = [];
-      setImageContext(fallbackOptions);
+      /*const fallbackOptions = [];
+      setImageContext(fallbackOptions);*/
     } finally {
       setIsAnalyzing(false);
     }

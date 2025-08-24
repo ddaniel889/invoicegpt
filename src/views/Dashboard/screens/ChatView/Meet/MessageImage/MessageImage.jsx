@@ -3,29 +3,32 @@ import styles from "./MessageImage.module.css";
 import { ReactComponent as Sparck } from "./assets/sparck.svg";
 import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
 import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
+import { ReactComponent as DownloadIcon } from "./assets/downloadIcon.svg";
 import { ReactComponent as Edit } from "./assets/editor.svg";
-import ImprovePanel from "./ImprovePanel.jsx";
+import MessageImageImprove from "./MessageImageImprove.jsx";
 import improvementOptions from "./improvementOptions.js";
 import useImageAnalyze from "./hooks/useImageAnalyze.js";
 import useMaskImage from "./hooks/useMaskImage.js";
-
-import { safeText } from "../utils.js";
+// import { safeText } from "../utils.js";
+import useImageEdit from "./hooks/useImageEdit.js";
+import ViewImage from "./ViewImage.jsx";
+import { downloadImage, formatSimpleDate } from "./util.js";
 
 const MessageImage = ({ message }) => {
-	// Estado para el panel de mejora
+	const [isOpenImageView, setIsOpenImageView] = useState(false);
+	const [isOpenFastPanel, setIsOpenFastPanel] = useState(false);
+	const [messageType, setMessageType] = useState("");
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
-	const [imageContext, setImageContext] = useState(null);
+	const [imageContext, setImageContext] = useState([]);
 	const [isLoading, setIsLoading] = useState(false);
 	const [optionSelected, setOptionSelected] = useState(null);
 	// const [isMaskingMode, setIsMaskingMode] = useState(false);
 	const imgRef = useRef(null);
-
-	// Estado local del componente
 	const [version, setVersion] = useState("");
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
-	const [type, setType] = useState("png");
-	const [fileName, setFileName] = useState("");
+	// const [type, setType] = useState("png");
+	const [imageFileName, setImageFileName] = useState("");
 
 	const { isAnalyzing, handleImageAnalyze } = useImageAnalyze({
 		message,
@@ -39,38 +42,61 @@ const MessageImage = ({ message }) => {
 		optionSelected,
 	});
 
+	const { removeBackground, isEditing } = useImageEdit({
+		message,
+		url,
+		improvementOptions,
+		setImageContext,
+		setUrl,
+	});
+
 	useEffect(() => {
 		if (message?.text) {
-			const text = safeText(message.text);
-			// Comprueba si el texto es una URL o una cadena base64
-			if (text.startsWith("http")) {
-				setUrl(text);
-			} else {
-				setUrl(`data:image/png;base64,${text}`);
+			const { type, data } = message.text;
+
+			if (type === "image") {
+				const { imageUrl, imageId, action } = data;
+				if (imageUrl.startsWith("http")) {
+					setUrl(imageUrl);
+				} else {
+					//setUrl(`data:image/png;base64,${imageUrl}`);
+					setUrl(imageUrl);
+				}
+				setMessageType("image");
+			} else if (type === "image-improve") {
+				console.log("image-improve", data);
+				const { context } = data;
+				console.log("context", context);
+				setImageContext(context);
+				setMessageType("image-improve");
 			}
 		}
 	}, [message]);
 
 	const handleImproveClick = () => {
-		setIsPanelOpen(true);
+		//setIsPanelOpen(true);
 		handleImageAnalyze();
 	};
 
-	const handleOptionClick = (option) => {
-		setOptionSelected(option);
-		handleImageMask();
-	};
+	// const handleOptionClick = (option) => {
+	// 	setOptionSelected(option);
+	// 	handleImageMask();
+	// };
 
-	const handleClosePanel = () => {
-		setIsPanelOpen(false);
-		setImageContext(null);
+	// const handleClosePanel = () => {
+	// 	setIsPanelOpen(false);
+	// 	setImageContext(null);
+	// };
+
+	const handleDownload = () => {
+		downloadImage(url, imageFileName);
 	};
 
 	const handleSave = () => {
 		// Lógica para guardar la imagen
 	};
 
-	return (
+	return messageType === "image" ? (
 		<div className={styles.imageWrapper}>
 			<div className={styles.imageFrame}>
 				<div className={styles.topBar}>
@@ -81,17 +107,22 @@ const MessageImage = ({ message }) => {
 					</div>
 					<div className={styles.topBarRight}>
 						<span className={styles.version}>{version}</span>
-						<a target="_blank" href={url} rel="noopener noreferrer">
-							<button className={styles.openButton}>
-								<OpenIcon className={styles.openIcon} />
-							</button>
-						</a>
-						<a target="_blank" download href={url}>
-							<button className={styles.saveButton} onClick={handleSave}>
-								<SaveIcon className={styles.saveIcon} />
-								Guardar
-							</button>
-						</a>
+						<button
+							onClick={() => setIsOpenImageView(true)}
+							type="button"
+							className={styles.openButton}
+						>
+							<OpenIcon className={styles.openIcon} />
+						</button>
+
+						<button
+							type="button"
+							className={styles.saveButton}
+							onClick={handleSave}
+						>
+							<SaveIcon className={styles.saveIcon} />
+							Guardar
+						</button>
 					</div>
 				</div>
 
@@ -101,20 +132,30 @@ const MessageImage = ({ message }) => {
 							<img
 								ref={imgRef}
 								src={url}
-								alt="Generated image"
+								alt="Imagen generada"
 								className={styles.mainImage}
 								onLoad={(e) => {
 									setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
 								}}
 							/>
-							{!isPanelOpen && (
+							<div className={styles.imageOverlayButtons}>
+								{!isPanelOpen && (
+									<button
+										type="button"
+										className={styles.improveButton}
+										onClick={handleImproveClick}
+									>
+										Mejorar imagen <Sparck />
+									</button>
+								)}
 								<button
-									className={styles.improveButton}
-									onClick={handleImproveClick}
+									type="button"
+									className={styles.downloadButton}
+									onClick={handleDownload}
 								>
-									Mejorar imagen <Sparck />
+									<DownloadIcon className={styles.downloadIcon} />
 								</button>
-							)}
+							</div>
 						</>
 					)}
 				</div>
@@ -123,7 +164,8 @@ const MessageImage = ({ message }) => {
 					<div className={styles.fileInfo}>
 						<div className={styles.fileInfoName}>
 							<span className={styles.fileName}>
-								{fileName.length === 0 ? "Imagen generada" : fileName}.{type}
+								{imageFileName.length === 0 ? "Imagen generada" : imageFileName}
+								.{"png"}
 							</span>
 							<Edit />
 						</div>
@@ -133,36 +175,24 @@ const MessageImage = ({ message }) => {
 						<input
 							type="text"
 							placeholder="Añade un nombre.png"
-							value={fileName}
-							onChange={(e) => setFileName(e.target.value)}
+							value={imageFileName}
+							onChange={(e) => setImageFileName(e.target.value)}
 							className={styles.nameInputField}
 						/>
 					</div>
 				</div>
 			</div>
-			<div className={styles.actions}>
-				{isPanelOpen && (
-					<div>
-						<ImprovePanel
-							context={isLoading ? null : imageContext}
-							onClose={handleClosePanel}
-							isAnalyzing={isAnalyzing}
-							onOptionClick={handleOptionClick}
-						/>
-					</div>
-				)}
-			</div>
+			<ViewImage
+				url={url}
+				isOpen={isOpenImageView}
+				onClose={() => setIsOpenImageView(false)}
+			/>
 		</div>
+	) : messageType === "image-improve" ? (
+		<MessageImageImprove imageContext={imageContext} />
+	) : (
+		<>No se reconoce el tipo de mensaje</>
 	);
 };
 
 export default MessageImage;
-
-const formatSimpleDate = (isoDate) => {
-	const date = new Date(isoDate);
-	return date.toLocaleString("es-ES", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
-};

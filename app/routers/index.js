@@ -17,12 +17,10 @@ const calendarRouter = require("./calendar");
 const gmailRouter = require("./gmail");
 const scrapingRouter = require("./scraping");
 const workspacesManagerRouter = require("./workspaces");
-const imageAnalysisRouter = require("./imageAnalysis");
 
 const newsRouter = require("./news");
 
 
-mainRouter.use("/image-analysis", imageAnalysisRouter);
 mainRouter.use("/calendar", calendarRouter);
 mainRouter.use("/gmail", gmailRouter);
 

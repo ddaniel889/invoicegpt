@@ -5,7 +5,7 @@ import { ReactComponent as PersonIcon } from "./assets/person.svg";
 import { ReactComponent as ExitIcon } from "./assets/exit.svg";
 import improvementOptions from "./improvementOptions.js";
 
-const ImprovePanel = ({ context, onClose, isAnalyzing, onOptionClick }) => {
+const ImprovePanel = ({ context, onOptionClick }) => {
 	const [selected, setSelected] = useState(null);
 
 	const handleOptionClick = (option) => {
@@ -32,12 +32,6 @@ const ImprovePanel = ({ context, onClose, isAnalyzing, onOptionClick }) => {
 
 	return (
 		<div className={styles.improvePanelContainer}>
-			{isAnalyzing && (
-				<div className={styles.loadingState}>
-					<p>Analizando...</p>
-				</div>
-			)}
-
 			{relevantSections.length > 0 ? (
 				relevantSections.map(([key, section]) => (
 					<OptionGroup
