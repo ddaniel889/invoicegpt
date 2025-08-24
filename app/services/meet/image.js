@@ -31,7 +31,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
 		}
 
-		const { sendText } = utilSendMessages(res, token, userId, agentId, chatId);
+		const { sendText, sendNewImage } = utilSendMessages(res, token, userId, agentId, chatId, prompt);
 
 		const targetImageId =
 			type === "image"
@@ -78,26 +78,14 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
           const imageData = await getImageVariation({token, image: imageDoc.data})
 
-          console.log("variation-image-respond",{img:imageData})
-          await sendTextData({
-            res,
-            data: {
-              type: "image",
-              data: { imageUrl: imageData, imageId: targetImageId, action: "image" },
-            },
-            type: "image",
-            conf: {
-              userId,
-              agentId,
-              chatId,
-              imageId: targetImageId,
-            },
-            imageId: targetImageId,
-          });
+          await sendNewImage(imageData)
 
         }
         break
-				case "edit-image":
+				case "edit-image": {
+          const imageData = await editImage({token, image: imageDoc.data, mask: imageDoc.mask, prompt})
+          await sendNewImage(imageData)
+        }
 					// Implementar edición
 					break;
 				default:
@@ -106,12 +94,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			// Generar nueva imagen
 			return await generateNewImage({
-				res,
 				token,
 				prompt,
-				userId,
-				agentId,
-				chatId,
+				sendNewImage,
 			});
 		}
 	} catch (error) {
@@ -131,16 +116,11 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 };
 
 const generateNewImage = async ({
-	res,
 	token,
 	prompt,
-	userId,
-	agentId,
-	chatId,
+	sendNewImage,
 }) => {
 	try {
-		console.log("Generando nueva imagen con prompt:", prompt);
-
 		const systemPrompt = `
    Eres un agente que tiene que devolverme una imagen con el siguiente prompt:
    ${prompt}
@@ -164,47 +144,13 @@ const generateNewImage = async ({
 		const imageUrl = response.data.data[0].url;
 		//const imageId = `img_${uuidv4()}`;
 
-		console.log("imagen gerada, convirtiendo a base64...", imageUrl);
 
 		const imageData = await fetchImageAsBase64(imageUrl);
 
-		console.log("imagen convertida a base64", { image: imageData });
-		console.log("guardando imagen en base de datos...");
+    await sendNewImage(imageData)
 
-		const { imageId: newImageId } = await storeImage(userId, imageData, {
-			prompt,
-			type: "generated",
-			agentId,
-			chatId,
-		});
-
-		console.log("imagen guardada en base de datos", newImageId);
-
-		console.log("actualizando estado de la imagen...");
-		await setLastImageId(userId, agentId, chatId, newImageId);
-
-		console.log("enviando imagen al cliente...");
-
-		await sendTextData({
-			res,
-			data: {
-				type: "image",
-				data: { imageUrl: imageData, imageId: newImageId, action: "image" },
-			},
-			type: "image",
-			conf: {
-				userId,
-				agentId,
-				chatId,
-				imageId: newImageId,
-			},
-      imageId: newImageId,
-		});
-		console.log("imagen enviada al cliente", newImageId);
 		return {
 			success: true,
-			imageUrl,
-			imageId: newImageId,
 		};
 	} catch (error) {
 		console.error("Error en generateNewImage:", error);
@@ -374,6 +320,15 @@ const fetchImageAsBase64 = async (url) => {
 	}
 };
 
+const normalizeImageToBase64 = async (image) => {
+
+	if (image.startsWith("http")) {
+		image = await fetchImageAsBase64(image);
+	}
+
+	return image.replace(/^data:image\/\w+;base64,/, "");
+}
+
 /**
  * @param {token: string, imageBase64: string, prompt: string, conf: object} param0
  * @returns { success: boolean, text: string }
@@ -390,14 +345,21 @@ const editImage = async ({ token, image, mask, prompt }) => {
         ${prompt}
       `;
 
-		// La imagen se recibe en base64, pero deve envuarse como multipart
+    const base64Data = await normalizeImageToBase64(image);
 
-		const formData = new FormData();
-		const imageBlob = new Blob([Buffer.from(image, "base64")], {
+    const imageMask =  await removeBackgroundBase64(base64Data);
+    
+    const maskBlob = new Blob([Buffer.from(imageMask, "base64")], {
 			type: "image/png",
 		});
+    const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
+			type: "image/png",
+		});
+
+
+		const formData = new FormData();
 		formData.append("image", imageBlob, "image.png");
-		formData.append("mask", mask ?? ""); // si quieres que la IA genere la máscara
+		formData.append("mask", mask ?? maskBlob); // si quieres que la IA genere la máscara
 		formData.append("prompt", systemPrompt);
 		formData.append("model", "dall-e-2");
 		formData.append("size", "1024x1024");
@@ -415,7 +377,8 @@ const editImage = async ({ token, image, mask, prompt }) => {
 			},
 		);
 
-		return response.data.data[0].b64_json;
+		// return response.data.data[0].b64_json;
+    return response.data.data[0].url;
 	} catch (error) {
 		console.error("Error editing image:", error);
 		return {
@@ -433,7 +396,7 @@ const getImageVariation = async ({ token, image }) => {
 
     console.log("Variation creation request:", { image });
 
-    const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
+    const base64Data = await normalizeImageToBase64(image);
 
 		const formData = new FormData();
 		const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
@@ -702,7 +665,7 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 };
 
 
-const utilSendMessages = (res, token, userId, agentId, chatId) => {
+const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 	const sendText = (text) => {
 		return sendTextData({
 			res,
@@ -716,8 +679,36 @@ const utilSendMessages = (res, token, userId, agentId, chatId) => {
 		});
 	};
 
+  const sendNewImage = async (imageData) => {
+    const { imageId: newImageId } = await storeImage(userId, imageData, {
+			prompt,
+			type: "generated",
+			agentId,
+			chatId,
+		});
+
+		await setLastImageId(userId, agentId, chatId, newImageId);
+
+    return sendTextData({
+      res,
+      data: {
+        type: "image",
+        data: { imageUrl: imageData, imageId: newImageId, action: "image" },
+      },
+      type: "image",
+      conf: {
+        userId,
+        agentId,
+        chatId,
+        imageId: newImageId,
+      },
+      imageId: newImageId,
+    });
+  }
+
 	return {
 		sendText,
+    sendNewImage,
 	};
 };
 
