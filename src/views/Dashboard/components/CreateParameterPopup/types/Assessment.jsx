@@ -134,7 +134,6 @@ const Assessment = ({
               blackBg={true}
               isChecked={parameterData?.percentageBarOrStars || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "percentageBarOrStars", newValue: value });
               }}
             />
@@ -149,7 +148,6 @@ const Assessment = ({
               blackBg={true}
               isChecked={parameterData?.allowedHalvesAndDecimals || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "allowedHalvesAndDecimals", newValue: value });
               }}
             />

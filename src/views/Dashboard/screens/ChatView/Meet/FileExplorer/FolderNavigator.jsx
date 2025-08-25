@@ -326,7 +326,6 @@ const FolderNavigator = ({
               {Object.entries(item.children).map(([childName, childItem]) =>
                 renderTreeItem(childName, childItem, fullPath)
               )}
-              {/* Mostrar mensaje si la carpeta está vacía pero expandida */}
               {Object.keys(item.children).length === 0 && (
                 <div className={styles.emptyFolder}>
                   <span className={styles.emptyFolderText}>📁 Carpeta vacía</span>
@@ -397,7 +396,6 @@ const FolderNavigator = ({
               >
                 ✏️
               </button>
-              {/* Botón de eliminar deshabilitado por seguridad */}
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
@@ -442,7 +440,6 @@ const FolderNavigator = ({
               ))}
             </select>
 
-            {/* <h3 className={styles.projectTitle}>📂 Proyectos</h3> */}
             {isLoading ? (
               <div className={styles.loading}>🔄 Sincronizando...</div>
             ) : (

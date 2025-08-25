@@ -66,7 +66,6 @@ export const getAgents = createAsyncThunk(
     try {
       let url = `/chat/get-agents?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}`;
       
-      // Agregar workspaceId si está disponible
       if (workspaceId) {
         url += `&workspaceId=${workspaceId}`;
       }

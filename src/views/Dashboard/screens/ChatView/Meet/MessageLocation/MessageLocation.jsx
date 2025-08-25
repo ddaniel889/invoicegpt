@@ -5,60 +5,6 @@ const MessageLocation = ({ message }) => {
 
     const LocationCategories = () => {
 
-        // const categories = [{
-        //     name: "Restaurantes",
-        //     icon: <IconRestaurant />,
-        // }, {
-        //     name: "Cafeterias",
-        //     icon: <IconCafeteria />,
-        // }, {
-        //     name: "Parking",
-        //     icon: <IconParking />,
-        // }, {
-        //     name: "Gasolineras",
-        //     icon: <IconGasolinera />,
-        // }, {
-        //     name: "Transporte público",
-        //     icon: <IconTransportePublico />,
-        // }, {
-        //     name: "Estaciones de tren",
-        //     icon: <IconTren />,
-        // }, {
-        //     name: "Hospitales",
-        //     icon: <IconHospital />,
-        // }, {
-        //     name: "Farmacias",
-        //     icon: <IconFarmacia />,
-        // }, {
-        //     name: "Centro comerciales",
-        //     icon: <IconCentroComercial />,
-        // }, {
-        //     name: "Bancos",
-        //     icon: <IconBanco />,
-        // }, {
-        //     name: "Tallares",
-        //     icon: <IconTallare />,
-        // }, {
-        //     name: "Escuelas",
-        //     icon: <IconEscuela />,
-        // }, {
-        //     name: "Museos",
-        //     icon: <IconMuseo />,
-        // }, {
-        //     name: "Atracciones turísticas",
-        //     icon: <IconAtraccionesTuristicas />,
-        // }, {
-        //     name: "Parques",
-        //     icon: <IconParque />,
-        // }, {
-        //     name: "Hoteles",
-        //     icon: <IconHotel />,
-        // }, {
-        //     name: "Aeropuertos",
-        //     icon: <IconAeropuerto />,
-        // }, {
-        //     name: "Empresas",
-        // }]
 
 
         return (

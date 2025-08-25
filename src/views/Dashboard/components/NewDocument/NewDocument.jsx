@@ -22,11 +22,9 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const handleSidebarClose = () => { setSidebarOpen(false) };
 
-    // ✅ Obtener user y currentPath del estado global (como en FileExplorer)
     const { user } = useSelector((state) => state.user);
     const { currentPath } = useSelector((state) => state.scaleway);
 
-    // ✅ Si no hay currentPath, usar la raíz del workspace
     const effectivePath = currentPath || `${user?.selectedWorkspace}/`;
 
     const draggedItem = null;
@@ -34,7 +32,6 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
 
     const handleFileUpload = async (file, ETag, a, b, c, d, path) => {
         console.log("Procesando archivo:", file.name, "en", path);
-        // Aquí iría tu lógica de procesamiento (guardar en DB, extraer texto, etc.)
     };
     const [loader, setLoader] = useState();
     const handleDropFiles = async (event) => {
@@ -48,7 +45,6 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
 
         try {
             setLoader(true);
-            // ✅ Usar effectivePath (no uno fijo)
             const uploadResponse = await dispatch(
                 uploadFiles({ files, currentPath: effectivePath })
             ).unwrap();
@@ -97,17 +93,14 @@ useEffect(() => {
         setIsMobile(mobile);
     };
 
-    // Verificar al cargar
     checkDevice();
 
-    // Escuchar cambios (redimensionar ventana, rotación)
     window.addEventListener('resize', checkDevice);
     if (isMobile) {
         const validateMobile = "isMobile"
     }
-    // Limpiar evento
     return () => window.removeEventListener('resize', checkDevice);
-}, []); // Dependencias vacías: solo se ejecuta al montar
+}, []); 
     
     const options = [
         {

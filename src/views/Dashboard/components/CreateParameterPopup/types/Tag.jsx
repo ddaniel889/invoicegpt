@@ -44,21 +44,17 @@ const Tag = ({
 
   const handleAddTag = () => {
     if (tempSelectedTag) {
-      // Buscar el tag completo en parameterData.tags
       const selectedTagData = parameterData.tags.find(tag => tag.name === tempSelectedTag);
       
       if (selectedTagData) {
-        // Verificar si el tag ya existe en selectedtags
         const tagExists = parameterData.selectedtags?.some(tag => tag.id === selectedTagData.id);
         
         if (!tagExists) {
-          // Agregar el tag a selectedtags
           const updatedSelectedTags = [...(parameterData.selectedtags || []), selectedTagData];
           handleChange({ name: "selectedtags", newValue: updatedSelectedTags });
         }
       }
       
-      // Limpiar el estado temporal
       setTempSelectedTag(null);
     }
   };
@@ -108,9 +104,6 @@ const Tag = ({
           <div key={tag.id} className={styles.tag}>
             <div className={styles.taContent}>
               <span style={{ backgroundColor: lightenHexColor(tag.color, 80),color: tag.color }}>
-                {/* <div style={{
-                  background: tag.color,
-                }} className={styles.circle}></div> */}
                 {tag.name}
               </span>
             </div>

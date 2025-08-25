@@ -7,16 +7,14 @@ export const useReactFlowWithoutResizeObserver = () => {
   const isInitialized = useRef(false);
 
   useEffect(() => {
-    // The ResizeObserver fix is now handled by the imported utility
-    // We just need to ensure ReactFlow is properly initialized
-    
+
     return () => {
-      // Cleanup if needed
+      
       if (reactFlowInstance.current) {
         try {
           reactFlowInstance.current.destroy();
         } catch (error) {
-          // Ignore cleanup errors
+          
         }
       }
     };
@@ -26,11 +24,11 @@ export const useReactFlowWithoutResizeObserver = () => {
     reactFlowInstance.current = instance;
     isInitialized.current = true;
     
-    // Apply fitView with better timing and error handling
+    
     const applyFitView = () => {
       try {
         if (instance && reactFlowWrapper.current && isInitialized.current) {
-          // Wait for the DOM to be fully ready
+          
           requestAnimationFrame(() => {
             try {
               instance.fitView({ 
@@ -38,7 +36,7 @@ export const useReactFlowWithoutResizeObserver = () => {
                 includeHiddenNodes: false,
                 minZoom: 0.1,
                 maxZoom: 1.5,
-                duration: 0 // No animation to prevent loops
+                duration: 0 
               });
             } catch (error) {
               console.warn('ReactFlow fitView error:', error);
@@ -50,10 +48,10 @@ export const useReactFlowWithoutResizeObserver = () => {
       }
     };
 
-    // Apply fitView with multiple attempts to ensure it works
+    
     applyFitView();
     
-    // Also try after a short delay to handle any async rendering
+    
     setTimeout(applyFitView, 100);
     setTimeout(applyFitView, 500);
   }, []);

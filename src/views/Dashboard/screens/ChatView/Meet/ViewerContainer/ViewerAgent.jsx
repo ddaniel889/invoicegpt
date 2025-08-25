@@ -19,7 +19,6 @@ import { ReactComponent as IconQA } from "./assets/icon-qa.svg";
 
 
 
-// Componente principal
 const AgentCard = () => {
   const avatarCount = 5;
   const rating = 4.5;
@@ -27,7 +26,6 @@ const AgentCard = () => {
   return (
  
         <div className={styles.mainContent}>
-          {/* Sección superior */}
           <div className={styles.topSection}>
             <div className={styles.topSectionInner}>
               <div className={styles.topSectionContent}>
@@ -51,7 +49,6 @@ const AgentCard = () => {
                         <p className={styles.publicText}>Público</p>
                       </div>
                       <div className={styles.privateContainer}>
-                        {/* <LockIcon /> */}
                         <IconLock />
                         <div className={styles.privateLabel}>
                           <p className={styles.publicText}>Privado</p>
@@ -64,7 +61,6 @@ const AgentCard = () => {
                       </div>
                       <div className={styles.ratingUsersContainer}>
                         <div className={styles.ratingContainer}>
-                          {/* <StarIcon /> */}
                           <IconStar />
                           <div className={styles.ratingText}>
                             <p className={styles.agentNameText}>4.5</p>
@@ -84,7 +80,6 @@ const AgentCard = () => {
                         <div className={styles.authorName}>
                           <p className={styles.publicText}>Aythen</p>
                         </div>
-                        {/* <VerifiedIcon /> */}
                         <IconEtiqueta />
                       </div>
                       <div className={styles.timeLabel}>
@@ -96,7 +91,6 @@ const AgentCard = () => {
                     <div className={styles.editButton}>
                       <div className={styles.editButtonBorder} />
                       <div className={styles.editButtonContent}>
-                        {/* <EditIcon /> */}
                         <IconEdit />
                         <div className={styles.editText}>
                           <p className={styles.publicText}>Editar</p>
@@ -105,7 +99,6 @@ const AgentCard = () => {
                     </div>
                     <div className={styles.moreButton}>
                       <div className={styles.editButtonBorder} />
-                      {/* <MoreIcon /> */}
                       <IconCog />
                     </div>
                   </div>
@@ -114,7 +107,6 @@ const AgentCard = () => {
             </div>
           </div>
 
-          {/* Sección inferior */}
           <div className={styles.bottomSection}>
             <div className={styles.bottomSectionInner}>
               <div className={styles.bottomContent}>
@@ -137,7 +129,6 @@ const AgentCard = () => {
                         </div>
                         <div className={styles.statBadgeContent}>
                           <div className={styles.statBadge}>
-                            {/* <ModelIcon /> */}
                             <IconOpenAi />
                             <IconGemini />
                             <IconClaude />
@@ -155,8 +146,6 @@ const AgentCard = () => {
                             <div className={styles.statValue}>
                               <p className={styles.agentNameText}>99</p>
                             </div>
-                            {/* <ResponseIcon /> */}
-                            {/* icon response */}
                             <IconQA />
                           </div>
                         </div>
@@ -170,7 +159,6 @@ const AgentCard = () => {
                             <div className={styles.statValue}>
                               <p className={styles.agentNameText}>99</p>
                             </div>
-                            {/* <WorkflowIcon /> */}
                             icon workflow
                           </div>
                         </div>
@@ -210,7 +198,6 @@ const AgentCard = () => {
                           <p>Valorar</p>
                         </div>
                         <div className={styles.ratingContainer}>
-                          {/* <RatingStarIcon /> */}
                           <IconStar />
                           <div className={styles.statValue}>
                             <p className={styles.agentNameText}>4.5</p>
@@ -225,44 +212,14 @@ const AgentCard = () => {
                           {Array.from({ length: 4 }, (_, i) => (
                             <div key={i} className={styles.starItem}>
                               <div className={styles.starInner}>
-                                {/* <svg
-                                  className="block size-full"
-                                  fill="none"
-                                  preserveAspectRatio="none"
-                                  viewBox="0 0 32 32"
-                                >
-                                  <g>
-                                    <path
-                                      d={svgPaths.p21f9a2f0}
-                                      fill="var(--fill-0, #FFCC00)"
-                                      stroke="var(--stroke-0, #E3E3E3)"
-                                    />
-                                  </g>
-                                </svg> */}
+                                
                                 <IconStar />
                               </div>
                             </div>
                           ))}
                           <div className={styles.starItemHalf}>
                             <div className={styles.starInner}>
-                              {/* <svg
-                                className="block size-full"
-                                fill="none"
-                                preserveAspectRatio="none"
-                                viewBox="0 0 32 32"
-                              >
-                                <g>
-                                  <g>
-                                    <path
-                                      clipRule="evenodd"
-                                      d={svgPaths.p15cef400}
-                                      fill="var(--fill-0, #FFCC00)"
-                                      fillRule="evenodd"
-                                    />
-                                    <path d={svgPaths.p13e5a900} stroke="var(--stroke-0, #E3E3E3)" />
-                                  </g>
-                                </g>
-                              </svg> */}
+                             
                               <IconStar />
                             </div>
                           </div>

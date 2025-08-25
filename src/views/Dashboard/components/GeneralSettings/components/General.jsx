@@ -72,14 +72,11 @@ const General = ({
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
   
-  // Modifies the alpha value of an rgba string
   function changeRgbaOpacity(rgbaString, newAlpha) {
-    // Extract numbers from the rgba string (accepts decimals)
     const match = rgbaString.match(/rgba?\(\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,?\s*([\d\.]+)?\s*\)/);
-    if (!match) return rgbaString; // Return original if not valid
+    if (!match) return rgbaString; 
 
     const [, r, g, b] = match;
-    // Use newAlpha or keep original if not provided
     return `rgba(${r}, ${g}, ${b}, ${newAlpha})`;
   }
 
@@ -260,7 +257,6 @@ const [symbolSelected, setSymbolSelected] = useState("$");
           <div className={styles.colors}>
             <div
               className={styles.color}
-              // might change! this is a new feature
               onClick={() => { 
                 themeColor === secondaryColor
                   ? dispatch(setShowModal('colorPicker'))

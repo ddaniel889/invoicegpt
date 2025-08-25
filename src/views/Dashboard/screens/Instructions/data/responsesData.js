@@ -1,5 +1,4 @@
 export const responsesData = [
-  // 📝 Respuestas de Texto
   {
     title: "Texto Fijo",
     description: "Respuesta con texto predefinido",
@@ -51,7 +50,6 @@ export const responsesData = [
     }
   },
 
-  // 🧮 Operaciones Matemáticas
   {
     title: "Suma",
     description: "Sumar dos o más valores",
@@ -151,7 +149,6 @@ export const responsesData = [
     }
   },
 
-  // ⏰ Control de Tiempo
   {
     title: "Esperar",
     description: "Pausar la ejecución por un tiempo",
@@ -160,8 +157,8 @@ export const responsesData = [
     supportedTypes: ["number"],
     symbol: "⏰",
     config: {
-      duration: 1000, // milisegundos
-      unit: "ms" // ms, s, m, h
+      duration: 1000, 
+      unit: "ms" 
     }
   },
   {
@@ -202,7 +199,6 @@ export const responsesData = [
     }
   },
 
-  // 🔄 Bucles y Repetición
   {
     title: "Bucle For",
     description: "Repetir un número específico de veces",
@@ -255,7 +251,6 @@ export const responsesData = [
     }
   },
 
-  // 🔍 Comparaciones Avanzadas
   {
     title: "Comparar Texto",
     description: "Comparar cadenas de texto",
@@ -277,7 +272,7 @@ export const responsesData = [
     supportedTypes: ["date"],
     symbol: "📅",
     config: {
-      precision: "day", // second, minute, hour, day, month, year
+      precision: "day", 
       timezone: "local"
     }
   },
@@ -306,7 +301,6 @@ export const responsesData = [
     }
   },
 
-  // 🎯 Lógica Condicional
   {
     title: "IF",
     description: "Condición simple",

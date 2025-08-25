@@ -1,7 +1,7 @@
 
 import { createSlice } from '@reduxjs/toolkit';
 
-export const defaultColor = "rgba(16, 163, 127, 1)"; // only using rgba format for consistency
+export const defaultColor = "rgba(16, 163, 127, 1)"; 
 const themeSlice = createSlice({
   name: 'theme',
   initialState: {

@@ -35,7 +35,6 @@ const Textbox = ({
         }
       />
 
-      {/* <LabelParameters value={parameterData.number} text={'textBox'} editingInput={editingInput} setEditingInput={setEditingInput} direction="column"> */}
         <>
           <p className={styles.textContent}>{t("textBox")}</p>
 
@@ -108,7 +107,6 @@ const Textbox = ({
             />
           </div>
         )}
-      {/* </LabelParameters> */}
     </div>
   );
 };

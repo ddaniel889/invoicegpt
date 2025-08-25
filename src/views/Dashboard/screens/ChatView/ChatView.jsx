@@ -98,10 +98,6 @@ import { apiUrl } from "../../../../apiBackend.js";
 import { getAgents } from "../../../../actions/agents.js";
 
 
-
-
-// import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
-
 import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
 
 
@@ -213,7 +209,6 @@ export const ChatBody = ({
 
   const [fileInfo, setFileInfo] = useState(null);
   const [isFocused, setIsFocused] = useState(false);
-  // const messageContainerRef = useRef(null);
 
   const [imageError, setImageError] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
@@ -427,10 +422,9 @@ export const ChatBody = ({
     return formattedText || '';
   };
 
-  // Función para calcular la posición del popup
   const calculatePopupPosition = () => {
-    const containerWidth = 300; // Ancho del contenedor
-    const popupWidth = 200; // Ancho mínimo del popup
+    const containerWidth = 300; 
+    const popupWidth = 200; 
     const windowWidth = window.innerWidth;
     const element = contactsRef.current;
 
@@ -441,7 +435,6 @@ export const ChatBody = ({
       const spaceToLeft = rect.left;
 
 
-      // Si hay menos espacio a la derecha que el ancho del popup, posicionar a la derecha
       if (spaceToRight < popupWidth) {
         return {
           left: "auto",
@@ -450,7 +443,6 @@ export const ChatBody = ({
         };
       }
 
-      // Si hay menos espacio a la izquierda que el ancho del popup, posicionar a la izquierda
       if (spaceToLeft < popupWidth) {
         return {
           left: "0",
@@ -460,7 +452,6 @@ export const ChatBody = ({
       }
     }
 
-    // Por defecto, posicionar a la izquierda
     return {
       left: "0",
       right: "auto",
@@ -491,7 +482,6 @@ export const ChatBody = ({
                     dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
                     navigate(`/admin/assets/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
                   } else if ("contactName" in itemsSelected[((index + 1) / 2) - 1]) {
-                    // dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
                     dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
                     dispatch(setFatherIdNewContact(chatId ? { agentId, chatId } : agentId))
                     navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
@@ -1879,7 +1869,6 @@ export const ChatBody = ({
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-      // alert("Tu navegador no soporta reconocimiento de voz");
       return;
     }
 
@@ -2028,25 +2017,7 @@ export const ChatBody = ({
   }, [inputValue, adjustTextareaHeight]);
 
 
-  useEffect(() => {
-    // if (messages?.length > 0) {
-    //   const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
-    //   const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
-    //   if (messages?.length > realIndex + 1) {
-    //     const tokenAccepted = messages[realIndex + 1].type == "bot" && messages[realIndex + 1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
-    //     if (tokenAccepted) {
-    //       const token = messages[realIndex].text
-    //       const fined = tokens?.tokens?.find(tok => tok.token == token)
-    //       const fn = async () => {
-    //         dispatch(getTokens({ id: user?.id?.split("_").pop() }))
-    //       }
-    //       if (!fined) fn()
 
-    //     }
-
-    //   }
-    // }
-  }, [messages])
 
 
 
@@ -2104,9 +2075,7 @@ export const ChatBody = ({
   }, [selectedFile, selectedFolderPath]);
 
 
-  useEffect(() => {
-    console.log('🔍 statusApp', statusApp);
-  }, [statusApp]);
+
 
 
   const isFolderPath = (path) => {
@@ -2115,24 +2084,15 @@ export const ChatBody = ({
   };
 
   useEffect(() => {
-    console.log('🔍 FolderIndicator Debug:', {
-      isInitialLoad,
-      hasBeenManuallyTriggered,
-      selectedFile,
-      selectedLines,
-      showFolderIndicator
-    });
 
     if (selectedLines && !isInitialLoad && !hasBeenManuallyTriggered) {
       const { startLine, endLine, startColumn, endColumn } = selectedLines;
       if (startLine !== endLine || startColumn !== endColumn) {
-        console.log('🎯 FolderIndicator: Marcando como activado manualmente por selección real de líneas');
         setHasBeenManuallyTriggered(true);
       }
     }
 
     if (isInitialLoad) {
-      console.log('🚫 FolderIndicator: Bloqueado por carga inicial');
       setShowFolderIndicator(false);
       return;
     }
@@ -2143,7 +2103,6 @@ export const ChatBody = ({
     })();
 
     if (!hasBeenManuallyTriggered && !hasRealSelection) {
-      console.log('🚫 FolderIndicator: Bloqueado - no activado manualmente y sin selección real');
       setShowFolderIndicator(false);
       return;
     }
@@ -2152,38 +2111,30 @@ export const ChatBody = ({
       const isFolder = isFolderPath(selectedFile);
 
       if (isFolder) {
-        console.log('📁 FolderIndicator: Mostrando carpeta');
         setShowFolderIndicator(true);
       } else if (selectedLines) {
         const { startLine, endLine, startColumn, endColumn } = selectedLines;
         if (startLine !== endLine || startColumn !== endColumn) {
-          console.log('📄 FolderIndicator: Mostrando archivo con líneas seleccionadas');
           setShowFolderIndicator(true);
         } else {
-          console.log('📄 FolderIndicator: Mostrando archivo con cursor');
           setShowFolderIndicator(true);
         }
       } else {
-        console.log('📄 FolderIndicator: Mostrando archivo sin líneas');
         setShowFolderIndicator(true);
       }
     } else {
-      console.log('🚫 FolderIndicator: Ocultando - no hay archivo seleccionado');
       setShowFolderIndicator(false);
     }
   }, [selectedLines, selectedFile, isInitialLoad, hasBeenManuallyTriggered]);
 
   useEffect(() => {
-    console.log('⏰ FolderIndicator: Iniciando timer de 3 segundos');
     const timer = setTimeout(() => {
-      console.log('✅ FolderIndicator: Timer completado, permitiendo mostrar');
       setIsInitialLoad(false);
     }, 3000);
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    console.log('🚫 FolderIndicator: Forzando estado inicial a false');
     setShowFolderIndicator(false);
   }, []);
 
@@ -2711,16 +2662,10 @@ export const ChatBody = ({
                 ) : inputValue.length >= 1 ? (
                   <div className={styles.initialMessageContainer}>
                     <div>
-                      {/* <b>
-                        Obtén <strong>respuestas</strong>.
-                        Encuentra <strong>inspiración</strong>.
-                        Aumente su <strong>productividad</strong>.
-                      </b> */}
                       <b>
                         ¿En qué puedo ayudarte?
                       </b>
                     </div>
-                    {/* <h2>{t("howCanHelpYou")}</h2> */}
                   </div>
                 ) : (
                   <div className={styles.initialMessageContainer}>
@@ -2734,7 +2679,6 @@ export const ChatBody = ({
                         ¿En qué puedo ayudarte?
                       </b>
                     </div>
-                    {/* <h2>{t("howCanHelpYou")}</h2> */}
                   </div>
                 )}
               </div>
@@ -2742,8 +2686,6 @@ export const ChatBody = ({
               <div className={`${styles.initialMessage}`}>
                 <h2>{t("howCanHelpYou")}</h2>
 
-                {/* Añadir botón para iniciar scraping */}
-                {/*  */}
               </div>
             ) : (
               messages.length > 0 ? (
@@ -2984,11 +2926,7 @@ export const ChatBody = ({
                                         message={message}
                                         messageContainerRef={messageContainerRef}
                                       />
-                                      {/* <MessageApi
-                                    web={message.text.url}
-                                    timestamp={message.timestamp}
-                                    messageContainerRef={messageContainerRef}
-                                  /> */}
+                             
                                     </>
                                   ) : message.isAutomate ? (
                                     <Meet
@@ -3031,10 +2969,7 @@ export const ChatBody = ({
                                         type="online"
                                         message={message}
                                       />
-                                      {/* <HighlightedText
-  text={message.text?.text}
-  annotations={message.text?.annotations}
-/> */}
+
                                     </>
                                   ) : message.isViewer ? (
                                     <>
@@ -3042,7 +2977,6 @@ export const ChatBody = ({
                                         type="viewer"
                                         message={message}
                                       />
-                                      {/* <ViewerContainer message={message} /> */}
                                     </>
                                   ) : message.isDeliver ? (
                                     <>
@@ -3050,7 +2984,6 @@ export const ChatBody = ({
                                         type="deliver"
                                         message={message}
                                       />
-                                      {/* <ViewerContainer message={message} /> */}
                                     </>
                                   ) : message.isGym ? (
                                     <>
@@ -3058,7 +2991,6 @@ export const ChatBody = ({
                                         type="gym"
                                         message={message}
                                       />
-                                      {/* <ViewerContainer message={message} /> */}
                                     </>
                                   ) : message.isTimer ? (
                                     <Meet
@@ -3247,27 +3179,7 @@ export const ChatBody = ({
                 }}
               >
 
-                {/* {console.log('containsArroba', containsArroba)} */}
-                {/* {containsArroba && (
-
-                  <ContactsPopup
-                    ref={contactsRef}
-                    handleSelectItem={handleSelectItem}
-                    type={"chat"}
-                    inputValue={inputValue.split("@").pop()}
-                    customStyle={{
-                      top: "initial",
-                      bottom: "100%",
-                      width: "auto",
-                      padding: "4px",
-                      maxWidth: "500px",
-                      background: "#fafafa",
-                      boxShadow: "0 2px 10px #0000001a",
-                      gap: "0px",
-                    }}
-                    handleClickFocus={handleClickFocus}
-                  />
-                )} */}
+              
                 {inputValue && (
                   <div
                     style={{
@@ -3295,7 +3207,6 @@ export const ChatBody = ({
                   </div>
                 )}
 
-                {/* Section Indicator */}
                 {selectedSectionId && (
                   <div className={styles.sectionIndicator}>
                     <div className={styles.sectionInfo}>
@@ -3349,7 +3260,6 @@ export const ChatBody = ({
                 )}
 
 
-                {/* Folder Indicator */}
                 {showFolderIndicator && (
                   <div className={styles.folderIndicatorContainer}>
                     <FolderIndicator
@@ -3362,7 +3272,6 @@ export const ChatBody = ({
                   </div>
                 )}
 
-                {/* App Indicator */}
                 {showAppIndicator && (
                   <div className={styles.appIndicatorContainer}>
                     <AppIndicator
@@ -3533,33 +3442,7 @@ export const ChatBody = ({
                         </button>
 
 
-                        {/* {isOpen && (
-                          <FloatingMenu
-                            isOpen={isOpen}
-                            setIsOpen={setIsOpen}
-                            openModalAutomate={openModalAutomate}
-                            closeModalAutomate={closeModalAutomate}
-                            showCreateFolder={showCreateFolder}
-                            setShowCreateFolder={setShowCreateFolder}
-                            showNewTagModal={showNewTagModal}
-                            setShowNewTagModal={setShowNewTagModal}
-                            showNewContact={showNewContact}
-                            setShowNewContact={setShowNewContact}
-                            showNewProduct={showNewProduct}
-                            setShowNewProduct={setShowNewProduct}
-                            setShowNewBill={setShowNewBill}
-                            setShowUplaodFile={setShowUplaodFile}
-                            setShowLocationModal={setShowLocationModal}
-                            customPosition={{
-                              top: "initial",
-                              bottom: "80px",
-                              left: "450px",
-                              height: "fit-content",
-                              width: "fit-content",
-                              flexDirection: "column-reverse",
-                            }}
-                          />
-                        )} */}
+                      
 
                       </>
                     )}
@@ -3861,7 +3744,7 @@ export const ChatBody = ({
   );
 };
 
-const ChatView = ({typeChat }) => {
+const ChatView = ({ typeChat }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
@@ -3901,9 +3784,7 @@ const ChatView = ({typeChat }) => {
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  // Ref para rastrear si ya procesamos el transcript
   const processedTranscriptRef = useRef(false);
-  // Ref para controlar la sincronización de mensajes
   const isUpdatingMessagesRef = useRef(false);
 
 
@@ -3932,12 +3813,6 @@ const ChatView = ({typeChat }) => {
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected, item])
 
-    // <p>{item.name ? item.name : "category" in item ? "Nombre del Activo": "accessPermitType" in item ? "Elemento" :
-    //   item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" :
-    //   item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
-    //   "hidden" in item ? "Nombre de variable" : ""}</p>
-
-    // console.log('item', item)
   }
 
   const [isPaused, setIsPaused] = useState(false);
@@ -4002,7 +3877,6 @@ const ChatView = ({typeChat }) => {
     isHelper,
     isExitAgent,
     isComingSoon,
-    // accumulatedText = ''
   }) => {
     setMessages((prevMessages) => {
       const newMessages = [...prevMessages];
@@ -4019,34 +3893,6 @@ const ChatView = ({typeChat }) => {
         newMessages.length > 0 &&
         newMessages[newMessages.length - 1].type === "bot"
       ) {
-        // newMessages[newMessages.length - 1].text = accumulatedText;
-        // isRecord && (newMessages[newMessages.length - 1].isRecord = isRecord);
-        // isGraph && (newMessages[newMessages.length - 1].isGraph = isGraph);
-        // isApi && (newMessages[newMessages.length - 1].isApi = isApi);
-        // isAction && (newMessages[newMessages.length - 1].isAction = isAction);
-        // isTable && (newMessages[newMessages.length - 1].isTable = isTable);
-        // isAutomate && (newMessages[newMessages.length - 1].isAutomate = isAutomate);
-        // isAsset && (newMessages[newMessages.length - 1].isAsset = isAsset);
-        // isImage && (newMessages[newMessages.length - 1].isImage = isImage);
-        // isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
-        // isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
-        // isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
-        // isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
-        // threadId && (newMessages[newMessages.length - 1].threadId = threadId);
-        // apiId && (newMessages[newMessages.length - 1].apiId = apiId);
-        // replyId && (newMessages[newMessages.length - 1].replyId = replyId);
-        // docId && (newMessages[newMessages.length - 1].docId = docId);
-        // appId && (newMessages[newMessages.length - 1].appId = appId);
-        // scrapId && (newMessages[newMessages.length - 1].scrapId = scrapId);
-        // isLocation && (newMessages[newMessages.length - 1].isLocation = isLocation);
-        // isTimer && (newMessages[newMessages.length - 1].isTimer = isTimer);
-        // isClock && (newMessages[newMessages.length - 1].isClock = isClock);
-        // isScript && (newMessages[newMessages.length - 1].isScript = isScript);
-        // isToken && (newMessages[newMessages.length - 1].isToken = isToken);
-        // isHelper && (newMessages[newMessages.length - 1].isHelper = isHelper);
-        // isExitAgent && (newMessages[newMessages.length - 1].isExitAgent = isExitAgent);
-        // isComingSoon && (newMessages[newMessages.length - 1].isComingSoon = isComingSoon);
-        console.log('7777&&&&')
         newMessages.push({
           text: accumulatedText,
           type: "bot",
@@ -4079,7 +3925,6 @@ const ChatView = ({typeChat }) => {
           ...(isComingSoon && { isComingSoon: isComingSoon }),
         });
       } else {
-        console.log('12345')
         newMessages.push({
           text: accumulatedText,
           type: "bot",
@@ -4112,7 +3957,6 @@ const ChatView = ({typeChat }) => {
           ...(isComingSoon && { isComingSoon: isComingSoon }),
         });
       }
-      console.log('newMessages222', newMessages)
       return newMessages;
     });
   }
@@ -4158,16 +4002,12 @@ const ChatView = ({typeChat }) => {
       setShowReply({})
       setIsLoadBot(true);
       setFinishedResponseBot(false)
-      // console.log('typetypetype', type)
-      console.log('autoClear chattt', autoClear, type)
-      // if (autoClear && type && type !== 'fn') {
       if (autoClear && type !== 'fn') {
         setMessages([])
       }
 
 
       if (type !== 'fn' && (text || showReply?.timestamp || record)) {
-        // Marcar que estamos actualizando mensajes para evitar que el useEffect interfiera
         isUpdatingMessagesRef.current = true;
 
         setMessages((prevMessages) => {
@@ -4185,13 +4025,11 @@ const ChatView = ({typeChat }) => {
               ...(record && { isRecord: record }),
             },
           ];
-          console.log('newMessages', newMessages)
           return newMessages;
         });
 
         setInputValue("");
 
-        // Resetear la bandera después de un breve delay para permitir que el estado se actualice
         setTimeout(() => {
           isUpdatingMessagesRef.current = false;
         }, 100);
@@ -4217,7 +4055,6 @@ const ChatView = ({typeChat }) => {
       let scrapId = null
 
       if (newChat) {
-        // setMessages("");
       } else {
         const lastMessage = messages[messages.length - 1]
         threadId = lastMessage?.threadId || null
@@ -4234,7 +4071,6 @@ const ChatView = ({typeChat }) => {
       const startTime = Date.now();
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
-        // await fetch(`${apiUrl}/api/chat/${agentId}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,
@@ -4261,7 +4097,6 @@ const ChatView = ({typeChat }) => {
 
           const decoder = new TextDecoder();
           let accumulatedChunks = "";
-          // let accumulatedText = "";
 
           const processStream = async () => {
             while (true) {
@@ -4275,7 +4110,6 @@ const ChatView = ({typeChat }) => {
                 const userToken = localStorage.getItem("user");
                 const userJson = JSON.parse(userToken);
                 const token = userJson?.accessToken;
-                console.log('donedonedone')
                 setFinishedResponseBot(true)
                 setIsLoadBot(false);
                 dispatch(fetchByMenu({ query: searchTermState }));
@@ -4304,11 +4138,8 @@ const ChatView = ({typeChat }) => {
 
                     setTimeToFinishResponse(timeDiffMs);
 
-                    // console.log('text prompt:', text, type, threadId, docId, appId, scrapId, timestamp)
                     if (type === "graph") {
-
                       insertMessage({ text, isGraph: true, timestamp });
-
                     } else if (type == "table") {
                       insertMessage({ text, isTable: true, threadId, timestamp });
                     } else if (type === "automate") {
@@ -4316,10 +4147,8 @@ const ChatView = ({typeChat }) => {
                     } else if (type === "connect-api") {
                       insertMessage({ text, isConnectApi: true, threadId, timestamp, url: text.url });
                     } else if (type === "api") {
-                      // insertMessage({ text, isApi: true, apiId, timestamp, url: text.url });
                       insertMessage({ text, isApi: true, apiId, timestamp });
                     } else if (type === "script") {
-                      console.log('text script', text)
                       insertMessage({ text, isScript: true, threadId, scrapId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
@@ -4329,7 +4158,6 @@ const ChatView = ({typeChat }) => {
                     } else if (type == "action") {
                       insertMessage({ text, isAction: true, timestamp });
                     } else if (type == "token") {
-                      console.log('23eju4hgr7u47hu')
                       insertMessage({ text, isToken: true, timestamp });
                     } else if (type == "pause") {
                       setMessages((prevMessages) => {
@@ -4406,7 +4234,6 @@ const ChatView = ({typeChat }) => {
 
                       if (text.status == 200) {
                         let arrConversation = []
-                        // let updatedConversation = [...textSpeakerScraping.data.conversation]
 
                         arrConversation[0] = {
                           ...textSpeakerScraping.data.conversation[0],
@@ -4431,8 +4258,6 @@ const ChatView = ({typeChat }) => {
                             conversation: arrConversation
                           }
                         }
-                        console.log('text scraping', updatedText)
-
 
                         insertMessage({ text: updatedText, isScript: true, threadId, scrapId, timestamp });
                         setScrap({
@@ -4441,16 +4266,9 @@ const ChatView = ({typeChat }) => {
                           db_name: text.db_name,
                           variables: text.variables,
                         })
-                        // text = textSpeakerScraping
-                        console.log('textSpeakerScraping', textSpeakerScraping)
-
                       } else {
-                        // let text = [{
-
-                        // }]
 
                       }
-                      // insertMessage({ text, scrapId, timestamp });
                     } else if (type == "deliver") {
                       insertMessage({ text, isDeliver: true, timestamp });
                     } else if (type == "gym") {
@@ -4493,7 +4311,6 @@ const ChatView = ({typeChat }) => {
 
 
   const handleChat = (action) => {
-    console.log('deewsudu', action)
     if (action.id == 0) {
       navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
@@ -4525,7 +4342,6 @@ const ChatView = ({typeChat }) => {
       navigate(`/admin/help`);
     } else if (action.id !== 0) {
 
-      console.log('action!!', action)
       if (action.file.name) {
         setMessages((prevMessages) => {
 
@@ -4599,25 +4415,16 @@ const ChatView = ({typeChat }) => {
 
 
 
-  // Función para restar uno al arrobaCount cuando se borra un @
   const decrementArrobaCount = () => {
     if (arrobaCount > 0) {
       setArrobaCount(arrobaCount - 1)
     }
   }
 
-  // Estado para mantener el backup del inputValue anterior
   const [inputValueBackup, setInputValueBackup] = useState("")
 
-  // useEffect para detectar cuando se borra un @ específicamente
   useEffect(() => {
-    // console.log('arrobaCount',arrobaCount)
-    // console.log('selectItemCount', selectItemCount)
-    // console.log('itemsSelected', itemsSelected)
-
-    // Si el backup tiene más caracteres que el input actual, significa que se borró algo
     if (inputValueBackup.length > inputValue.length) {
-      // Encontrar qué caracteres se eliminaron
       const deletedChars = []
       let i = 0
       let j = 0
@@ -4627,26 +4434,20 @@ const ChatView = ({typeChat }) => {
           i++
           j++
         } else {
-          // Se encontró un carácter eliminado
           deletedChars.push(inputValueBackup[i])
           i++
         }
       }
 
-      // Agregar los caracteres restantes del backup (si los hay)
       while (i < inputValueBackup.length) {
         deletedChars.push(inputValueBackup[i])
         i++
       }
 
-      // Verificar si entre los caracteres eliminados hay un @
       if (deletedChars.includes('@')) {
-        console.log('Se detectó eliminación de @, decrementando arrobaCount')
-        // decrementArrobaCount()
       }
     }
 
-    // Actualizar el backup con el valor actual para la próxima comparación
     setInputValueBackup(inputValue)
   }, [inputValue])
 
@@ -4656,19 +4457,11 @@ const ChatView = ({typeChat }) => {
       return
     }
     if (inputValue.includes("@")) {
-      // Verificar que empiece con @ Y que tenga espacio antes o sea el primer carácter
       const countArroba = (text) => {
         const parts = text.split(/(@\w*)/);
         let count = 0;
-        // console.log("comienza una nueva iteracion")
         for (let i = 0; i < parts.length; i++) {
           const part = parts[i];
-          // console.log('part', part)
-          // console.log('part.startsWith("@")', part.startsWith('@'))
-          // console.log('i === 0', i === 0)
-          // console.log('i === 1 && parts[i - 1] === ""', i === 1 && parts[i - 1] === "")
-          // console.log('i > 0 && parts[i - 1].endsWith(" ")', i > 0 && parts[i - 1].endsWith(' '))
-          // console.log("itemsSelected",itemsSelected)
           if (part.startsWith('@') && (i === 0 || (i === 1 && parts[i - 1] === "") || (i > 0 && parts[i - 1].endsWith(' ')))) {
             count++;
           }
@@ -4676,16 +4469,8 @@ const ChatView = ({typeChat }) => {
         return count;
       };
       const currentCount = countArroba(inputValue)
-      // console.log('selectItemCount', selectItemCount)
-      // console.log('itemsSelected', itemsSelected.length)
       if (currentCount < arrobaCount) {
-        // Se detectó que se eliminó un @, llamar a la función para decrementar
-        // decrementArrobaCount()
         setArrobaCount(arrobaCount)
-        //     console.log('currentCount', currentCount)
-        //     console.log('arrobaCount', arrobaCount)
-        //      console.log('selectItemCount', selectItemCount)
-        // console.log('itemsSelected', itemsSelected)
         if (currentCount < selectItemCount) {
 
           setSelectItemCount(selectItemCount - 1)
@@ -4696,10 +4481,8 @@ const ChatView = ({typeChat }) => {
       }
       setArrobaCount(currentCount)
       if (currentCount > selectItemCount) {
-        // console.log('entra en el if')
         setContainsArroba(true)
       } else {
-        // console.log('entra en el else')
         setContainsArroba(false)
       }
     } else {
@@ -4721,15 +4504,9 @@ const ChatView = ({typeChat }) => {
 
 
   useEffect(() => {
-    // Solo actualizar mensajes si:
-    // 1. No estamos en proceso de actualización manual
-    // 2. Es el mismo chat
-    // 3. No hay mensajes locales o los mensajes locales están desactualizados
-    console.log('si se actualiza desde el useeffect', currentChat.messages)
     if (currentChat?.messages &&
 
       !isUpdatingMessagesRef.current &&
-      // currentChat.id === chatId && en
       (messages.length === 0 || JSON.stringify(messages) !== JSON.stringify(currentChat.messages))) {
       setMessages(currentChat.messages);
     }
@@ -4779,7 +4556,7 @@ const ChatView = ({typeChat }) => {
   }, [location.state, question]);
 
   useEffect(() => {
-    console.log('🚀 Enviando mensaje inicial desde FolderIndicator:', location?.state);
+
     if (location?.state?.initialMessage && selectedAgent?._id) {
 
       handleSendMessage({
@@ -4793,20 +4570,11 @@ const ChatView = ({typeChat }) => {
     }
   }, [location?.state?.initialMessage, selectedAgent?._id]);
 
-  // Manejar el transcript enviado desde NavbarAdmin
   useEffect(() => {
-    console.log('🎤 Enviando transcript desde NavbarAdmin:', location?.state);
-    console.log('🎤 Location state completo:', location);
-    console.log('🎤 selectedAgent:', selectedAgent);
-    console.log('🎤 agentId de URL:', selectedAgent?._id);
-    console.log('🎤 rowId disponible:', location?.state?.rowId);
-    console.log('🎤 Ya procesado:', processedTranscriptRef.current);
 
     if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
-      // Marcar como procesado
       processedTranscriptRef.current = true;
 
-      // Usar el nombre del agente del estado si está disponible, o un valor por defecto
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
 
       console.log('🎤 Ejecutando handleSendMessage con:', {
@@ -4823,20 +4591,12 @@ const ChatView = ({typeChat }) => {
         newChat: true
       });
 
-      // Limpiar el estado sin navegar
       window.history.replaceState({}, document.title, location.pathname);
     } else {
-      console.log('🎤 No se ejecutó handleSendMessage porque:', {
-        tieneRowId: !!location?.state?.rowId,
-        tieneAgentId: !!selectedAgent?._id,
-        yaProcesado: processedTranscriptRef.current,
-        rowId: location?.state?.rowId,
-        agentId: selectedAgent?._id
-      });
+
     }
   }, [location?.state?.rowId, selectedAgent?._id]);
 
-  // Resetear el ref cuando cambie el agentId
   useEffect(() => {
     processedTranscriptRef.current = false;
   }, [selectedAgent?._id]);
@@ -4858,7 +4618,6 @@ const ChatView = ({typeChat }) => {
   }, [])
 
 
-  // Determinar si hay scraping activo por el último mensaje con scrapId
   const lastMessageScrapId = messages?.length > 0 ? messages[messages.length - 1]?.scrapId : null;
 
 
@@ -4937,7 +4696,6 @@ const ChatView = ({typeChat }) => {
           messageContainerRef={messageContainerRef}
           insertMessage={insertMessage}
           onClose={() => {
-            // Cerrar: añadimos un mensaje tipo exit-agent para notificar backend y ocultar panel
             handleSendMessage({ text: 'salir', type: 'exit-agent' });
           }}
         />

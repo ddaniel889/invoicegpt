@@ -125,10 +125,8 @@ const CreateParameterPopup = ({
     ...currentParameter
   });
 
-  console.log("currentParameter", currentParameter);
 
   const handleChange = (eOrObj) => {
-    console.log("eOrObj", eOrObj);
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));
@@ -159,7 +157,6 @@ const CreateParameterPopup = ({
     }
 
     if (currentParameter) {
-      console.log('parameterData', parameterData)
       updateParameter({...parameterData, id: currentParameter.id, rowId: currentParameter.rowId, type: parameterType}, tableId);
       setCurrentParameter(null)
       setShowCreateParameter(false);
@@ -223,7 +220,6 @@ const CreateParameterPopup = ({
   useEffect(() => {
     setParameterData((prev) => ({
       ...prev,
-      // selectedtags: selectedTags,
       tags: tags,
     }));
   }, [selectedTags, tags]);
@@ -253,12 +249,7 @@ const CreateParameterPopup = ({
       icon: <AmountIcon />,
       type: t("amountType"),
     },
-    // discount: {
-    //   title: t("discountTitle"),
-    //   description: t("discountDescription"),
-    //   icon: <DiscountIcon />,
-    //   type: t("discountType"),
-    // },
+
     percentage: {
       title: t("percentageTitle"),
       description: t("percentageDescription"),
@@ -542,15 +533,7 @@ const CreateParameterPopup = ({
             selectedCurrency={selectedCurrency}
           />
         );
-      // case "discount":
-      //   return (
-      //     <Discount
-      //       parameterData={parameterData}
-      //       handleChange={handleChange}
-      //       editingInput={editingInput}
-      //       setEditingInput={setEditingInput}
-      //     />
-      //   );
+ 
       case "percentage":
         return (
           <Percentage
@@ -1007,35 +990,7 @@ const CreateParameterPopup = ({
                    </div>
                  )}
                </div>
-              {/* <div className={styles.categoryParameter}>
-            <p className={styles.textContent}>{t("parameterTitle")}</p>
-                <div className={styles.rightSideCategoryParameter}>
-               <div className={styles.row}>
-               <CustomDropdown
-              editable={true}
-              editing={true}
-              options={[
-                t("length"),
-                t("weight"),
-                t("volumen"),
-                t("time"),
-                t("speed"),
-              ]}
-              customStyles={styles.noPadding}
-              selectedOption={parameterData?.physicalQuantities}
-              setSelectedOption={(option) =>
-                handleChange({ name: "categoryParameter", newValue: option })
-              }
-              father={'automate'}
-            />
-            <Button type="white" headerStyle={{borderRadius:"999px"}}>{t('newCategory')}</Button>
-               </div>
-               <p>{t('parameterCanBeBlocked')}</p>
-                </div>
-            </div> */}
-
-            {/* <DatabaseRelationship parameterData={parameterData} handleChange={handleChange}/> */}
-
+      
               <div>{renderParameterInput()}</div>
             </div>
           </div>
@@ -1056,7 +1011,6 @@ const CreateParameterPopup = ({
                   className={styles.dropdownOption}
                   onClick={async () => {
                     const newCurrency = currency;
-                    console.log("newCurrency", newCurrency);
 
                     setParameterData((prev) => ({
                       ...prev,
@@ -1075,13 +1029,6 @@ const CreateParameterPopup = ({
         </>
       )}
 
-      {/* {showSelectCurrencyPopup && ( <SelectCurrencyPopup
-          setShowSelectCurrencyPopup={() => setShowSelectCurrencyPopup(false)}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
-          father="general"
-        />
-      )} */}
       {showAddTags && (
         <NewTag
           setShowNewTagModal={setShowAddTags}

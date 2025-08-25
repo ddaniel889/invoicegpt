@@ -1,15 +1,11 @@
-// Comprehensive script to suppress ResizeObserver errors without breaking functionality
 
-// Execute immediately when this file is imported
 (function() {
   'use strict';
   
-  // Store original methods
   const originalError = console.error;
   const originalWarn = console.warn;
   const originalLog = console.log;
   
-  // Create a more robust error suppression
   const shouldSuppress = (message) => {
     if (typeof message !== 'string') return false;
     
@@ -23,38 +19,34 @@
     return suppressPatterns.some(pattern => message.includes(pattern));
   };
   
-  // Override console.error
   console.error = function(...args) {
     if (shouldSuppress(args[0])) {
-      return; // Suppress ResizeObserver errors
+      return; 
     }
     originalError.apply(console, args);
   };
   
-  // Override console.warn
   console.warn = function(...args) {
     if (shouldSuppress(args[0])) {
-      return; // Suppress ResizeObserver warnings
+      return; 
     }
     originalWarn.apply(console, args);
   };
   
-  // Override console.log (sometimes ResizeObserver errors appear as logs)
   console.log = function(...args) {
     if (shouldSuppress(args[0])) {
-      return; // Suppress ResizeObserver logs
+      return; 
     }
     originalLog.apply(console, args);
   };
   
-  // Handle unhandled promise rejections
   if (typeof window !== 'undefined') {
     const originalOnError = window.onerror;
     const originalOnUnhandledRejection = window.onunhandledrejection;
     
     window.onerror = function(message, source, lineno, colno, error) {
       if (shouldSuppress(message)) {
-        return true; // Prevent default error handling
+        return true; 
       }
       if (originalOnError) {
         return originalOnError(message, source, lineno, colno, error);
@@ -74,7 +66,6 @@
       return false;
     };
     
-    // Add event listeners for additional error catching
     window.addEventListener('error', function(event) {
       if (shouldSuppress(event.message)) {
         event.preventDefault();

@@ -70,10 +70,6 @@ const MessageHelper = ({ message, setMessages, conf }) => {
         const userJson = JSON.parse(user);
         const token = userJson.accessToken;
 
-        console.log('item: ', item)
-        console.log('item: ', agentId)
-        console.log('item: ', chatId)
-        console.log('item: ', token)
 
         const res = await fetch(`${apiUrl}/api/chat/${agentId}/${chatId}/messages`, {
             method: "POST",
@@ -114,11 +110,8 @@ const MessageHelper = ({ message, setMessages, conf }) => {
                                 try {
                                     const chunk = JSON.parse(line);
                                     const { text, type } = chunk.data;
-                                    console.log('chunk: ', chunk)
 
-                                    console.log('chunk !!!!!: ', text, type)
-                                   
-                                    if(type === 'text') {
+                                    if (type === 'text') {
                                         setMessages(prev => {
                                             return [...prev, {
                                                 text: text,
@@ -128,43 +121,6 @@ const MessageHelper = ({ message, setMessages, conf }) => {
                                         })
                                     }
 
-                                    // if (type === "helper") {
-                                    //     if (text?.type === 'data-error') {
-                                    //         reader.cancel();
-                                    //         break
-                                    //     }
-
-                                    //     if(text?.type === 'text') {
-                                    //         setMessages(prev => {
-                                    //             return [...prev, {
-                                    //                 text: text,
-                                    //                 type: 'bot',
-                                    //                 timestamp: new Date().toISOString()
-                                    //             }];
-                                    //         })
-                                    //     }
-
-                                    //     // if (text?.type === 'loaded') {
-                                    //     // } else if (text.type === 'data-processed') {
-                                    //     // } else if (text.type === 'data-finished') {
-                                    //     //     if (index !== -1) {
-                                    //     //         let message = {
-                                    //     //             type: 'bot',
-                                    //     //             isAutomate: true,
-                                    //     //             text: automations[index]?.automate,
-                                    //     //             timestamp: new Date().toISOString()
-                                    //     //         }
-
-                                    //     //         if (autoClear) {
-                                    //     //             setMessages([message])
-                                    //     //         } else {
-                                    //     //             setMessages(prev => {
-                                    //     //                 return [...prev, message];;
-                                    //     //             })
-                                    //     //         }
-                                    //     //     }
-                                    //     // }
-                                    // }
 
                                 } catch (error) {
                                     console.error("Failed to parse JSON:", error);

@@ -71,7 +71,6 @@ const AutomateCreateIn = ({
   const [authDrive, setAuthDrive] = useState([]);
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
-console.log('userDevices',userDevices)
   const iconComponents = {
     "Gmail": <GmailIcon />,
     "Outlook": <OutlookIcon />,
@@ -408,12 +407,7 @@ console.log('userDevices',userDevices)
                 type={type}
               />
 
-          {/* <FilterInfoDateKey
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          formAutomateContainerRef={formAutomateContainerRef}
-          type={type}
-        /> */}
+
 
           <SelectInfoToProcess
             configuration={configuration}
@@ -424,73 +418,7 @@ console.log('userDevices',userDevices)
             setShowVariableModal={setShowVariableModal}
             setTypeVariableModal={setTypeVariableModal}
           />
-
-          {/* <FileInputImport
-            configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
-            setShowSelectOutputLocation={setShowSelectOutputLocation}
-            setShowCategory={setShowCategory}
-            formAutomateContainerRef={formAutomateContainerRef}
-            typeVariableModal={typeVariableModal}
-            setTypeVariableModal={setTypeVariableModal}
-            showVariableListModal={showVariableListModal}
-            setShowVariableListModal={setShowVariableListModal}
-            showVariableModal={showVariableModal}
-            setShowVariableModal={setShowVariableModal}
-
-          /> */}
-
-          {/* <CustomAutomationsWrapper
-            Icon={<SearchWhite />}
-            showContent={showContent.info1}
-          >
-            <div
-              className={styles.infoContainerWrapper}
-              onClick={() => setShowContent({ ...showContent, info1: !showContent.info1 })}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {showContent.info1 && <SearchGreen />}
-                <div className={styles.infoContainer}>
-                  <div>{t("configureKeyData")}</div>
-                  <span>{t("configureFiltersToExtractKey")}</span>
-                </div>
-              </div>
-              <GrayChevron
-                style={{
-                  transform: showContent.info1 ? "rotate(180deg)" : "",
-                  transition: "transform 0.3s ease-in-out",
-                  fill: '#71717A'
-                }}
-              />
-            </div>
-            <div
-              className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
-              style={{
-                display: showContent.info1 ? "flex" : "none",
-                flexDirection: "column",
-              }}
-            >
-
-              <FilterInfoDateKey
-                configuration={configuration}
-                handleConfigurationChange={handleConfigurationChange}
-                formAutomateContainerRef={formAutomateContainerRef}
-                type={type}
-              />
-            </div>
-          </CustomAutomationsWrapper> */}
-          {/* <FileInputNotification
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          formAutomateContainerRef={formAutomateContainerRef}
-          setShowCategory={setShowCategory}
-          setShowGmailModalAddConnection={handleModalAddConnection}
-        /> */}
+   
         </div>
       ) : (
         <ChatAutomate type={type} configuration={configuration} />

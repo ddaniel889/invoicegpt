@@ -19,9 +19,6 @@ const meetApi = async ({
         agent
       } = conf
 
-      // console.log('conf: ', conf)
-
-
 
       await sendTextData({
         res,
@@ -29,7 +26,6 @@ const meetApi = async ({
         data: {
           text: '¡Perfecto! He configurado los parámetros para tu API de scraping. Ahora puedes definir todos los detalles necesarios para extraer los datos que necesitas.',
         },
-        // type: 'connect-api',
         type: 'api',
         conf: {
           userId,

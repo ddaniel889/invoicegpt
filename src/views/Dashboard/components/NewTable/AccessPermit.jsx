@@ -21,7 +21,6 @@ const AccessPermit = ({ tableData, setTableData }) => {
     shallowEqual
   );
 
-  // Cerrar dropdown cuando se hace click fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -50,7 +49,6 @@ const AccessPermit = ({ tableData, setTableData }) => {
     if (tableData?.selectedWorkspace?.title) {
       return tableData.selectedWorkspace.title;
     }
-    // return t('AnyoneWithAccessTo');
   };
 
   return (

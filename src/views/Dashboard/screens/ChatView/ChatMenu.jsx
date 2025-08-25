@@ -36,9 +36,6 @@ import { ReactComponent as IconAddTable } from "./assets/menu/icon-add-table.svg
 
 import { ReactComponent as IconAgent } from "./assets/menu/icon-agent.svg";
 import { ReactComponent as IconOrchestrator } from "./assets/menu/icon-orchestrator.svg";
-// import { ReactComponent as IconImage } from "./assets/menu/icon-image.svg";
-// import { ReactComponent as IconWeb } from "./assets/menu/icon-web-navigator.svg";
-// import { ReactComponent as IconBluetoothConnection } from "./assets/menu/icon-bluetooth-connection.svg";
 import { ReactComponent as IconEditAgent } from "./assets/menu/icon-edit-agent.svg";
 
 

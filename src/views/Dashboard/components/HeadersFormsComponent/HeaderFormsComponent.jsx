@@ -31,8 +31,7 @@ const HeaderFormsComponent = ({
     }),
     shallowEqual
   );
-console.log('workspaces',workspaces)
-console.log('emailConnections',emailConnections)
+
   return (
     <div className={styles.header} style={headerStyle}>
       {roleAutomate !== 'workflow' && (

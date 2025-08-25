@@ -110,7 +110,6 @@ export default function FileExplorer({
 
   const handleContextMenu = (e, item, index) => {
     e.preventDefault();
-    // En lugar de mostrar un menú contextual nuevo, ejecutar handleOptionsClick
     handleOptionsClick(index, e);
   };
 
@@ -124,21 +123,12 @@ export default function FileExplorer({
 
   const handleContextMenuContainer = (e) => {
     e.preventDefault();
-    // console.log('handleContextMenuContainer ejecutado');
-    // console.log('currentPath:', currentPath);
-    // console.log('segmentos:', currentPath ? currentPath.split("/").filter(Boolean).length : 0);
-    
-    // Solo mostrar menú contextual si estamos dentro de una carpeta (currentPath tiene más de 2 segmentos)
-    // if (currentPath && currentPath.split("/").filter(Boolean).length >= 2) {
-      // Calcular posición ajustada para evitar que se salga de la pantalla
       let x = e.clientX;
       let y = e.clientY;
-      // Ajustar posición horizontal si se sale por la derecha
       if (x + 200 > window.innerWidth) {
         x = window.innerWidth - 200;
       }
       
-      // Ajustar posición vertical si se sale por abajo
       if (y + 150 > window.innerHeight) {
         y = window.innerHeight - 150;
       }
@@ -148,9 +138,6 @@ export default function FileExplorer({
         x: x,
         y: y
       });
-    // } else {
-      console.log('No se muestra menú contextual - no estamos en una subcarpeta');
-    // }
   };
   const [selectedColor, setSelectedColor] = useState("");
 
@@ -169,7 +156,6 @@ export default function FileExplorer({
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (contextMenu.visible) {
-        // No cerrar si se hace click en el menú contextual mismo o en los popups existentes
         if (event.target.closest('.context-menu') || 
             event.target.closest(`.${styles.optionsPopup}`) ||
             activePopup !== null) {
@@ -194,7 +180,6 @@ export default function FileExplorer({
     };
   }, [contextMenu.visible, activePopup]);
 
-  // Cerrar menú contextual cuando se abre otro popup
   useEffect(() => {
     if (activePopup !== null && contextMenu.visible) {
       closeContextMenu();
@@ -441,44 +426,44 @@ export default function FileExplorer({
 
   const getBackground = (key) => {
     if (key.endsWith("/")) {
-      return "#ADD8E6"; // Azul claro para carpetas
+      return "#ADD8E6"; 
     }
 
     const extension = key.split(".").pop().toLowerCase();
 
     if (["svg", "gif"].includes(extension)) {
-      return "#7FFFD4"; // Aguamarina para SVG/GIF
+      return "#7FFFD4"; 
     }
 
     if (["jpg", "jpeg"].includes(extension)) {
-      return "#90EE90"; // Verde claro para JPG/JPEG
+      return "#90EE90"; 
     }
 
     if (["js", "css", "java"].includes(extension)) {
-      return "#B0C4DE"; // Azul pizarra para JS/CSS/Java
+      return "#B0C4DE"; 
     }
 
     if (["pdf"].includes(extension)) {
-      return "#FFB6C1"; // Rosa claro para PDF
+      return "#FFB6C1"; 
     }
 
     if (["xml"].includes(extension)) {
-      return "#DAA520"; // Oro para XML
+      return "#DAA520"; 
     }
 
     if (["html"].includes(extension)) {
-      return "#FFA07A"; // Salmón claro para HTML
+      return "#FFA07A"; 
     }
 
     if (["json"].includes(extension)) {
-      return "#D8BFD8"; // Cardo para JSON
+      return "#D8BFD8"; 
     }
 
     if (["png"].includes(extension)) {
-      return "#ADFF2F"; // Verde amarillo para PNG
+      return "#ADFF2F"; 
     }
 
-    return "#D3D3D3"; // Gris claro por defecto para otros archivos
+    return "#D3D3D3"; 
   };
 
   const renderBreadcrumbs = () => {
@@ -788,7 +773,6 @@ export default function FileExplorer({
   const handleDelete = (item) => {
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
-console.log('eliminando', item)
 
     dispatch(setFromHome(true))
     dispatch(setUserFiles(newUserFiles));
@@ -888,7 +872,6 @@ console.log('eliminando', item)
       return userFiles.filter((f) => !f.Key.startsWith(folderKey));
     }
   }
-  console.log('userFiles',userFiles)
 
   const handleShare = (item) => {
     const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
@@ -981,10 +964,8 @@ useEffect(() => {
     let matchedDoc = null;
 
   if (isFolder) {
-    // Para carpetas: busca por `path`
     matchedDoc = bgDocuments.find(doc => doc.path === key);
   } else {
-    // Para archivos: busca por `ETag`
     matchedDoc = bgDocuments.find(doc => doc.ETag === ETag);
   }
 
@@ -1239,9 +1220,7 @@ useEffect(() => {
                             onClose={() => setActivePopup(null)}
                               onChangeColor={() => {
                                     SetonChangeColorLabel(true);
-                                    console.log('seleccionando esto: ',item)
-                                    // Aquí guardas la key del archivo seleccionado
-                                    setSelectedFileKey(item); // Añade este estado
+                                    setSelectedFileKey(item); 
                                   }}
                             onRename={() => {
                               setRenameFolder(item.Key);
@@ -1286,8 +1265,7 @@ useEffect(() => {
                             onClose={() => setActivePopup(null)}
                             onChangeColor={() => {
                                     SetonChangeColorLabel(true);
-                                    // Aquí guardas la key del archivo seleccionado
-                                    setSelectedFileKey(item); // Añade este estado
+                                    setSelectedFileKey(item); 
                                   }}
                             style={{
                               position: "fixed",
@@ -1305,13 +1283,6 @@ useEffect(() => {
                               setColor={ async (newColor) => {
                               await dispatch(updateDocBGColorAction({bgColor:newColor,etag:selectedFileKey?.ETag?.replace(/^"|"$/g, '') || selectedFileKey?.Key}))
                               getBGDocs()
-                // await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,userFilters,currentPath })).unwrap();
-                              
-                                // setCustomColors((prev) => ({
-                                //   ...prev,
-                                //   [selectedFileKey]: newColor,
-                                // }));
-                                // Opcional: cerrar el picker después de seleccionar
                                 SetonChangeColorLabel(null);
                               }}
                               presetColors={presetColors}
@@ -1460,22 +1431,12 @@ useEffect(() => {
           />
         )}
 
-        {/* Menú contextual */}
         {contextMenu.visible && (
-          // Menú contextual para el contenedor (solo aparece cuando estamos dentro de una carpeta)
           <div
             className={`${styles.optionsPopup} context-menu ${styles.visible}`}
             style={{
-              // position: 'fixed',
               top: contextMenu.y,
               left: contextMenu.x,
-              // zIndex: 1000,
-              // backgroundColor: 'white',
-              // border: '1px solid #ccc',
-              // borderRadius: '4px',
-              // boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-              // padding: '4px 0',
-              // minWidth: '150px',
             }}
           >
             <button
@@ -1484,7 +1445,6 @@ useEffect(() => {
                 closeContextMenu();
                 await dispatch(emptyFolder({ key: currentPath }));
                 await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,userFilters,currentPath })).unwrap();
-                console.log('Carpeta actualaaaa:', currentPath);
               }}
             >
               {t('emptyFolder')}

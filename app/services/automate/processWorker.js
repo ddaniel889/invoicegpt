@@ -55,20 +55,7 @@ const COLORS = {
   BG_GREEN: '\x1b[42m',
   BG_YELLOW: '\x1b[43m',
   BG_BLUE: '\x1b[44m'
-};
-
-
-
-
-
-
-
-
-
-
-
-
-console.log('🚀 Worker iniciado');
+}
 
 parentPort.on('message', async (message) => {
   try {

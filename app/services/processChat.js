@@ -103,26 +103,10 @@ const sendTextData = async ({
 
     let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
-      // return false
     }
-    // else if (type === 'automate') {
-    //   textChunk = data
-    // } 
     else if (
 (!text && data)
-      // ||
-      // type === 'app' ||
-      // type === 'scraping' ||
-      // type === 'fn' ||
-      // type === 'doc' ||
-      // type === 'api' ||
-      // type === 'action' ||
-      // type === 'table' ||
-      // type === 'graph' ||
-      // type === 'image' ||
-      // type === 'audio' ||
-      // type === 'online' ||
-      // type === 'viewer'
+
     ) {
       textChunk = data
     } else {
@@ -133,22 +117,8 @@ const sendTextData = async ({
 
     if (
       data
-      // type == "app" ||
-      // type == "doc" ||
-      // type == "fn" ||
-      // type == "api" ||
-      // type == "viewer" ||
-      // type == "stream" ||
-      // type == "table" ||
-      // type == "graph" ||
-      // type == "action" ||
-      // type == "automate" ||
-      // type == "asset" ||
-      // type == "image" ||
-      // type == "audio" ||
-      // type == "online"
+
     ) {
-      // n = 2
       n = 2
     }
 
@@ -244,7 +214,6 @@ const sendRealTime = async ({
                 text += buffer
                 buffer = ''
               }
-              // return;
             }
 
             try {
@@ -355,9 +324,6 @@ const updateAccount = async ({ data }) => {
 
 const updateTokens = async ({ data, id }) => {
 
-  console.log('12345')
-  console.log('data', data)
-  console.log('id', id)
   const db = await connectDB(`db_${id}_auth`);
   let updatedDoc;
 

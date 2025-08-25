@@ -2,7 +2,6 @@ import React from 'react';
 import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import mediaStyles from './MediaTooltip.module.css';
-// SVG paths will be defined inline for simplicity
 
 
 const MediaField = ({ title, value, type }) => {

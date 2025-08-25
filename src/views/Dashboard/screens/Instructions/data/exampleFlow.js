@@ -1,4 +1,3 @@
-// Ejemplo de flujo de testing para validación de email
 export const exampleEmailValidationFlow = {
   nodes: [
     {
@@ -110,7 +109,6 @@ export const exampleEmailValidationFlow = {
   ]
 };
 
-// Ejemplo de flujo con operaciones matemáticas
 export const exampleMathFlow = {
   nodes: [
     {
@@ -201,7 +199,6 @@ export const exampleMathFlow = {
   ]
 };
 
-// Ejemplo de flujo con control de tiempo
 export const exampleTimeFlow = {
   nodes: [
     {
@@ -247,7 +244,7 @@ export const exampleTimeFlow = {
   ]
 };
 
-// Función para cargar un flujo de ejemplo
+  
 export const loadExampleFlow = (flowType) => {
   switch (flowType) {
     case 'email':

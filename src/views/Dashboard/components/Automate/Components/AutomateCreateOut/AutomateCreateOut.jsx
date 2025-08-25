@@ -136,7 +136,6 @@ const AutomateCreateOut = ({
           const updatedFilters = [...label.filters];
           const filter = { ...updatedFilters[filterIndex] };
 
-          // ✅ Soporte toggle para 'variables' en filtros
           if (field === "variables") {
             const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
             const exists = currentArray.some(v => v._id === value._id);
@@ -145,14 +144,12 @@ const AutomateCreateOut = ({
               ? currentArray.filter(v => v._id !== value._id)
               : [...currentArray, value];
           } else {
-            // Resto de campos normales en filtros
             filter[field] = value;
           }
 
           updatedFilters[filterIndex] = filter;
           label.filters = updatedFilters;
         }
-        // ✅ Soporte original para campos directos en label
         else if (["plainTextLabels", "labels", "variables"].includes(field)) {
           label[field] = value;
         }
@@ -165,7 +162,6 @@ const AutomateCreateOut = ({
         };
       }
 
-      // ✅ Fallback global
       return {
         ...prev,
         [field]: value
@@ -377,35 +373,7 @@ const AutomateCreateOut = ({
             setShowVariableModal={setShowVariableModal}
             setTypeVariableModal={setTypeVariableModal}
           />
-          {/* <SaveProcessDocument
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        setShowCategory={setShowCategory}
-        formAutomateContainerRef={formAutomateContainerRef}
-        typeVariableModal={typeVariableModal}
-        setTypeVariableModal={setTypeVariableModal}
-        showVariableListModal={showVariableListModal}
-        setShowVariableListModal={setShowVariableListModal}
-        showVariableModal={showVariableModal}
-        setShowVariableModal={setShowVariableModal}
-      />
-
-      <CustomNotify
-        showContent={showContent.info7}
-        handleConfigurationChange={handleConfigurationChange}
-        configuration={configuration}
-        formAutomateContainerRef={formAutomateContainerRef}
-        setShowCategory={setShowCategory}
-        setShowGmailModalAddConnection={handleModalAddConnection}
-      />
-      
-      <CustomAgent 
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-        formAutomateContainerRef={formAutomateContainerRef}
-        setShowCategory={setShowCategory}
-        setShowGmailModalAddConnection={handleModalAddConnection}
-      /> */}
+        
 
         </>
       ) : (
@@ -450,7 +418,6 @@ const AutomateCreateOut = ({
 
         if (!Component) return null;
 
-        // Configuración adicional por tipo
         const extraProps = {};
         if (type === "Google Sheets") {
           extraProps.IconLogin = GmailEnG;
@@ -484,7 +451,6 @@ const AutomateCreateOut = ({
               flexDirection: "column",
               gap: "25px",
               height: "100%",
-              // overflowY: "auto",
             }}
           >
 

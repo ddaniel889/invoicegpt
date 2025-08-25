@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-// import styles from './MessageGraph.module.css';
 import styles from './MessageGraph.module.css';
 import { apiUrl } from '../../../../../../apiBackend';
 import { ReactComponent as IconAsset } from './assets/icon-asset.svg'
@@ -28,23 +27,11 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
     const { agentId, chatId } = conf;
 
 
-    // const corporateColors = {
-    //     primary: 'green',
-    //     secondary: 'teal',
-    //     accent: 'darkgreen',
-    //     light: 'lightgreen',
-    //     dark: 'darkgreen',
-    //     neutral: 'grey'
-    // };
-
-
     const graphId = `mermaid-${Date.now()}`;
 
     const [svg, setSvg] = useState('');
 
     const fn = async () => {
-
-        console.log('message111111111', message)
 
 
         switch (message.text.style) {
@@ -90,13 +77,11 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
         }
 
         try {
-            console.log('efrrfr')
             const { svg: svg1 } = await mermaid.render(
                 graphId,
                 mermaidCode
             );
 
-            console.log('svg1', svg1)
             setSvg(svg1);
 
         } catch (error) {
@@ -108,12 +93,6 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
 
     useEffect(() => {
         fn()
-        // console.log('efrrfr')
-        // const { svg } = mermaid.render(
-        //     graphId,
-        //     mermaidCode
-        // );
-        // setSvg(svg);
     }, []);
 
     const graphTypes = [
@@ -188,7 +167,6 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
             const userJson = JSON.parse(user || '{}');
             const token = userJson?.accessToken;
 
-            console.log('graphState', agentId, chatId)
 
             await fetch(`${apiUrl}/api/chat/graph/${agentId}/${chatId}`, {
                 method: 'POST',
@@ -197,14 +175,11 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
                     Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({
-                    // scrapId: scrapId,
                     type: 'graph',
                     value: value,
                     status: status,
                 }),
             }).then(response => {
-                console.log('res', response)
-
                 if (response.ok) {
                     const reader = response.body.getReader();
 
@@ -230,13 +205,9 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
                                         const chunk = JSON.parse(line);
                                         const { text, type, graphId } = chunk.data;
 
-                                        console.log('chunk automate indexx', text, type, graphId)
                                         if (type === "graph") {
-                                            console.log('1111111')
                                             insertMessage({ text: text, isGraph: true, graphId, timestamp: Date.now() })
-                                            // if (text?.type === 'data-error') {
                                             break
-                                            // }
                                         }
                                     } catch (error) {
                                         console.error("Failed to parse JSON:", error);
@@ -347,7 +318,6 @@ const MessageGraph = ({ message, insertMessage, conf }) => {
                     </p>
                     <div
                         dangerouslySetInnerHTML={{
-                            // __html: message.text,
                             __html: svg,
                         }}
                     />

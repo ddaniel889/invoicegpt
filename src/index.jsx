@@ -60,15 +60,12 @@ import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 
 import NewsViewer from "./views/Dashboard/screens/News/NewsViewer.jsx";
-// import HelpView from "./views/Dashboard/screens/Help/Help.jsx";
-// import ScrapView from "./views/Dashboard/screens/ScrapView/ScrapView.jsx";
 
 import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 
-// import DemoTable from "./views/Dashboard/screens/DemoTable/DemoTable.jsx";
 
 import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
 import { setIsAppleOS } from "./slices/userSlices.js";
@@ -93,7 +90,6 @@ const Layout = () => {
       const base = tinycolor(baseHex);
 
       const color2 = base.clone().lighten(10).toHexString();
-      // create variants with .8 .6 .5 alpha
       const color2_8 = base.clone().lighten(10).setAlpha(0.8).toHex8String();
       const color2_6 = base.clone().lighten(10).setAlpha(0.6).toHex8String();
       const color2_5 = base.clone().lighten(10).setAlpha(0.5).toHex8String();
@@ -106,16 +102,16 @@ const Layout = () => {
 
       const baseDarken = base.clone().darken(10).toHexString();
       return {
-        '--_10a37f-background': base.toHexString(), //used in almost everything!
+        '--_10a37f-background': base.toHexString(), 
 
-        '--10b981-background': base.toHexString(), //used in stats bars
-        '--_0b745a-background': baseDarken, //used in hover of btns
+        '--10b981-background': base.toHexString(),
+        '--_0b745a-background': baseDarken, 
 
-        '--_10a37f-background-2': color2, //used in the bg of btns with alpha 0.2
-        '--_10a37f-background-4': color2_4, //used in the bg of btns with alpha 0.4
-        '--_10a37f-background-5': color2_5, //used in the bg of btns with alpha 0.5
-        '--_10a37f-background-6': color2_6, //used in the bg of btns with alpha 0.6
-        '--_10a37f-background-8': color2_8, //used in the bg of btns with alpha 0.8
+        '--_10a37f-background-2': color2, 
+        '--_10a37f-background-4': color2_4, 
+        '--_10a37f-background-5': color2_5, 
+        '--_10a37f-background-6': color2_6, 
+        '--_10a37f-background-8': color2_8, 
 
         '--_16c098-background': color2,
         '--e6fff9-background': color3,
@@ -125,7 +121,7 @@ const Layout = () => {
 
         '--_16c0982e-background': color6,
 
-        '--16C097-fill': color2, //used in the fill of icons
+        '--16C097-fill': color2, 
         
       };
     }
@@ -193,14 +189,12 @@ const Layout = () => {
             token: parsedUser.accessToken,
           })
         );
-        // if(userFiles?.length == 0){
         dispatch(
           getUserFiles({
             userId: user.id,
             token: parsedUser.accessToken
           })
         );
-      // }
 
         getNotificationsFnPending().then()
       }
@@ -220,17 +214,11 @@ const Layout = () => {
     }, []);
 
     useEffect(() => {
-     // if (theme === "custom" && colorCustom) {
-     //   const colors = generarColoresDesdeBase(colorCustom);
-     //   Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
-     // }
 
-      // get theme color and update it
       const colors = generateColorsFromBase(themeColor);
       Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
 
 
-      // set theme in html tag
       document.documentElement.setAttribute("data-theme", theme);
       
     }, [theme, themeColor]);
@@ -250,9 +238,7 @@ const Layout = () => {
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
-          {/* <Route path="/demo" element={<PanelTemplateWrapper isOpenChat={true}><TableSkeleton2 /></PanelTemplateWrapper>} /> */}
-          {/* <Route path="/scrap" element={<PanelTemplateWrapper><ScrapView /></PanelTemplateWrapper>}></Route> */}
-
+   
           <Route path="/help" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
           <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
           <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>

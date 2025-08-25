@@ -94,7 +94,6 @@ const MessageAutomate = ({ message }) => {
                                         {item.description}
                                     </p>
                                 </div>
-                                {/* {item.prompt} */}
                             </li>
                         ))}
                     </ul>

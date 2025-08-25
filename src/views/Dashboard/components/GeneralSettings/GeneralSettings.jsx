@@ -118,7 +118,6 @@ const GeneralSettings = ({
      icon: <SpeechIcon />,
      label: t("speech"),
    },
-    // { id: "team", icon: <TeamSettingIcon />, label: t("team") },
     { id: "getPlus", icon: <SubscriptionIcon className={styles.themed} />, label: t("getPlus") },
     {
       id: "workspace",
@@ -177,22 +176,12 @@ const GeneralSettings = ({
     ),
     devices: () => (<Device />),
     speech:() => (<Speech userData={userData} setUserData={setUserData}/>),
-    // team: () => (<Team />),
     getPlus: () => (<GetPlus />),
-    // workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
     connectedApps: () => ( <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} /> ),
     security: () => (<Security />),
-    // newWorkspace: () => (    <WorkspaceSection
-    //   setSelectedOption={setSelectedOption}
-    //   newWorkspace={newWorkspace}
-    //   setWorkspaceData={setWorkspaceData}
-    //   workspaceData={workspaceData}
-    //   setShowInviteToWorkspace={setShowInviteToWorkspace}
-    //   errorMessage={errorMessage}
-    // />),
   };
-console.log('testtt111534')
+
   const renderedOptions = useMemo(
     () =>
       settingsOptions.map(({ id, icon, label }) => (
@@ -246,7 +235,6 @@ console.log('testtt111534')
     const res = await dispatch(
       createWorkspacesAction({ workspace: workspaceData, createdBy: user.id,owner:user })
     );
-    console.log("respuesta de crear workspace", res);
     if (res?.meta?.requestStatus == "fulfilled") {
       close();
       dispatch(getWorkspacesByIdAction({ userId: user.id }));
@@ -257,7 +245,6 @@ console.log('testtt111534')
     const res = await dispatch(
       updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id })
     );
-    console.log("respuesta de actualizar workspace", res);
     if (res?.meta?.requestStatus == "fulfilled") {
       close();
       dispatch(getWorkspacesByIdAction({ userId: user.id }));
@@ -294,7 +281,6 @@ console.log('testtt111534')
       }}>
         {currentSetting === 'workspace' ? (
           <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
-            // setShowWorkspace(true)
             setNewWorkspace(true)
             handleClick('newWorkspace')
           }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
@@ -302,10 +288,7 @@ console.log('testtt111534')
             <Button type="green" action={handleCreateUpdateWorkspaces}>
               {newWorkspace ? t("save") : t('update')}
             </Button>
-            // <Button type="green" action={() => setShowInviteToWorkspace(true)}>
-            //   {t("invite")}
-            // </Button>
-          
+     
         ):
 
           hasChanges && <Button action={handleSave}>{t("save")}</Button>
@@ -327,7 +310,7 @@ console.log('testtt111534')
       workspaceData={workspaceData}
       setShowInviteToWorkspace={setShowInviteToWorkspace}
       errorMessage={errorMessage}
-      setSelectedOption={setSelectedOption} // para volver atrás desde dentro
+      setSelectedOption={setSelectedOption} 
     />
   ) :selectedOption === "workspace" ?(
     <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>

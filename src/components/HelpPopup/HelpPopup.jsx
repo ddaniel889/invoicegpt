@@ -47,7 +47,6 @@ const HelpPopup = ({ children, helpId, title, description }) => {
     const handleMouseEnter = () => {
       isOverTriggerRef.current = true;
       clearHideTimer();
-      // Avisar globalmente para cerrar otros help popups
       window.dispatchEvent(
         new CustomEvent('help-popup-open', {
           detail: { instanceId: instanceIdRef.current },
@@ -58,20 +57,18 @@ const HelpPopup = ({ children, helpId, title, description }) => {
         setIsVisible(false);
         setShowPopup(true);
         
-        // Calcular posición del popup
         const rect = element.getBoundingClientRect();
-        const popupWidth = 300; // Ancho estimado del popup
-        const popupHeight = 120; // Alto estimado del popup
+        const popupWidth = 300; 
+        const popupHeight = 120; 
         
         let x = rect.left + rect.width / 2 - popupWidth / 2;
         let y = rect.top - popupHeight - 10;
         let direction = 'top';
         
-        // Ajustar si se sale de la pantalla
         if (x < 20) x = 20;
         if (x + popupWidth > window.innerWidth - 20) x = window.innerWidth - popupWidth - 20 - 25;
         if (y < 20) {
-          y = rect.bottom + 10; // Mostrar abajo si no cabe arriba
+          y = rect.bottom + 10; 
           direction = 'bottom';
         }
         
@@ -107,7 +104,6 @@ const HelpPopup = ({ children, helpId, title, description }) => {
     };
   }, [isDismissed]);
 
-  // Escuchar cuando otro HelpPopup se abra para cerrar este
   useEffect(() => {
     if (isDismissed) return;
 
@@ -138,13 +134,11 @@ const HelpPopup = ({ children, helpId, title, description }) => {
 
   const handleCloseButton = async () => {
     setShowPopup(false);
-    // Persistir el helper como cerrado SOLO al pulsar el botón de cerrar
     try {
       if (!user?.id) return;
       const newHelpers = { ...(user.helpers || {}), [helpId]: true };
       await dispatch(updateAccount({ data: { id: user.id, helpers: newHelpers } }));
-    } catch (e) {
-      // Silenciar errores para no romper la UX del popup
+    } catch (e) {   
     }
   };
 

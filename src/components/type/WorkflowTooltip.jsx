@@ -1,8 +1,6 @@
 import React from 'react';
 import BaseTooltip from './BaseTooltip';
-// import styles from './Tooltip.module.css';
 import workflowStyles from './WorkflowTooltip.module.css';
-// SVG paths will be defined inline for simplicity
 
 
 

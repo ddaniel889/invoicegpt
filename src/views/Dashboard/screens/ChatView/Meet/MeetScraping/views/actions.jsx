@@ -240,7 +240,6 @@ const ActionsView = ({ onActionSelect, onClose }) => {
         }]
     }]
 
-    // Filtrar acciones basado en el término de búsqueda
     const filteredActions = useMemo(() => {
         if (!searchTerm.trim()) {
             return actions
@@ -249,11 +248,11 @@ const ActionsView = ({ onActionSelect, onClose }) => {
         const searchLower = searchTerm.toLowerCase()
         
         return actions.filter(category => {
-            // Buscar en el nombre de la categoría
+           
             const categoryMatch = category.name.toLowerCase().includes(searchLower) ||
                                 category.description.toLowerCase().includes(searchLower)
             
-            // Buscar en las acciones individuales
+           
             const actionsMatch = category.actions.some(action => 
                 action.name.toLowerCase().includes(searchLower) ||
                 action.description.toLowerCase().includes(searchLower)
@@ -261,8 +260,7 @@ const ActionsView = ({ onActionSelect, onClose }) => {
             
             return categoryMatch || actionsMatch
         }).map(category => {
-            // Si la categoría coincide, mostrar todas las acciones
-            // Si solo las acciones coinciden, filtrar solo esas
+           
             if (category.name.toLowerCase().includes(searchLower) ||
                 category.description.toLowerCase().includes(searchLower)) {
                 return category
@@ -278,15 +276,14 @@ const ActionsView = ({ onActionSelect, onClose }) => {
         }).filter(category => category.actions.length > 0)
     }, [searchTerm, actions])
 
-    // Función para manejar la selección de una acción
+   
     const handleActionSelect = (action) => {
         if (onActionSelect) {
-            console.log('action', action)
             onActionSelect('action', action);
         }
     };
 
-    // Función para manejar el cambio en el input de búsqueda
+   
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value)
     }

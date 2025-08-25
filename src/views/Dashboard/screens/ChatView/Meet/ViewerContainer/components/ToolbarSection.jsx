@@ -195,15 +195,12 @@ const ToolbarSection = () => {
             />
             <div className={styles.toolbarInner}>
                 <div className={styles.toolbarContent}>
-
-                    {/* Icon Toolbar */}
                     <div className={styles.iconToolbar}>
                         <div className={styles.iconRow}>
                             {params.map((param, index) => (
                                 <div
                                     className={styles.iconContainer}
                                     onClick={() => {
-                                        // console.log(param.tooltip)
                                         setTooltip(param.tooltip)
                                     }}
                                 >
@@ -212,8 +209,6 @@ const ToolbarSection = () => {
                             ))}
                         </div>
                     </div>
-
-                    {/* Icon Toolbar */}
 
                     <div className={styles.tooltipContainer}>
                         {tooltip}

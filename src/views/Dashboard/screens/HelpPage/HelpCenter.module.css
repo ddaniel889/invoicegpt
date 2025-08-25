@@ -169,9 +169,11 @@
     color: #71717A;
     font-weight: bold;
 }
-.SteepCategory p, span, li, td, th{
-  font-size: 13px;
-}
+.SteepCategory{
+  p, span, li, td, th{
+    font-size: 13px;
+  }
+} 
 .cardContent p{
     color: #669C8D;
     margin: 0;

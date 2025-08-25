@@ -136,7 +136,6 @@ headerStyle={{
           className={`${styles.dailyOperationContainer}`}
           onClick={() => {
             setShowSolutions(false)
-            // navigate('/help')
           }}
           >
             {solutionsPlatform2.map((solution, index) => (
@@ -145,7 +144,6 @@ headerStyle={{
                   <div className={styles.icon}>{solution.icon}</div>
                   <h3>{solution.name}</h3>
                 </div>
-                {/* <p>{solution.desc}</p> */}
                 <div className={styles.subOptionsContainer}>
                 {solution?.subOptions?.map((subOption, index) => (
                     <div key={index} className={styles.subOption}>

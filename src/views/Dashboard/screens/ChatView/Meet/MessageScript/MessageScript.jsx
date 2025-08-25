@@ -8,21 +8,11 @@ const MessageScript = ({ message, messageContainerRef }) => {
     const [currentBot, setCurrentBot] = useState('');
     const chatContainerRef = useRef(null);
 
-    // Usar los datos dinámicos del script.js si están disponibles
-    // console.log('MessageScript - message received:', message);
-    // console.log('MessageScript - message.text:', message?.text);
-    // console.log('MessageScript - message.text.data:', message?.text?.data);
-    
-    // Los datos están en message.text.data según lo detectado
+  
     const scriptData = message?.text?.data || message?.data?.data || message?.data;
     const allMessages = scriptData?.conversation || [];
     const interlocutors = scriptData?.interlocutors || [];
-    
-    // console.log('MessageScript - scriptData:', scriptData);
-    // console.log('MessageScript - allMessages:', allMessages);
-    // console.log('MessageScript - interlocutors:', interlocutors);
-    
-    // Crear un mapa de interlocutores para facilitar el acceso
+
     const interlocutorsMap = interlocutors.reduce((acc, interlocutor) => {
         acc[interlocutor.name] = {
             name: interlocutor.name,
@@ -35,7 +25,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         return acc;
     }, {});
 
-    // Función para obtener el color del bot basado en el nombre
+
     function getBotColor(name) {
         const colorMap = {
             'Whatsapp': '#25D366',
@@ -48,7 +38,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         return colorMap[name] || '#6c757d';
     }
 
-    // Función para obtener el avatar del bot basado en el nombre
+
     function getBotAvatar(name) {
         const avatarMap = {
             'Whatsapp': '📱',
@@ -71,15 +61,6 @@ const MessageScript = ({ message, messageContainerRef }) => {
         scrollToBottom();
     }, [messages]);
 
-    // Debug effect para monitorear cambios en los datos
-    // useEffect(() => {
-    //     console.log('MessageScript - Data changed, allMessages length:', allMessages.length);
-    //     console.log('MessageScript - Current scriptData:', scriptData);
-    //     if (allMessages.length > 0) {
-    //         console.log('MessageScript - First message:', allMessages[0]);
-    //     }
-    // }, [scriptData, allMessages.length]);
-
     useEffect(() => {
         if (currentMessageIndex >= allMessages.length || allMessages.length === 0) {
             return;
@@ -91,7 +72,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         setCurrentBot(speakerName);
         setIsTyping(true);
 
-        // Simular tiempo de escritura
+
         const typingTimer = setTimeout(() => {
             setIsTyping(false);
             
@@ -106,7 +87,6 @@ const MessageScript = ({ message, messageContainerRef }) => {
 
             setMessages(prev => [...prev, newMessage]);
 
-            // Avanzar al siguiente mensaje después de un delay calculado
             const messageTimer = setTimeout(() => {
                 setCurrentMessageIndex(prev => prev + 1);
             }, calculateMessageDelay(currentMessage.text));
@@ -117,13 +97,11 @@ const MessageScript = ({ message, messageContainerRef }) => {
         return () => clearTimeout(typingTimer);
     }, [currentMessageIndex, allMessages.length]);
 
-    // Función para calcular el delay basado en la longitud del texto
     function calculateMessageDelay(text) {
         const wordsCount = text.split(' ').length;
-        return Math.max(1000, wordsCount * 200); // Mínimo 1s, 200ms por palabra
+        return Math.max(1000, wordsCount * 200); 
     }
 
-    // Función para formatear timestamp
     function formatTimestamp(timestamp) {
         if (typeof timestamp === 'number') {
             const minutes = Math.floor(timestamp / 60);
@@ -190,23 +168,15 @@ const MessageScript = ({ message, messageContainerRef }) => {
         );
     };
 
-    // Calcular progreso dinámicamente
     const progressPercentage = allMessages.length > 0 ? (currentMessageIndex / allMessages.length) * 100 : 0;
     const currentStep = allMessages.length > 0 ? 
-        // `Mensaje ${currentMessageIndex} de ${allMessages.length}` : 
         `` : 
         scriptData ? 'Procesando conversación...' : 'Cargando script...';
 
     return (
         <div className={styles.messageApi}>
             <div className={styles.chatHeader}>
-             
-                {/* {scriptData && (
-                    <p className={styles.headerSubtitle}>
-                        Duración estimada: {Math.floor(scriptData.duration / 60)}:{(scriptData.duration % 60).toString().padStart(2, '0')} min
-                    </p>
-                )} */}
-                {/* Debug info - remover después */}
+            
                 {!scriptData && (
                     <div style={{padding: '10px', background: '#f8f9fa', margin: '10px 0', fontSize: '12px'}}>
                         <strong>Debug Info:</strong><br/>

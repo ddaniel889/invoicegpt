@@ -1,171 +1,227 @@
-/* .articlesContent{
-    background-color: aqua;
-} */
-.subtitle{
-    font-size: 24px;
-    font-weight: 600;
-    color: #10A37F;
-    margin: 16px 0;
+.subtitle {
+  font-size: 24px;
+  font-weight: 600;
+  color: #10A37F;
+  margin: 16px 0;
 }
-.SteepCategory{
+
+.SteepCategory {
   display: flex;
   flex-direction: column;
   gap: 40px;
-}
-.SteepCategory  h3{
+
+  h3 {
     font-weight: 600;
     font-size: 20px;
-}
-.card{
-    background-color: #ECFDF5;
-    padding: 16px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    border: #10A37F 1px solid;
-    display: flex;
-    gap: 25px;
-    align-items: center;
-}
-.card h4{
-    color: #064E3B;
-    font-size: 16px;
-    font-weight: 600; 
-    padding: 0;
-    margin: 0;
+  }
 }
 
-.SteepCategory .olstyle {
-  list-style: none;
-  counter-reset: item;
-  padding-left: 0;
-  position: relative; /* Necesario para posicionar la línea */
+.card {
+  background-color: #ECFDF5;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  border: #10A37F 1px solid;
+  display: flex;
+  gap: 25px;
+  align-items: center;
+
+  h4 {
+    color: #064E3B;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 0;
+    margin: 0;
+  }
 }
-.textGray{
+
+
+.SteepCategory {
+  .olstyle {
+    list-style: none;
+    counter-reset: item;
+    padding-left: 0;
+    position: relative;
+    /* Necesario para posicionar la línea */
+  }
+}
+
+.textGray {
   color: #6E6E80;
   margin: 20px 0;
   font-size: 17px;
   font-weight: 600;
-
 }
+
 /* Línea vertical central - ahora en #f5f5f5 */
-.SteepCategory .olstyle::before {
-  content: '';
-  position: absolute;
-  left: 14px; /* Centrado con el círculo de 28px */
-  top: 14px; /* Comienza justo debajo del primer círculo */
-  bottom: 10px; /* Termina antes del final para no llegar al fondo */
-  width: 2px;
-  background: #f5f5f5; /* ✅ Mismo color gris claro que el fondo del círculo */
-  z-index: 0; /* Detrás de los elementos */
+.SteepCategory {
+  .olstyle {
+    &::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      /* Centrado con el círculo de 28px */
+      top: 14px;
+      /* Comienza justo debajo del primer círculo */
+      bottom: 10px;
+      /* Termina antes del final para no llegar al fondo */
+      width: 2px;
+      background: #f5f5f5;
+      /* ✅ Mismo color gris claro que el fondo del círculo */
+      z-index: 0;
+      /* Detrás de los elementos */
+    }
+  }
 }
 
-.SteepCategory .olstyle > li {
-  counter-increment: item;
-  position: relative;
-  padding-left: 3rem;
-  margin-bottom: 2rem;
-  z-index: 1; /* Mantiene el contenido del li por encima de la línea */
-}
+.SteepCategory {
 
-.SteepCategory .olstyle > li::before {
-  content: counter(item);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 28px;
-  height: 28px;
-  background: #f5f5f5; /* Fondo gris claro */
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  color: #000;
-  font-size: 14px;
-  z-index: 2; /* El círculo y número encima de la línea */
-  border: 1px solid #e0e0e0; /* Bordes sutiles para definir el círculo */
-}
-.SteepCategory  ul {
-  list-style: none;
-  padding-left: 0;
-}
-.SteepCategory  ul li {
-  position: relative;
-  padding-left: 1.2em;
-  color: black;
-  margin: 6px;
-}
-.SteepCategory  h3{
+  .olstyle>li {
+    counter-increment: item;
+    position: relative;
+    padding-left: 3rem;
+    margin-bottom: 2rem;
+    z-index: 1;
+
+    /* Mantiene el contenido del li por encima de la línea */
+    &::before {
+      content: counter(item);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      background: #f5f5f5;
+      /* Fondo gris claro */
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #000;
+      font-size: 14px;
+      z-index: 2;
+      /* El círculo y número encima de la línea */
+      border: 1px solid #e0e0e0;
+      /* Bordes sutiles para definir el círculo */
+    }
+  }
+
+  ul {
+    list-style: none;
+    padding-left: 0;
+
+    li {
+      position: relative;
+      padding-left: 1.2em;
+      color: black;
+      margin: 6px;
+
+      &::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: black;
+        font-weight: bold;
+        font-size: 1.2em;
+        line-height: 1;
+      }
+    }
+  }
+
+  h3 {
     font-weight: 600;
     font-size: 17px;
-}
-.SteepCategory  h4{
+  }
+
+  h4 {
     font-weight: 600;
     font-size: 16px;
-}
-.SteepCategory  h5{
+  }
+
+  h5 {
     font-weight: 600;
     font-size: 15px;
     margin: 0;
-}
-.SteepCategory p, span, li, td, th{
-  font-size: 13px;
-}
-.SteepCategory ul li::before {
-  content: "•";
-  position: absolute;
-  left: 0;
-  color: black;
-  font-weight: bold;
-  font-size: 1.2em;
-  line-height: 1;
-}
-.SteepCategory a{  
+  }
+
+  p,
+  span,
+  li,
+  td,
+  th {
+    font-size: 13px;
+  }
+
+  a {
     color: #000;
     text-decoration: underline;
-}
+  }
 
-.SteepCategory .secondarySubTitle{
+  .secondarySubTitle {
     color: #71717A;
     font-weight: bold;
+  }
 }
-.cardContent p{
+
+
+
+
+.cardContent {
+  p {
     color: #064E3B;
     margin: 0;
-}
-.cardContent a{
+  }
+
+  a {
     color: #10A37F;
     text-decoration: none;
+  }
+
+
 }
-.padUl{
+
+.padUl {
   padding-bottom: 22px;
 }
-.gptVideo{
+
+.gptVideo {
   text-align: center;
   width: 100%;
   height: 483px;
 }
-.SteepCategory p{
+
+.SteepCategory p {
   padding: 0;
   margin: 15px 0;
 }
-.DataPersonaContainer{
+
+.DataPersonaContainer {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.containerVideo{
+
+.containerVideo {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.countClass ol {
- margin: 5px;
- padding: 10px; 
+
+.countClass {
+
+  ol {
+    margin: 5px;
+    padding: 10px;
+  }
+
+  li {
+    padding: 6px;
+  }
 }
-.countClass li {
- padding: 6px; 
-}
+
+
+
 .shortcutsContainer {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -190,12 +246,14 @@
   color: #6E6E80;
   font-size: 14px;
   white-space: nowrap;
+
+  svg {
+    height: 15px;
+    flex-shrink: 0;
+  }
 }
 
-.shortcuts svg {
-  height: 15px;
-  flex-shrink: 0;
-}
+
 
 .action {
   white-space: nowrap;

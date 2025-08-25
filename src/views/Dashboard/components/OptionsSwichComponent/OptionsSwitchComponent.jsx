@@ -14,7 +14,6 @@ const OptionsSwitchComponent = ({
 }) => {
   const handleToggle = () => {
     setIsChecked(!isChecked);
-    console.log('isChecked', isChecked)
   };
 
   return (

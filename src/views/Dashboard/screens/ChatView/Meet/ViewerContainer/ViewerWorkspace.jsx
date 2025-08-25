@@ -2,12 +2,10 @@ import React from 'react';
 import styles from './ViewerWorkspace.module.css';
 import svgPaths from './imports/svg-tdhjefpbew.ts';
 
-// Componente para el hover de upload
 const UploadHover = () => (
   <div className={styles.uploadHover} data-name="Upload Hover" />
 );
 
-// Componente para el avatar con opciones
 const ImageAvatarWithOptions = () => (
   <div className={styles.imageAvatar} data-name="Image / Avatar With Options">
     <div className={styles.imageEmpty} data-name="Image Empty">
@@ -32,7 +30,6 @@ const ImageAvatarWithOptions = () => (
   </div>
 );
 
-// Componente para el icono de estrella
 const StarIcon = () => (
   <div className={styles.starIcon}>
     <svg
@@ -51,7 +48,6 @@ const StarIcon = () => (
   </div>
 );
 
-// Componente para el icono verificado
 const VerifiedIcon = () => (
   <div className={styles.verifiedIcon}>
     <svg
@@ -73,7 +69,6 @@ const VerifiedIcon = () => (
   </div>
 );
 
-// Componente para el icono de editar
 const EditIcon = () => (
   <div className={styles.editIcon}>
     <svg
@@ -92,7 +87,6 @@ const EditIcon = () => (
   </div>
 );
 
-// Componente para el icono de más opciones
 const MoreIcon = () => (
   <div className={styles.moreIcon}>
     <svg
@@ -128,7 +122,6 @@ const MoreIcon = () => (
   </div>
 );
 
-// Componente para el icono de candado
 const LockIcon = () => (
   <div className={styles.lockIcon}>
     <svg
@@ -146,7 +139,6 @@ const LockIcon = () => (
   </div>
 );
 
-// Componente para el icono de base de datos
 const DatabaseIcon = () => (
   <div className={styles.databaseIcon}>
     <svg
@@ -185,7 +177,6 @@ const DatabaseIcon = () => (
   </div>
 );
 
-// Componente para el icono de respuestas (16px)
 const ResponseIcon16 = () => (
   <div className={styles.responseIcon}>
     <svg
@@ -206,7 +197,6 @@ const ResponseIcon16 = () => (
   </div>
 );
 
-// Componente para el icono de workflows (16px)
 const WorkflowIcon16 = () => (
   <div className={styles.responseIcon}>
     <svg
@@ -227,7 +217,6 @@ const WorkflowIcon16 = () => (
   </div>
 );
 
-// Componente para el icono de respuestas (15px)
 const ResponseIcon15 = () => (
   <div className={styles.responseIcon15}>
     <svg
@@ -266,7 +255,6 @@ const ResponseIcon15 = () => (
   </div>
 );
 
-// Componente para el icono de workflows (15px)
 const WorkflowIcon15 = () => (
   <div className={styles.workflowIcon}>
     <svg
@@ -288,7 +276,6 @@ const WorkflowIcon15 = () => (
   </div>
 );
 
-// Componente para el icono de rating (18px)
 const RatingIcon18 = () => (
   <div className={styles.ratingIcon18}>
     <svg
@@ -307,13 +294,11 @@ const RatingIcon18 = () => (
   </div>
 );
 
-// Componente principal
 const WorkspaceCard = () => {
   return (
     <div className={styles.container}>
       <div className={styles.innerContainer}>
         <div className={styles.mainContent}>
-          {/* Sección del header */}
           <div className={styles.headerSection}>
             <div className={styles.headerInner}>
               <div className={styles.headerContent}>
@@ -412,7 +397,6 @@ const WorkspaceCard = () => {
             </div>
           </div>
 
-          {/* Sección de estadísticas */}
           <div className={styles.statsSection}>
             <div className={styles.statsSectionInner}>
               <div className={styles.statsBorder} />

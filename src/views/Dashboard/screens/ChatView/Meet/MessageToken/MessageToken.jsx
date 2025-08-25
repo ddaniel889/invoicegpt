@@ -27,8 +27,6 @@ import { ReactComponent as IconCircle } from './assets/icon-circle.svg';
 
 
 
-// Componente para Badge de modelo
-
 
 const ModelBadge = ({ text, width }) => (
   <div
@@ -43,8 +41,6 @@ const ModelBadge = ({ text, width }) => (
     <div className={styles.modelBadgeBorder} aria-hidden="true" />
   </div>
 );
-
-// Componente para tarjeta de proveedor estándar
 
 
 const ProviderCard = ({
@@ -86,9 +82,6 @@ const ProviderCard = ({
   </div>
 );
 
-// Componente para el mensaje de seguridad
-
-// Componente principal
 const MessageToken = () => {
   const providers = [
     {
@@ -182,19 +175,16 @@ const MessageToken = () => {
               <div className={styles.calloutBorder} aria-hidden="true" />
             </div>
 
-            {/* Primera fila de proveedores */}
             <div className={styles.providerCardRow}>
               <ProviderCard {...providers[0]} />
               <ProviderCard {...providers[1]} />
             </div>
 
-            {/* Segunda fila de proveedores */}
             <div className={styles.providerCardRow}>
               <ProviderCard {...providers[2]} />
               <ProviderCard {...providers[3]} />
             </div>
 
-            {/* Tercera fila de proveedores */}
             <div className={styles.providerCardRow}>
               <ProviderCard {...providers[4]} />
               <ProviderCard {...providers[5]} />
@@ -203,7 +193,6 @@ const MessageToken = () => {
 
             <div className={styles.securityMessage}>
               <div className={styles.securityMessageContent}>
-                {/* <LockIcon /> */}
                 icon lock
                 <div className={styles.securityText}>
                   <p className={styles.securityTextSpan}>
