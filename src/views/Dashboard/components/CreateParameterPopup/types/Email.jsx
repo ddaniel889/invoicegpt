@@ -14,7 +14,7 @@ const Email = ({
   editingInput,
   setEditingInput,
 }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
   const [emailInput, setEmailInput] = useState("");
 
   const handleModeChange = (mode) => {

@@ -9,8 +9,11 @@ import DeleteButton from '../../DeleteButton/DeleteButton'
 import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
 import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent'
 
-const Uuid = ({ parameterData, handleChange }) => {
-  const [t] = useTranslation("");
+
+const Uuid = ({parameterData, handleChange}) => {
+    const [t] = useTranslation("Contacts");
+  // Estado local para mostrar/ocultar el selector
+
   const [showSelector, setShowSelector] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState(parameterData?.systemPrefix || "");
 
@@ -27,36 +30,41 @@ const Uuid = ({ parameterData, handleChange }) => {
 
       <div>
         <div className={styles.uuidRow}>
-          <EditableField
-            title={"UUID"}
+
+        <EditableField
+            title={t("uuid")}
+
             type="text"
             name="uuid"
             value={parameterData.uuid}
             onChange={handleChange}
-            placeholder="UUID"
+            placeholder={t("uuid")}
             description={t("visibleNameInTables")}
             toggleEdit={false}
           />
-          <EditableField
-            title={"series"}
+
+        <EditableField
+            title={t("series")}
+
             type="text"
             name="series"
             value={parameterData.series}
             onChange={handleChange}
-            placeholder="series"
+            placeholder={t("series")}
             description={t("compositeIDForPrints")}
             toggleEdit={false}
           />
           <Button type='gray' headerStyle={{ backgroundColor: '#F3F3F3', color: "#666666", border: "none", fontWeight: "500" }}>{t('copy')}</Button>
         </div>
         <div>
-          <EditableField
-            title={"typeUUID"}
+            <EditableField
+            title={t("typeUUID")}
+
             type="customDropdown"
             name="typeUUID"
             value={parameterData.typeUUID}
             onChange={handleChange}
-            placeholder="typeUUID"
+            placeholder={t("typeUUID")}
             toggleEdit={false}
             options={["UUID", "UUIDv4", "UUIDv5"]}
             setSelectedOption={(option) => {

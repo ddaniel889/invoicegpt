@@ -12,7 +12,7 @@ const Date = ({
   editingInput,
   setEditingInput,
 }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
   const handleModeChange = (mode) => {
     handleChange({ name: "mode", newValue: mode });
   };

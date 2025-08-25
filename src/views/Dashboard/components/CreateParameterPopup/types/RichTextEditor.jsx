@@ -14,7 +14,7 @@ const RichTextEditor = ({
   editingInput,
   setEditingInput,
 }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
 
   const handleModeChange = (mode) => {
     handleChange({ name: "mode", newValue: mode });
@@ -40,7 +40,18 @@ const RichTextEditor = ({
       <p className={styles.textContent}>{t("richTextEditor")}</p>
        
         <div>
-    
+          <MiniWordDocs
+            configuration={parameterData}
+            handleConfigurationChange={(key, value) =>
+              handleChange({ name: "noteText", newValue: value })
+            }
+            initialContent={parameterData.noteText}
+            autoResize={true}
+            customStyles={{
+              width: "100%",
+            }}
+          />
+
           <div className={styles.richTextEditorControls}>
             <Button>{t("generateWithAI")}</Button>
           </div>

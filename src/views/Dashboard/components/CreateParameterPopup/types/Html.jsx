@@ -6,7 +6,7 @@ import Button from '../../Button/Button'
 import CodeEditor from '../../CodeEditor/CodeEditor'
 
 const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
     const fileInputRef = useRef(null);
 
     const handleModeChange = (mode) => {

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import Button from '../../Button/Button'
 
 const Hour = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
   const handleModeChange = (mode) => {
     handleChange({ name: "mode", newValue: mode });
   };

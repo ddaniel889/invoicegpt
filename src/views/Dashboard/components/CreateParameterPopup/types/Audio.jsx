@@ -15,7 +15,7 @@ import styles from "../CreateParameterPopup.module.css";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 
 const Audio = ({ parameterData, setParameterData }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation("Contacts");
   const [audios, setAudios] = useState([]);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlInput, setUrlInput] = useState("");

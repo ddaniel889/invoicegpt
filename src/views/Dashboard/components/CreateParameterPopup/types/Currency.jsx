@@ -11,6 +11,10 @@ const Currency = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("");
 
 
+const Currency = ({parameterData, handleChange}) => {
+    const [t] = useTranslation("Contacts");
+
+
   const [showSelector, setShowSelector] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState(parameterData?.defaultCurrency || "");
 
@@ -134,10 +138,16 @@ const Currency = ({ parameterData, handleChange }) => {
                           CustonIcon={CloseXIcon}
                         />
 
-                      </span>
-                    ))}
-                  </div>
-                )}
+
+  <div className={styles.addCurrencyContainer}>
+  <Button
+        type="white"
+        headerStyle={{ borderRadius: "999px" }}
+        action={() => setShowSelector((prev) => !prev)}
+      >
+        {t("addCurrency")}
+      </Button>
+
 
                 <div className={styles.addCurrencyContainer}>
                   <Button

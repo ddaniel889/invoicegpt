@@ -6,7 +6,7 @@ import EditableField from '../components/EditableField';
 import { useTranslation } from 'react-i18next';
 
 const Qr = ({parameterData, handleChange}) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation("Contacts");
     const handleModeChange = (mode) => {
         handleChange({ target: { name: 'mode', value: mode } });
       };

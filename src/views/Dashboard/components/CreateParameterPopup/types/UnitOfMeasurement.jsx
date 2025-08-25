@@ -97,11 +97,11 @@ const UnitOfMeasurement = ({ parameterData, handleChange, editingInput, setEditi
 
   const tableHeaders = [
     { label: t(""), key: "" },
-    { label: 'name', key: "name" },
-    { label: 'length', key: "length" },
-    { label: 'height', key: "height" },
-    { label: 'width', key: "width" },
-    { label: 'unit', key: "unit" },
+    { label: t("name"), key: "name" },
+    { label: t("length"), key: "length" },
+    { label: t("height"), key: "height" },
+    { label: t("width"), key: "width" },
+    { label: t("unit"), key: "unit" },
   ];
 
   const renderRow = (item, index) => {

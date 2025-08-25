@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import Button from '../../Button/Button'
 
 const Json = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
     const fileInputRef = useRef(null);
 
     const handleModeChange = (mode) => {

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import DynamicTable from '../../DynamicTable/DynamicTable'
 
 const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
   const [percentages, setPercentages] = useState( parameterData.percentage || []);
   const [currentRateName, setCurrentRateName] = useState('');
   const [currentPercentage, setCurrentPercentage] = useState('');
