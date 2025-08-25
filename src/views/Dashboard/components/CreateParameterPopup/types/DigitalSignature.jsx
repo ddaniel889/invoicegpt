@@ -6,7 +6,7 @@ import EditableField from '../components/EditableField'
 import Button from '../../Button/Button'
 
 const DigitalSignature = ({ parameterData, handleChange }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation("Contacts");
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [signatureData, setSignatureData] = useState('');

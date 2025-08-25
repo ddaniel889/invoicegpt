@@ -19,7 +19,7 @@ import SortableObjectArray from "./SortableObjectArray";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 
 const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation("Contacts");
   const [expandedArrays, setExpandedArrays] = useState({});
   const [editingArrays, setEditingArrays] = useState({});
 
@@ -213,6 +213,18 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
               }}
             />
             <p>{t("convertValuesToAmount")}</p>
+          </div>
+          <div className={styles.switchContainer}>
+            <OptionsSwitchComponent
+              border={"none"}
+              marginLeft={"0"}
+              isChecked={parameterData?.addColor || false}
+              setIsChecked={(value) => {
+                console.log("value", value);
+                handleChange({ name: "addColor", newValue: value });
+              }}
+            />
+            <p>{t("addColor")}</p>
           </div>
 
          </div>

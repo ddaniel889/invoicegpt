@@ -8,7 +8,7 @@ import DeleteButton from '../../DeleteButton/DeleteButton'
 import {ReactComponent as CloseXIcon} from '../../../assets/CloseXIcon.svg'
 
 const Currency = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
 
       
   // Estado local para mostrar/ocultar el selector
@@ -157,7 +157,7 @@ const Currency = ({parameterData, handleChange}) => {
         headerStyle={{ borderRadius: "999px" }}
         action={() => setShowSelector((prev) => !prev)}
       >
-        {t("addBadge")}
+        {t("addCurrency")}
       </Button>
 
       {showSelector && (

@@ -5,7 +5,7 @@ import styles from '../CreateParameterPopup.module.css'
 import Button from '../../Button/Button'
 import EditableField from '../components/EditableField'
 const Coordinates = ({parameterData, handleChange}) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation("Contacts");
 
     
   const handleIncrement = (fieldName) => {

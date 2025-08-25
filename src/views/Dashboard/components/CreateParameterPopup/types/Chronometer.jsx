@@ -29,7 +29,7 @@ const Chronometer = ({
 export default Chronometer;
 
 const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
 
   // Estados del cronómetro
   const [time, setTime] = useState(0); // Tiempo en milisegundos

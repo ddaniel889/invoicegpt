@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Barcode from 'react-barcode';
 import EditableField from '../components/EditableField';
 const BarCode = ({parameterData, handleChange}) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation("Contacts");
 
     const handleModeChange = (mode) => {
         handleChange({ target: { name: 'mode', value: mode } });

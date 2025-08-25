@@ -23,7 +23,7 @@ const SortableObjectItem = ({
   handleRemoveArrayValue,
   index,
 }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation("Contacts");
   
   const {
     attributes,

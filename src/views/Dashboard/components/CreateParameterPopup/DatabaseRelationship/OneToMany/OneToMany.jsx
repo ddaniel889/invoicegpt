@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import RelationshipsFormulas from '../RelationshipsFormulas/RelationshipsFormulas'
 
 const OneToMany = ({parameterData, handleChange}) => {
-    const { t } = useTranslation()
+    const [t] = useTranslation("Contacts");
   return (
     <div>
     <p className={styles.textContent}>{t("oneToMany")}</p>

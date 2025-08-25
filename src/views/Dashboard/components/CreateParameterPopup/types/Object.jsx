@@ -21,7 +21,7 @@ const Object = ({
   editingInput,
   setEditingInput,
 }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation("Contacts");
   const [expandedObjects, setExpandedObjects] = useState({});
   const [editingObjects, setEditingObjects] = useState({});
 

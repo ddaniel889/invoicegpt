@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
 
-const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation }) => {
+const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
     const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
@@ -69,7 +69,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
   <ul className={styles.ItemNavigation}>
   {FunctionsValidation ? (
     // Si FunctionsValidation es true: mostramos los items
-    items.map(({ id, label, Icon, ref }, index) => (
+    items.map(({ id, label, Icon, desc, ref }, index) => (
       <li
         key={id}
         onClick={() => handleClick(id, index)}
@@ -105,7 +105,10 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
               />
             )
           )}
-          {label}
+        <div className={styles.labelContainer}>
+        {label}
+        {desc && <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C"}}>{desc}</p>}
+        </div>
         </button>
 
         {typeContainer === "popup" && father === "asset" && (
@@ -120,7 +123,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
   ) : (
     // Si FunctionsValidation es false: mostramos un mensaje
     <ul className={styles.gridContainer}>
-      {items.map(({ id, label, Icon, ref, desc }, index) => (
+      {items.map(({ id, label, Icon, desc, ref }, index) => (
         <span>
           <button type="button">
             <div className={styles.iconContainer}>
@@ -129,7 +132,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
             <div>
             <span style={{display:"flex", flexDirection:"column",justifyContent:"center",alignItems:"baseline"}}>
               <p>{label}</p>
-              <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C"}}>{desc}</p>
+              <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C",width:"150px"}}>{desc}</p>
             </span>
             </div>
           </button>

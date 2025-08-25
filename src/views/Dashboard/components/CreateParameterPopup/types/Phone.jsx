@@ -176,7 +176,7 @@ console.log('phoneData', phoneData)
         onModeChange={handleModeChange}
       />
         <>
-             <div>
+             <div className={styles.phoneContainer}>
        <FlagPhoneDropdown
           options={currentCode}
           setSelectedOptionProp={(option) => {
@@ -196,7 +196,7 @@ console.log('phoneData', phoneData)
        headerStyle={{borderRadius:"999px"}}
        action={handleAddPhone}
      >
-       {t('addPhone')}
+       {t('aceptar')}
      </Button>
       </div>
            <DynamicTable
@@ -252,7 +252,7 @@ console.log('phoneData', phoneData)
            headerStyle={{ borderRadius: "999px" }}
            action={() => setShowCountrySelector((prev) => !prev)}
          >
-           {t("addBadge")}
+           {t("addCountry")}
          </Button>
    
          {showCountrySelector && (

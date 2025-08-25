@@ -129,12 +129,12 @@ const FilesMedia = ({
 
 
       <>
-          <p className={styles.textContent}>{t("filesMedia")}</p>
+          <p className={styles.textContent}>{t("multimedia")}</p>
 
         <Button
           action={handleButtonClick}
         >
-          {t("addFile")}
+          {t("uploadFile")}
         </Button>
     <input
       type="file"

@@ -10,7 +10,7 @@ import {ReactComponent as CloseXIcon} from '../../../assets/CloseXIcon.svg'
 import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent'
 
 const Uuid = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
   // Estado local para mostrar/ocultar el selector
   const [showSelector, setShowSelector] = React.useState(false);
   // Estado local para la opción seleccionada temporalmente
@@ -30,22 +30,22 @@ const Uuid = ({parameterData, handleChange}) => {
     <div>
         <div className={styles.uuidRow}>
         <EditableField
-            title={"UUID"}
+            title={t("uuid")}
             type="text"
             name="uuid"
             value={parameterData.uuid}
             onChange={handleChange}
-            placeholder="UUID"
+            placeholder={t("uuid")}
             description={t("visibleNameInTables")}
             toggleEdit={false}
           />
         <EditableField
-            title={"series"}
+            title={t("series")}
             type="text"
             name="series"
             value={parameterData.series}
             onChange={handleChange}
-            placeholder="series"
+            placeholder={t("series")}
             description={t("compositeIDForPrints")}
             toggleEdit={false}
           />
@@ -53,12 +53,12 @@ const Uuid = ({parameterData, handleChange}) => {
         </div>
         <div>
             <EditableField
-            title={"typeUUID"}
+            title={t("typeUUID")}
             type="customDropdown"
             name="typeUUID"
             value={parameterData.typeUUID}
             onChange={handleChange}
-            placeholder="typeUUID"
+            placeholder={t("typeUUID")}
             toggleEdit={false}
             options={["UUID", "UUIDv4", "UUIDv5"]}
             setSelectedOption={(option) => {

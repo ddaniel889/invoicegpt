@@ -48,7 +48,7 @@ return (
       <>
        <div className={styles.addEmailContainer}>
        <EditableField
-          title={t("url")}
+          title={'URL'}
           type="text"
           name="url"
           value={urlInput}
