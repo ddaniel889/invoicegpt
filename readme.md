@@ -4,12 +4,48 @@ Esta guía te ayudará a configurar tu entorno de desarrollo y entender los fluj
 
 ## 📋 Tabla de Contenidos
 - [Configuración Inicial](#configuración-inicial)
-- [Ejecución del Proyecto](#ejecución-del-proyecto)
-- [Flujo de Trabajo](#flujo-de-trabajo)
-- [Comunicación del Equipo](#comunicación-del-equipo)
-- [Información Técnica](#información-técnica)
+- [Proceso de Pull Requests Diarios](#proceso-de-pull-requests-diarios)
+- [Reglas para Pull Requests](#reglas-para-pull-requests)
+- [Configuración Inicial](#configuración-inicial)
+- [Configuración de Rutas API](#configuración-de-rutas-api)
 
 ---
+
+## 📝 Proceso de Pull Requests Diarios
+
+### Requerimientos Obligatorios
+Cada desarrollador debe crear un Pull Request (PR) al final de cada día laboral con los siguientes elementos:
+
+#### 1. Notificación en WhatsApp
+Antes de comenzar a trabajar:
+- Avisar en el grupo de WhatsApp el inicio de la jornada
+- Mencionar las tareas planificadas para el día
+
+#### 2. Resumen de Actividades
+Al finalizar el día, enviar por WhatsApp y adjuntar al PR:
+- Lista detallada de tareas completadas
+- Tiempo dedicado a cada tarea
+- Total de horas trabajadas
+- Cualquier bloqueante o problema encontrado
+
+Ejemplo de resumen:
+
+
+## 🔍 Reglas para Pull Requests
+
+### Limpieza de Console.logs
+Antes de crear un Pull Request, asegúrate de eliminar todos los `console.log` del código. Esto es importante para mantener un código limpio en producción y evitar exponer información sensible.
+
+#### ¿Por qué eliminar los console.log?
+- Mantiene el código limpio y profesional
+- Mejora el rendimiento
+- Evita exponer información sensible en producción
+- Reduce el ruido en la consola del navegador
+
+#### Excepciones
+Si un console.log es absolutamente necesario en producción
+
+
 
 ## ⚙️ Configuración Inicial
 

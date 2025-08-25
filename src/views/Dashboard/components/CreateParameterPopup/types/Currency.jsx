@@ -11,8 +11,8 @@ const Currency = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("");
 
 
-const Currency = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("Contacts");
+// const Currency = ({parameterData, handleChange}) => {
+//     const [t] = useTranslation("Contacts");
 
 
   const [showSelector, setShowSelector] = React.useState(false);
@@ -52,8 +52,6 @@ const Currency = ({parameterData, handleChange}) => {
           handleChange({ target: { name: "mode", value: mode } })
         }
       />
-
-
       <div>
         <p className={styles.textContent}>{t("currency")}</p>
         <CustomDropdown
@@ -78,6 +76,7 @@ const Currency = ({parameterData, handleChange}) => {
       </div>
       {parameterData.mode !== "basic" && (
         <div>
+
           {(() => {
             let selectedCurrenciesArray = [];
             if (Array.isArray(parameterData?.currenciesAvailable)) {
@@ -137,56 +136,70 @@ const Currency = ({parameterData, handleChange}) => {
                           }}
                           CustonIcon={CloseXIcon}
                         />
-
-
-  <div className={styles.addCurrencyContainer}>
-  <Button
-        type="white"
-        headerStyle={{ borderRadius: "999px" }}
-        action={() => setShowSelector((prev) => !prev)}
-      >
-        {t("addCurrency")}
-      </Button>
-
-
-                <div className={styles.addCurrencyContainer}>
-                  <Button
-                    type="white"
-                    headerStyle={{ borderRadius: "999px" }}
-                    action={() => setShowSelector((prev) => !prev)}
-                  >
-                    {t("addBadge")}
-                  </Button>
-
-                  {showSelector && (
-                    <div className={styles.addCurrencyDropdown}>
-                      <CustomDropdown
-                        options={currenciesOptions.map(
-                          (currency) =>
-                            `${currency.name} (${currency.symbol}) ${currency.code}`
-                        )}
-                        setSelectedOption={(option) => setSelectedOption(option)}
-                        selectedOption={selectedOption}
-                        father="automate"
-                      />
-
-                      <button
-
-                        onClick={handleAddCurrency}
-                        disabled={!selectedOption}
-                      >
-                        {t("add")}
-                      </button>
-                    </div>
-                  )}
-                </div>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })()}
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default Currency
+export default Currency;
+
+
+//   <div className={styles.addCurrencyContainer}>
+//   <Button
+//         type="white"
+//         headerStyle={{ borderRadius: "999px" }}
+//         action={() => setShowSelector((prev) => !prev)}
+//       >
+//         {t("addCurrency")}
+//       </Button>
+
+
+//                 <div className={styles.addCurrencyContainer}>
+//                   <Button
+//                     type="white"
+//                     headerStyle={{ borderRadius: "999px" }}
+//                     action={() => setShowSelector((prev) => !prev)}
+//                   >
+//                     {t("addBadge")}
+//                   </Button>
+
+//                   {showSelector && (
+//                     <div className={styles.addCurrencyDropdown}>
+//                       <CustomDropdown
+//                         options={currenciesOptions.map(
+//                           (currency) =>
+//                             `${currency.name} (${currency.symbol}) ${currency.code}`
+//                         )}
+//                         setSelectedOption={(option) => setSelectedOption(option)}
+//                         selectedOption={selectedOption}
+//                         father="automate"
+//                       />
+
+//                       <button
+
+//                         onClick={handleAddCurrency}
+//                         disabled={!selectedOption}
+//                       >
+//                         {t("add")}
+//                       </button>
+//                     </div>
+//                   )}
+//                 </div>
+//               </div>
+//             );
+//           })()}
+//         </div>
+//       )}
+//     </div>
+//   )
+// }
+
+// export default Currency
