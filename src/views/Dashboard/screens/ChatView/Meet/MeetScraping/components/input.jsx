@@ -59,7 +59,6 @@ const DynamicInput = forwardRef(({
 
   return (
     <div className={containerClasses}>
-      {/* Title */}
       {title && (
         <label className={styles.label}>
           {title}
@@ -67,16 +66,13 @@ const DynamicInput = forwardRef(({
         </label>
       )}
 
-      {/* Subtitle */}
       {subtitle && (
         <div className={styles.helperText} style={{ marginBottom: '8px' }}>
           {subtitle}
         </div>
       )}
 
-      {/* Input Wrapper */}
       <div className={wrapperClasses}>
-        {/* Left Icon */}
         {icon && (
           <div className={styles.leftIcon}>
             {typeof icon === 'string' ? (
@@ -87,7 +83,6 @@ const DynamicInput = forwardRef(({
           </div>
         )}
 
-        {/* Input Content */}
         <div className={styles.inputContent}>
           <input
             ref={ref}
@@ -106,7 +101,6 @@ const DynamicInput = forwardRef(({
         </div>
       </div>
 
-      {/* Messages */}
       {(errorMessage || helperText) && (
         <div className={styles.messageContainer}>
           {error && errorMessage ? (
@@ -120,5 +114,5 @@ const DynamicInput = forwardRef(({
   );
 });
 
-
+  
 export default DynamicInput;

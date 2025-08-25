@@ -7,7 +7,6 @@ const MeetScraping = ({
     return (<div>
         {message.text} <br />
         {message.timestamp}
-        {/* {JSON.stringify(message)} */}
     </div>);
 };
 

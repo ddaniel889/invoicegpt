@@ -7,7 +7,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  console.log('[Service Worker] Push recibido');
 
   if (!event.data) {
     console.warn('[Service Worker] Push sin datos');

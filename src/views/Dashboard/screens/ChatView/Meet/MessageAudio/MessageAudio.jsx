@@ -30,7 +30,6 @@ const MessageAudio = ({ message }) => {
             />
             <div className={styles.controls}>
                 <p>
-                    {/* {message.text?.timestamp} */}
                     {formatAgoDate({ dateString: message.text?.timestamp, t })}
                 </p>
                 <button onClick={handleTranscribe}>
@@ -64,8 +63,8 @@ export const VoiceMessageBubble = ({ audioBlob, samples }) => {
     const [audioUrl, setAudioUrl] = useState(null);
     const [waveSamples, setWaveSamples] = useState([]);
     const audioRef = useRef(null);
-    const pendingSeekTimeRef = useRef(null); // absolute seconds; deprecated in favor of fraction
-    const pendingSeekFractionRef = useRef(null); // 0..1 fraction of duration
+    const pendingSeekTimeRef = useRef(null); 
+    const pendingSeekFractionRef = useRef(null); 
     const pendingAutoplayRef = useRef(false);
 
     useEffect(() => {
@@ -87,7 +86,6 @@ export const VoiceMessageBubble = ({ audioBlob, samples }) => {
                         setDuration(audio.duration);
                         audio.removeEventListener('timeupdate', fixDuration);
                         try { audio.currentTime = 0; } catch (_) {}
-                        // Si había un seek pendiente en fraction, aplicarlo ahora
                         if (pendingSeekFractionRef.current != null) {
                             const t = Math.max(0, Math.min(1, pendingSeekFractionRef.current)) * audio.duration;
                             try {
@@ -217,7 +215,7 @@ export const VoiceMessageBubble = ({ audioBlob, samples }) => {
                 const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
 
                 const channelData = audioBuffer.getChannelData(0);
-                const windowSize = Math.max(1, Math.floor(audioBuffer.sampleRate * 0.25)); // ~250ms
+                const windowSize = Math.max(1, Math.floor(audioBuffer.sampleRate * 0.25));
                 const numWindows = Math.ceil(channelData.length / windowSize);
                 const out = [];
                 for (let i = 0; i < numWindows; i++) {
@@ -247,7 +245,6 @@ export const VoiceMessageBubble = ({ audioBlob, samples }) => {
 
     useEffect(() => {
         if (!audioRef.current || !audioUrl) return;
-        // Ensure the audio element reloads the new source and metadata
         try {
             audioRef.current.pause();
             audioRef.current.load();
@@ -323,10 +320,8 @@ export const VoiceMessageBubble = ({ audioBlob, samples }) => {
                 await audioRef.current.play();
                 setPlaying(true);
             } else {
-                // Metadata aún no cargada: guardar fraction y autoplay pendientes
                 pendingSeekFractionRef.current = fraction;
                 pendingAutoplayRef.current = true;
-                // Fuerza carga por si aún no ha cargado
                 try { audioRef.current.load(); } catch (_) {}
             }
         } catch (_) {

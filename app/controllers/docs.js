@@ -14,7 +14,6 @@ const addDoc = async (req, res) => {
     const { doc } = req.body;
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    console.log('creando con este: selectedWorkspace')
     const files = req.files;
 
     const parsedDoc = JSON.parse(doc);
@@ -587,15 +586,12 @@ const getDocsBGColorController = async (req, res) => {
 
     const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
-    console.log('db_${selectedWorkspace}_docs', `db_${selectedWorkspace}_docs`)
 
-    // Opción 1: Usar find() con selector vacío y especificar los campos
     const result = await db.find({
-      selector: {}, // Trae todos los documentos
-      fields: ['_id', 'ETag', 'bgColor','path'], // Solo estos campos
+      selector: {}, 
+      fields: ['_id', 'ETag', 'bgColor','path'], 
     });
-console.log('result',result)
-    // Mapear para asegurar consistencia (por si falta algún campo)
+
     const docs = result.docs.map(doc => ({
       _id: doc._id,
       ETag: doc.ETag || null,
@@ -621,7 +617,7 @@ const updateDocBGColorController = async (req, res) => {
   try {
 
     const { bgColor, etag} = req.body;
-console.log('se esta recibiendo esto:',etag)
+
     if (!etag) {
       return res.status(400).json({ error: 'Falta el etag del documento' });
     }
@@ -630,7 +626,6 @@ console.log('se esta recibiendo esto:',etag)
       return res.status(400).json({ error: 'Falta el color (bgColor)' });
     }
 
-    // Validación básica de color (opcional)
     const colorRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$|^(rgba?|hsla?)\(.+\)$/i;
     if (!colorRegex.test(bgColor.trim())) {
       return res.status(400).json({
@@ -645,7 +640,6 @@ console.log('se esta recibiendo esto:',etag)
 
     const db = await connectDB(dbName);
 
-    // Crear índice si no existe (una vez es suficiente, pero no hace daño)
     await db.createIndex({
       index: { fields: ['ETag', 'path'] },
       name: 'index-by-etag',
@@ -653,7 +647,6 @@ console.log('se esta recibiendo esto:',etag)
     });
  let doc = null;
 
-    // 1. Buscar por ETag
     let result = await db.find({
       selector: { ETag: etag },
       limit: 1
@@ -662,7 +655,6 @@ console.log('se esta recibiendo esto:',etag)
     if (result.docs.length > 0) {
       doc = result.docs[0];
     } else {
-      // 2. Si no se encuentra por ETag, buscar por path
       result = await db.find({
         selector: { path: etag },
         limit: 1
@@ -673,23 +665,19 @@ console.log('se esta recibiendo esto:',etag)
       }
     }
 
-    // Si no se encontró ni por ETag ni por path
     if (!doc) {
       return res.status(404).json({
         error: 'Documento no encontrado',
         details: `No se encontró un documento con ETag o path: ${etag}`
       });
     }
-    // Actualizar solo el campo bgColor
     const updatedDoc = {
       ...doc,
       bgColor: bgColor
     };
 
-    // Guardar el documento actualizado
-    const response = await db.insert(updatedDoc); // o db.put()
+    const response = await db.insert(updatedDoc); 
 
-    // Responder con éxito
     return res.status(200).json({
       success: true,
       message: 'Color de fondo actualizado correctamente',

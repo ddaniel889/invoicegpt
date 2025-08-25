@@ -215,13 +215,10 @@ const CardAutomate = ({
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
 
-  // Función para manejar clic simple y doble clic
   const handleCardClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
     
-    // Establecer que NO se está editando por defecto (clic simple)
-    // Solo si se permite ejecutar setIsEditingAutomation
     if (canSetEditingAutomation) {
       dispatch(setIsEditingAutomation('chat'));
     }
@@ -261,7 +258,7 @@ const CardAutomate = ({
       selectAutomate(automationData)
       return
     }
-    console.log('type',type)
+    
     setRoleAutomate && setRoleAutomate(rol)
     dispatch(setRoleAutomateSlice(rol))
 
@@ -312,13 +309,10 @@ const CardAutomate = ({
     }
   };
 
-  // Función para manejar doble clic
   const handleCardDoubleClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
     
-    // Establecer que SÍ se está editando (doble clic)
-    // Solo si se permite ejecutar setIsEditingAutomation
     if (canSetEditingAutomation) {
       dispatch(setIsEditingAutomation('setting'));
     }
@@ -541,9 +535,6 @@ const CardAutomate = ({
                 ref={(el) => (popupButtonRef.current[index] = el)}
                 onClick={(e) => {
                   e.stopPropagation()
-                  // Establecer que SÍ se está editando
-                  // dispatch(setIsEditingAutomation(true));
-                  // editAutomate && editAutomate(automationData)
                   handleActions(e, index)
                 }}
                 className={styles.dotsOptions}
@@ -574,7 +565,6 @@ const CardAutomate = ({
                 label: t("edit"),
                 onClick: (e) => {
                   e.stopPropagation();
-                  // Establecer que SÍ se está editando
                   dispatch(setIsEditingAutomation('setting'));
                   if (setRoleAutomate) setRoleAutomate(rol)
                   else dispatch(setRoleAutomateSlice(rol))

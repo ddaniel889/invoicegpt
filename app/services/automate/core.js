@@ -34,7 +34,6 @@ const outlookPoller = {
     interval: null,
     lastCheck: null,
     checkInterval: 1000000, 
-    // checkInterval: 10000, 
     pendingInterval: 90, 
     activeAutomations: new Map(), 
 

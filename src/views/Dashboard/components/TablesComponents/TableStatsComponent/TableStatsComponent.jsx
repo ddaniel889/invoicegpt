@@ -21,7 +21,6 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
     }
     
     const [optionSelected, setOptionSelected] = useState("");
-    console.log('optionSelected', optionSelected)
     
     return (
       <div
@@ -42,11 +41,9 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
             options={options}
             selectedOption={optionSelected}
             setSelectedOption={(option) => {
-              console.log('option', option)
               setOptionSelected(option)
               setTablesFiltered(tables?.filter((table) => table.name === option))
             }}
-            // setSelectedOption={setOptionSelected}
             father={"tableStats"}
             arrowSizeCustom={12}
             generalStyleFilterSort={{

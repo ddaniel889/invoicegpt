@@ -21,6 +21,5 @@ export default axiosInstance;
 
 
 export const apiUrl = "https://facturagpt.com";
-// export const apiUrl = "http://localhost:3006";
 export const googleClientId =
   "949239713939-qekjnevrr2ajimi3ime831ud32regoac.apps.googleusercontent.com";

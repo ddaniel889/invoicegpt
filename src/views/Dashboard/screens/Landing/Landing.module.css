@@ -1,16 +1,4 @@
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
 
-*::-webkit-scrollbar-thumb {
-  background-color: var(--f5-background);
-  border-radius: 12px;
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--white-color);
-}
 
 .landingContainer {
   display: flex;

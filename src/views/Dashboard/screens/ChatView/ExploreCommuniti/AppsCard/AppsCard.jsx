@@ -50,7 +50,6 @@ const AppsCard = ({ app }) => {
               {t(`${t("usedBy")} 99 ${t("users")}`)}
             </span>
             <StarMarketplace />
-            {/* <span>{review || t('noRatings')}</span> */}
             <span>4.5</span>
           </div>
         </div>

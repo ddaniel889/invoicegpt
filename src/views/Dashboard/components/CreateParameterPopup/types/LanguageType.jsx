@@ -23,12 +23,6 @@ const languageType = ({
 
   return (
     <div>
-          {/* <LabelParameters
-      value={parameterData.language}
-      text={"language"}
-      editingInput={editingInput}
-      setEditingInput={setEditingInput}
-    > */}
         <p className={styles.textContent}>{t("language")}</p>
      <div className={styles.languageContainer}>
      <DropdownFlags
@@ -43,7 +37,6 @@ const languageType = ({
           />
           <PencilEdit onClick={() => setEditing((prev) => !prev)}/>
      </div>
-    {/* </LabelParameters> */}
     </div>
   )
 }

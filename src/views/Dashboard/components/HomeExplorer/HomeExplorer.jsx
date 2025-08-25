@@ -37,7 +37,6 @@ import { ReactComponent as IconExploreCommunity } from "./assets/icon-explore-co
 import { ReactComponent as IconAsset } from "./assets/icon-asset.svg";
 import { ReactComponent as IconHelp } from "./assets/icon-help.svg";
 import { ReactComponent as IconMore } from "./assets/icon-more.svg";
-// import { ReactComponent as IconPanel } from "./assets/icon-panel.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconSuggestion } from "./assets/icon-suggestion.svg";
 import { ReactComponent as IconTable } from "./assets/icon-table.svg";
@@ -88,7 +87,6 @@ const HomeExplorer = ({
         tableDataMap
     } = useSelector((state) => state.user);
 
-    // console.log('tableDataMap HomeExplorer', tableDataMap)
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -128,19 +126,12 @@ const HomeExplorer = ({
             navigate("/admin/chats");
         }
     }
-    // , {
-    //     name: t('Panel'),
-    //     icon: <IconPanel />,
-    //     action: () => {
-    //         navigate("/admin/home");
-    //     }
-    // }
+
     , {
         name: t('Workflows'),
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
-            // dispatch(setShowModal('automate'));
             navigate("/admin/workflow");
         }
     }, {
@@ -154,38 +145,25 @@ const HomeExplorer = ({
         label: "Documentos",
         icon: <IconDoc />,
         label: 10,
-        // Implementamos manejo de click y doble click
         action: (() => {
             let clickTimeout = null;
             return () => {
                 if (clickTimeout !== null) {
-                    // Doble click detectado
                     clearTimeout(clickTimeout);
                     clickTimeout = null;
-                    // Buscamos en el localStorage la clave "lastPath" y la vaciamos
                     navigate("/admin/panel/");
                     dispatch(setCurrentPath(user.id + "/"));
                     dispatch(setGlobalSearch(""))
                 } else {
-                    // Click simple detectado, esperamos por si hay doble click
                     clickTimeout = setTimeout(() => {
                         setIsOpen(true);
                         setActiveFileExplore(prev => !prev);
                         clickTimeout = null;
-                    }, 250); // 250ms es un tiempo estándar para distinguir doble click
+                    }, 250); 
                 }
             };
         })()
     }
-    // , {
-    //     name: t('calendar'),
-    //     label: "Calendar",
-    //     icon: <IconCalendar />,
-    //     label: 2,
-    //     action: () => {
-    //         navigate("/admin/calendar");
-    //     }
-    // }
 ])
 
     const [menuPoints, setMenuPoints] = useState([{
@@ -275,14 +253,6 @@ const HomeExplorer = ({
             dispatch(setShowModal('automate'));
         }
     }
-    // , {
-    //     name: t('newEvent'),
-    //     icon: <IconAddEvent />,
-    //     disabled: true,
-    //     action: () => {
-    //         navigate("/admin/calendar/week");
-    //     }
-    // }
 ])
     const tablePagination = 5
     const [menuTable, setMenuTable] = useState(0)
@@ -305,7 +275,6 @@ const HomeExplorer = ({
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
         icon: <TableIconDefault className={styles.iconTable} />,
-        // icon: <IconTables />,
         action: () => {
             navigate("/admin/tables");
         }
@@ -342,13 +311,13 @@ const HomeExplorer = ({
         name: t('helpCenter'),
         icon: <IconHelp />,
         action: () => {
-            window.open('/help', '_blank');
+            navigate('/admin/help');
         }
     }, {
         name: t('sendSuggestion'),
         icon: <IconSuggestion />,
         action: () => {
-            window.open('/contacts', '_blank');
+            window.open('/contact', '_blank');
         }
     }
     ]);
@@ -600,18 +569,14 @@ const HomeExplorer = ({
                             clearTimeout(timeoutRef.current)
                             dispatch(setShowModal({
                                 name: "add",
-                                // x: 40 + e.target.getBoundingClientRect().x,
                                 x: 52,
                                 y: e.target.getBoundingClientRect().y - 360
                             }))
-                            // setIsHoverMixedTable()
                         }}
                         onMouseLeave={() => {
-                            // setIsHoverMixedTable(null)
                             timeoutRef.current = setTimeout(() => {
                                 dispatch(setShowModal(null))
                             }, 3000)
-                            // dispatch(setShowModal(null))
                         }}
                         onClick={async () => {
                                   await dispatch(
@@ -639,14 +604,11 @@ const HomeExplorer = ({
                             
                                   const res = await dispatch(getTables());
                                   if (res.payload?.tables) {
-                                    // console.log("res.payload.tables", res.payload.tables)
                                     tables = res.payload.tables;
                                   }
-                                //   console.log("tables", tables);
                             
                                 if (tables.length > 0) {
                                   for (let table of tables) {
-                                    console.log('table', table._id)
                                     await dispatch(
                                       getTableDataFiltered({
                                         tableId: table._id,

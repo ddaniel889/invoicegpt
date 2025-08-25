@@ -144,7 +144,6 @@ const getDB = async (req, res) => {
       const _dbs_included = ['_automations', '_auths', '_workspaces']
       const dbs = await nano.db.list();
 
-      console.log('dbs', dbs)
       const filteredDbs = dbs.filter((db) => {
         const startsWithMatch = _dbs.some((prefix) => db.startsWith(prefix));
         const endsWithMatch = _dbs_finished.some((suffix) => db.endsWith(suffix));
@@ -153,9 +152,6 @@ const getDB = async (req, res) => {
         return !hasAnyMatch;
       });
 
-      console.log('filteredDbs', filteredDbs)
-
-      
       for (const db of filteredDbs) {
         try {
           await nano.db.destroy(db);
@@ -470,7 +466,6 @@ const createAccountController = async (req, res) => {
       const dbAccounts = await connectDB("db_accounts");
       const dbWorkspaces = await connectDB("db_workspaces");
 
-      // Verificar si la cuenta ya existe
       const account = await dbAccounts.find({
         selector: {
           email: clientData.email,
@@ -496,7 +491,6 @@ const createAccountController = async (req, res) => {
         clientData?.password || "123456"
       ).toString("base64");
 
-      // Crear workspace inicial
       const workspaceId = uuidv4();
       const workspaceDoc = {
         _id: workspaceId,
@@ -518,7 +512,6 @@ const createAccountController = async (req, res) => {
 
       await dbWorkspaces.insert(workspaceDoc);
 
-      // Crear la cuenta con el workspace seleccionado
       const newAccount = {
         _id: docId,
         id: docId,
@@ -1493,7 +1486,6 @@ const addNotificationController = async (req, res) => {
 
     const notification = req.body;
 
-    //  const user  = req.user
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
@@ -1580,7 +1572,6 @@ const getAllNotificationsController = async (req, res) => {
     };
 
     const extractedId = user._id.split("_").pop();
-    //  const user  = req.user
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
@@ -1730,7 +1721,6 @@ const deleteNotificationController = async (req, res) => {
     const { type } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
-//  const user  = req.user
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
@@ -2411,10 +2401,6 @@ const moveManyFileLocallyController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
-    console.log('Backend: Valor de initialPath recibido:', initialPath);
-    console.log('Backend: Valor de destinationPath recibido:', destinationPath);
-
-    // Buscar todos los documentos cuyo path comienza con initialPath
     const docsToMove = await db.find({
       selector: {
         path: {
@@ -2424,7 +2410,6 @@ const moveManyFileLocallyController = async (req, res) => {
       },
     });
 
-    console.log('Backend: Documentos encontrados para mover:', docsToMove.docs.length);
 
     if (docsToMove.docs.length === 0) {
       return res.status(404).json({ message: "No se encontraron archivos para mover en esta ruta." });
@@ -2435,26 +2420,15 @@ const moveManyFileLocallyController = async (req, res) => {
     for (const fileDoc of docsToMove.docs) {
       const originalPath = fileDoc.path;
       
-      // Extraer el nombre de la carpeta que se está moviendo de initialPath
       const folderName = initialPath.split('/').filter(Boolean).pop();
-      console.log('esto es folderName',folderName)
-      // Construir la nueva ruta
       let newPath;
-      console.log('esto es originalPath.startsWith(initialPath)',originalPath.startsWith(initialPath))
       if (originalPath.startsWith(initialPath)) {
        
-        // Obtener la parte de la ruta que va después de initialPath
         const remainingPath = originalPath.substring(initialPath.length);
-        console.log('esto es remainingPath',remainingPath)
-        // Concatenar la destinationPath, el nombre de la carpeta movida y la parte restante
         newPath = destinationPath + folderName + '/' + remainingPath;
-        console.log('esto es newPath',newPath)
       } else {
-        // Esto no debería ocurrir si la consulta $regex funciona correctamente, 
-        // pero es una salvaguarda. Si ocurre, la ruta no se modifica.
         console.warn(`Original path does not start with initialPath: ${originalPath} vs ${initialPath}`);
         newPath = originalPath;
-        console.log('esto es newPath en else ',newPath)
       }
 
       bulkUpdateDocs.push({
@@ -2465,7 +2439,6 @@ const moveManyFileLocallyController = async (req, res) => {
       });
     }
 
-    // Realizar la actualización masiva
     await db.bulk({ docs: bulkUpdateDocs });
 
     res.status(200).json({ message: "Archivos movidos correctamente" });
@@ -2588,11 +2561,6 @@ const createVariable = async (req, res) => {
 
     const user = req.user;
 
-    // console.log('variableData', variableData.variables.length)
-    // console.log('variableData', variableData?.assetVariablesDefault?.length)
-    // console.log('user', user)
-
-
     if (!variableData?.title || !variableData?.category) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
@@ -2600,9 +2568,6 @@ const createVariable = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
-
-    // console.log('entra en el createVariable')
-    // console.log('variableData', variableData)
 
 
     const existing = await dbVariables.find({
@@ -2615,7 +2580,7 @@ const createVariable = async (req, res) => {
       limit: 1,
     });
 
-    // console.log('existing', existing)
+
     let result;
 
     if (existing.docs.length > 0) {
@@ -3433,16 +3398,12 @@ const getInvoicePdf = async (req, res) => {
 
 const createTableController = async (req, res) => {
 
-  console.log('entra en el controlador de createTableController')
   try {
-    console.log("req.body", req.body);
     const { headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags } = req.body;
     const idFormated = req.user._id.split("_").pop();
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
-
-    // console.log('headers', headers)
 
     const isValid = headers.every(item =>
       typeof item === 'object' &&
@@ -3453,14 +3414,9 @@ const createTableController = async (req, res) => {
       return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
     }
 
-    // console.log("req.user", req.user);
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
-    // console.log("selectedWorkspace", selectedWorkspace);
-
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
-    // const db = await connectDB(`db_${idFormated}_table`);
-
 
     const newTable = {
       _id: uuidv4(),
@@ -3478,8 +3434,6 @@ const createTableController = async (req, res) => {
 
     };
 
-    // console.log("newTable", newTable);
-
     await db.insert(newTable);
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
@@ -3491,11 +3445,8 @@ const createTableController = async (req, res) => {
       },
     });
 
-    // console.log("variables", variables);
-
 
     const assetVariables = variables?.docs[0]?.assetVariablesDefault || [];
-    // const contactVariables = variables.docs[0].contactVariables;
 
     const newHeaders = assetVariables.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
       return {
@@ -3507,11 +3458,9 @@ const createTableController = async (req, res) => {
       }
     });
 
-    console.log("newHeaders", newHeaders);
 
     const dbTables = `db_${selectedWorkspace}_table_${newTable._id}`;
     
-
     const dbTable = await connectDB(dbTables);
 
     await dbTable.insert({
@@ -3694,13 +3643,11 @@ const getTableByIdController = async (req, res) => {
 
 
 const createTableDataController = async (req, res) => {
-  console.log('entra en el controlador de createTableDataController')
   try {
     const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
     if (
-      // !Array.isArray(headers) || headers.length === 0 ||
       !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
     }
@@ -3756,8 +3703,6 @@ const updateTableDataController = async (req, res) => {
   try {
     const { tableId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
-    // console.log('data', data)
-    console.log('tableId', tableId)
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
@@ -3769,16 +3714,12 @@ const updateTableDataController = async (req, res) => {
 
 
     const db = await connectDB(dbName);
-
     const doc = await db.get(data._id);
 
-
-    // Preservar el _rev del documento original y combinar con los nuevos datos
-    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    const { _rev, ...dataWithoutRev } = data;
     const updatedDoc = { ...doc, ...dataWithoutRev };
     
 
-    console.log('updatedDoc', updatedDoc.type) 
     await db.insert(updatedDoc);
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
@@ -3791,7 +3732,6 @@ const updateTableDataController = async (req, res) => {
 
 
 const getTableData = async (req, res) => {
-  console.log('entra en el controlador de getTableData')
   try {
     const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
@@ -3810,8 +3750,7 @@ const getTableData = async (req, res) => {
   }
 };
 
-const getTableDataById = async (req, res) => {
-  console.log('entra en el controlador de getTableDataById')
+const getTableDataById = async (req, res) => {  
   try {
     const { tableId, rowId } = req.params;
     const idFormated = req.user._id.split("_").pop();
@@ -3832,26 +3771,17 @@ const getTableDataById = async (req, res) => {
 
 
 const getTableDataFiltered = async (req, res) => {
-  console.log('entra en el controlador de getTableDataFiltered')
   try {
     const { limit, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
     const idFormated = req.user._id.split("_").pop();
 
-    console.log('tableId', tableId)
-
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
-    // const TableDb = await connectDB(`db_${selectedWorkspace}_table`);
-    // const table = await TableDb.get(tableId);
-
-
-
     let selector = {};
 
-    // selector.accessPermitType = table.accessPermitType;
 
     let limitDate = null;
     if (sortDate) {
@@ -4046,7 +3976,6 @@ const getTableDataFiltered = async (req, res) => {
 };
 
 const createTableWithInitialDataController = async (req, res) => {
-  console.log('entra en el controlador de createTableWithInitialDataController')
   try {
     const { headers, name, type, initialData } = req.body;
     const idFormated = req.user._id.split("_").pop();
@@ -4248,7 +4177,6 @@ const deleteTableController = async (req, res) => {
     const { tableId } = req.body;
     const idFormated = req.user._id.split("_").pop();
     
-    console.log('tableId', tableId)
 
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
@@ -4258,11 +4186,10 @@ const deleteTableController = async (req, res) => {
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
-    console.log('db', db)
 
     const tableDoc = await db.get(tableId);
 
-    console.log('tableDoc', tableDoc)
+
 
     if (!tableDoc) {
       return res.status(404).json({ error: "Tabla no encontrada" });
@@ -4272,7 +4199,7 @@ const deleteTableController = async (req, res) => {
 
     const dbNameToDelete = `db_${selectedWorkspace}_table_${tableId}`;
 
-    console.log('dbNameToDelete', dbNameToDelete)
+
 
     try {
       await nano.db.destroy(dbNameToDelete);
@@ -4348,7 +4275,7 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
 
 const exportTableController = async (req, res) => {
   const user = req.user;
-  const { id } = req.body; // tableId
+  const { id } = req.body; 
 
   try {
     if (!id) {
@@ -4358,34 +4285,27 @@ const exportTableController = async (req, res) => {
     const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace';
 
     const userId = user._id.split("_").pop();
-    // Obtener metadatos de la tabla (nombre, etc.)
+
     const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
     let tableMeta = null;
     try {
       tableMeta = await dbTables.get(id);
     } catch (e) {
-      // Si no existe el doc de metadatos, seguimos sin nombre
     }
 
-    // Conectar a la base de datos de datos/filas de la tabla
     const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${id}`);
 
-    // Total de documentos
     const info = await dbTableData.info();
     const totalCount = info.doc_count || 0;
 
-    // Exportar con límite de 10.000
     const LIMIT = 10000;
     const result = await dbTableData.find({ selector: {}, limit: LIMIT });
     const docs = Array.isArray(result?.docs) ? result.docs : [];
 
-    console.log('34mjjjn')
-    // Preparar columnas a partir de headers definidos en la tabla
     const headerKeys = Array.isArray(tableMeta?.headers)
       ? tableMeta.headers.map(h => h?.key).filter(Boolean)
       : [];
 
-    // Mapear filas solo con las columnas requeridas y sin campos internos
     const rowsForSheet = docs.map((doc) => {
       const row = {};
       if (headerKeys.length > 0) {
@@ -4402,9 +4322,7 @@ const exportTableController = async (req, res) => {
       return row;
     });
 
-    // Crear XLSX en base64
     const XLSX = require('xlsx');
-    console.log('1234')
     const worksheet = XLSX.utils.json_to_sheet(rowsForSheet, { header: headerKeys.length > 0 ? headerKeys : undefined });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
@@ -4412,7 +4330,6 @@ const exportTableController = async (req, res) => {
     
     const exportedCount = rowsForSheet.length;
     const hasAll = exportedCount >= totalCount;
-    console.log('1111')
     
     const safeName = (tableMeta?.name || `tabla_${id}`)
     .toString()
@@ -4421,7 +4338,6 @@ const exportTableController = async (req, res) => {
     .replace(/[^a-zA-Z0-9-_ ]/g, '')
       .replace(/\s+/g, '_');
     const fileName = `${safeName}.xlsx`;
-    console.log('5555', fileName)
 
     return res.status(200).json({
       success: true,
@@ -4500,8 +4416,7 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-  console.log('entra en el updateVariableTableDataController')
-  console.log('req.body', req.body)
+
   try {
     const { tableId, mainId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
@@ -4518,13 +4433,7 @@ const updateVariableTableDataController = async (req, res) => {
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
     
-    // // Preservar el _rev del documento original y combinar con los nuevos datos
-    // const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
-    // const updatedDoc = { ...doc, ...dataWithoutRev };
-    
-    // await db.insert(updatedDoc);
-    // console.log('data', data)
-    // console.log('doc', doc)
+
 
     if(data.hasOwnProperty("addParameter")){
       doc.variables.forEach(variable => {
@@ -4533,7 +4442,6 @@ const updateVariableTableDataController = async (req, res) => {
         }      
       })
 
-      // Reconstruir headers visibles
       let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.addParameter.id)
       newHeaders = newHeaders.map(variable => ({
         key: variable.name,
@@ -4544,7 +4452,7 @@ const updateVariableTableDataController = async (req, res) => {
       }))
       doc.headers = newHeaders
 
-      // Reordenar bloque por category manteniendo posición
+
       try {
         const targetVar = doc.variables.find(v => v && v.id === data.addParameter.id);
         const categoryCode = targetVar && targetVar.category;
@@ -4584,7 +4492,7 @@ const updateVariableTableDataController = async (req, res) => {
     else if(data.hasOwnProperty("editParameter")){
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
-      console.log('variableToEdit', variableToEdit)
+
       if(variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false){
 
        newHeaders = doc.headers.map(header =>{
@@ -4600,7 +4508,7 @@ const updateVariableTableDataController = async (req, res) => {
           return header
         })
       }
-      console.log('doc.variables', doc.variables)
+
       const newVariables = doc.variables.map(variable => {
         if(variable.id === data.editParameter.id){
           if(data.editParameter.hasOwnProperty("parameter")){
@@ -4615,13 +4523,8 @@ const updateVariableTableDataController = async (req, res) => {
       doc.variables = newVariables
 
 
-      console.log('doc.variables', doc.variables)
 
       if(data.editParameter.hasOwnProperty("parameter")){
-        console.log('entra en el if de parameter')
-        console.log('data.editParameter.parameter', data.editParameter.parameter)
-        console.log('data.editParameter.parameter.rowId', data.editParameter.parameter.rowId)
-        console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
         const doc = await db.get(data.editParameter.parameter.rowId);
         doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type]
         await db.insert(doc);
@@ -4632,7 +4535,7 @@ const updateVariableTableDataController = async (req, res) => {
     else if(data.hasOwnProperty("reorderParameters")){
       const proposed = Array.isArray(data.reorderParameters.newParameters) ? data.reorderParameters.newParameters : [];
 
-      // Preparar estructuras auxiliares
+      
       const codeToChildren = new Map();
       for (const item of proposed) {
         if (item && item.category) {
@@ -4644,15 +4547,12 @@ const updateVariableTableDataController = async (req, res) => {
 
       const rankHidden = (v) => {
         if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
-          return v.hidden === false ? 0 : 1; // false primero, true después
+          return v.hidden === false ? 0 : 1; 
         }
-        return 2; // sin propiedad hidden al final
+        return 2; 
       };
 
-      // Re-componer lista respetando:
-      // - orden de aparición del padre (objeto con 'code') en 'proposed'
-      // - hijos (category == code) ordenados por hidden
-      // - orfanos (sin code ni category) en su lugar de primera aparición
+      
       const recomposed = [];
       const visitedCodes = new Set();
       const visitedIds = new Set();
@@ -4678,17 +4578,15 @@ const updateVariableTableDataController = async (req, res) => {
             }
           }
         } else if (!Object.prototype.hasOwnProperty.call(item, 'category')) {
-          // Orfano
+          
           if (!visitedIds.has(item.id)) {
             recomposed.push(item);
             visitedIds.add(item.id);
           }
         } else {
-          // Es hijo, se añadirá cuando aparezca su padre. Si el padre no aparece, lo tratamos después.
         }
       }
 
-      // Si quedan hijos sin padre visitado, agruparlos por category al final según prioridad
       for (const [code, children] of codeToChildren.entries()) {
         const anyChildNotVisited = children.some(ch => ch && !visitedIds.has(ch.id));
         if (anyChildNotVisited) {
@@ -4704,7 +4602,6 @@ const updateVariableTableDataController = async (req, res) => {
 
       doc.variables = recomposed;
 
-      // Reconstruir headers conforme al nuevo orden de variables
       const headerByKey = new Map(doc.headers.map(h => [h.key, h]));
       const newHeaders = [];
       for (const variable of doc.variables) {
@@ -4720,15 +4617,11 @@ const updateVariableTableDataController = async (req, res) => {
           variable.hidden = data.hidden
         }      
       })
-      // console.log('data.hidden', data.hidden)
       if(data.hidden){
-        // console.log('doc.headers', doc.headers)
         const newHeaders = doc.headers.filter(header => header.key !== data.parameter.name)
         doc.headers = newHeaders
-        // console.log('newHeaders dentro del if', newHeaders)
       } else {
         let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.parameter.id)
-          // console.log('newHeaders', newHeaders)
         newHeaders = newHeaders.map(variable => 
          {
             return {key: variable.name,
@@ -4740,12 +4633,9 @@ const updateVariableTableDataController = async (req, res) => {
 
          })
 
-        // const newHeaders = [ {label: data.parameter.name, key: data.parameter.name, type:"", title: data.parameter.name, selected: false}, ...newHeader]
         doc.headers = newHeaders
-        // console.log('newHeaders dentro del else', newHeaders)
       }
 
-      // Reordenar bloque con misma categoría manteniendo su posición original
       try {
         const targetVar = doc.variables.find(v => v && v.id === data.parameter.id);
         const categoryCode = targetVar && targetVar.category;
@@ -4764,9 +4654,9 @@ const updateVariableTableDataController = async (req, res) => {
             const group = doc.variables.slice(startIndex, endIndex + 1);
             const rankHidden = (v) => {
               if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
-                return v.hidden === false ? 0 : 1; // false primero, true después
+                return v.hidden === false ? 0 : 1; 
               }
-              return 2; // sin propiedad hidden al final
+              return 2; 
             };
             group.sort((a, b) => rankHidden(a) - rankHidden(b));
 
@@ -4782,8 +4672,6 @@ const updateVariableTableDataController = async (req, res) => {
       }
     }
 
-    // console.log('doc terminado', doc)
-
     await db.insert(doc);
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: doc });
@@ -4797,14 +4685,9 @@ const updateVariableTableDataController = async (req, res) => {
 const createVariableTableDataController = async (req, res) => {
   try {
 
-    console.log('entra en el createVariableTableDataController')
-    // console.log('req.body', req.body)
     const { tableId, mainId, parameter } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
-    console.log('tableId', tableId)
-    console.log('mainId', mainId)
-    console.log('parameter', parameter)
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
@@ -4813,13 +4696,11 @@ const createVariableTableDataController = async (req, res) => {
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-    //buscar en dbName el documento con la propiedad main
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
 
 
     if(parameter.hasOwnProperty("code")){
-      console.log('entra en el if de code')
       doc.variables.unshift(parameter);
         }else if (doc?.variables?.length > 0) {
           const newParameter = {
@@ -4838,7 +4719,6 @@ const createVariableTableDataController = async (req, res) => {
          
         doc.variables = newVariables
 
-        // Reordenar bloque con misma categoría manteniendo su posición original
         try {
           const categoryCode = newParameter.category;
           if (categoryCode) {
@@ -4856,9 +4736,9 @@ const createVariableTableDataController = async (req, res) => {
               const group = doc.variables.slice(startIndex, endIndex + 1);
               const rankHidden = (v) => {
                 if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
-                  return v.hidden === false ? 0 : 1; // false primero, true después
+                  return v.hidden === false ? 0 : 1; 
                 }
-                return 2; // sin propiedad hidden al final
+                return 2; 
               };
               group.sort((a, b) => rankHidden(a) - rankHidden(b));
 
@@ -4887,7 +4767,6 @@ const createVariableTableDataController = async (req, res) => {
 const saveSearchHistory = async (req, res) => {
   try {
     const { tableId, mainId, data } = req.body;
-    console.log("SOY REQ",req);
     
     const userId = req.user._id.split('_').pop();
     const selectedWorkspace = req.user.selectedWorkspace || 'defaultworkspace';
@@ -4895,19 +4774,16 @@ const saveSearchHistory = async (req, res) => {
     const dbName = `db_${selectedWorkspace}_search_history`;
     const db = await connectDB(dbName);
 
-    // Documento a guardar
     const historyDoc = {
       userId,
       tableId,
       mainId,
-      searchData: data, // lo que el usuario buscó (puede ser un texto, filtros, etc.)
+      searchData: data, 
       timestamp: new Date().toISOString(),
-      type: 'search_history', // útil para vistas o consultas
+      type: 'search_history', 
     };
 
-    // Guardar en CouchDB
     const response = await db.insert(historyDoc);
-    console.log("datos guardados exitosamente");
     
     return res.status(201).json({
       message: 'Búsqueda guardada en historial exitosamente',
@@ -4917,7 +4793,6 @@ const saveSearchHistory = async (req, res) => {
   } catch (error) {
     console.error('Error al guardar historial de búsqueda:', error);
 
-    // Diferenciar errores de CouchDB
     if (error.name === 'not_found') {
       return res.status(404).json({ error: 'Base de datos de historial no encontrada' });
     }
@@ -4939,7 +4814,6 @@ const SearchHistoryInput = async (req, res) => {
 
     const dbName = `db_${selectedWorkspace}_search_history`;
     const db = await connectDB(dbName);
-   // Crear índice si no existe (puedes hacer esto en inicialización también)
     await db.createIndex({
       index: { fields: ['userId', 'type', 'timestamp'] },
       name: 'search-history-timestamp-index',
@@ -4949,7 +4823,6 @@ const SearchHistoryInput = async (req, res) => {
       selector: {
         userId,
         type: 'search_history'
-        // Asegúrate de que todos los docs tengan timestamp
       },
       sort: [{ timestamp: 'desc' }],
       limit: 5
@@ -4957,13 +4830,12 @@ const SearchHistoryInput = async (req, res) => {
 
 
     const result = await db.find(query);
-    console.log("SOY LA RESPUESTA2", result);
     
 
     return res.status(200).json(
       result.docs.map(doc => ({
         id: doc._id,
-        data: doc.searchData, // o doc.data, según cómo lo guardaste
+        data: doc.searchData, 
         timestamp: doc.timestamp
       }))
     );
@@ -4976,7 +4848,6 @@ const SearchHistoryInput = async (req, res) => {
   }
 };
 const deleteVariableTableDataController = async (req, res) => {
-  console.log('entra en la funcion deleteVariableTableDataController')
   try {
     const { tableId, mainId, data } = req.body;
     const idFormated = req.user._id.split('_').pop();
@@ -4993,31 +4864,12 @@ const deleteVariableTableDataController = async (req, res) => {
     const doc = await db.get(mainId);
 
     const deletedVariable = doc.variables.find(variable => variable.id === data.id)
-    // console.log('deletedVariable', deletedVariable)
-    // console.log('doc.variables', doc.variables)
-    // console.log('data', data)
-    if(deletedVariable.hasOwnProperty("code")){
 
-      // eliminar categoria y sus variables
+    if(deletedVariable.hasOwnProperty("code")){
       const variablesToDelete = doc.variables.filter(variable =>  variable.category === deletedVariable.code)
       doc.variables = doc.variables.filter(variable => variable.id !== data.id && variable.category !== deletedVariable.code)
 
-      //eliminar las varaibles que estaban en variables de headers
       doc.headers = doc.headers.filter(header => !variablesToDelete.some(variable => variable.name === header.key))
-
-
-
-
-      //eliminar categoria y reasignar las variables a la categoria padre
-      // doc.variables = doc.variables.filter(variable => variable.id !== data.id)
-      // const newFatherCategory = doc.variables.find(variable => variable.code)
-      // const variablesToChange = doc.variables.filter(variable => variable.category === deletedVariable.code)
-      // variablesToChange.forEach(variable => {
-      //   variable.category = newFatherCategory.code
-      // })
-      // doc.variables = doc.variables.filter(variable => variable.category !== deletedVariable.code)
-      // doc.variables = [doc.variables[0], ...variablesToChange, ...doc.variables.slice(1)]
-      // console.log('doc.variables', doc.variables)
     }else{
       doc.variables = doc.variables.filter(variable => variable.id !== data.id)
       doc.headers = doc.headers.filter(header => header.key !== deletedVariable.name)
@@ -5128,7 +4980,7 @@ module.exports = {
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
   getTokensById, 
   selectedWorkspace: catchedAsync(selectedWorkspace),
-  reorderParametersTable, // Exportar la nueva función
+  reorderParametersTable, 
   updateVariableTableDataController: catchedAsync(updateVariableTableDataController),
   createVariableTableDataController: catchedAsync(createVariableTableDataController),
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),

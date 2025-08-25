@@ -16,11 +16,6 @@ import styles from './index.module.css'
 
 import { Menu, CalendarCreation, MiniCalendar } from './event'
 
-// import CalendarSettings from './settings'
-// import CalendarEmail from './email'
-// import CalendarPreview from './preview'
-// import CalendarCalendaly from './calendaly'
-
 import { CalendarContext } from '../CalendarContext'
 import { InputCalendar } from './components/InputCalendar.jsx'
 import CalendarEventJoin from './components/CalendarEventJoin.jsx'
@@ -247,7 +242,6 @@ const Calendar = () => {
 
 
 	const handleNotification = (type) => {
-		console.log('type', type)
 		if (type === 'push') {
 	
 			dispatch(sendNotification())
@@ -359,23 +353,7 @@ const Calendar = () => {
 					</div>
 
 					<div className={styles.buttonsCalendars}>
-						{/* {selectedCalendarData.publicCalendar && (
-							<button
-								className={`${tag === 'preview' ? styles.active : ''}`}
-								onClick={() => handleCalendar('preview')}
-							>
-								Previsualización
-							</button>
-						)}
-
-						{selectedCalendarData.createAppointmentsCalendarInsteadOfAvailableHours && (
-							<button
-								className={`${tag === 'calendaly' ? styles.active : ''}`}
-								onClick={() => handleCalendar('calendaly')}
-							>
-								Citas
-							</button>
-						)} */}
+					
 						<button
 							className={`${tag === 'options' ? styles.active : ''}`}
 							onClick={() => handleCalendar('options')}
@@ -475,7 +453,6 @@ const Calendar = () => {
 							)}
 
 
-							{/* {tag === 'month' && <NavArrowButtons tag={tag} />} */}
 							<div style={{ position: 'relative' }}>
 								<button
 									ref={inputRef}
@@ -547,9 +524,6 @@ const Calendar = () => {
 									</div>
 								)}
 							</div>
-							{/* {tag === 'week' && <NavArrowButtons tag={tag} />} */}
-							{/* {tag !== 'week' && tag !== 'month' && <NavArrowButtons tag={tag} />} */}
-							{/* {tag !== 'week' && tag !== 'month' && <InputCalendar />} */}
 
 							{true && <NavArrowButtons tag={tag} />}
 						</div>

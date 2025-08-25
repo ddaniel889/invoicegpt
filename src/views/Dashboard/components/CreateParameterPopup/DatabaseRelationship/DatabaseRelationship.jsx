@@ -59,7 +59,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           <div
             key={index}
             className={`${styles.databaseRelationshipItem} ${parameterData?.databaseRelationship === item.type ? styles.active : ""}`}
-            //   onClick={() => handleChange({ name: "databaseRelationship", newValue: item.type })}
           >
             <div className={styles.databaseRelationshipItemHeader}>
               <div className={styles.databaseRelationshipOption}>

@@ -30,10 +30,10 @@ import Button from "../../../Button/Button";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import OptionContent from "./OptionContent";
 
-// Contexto para manejar el estado global de las opciones
+
 const OptionsContext = createContext();
 
-// Hook personalizado para usar el contexto de opciones
+
 const useOptionsContext = () => {
   const context = useContext(OptionsContext);
   if (!context) {
@@ -42,9 +42,7 @@ const useOptionsContext = () => {
   return context;
 };
 
-/**
- * Hook personalizado para manejar las opciones de botones
- */
+
 const useButtonOptions = (relationshipId) => {
   const { t } = useTranslation();
   const {
@@ -56,35 +54,29 @@ const useButtonOptions = (relationshipId) => {
     closeOptionContent
   } = useOptionsContext();
 
-  // Estado local para guardar la opción seleccionada
+
   const [selectedOptionType, setSelectedOptionType] = useState(null);
 
   const buttonOptions = [
     { key: 'variable', label: t('variable'), icon: '📊', description: t('Add a variable to the formula') },
     { key: 'operator', label: t('operator'), icon: '🔧', description: t('Add an operator to the formula') },
     { key: 'value', label: t('value'), icon: '💎', description: t('Add a specific value') },
-    // { key: 'parenthesis', label: t('parenthesis'), icon: '📝', description: t('Add parentheses for grouping') },
     { key: 'action', label: t('action'), icon: '⚡', description: t('Add an action or function') },
     { key: 'automate', label: t('automate'), icon: '🤖', description: t('Add automation logic') }
   ];
 
   const handleButtonOptionClick = useCallback((optionKey) => {
-    // Guardar la opción seleccionada en el estado local
     setSelectedOptionType(optionKey);
     
-    // Cerrar los botones de opciones
     closeButtonOptions();
     
-    // Abrir el contenido de la opción
     openOptionContent(relationshipId);
     
-    // Aquí puedes agregar la lógica específica para cada opción
-    console.log(`Opción seleccionada: ${optionKey}`);
     setSelectedOptionType(optionKey);
     return optionKey;
   }, [closeButtonOptions, openOptionContent, relationshipId]);
 
-  // Función para limpiar la opción seleccionada
+
   const clearSelectedOptionType = useCallback(() => {
     setSelectedOptionType(null);
   }, []);
@@ -94,29 +86,27 @@ const useButtonOptions = (relationshipId) => {
 
   return {
     showButtonsOptions: isButtonOptionsOpen,
-    selectedOption: selectedOptionType, // Ahora retorna la opción real seleccionada
+    selectedOption: selectedOptionType, 
     buttonOptions,
     handleButtonOptionClick,
     closeButtonsOptions: closeButtonOptions,
     openButtonsOptions: () => openButtonOptions(relationshipId),
     closeOptionContent: () => {
       closeOptionContent();
-      clearSelectedOptionType(); // Limpiar la opción seleccionada al cerrar
+      clearSelectedOptionType(); 
     },
     isOptionContentOpen,
     clearSelectedOptionType
   };
 };
 
-// Provider del contexto de opciones
+
 const OptionsProvider = ({ children }) => {
   const [openButtonOptionsId, setOpenButtonOptionsId] = useState(null);
   const [openOptionContentId, setOpenOptionContentId] = useState(null);
 
   const openButtonOptions = useCallback((id) => {
-    // Cerrar cualquier opción de contenido abierta
     setOpenOptionContentId(null);
-    // Abrir los botones de opciones para este ID
     setOpenButtonOptionsId(id);
   }, []);
 
@@ -125,9 +115,7 @@ const OptionsProvider = ({ children }) => {
   }, []);
 
   const openOptionContent = useCallback((id) => {
-    // Cerrar cualquier botón de opciones abierto
     setOpenButtonOptionsId(null);
-    // Abrir el contenido de opción para este ID
     setOpenOptionContentId(id);
   }, []);
 
@@ -140,7 +128,7 @@ const OptionsProvider = ({ children }) => {
     setOpenOptionContentId(null);
   }, []);
 
-  // Cerrar todas las opciones cuando se presiona Escape
+
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === 'Escape' && (openButtonOptionsId || openOptionContentId)) {
@@ -167,9 +155,7 @@ const OptionsProvider = ({ children }) => {
   );
 };
 
-/**
- * Componente ButtonOptions optimizado y reutilizable
- */
+
 const ButtonOptions = React.memo(({ 
   showButtonsOptions, 
   buttonOptions, 
@@ -212,19 +198,7 @@ const ButtonOptions = React.memo(({
 
 ButtonOptions.displayName = 'ButtonOptions';
 
-/**
- * Componente RelationshipsFormulas
- * 
- * Props:
- * - parameterData: Datos del parámetro
- * - handleChange: Función para manejar cambios
- * - maxLevels: Número máximo de niveles permitidos para las relaciones (por defecto: 2)
- *   - maxLevels = 1: Solo permite relaciones de nivel 1
- *   - maxLevels = 2: Permite relaciones de nivel 1 y 2
- *   - maxLevels > 2: Permite relaciones de nivel 1, 2, 3, etc.
- */
 
-// Componente SortableRelationship que maneja el drag and drop
 const SortableRelationship = React.memo(({ 
   id,
   level, 
@@ -233,12 +207,11 @@ const SortableRelationship = React.memo(({
   isFirstLevel = false,
   onMoveRelationship,
   maxLevels = 2,
-  customContent // Prop para contenido personalizado
+  customContent 
 }) => {
   const [isOver, setIsOver] = useState(false);
   const { t } = useTranslation();
   
-  // Usar el hook personalizado para las opciones de botones
   const {
     showButtonsOptions,
     selectedOption,
@@ -253,10 +226,8 @@ const SortableRelationship = React.memo(({
 
   const [localData, setLocalData] = useState(data);
   
-  // Ref para el relationshipHeader
   const headerRef = useRef(null);
   
-  // Efecto para detectar clics fuera del header cuando showButtonsOptions está abierto
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
@@ -273,17 +244,14 @@ const SortableRelationship = React.memo(({
     };
   }, [showButtonsOptions, closeButtonsOptions]);
   
-  // Función para manejar la confirmación de una opción
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
-    console.log(`Opción confirmada: ${optionType} - ${selectedValue}`);
     
-    // Si es un operador, crear un nuevo relationship hijo
     if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
         level: level + 1,
         selectedOption: selectedValue.name,
-        operatorData: selectedValue, // Guardar los datos del operador
+        operatorData: selectedValue,
         children: []
       };
       
@@ -292,22 +260,19 @@ const SortableRelationship = React.memo(({
         children: [...(localData.children || []), newChild]
       };
       
-      console.log('Operador guardado:', selectedValue);
-      console.log('Datos actualizados:', updatedData);
-      
+
       setLocalData(updatedData);
       onDataChange(updatedData);
     }
     
-    // Cerrar el contenido de la opción
     closeOptionContent();
-    clearSelectedOptionType(); // Limpiar la opción seleccionada al confirmar
+    clearSelectedOptionType(); 
   }, [closeOptionContent, clearSelectedOptionType, level, localData, onDataChange]);
 
-  // Función para cerrar el contenido de la opción
+
   const handleCloseOptionContent = useCallback(() => {
     closeOptionContent();
-    clearSelectedOptionType(); // Limpiar la opción seleccionada al cerrar
+    clearSelectedOptionType(); 
   }, [closeOptionContent, clearSelectedOptionType]);
 
   const {
@@ -325,17 +290,14 @@ const SortableRelationship = React.memo(({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  // Estado local para este nivel de relación
   
-  // Sincronizar con los datos del padre cuando cambien
   useEffect(() => {
     setLocalData(data);
   }, [data]);
 
   const handleAddChild = useCallback(() => {
-    // Verificar si se puede agregar un nivel adicional
     if (level >= maxLevels) {
-      return; // No permitir agregar más niveles
+      return; 
     }
     
     const newChild = {
@@ -356,8 +318,7 @@ const SortableRelationship = React.memo(({
 
   const handleRemove = useCallback(() => {
     if (!isFirstLevel) {
-      // Notificar al padre que debe eliminar esta relación
-      onDataChange(null); // null indica que debe ser eliminada
+      onDataChange(null); 
     }
   }, [isFirstLevel, onDataChange]);
 
@@ -373,7 +334,6 @@ const SortableRelationship = React.memo(({
 
   const handleChildDataChange = useCallback((childData, childIndex) => {
     if (childData === null) {
-      // Eliminar el hijo
       const newChildren = localData.children.filter((_, i) => i !== childIndex);
       const updatedData = {
         ...localData,
@@ -383,7 +343,6 @@ const SortableRelationship = React.memo(({
       setLocalData(updatedData);
       onDataChange(updatedData);
     } else {
-      // Actualizar el hijo
       const newChildren = [...localData.children];
       newChildren[childIndex] = childData;
       const updatedData = {
@@ -413,7 +372,6 @@ const SortableRelationship = React.memo(({
       style={{ marginLeft: `${(level - 1) * 30}px`, ...style }}
     >
       <div className={styles.relationshipHeader} ref={headerRef}>
-        {/* Solo mostrar elementos cuando no estén abiertos los botones de opciones */}
         {!showButtonsOptions && (
           <>
             {!isFirstLevel && (
@@ -435,14 +393,12 @@ const SortableRelationship = React.memo(({
             )}
             {!isFirstLevel  && (
               <div className={styles.operationDropdownContainer}>
-              {console.log('Renderizando OperationDropdownContainer con operador/acción:', localData?.operatorData)}
               <CustomDropdown
                    editable={true}
                    editing={true}
                    placeholder={localData?.operatorData ? (
                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                        {localData.operatorData.icon}
-                       {/* <span>{localData.operatorData.name}</span> */}
                      </div>
                    ) : '+'}
                    options={localData?.operatorData ? [
@@ -494,7 +450,6 @@ const SortableRelationship = React.memo(({
             </div>
           )}
           
-          {/* Botón para eliminar (solo si no es el primer nivel) */}
           {!isFirstLevel && (
             <DeleteButton
             action={() => handleRemove()}
@@ -511,7 +466,6 @@ const SortableRelationship = React.memo(({
         </>
       )}
       
-      {/* Botón para agregar relación de siguiente nivel - siempre visible */}
       {level < maxLevels && (
       <div 
         className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
@@ -526,7 +480,6 @@ const SortableRelationship = React.memo(({
       </div>
       )}
       
-      {/* Opciones de botones optimizadas */}
       {showButtonsOptions && (
         <ButtonOptions
           showButtonsOptions={showButtonsOptions}
@@ -536,23 +489,21 @@ const SortableRelationship = React.memo(({
         />
       )}
       
-      {/* Contenido de la opción seleccionada - se posiciona de forma absoluta */}
       {isOptionContentOpen && (
         <OptionContent
-          selectedOption={selectedOption} // Pasar la opción seleccionada al OptionContent
+          selectedOption={selectedOption} 
           onClose={handleCloseOptionContent}
           onConfirm={handleOptionConfirm}
           customContent={customContent}
-          onOperatorSelect={handleOptionConfirm} // Pasar la función para manejar operadores
+          onOperatorSelect={handleOptionConfirm} 
           position={{
-            top: '100%', // Posicionar debajo del header
+            top: '100%', 
             left: '0'
           }}
         />
       )}
     </div>
       
-      {/* Contenedor para relaciones hijas */}
       {localData.children && localData.children.length > 0 && (
         <div className={styles.relationshipChildren}>
           {localData.children.map((child, index) => (
@@ -570,14 +521,12 @@ const SortableRelationship = React.memo(({
         </div>
       )}
       
-      {/* Indicador visual para mostrar que se puede soltar aquí */}
       {isOver && (
         <div className={styles.dropZone}>
           <span>📥 Soltar aquí</span>
         </div>
       )}
       
-      {/* Paréntesis de cierre si tiene children */}
       {localData.children && localData.children.length > 0 && (
         <div className={`${styles.openCloseOperation} ${styles.openCloseOperationChildren}`}>
           )
@@ -589,7 +538,6 @@ const SortableRelationship = React.memo(({
 
 SortableRelationship.displayName = 'SortableRelationship';
 
-// Componente Relationship reutilizable que maneja su propio estado
 const Relationship = React.memo(({ 
   level, 
   data, 
@@ -597,7 +545,7 @@ const Relationship = React.memo(({
   isFirstLevel = false,
   onMoveRelationship,
   maxLevels = 2,
-  customContent // Prop para contenido personalizado
+  customContent 
 }) => {
   const { t } = useTranslation();
     const {
@@ -612,13 +560,10 @@ const Relationship = React.memo(({
     selectedOption
   } = useButtonOptions(data.id);
 
-  // Estado local para este nivel de relación
   const [localData, setLocalData] = useState(data);
   
-  // Ref para el relationshipHeader
   const headerRef = useRef(null);
   
-  // Efecto para detectar clics fuera del header cuando showButtonsOptions está abierto
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
@@ -635,24 +580,19 @@ const Relationship = React.memo(({
     };
   }, [showButtonsOptions, closeButtonsOptions]);
   
-  // Sincronizar con los datos del padre cuando cambien
   useEffect(() => {
     setLocalData(data);
   }, [data]);
 
-  // Usar el hook personalizado para las opciones de botones
 
-  // Función para manejar la confirmación de una opción
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
-    console.log(`Opción confirmada: ${optionType} - ${selectedValue}`);
     
-    // Si es un operador, crear un nuevo relationship hijo
     if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
         level: level + 1,
         selectedOption: selectedValue.name,
-        operatorData: selectedValue, // Guardar los datos del operador
+        operatorData: selectedValue, 
         children: []
       };
       
@@ -665,21 +605,18 @@ const Relationship = React.memo(({
       onDataChange(updatedData);
     }
     
-    // Cerrar el contenido de la opción
     closeOptionContent();
-    clearSelectedOptionType(); // Limpiar la opción seleccionada al confirmar
+    clearSelectedOptionType(); 
   }, [closeOptionContent, clearSelectedOptionType, level, localData, onDataChange]);
 
-  // Función para cerrar el contenido de la opción
   const handleCloseOptionContent = useCallback(() => {
     closeOptionContent();
-    clearSelectedOptionType(); // Limpiar la opción seleccionada al cerrar
+    clearSelectedOptionType(); 
   }, [closeOptionContent, clearSelectedOptionType]);
 
   const handleAddChild = useCallback(() => {
-    // Verificar si se puede agregar un nivel adicional
     if (level >= maxLevels) {
-      return; // No permitir agregar más niveles
+      return; 
     }
     
     const newChild = {
@@ -700,8 +637,7 @@ const Relationship = React.memo(({
 
   const handleRemove = useCallback(() => {
     if (!isFirstLevel) {
-      // Notificar al padre que debe eliminar esta relación
-      onDataChange(null); // null indica que debe ser eliminada
+      onDataChange(null); 
     }
   }, [isFirstLevel, onDataChange]);
 
@@ -717,7 +653,6 @@ const Relationship = React.memo(({
 
   const handleChildDataChange = useCallback((childData, childIndex) => {
     if (childData === null) {
-      // Eliminar el hijo
       const newChildren = localData.children.filter((_, i) => i !== childIndex);
       const updatedData = {
         ...localData,
@@ -727,7 +662,6 @@ const Relationship = React.memo(({
       setLocalData(updatedData);
       onDataChange(updatedData);
     } else {
-      // Actualizar el hijo
       const newChildren = [...localData.children];
       newChildren[childIndex] = childData;
       const updatedData = {
@@ -744,7 +678,6 @@ const Relationship = React.memo(({
     <div className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}>
 
       <div className={styles.relationshipHeader} ref={headerRef}>
-        {/* Solo mostrar elementos cuando no estén abiertos los botones de opciones */}
         {!showButtonsOptions && (
           <>
             {isFirstLevel && localData.children && localData.children.length > 0 && maxLevels !== 2 && (
@@ -763,17 +696,14 @@ const Relationship = React.memo(({
               </div>
             )}
             
-            {/* Contenedor para mostrar operadores seleccionados */}
             {!isFirstLevel && (
               <div className={styles.operationDropdownContainer}>
-              {console.log('Renderizando OperationDropdownContainer con operador/acción:', localData?.operatorData)}
               <CustomDropdown
                    editable={true}
                    editing={true}
                    placeholder={localData?.operatorData ? (
                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                        {localData.operatorData.icon}
-                       {/* <span>{localData.operatorData.name}</span> */}
                      </div>
                    ) : '+'}
                    options={localData?.operatorData ? [
@@ -820,7 +750,6 @@ const Relationship = React.memo(({
               />
             </div>
           
-            {/* Botón para eliminar (solo si no es el primer nivel) */}
             {!isFirstLevel && (
               <DeleteButton
               action={() => handleRemove()}
@@ -837,7 +766,6 @@ const Relationship = React.memo(({
           </>
         )}
         
-        {/* Botón para agregar relación de siguiente nivel - siempre visible */}
         <div 
           className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
           onClick={showButtonsOptions ? closeButtonsOptions : openButtonsOptions}
@@ -850,7 +778,6 @@ const Relationship = React.memo(({
           <IconPlus />
         </div>
         
-        {/* Opciones de botones optimizadas */}
         {showButtonsOptions && (
           <ButtonOptions
             showButtonsOptions={showButtonsOptions}
@@ -860,23 +787,21 @@ const Relationship = React.memo(({
           />
         )}
         
-        {/* Contenido de la opción seleccionada - se posiciona de forma absoluta */}
         {isOptionContentOpen && (
           <OptionContent
-            selectedOption={selectedOption} // Pasar la opción seleccionada al OptionContent
+            selectedOption={selectedOption} 
             onClose={handleCloseOptionContent}
             onConfirm={handleOptionConfirm}
             customContent={customContent}
-            onOperatorSelect={handleOptionConfirm} // Pasar la función para manejar operadores
+            onOperatorSelect={handleOptionConfirm} 
             position={{
-              top: '100%', // Posicionar debajo del header
+              top: '100%',
               left: '0'
             }}
           />
         )}
       </div>
       
-      {/* Contenedor para relaciones hijas */}
       {localData.children && localData.children.length > 0 && (
         <div className={styles.relationshipChildren}>
           {localData.children.map((child, index) => (
@@ -894,7 +819,6 @@ const Relationship = React.memo(({
         </div>
       )}
       
-      {/* Paréntesis de cierre si tiene children */}
       {localData.children && localData.children.length > 0 && maxLevels !== 2 && (
         <div className={styles.openCloseOperation}>
           )
@@ -910,14 +834,11 @@ const RelationshipsFormulas = ({
   parameterData, 
   handleChange, 
   maxLevels = 2,
-  customContent = {} // Prop para contenido personalizado por opción
+  customContent = {} 
 }) => {
   const { t } = useTranslation();
-  console.log('parameterData', parameterData);
   
-  // Estado local para manejar las relaciones anidadas
   const [relationships, setRelationships] = useState(() => {
-    // Si ya existe data, la usamos, sino creamos una estructura inicial
     if (parameterData?.relationships) {
       return parameterData.relationships;
     }
@@ -930,20 +851,16 @@ const RelationshipsFormulas = ({
     };
   });
 
-  // Estado para manejar la opción seleccionada a nivel principal
   const [mainSelectedOption, setMainSelectedOption] = useState(null);
 
-  // Función para manejar la confirmación de una opción a nivel principal
   const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
-    console.log(`Opción principal confirmada: ${optionType} - ${selectedValue}`);
     
-    // Si es un operador, crear un nuevo relationship hijo
     if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
         level: 2,
         selectedOption: selectedValue.name,
-        operatorData: selectedValue, // Guardar los datos del operador
+        operatorData: selectedValue, 
         children: []
       };
       
@@ -956,20 +873,16 @@ const RelationshipsFormulas = ({
     setMainSelectedOption(null);
   }, []);
 
-  // Función para cerrar la opción principal
   const handleCloseMainOption = useCallback(() => {
     setMainSelectedOption(null);
   }, []);
 
-  // Sensores para dnd-kit
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor)
   );
 
-  // Función para mover relationships entre diferentes niveles
   const moveRelationship = useCallback((draggedId, targetId) => {
-    // Evitar mover una relación sobre sí misma
     if (draggedId === targetId) return;
     
     const findRelationship = (data, id) => {
@@ -1021,16 +934,12 @@ const RelationshipsFormulas = ({
     const draggedRelationship = findRelationship(relationships, draggedId);
     if (!draggedRelationship) return;
 
-    // Crear una copia profunda de las relaciones
     const newRelationships = JSON.parse(JSON.stringify(relationships));
     
-    // Remover la relación arrastrada
     removeRelationship(newRelationships, draggedId);
     
-    // Agregar la relación al objetivo
     addRelationshipToTarget(newRelationships, targetId, draggedRelationship);
     
-    // Actualizar niveles recursivamente
     const updateLevels = (data, level) => {
       data.level = level;
       if (data.children) {
@@ -1042,11 +951,9 @@ const RelationshipsFormulas = ({
     setRelationships(newRelationships);
   }, [relationships]);
 
-  // Función para agregar una nueva relación de primer nivel
   const addFirstLevelRelationship = useCallback(() => {
-    // Verificar si se puede agregar una relación de primer nivel
     if (maxLevels < 1) {
-      return; // No permitir agregar relaciones de primer nivel
+      return; 
     }
     
     const newRelationship = {
@@ -1062,16 +969,13 @@ const RelationshipsFormulas = ({
     }));
   }, [maxLevels]);
 
-  // Función para actualizar los datos de la relación principal
   const updateMainRelationship = useCallback((newData) => {
     if (newData === null) {
-      // No permitir eliminar la relación principal
       return;
     }
     
     setRelationships(newData);
     
-    // También actualizar el parameterData original para mantener compatibilidad
     if (newData.selectedOption !== relationships.selectedOption) {
       handleChange({
         name: "oneToOneSelectedOption",
@@ -1080,12 +984,10 @@ const RelationshipsFormulas = ({
     }
   }, [relationships.selectedOption, handleChange]);
 
-  // Sincronizar el estado local con el parameterData
   useEffect(() => {
     if (parameterData?.relationships) {
       setRelationships(parameterData.relationships);
     } else if (parameterData?.oneToOneSelectedOption && !relationships.selectedOption) {
-      // Si no hay relationships pero sí hay oneToOneSelectedOption, sincronizar
       setRelationships(prev => ({
         ...prev,
         selectedOption: parameterData.oneToOneSelectedOption
@@ -1093,9 +995,7 @@ const RelationshipsFormulas = ({
     }
   }, [parameterData?.relationships, parameterData?.oneToOneSelectedOption, relationships.selectedOption]);
 
-  // Sincronizar cambios locales con el estado padre
   useEffect(() => {
-    // Solo sincronizar si hay cambios reales y no es la primera vez
     const currentRelationships = parameterData?.relationships;
     if (currentRelationships && JSON.stringify(currentRelationships) !== JSON.stringify(relationships)) {
       handleChange({
@@ -1119,7 +1019,6 @@ const RelationshipsFormulas = ({
       <OptionsProvider>
         <div className={styles.relationshipsFormulasContainer}>
           
-          {/* Relación principal (primer nivel) */}
           <Relationship
             level={1}
             data={relationships}
@@ -1130,29 +1029,21 @@ const RelationshipsFormulas = ({
             customContent={customContent}
           />
           
-          {/* Contenido de opción seleccionada a nivel principal */}
           {mainSelectedOption && (
             <OptionContent
               selectedOption={mainSelectedOption}
               onClose={handleCloseMainOption}
               onConfirm={handleMainOptionConfirm}
               customContent={customContent}
-              onOperatorSelect={handleMainOptionConfirm} // Pasar la función para manejar operadores
+              onOperatorSelect={handleMainOptionConfirm} 
               position={{
-                top: '50px', // Posicionar desde la parte superior del contenedor
+                top: '50px', 
                 left: '20px'
               }}
             />
           )}
           
-          {/* Botón para agregar más relaciones de primer nivel */}
-          {/* <div 
-            className={styles.addFirstLevelRelationship}
-            onClick={addFirstLevelRelationship}
-            style={{ marginTop: '10px', cursor: 'pointer' }}
-          >
-            <IconPlus /> {t("Agregar relación de primer nivel")}
-          </div> */}
+        
         </div>
       </OptionsProvider>
     </DndContext>
@@ -1161,81 +1052,5 @@ const RelationshipsFormulas = ({
 
 export default RelationshipsFormulas;
 
-/*
- * SISTEMA DE CONTENIDO PERSONALIZADO PARA BUTTONSOPTIONS:
- * 
- * El componente ahora soporta contenido personalizado para cada opción seleccionada.
- * 
- * SISTEMA DE CONTEXTO GLOBAL:
- * - Solo se puede abrir UN ButtonOptions a la vez
- * - Solo se puede abrir UN OptionContent a la vez
- * - Al abrir una opción, se cierra automáticamente la otra
- * - Control centralizado del estado de todas las opciones
- * 
- * ESTRUCTURA SEPARADA:
- * - ButtonOptions: Se muestra cuando se hace clic en el botón +
- * - OptionContent: Se muestra por separado cuando se selecciona una opción
- * - Ambos componentes se renderizan independientemente
- * 
- * POSICIONAMIENTO:
- * - ButtonOptions: Se posiciona inline con el header
- * - OptionContent: Se posiciona de forma absoluta (position: absolute)
- * - Se puede personalizar la posición con la prop 'position'
- * 
- * CONTROL DE ESTADO:
- * - OptionsContext: Maneja el estado global de todas las opciones
- * - useButtonOptions: Hook personalizado que usa el contexto
- * - Cada relación tiene un ID único para identificar qué opción está abierta
- * - Cierre automático con tecla Escape
- * 
- * USO:
- * 
- * 1. Pasar contenido personalizado como prop:
- *    <RelationshipsFormulas
- *      parameterData={data}
- *      handleChange={handleChange}
- *      maxLevels={3}
- *      customContent={{
- *        variable: (
- *          <div>
- *            <h4>Variables Personalizadas</h4>
- *            <p>Contenido completamente personalizado para variables</p>
- *            <Button>Variable A</Button>
- *            <Button>Variable B</Button>
- *          </div>
- *        ),
- *        operator: (
- *          <div>
- *            <h4>Operadores Especiales</h4>
- *            <p>Operadores matemáticos avanzados</p>
- *            <Button>√</Button>
- *            <Button>^</Button>
- *          </div>
- *        )
- *      }}
- *    />
- * 
- * 2. Si no se proporciona customContent, se usa el contenido por defecto
- * 
- * 3. Los botones y el contenedor se muestran por separado:
- *    - Primero aparecen los botones de opciones
- *    - Al seleccionar una opción, aparece el contenedor de contenido
- * 
- * 4. Cada opción puede tener su propio contenido y lógica
- * 
- * 5. El componente OptionContent está en un archivo separado para mejor mantenimiento
- * 
- * FUNCIONALIDADES:
- * - Contenido personalizable por opción
- * - Estado de opción seleccionada
- * - Cierre automático con Escape
- * - Barra de búsqueda integrada
- * - Botón de cierre para cada opción
- * - Callbacks para confirmación y cierre
- * - Soporte para internacionalización
- * - Componentes memoizados para mejor rendimiento
- * - Posicionamiento absoluto configurable
- * - Separación de responsabilidades en archivos diferentes
- * - Control global de estado para evitar múltiples opciones abiertas
- * - Cierre automático de opciones al abrir nuevas
- */
+
+

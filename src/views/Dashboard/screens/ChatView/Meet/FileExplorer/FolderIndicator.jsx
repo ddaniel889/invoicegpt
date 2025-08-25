@@ -122,8 +122,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
       const directory = selectedPath.substring(0, selectedPath.lastIndexOf('/'));
       const newFilePath = `${directory}/${newFileName}`;
 
-      console.log('📁 Creating new file at:', newFilePath);
-
       await onAddDocument(selectedPath, newFilePath);
 
       setShowSuccess(true);

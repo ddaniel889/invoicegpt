@@ -12,7 +12,7 @@ import Button from "../../../../Button/Button";
 
 const DataItemCard = ({
   data,
-  type = "contact", // "contact", "asset", o "doc"
+  type = "contact", 
   onCopy,
   onAddTags,
   onPhoneClick,
@@ -28,7 +28,6 @@ const DataItemCard = ({
   const [copyClipboard, setCopyClipboard] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
 
-  // Función para aclarar colores de tags
   const aclararColor = (hex, porcentaje = 0.7) => {
     let r = parseInt(hex.slice(1, 3), 16);
     let g = parseInt(hex.slice(3, 5), 16);
@@ -41,7 +40,6 @@ const DataItemCard = ({
     return `rgb(${r}, ${g}, ${b})`;
   };
 
-  // Obtener campos según el tipo
   const getDisplayName = () => {
     if (type === "contact") return data.contactName;
     if (type === "asset") return data.assetName || data.name;
@@ -116,7 +114,6 @@ const DataItemCard = ({
     }
   };
 
-  // Renderizado condicional para el header según el tipo
   const renderHeader = () => {
     if (type === "doc") {
       return (
@@ -134,7 +131,6 @@ const DataItemCard = ({
       );
     }
 
-    // Header original para contact y asset
     return (
       <div className={styles.header}>
         <div className={styles.headerInfo}>
@@ -168,8 +164,6 @@ const DataItemCard = ({
   return (
     <div className={`${styles.dataItemCard} ${className}`}>
       {renderHeader()}
-
-      {/* Tags Container - solo mostrar si no es doc */}
       {type !== "doc" && (
         <div className={styles.tagsContainer}>
           {getTags().map((tag, idx) => {
@@ -208,7 +202,6 @@ const DataItemCard = ({
         </div>
       )}
 
-      {/* Footer - mostrar completo si no es doc, solo porcentaje si es doc */}
       {type === "doc" ? (
         <div className={styles.docFooter}>
           pagado
@@ -227,7 +220,6 @@ const DataItemCard = ({
           )}{" "}
         </div>
       ) : (
-        // Footer completo para contact y asset
         <div className={styles.footer}>
           <div className={styles.buttonContainer}>
             <Button action={handleCopy}>
@@ -265,7 +257,6 @@ const DataItemCard = ({
             )}
           </div>
 
-          {/* Percentage Bar */}
           {showPercentage && (
             <div className={styles.percentageContainer}>
               <div className={styles.percentageText}>

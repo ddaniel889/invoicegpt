@@ -11,12 +11,10 @@ class ModuleFederationLoader {
     for (const [name, module] of Object.entries(modules)) {
       this.sharedModules.set(name, module);
     }
-    console.log('📦 Shared modules configured:', Object.keys(modules));
   }
 
   registerRemote(name, url, scope = 'default') {
     this.remoteModules.set(name, { url, scope });
-    console.log(`🌐 Remote module registered: ${name} -> ${url}`);
   }
 
   async loadModule(modulePath) {

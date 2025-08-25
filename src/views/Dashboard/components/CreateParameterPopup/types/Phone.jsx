@@ -9,7 +9,7 @@ import Button from "../../Button/Button";
 import DynamicTable from "../../DynamicTable/DynamicTable";
 import { countryFlags } from "../../../../../utils/flags";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import {ReactComponent as CloseXIcon} from "../../../assets/CloseXIcon.svg";
+import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
 
 
 const Phone = ({
@@ -25,13 +25,10 @@ const Phone = ({
   });
   const [currentCode, setCurrentCode] = useState("");
   const [currentNumber, setCurrentNumber] = useState("");
-  
-  // Estados para el modo avanzado de países
+
   const [showCountrySelector, setShowCountrySelector] = useState(false);
   const [selectedCountryOption, setSelectedCountryOption] = useState("");
 
-  console.log('parameterData', parameterData)
-  // Sincronizar con parameterData si existe
   useEffect(() => {
     if (parameterData.phone && parameterData.phone.length > 0) {
       setPhoneData({ phone: parameterData.phone });
@@ -78,9 +75,8 @@ const Phone = ({
 
   const handleAddPhone = () => {
     if (currentCode && currentNumber) {
-      // Buscar el país en countryFlags basado en el código
       const countryInfo = countryFlags.find(flag => flag.value === currentCode);
-      
+
       const newPhone = {
         id: Date.now(),
         code: currentCode,
@@ -90,25 +86,22 @@ const Phone = ({
       };
 
       handleChange({ target: { name: 'phone', value: [...(parameterData.phone || []), newPhone] } });
-      
-      setPhoneData(prev => ({ 
-        ...prev, 
-        phone: [...prev?.phone || [], newPhone] 
+
+      setPhoneData(prev => ({
+        ...prev,
+        phone: [...prev?.phone || [], newPhone]
       }));
-      
-      // Limpiar los campos actuales
+
       setCurrentCode("");
       setCurrentNumber("");
     }
   };
 
   const handleNumberChange = (e) => {
-    // Solo permitir números
     const value = e.target.value.replace(/\D/g, '');
     setCurrentNumber(value);
   };
 
-  // Lógica para manejar países seleccionados en modo avanzado
   const getSelectedCountriesArray = () => {
     let selectedCountriesArray = [];
     if (Array.isArray(parameterData?.countriesAvailable)) {
@@ -138,36 +131,35 @@ const Phone = ({
       setSelectedCountryOption("");
     }
   };
-const tableHeaders = [
-  {
-    key: "",
-    label: t(""),
-  },
-  {
-    key: "phone",
-    label: t("phone"),
-  },
-  {
-    key: "country",
-    label: t("country"),
-  },
-{
-  key: "prefix",
-  label: t("prefix"),
-},
-]
+  const tableHeaders = [
+    {
+      key: "",
+      label: t(""),
+    },
+    {
+      key: "phone",
+      label: t("phone"),
+    },
+    {
+      key: "country",
+      label: t("country"),
+    },
+    {
+      key: "prefix",
+      label: t("prefix"),
+    },
+  ]
 
-const renderRow = (item, index) => {
-  return (
-    <tr key={index}>
-      <td><input type="checkbox" checked={item.default} /></td>
-      <td>{item.number}</td>
-      <td>{item.country}</td>
-      <td>{item.code}</td>
-    </tr>
-  );
-};
-console.log('phoneData', phoneData)
+  const renderRow = (item, index) => {
+    return (
+      <tr key={index}>
+        <td><input type="checkbox" checked={item.default} /></td>
+        <td>{item.number}</td>
+        <td>{item.country}</td>
+        <td>{item.code}</td>
+      </tr>
+    );
+  };
 
   return (
     <>
@@ -175,113 +167,111 @@ console.log('phoneData', phoneData)
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-        <>
-             <div>
-       <FlagPhoneDropdown
-          options={currentCode}
-          setSelectedOptionProp={(option) => {
+      <>
+        <div>
+          <FlagPhoneDropdown
+            options={currentCode}
+            setSelectedOptionProp={(option) => {
               setCurrentCode(option);
-          }}
-          editing={true}
+            }}
+            editing={true}
+          />
+
+          <input
+            type="text"
+            placeholder="000 000 000"
+            value={currentNumber}
+            onChange={handleNumberChange}
+          />
+          <Button
+            type='white'
+            headerStyle={{ borderRadius: "999px" }}
+            action={handleAddPhone}
+          >
+            {t('addPhone')}
+          </Button>
+        </div>
+        <DynamicTable
+          columns={tableHeaders}
+          data={phoneData.phone || []}
+          renderRow={renderRow}
+          hideCheckbox={true}
+          father={"pricing"}
         />
-        
-        <input 
-          type="text" 
-          placeholder="000 000 000" 
-          value={currentNumber}
-          onChange={handleNumberChange}
-        />
-         <Button 
-       type='white' 
-       headerStyle={{borderRadius:"999px"}}
-       action={handleAddPhone}
-     >
-       {t('addPhone')}
-     </Button>
-      </div>
-           <DynamicTable
-        columns={tableHeaders}
-        data={phoneData.phone || []}
-        renderRow={renderRow}
-        hideCheckbox={true}
-        father={"pricing"}
-      />
-                                  
-        </>
-        
-        {parameterData.mode !== "basic" && (
-         <div>
-         <p className={styles.textContent}>{t("countryAvailable")}</p>
-         {/* Renderizar los países seleccionados */}
-         {getSelectedCountriesArray().length > 0 && (
-           <div className={styles.selectedCountriesContainer}>
-             {getSelectedCountriesArray().map((country, idx) => (
-               <span
-                 key={country + idx}
-                 className={styles.currencyItem}
-               >
-                 {country}
-                 <DeleteButton
-                 type='grey'
-                 customIconStyles={{
-                   height: "20px",
-                   width: "20px",
-                 }}
-                 colorIcon={'#fff'}
-                   action={() => {
-                     // Elimina el país del estado
-                     const newCountries = getSelectedCountriesArray().filter((c, i) => i !== idx);
-                     handleChange({
-                       target: {
-                         name: "countriesAvailable",
-                         value: newCountries,
-                       },
-                     });
-                   }}
-                   CustonIcon={CloseXIcon}
-                   />
-                  
-               </span>
-             ))}
-           </div>
-         )}
-   
-     <div className={styles.addCurrencyContainer}>
-     <Button
-           type="white"
-           headerStyle={{ borderRadius: "999px" }}
-           action={() => setShowCountrySelector((prev) => !prev)}
-         >
-           {t("addBadge")}
-         </Button>
-   
-         {showCountrySelector && (
-           <div className={styles.addCurrencyDropdown}>
-             <CustomDropdown
-               options={[
-                 t("all"),
-                 ...countryFlags.map(
-                   (country) =>
-                     `${country.country} (${country.value})`
-                 )
-               ]}
-               setSelectedOption={(option) => setSelectedCountryOption(option)}
-               selectedOption={selectedCountryOption}
-               father="automate"
-             />
-   
-             <button
-              
-               onClick={handleAddCountry}
-               disabled={!selectedCountryOption}
-             >
-               {t("add")}
-             </button>
-           </div>
-         )}
-     </div>
-       </div>
-      )}  
+
+      </>
+
+      {parameterData.mode !== "basic" && (
+        <div>
+          <p className={styles.textContent}>{t("countryAvailable")}</p>
+          {getSelectedCountriesArray().length > 0 && (
+            <div className={styles.selectedCountriesContainer}>
+              {getSelectedCountriesArray().map((country, idx) => (
+                <span
+                  key={country + idx}
+                  className={styles.currencyItem}
+                >
+                  {country}
+                  <DeleteButton
+                    type='grey'
+                    customIconStyles={{
+                      height: "20px",
+                      width: "20px",
+                    }}
+                    colorIcon={'#fff'}
+                    action={() => {
+                      const newCountries = getSelectedCountriesArray().filter((c, i) => i !== idx);
+                      handleChange({
+                        target: {
+                          name: "countriesAvailable",
+                          value: newCountries,
+                        },
+                      });
+                    }}
+                    CustonIcon={CloseXIcon}
+                  />
+
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className={styles.addCurrencyContainer}>
+            <Button
+              type="white"
+              headerStyle={{ borderRadius: "999px" }}
+              action={() => setShowCountrySelector((prev) => !prev)}
+            >
+              {t("addBadge")}
+            </Button>
+
+            {showCountrySelector && (
+              <div className={styles.addCurrencyDropdown}>
+                <CustomDropdown
+                  options={[
+                    t("all"),
+                    ...countryFlags.map(
+                      (country) =>
+                        `${country.country} (${country.value})`
+                    )
+                  ]}
+                  setSelectedOption={(option) => setSelectedCountryOption(option)}
+                  selectedOption={selectedCountryOption}
+                  father="automate"
+                />
+
+                <button
+
+                  onClick={handleAddCountry}
+                  disabled={!selectedCountryOption}
+                >
+                  {t("add")}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 };

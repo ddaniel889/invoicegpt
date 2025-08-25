@@ -33,7 +33,6 @@ const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globa
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  console.log('filteredAgents',filteredAgents)
   const [limit, setLimit] = useState(20);
     const [page, setPage] = useState( 0);
      const [searchTerm, setSearchTerm] = useState("");
@@ -64,7 +63,6 @@ const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globa
   }, []);
 
   useEffect(() => {
-    console.log('esto es selectedOption',selectedOption)
     dispatch(getAgents({search:searchTerm,
       sortAlpha: selectedOption["Orden Alfabético"],
       sortDate: selectedOption[t("dateFilter")],
@@ -182,7 +180,6 @@ const SelectAgentModal = ({ close, setState, finalTranscript,globalSearch, globa
             <div
               className={styles.agentInfo}
               onClick={() => {
-                console.log('finalTranscript', finalTranscript)
                 dispatch(setSelectedAgent({
                   _id: agent._id,
                   ImageEmpty: agent.image,

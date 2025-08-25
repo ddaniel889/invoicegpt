@@ -43,7 +43,6 @@ const dispatch = useDispatch()
   }, [dispatch]);
 
 
-  console.log('workspaceData',workspaceData)
   const languageMap = {
     Español: "es-ES",
     English: "en-US",
@@ -55,9 +54,8 @@ const dispatch = useDispatch()
     日本語: "ja-JP",
   };
 
-  const currentLanguageDisplayName = i18n.language; // Suponiendo que devuelve "Español", "Inglés", etc.
+  const currentLanguageDisplayName = i18n.language; 
 
-// Mapea al código real
 const locale = languageMap[currentLanguageDisplayName] || "es-ES";
   return (
     <div>
@@ -138,7 +136,7 @@ const locale = languageMap[currentLanguageDisplayName] || "es-ES";
           year: "numeric",
           hour: "numeric",
           minute: "2-digit",
-          hour12: false, // Usa 24h por defecto; si quieres 12h en EN/ES, puedes condicionar
+          hour12: false, 
         })
       : new Date().toLocaleString(locale, {
           day: "numeric",

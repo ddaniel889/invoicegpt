@@ -430,60 +430,30 @@ const ReactPreview = ({
             <small>Esto puede tomar unos segundos</small>
           </div>
         )}
-
-
-
-        {/* <div
-          ref={reactContainerRef}
-          id="react-direct-container"
-          className={styles.previewFrame}
-          style={{
-            display: (error || !appFiles || Object.keys(appFiles || {}).length === 0) ? 'none' : 'block',
-            width: '100%',
-            height: '100%',
-            border: '1px solid #ddd',
-            padding: '16px',
-            backgroundColor: '#f8f9fa',
-            overflow: 'auto'
-          }}
-          dangerouslySetInnerHTML={{ __html: htmlContent }}
-        /> */}
-
-        {/* {!isLoading && !error && Object.keys(appFiles).length > 0 && (
-          <div className={styles.previewInfo}>
-            <small>✅ Preview cargado correctamente</small>
-          </div>
-        )} */}
       </div>
 
-      {/* Resizers */}
       {!isFullscreen && (
         <>
-          {/* Resizer izquierdo */}
           <div
             className={`${styles.resizer} ${styles.resizerLeft}`}
             onMouseDown={(e) => handleResizeStart(e, 'left')}
           />
 
-          {/* Resizer derecho */}
           <div
             className={`${styles.resizer} ${styles.resizerRight}`}
             onMouseDown={(e) => handleResizeStart(e, 'right')}
           />
 
-          {/* Resizer superior */}
           <div
             className={`${styles.resizer} ${styles.resizerTop}`}
             onMouseDown={(e) => handleResizeStart(e, 'top')}
           />
 
-          {/* Resizer inferior */}
           <div
             className={`${styles.resizer} ${styles.resizerBottom}`}
             onMouseDown={(e) => handleResizeStart(e, 'bottom')}
           />
 
-          {/* Esquinas */}
           <div
             className={`${styles.resizer} ${styles.resizerTopLeft}`}
             onMouseDown={(e) => handleResizeStart(e, 'top-left')}

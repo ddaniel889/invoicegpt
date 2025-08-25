@@ -20,11 +20,9 @@ import WorkspaceHeader from './Headers/WorkspaceHeader'
 import AppHeader from './Headers/AppHeader'
 import AppInfo from './Info/AppInfo'
 
-// Componentes para las secciones dinámicas
 const DynamicHeader = ({ type, data }) => {
   const [t] = useTranslation("ChatView");
   
-  // Renderizado condicional del header según el tipo
   const renderHeaderContent = () => {
     switch (type) {
       case 'agent':
@@ -57,7 +55,6 @@ const DynamicHeader = ({ type, data }) => {
 const DynamicInfo = ({ type, data }) => {
   const [t] = useTranslation("ChatView");
   
-  // Renderizado condicional de la información según el tipo
   const renderInfoContent = () => {
     switch (type) {
       case 'agent':
@@ -82,20 +79,16 @@ const DynamicInfo = ({ type, data }) => {
   return renderInfoContent();
 };
 
-// Componentes para las secciones estáticas
 const RatingSection = ({  starCounts }) => {
   const [t] = useTranslation("ChatView");
   
-  // Calcular el total de reviews
   const totalReviews = Object.values(starCounts || {}).reduce((sum, count) => sum + count, 0);
   
-  // Función para calcular el porcentaje de cada estrella
   const getStarPercentage = (starCount) => {
     if (totalReviews === 0) return 0;
     return (starCount / totalReviews) * 100;
   };
 
-  // Array de estrellas con sus íconos y valores
   const stars = [
     { value: 5, icon: IconStar5 },
     { value: 4, icon: IconStar4 },
@@ -142,7 +135,6 @@ const RecommendationsSection = () => {
   const carouselRef = useRef(null);
   const animationRef = useRef(null);
   
-  // Datos de ejemplo para las recomendaciones
   const recommendations = [
     { id: 1, title: "Doc", pages: "15 páginas", author: "puzzle.today", saved: "+50K" },
     { id: 2, title: "Template", pages: "8 páginas", author: "puzzle.today", saved: "+30K" },
@@ -152,7 +144,6 @@ const RecommendationsSection = () => {
     { id: 6, title: "Handbook", pages: "10 páginas", author: "puzzle.today", saved: "+20K" },
   ];
   
-  // Duplicar los elementos múltiples veces para crear un efecto infinito más fluido
   const duplicatedRecommendations = [
     ...recommendations,
     ...recommendations,
@@ -164,25 +155,20 @@ const RecommendationsSection = () => {
     ...recommendations,
   ];
 
-  // Calcular el ancho total de los elementos originales
-  const itemWidth = 200; // Ancho de cada item
-  const gap = 10; // Gap entre items
+  const itemWidth = 200; 
+  const gap = 10; 
   const originalWidth = recommendations.length * (itemWidth + gap) - gap;
   
-  // Función para manejar el click en un item
   const handleItemClick = (item) => {
-    // Solo mostrar el alert si no hubo movimiento (click real, no drag)
     if (!hasMoved) {
       alert(`Has seleccionado: ${item.title}\nPáginas: ${item.pages}\nAutor: ${item.author}\nGuardado por: ${item.saved}`);
     }
   };
   
-  // Función para verificar si el drag está en los límites
   const isDragAtLimit = (newPosition) => {
     return newPosition >= 0 || Math.abs(newPosition) >= originalWidth;
   };
   
-  // Función para aplicar transformación con transición suave
   const applyTransform = (position, withTransition = true) => {
     if (carouselRef.current) {
       if (withTransition) {
@@ -194,82 +180,68 @@ const RecommendationsSection = () => {
     }
   };
   
-  // Función para manejar el inicio del drag
   const handleMouseDown = (e) => {
     setIsDragging(true);
     setIsPaused(true);
     setDragStartX(e.clientX);
     setDragOffset(0);
-    setHasMoved(false); // Resetear el flag de movimiento
+    setHasMoved(false); 
     
-    // Pausar la animación CSS y quitar transiciones durante el drag
     if (carouselRef.current) {
       carouselRef.current.style.transition = 'none';
     }
   };
 
-  // Función para manejar el movimiento del drag
   const handleMouseMove = (e) => {
     if (!isDragging) return;
     
     const deltaX = e.clientX - dragStartX;
     
-    // Si hay movimiento, marcar que se ha movido
-    if (Math.abs(deltaX) > 5) { // Umbral de 5px para considerar que es un drag
+    if (Math.abs(deltaX) > 5) { 
       setHasMoved(true);
     }
     
     const newPosition = animationPosition + deltaX;
     
-    // Verificar si el drag está en los límites
     if (isDragAtLimit(newPosition)) {
-      // Si está en los límites, limitar el movimiento
       if (newPosition >= 0) {
-        // Límite izquierdo - solo permitir movimiento hacia la derecha
         if (deltaX < 0) {
           setDragOffset(deltaX);
           applyTransform(newPosition, false);
         }
       } else if (Math.abs(newPosition) >= originalWidth) {
-        // Límite derecho - solo permitir movimiento hacia la izquierda
         if (deltaX > 0) {
           setDragOffset(deltaX);
           applyTransform(newPosition, false);
         }
       }
     } else {
-      // Movimiento normal dentro de los límites
       setDragOffset(deltaX);
       applyTransform(newPosition, false);
     }
   };
 
-  // Función para manejar el fin del drag
   const handleMouseUp = () => {
     if (!isDragging) return;
     
     setIsDragging(false);
     setIsPaused(false);
     
-    // Actualizar la posición de la animación
     const finalPosition = animationPosition + dragOffset;
     setAnimationPosition(finalPosition);
     
-    // Aplicar la posición final con transición suave
     applyTransform(finalPosition, true);
     
     setDragOffset(0);
-    // No resetear hasMoved aquí, se necesita para el onClick
   };
 
-  // Función para manejar el touch en dispositivos móviles
   const handleTouchStart = (e) => {
     const touch = e.touches[0];
     setIsDragging(true);
     setIsPaused(true);
     setDragStartX(touch.clientX);
     setDragOffset(0);
-    setHasMoved(false); // Resetear el flag de movimiento
+    setHasMoved(false); 
     
     if (carouselRef.current) {
       carouselRef.current.style.transition = 'none';
@@ -283,14 +255,12 @@ const RecommendationsSection = () => {
     const touch = e.touches[0];
     const deltaX = touch.clientX - dragStartX;
     
-    // Si hay movimiento, marcar que se ha movido
-    if (Math.abs(deltaX) > 5) { // Umbral de 5px para considerar que es un drag
+    if (Math.abs(deltaX) > 5) { 
       setHasMoved(true);
     }
     
     const newPosition = animationPosition + deltaX;
     
-    // Aplicar la misma lógica de límites para touch
     if (isDragAtLimit(newPosition)) {
       if (newPosition >= 0) {
         if (deltaX < 0) {
@@ -313,21 +283,19 @@ const RecommendationsSection = () => {
     handleMouseUp();
   };
 
-  // Efecto para manejar la animación infinita
   useEffect(() => {
     if (!isDragging && !isPaused) {
       const animate = () => {
         if (carouselRef.current && !isDragging) {
           const currentPosition = animationPosition;
-          const newPosition = currentPosition - 0.5; // Velocidad reducida para mayor suavidad
+          const newPosition = currentPosition - 0.5; 
           
-          // Resetear la posición cuando llegue al final (solo para animación automática)
           if (Math.abs(newPosition) >= originalWidth) {
             setAnimationPosition(0);
-            applyTransform(0, false); // Sin transición para el salto
+            applyTransform(0, false); 
           } else {
             setAnimationPosition(newPosition);
-            applyTransform(newPosition, false); // Sin transición durante la animación automática
+            applyTransform(newPosition, false); 
           }
         }
         animationRef.current = requestAnimationFrame(animate);
@@ -360,7 +328,7 @@ const RecommendationsSection = () => {
           style={{
             cursor: isDragging ? 'grabbing' : 'grab',
             userSelect: 'none',
-            willChange: 'transform', // Optimización de rendimiento
+            willChange: 'transform', 
           }}
         >
           {duplicatedRecommendations.map((item, index) => (
@@ -381,7 +349,6 @@ const RecommendationsSection = () => {
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      // margin: '0 4px',
                       fontSize: '18px',
                       color: '#8F8F8F',
                       userSelect: 'none'
@@ -425,24 +392,9 @@ const InfoExploreCommunity = ({close}) => {
    <Button type="white" headerStyle={{borderRadius:"999px"}}>{t('buy')} {paramModal?.type} <span className={styles.price}>{paramModal.data?.price || t('price')}</span></Button>  
     </HeaderCard>
     
-    {/* Contenido principal con las 4 secciones */}
     <div className={styles.contentContainer}>
-      {/* Sección 1: Header dinámico */}
       <DynamicHeader type={paramModal?.type} data={paramModal?.data} />
-      
-      {/* Sección 2: Información dinámica */}
       <DynamicInfo type={paramModal?.type} data={paramModal?.data} />
-      
-      {/* {
-  rating: 4.2,
-  starCounts: {
-    5: 15,  // 15 reviews de 5 estrellas
-    4: 8,   // 8 reviews de 4 estrellas
-    3: 3,   // 3 reviews de 3 estrellas
-    2: 1,   // 1 review de 2 estrellas
-    1: 0    // 0 reviews de 1 estrella
-  }
-} */}
       <RatingSection  starCounts={paramModal?.data?.starCounts || {
         5: 80,
         4: 28,
@@ -450,8 +402,6 @@ const InfoExploreCommunity = ({close}) => {
         2: 9,
         1: 14
       }} />
-      
-      {/* Sección 4: Recomendaciones (siempre igual) */}
       <RecommendationsSection />
     </div>
     </ModalBlackBgTemplate>

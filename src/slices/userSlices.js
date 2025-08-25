@@ -282,7 +282,6 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        // console.log('action.payload getTableDataFiltered', action.payload)
         const { tableId, data, total } = action.payload;
         if (total > state.totalPaginationTables) state.totalPaginationTables = total
         if (tableId && data) {
@@ -354,14 +353,14 @@ const userSlices = createSlice({
       })
 
       .addCase(upgradeNote.fulfilled, (state, action) => {
-        if (action.payload.category) {
+        if (action.payload && action.payload.category && action.payload.category.ref) {
           const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
           if (index == -1) {
             state.categories.push(action.payload.category)
           }
         }
 
-        if (action.payload.data) {
+        if (action.payload && action.payload.data) {
           state.notes.push(action.payload.data)
         }
       })

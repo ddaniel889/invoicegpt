@@ -68,7 +68,6 @@ chatByClientRouter
   .post("/get-images-agents", authenticateToken, getAgentImagesController)
   .post("/duplicate-agent", authenticateToken, duplicateAgent)
   .post("/get-public-agents-with-creator", authenticateToken, getAllAgentsWithCreatorController)
-  // .post("/template-save", authenticateToken, templateSaveController)
   .post("/scraping/:agentId/:chatId", authenticateToken, scrapingController)
   .post("/graph/:agentId/:chatId", authenticateToken, graphController)
   .get("/default-automate-agent", authenticateToken, getDefaultAutomateAgentController)

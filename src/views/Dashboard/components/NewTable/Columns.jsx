@@ -10,7 +10,6 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
     const {t} = useTranslation()
     const [showAllColumns, setShowAllColumns] = useState(false)
     
-    // Determinar cuántas columnas mostrar
     const columnsToShow = showAllColumns 
       ? tableData.columns 
       : tableData.columns.slice(0, 4)
@@ -35,28 +34,25 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
       type="white"
       headerStyle={{ borderRadius: "999px" }}
       action={() => {
-        // Creamos un nuevo objeto columna
         const nuevaColumna = {
           title: `${t('parameter')} ${tableData.columns.length + 1}` || "",
           key: `${t('parameter')} ${tableData.columns.length + 1}` || "",
           label: `${t('parameter')} ${tableData.columns.length + 1}` || "",
-          type: "", // Puedes cambiar el tipo según lo que necesites
+          type: "", 
           selected: false,
         };
-        // Si columns no es un array, lo inicializamos
         const columnasActuales = Array.isArray(tableData.columns)
           ? tableData.columns
           : [];
         setTableData({
           ...tableData,
           columns: [...columnasActuales, nuevaColumna],
-          selectedColumnOption: "", // Limpiamos la selección
+          selectedColumnOption: "", 
         });
       }}
     >
       {t("addColumn")}
     </Button>
-    {/* Renderizar las columnas agregadas */}
     {Array.isArray(tableData.columns) && tableData.columns.length > 0 && (
       <div className={styles.columnsContainer}>
         {columnsToShow.map((col, idx) => (
@@ -75,7 +71,6 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
                 });
               }}
             />
-            {/* <span >{col.title}</span> */}
             {col.editing ? (
               <input
                 type="text"
@@ -139,11 +134,9 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
                 columns: nuevasColumnas,
               });
             }}/>
-            {/* <span style={{ color: "#888" }}>{col.type}</span> */}
           </div>
         ))}
         
-        {/* Botón para mostrar más/menos columnas */}
         {hasMoreColumns && (
           <div className={styles.showMoreContainer}>
             <p

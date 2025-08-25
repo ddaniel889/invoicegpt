@@ -11,7 +11,6 @@ const AssetItem = ({ name, description, price, highlighted = false }) => {
       <div className={assetStyles.assetContent}>
         <div className={assetStyles.assetInner}>
           <div className={assetStyles.assetImage}>
-            {/* Placeholder for asset image */}
           </div>
           <div className={assetStyles.assetInfo}>
             <div className={assetStyles.assetName}>

@@ -1,5 +1,18 @@
-:root {
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
 
+*::-webkit-scrollbar-thumb {
+  background-color: var(--f5-background);
+  border-radius: 12px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--white-color);
+}
+
+:root {
   --gray-50: #f9fafb;
   --gray-100: #f3f4f6;
   --gray-200: #e5e7eb;
@@ -43,7 +56,7 @@
   --_073f31-color: #073f31;
   --_10a37e6a-background: #10a37e6a;
   --009f7a-color: #009f7a;
-  --_10a37f-background: #6ee7b7;
+  --_10a37f-background: #10A37F;
   --3cb077-background: #3cb077;
   --2ad348-background: #2ad348;
   --dcfce7-background: #dcfce7;

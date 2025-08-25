@@ -33,7 +33,7 @@ const ChartCard = () => {
     const expenseData = [50, 70, 30, 80, 60, 75, 45, 65, 85, 55, 75];
     const labels = ['May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar'];
 
-    const handleDateTask=()=>{
+    const handleDateTask = () => {
 
     }
 
@@ -43,18 +43,18 @@ const ChartCard = () => {
                 <div>
                     <h3 className={styles.chartTitle}>{t('yourEvolution')}</h3>
                     <div className={styles.chartSubtitle}>
-                        <button style={{paddingLeft:"0px"}}
+                        <button style={{ paddingLeft: "0px" }}
                             className={showIncome ? styles.active : ''}
                             onClick={() => setShowIncome(true)}
                         >
                             {t('incomeAndExpenses')}
                         </button>
-                 
+
                         <button
                             className={!showIncome ? styles.active : ''}
                             onClick={() => setShowIncome(false)}
                         >
-                           {t('creditHistory')}
+                            {t('creditHistory')}
                         </button>
 
 
@@ -62,68 +62,40 @@ const ChartCard = () => {
                 </div>
                 <div className={styles.chartControls}>
 
-                <CalendarContextProvider>
-                    <InputCalendar
-						// taskDate={task?.date}
-						handleDateTask={handleDateTask}
-						fromKanban={false}
-                        father={"rightPanel"}
-                        customInput={{color: "#6e6e80",fontWeight: "550",	background: "#f4f4f4", fontSize:"13px"}}
-                        customInputWrapper={{background: "#f4f4f4"}}
-            
-            />
-                </CalendarContextProvider>
-                     {/* <CustomDropdown
-        height="25px"
-        options={[1,2]}
-        selectedOption={<><HomeClock/><span >{typeYear}</span></>}
-        setSelectedOption={(option) => setTypeYear(option)}
-        generalDropdownHeader={{color:"#6E6E80"}}
-        generalStyleFilterSort={{whiteSpace: "nowrap", padding:"0px 6px 0px 0px"}}
-        arrowColorCustom={"#6E6E80"}
-        arrowSizeCustom={12}
+                    <CalendarContextProvider>
+                        <InputCalendar
+                            handleDateTask={handleDateTask}
+                            fromKanban={false}
+                            father={"rightPanel"}
+                            customInput={{ color: "#6e6e80", fontWeight: "550", background: "#f4f4f4", fontSize: "13px" }}
+                            customInputWrapper={{ background: "#f4f4f4" }}
 
-      /> */}
-       {/* <CustomDropdown
-
-        height="25px"
-        options={[1,2]}
-        selectedOption={year}
-        setSelectedOption={(option) => setYear(option)}
-        backgroundColor={"transparent"}
-        generalDropdownHeader={{color:"#6E6E80"}}
-        generalStyleFilterSort={{justifyContent:"end"}}
-        arrowColorCustom={"#6E6E80"}
-        arrowSizeCustom={12}
-        type={'pagination'}
-
-      /> */}
-                    {/* 🗓 Año completo ▼ 2025 ▼ */}
-
+                        />
+                    </CalendarContextProvider>
                 </div>
             </div>
             <div className={styles.chartValue}>0,00€</div>
-            <BarChart incomeData={incomeData} data={showIncome ? incomeData : expenseData} expenseData={expenseData}  labels={labels} />
+            <BarChart incomeData={incomeData} data={showIncome ? incomeData : expenseData} expenseData={expenseData} labels={labels} />
         </div>
     );
 };
 
-const BarChart = ({ data, labels,incomeData,expenseData }) => {
+const BarChart = ({ data, labels, incomeData, expenseData }) => {
     return (
         <>
             <div className={styles.barChart}>
                 {data.map((value, index) => (
                     <>
-                    <div
-                        key={index+value}
-                        className={styles.bar}
-                        style={{ height: `${value}%` }}
-                    />
-                    <div
-                        key={index}
-                        className={styles.bar}
-                        style={{ height: `${expenseData[index]}%` }}
-                    />
+                        <div
+                            key={index + value}
+                            className={styles.bar}
+                            style={{ height: `${value}%` }}
+                        />
+                        <div
+                            key={index}
+                            className={styles.bar}
+                            style={{ height: `${expenseData[index]}%` }}
+                        />
                     </>
                 ))}
             </div>
@@ -137,58 +109,57 @@ const BarChart = ({ data, labels,incomeData,expenseData }) => {
 };
 
 const PanelsSection = () => {
-    const { tables, contactsTable, assetsTable, docsTable, tablesFiltered} = useSelector((state) => state.user)
-  const { userAutomations } = useSelector((state) => state.automate);
+    const { tables, contactsTable, assetsTable, docsTable, tablesFiltered } = useSelector((state) => state.user)
+    const { userAutomations } = useSelector((state) => state.automate);
 
-    console.log('userAutomations', userAutomations)
 
     const [selectedSection, setSelectedSection] = useState(0);
     return (
         <div className={styles.panelsSection}>
-             <div className={styles.btnSectionsSelector}>
-        <button
-          onClick={() => setSelectedSection(0)}
-          className={selectedSection === 0 ? styles.sectionSelect : ''}
-        >
-          <DocSectionIcon />
-        </button>
-        <button
-          onClick={() => setSelectedSection(1)}
-          className={selectedSection === 1 ? styles.sectionSelect : ''}
-        >
-          <ContactSectionIcon />
-        </button>
-        <button
-          onClick={() => setSelectedSection(2)}
-          className={selectedSection === 2 ? styles.sectionSelect : ''}
-        >
-          <AssettSectionIcon />
-        </button>
-        <button
-          onClick={() => setSelectedSection(3)}
-          className={selectedSection === 3 ? styles.sectionSelect : ''}
-        >
-          <AutomateSectionIcon />
-        </button>
-      </div>
+            <div className={styles.btnSectionsSelector}>
+                <button
+                    onClick={() => setSelectedSection(0)}
+                    className={selectedSection === 0 ? styles.sectionSelect : ''}
+                >
+                    <DocSectionIcon />
+                </button>
+                <button
+                    onClick={() => setSelectedSection(1)}
+                    className={selectedSection === 1 ? styles.sectionSelect : ''}
+                >
+                    <ContactSectionIcon />
+                </button>
+                <button
+                    onClick={() => setSelectedSection(2)}
+                    className={selectedSection === 2 ? styles.sectionSelect : ''}
+                >
+                    <AssettSectionIcon />
+                </button>
+                <button
+                    onClick={() => setSelectedSection(3)}
+                    className={selectedSection === 3 ? styles.sectionSelect : ''}
+                >
+                    <AutomateSectionIcon />
+                </button>
+            </div>
 
-      <div className={styles.panelsContent}>
-        {selectedSection === 0 && <div className={styles.docPanel}>
-        <DocSection />
-        </div>}
-        {selectedSection === 1 && <div className={styles.docPanel}>
-          <ContactsSection />
-        </div>}
-        
-        {selectedSection === 2 && <div className={styles.docPanel}>
-          <AssetsSection />
-        </div>}
-        
-        {selectedSection === 3 && <div className={styles.docPanel}>
-         <AutomateSection />
-        </div>}
+            <div className={styles.panelsContent}>
+                {selectedSection === 0 && <div className={styles.docPanel}>
+                    <DocSection />
+                </div>}
+                {selectedSection === 1 && <div className={styles.docPanel}>
+                    <ContactsSection />
+                </div>}
 
-      </div>
+                {selectedSection === 2 && <div className={styles.docPanel}>
+                    <AssetsSection />
+                </div>}
+
+                {selectedSection === 3 && <div className={styles.docPanel}>
+                    <AutomateSection />
+                </div>}
+
+            </div>
         </div>
     );
 };
@@ -227,7 +198,7 @@ const MediaControls = () => {
         const hours = Math.floor(seconds / 3600);
         const minutes = Math.floor((seconds % 3600) / 60);
         const secs = seconds % 60;
-        
+
         if (hours > 0) {
             return `${hours}h${minutes.toString().padStart(2, '0')}m`;
         } else if (minutes > 0) {
@@ -240,9 +211,9 @@ const MediaControls = () => {
     const calculateElapsedTime = () => {
         const startTime = localStorage.getItem('startTime');
         const baseTime = parseInt(localStorage.getItem('baseTime') || '0');
-        
+
         if (!startTime) return baseTime;
-        
+
         const now = Date.now();
         const currentSessionTime = Math.floor((now - parseInt(startTime)) / 1000);
         return baseTime + currentSessionTime;
@@ -256,11 +227,11 @@ const MediaControls = () => {
             localStorage.setItem('mediaTimer', '0');
             localStorage.setItem('baseTime', '0');
         }
-        
+
         if (!isPlaying) {
             const startTime = Date.now();
             localStorage.setItem('startTime', startTime.toString());
-            
+
             const id = setInterval(() => {
                 const currentElapsed = calculateElapsedTime();
                 setElapsedTime(currentElapsed);
@@ -276,11 +247,11 @@ const MediaControls = () => {
 
     const handlePause = () => {
         if (isStopped || !isPlaying) return;
-        
+
         clearInterval(intervalId);
         setIntervalId(null);
         setIsPlaying(false);
-        
+
 
         const currentElapsed = calculateElapsedTime();
         localStorage.setItem('baseTime', currentElapsed.toString());
@@ -289,7 +260,7 @@ const MediaControls = () => {
 
     const handleStop = () => {
         if (isStopped) return;
-        
+
         clearInterval(intervalId);
         setIntervalId(null);
         setIsPlaying(false);
@@ -307,7 +278,7 @@ const MediaControls = () => {
         const savedStoppedState = localStorage.getItem('isStopped');
         const startTime = localStorage.getItem('startTime');
         const baseTime = parseInt(localStorage.getItem('baseTime') || '0');
-        
+
         if (savedStoppedState === 'true') {
             setIsStopped(true);
             setIsPlaying(false);

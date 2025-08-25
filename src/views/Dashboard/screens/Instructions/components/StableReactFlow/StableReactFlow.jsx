@@ -19,38 +19,31 @@ const StableReactFlow = ({
   const reactFlowRef = useRef(null);
   const isStable = useRef(false);
 
-  // Stabilize the container
   useEffect(() => {
     if (containerRef.current) {
       const container = containerRef.current;
       
-      // Force stable dimensions
       container.style.width = '100%';
       container.style.height = '100%';
       container.style.position = 'relative';
       container.style.overflow = 'hidden';
       
-      // Prevent any layout shifts
       container.style.contain = 'layout style paint';
       
       isStable.current = true;
     }
   }, []);
 
-  // Enhanced onInit with stability checks
   const handleInit = useCallback((instance) => {
     if (reactFlowRef.current) {
       reactFlowRef.current = instance;
     }
     
-    // Call the original onInit if provided
     if (onInit) {
       onInit(instance);
     }
     
-    // Apply additional stability measures
     if (instance && containerRef.current) {
-      // Ensure the viewport is stable
       setTimeout(() => {
         try {
           instance.fitView({ 
@@ -58,16 +51,14 @@ const StableReactFlow = ({
             includeHiddenNodes: false,
             minZoom: 0.1,
             maxZoom: 1.5,
-            duration: 0 // No animation to prevent loops
+            duration: 0 
           });
         } catch (error) {
-          // Ignore fitView errors
         }
       }, 100);
     }
   }, [onInit]);
 
-  // Enhanced onDrop with stability
   const handleDrop = useCallback((event) => {
     if (!isStable.current) return;
     
@@ -76,7 +67,6 @@ const StableReactFlow = ({
     }
   }, [onDrop]);
 
-  // Enhanced onDragOver with stability
   const handleDragOver = useCallback((event) => {
     if (!isStable.current) return;
     
@@ -110,11 +100,9 @@ const StableReactFlow = ({
         nodeTypes={nodeTypes}
         onNodeClick={onNodeClick}
         {...otherProps}
-        // Additional stability props
         fitView={false}
         defaultViewport={{ x: 0, y: 0, zoom: 1 }}
         onError={(error) => {
-          // Suppress ResizeObserver related errors
           if (error.message && error.message.includes('ResizeObserver')) {
             return;
           }

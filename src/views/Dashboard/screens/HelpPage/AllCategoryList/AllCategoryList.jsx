@@ -16,7 +16,6 @@ const AllCategoryList = React.forwardRef(({ setSelectedCategory = () => {} }, re
     return (
     <div 
     ref={ref} 
-    // style={{ position: "absolute", left: "-99999px", top: 0, opacity: 0 }}
     >
       <div>
         <FirstSteeps setSelectedCategory={setSelectedCategory} />

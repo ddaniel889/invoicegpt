@@ -334,7 +334,6 @@ const ConfigDataKey = ({
 
   return (
     <div>
-      {/* Primer CustomAutomationsWrapper - Configuración de datos clave */}
       <CustomAutomationsWrapper
         Icon={<SearchWhite />}
         showContent={showContent.info1}
@@ -669,7 +668,6 @@ const ConfigDataKey = ({
           </CustomAutomationsWrapper>
         </div>
       </CustomAutomationsWrapper>
-      {/* Segundo CustomAutomationsWrapper - Reglas avanzadas de filtros (solo se muestra si onlyShowConfigDataKey es false) */}
       {!onlyShowConfigDataKey && (
         <CustomAutomationsWrapper
           Icon={<CircuitryIcon />}

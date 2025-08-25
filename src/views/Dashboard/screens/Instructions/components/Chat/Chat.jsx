@@ -43,7 +43,6 @@ const Chat = ({ selectedNode, updateNodeData, deleteNode, nodes = [], edges = []
     setInputValue('');
     setIsLoading(true);
 
-    // Simular respuesta de IA
     setTimeout(() => {
       const botResponse = {
         id: Date.now() + 1,

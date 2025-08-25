@@ -30,8 +30,8 @@ const Team = () => {
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
-  const [editingMember, setEditingMember] = useState(null); // Guarda el miembro que se está editando
-  const [newRole, setNewRole] = useState(""); // Nuevo rol seleccionado
+  const [editingMember, setEditingMember] = useState(null); 
+  const [newRole, setNewRole] = useState("");
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getMembersSelectedWorkspacesAction({ searchTerm }));
@@ -64,11 +64,9 @@ const Team = () => {
 
   const handleEditMember = (member) => {
     setEditingMember(member);
-    setNewRole(member.role?.type); // Inicializa con el rol actual
+    setNewRole(member.role?.type); 
   };
   const handleSaveRole = async (memberId) => {
-    // Aquí llamarías a una acción de Redux o API
-    // Ejemplo:
     const res = await dispatch(
       updateMemberRole({
         workspaceId: workspaceSelected._id,
@@ -78,14 +76,12 @@ const Team = () => {
     );
     await dispatch(getMembersSelectedWorkspacesAction({ searchTerm }));
 
-    // Cierra el modo edición
     setEditingMember(null);
-    setActiveMenuId(null); // Cierra el dropdown
+    setActiveMenuId(null); 
   };
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
 
-  console.log("membersWorkspaceSelected", membersWorkspaceSelected);
   return (
     <div className={styles.teamContainer}>
       {membersWorkspaceSelected.length == 0 ? (
@@ -210,7 +206,6 @@ const Team = () => {
                         <div
                           onClick={async (e) => {
                             e.stopPropagation();
-                            // handleDeleteWorkspace(account._id);
                             await dispatch(
                               removeMemberWorkspace({
                                 workspaceId: workspaceSelected._id,
@@ -249,8 +244,7 @@ const Team = () => {
                           const fullRole = (
                             workspaceSelected?.roles || []
                           ).find((r) => r.title === selectedTitle);
-                          console.log("fullRole", fullRole);
-                          if (!fullRole) return; // título inválido, no hacer nada
+                          if (!fullRole) return; 
                           setNewRole(fullRole);
                         }}
                       />
@@ -275,7 +269,6 @@ const Team = () => {
                     </div>
                   </div>
                 )}
-                {/* <PencilEdit /> */}
               </div>
             ))}
           </div>

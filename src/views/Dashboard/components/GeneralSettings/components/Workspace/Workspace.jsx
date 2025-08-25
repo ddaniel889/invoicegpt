@@ -140,7 +140,6 @@ const navigate= useNavigate()
   const handleSaveUpgrade = async (workspace,workspaceId) => {
     await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
     await dispatch(setSelectedWorkspaceId(workspaceId));
-    //await dispatch(setSelectWorkspace(workspace));
     await dispatch(getSelectedWorkspace())
   };
 
@@ -330,7 +329,6 @@ const navigate= useNavigate()
                                   variant: 'confirm',
                                   idWorkspace: workspace._id
                                 }))
-                                // handleDeleteWorkspace(workspace._id);
                               }}
                             >
                               {t("deleteWorkspace")}

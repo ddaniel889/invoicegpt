@@ -6,7 +6,6 @@ import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGPT
 import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGPT.svg";
 import { ReactComponent as EduGptIcon } from "../../../assets/EduGPT.svg";
 import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGPT.svg";
-// Importaciones temporales para los nuevos GPTs (usando iconos existentes como placeholders)
 import { ReactComponent as AgroGptIcon } from "../../../assets/AgroGPT.svg";
 import { ReactComponent as TiendaGptIcon } from "../../../assets/TiendaGPT.svg";
 import { ReactComponent as SaludGptIcon } from "../../../assets/SaludGPT.svg";
@@ -62,7 +61,6 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
       icon: <SaludGptIcon />,
       url: "/go/saludgpt",
     },
-    //
     {
       name: "TurismoGPT",
       desc: t("turismogptDesc"),
@@ -185,8 +183,7 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
     <div
       className={styles.solutionsContainer}
       style={{
-        display:showSolutions && 'flex'
-        // display: true && "flex",
+        display: showSolutions && 'flex'
       }}
     >
       <div className={styles.container}>
@@ -228,50 +225,24 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
                   </h3>
                 </div>
                 <p>{solution.desc}</p>
-                {/* {solution.name !== t("configuration") && ( */}
-                  <Button
-                    headerStyle={{
-                      padding: "5px",
-                      fontSize: "13px",
-                      ...(solution.name === t("configuration") && {
-                        backgroundColor:"#71C1AE",
-                        color:"#FFFFFF"
-                      }),
-                    }}
-                  >
-                    {solution.btnText}
-                  </Button>
-                {/* )} */}
+                <Button
+                  headerStyle={{
+                    padding: "5px",
+                    fontSize: "13px",
+                    ...(solution.name === t("configuration") && {
+                      backgroundColor: "#71C1AE",
+                      color: "#FFFFFF"
+                    }),
+                  }}
+                >
+                  {solution.btnText}
+                </Button>
               </div>
             ))}
           </div>
         </div>
 
-        {/* <div className={styles.content}>
-     
-      <div className={styles.headerSolution}>
-         <p>{t("infrastructureAndSupport")}</p>
-        <span>{t("infrastructureAllowsForScaling")}</span>
-      </div>
-     
-        <div 
-        className={`${styles.solutionsList} ${styles.bottom}`}
-        onClick={() => {
-          setShowSolutions(false)
-          navigate('/help')
-        }}
-        >
-          {solutionsPlatform.map((solution, index) => (
-            <div key={index} className={styles.solutionCard} >
-                 <div className={styles.infoSolution}>
-                <div className={styles.icon}>{solution.icon}</div>
-                <h3 className={styles.textSolutions}>{solution.name}</h3>
-              </div>
-              <p>{solution.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div> */}
+
       </div>
     </div>
   );

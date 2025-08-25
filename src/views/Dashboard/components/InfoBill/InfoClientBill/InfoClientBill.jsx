@@ -194,7 +194,6 @@ const InfoClientBill = ({
       ) : toggleInputs ? (
         <div
           className={styles.inputContainerNew}
-          // style={{ background: !editing && "transparent" }}
         >
           <div className={styles.searchContainer}>
           <SearchIconWithIcon
