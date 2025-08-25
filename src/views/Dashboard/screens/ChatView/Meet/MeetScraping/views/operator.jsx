@@ -370,7 +370,6 @@ const OperatorView = ({ onOperatorSelect, onClose }) => {
         }]
     }]
 
-    // Filtrar operadores basado en el término de búsqueda
     const filteredOperators = useMemo(() => {
         if (!searchTerm.trim()) {
             return operators
@@ -379,11 +378,9 @@ const OperatorView = ({ onOperatorSelect, onClose }) => {
         const searchLower = searchTerm.toLowerCase()
         
         return operators.filter(category => {
-            // Buscar en el nombre de la categoría
             const categoryMatch = category.name.toLowerCase().includes(searchLower) ||
                                 category.description.toLowerCase().includes(searchLower)
             
-            // Buscar en los operadores individuales
             const operatorsMatch = category.operators.some(operator => 
                 operator.name.toLowerCase().includes(searchLower) ||
                 operator.description.toLowerCase().includes(searchLower)
@@ -391,8 +388,6 @@ const OperatorView = ({ onOperatorSelect, onClose }) => {
             
             return categoryMatch || operatorsMatch
         }).map(category => {
-            // Si la categoría coincide, mostrar todos los operadores
-            // Si solo los operadores coinciden, filtrar solo esos
             if (category.name.toLowerCase().includes(searchLower) ||
                 category.description.toLowerCase().includes(searchLower)) {
                 return category
@@ -408,15 +403,12 @@ const OperatorView = ({ onOperatorSelect, onClose }) => {
         }).filter(category => category.operators.length > 0)
     }, [searchTerm, operators])
 
-    // Función para manejar la selección de un operador
     const handleOperatorSelect = (operator) => {
         if (onOperatorSelect) {
-            console.log('operator', operator)
             onOperatorSelect('operator', operator);
         }
     };
 
-    // Función para manejar el cambio en el input de búsqueda
     const handleSearchChange = (e) => {
         setSearchTerm(e.target.value)
     }

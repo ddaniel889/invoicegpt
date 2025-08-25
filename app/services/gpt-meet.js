@@ -3,6 +3,7 @@ const { v4: uuidv4 } = require('uuid');
 
 const {
   extractCodeBlocks,
+  assistantLanguage,
 } = require("./automate/utils");
 
 
@@ -45,9 +46,6 @@ const {
   meetClock
 } = require("./meet");
 
-// const { Token } = require("aws-sdk");
-
-
 
 const meetGPT = async ({
   id,
@@ -84,7 +82,6 @@ const meetGPT = async ({
 
         const tokens = await getTokensById(id)
 
-        console.log('tokens', tokens)
 
         if (!tokens?.tokens?.find(tok => tok.token == tokenObject.token)) {
 
@@ -97,10 +94,7 @@ const meetGPT = async ({
           })
 
 
-          console.log('tokens 1234', id)
           const userData = await getUserById(id)
-
-          console.log('userData', userData)
 
           const updated = await updateAccount({
             data: {
@@ -119,7 +113,6 @@ const meetGPT = async ({
 
         await sendTextData({
           res,
-          // text,
           data: {
             text,
             status: 200
@@ -147,7 +140,6 @@ const meetGPT = async ({
 
         sendTextData({
           res,
-          // text,
           data: {
             text,
             status: 401
@@ -258,7 +250,6 @@ const meetGPT = async ({
 
 
       if(isHelper) {
-        console.log('isHelper: ', isHelper)
         await meetHelper({
           res,
           type: prompt,
@@ -303,7 +294,6 @@ const meetGPT = async ({
         json_response = JSON.parse(value_response[1])
       }
 
-      console.log('json_response: ', json_response)
 
 
       if (json_response?.type === 'exit-agent') {
@@ -374,7 +364,6 @@ const meetGPT = async ({
             docId: docId,
             token: token,
             agent: agent,
-            // prompt: prompt
           }
         })
       } else if (appId || json_response?.type === 'add-app') {
@@ -639,7 +628,6 @@ const meetGPT = async ({
           res,
           prompt,
           data: json_response,
-          // type: 'search-assets',
           type: json_response?.type,
           conf: {
             userId: id,
@@ -752,7 +740,138 @@ const fnPrompt = async ({
 
 
 
+const languageToLan = async ({ text, language = 'español', token }) => {
+  try {
+    if (!token) {
+      throw new Error('Missing OpenAI token')
+    }
+
+    const languages = ['español','english','portugues','italiano','frances','aleman','chino','japon']
+
+    const translations = await Promise.all(languages.map(async (lang) => {
+      if (lang === language) {
+        return [lang, text]
+      }
+      try {
+        const translated = await assistantLanguage({ text, language: lang, token })
+        return [lang, translated]
+      } catch (e) {
+        console.error(`Error translating to ${lang}:`, e)
+        return [lang, typeof text === 'object' ? { name: '', description: '' } : '']
+      }
+    }))
+
+    const result = Object.fromEntries(translations)
+    return result
+  } catch (error) {
+    console.error('Error in translateTo8Languages:', error)
+    return {
+      español: language === 'español' ? text : '',
+      english: language === 'english' ? text : '',
+      portugues: language === 'portugues' ? text : '',
+      italiano: language === 'italiano' ? text : '',
+      frances: language === 'frances' ? text : '',
+      aleman: language === 'aleman' ? text : '',
+      chino: language === 'chino' ? text : '',
+      japon: language === 'japon' ? text : '',
+    }
+  }
+}
+
+
+
+const kanbanGPT = async (token, kanban, text) => {
+  try {
+    if (!token) {
+      return { error: 'Missing OpenAI token' }
+    }
+
+    const organization = (kanban?.description || '').toLowerCase()
+    const allowedColumns = Array.isArray(kanban?.data) ? kanban.data : []
+
+    const systemPrompt = `Eres un Scrum Master experto en transformar texto libre en un backlog organizado en formato Kanban.
+Debes devolver EXCLUSIVAMENTE un JSON dentro de un codeblock, sin texto adicional.
+
+Instrucciones de organización:
+- Organización solicitada: "${organization}"
+- Los nombres de las columnas DEBEN ser únicamente estos (en este orden si aplica): ${allowedColumns.join(', ')}
+- Si alguna columna no aplica, omítela. No inventes columnas.
+
+Estructura JSON exacta a devolver (array de columnas tipo Trello):
+[
+  {
+    "title": "<uno de ${allowedColumns.join(' | ')}>",
+    "tasks": [
+      {
+        "title": "string",
+        "description": "string",
+        "status": 200 | 201 | 202 | 203 | 204,
+        "priority": 200 | 201 | 202 | 203 | 204,
+        "startAt": "ISO8601 | ''",
+        "endAt": "ISO8601 | ''",
+        "subtasks": [ { "title": "string", "done": false } ]
+      }
+    ]
+  }
+]
+
+Reglas:
+- Mapear estado/priority así: 200=pending, 201=in_progress, 202=paused, 203=review, 204=done.
+- Detecta fechas si aparecen; si no, deja startAt/endAt en ''.
+- Genera subtareas cuando el texto lo sugiera (checklist, pasos, requisitos...).
+- No agregues propiedades distintas a las definidas.
+- Si no puedes generar un JSON válido, devuelve en codeblock: [{"title":"${allowedColumns[0] || 'Backlog'}","tasks":[]}].`
+
+    const conversation = [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: systemPrompt },
+          { type: 'text', text: `Texto a procesar:\n${text || ''}` }
+        ]
+      }
+    ]
+
+    const response = await axios.post(
+      'https://api.openai.com/v1/chat/completions',
+      {
+        model: 'gpt-4o-mini',
+        temperature: 0.5,
+        max_tokens: 2048,
+        messages: conversation
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    const content = response?.data?.choices?.[0]?.message?.content || ''
+    const blocks = extractCodeBlocks(content)
+
+    let parsed
+    try {
+      parsed = JSON.parse(blocks?.[1] || blocks?.[0] || '[]')
+    } catch (err) {
+      return { error: 'Invalid JSON from model' }
+    }
+
+    if (!Array.isArray(parsed)) {
+      return { error: 'Model did not return an array' }
+    }
+
+    return parsed
+  } catch (error) {
+    console.error('kanbanGPT error:', error)
+    return { error: error?.message || 'error' }
+  }
+}
+
 module.exports = {
   meetGPT,
-  fnPrompt
+  fnPrompt,
+  languageToLan,
+  kanbanGPT,
 };

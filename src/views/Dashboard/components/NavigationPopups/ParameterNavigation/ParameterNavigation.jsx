@@ -75,6 +75,7 @@ const ParameterNavigation = ({setParameterType, initialParameterType, FunctionsV
         { id: "audio", label: t('audio'),Icon:LanguageIcon , desc:t('audioDesc')},
         { id: "formula", label: t('formula'),Icon:FormulaIcon , desc:t('formulaDesc')},
         { id: "assessment", label: t('assessment'),Icon:AssessmentIcon , desc:t('assessmentDesc')},
+
       ];
   return (
  <ItemNavigation items={agentItems} setTypeState={setParameterType} father="parameter" initialParameterType={initialParameterType} FunctionsValidation={FunctionsValidation}/>

@@ -119,18 +119,7 @@ const NewWorkspace = ({
           </div>
 
           <div className={styles.rightWorkspaceSetting}>
-            {/* {selectedOption == 0 ? (
-              <WorkspaceSection
-                setSelectedOption={setSelectedOption}
-                newWorkspace={newWorkspace}
-                setWorkspaceData={setWorkspaceData}
-                workspaceData={workspaceData}
-                setShowInviteToWorkspace={setShowInviteToWorkspace}
-                errorMessage={errorMessage}
-              />
-            ) : (
-              <TeamWorkspaceSection />
-            )} */}
+           
           </div>
         </div>
       </ModalBlackBgTemplate>

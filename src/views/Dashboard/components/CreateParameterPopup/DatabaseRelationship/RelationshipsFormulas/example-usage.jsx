@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import RelationshipsFormulas from "./RelationshipsFormulas";
 
-// Ejemplo de uso del componente RelationshipsFormulas
 const ExampleUsage = () => {
-  // Estado inicial con relaciones anidadas de ejemplo
   const [parameterData, setParameterData] = useState({
     oneToOneSelectedOption: "length",
     relationships: {
@@ -48,7 +46,6 @@ const ExampleUsage = () => {
   });
 
   const handleChange = (change) => {
-    console.log("Cambio detectado:", change);
     
     setParameterData(prev => ({
       ...prev,

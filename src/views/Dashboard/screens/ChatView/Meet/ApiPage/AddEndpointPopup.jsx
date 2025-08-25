@@ -74,7 +74,6 @@ const AddEndpointPopup = ({ isOpen, onClose, onAddEndpoint }) => {
                 <div className={styles.header}>
                     <h3>Añadir Endpoint</h3>
                     <button onClick={handleClose} className={styles.closeButton}>
-                        {/* <IconClose /> */}
                         icon close
                     </button>
                 </div>
@@ -132,7 +131,6 @@ const AddEndpointPopup = ({ isOpen, onClose, onAddEndpoint }) => {
                         className={styles.testButton}
                         disabled={isTesting || !endpointData.url.trim()}
                     >
-                        {/* <IconPlay /> */}
                         icon play 
                         {isTesting ? "Probando..." : "Probar Endpoint"}
                     </button>

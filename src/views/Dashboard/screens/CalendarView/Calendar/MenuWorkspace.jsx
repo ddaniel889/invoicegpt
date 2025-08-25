@@ -1,5 +1,3 @@
-// Actions y Controllers del backend deben manejar la lógica de datos y peticiones.
-// Este componente solo gestiona la UI y el consumo de datos.
 
 import React, { useState, useEffect, useRef } from 'react';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
@@ -87,13 +85,6 @@ const DraggableMenuItem = ({ item, index, moveItem, handleCheckboxChange, isExpa
                 {!item.showDots && (
                     <>
                         <span className={styles.firstItemLabel}>{item.label}</span>
-                        {/* {isExpanded && (
-              <div className={styles.expandedContent}>
-                <div className={styles.subItem}>• Notificaciones de sistema</div>
-                <div className={styles.subItem}>• Alertas importantes</div>
-                <div className={styles.subItem}>• Recordatorios</div>
-              </div>
-            )} */}
                     </>
                 )}
             </div>
@@ -120,9 +111,7 @@ const PanelMenu = () => {
 
     const [isExpanded, setIsExpanded] = useState(false);
 
-    useEffect(() => {
-        // Inicialización del componente
-    }, []);
+
 
     const handleCheckboxChange = (id) => {
         setMenuItems(prevItems =>

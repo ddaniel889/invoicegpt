@@ -1,22 +1,7 @@
 const { chromium, firefox, webkit, errors: PlaywrightErrors } = require('playwright');
 
 
-// const { runScraping, ERROR_CODES } = require('./scrap-test');
 
-// (async () => {
-//   const oper = [
-//     { id: '1', type: 'goto', params: { url: 'https://example.com' } },
-//     { id: '2', type: 'waitForSelector', target: { selector: 'h1' } },
-//     { id: '3', type: 'getText', target: { selector: 'h1' }, outputKey: 'title' },
-//     { id: '4', type: 'screenshot', params: { fullPage: true, path: 'shot.png' } }
-//   ];
-//   const options = { headless: true, defaultTimeoutMs: 15000, variables: {} };
-
-//   const res = await runScraping(oper, options);
-//   console.log(JSON.stringify(res, null, 2));
-// })();
-
-// Error codes catalog
 const ERROR_CODES = {
   TIMEOUT: 'E_TIMEOUT',
   NOT_FOUND: 'E_NOT_FOUND',
@@ -106,7 +91,6 @@ function classifyError(opType, error) {
   if (/evaluate|JSHandle/i.test(message)) {
     return { code: ERROR_CODES.EVAL, message };
   }
-  // Fallbacks by operation family
   if ([
     'click', 'fill', 'select', 'check', 'uncheck', 'radio', 'press', 'hover', 'dragAndDrop',
     'upload'
@@ -144,7 +128,6 @@ async function getLocator(page, target) {
   if (selectorType === 'role' && role) {
     return page.getByRole(role, name ? { name, exact } : undefined);
   }
-  // default css
   const locator = page.locator(selector);
   return hasText ? locator.filter({ hasText }) : locator;
 }
@@ -175,7 +158,6 @@ async function handleOperation(ctx, op) {
   let output = undefined;
   let artifacts = {};
 
-  // Resolve which page to use
   async function resolvePage() {
     if (op.page === 'new') {
       const page = await ctx.browser.newPage();
@@ -190,18 +172,15 @@ async function handleOperation(ctx, op) {
       setCurrentPage(idx);
       return { page: pages[idx], index: idx };
     }
-    // default current
     return { page: getPage(), index: ctx.currentPageIndex };
   }
 
-  // Execute with retries
   while (attempt < attemptsMax) {
     attempt += 1;
     try {
       const { page, index } = await resolvePage();
       pageIndexUsed = index;
 
-      // Pre-wait if requested
       if (op.waitFor) {
         await ensureWait(page, op.waitFor, timeoutMs);
       }
@@ -215,7 +194,6 @@ async function handleOperation(ctx, op) {
       const params = opWithTemplates.params || {};
 
       switch (opType) {
-        // Navegación y movimiento
         case 'goto': {
           const url = params.url || '';
           await page.goto(url, { timeout: timeoutMs, waitUntil: 'load' });
@@ -288,7 +266,6 @@ async function handleOperation(ctx, op) {
           break;
         }
 
-        // Interacción con elementos
         case 'click': {
           if (!targetLocator) throw new Error('Target required for click');
           await targetLocator.click({ timeout: timeoutMs });
@@ -343,7 +320,6 @@ async function handleOperation(ctx, op) {
           break;
         }
 
-        // Esperas y validaciones
         case 'waitForSelector': {
           if (!opWithTemplates.target || !opWithTemplates.target.selector) throw new Error('target.selector required for waitForSelector');
           const state = params.state || 'visible';
@@ -383,7 +359,6 @@ async function handleOperation(ctx, op) {
           break;
         }
 
-        // Extracción y procesamiento
         case 'getText': {
           if (!targetLocator) throw new Error('Target required for getText');
           output = await targetLocator.innerText({ timeout: timeoutMs });
@@ -437,7 +412,6 @@ async function handleOperation(ctx, op) {
           throw new Error(`Unsupported operation type: ${opType}`);
       }
 
-      // Save output into context if requested
       if (opWithTemplates.outputKey) {
         context[opWithTemplates.outputKey] = output;
       }
@@ -463,7 +437,6 @@ async function handleOperation(ctx, op) {
       const { code, message } = classifyError(opType, err);
 
       if (attempt < attemptsMax) {
-        // retry loop continues
       } else {
         const durationMs = hrtimeMs(stepStart);
         if (options.traceOnError) {
@@ -474,7 +447,6 @@ async function handleOperation(ctx, op) {
               await p.screenshot({ path: params?.errorScreenshotPath || undefined, fullPage: true }).catch(() => {});
             }
           } catch (_e) {
-            // ignore
           }
         }
         logs.push({ level: 'error', opId: op.id, type: opType, msg: message, code, t: nowIso() });
@@ -549,7 +521,6 @@ async function runScraping(oper, options = {}) {
     pages.push(firstPage);
     currentPageIndex = 0;
 
-    // Prepend baseURL to relative goto urls
     const normalizedOps = (oper || []).map(op => {
       if (op && op.type === 'goto' && resolvedOptions.baseURL && op.params && typeof op.params.url === 'string') {
         const u = op.params.url;
@@ -608,7 +579,6 @@ async function runScraping(oper, options = {}) {
     return { success, timeouts: totals.timeouts, totals, results, log: logs, context, startedAt, endedAt, durationMs };
   } finally {
     try {
-      // Close all pages and browser
       await Promise.allSettled(pages.map(p => p.close().catch(() => {})));
     } catch (_e) {}
     try { if (browser) await browser.close(); } catch (_e) {}

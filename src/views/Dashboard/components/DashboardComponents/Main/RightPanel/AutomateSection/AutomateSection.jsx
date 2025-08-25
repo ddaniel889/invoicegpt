@@ -8,7 +8,6 @@ const AutomateSection = () => {
     const { t } = useTranslation();
   const { userAutomations } = useSelector((state) => state.automate);
 
-  // Variables faltantes que necesitamos definir
   const [page, setPage] = useState(0);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
@@ -22,19 +21,13 @@ const AutomateSection = () => {
     [t("orderByType")]: t("all"),
   });
 
-  // Función placeholder para handleShowContentAutomate
   const handleShowContentAutomate = () => {
-    // Implementar lógica aquí
   };
 
-  // Función placeholder para handleCloseNewClient
-  const handleCloseNewClient = () => {
-    // Implementar lógica aquí
+  const handleCloseNewClient = () => {  
   };
 
-  // Función placeholder para close
   const close = () => {
-    // Implementar lógica aquí
   };
 
   const options = [
@@ -88,12 +81,9 @@ const AutomateSection = () => {
     },
   ];
 
-  // Crear una copia del array para evitar el error de solo lectura
   let filteredData = userAutomations ? [...userAutomations] : [];
   
   const data = AutomateDataComponent();
-
-  console.log('data', data)
 
   return (
     <div>

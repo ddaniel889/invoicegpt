@@ -51,6 +51,7 @@ const RichTextEditor = ({
               width: "100%",
             }}
           />
+
           <div className={styles.richTextEditorControls}>
             <Button>{t("generateWithAI")}</Button>
           </div>

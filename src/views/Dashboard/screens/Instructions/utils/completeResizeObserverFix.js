@@ -1,14 +1,11 @@
-// Complete ResizeObserver fix - Replace with a safe implementation
 
 (function() {
   'use strict';
   
   if (typeof window === 'undefined') return;
   
-  // Store original ResizeObserver
   const OriginalResizeObserver = window.ResizeObserver;
   
-  // Create a completely safe ResizeObserver replacement
   class SafeResizeObserver {
     constructor(callback) {
       this._callback = callback;
@@ -20,13 +17,10 @@
     observe(element, options) {
       if (this._isDestroyed || !element) return;
       
-      // Store the element and options
       this._observers.set(element, { options, lastSize: null });
       
-      // Get initial size
       this._getElementSize(element);
       
-      // Set up a simple polling mechanism instead of ResizeObserver
       this._startPolling();
     }
     
@@ -35,7 +29,6 @@
       
       this._observers.delete(element);
       
-      // Stop polling if no more elements
       if (this._observers.size === 0) {
         this._stopPolling();
       }
@@ -80,7 +73,6 @@
           const currentSize = this._getElementSize(element);
           
           if (currentSize && data.lastSize) {
-            // Check if size changed
             if (currentSize.width !== data.lastSize.width || 
                 currentSize.height !== data.lastSize.height) {
               
@@ -110,26 +102,21 @@
                 }]
               });
               
-              // Update stored size
               data.lastSize = currentSize;
             }
           } else if (currentSize) {
-            // First time observing this element
             data.lastSize = currentSize;
           }
         });
         
-        // Call callback if there are changes
         if (entries.length > 0 && this._callback) {
           try {
             this._callback(entries, this);
           } catch (error) {
-            // Silently ignore callback errors
           }
         }
         
-        // Continue polling
-        this._timeout = setTimeout(poll, 100); // Poll every 100ms
+        this._timeout = setTimeout(poll, 100); 
       };
       
       poll();
@@ -143,10 +130,8 @@
     }
   }
   
-  // Replace ResizeObserver globally
   window.ResizeObserver = SafeResizeObserver;
   
-  // Suppress all ResizeObserver related console messages
   const originalError = console.error;
   const originalWarn = console.warn;
   const originalLog = console.log;
@@ -159,7 +144,7 @@
          message.includes('loop') ||
          message.includes('undelivered') ||
          message.includes('notifications'))) {
-      return; // Suppress ALL ResizeObserver related errors
+      return; 
     }
     originalError.apply(console, args);
   };
@@ -172,7 +157,7 @@
          message.includes('loop') ||
          message.includes('undelivered') ||
          message.includes('notifications'))) {
-      return; // Suppress ALL ResizeObserver related warnings
+      return; 
     }
     originalWarn.apply(console, args);
   };
@@ -185,12 +170,11 @@
          message.includes('loop') ||
          message.includes('undelivered') ||
          message.includes('notifications'))) {
-      return; // Suppress ALL ResizeObserver related logs
+      return; 
     }
     originalLog.apply(console, args);
   };
   
-  // Handle unhandled promise rejections
   window.addEventListener('unhandledrejection', function(event) {
     const reason = event.reason;
     if (reason && reason.message && 
@@ -205,7 +189,6 @@
     }
   }, true);
   
-  // Handle uncaught exceptions
   window.addEventListener('error', function(event) {
     const message = event.message;
     if (typeof message === 'string' && 
@@ -220,7 +203,6 @@
     }
   }, true);
   
-  // Override global error handlers
   window.onerror = function(message, source, lineno, colno, error) {
     if (typeof message === 'string' && 
         (message.includes('ResizeObserver') || 
@@ -228,7 +210,7 @@
          message.includes('loop') ||
          message.includes('undelivered') ||
          message.includes('notifications'))) {
-      return true; // Prevent default error handling
+      return true; 
     }
     return false;
   };
@@ -247,5 +229,4 @@
     return false;
   };
   
-  console.log('Complete ResizeObserver fix applied - Safe polling implementation active');
 })(); 

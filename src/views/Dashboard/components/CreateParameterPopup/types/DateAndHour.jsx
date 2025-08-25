@@ -47,7 +47,6 @@ const DateAndHour = ({
                   father={"automate"}
                   placeholder={t("selectADate")}
                 />
-                {/* <p className={styles.textContent}>{t("date")}</p> */}
                 <CustomDropdown
                   editable={true}
                   editing={true}
@@ -75,7 +74,6 @@ const DateAndHour = ({
               blackBg={true}
               isChecked={parameterData?.dateAndHourRange || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "dateAndHourRange", newValue: value });
               }}
             />

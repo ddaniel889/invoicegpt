@@ -1,15 +1,15 @@
-// Utilidades para el manejo de flujos de automatización
+
 
 export const validateFlow = (nodes, edges) => {
   const errors = [];
   const warnings = [];
 
-  // Verificar que hay al menos un nodo
+  
   if (nodes.length === 0) {
     errors.push('El flujo debe contener al menos un operador');
   }
 
-  // Verificar conexiones válidas
+    
   edges.forEach(edge => {
     const sourceNode = nodes.find(n => n.id === edge.source);
     const targetNode = nodes.find(n => n.id === edge.target);
@@ -19,7 +19,6 @@ export const validateFlow = (nodes, edges) => {
     }
   });
 
-  // Verificar tipos compatibles
   edges.forEach(edge => {
     const sourceNode = nodes.find(n => n.id === edge.source);
     const targetNode = nodes.find(n => n.id === edge.target);
@@ -41,21 +40,19 @@ export const executeFlow = (nodes, edges, inputData) => {
   const results = [];
   const visited = new Set();
 
-  // Encontrar nodos de entrada (sin conexiones entrantes)
   const entryNodes = nodes.filter(node => 
     !edges.some(edge => edge.target === node.id)
   );
 
   const traverseNode = (nodeId, inputValue) => {
     if (visited.has(nodeId)) {
-      return null; // Evitar ciclos infinitos
+      return null; 
     }
     visited.add(nodeId);
 
     const node = nodes.find(n => n.id === nodeId);
     if (!node) return null;
 
-    // Ejecutar el operador
     const result = executeOperator(node, inputValue);
     results.push({
       nodeId,
@@ -65,7 +62,6 @@ export const executeFlow = (nodes, edges, inputData) => {
       timestamp: new Date()
     });
 
-    // Encontrar nodos conectados
     const connectedEdges = edges.filter(edge => edge.source === nodeId);
     connectedEdges.forEach(edge => {
       traverseNode(edge.target, result);
@@ -74,7 +70,6 @@ export const executeFlow = (nodes, edges, inputData) => {
     return result;
   };
 
-  // Ejecutar desde cada nodo de entrada
   entryNodes.forEach(node => {
     traverseNode(node.id, inputData);
   });
@@ -138,7 +133,7 @@ export const executeOperator = (node, inputValue) => {
       return String(inputValue).length > 0;
     
     default:
-      return inputValue; // Operador no reconocido, devolver valor original
+      return inputValue; 
   }
 };
 
@@ -177,18 +172,15 @@ export const importFlow = (flowData) => {
   try {
     const { nodes, edges } = flowData;
     
-    // Validar estructura
     if (!Array.isArray(nodes) || !Array.isArray(edges)) {
       throw new Error('Formato de flujo inválido');
     }
 
-    // Restaurar nodos con configuración adicional
     const restoredNodes = nodes.map(node => ({
       ...node,
       data: {
         ...node.data,
         onConfigChange: (value) => {
-          // Esta función se configurará cuando se use el nodo
           console.log('Config changed:', value);
         }
       }

@@ -43,7 +43,6 @@ const DocumentCard = ({document}) => {
                 <div className={styles.textContainer}>
             <span className={styles.colorGrey}>{t(`${t('usedBy')} 99 ${t('users')}`)}</span>
             <StarMarketplace />
-            {/* <span>{review || t('noRatings')}</span> */}
           </div>
                 <div className={styles.buttonsContainer}>
                     <Button headerStyle={{borderRadius:"999px"}}>{t('saveTemplate')}</Button>

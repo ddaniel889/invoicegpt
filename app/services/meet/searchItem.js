@@ -18,7 +18,6 @@ const meetSearchItem = async ({
 
         const typeItem = type.split('-')[1]
 
-        console.log('typeItem', typeItem)
 
         const db = await connectDB(`db_${userId}_${typeItem}`)
         const result = await db.find({

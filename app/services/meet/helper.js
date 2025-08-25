@@ -1,12 +1,10 @@
-// const axios = require("axios");
-// const { extractCodeBlocks } = require("../automate/utils");
+
 const fs = require("fs");
 const path = require("path");
 const { sendTextData, sendRealTime, getTokensById } = require("../processChat.js");
 
 const { helpContent } = require('./help/index.js')
 
-// Cache simple en memoria para evitar lecturas repetidas del JSON
 let cachedHelpText = null;
 const getHelpText = () => {
   if (cachedHelpText) return cachedHelpText;
@@ -28,7 +26,6 @@ const getHelpText = () => {
 };
 
 const getToken = async (userId, conf) => {
-  // Prioridad: conf.token -> ENV -> token activo en auth DB
   if (conf?.token && typeof conf.token === "string") return conf.token;
   if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY;
   try {
@@ -49,7 +46,6 @@ const meetHelper = async ({ res, text, type, conf }) => {
         token 
     } = conf || {};
 
-    console.log('type: ', type)
 
     if(!type) {
 
@@ -78,7 +74,6 @@ const meetHelper = async ({ res, text, type, conf }) => {
       {
         role: "system",
         content:
-          // "Eres un asistente de ayuda de FacturaGPT. Responde de forma breve, clara y en español. Usa exclusivamente la siguiente base de conocimiento. Si la respuesta no aparece, indica que no hay información disponible en el Centro de Ayuda.",
           "Eres un asistente de ayuda de FacturaGPT. Responde de forma breve, clara y en español."
       },
       {

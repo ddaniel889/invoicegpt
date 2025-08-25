@@ -1,4 +1,3 @@
-// Motor de ejecución para flujos de testing
 export class FlowEngine {
   constructor() {
     this.context = {};
@@ -7,7 +6,6 @@ export class FlowEngine {
     this.visitedNodes = new Set();
   }
 
-  // Ejecutar un nodo específico
   async executeNode(node, inputData = {}) {
     if (!node) return null;
 
@@ -66,7 +64,6 @@ export class FlowEngine {
     }
   }
 
-  // Ejecutar operadores de comparación
   async executeOperator(node, inputData) {
     const operator = node.data;
     const value = inputData.value;
@@ -139,7 +136,6 @@ export class FlowEngine {
     };
   }
 
-  // Ejecutar respuestas
   async executeResponse(node, inputData) {
     const response = node.data;
     let responseText = '';
@@ -169,7 +165,6 @@ export class FlowEngine {
     };
   }
 
-  // Ejecutar operaciones matemáticas
   async executeOperation(node, inputData) {
     const operation = node.data;
     const config = operation.config;
@@ -224,7 +219,6 @@ export class FlowEngine {
         result = 0;
     }
 
-    // Guardar resultado en variable si está configurada
     if (config.resultVariable) {
       this.context[config.resultVariable] = result;
     }
@@ -237,7 +231,6 @@ export class FlowEngine {
     };
   }
 
-  // Ejecutar controles de tiempo
   async executeControl(node, inputData) {
     const control = node.data;
     const config = control.config;
@@ -254,7 +247,6 @@ export class FlowEngine {
     }
   }
 
-  // Ejecutar controles de tiempo
   async executeTimeControl(control, config, inputData) {
     switch (control.symbol) {
       case '⏰':
@@ -291,22 +283,20 @@ export class FlowEngine {
     }
   }
 
-  // Ejecutar bucles
   async executeLoopControl(control, config, inputData) {
     switch (control.symbol) {
-      case '🔄': // For loop
+      case '🔄': 
         const iterations = this.resolveValue(config.iterations, inputData);
         const maxIterations = config.maxIterations || 100;
         const actualIterations = Math.min(iterations, maxIterations);
         
         for (let i = 0; i < actualIterations; i++) {
           this.context['loopIndex'] = i;
-          // Aquí se ejecutaría el cuerpo del bucle
-          await this.sleep(100); // Pequeña pausa para evitar bloqueo
+          await this.sleep(100); 
         }
         return { success: true, data: `Ejecutado ${actualIterations} iteraciones` };
       
-      case '⏳': // While loop
+      case '⏳': 
         const maxWhileIterations = config.maxIterations || 1000;
         const timeout = config.timeout || 30000;
         const startTime = Date.now();
@@ -324,10 +314,9 @@ export class FlowEngine {
     }
   }
 
-  // Ejecutar controles condicionales
   async executeConditionalControl(control, config, inputData) {
     switch (control.symbol) {
-      case '🎯': // IF
+      case '🎯': 
         const condition = this.evaluateCondition(config.condition, inputData);
         return {
           success: true,
@@ -335,7 +324,7 @@ export class FlowEngine {
           nextNode: condition ? config.trueBranch : config.falseBranch
         };
       
-      case '🔄': // IF-ELSE
+        case '🔄': 
         const ifCondition = this.evaluateCondition(config.condition, inputData);
         return {
           success: true,
@@ -343,7 +332,7 @@ export class FlowEngine {
           nextNode: ifCondition ? config.trueBranch : config.falseBranch
         };
       
-      case '🎚️': // SWITCH
+      case '🎚️': 
         const variable = this.resolveValue(config.variable, inputData);
         const matchingCase = config.cases.find(c => c.value === variable);
         const nextNode = matchingCase ? matchingCase.branch : config.defaultCase;
@@ -358,14 +347,13 @@ export class FlowEngine {
     }
   }
 
-  // Ejecutar comparaciones avanzadas
   async executeComparison(node, inputData) {
     const comparison = node.data;
     const config = comparison.config;
     let result = false;
 
     switch (comparison.symbol) {
-      case '🔍': // Comparar texto
+      case '🔍': 
         const text1 = String(this.resolveValue(config.operand1, inputData));
         const text2 = String(this.resolveValue(config.operand2, inputData));
         
@@ -380,7 +368,7 @@ export class FlowEngine {
         }
         break;
       
-      case '📅': // Comparar fechas
+      case '📅': 
         const date1 = new Date(this.resolveValue(config.operand1, inputData));
         const date2 = new Date(this.resolveValue(config.operand2, inputData));
         
@@ -419,7 +407,6 @@ export class FlowEngine {
     };
   }
 
-  // Utilidades
   resolveValue(value, inputData) {
     if (typeof value === 'string' && value.startsWith('$')) {
       const key = value.substring(1);
@@ -430,10 +417,8 @@ export class FlowEngine {
 
   evaluateCondition(condition, inputData) {
     try {
-      // Evaluar condición simple
       if (typeof condition === 'boolean') return condition;
       if (typeof condition === 'string') {
-        // Reemplazar variables en la condición
         let evalCondition = condition;
         Object.keys(this.context).forEach(key => {
           evalCondition = evalCondition.replace(new RegExp(`\\$${key}`, 'g'), JSON.stringify(this.context[key]));
@@ -456,11 +441,9 @@ export class FlowEngine {
   }
 
   async generateAIResponse(config, inputData) {
-    // Simulación de respuesta de IA
     const prompt = config.prompt || 'Generar respuesta';
     const context = config.context || '';
     
-    // Aquí se integraría con un servicio de IA real
     return `Respuesta de IA basada en: ${prompt} con contexto: ${context}`;
   }
 
@@ -468,12 +451,10 @@ export class FlowEngine {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  // Obtener el log de ejecución
   getExecutionLog() {
     return this.executionLog;
   }
 
-  // Limpiar el contexto y log
   reset() {
     this.context = {};
     this.executionLog = [];
@@ -481,7 +462,6 @@ export class FlowEngine {
     this.currentNode = null;
   }
 
-  // Ejecutar un flujo completo
   async executeFlow(nodes, edges, startNodeId, inputData = {}) {
     this.reset();
     
@@ -499,11 +479,10 @@ export class FlowEngine {
         break;
       }
 
-      // Determinar el siguiente nodo
       if (result.nextNode) {
         currentNodeId = result.nextNode;
       } else {
-        // Buscar la siguiente conexión en los edges
+          
         const nextEdge = edges.find(e => e.source === currentNodeId);
         currentNodeId = nextEdge ? nextEdge.target : null;
       }

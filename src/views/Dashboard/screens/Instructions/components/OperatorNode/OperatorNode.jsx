@@ -7,26 +7,13 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
   const [showConfig, setShowConfig] = useState(false);
   const [configValue, setConfigValue] = useState(data.configValue || '');
   
-  // Use a ref to track if the config should be shown
   const configShouldShow = React.useRef(false);
   
-  // Use a more robust approach with a global state
   const [configOpen, setConfigOpen] = useState(false);
 
-  // Debug logging
-  console.log('OperatorNode render:', { 
-    id, 
-    hasOnConfigChange: !!data.onConfigChange, 
-    onConfigChangeType: typeof data.onConfigChange,
-    hasOnDelete: !!onDelete,
-    onDeleteType: typeof onDelete,
-    isInput: data.isInput,
-    showConfig: showConfig
-  });
 
-  // Test function to verify button functionality
+
   const testButtonClick = useCallback((buttonName) => {
-    console.log(`Test: ${buttonName} button clicked for node ${id}`);
     alert(`Test: ${buttonName} button is working for node ${id}`);
   }, [id]);
 
@@ -71,7 +58,6 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
   const toggleConfig = useCallback((event) => {
     event.preventDefault();
     event.stopPropagation();
-    console.log('Toggle config clicked for node:', id);
     if (onToggleConfig) {
       onToggleConfig(id);
     } else {
@@ -79,14 +65,12 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
         const newState = !prev;
         configShouldShow.current = newState;
         setConfigOpen(newState);
-        console.log('Config panel state changed from', prev, 'to', newState);
         return newState;
       });
     }
   }, [id, onToggleConfig]);
 
   const closeConfig = useCallback(() => {
-    console.log('Closing config panel for node:', id);
     if (onCloseConfig) {
       onCloseConfig(id);
     } else {
@@ -99,16 +83,13 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
   const toggleInputNode = useCallback((event) => {
     event.preventDefault();
     event.stopPropagation();
-    console.log('Toggle input node clicked for node:', id);
     
-    // Try multiple ways to call the config change function
     let success = false;
     
     if (data.onConfigChange && typeof data.onConfigChange === 'function') {
       try {
         const newIsInputValue = !data.isInput;
         data.onConfigChange('isInput', newIsInputValue);
-        console.log('Input node toggled to:', newIsInputValue);
         success = true;
       } catch (error) {
         console.error('Error calling onConfigChange for isInput:', error);
@@ -117,7 +98,6 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
     
     if (!success) {
       console.error('onConfigChange not available or not a function');
-      // Try to dispatch a custom event as fallback
       const customEvent = new CustomEvent('nodeConfigChange', {
         detail: { nodeId: id, key: 'isInput', value: !data.isInput }
       });
@@ -130,18 +110,13 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
     event.stopPropagation();
     event.nativeEvent.stopImmediatePropagation();
     
-    console.log('Delete button clicked for node:', id);
     
-    // Try multiple approaches to ensure deletion works
     const deleteNode = () => {
       if (forceDelete && typeof forceDelete === 'function') {
-        console.log('Using forceDelete for node:', id);
         forceDelete(id);
       } else if (onDelete && typeof onDelete === 'function') {
-        console.log('Using onDelete for node:', id);
         onDelete(id);
       } else if (window.deleteNodeGlobal) {
-        console.log('Using global delete for node:', id);
         window.deleteNodeGlobal(id);
       } else {
         console.error('No delete function available');
@@ -149,7 +124,6 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
       }
     };
     
-    // Execute immediately and also with a small delay as backup
     deleteNode();
     setTimeout(deleteNode, 50);
   }, [onDelete, forceDelete, id]);
@@ -252,14 +226,7 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
           </button>
           <button 
             onClick={() => {
-              console.log('Config states:', { 
-                showConfig, 
-                configOpen, 
-                configShouldShow: configShouldShow.current,
-                isConfigOpen,
-                hasOnToggleConfig: !!onToggleConfig,
-                hasOnCloseConfig: !!onCloseConfig
-              });
+              
               alert(`Config states:\nshowConfig: ${showConfig}\nconfigOpen: ${configOpen}\nconfigShouldShow: ${configShouldShow.current}\nisConfigOpen: ${isConfigOpen}`);
             }}
             title="Debug Config"
@@ -351,7 +318,6 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
         style={{ background: getTypeColor(data.type) }}
       />
 
-      {/* Resultado de ejecución */}
       {executionResult && (
         <div className={`${styles.executionResult} ${executionResult.result ? styles.true : styles.false}`}>
           <span className={styles.resultLabel}>
@@ -363,7 +329,6 @@ const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDe
         </div>
       )}
 
-      {/* Indicador de entrada */}
       {data.isInput && (
         <div className={styles.inputIndicator}>
           <Play size={12} />

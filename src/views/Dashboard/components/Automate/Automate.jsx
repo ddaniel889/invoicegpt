@@ -87,11 +87,7 @@ const Automate = ({
     automationData,
     fromSelectedAutomation
   ) => {
-    console.log('type', type)
-    console.log('automationData', automationData)
-    console.log('fromSelectedAutomation', fromSelectedAutomation)
     if (fromSelectedAutomation) {
-      console.log('mostrando estooooo 11111')
       dispatch(setTypeContentAutomateSlice(""))
       setTimeout(() => {
         dispatch(setTypeContentAutomateSlice(type))
@@ -100,7 +96,6 @@ const Automate = ({
     } else {
       dispatch(setTypeContentAutomateSlice(""))
       dispatch(setSelectedAutomationDataSlice(''))
-      console.log('mostrando estooooo 22222')
       setTimeout(() => {
         dispatch(setTypeContentAutomateSlice(type))
         dispatch(setSelectedAutomationDataSlice(automationData))
@@ -176,14 +171,12 @@ const Automate = ({
   useFocusShortcut(searchInputRef, "k");
 
   const filteredData = React.useMemo(() => {
-    // Si no hay datos, devolvemos array vacío
     if (!userAutomations || userAutomations.length === 0) {
       return [];
     }
 
     let result = [...userAutomations];
 
-    // 1. Filtro por tipo: "all", "input", "output"
     if (selectedType && selectedType !== "all") {
       result = result.filter((item) => item.role === selectedType);
     }
@@ -214,14 +207,14 @@ const Automate = ({
         result = result.filter((item) => {
           if (!item.createdAt) return false;
           const createdAt = new Date(item.createdAt);
-          // Validar que la fecha sea correcta
+
           return !isNaN(createdAt.getTime()) && createdAt >= limitDate;
         });
       }
     }
 
     return result;
-  }, [userAutomations, selectedType, filterCategory, filteredDate]); // Dependencias correctas
+  }, [userAutomations, selectedType, filterCategory, filteredDate]); 
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
     setSearchTerm(inputSearchTerm);
@@ -530,12 +523,6 @@ const Automate = ({
             </div>
           </div>
           <div className={styles.rightButtonsContainer} >
-            {/* <Button
-                headerStyle={{ all: "unset" }}
-                action={() => setShowIniAutomate((prev) => !prev)}
-              >
-              </Button> */}
-
             <Button
               action={() => {
                 typeContent ? (
@@ -735,7 +722,6 @@ const Automate = ({
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
-                      console.log('filteredAutomation',filteredAutomation)
                       return (
                         <>
                           <CardAutomate
@@ -767,7 +753,6 @@ const Automate = ({
                             close={close}
                             setHideAutomate={setHideAutomate}
                             setRoleAutomate={setRoleAutomate}
-                          // editAutomate={editAutomate}
                           />
                         </>
                       );

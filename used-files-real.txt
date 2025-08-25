@@ -1,1 +1,2 @@
+/var/www/facturagpt/src/components/HelpPopup/HelpPopup.css
 /var/www/facturagpt/src/index.jsx

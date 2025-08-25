@@ -7,7 +7,7 @@ import MiniWordDocs from '../SectionsAutomate/MiniWordDocs/MiniWordDocs';
 
 import CircleTagsComponent from '../../../CircleTagsComponent/CircleTagsComponent';
 
-const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=true,setShowColorPicker,colorNote }) => {
+const CreateNote = ({ configuration, handleConfigurationChange, showCirclesColor = true, setShowColorPicker, colorNote }) => {
   const [t] = useTranslation("AutomatesComponent");
 
   const isChecked = configuration?.noteEnabled || false;
@@ -48,34 +48,26 @@ const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=
           onChange={handleCheckboxChange}
         />
         <div className={`${styles.tag} ${styles[noteColor]}`} onClick={() => setShowColorPicker(true)} style={{
-          background:colorNote
+          background: colorNote
         }}></div>
         <div >
           {t('addNote')}
         </div>
       </div>
 
-      {isChecked  && (
+      {isChecked && (
         <div className={styles.noteInfo}>
           <div className={styles.containerCreateNotepopup}>
             <div className={styles.contentCreateNotePopup}>
-              {/* <MiniWordDocs
-                configuration={configuration}
-                handleConfigurationChange={(key, value) =>
-                  handleConfigurationChangeNote('noteText', value)
-                }
-                initialContent={editorContent} 
-                autoResize={true}
-              /> */}
+
               {showCirclesColor && (
-                
                 <CircleTagsComponent
-                renderAllTags={true}
-                selectedTag={noteColor}
-                setSelectedTag={(tag) =>
-                  handleConfigurationChangeNote('noteColor', tag)
-                }
-                noteColor={noteColor}
+                  renderAllTags={true}
+                  selectedTag={noteColor}
+                  setSelectedTag={(tag) =>
+                    handleConfigurationChangeNote('noteColor', tag)
+                  }
+                  noteColor={noteColor}
                 />
               )}
             </div>

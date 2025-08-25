@@ -50,25 +50,13 @@ const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) 
 
   return (
    <div className={styles.percentageContainer}>
-   {/* <input
-        name="textbox"
-        value={parameterData.percentage}
-        onChange={handleChange}
-        placeholder={'00.00'}
-      /> */}
+
       <Button type='white' headerStyle={{borderRadius:"999px", marginLeft:"auto"}} action={() => setToggleCollapse(!toggleCollapse)}>{t('addPercent')}</Button>
       {toggleCollapse && (
     <div className={styles.addPercentContainer}>
       <input type="text" placeholder={t('rateName')} value={currentRateName} onChange={(e) => setCurrentRateName(e.target.value)}/>
       <input type="number" placeholder={t('value')} value={currentPercentage} onChange={(e) => setCurrentPercentage(e.target.value)}/>
-    {/* <EditableField  
-        title={'%'}
-        type="number"
-        name="percentage"
-        value={currentPercentage}
-        onChange={(e) => setCurrentPercentage(e.target.value)}
-        placeholder='00.00'
-      /> */}
+
       <label style={{flexDirection:"row", display:"flex", alignItems:"center", gap:"5px"}}>
       <input
         type="checkbox"

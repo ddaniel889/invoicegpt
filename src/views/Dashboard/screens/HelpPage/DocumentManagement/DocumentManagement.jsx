@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-// import styles from "./DocumentManagement.module.css";
 
 import styles from "../FirstSteeps/FirstSteeps.module.css";
 import { ReactComponent as GreenDotsAppIcon } from "../../../assets/GreenDotsAppIcon.svg";

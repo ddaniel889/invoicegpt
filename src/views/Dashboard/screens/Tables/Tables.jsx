@@ -301,8 +301,6 @@ const Tables = () => {
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
 
-  // console.log('tablesFiltered', tablesFiltered)
-
   useEffect(() => {
     setTablesFiltered(tables);
   }, [tables]);
@@ -321,21 +319,9 @@ const Tables = () => {
           </div>
         )}
 
-        {/* <div className={styles.headerFilter}>
-          <ClientsHeader
-            father={"contacts"}
-            customClientsHeader={clientsHeaderObjectProps.customClientsHeaderStyles}
-            customSearchContainer={{ width: "100%" }}
-            ref={searchInputRef}
-            additionalInfo={ clientsHeaderObjectProps.conditionalPaginationComponent }
-            searchProps={clientsHeaderObjectProps.localSearchParameters}
-            searchChildren={ clientsHeaderObjectProps.filterButtonAndDropdown }
-          />
-        </div> */}
 
 
         <div className={styles.tablesContent}>
-          {/*#676767*/}
         { tables.length == 0 &&   <div className={styles.defaultMessage}> <span style={{fontWeight:"500"}}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
           <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
            </div>}

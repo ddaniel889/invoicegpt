@@ -68,8 +68,10 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
   return (
   <ul className={styles.ItemNavigation}>
   {FunctionsValidation ? (
+
     // Si FunctionsValidation es true: mostramos los items
     items.map(({ id, label, Icon, desc, ref }, index) => (
+
       <li
         key={id}
         onClick={() => handleClick(id, index)}
@@ -121,7 +123,6 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
       </li>
     ))
   ) : (
-    // Si FunctionsValidation es false: mostramos un mensaje
     <ul className={styles.gridContainer}>
       {items.map(({ id, label, Icon, desc, ref }, index) => (
         <span>

@@ -50,8 +50,8 @@ import { handleFileUpload } from "../../../../utils/pdfUtils";
 import { createTable, createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo } from "../../../../actions/user";
 
 const NewBIll = ({ setShowNewBill,
-   getDocuments,
-   typeContainer,
+  getDocuments,
+  typeContainer,
   customStyleOverlay,
   customStyleNewContactContainer,
   customStylePopupNewContaier,
@@ -64,10 +64,10 @@ const NewBIll = ({ setShowNewBill,
   customStyleColumnDirection,
   customStyleModalTemplate,
   customStyleNavigationPopupsContainer,
-  fatherDoc ,
+  fatherDoc,
 
   isGlobalTables,
-  createData, tableId, headers ,
+  createData, tableId, headers,
   tableType,
   idDOcument
 }) => {
@@ -83,14 +83,14 @@ const NewBIll = ({ setShowNewBill,
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
-  const [beforeApproveDocument,setBeforeApproveDocument] = useState(false)
+  const [beforeApproveDocument, setBeforeApproveDocument] = useState(false)
   const [seeBill, setSeeBill] = useState(false);
-  const [isClosing , setIsClosing ] = useState(false)
+  const [isClosing, setIsClosing] = useState(false)
 
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
-  const [updatingDoc, setUpdatingDoc] = useState(fatherDoc ? true  : false);
+  const [updatingDoc, setUpdatingDoc] = useState(fatherDoc ? true : false);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -100,8 +100,8 @@ const NewBIll = ({ setShowNewBill,
 
   const { id, contactId, docsId } = useParams();
 
-  const [stateDoc, setStateDoc] = useState(fatherDoc ? {...fatherDoc} : {
-    _id: uuidv4(), 
+  const [stateDoc, setStateDoc] = useState(fatherDoc ? { ...fatherDoc } : {
+    _id: uuidv4(),
     type: 'bill',
     status: 'draft'
   });
@@ -111,28 +111,27 @@ const NewBIll = ({ setShowNewBill,
     if (docsId || idDOcument) {
       const fn = async () => {
         let response
-         response = await dispatch(
+        response = await dispatch(
           getOneDocsById({
             docId: docsId || idDOcument,
           })
         );
         let row
-              if(!response.payload){
-                const res = await dispatch(getTables())
-                  const tables = res?.payload?.tables
-        
-                   if (tables.length > 0) {
-                    console.log('tables', tables)
-              for (let table of tables) {
+        if (!response.payload) {
+          const res = await dispatch(getTables())
+          const tables = res?.payload?.tables
 
-                row =  await dispatch(getTableDataById({tableId:table._id, rowId:docsId}))
-                 if (row.payload?.data?.length > 0) {
-                  response = {payload:{doc:{...row.payload?.data[0]}}}
-                   break;
-                   }
-                 }
-                }
+          if (tables.length > 0) {
+            for (let table of tables) {
+
+              row = await dispatch(getTableDataById({ tableId: table._id, rowId: docsId }))
+              if (row.payload?.data?.length > 0) {
+                response = { payload: { doc: { ...row.payload?.data[0] } } }
+                break;
               }
+            }
+          }
+        }
 
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
@@ -142,7 +141,7 @@ const NewBIll = ({ setShowNewBill,
       };
       fn();
     }
-  }, [docsId, dispatch,id]);
+  }, [docsId, dispatch, id]);
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -173,42 +172,38 @@ const NewBIll = ({ setShowNewBill,
       } else {
         fatherNewBill == "tables"
           ? navigate(`/admin/tables`)
-          :fatherNewBill == "chat"
-          ? navigate(`/admin/chat`)
+          : fatherNewBill == "chat"
+            ? navigate(`/admin/chat`)
             : fatherNewBill === "chatId"
-            ? navigate(`/admin/chat/${fatherIdNewBill.agentId}/${fatherIdNewBill.chatId}`)
+              ? navigate(`/admin/chat/${fatherIdNewBill.agentId}/${fatherIdNewBill.chatId}`)
               : fatherNewBill === "agentId"
-              ? navigate(`/admin/chat/${fatherIdNewBill}`)
-              : fatherNewBill === "home"
-                 ? navigate(`/admin/home`)
-                 : fatherNewBill !== null
-                 ? navigate(`/admin/${fatherNewBill}`)
-                        : navigate(`/admin/tables`)
-          // : navigate(`/admin/docs/${contactId}`);
+                ? navigate(`/admin/chat/${fatherIdNewBill}`)
+                : fatherNewBill === "home"
+                  ? navigate(`/admin/home`)
+                  : fatherNewBill !== null
+                    ? navigate(`/admin/${fatherNewBill}`)
+                    : navigate(`/admin/tables`)
       }
-    }, 300); // Duración de la animación en CSS
+    }, 300);
   };
 
-  // useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
   useCloseOnEsc(handleCloseAnimation, `/admin/tables`);
 
-
-
-  const [infoBill, setInfoBill] = useState(fatherDoc ? {...fatherDoc} : {
+  const [infoBill, setInfoBill] = useState(fatherDoc ? { ...fatherDoc } : {
     _id: uuidv4(),
     stateStripe: t("Paid"),
     location: user?.id,
     contactId: id,
   });
 
- 
+
   const [location, setLocation] = useState(user?.id + "/");
   const [pdfUrl, setPdfUrl] = useState(null);
 
   const [selectedPdf, setSelectedPdf] = useState(null);
 
-  const handleCreateBill = () => {};
-  const handleDelete = () => {};
+  const handleCreateBill = () => { };
+  const handleDelete = () => { };
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -220,7 +215,7 @@ const NewBIll = ({ setShowNewBill,
   const [showStartDate, setShowStartDate] = useState(false);
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); 
+      startDateInputRef.current.showPicker();
     }
   };
 
@@ -229,7 +224,7 @@ const NewBIll = ({ setShowNewBill,
   const [showEndDate, setShowEndDate] = useState(false);
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); 
+      endDateInputRef.current.showPicker();
     }
   };
   const corporativeFileInputRef = useRef(null);
@@ -265,11 +260,11 @@ const NewBIll = ({ setShowNewBill,
       ...prev,
       ...(type === "corporativeLogos"
         ? {
-            corporativeLogos: [...(prev.corporativeLogos || []), imageUrl],
-          }
+          corporativeLogos: [...(prev.corporativeLogos || []), imageUrl],
+        }
         : {
-            signatureImages: [...(prev.signatureImages || []), imageUrl],
-          }),
+          signatureImages: [...(prev.signatureImages || []), imageUrl],
+        }),
     }));
   };
 
@@ -278,15 +273,15 @@ const NewBIll = ({ setShowNewBill,
       ...prev,
       ...(type === "corporativeLogos"
         ? {
-            corporativeLogos: prev.corporativeLogos?.filter(
-              (url) => url !== urlToRemove
-            ),
-          }
+          corporativeLogos: prev.corporativeLogos?.filter(
+            (url) => url !== urlToRemove
+          ),
+        }
         : {
-            signatureImages: prev.signatureImages?.filter(
-              (url) => url !== urlToRemove
-            ),
-          }),
+          signatureImages: prev.signatureImages?.filter(
+            (url) => url !== urlToRemove
+          ),
+        }),
     }));
   };
 
@@ -353,7 +348,7 @@ const NewBIll = ({ setShowNewBill,
   const searchInputRefTitle = useRef(null);
   useFocusShortcut(searchInputRefTitle, "k");
 
-  const [editableIndexes, setEditableIndexes] = useState([]); 
+  const [editableIndexes, setEditableIndexes] = useState([]);
 
   const [disabledTitles, setDisabledTitles] = useState([]);
   const [disabledAssets, setDisabledAssets] = useState([]);
@@ -456,7 +451,7 @@ const NewBIll = ({ setShowNewBill,
     );
   };
 
-  const handleDeleteAsset = async (id) => {};
+  const handleDeleteAsset = async (id) => { };
 
   const addAssetsLine = () => {
     setInfoBill((prev) => ({
@@ -480,152 +475,147 @@ const NewBIll = ({ setShowNewBill,
   };
 
 
-  const headerTable =  [
+  const headerTable = [
     {
       label: "ID Transacción",
       key: "documentTitle",
-      type:"number"
+      type: "number"
     },
     {
       label: "Descripción y Categoria",
       key: "description",
-      type:"textBox"
+      type: "textBox"
     },
     {
       label: "Notas",
       key: "tag",
-      type:"textBox"
+      type: "textBox"
     },
     {
       label: "Total",
       key: "total",
-      type:"number"
+      type: "number"
     },
     {
       label: "Fecha",
       key: "date",
-      type:"date"
+      type: "date"
     },
     {
       label: "Vencimiento",
       key: "expirationDate",
-      type:"number"
+      type: "number"
     },
     {
       label: "Método de Pago",
       key: "payMethod",
-      type:"number"
+      type: "number"
     },
     {
       label: "Estado",
       key: "state",
-      type:"textBox"
+      type: "textBox"
     },
     {
       label: "Artículos",
       key: "items",
-      type:"textBox"
+      type: "textBox"
     },
   ]
 
   const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async (type) => {
-    
-   if(isGlobalTables){
-    createData(tableId, headers,infoBill,'docs');
-    
-    handleCloseAnimation()
-    // setShowNewBill(false);
-   }else{
 
-     if (!infoBill.documentTitle ) {
-       setShowCorporativeModal(true);
-       setCorporativeTitle(t("nameAndFileIsRequired"));
-       setCorporativeMessage(t("nameFileRequiredCreateTransaction"));
-       return;
-     }
- 
-     setIsLoading(true);
- 
-     try {
+    if (isGlobalTables) {
+      createData(tableId, headers, infoBill, 'docs');
 
+      handleCloseAnimation()
+    } else {
 
-      const fn = async () => {
-        let filteredTable
-        const res = await dispatch(getTables())
-        let tables = res?.payload?.tables
-
-        let oldestContactTable = null;
-
-        if(tables.length === 0){
-          await dispatch(createTable({ headers: headerTable, name: "", type: "docs" })); 
-          const res = await dispatch(getTables())
-           tables = res?.payload?.tables
-        }
-
-for (let table of tables) {
-if (table.type === "docs") {
-  if (
-    !oldestContactTable ||
-    new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-  ) {
-    oldestContactTable = table;
-    filteredTable = table;
-  }
-}
-}
-
-
-
-if(!filteredTable){
-  await dispatch(createTable({ headers: headerTable, name: "", type: "docs" })); 
-const res = await dispatch(getTables())
- tables = res?.payload?.tables
-
- for (let table of tables) {
-  if (table.type === "docs") {
-    if (
-      !oldestContactTable ||
-      new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-    ) {
-      oldestContactTable = table;
-      filteredTable = table
-    }
-  }
-}
-}
-
-await dispatch(
-createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: infoBill, type:'docs' })
-); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
-
-await dispatch(getTableDataFiltered({tableId:filteredTable._id,
-}));
+      if (!infoBill.documentTitle) {
+        setShowCorporativeModal(true);
+        setCorporativeTitle(t("nameAndFileIsRequired"));
+        setCorporativeMessage(t("nameFileRequiredCreateTransaction"));
+        return;
       }
-      fn()
+
+      setIsLoading(true);
+
+      try {
 
 
- 
-     } catch (error) {
-       console.error("Error en saveDocument:", error);
-     } finally {
-       setIsLoading(false);
-       if (setShowNewBill) {
-        if(getDocuments) {
-          getDocuments();
+        const fn = async () => {
+          let filteredTable
+          const res = await dispatch(getTables())
+          let tables = res?.payload?.tables
+
+          let oldestContactTable = null;
+
+          if (tables.length === 0) {
+            await dispatch(createTable({ headers: headerTable, name: "", type: "docs" }));
+            const res = await dispatch(getTables())
+            tables = res?.payload?.tables
+          }
+
+          for (let table of tables) {
+            if (table.type === "docs") {
+              if (
+                !oldestContactTable ||
+                new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+              ) {
+                oldestContactTable = table;
+                filteredTable = table;
+              }
+            }
+          }
+
+
+
+          if (!filteredTable) {
+            await dispatch(createTable({ headers: headerTable, name: "", type: "docs" }));
+            const res = await dispatch(getTables())
+            tables = res?.payload?.tables
+
+            for (let table of tables) {
+              if (table.type === "docs") {
+                if (
+                  !oldestContactTable ||
+                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+                ) {
+                  oldestContactTable = table;
+                  filteredTable = table
+                }
+              }
+            }
+          }
+
+          await dispatch(
+            createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: infoBill, type: 'docs' })
+          ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
+
+          await dispatch(getTableDataFiltered({
+            tableId: filteredTable._id,
+          }));
         }
-        handleCloseAnimation()
-        //  setShowNewBill(false);
-       } else {
-        handleCloseAnimation()
+        fn()
 
-        // fatherNewBill == "tables"?
-        // navigate(`/admin/tables`):
-        //  navigate(`/admin/docs/${contactId}`);
-       }
-     }
-   }
+
+
+      } catch (error) {
+        console.error("Error en saveDocument:", error);
+      } finally {
+        setIsLoading(false);
+        if (setShowNewBill) {
+          if (getDocuments) {
+            getDocuments();
+          }
+          handleCloseAnimation()
+        } else {
+          handleCloseAnimation()
+        }
+      }
+    }
 
   };
 
@@ -639,7 +629,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
       const subtotal = prev.subtotal || 0;
       const parsedValue = parseFloat(value);
 
-     
+
       if (!value || isNaN(parsedValue)) {
         return prev;
       }
@@ -649,24 +639,24 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
       let computedPercentage;
 
       if (isPercentage) {
-        computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); 
-        computedPercentage = Number(parsedValue.toFixed(2)); 
+        computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2));
+        computedPercentage = Number(parsedValue.toFixed(2));
       } else {
-        computedValue = Number(parsedValue.toFixed(2)); 
+        computedValue = Number(parsedValue.toFixed(2));
         computedPercentage = Number(
           ((parsedValue / subtotal) * 100).toFixed(2)
-        ); 
+        );
       }
       updatedDoc[field] = computedValue;
 
-     
+
       if (field === "discount") {
         updatedDoc.discountPercentage = computedPercentage;
       } else if (field === "tax") {
         updatedDoc.taxPercentage = computedPercentage;
       }
 
-     
+
       const discount =
         field === "discount" ? computedValue : prev.discount || 0;
       const tax = field === "tax" ? computedValue : prev.tax || 0;
@@ -679,12 +669,12 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
           (effectiveSubtotal - discount + tax).toFixed(2)
         );
       }
-      
+
       return updatedDoc;
     });
   };
 
-  const handleBtnsActions = (type) => {};
+  const handleBtnsActions = (type) => { };
 
 
   useEffect(() => {
@@ -696,40 +686,40 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(nameDoc,id,type,infoBill) => {
+  const handleUploadFile = async (nameDoc, id, type, infoBill) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
 
 
-      if (parsedUser) {
-        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id,type,infoBill);
-      
-        if (res && !res.error && res.status === 200) {
-          if(getDocuments){
-            getDocuments()
-          }
-      const response = await dispatch(
-            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-          ).unwrap();
-        } else {
-          console.error("No se pudo subir el archivo. No se actualizarán los archivos del usuario.");
-        }
-      }
-      
+    if (parsedUser) {
+      const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id, type, infoBill);
 
-    
+      if (res && !res.error && res.status === 200) {
+        if (getDocuments) {
+          getDocuments()
+        }
+        const response = await dispatch(
+          getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+        ).unwrap();
+      } else {
+        console.error("No se pudo subir el archivo. No se actualizarán los archivos del usuario.");
+      }
+    }
+
+
+
   };
-  
+
 
   return (
     <div style={customStyleOverlay}>
       <div
         className={typeContainer !== "popup" && styles.bg}
-        onClick={() => { if(typeContainer !== "popup"){ handleCloseAnimation() }}}
+        onClick={() => { if (typeContainer !== "popup") { handleCloseAnimation() } }}
       ></div>
-      <div className={`${typeContainer !== "popup" && styles.newContactContainer} ${isClosing ? styles.closing : ''}`} style={ customStyleNewContactContainer}>
+      <div className={`${typeContainer !== "popup" && styles.newContactContainer} ${isClosing ? styles.closing : ''}`} style={customStyleNewContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
           onClick={() => { handleCloseAnimation() }}
@@ -746,14 +736,14 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
           saveDocument={saveDocument}
           saveDraft={saveDraft}
           type={typeContainer}
-           father={"transaction"}
+          father={"transaction"}
           customStyleModalTemplateHeader={customStyleModalTemplateHeader}
           customStyleContentContainer={customStyleContentContainer}
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
           setSeeBill={setSeeBill}
-          docId={fatherDoc ? fatherDoc?._id : stateDoc?._id }
+          docId={fatherDoc ? fatherDoc?._id : stateDoc?._id}
           tableId={tableId}
         >
           <div
@@ -800,26 +790,26 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                     <div className={styles.documentTitle}>
 
                       <EditableInput
-                          label={t("documentTitle")}
-                          nameInput={"documentTitle"}
-                          placeholderInput={infoBill?.documentTitle || t("documentTitle")}
-                          isEditing={inputsEditing.documentTitle}
-                          value={infoBill?.documentTitle}
-                          onChange={(e) => {
-                            setInfoBill({
-                              ...infoBill,
-                              documentTitle: e.target.value,
-                            });
-                          }}
-                          onClick={() =>
-                            setInputsEditing((prev) => ({
-                              ...prev,
-                              documentTitle: !prev.documentTitle,
-                            }))
-                          }
-                          newFormat={true}
-                        ></EditableInput>
-                      
+                        label={t("documentTitle")}
+                        nameInput={"documentTitle"}
+                        placeholderInput={infoBill?.documentTitle || t("documentTitle")}
+                        isEditing={inputsEditing.documentTitle}
+                        value={infoBill?.documentTitle}
+                        onChange={(e) => {
+                          setInfoBill({
+                            ...infoBill,
+                            documentTitle: e.target.value,
+                          });
+                        }}
+                        onClick={() =>
+                          setInputsEditing((prev) => ({
+                            ...prev,
+                            documentTitle: !prev.documentTitle,
+                          }))
+                        }
+                        newFormat={true}
+                      ></EditableInput>
+
                     </div>
 
                     <div className={styles.type}>
@@ -958,7 +948,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                     >
                       <div
                         className={`${styles.infoContainerWrapper}`}
-                
+
                       >
                         <div
                           style={{
@@ -1028,12 +1018,12 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                                   value={startDate}
                                   style={{
                                     position: "absolute",
-                                    top: "100%", 
+                                    top: "100%",
                                     left: "0",
-                                    width: "1px", 
+                                    width: "1px",
                                     height: "1px",
                                     opacity: 0,
-                                    pointerEvents: "none", 
+                                    pointerEvents: "none",
                                   }}
                                 />
                               </div>
@@ -1076,9 +1066,9 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                                 value={endDate}
                                 style={{
                                   position: "absolute",
-                                  top: "100%", 
+                                  top: "100%",
                                   left: "0",
-                                  width: "1px", 
+                                  width: "1px",
                                   height: "1px",
                                   opacity: 0,
                                   pointerEvents: "none",
@@ -1447,7 +1437,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                               addOutPocketExpensesEnabled: e.target.checked,
                               addOutPocketExpenses: e.target.checked
                                 ? prev.addOutPocketExpenses
-                                : [], 
+                                : [],
                             }));
                           }}
                         />
@@ -1573,11 +1563,11 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                   <div className={styles.payMethodsheader} style={customStyleColumnDirection}>
                     <h3 id="paymentMethods">{t("paymentMethods")}</h3>
                     <ButtonDiferentContentScreen
-                        threshold={768}
-                        smallContent={<AddBlack/>}
-                        largeContent={   <><AddBlack/>{t("addPayMethod")}</>}
-                        buttonProps={{ type: "white", action: (e) => addPayMethod(e) ,   headerStyle: {borderRadius: "999px"}}}
-                        />
+                      threshold={768}
+                      smallContent={<AddBlack />}
+                      largeContent={<><AddBlack />{t("addPayMethod")}</>}
+                      buttonProps={{ type: "white", action: (e) => addPayMethod(e), headerStyle: { borderRadius: "999px" } }}
+                    />
                   </div>
                   {infoBill?.paymethod?.length > 0 && (
                     <div className={styles.infoLabelIdentification}>
@@ -1600,7 +1590,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                                       paymethod: updatedPayMethods,
                                     };
                                   });
-                                  setEditingIndexPayMethod(null); 
+                                  setEditingIndexPayMethod(null);
                                   setCurrentPayMethod({
                                     bank: "",
                                     accountNumber: "",
@@ -1687,7 +1677,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                                     </div>
                                     <DeleteButton />
                                   </div>
-                                 
+
                                   {editingIndexPayMethod == index && (
                                     <PayMethod
                                       method={currentPayMethod}
@@ -1717,7 +1707,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                           }));
                         }}
                       >
-                   <AddBlack/>     {t("addTitle")}
+                        <AddBlack />     {t("addTitle")}
                       </Button>
 
                       <Button
@@ -1725,7 +1715,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                         headerStyle={{ borderRadius: "999px" }}
                         action={addAssetsLine}
                       >
-                     <AddBlack/>   {t("addAssetLine")}
+                        <AddBlack />   {t("addAssetLine")}
                       </Button>
                     </div>
                   </div>
@@ -1753,52 +1743,52 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                         ?.toLowerCase()
                         .includes(searchTermTitle.toLowerCase())
                     )?.length > 0 && (
-                      <div className={styles.infoLabelIdentification}>
-                        {infoBill?.titles
-                          ?.filter((title) =>
-                            title.name
-                              ?.toLowerCase()
-                              .includes(searchTermTitle.toLowerCase())
-                          )
-                          .map((title, index) => {
-                            const isEditable = editableIndexes.includes(index);
+                        <div className={styles.infoLabelIdentification}>
+                          {infoBill?.titles
+                            ?.filter((title) =>
+                              title.name
+                                ?.toLowerCase()
+                                .includes(searchTermTitle.toLowerCase())
+                            )
+                            .map((title, index) => {
+                              const isEditable = editableIndexes.includes(index);
 
-                            return (
-                              <div
-                                key={index}
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: "10px",
-                                }}
-                              >
-                                <input
-                                  type="text"
-                                  value={title.name}
-                                  disabled={disabledTitles[index]}
-                                  onChange={(e) => {
-                                    const newTitles = [...infoBill.titles];
-                                    newTitles[index].name = e.target.value;
-                                    setInfoBill((prev) => ({
-                                      ...prev,
-                                      titles: newTitles,
-                                    }));
+                              return (
+                                <div
+                                  key={index}
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "10px",
                                   }}
-                                  placeholder={t("sectionTitle")}
-                                  className={styles.inputTitle}
-                                />
+                                >
+                                  <input
+                                    type="text"
+                                    value={title.name}
+                                    disabled={disabledTitles[index]}
+                                    onChange={(e) => {
+                                      const newTitles = [...infoBill.titles];
+                                      newTitles[index].name = e.target.value;
+                                      setInfoBill((prev) => ({
+                                        ...prev,
+                                        titles: newTitles,
+                                      }));
+                                    }}
+                                    placeholder={t("sectionTitle")}
+                                    className={styles.inputTitle}
+                                  />
 
-                                <Pencil
-                                  onClick={() => toggleTitleEdit(index)}
-                                />
-                                <DeleteButton
-                                  onClick={() => deleteTitle(index)}
-                                />
-                              </div>
-                            );
-                          })}
-                      </div>
-                    )}
+                                  <Pencil
+                                    onClick={() => toggleTitleEdit(index)}
+                                  />
+                                  <DeleteButton
+                                    onClick={() => deleteTitle(index)}
+                                  />
+                                </div>
+                              );
+                            })}
+                        </div>
+                      )}
                     <SearchIconWithIcon
                       ref={searchInputRefAsset}
                       searchTerm={searchTermAsset}
@@ -1818,50 +1808,50 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                       </>
                     </SearchIconWithIcon>
                     {infoBill?.assetLines
-                          ?.filter((line) =>
-                            line.name
-                              ?.toLowerCase()
-                              .includes(searchTermAsset.toLowerCase())
-                          )?.length > 0 && (
-                      <div className={styles.infoLabelIdentification}>
-                        {infoBill?.assetLines
-                          ?.filter((line) =>
-                            line.name
-                              ?.toLowerCase()
-                              .includes(searchTermAsset.toLowerCase())
-                          )
-                          .map((line, index) => (
-                            <AssetLine
-                              key={line.id}
-                              article={line}
-                              id={line.id}
-                              articlesEditing={articlesEditing}
-                              editBaseImport={editBaseImport}
-                              editQuantity={editQuantity}
-                              editTotal={editTotal}
-                              toggleArticleEditing={toggleArticleEditing}
-                              handleDeleteActivo={handleDeleteActivo}
-                              setShowTaxModal={setShowTaxModal}
-                              setShowDiscountModal={setShowDiscountModal}
-                              handleEditBaseImport={handleEditBaseImport}
-                              handleEditQuantity={handleEditQuantity}
-                              handleEditTotal={handleEditTotal}
-                              handleInputChange={handleInputChange}
-                              handleDeleteAsset={handleDeleteAsset}
-                              setNewAsset={setNewAsset}
-                              taxQuantity={taxQuantity}
-                              setEditingTax={setEditingTax}
-                              editingTax={editingTax}
-                              handleInputChangeDiscount={
-                                handleInputChangeDiscount
-                              }
-                              discountQuantity={discountQuantity}
-                              editingDiscount={editingDiscount}
-                              setSelectedAssetLine={setSelectedAssetLine}
-                            />
-                          ))}
-                      </div>
-                    )}
+                      ?.filter((line) =>
+                        line.name
+                          ?.toLowerCase()
+                          .includes(searchTermAsset.toLowerCase())
+                      )?.length > 0 && (
+                        <div className={styles.infoLabelIdentification}>
+                          {infoBill?.assetLines
+                            ?.filter((line) =>
+                              line.name
+                                ?.toLowerCase()
+                                .includes(searchTermAsset.toLowerCase())
+                            )
+                            .map((line, index) => (
+                              <AssetLine
+                                key={line.id}
+                                article={line}
+                                id={line.id}
+                                articlesEditing={articlesEditing}
+                                editBaseImport={editBaseImport}
+                                editQuantity={editQuantity}
+                                editTotal={editTotal}
+                                toggleArticleEditing={toggleArticleEditing}
+                                handleDeleteActivo={handleDeleteActivo}
+                                setShowTaxModal={setShowTaxModal}
+                                setShowDiscountModal={setShowDiscountModal}
+                                handleEditBaseImport={handleEditBaseImport}
+                                handleEditQuantity={handleEditQuantity}
+                                handleEditTotal={handleEditTotal}
+                                handleInputChange={handleInputChange}
+                                handleDeleteAsset={handleDeleteAsset}
+                                setNewAsset={setNewAsset}
+                                taxQuantity={taxQuantity}
+                                setEditingTax={setEditingTax}
+                                editingTax={editingTax}
+                                handleInputChangeDiscount={
+                                  handleInputChangeDiscount
+                                }
+                                discountQuantity={discountQuantity}
+                                editingDiscount={editingDiscount}
+                                setSelectedAssetLine={setSelectedAssetLine}
+                              />
+                            ))}
+                        </div>
+                      )}
                   </div>
                 </div>
                 {showLocationModal && (
@@ -1919,7 +1909,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
             }}
           />
 
-  
+
         )}
         {showTaxModal && (
           <AddTax
@@ -1965,7 +1955,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
             handlePercentageChange={handlePercentageChange}
           />
         )}
-    {showAddTags && (
+        {showAddTags && (
           <NewTag
             setShowNewTagModal={setShowAddTags}
             setSelectedTags={setSelectedTags}

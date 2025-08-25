@@ -2,17 +2,32 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
+import styles from "./UpgradePage.module.css";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
-import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
+
 import KIcon from "../../assets/KIcon.svg";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import Navbar from "../../components/Navbar/Navbar";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
-import styles from "./UpgradePage.module.css";
 import { deleteCategoryNote, deleteUpgradeNote, getUpgradeNotes, upgradeNote } from "../../../../actions/user";
 import { setNotes } from "../../../../slices/userSlices";
 import { v4 as uuidv4 } from 'uuid';
+
+import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
+import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
+
+
+import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconFixed } from "./assets/icon-fixed.svg";
+import { ReactComponent as IconGithub } from "./assets/icon-github.svg";
+import { ReactComponent as IconHappy } from "./assets/icon-happy.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconNotFixed } from "./assets/icon-not-fixed.svg";
+import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
+import { ReactComponent as IconRefresh } from "./assets/icon-refresh.svg";
+import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
 
 const UpgradePage = () => {
   const navigate = useNavigate();
@@ -43,7 +58,7 @@ const UpgradePage = () => {
 
 
   const [isLoading, setIsLoading] = useState(false);
- 
+
 
 
   React.useEffect(
@@ -58,7 +73,10 @@ const UpgradePage = () => {
 
   const handleSaveNote = async () => {
 
-    const language = localStorage.getItem("language").toLowerCase() || "español";
+    let language = "español";
+    if (localStorage.getItem("language")) {
+      language = localStorage.getItem("language").toLowerCase() || "español";
+    }
 
     setIsLoading(true);
 
@@ -106,7 +124,13 @@ const UpgradePage = () => {
 
 
   const fn = async () => {
-    const language = localStorage.getItem("language").toLowerCase() || "español";
+    const localLanguage = localStorage.getItem("language")
+
+    let language = "español";
+
+    if (localLanguage) {
+      const language = localLanguage.toLowerCase() || "español";
+    }
 
     const response = await dispatch(getUpgradeNotes({
       lan: language,
@@ -204,13 +228,147 @@ const UpgradePage = () => {
   return (
     <div className={styles.HelpPage}>
       <Navbar />
+      <div>
+        <div>
+          <b>
+            Total Updates
+          </b>
+          <span>
+            4
+          </span>
+        </div>
+        <div>
+          <b>
+            Pendientes
+          </b>
+          <span>
+            3
+          </span>
+        </div>
+        <div>
+          <b>
+            Publicados este mes
+          </b>
+          <span>
+            3
+          </span>
+        </div>
+        <div>
+          <b>
+            Publicados este año
+          </b>
+          <span>
+            0
+          </span>
+        </div>
+        <div>
+          <button>
+            Vista visitante
+          </button>
+          <button>
+            <IconPlus />
+            Nuevo update
+          </button>
+        </div>
+        <div>
+          <div>
+            <IconRefresh />
+          </div>
+          <div>
+            <b>
+              Actualizaciones y mejoras
+            </b>
+            <p>
+              {t("detailedInfo")}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <b>
+          Nueva API de notificación en tiempo real
+        </b>
+        <label>
+          Nueva funcionalidad
+        </label>
+        <label>
+          Mejora
+        </label>
+        <button>
+          <IconCog />
+        </button>
+        <IconCock />
+        <p>
+          Implementamos un sistema completo de notificaciones push con soporte para  múltiples canales y personalización avanzada.
+        </p>
+        <button>
+          <IconLock />
+          Pendiente de aprobar
+        </button>
+        <span>
+          John Doe
+        </span>
+        <span>
+          15 ene 2024
+        </span>
+        <span>
+          10:30
+        </span>
+        <ul>
+          <li>
+            Github metadatos internos
+          </li>
+          <li>
+            PR: https://github.com/company/repo/pull/123
+          </li>
+          <li>
+            Commit: abc123
+          </li>
+          <li>
+            Notas: Requiere migración de datos existentes
+          </li>
+        </ul>
+        <div>
+          <button>
+            <IconEdit />
+          </button>
+          <button>
+            <IconGithub />
+          </button>
+          <button>
+            <IconFixed />
+          </button>
+          <button>
+            <IconGithub />
+          </button>
+        </div>
+        <div>
+          <button>
+            <IconHappy />
+            Reacionar
+          </button>
+          <ul>
+            <li>
+              👍
+              12
+            </li>
+            <li>
+              🔥
+              8
+            </li>
+            <li>
+              💡
+              3
+            </li>
+          </ul>
+        </div>
+      </div>
+
+
+
       <div className={styles.HelpPageBody}>
         <div className={styles.HelpPageBodyLeft}>
           <div className={styles.searchArticleContainer}>
-            <h3>
-              <HelpIcon /> Upgrader del día {new Date().getDate()} de {new Date().toLocaleString('es-ES', { month: 'long' })}
-            </h3>
-            <p>{t("detailedInfo")}</p>
             <div className={styles.inputContainer}>
               <SearchIconWithIcon
                 ref={searchInputRef}
@@ -396,7 +554,7 @@ const EditUpgradeNote = ({
       const editor = editorRef.current;
       editor.style.height = 'auto';
       const scrollHeight = editor.scrollHeight;
-      const maxHeight = 400; 
+      const maxHeight = 400;
       const newHeight = Math.min(scrollHeight, maxHeight);
       editor.style.height = `${newHeight}px`;
 
@@ -413,7 +571,7 @@ const EditUpgradeNote = ({
       const textarea = descriptionRef.current;
       textarea.style.height = 'auto';
       const scrollHeight = textarea.scrollHeight;
-      const maxHeight = 200; 
+      const maxHeight = 200;
       const newHeight = Math.min(scrollHeight, maxHeight);
       textarea.style.height = `${newHeight}px`;
 

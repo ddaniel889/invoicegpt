@@ -2,7 +2,6 @@ import React from 'react';
 import Checklist from './checklist';
 
 const ChecklistExample = () => {
-  // Datos que coinciden con tu imagen
   const estadoDeseadoItems = [
     { id: 'marcado', text: 'Marcado' },
     { id: 'desmarcado', text: 'Desmarcado' },
@@ -16,7 +15,6 @@ const ChecklistExample = () => {
 
   return (
     <div style={{ padding: '20px', maxWidth: '400px' }}>
-      {/* Ejemplo como en tu imagen - permite múltiples selecciones (checkbox) */}
       <Checklist
         title="Estado deseado"
         items={estadoDeseadoItems}
@@ -25,7 +23,6 @@ const ChecklistExample = () => {
       />
 
       <div style={{ marginTop: '30px' }}>
-        {/* Ejemplo con radio buttons (solo una selección) */}
         <Checklist
           title="Selecciona una opción"
           items={[

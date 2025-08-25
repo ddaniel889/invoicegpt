@@ -93,11 +93,8 @@ export default function useTables({ id, styles }) {
   })
 
   const createNewTable = async () => {
-    // await dispatch(
-    //   createTable({ headers: headersTable, name: "", type: "blank" })
-    // );
+
     dispatch(setShowModal('newTable'))
-    // getAllTables();
     const res = await dispatch(getTablesWithCounts());
     if (id) {
       navigate("/admin/tables");
@@ -116,13 +113,7 @@ export default function useTables({ id, styles }) {
     useState(false);
   const [currentParameter, setCurrentParameter] = useState(null)
   const [showSelectAgent, setShowSelectAgent] = useState(false);
-  // const optionsDropdown = [
-  //   t("#0000ff"),
-  //   t("var(--_10a37f-background)"),
-  //   t("#F6851b"),
-  //   t("#000000"),
-  //   t("#d4af37"),
-  // ];
+
 
   const optionsDropdown = [
      "docs",
@@ -132,13 +123,7 @@ export default function useTables({ id, styles }) {
      "folder",
   ]
 
-  // const typeIcons = {
-  //   docs: <IconDocument />,
-  //   assets: <IconAsset />,
-  //   contacts: <IconContact />,
-  //   blank: <IconTables />,
-  //   folder:<IconFolder />,
-  // };
+
 
   const [tableSelectedColor, setTableSelectedColor] = useState(true);
   const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
@@ -234,10 +219,7 @@ export default function useTables({ id, styles }) {
     return false;
   };
 
-  /**
-   * Fetches filtered data for a specific table from backend.
-   * Applies current search, pagination, and filter options.
-   */
+
   const fetchTableData = async (tableId) => {
   const res =  await dispatch(
       getTableDataFiltered({
@@ -254,10 +236,7 @@ export default function useTables({ id, styles }) {
     );
   };
 
-  /**
-   * Loads all tables (or a single table by id) and fetches their data.
-   * Used on initial load and when tables are updated.
-   */
+
   const getAllTables = async () => {
     let res;
     let tables = [];
@@ -281,17 +260,7 @@ export default function useTables({ id, styles }) {
     }
   };
 
-  /**
-   * Creates a function to toggle edit mode for a table.
-   *
-   * @param {string} editingTableId - The ID of the table currently being edited, if any.
-   * @param {Object} table - The table object to toggle edit mode for.
-   * @param {Function} setEditingTableId - Function to update the currently editing table ID state.
-   * @param {Function} handleSaveName - Function to save the updated table name.
-   * @param {Function} setEditedTableName - Function to update the edited table name state.
-   * @param {React.RefObject} inputRefs - Ref object containing references to input elements.
-   * @returns {Function} A function that toggles the edit mode for the specified table.
-   */
+ 
   const toggleEditTable = (
     editingTableId,
     setEditingTableId,
@@ -312,16 +281,7 @@ export default function useTables({ id, styles }) {
     }, 0);
   };
 
-  /**
-   * Creates an event handler for updating a table's type and associated headers.
-   *
-   * @param {Object} headersByType - An object mapping table types to their respective headers.
-   * @param {Array} headersTable - The default headers for the table.
-   * @param {Function} dispatch - Redux dispatch function to trigger the update action.
-   * @param {Object} table - The table object to be updated, must contain an _id property.
-   * @param {Function} getAllTables - Function to refresh all tables after update.
-   * @returns {Function} An async event handler function that processes the table type change.
-   */
+ 
 
 
   const handleTableAccessPermitTypeUpdate = async (
@@ -364,20 +324,7 @@ export default function useTables({ id, styles }) {
     setActiveTable(table);
   };
 
-  /**
-   * Creates a function that processes a table selection based on the table type.
-   *
-   * @param {Object} table - The selected table object.
-   * @param {Function} dispatch - Redux dispatch function for state updates.
-   * @param {Function} setShowPopupNewContact - State setter for showing/hiding new contact popup.
-   * @param {Function} setShowPopup - State setter for showing/hiding the main popup.
-   * @param {Function} setActiveTable - State setter to store the current active table.
-   * @param {Function} setShowNewContact - State setter for showing/hiding new contact form.
-   * @param {Function} setShowNewAsset - State setter for showing/hiding new asset form.
-   * @param {Function} setShowNewBill - State setter for showing/hiding new bill form.
-   * @param {Function} createData - Function to create data for the table.
-   * @returns {Function} An async function that handles the table selection logic based on table type.
-   */
+ 
   const processTableSelection = async (
     table,
     dispatch,
@@ -420,55 +367,20 @@ export default function useTables({ id, styles }) {
   ) => {
     await dispatch(deleteTable({ tableId: table.tableId }));
     await dispatch(getTablesWithCounts())
-    // await dispatch(
-    //   createVariable({
-    //     variableData: {
-    //       category: "tableView",
-    //       title: "tableView",
-    //       type: "tableView",
-    //       tables: Object.entries(tableView.tables)
-    //         .filter(([id, _]) => id !== table.tableId)
-    //         .reduce((acc, [id, data]) => {
-    //           acc[id] = data;
-    //           return acc;
-    //         }, {}),
-    //       parametersTables: Object.entries(tableView.parametersTables)
-    //         .filter(([id, _]) => id !== table.tableId)
-    //         .reduce((acc, [id, data]) => {
-    //           acc[id] = data;
-    //           return acc;
-    //         }, {}),
-    //       widthTables:  tableView.widthTables &&  Object.entries(
-    //         tableView.widthTables
-    //       )
-    //         .filter(([id, _]) => id !== table.tableId)
-    //         .reduce((acc, [id, data]) => {
-    //           acc[id] = data;
-    //           return acc;
-    //         }, {}),
-    //     },
-    //   })
-    // );
+   
     setActiveSelectIndex(null);
     if (id) {
       navigate("/admin/tables");
     }
   };
 
-  /**
-   * Creates a new row in a table and refreshes its data.
-   * Used for adding contacts, assets, or docs.
-   */
+
   const createData = async (tableId, headers, data, type) => {
     await dispatch(createTableData({ tableId, headers, data, type }));
     await fetchTableData(tableId);
     const response = await dispatch(refreshTableInfo({ tableId: tableId }));
   };
 
-  /**
-   * Checks if a date is recent (within last 5 minutes).
-   * Used to highlight new rows.
-   */
   const recient = (fecha) => {
     const fechaObj =
       fecha instanceof Date
@@ -485,9 +397,6 @@ export default function useTables({ id, styles }) {
     return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   };
 
-  /**
-   * Saves the edited table name to backend and refreshes table info.
-   */
   const handleSaveName = async (table) => {
     dispatch(updateTableName({ tableId: table._id, newName: editedTableName }));
     getAllTables();
@@ -533,9 +442,6 @@ export default function useTables({ id, styles }) {
     });
   };
 
-  /**
-   * Handles mouse down for long-press selection of a row.
-   */
   const handleMouseDown = (index, row, tableId) => {
     longPressTriggeredRef.current = false;
     timerRef.current = setTimeout(() => {
@@ -545,16 +451,11 @@ export default function useTables({ id, styles }) {
     }, 600);
   };
 
-  /**
-   * Clears long-press timer on mouse up.
-   */
+
   const handleMouseUp = () => {
     clearTimeout(timerRef.current);
   };
 
-  /**
-   * Handles actions popup for a row (edit, delete, share, etc).
-   */
   const handleActions = (rowIndex, transaction, tableId) => {
     setShowPopup(false);
     setShowPopupNewContact(false);
@@ -564,9 +465,6 @@ export default function useTables({ id, styles }) {
     setCurrentTableId(tableId);
   };
 
-  /**
-   * Deletes a row from a table and refreshes its data.
-   */
   const handleDelete = async (tableId, rowId) => {
     await dispatch(deleteRowTable({ tableId, rowId }));
     dispatch(getTableData(tableId));
@@ -833,9 +731,7 @@ export default function useTables({ id, styles }) {
     </tr>
   );
 
-  /**
-   * Renders a row for assets table, with actions and selection.
-   */
+
   const assetRenderRow = (
     row,
     index,
@@ -1079,9 +975,7 @@ export default function useTables({ id, styles }) {
     </tr>
   );
 
-  /**
-   * Renders a row for documents table, with actions and selection.
-   */
+
   const documentRenderRow = (
     row,
     index,
@@ -1281,11 +1175,7 @@ export default function useTables({ id, styles }) {
                 gap: "5px",
               }}
             >
-
-              <span 
-              // className={getStateClass(row.state?.[0] || "default")}
-              >
-
+              <span >
                 &bull;
               </span> 
 
@@ -1304,7 +1194,7 @@ export default function useTables({ id, styles }) {
                         fontWeight: itemIndex === 1 ? "600" : "inherit",
                         margin: "0",
                       }}
-                      // className={getStateClass(row.state[0])}
+
                     >
                       {item}
                     </p>
@@ -1352,9 +1242,7 @@ export default function useTables({ id, styles }) {
     </tr>
   );
 
-  /**
-   * Toggles selection for a row by id.
-   */
+
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
@@ -1369,12 +1257,6 @@ export default function useTables({ id, styles }) {
   const reorderParametersFromTableView = (newParameters, tableViewTables, activeId, overId) => {
     if (!newParameters || !tableViewTables) return newParameters;
     
-    // console.log('🔄 Reordenando parámetros...');
-    // console.log('�� activeId (name):', activeId);
-    // console.log('🎯 overId (name):', overId);
-    // console.log('newParameters', newParameters)
-    
-    // Crear un Map de tableViewTables por label para acceso rápido
     const tableViewMap = new Map();
     tableViewTables.forEach((col, index) => {
       if (col.label) {
@@ -1382,93 +1264,71 @@ export default function useTables({ id, styles }) {
       }
     });
     
-    // Crear un Map de newParameters por name para acceso rápido
     const parametersMap = new Map();
     newParameters.forEach((param, index) => {
       parametersMap.set(param.name, { ...param, paramIndex: index });
     });
     
-    // Encontrar el objeto activo y el objeto destino
     const activeObject = parametersMap.get(activeId);
     const overObject = parametersMap.get(overId);
     
     if (!activeObject || !overObject) {
-      // console.log('❌ No se encontraron los objetos');
       return newParameters;
     }
     
-    // console.log('📋 activeObject:', activeObject);
-    // console.log('�� overObject:', overObject);
-    
-    // Solo cambiar categoría si active tiene category (no si tiene code)
     let updatedActiveObject = { ...activeObject };
     if (activeObject.category && !activeObject.code) {
       let newCategory = null;
       
       if (overObject.code) {
-        newCategory = overObject.code; // Si over es un subtítulo, usar su code
+        newCategory = overObject.code; 
       } else if (overObject.category) {
-        newCategory = overObject.category; // Si over es un parámetro, usar su category
+        newCategory = overObject.category; 
       }
       
       if (newCategory) {
         updatedActiveObject = { ...activeObject, category: newCategory };
-        // console.log('🔄 Nueva categoría para active:', newCategory);
       }
     }
     
-    // Crear una copia del array para no mutar el original
     const reorderedParameters = [...newParameters];
     
-    // Encontrar las posiciones en tableViewTables
     const activeTableIndex = tableViewMap.get(activeId)?.tableIndex;
     const overTableIndex = tableViewMap.get(overId)?.tableIndex;
     
     if (activeTableIndex !== undefined && overTableIndex !== undefined) {
       console.log('📊 Posiciones en tableViewTables - active:', activeTableIndex, 'over:', overTableIndex);
       
-      // Determinar si active estaba delante o detrás de over
       const wasActiveBeforeOver = activeTableIndex < overTableIndex;
       
-      // Remover active de su posición actual
       const currentActiveIndex = reorderedParameters.findIndex(p => p.name === activeId);
       if (currentActiveIndex !== -1) {
         reorderedParameters.splice(currentActiveIndex, 1);
       }
       
-      // Encontrar la nueva posición para active
       const overParamIndex = reorderedParameters.findIndex(p => p.name === overId);
       
       if (overParamIndex !== -1) {
         let newActiveIndex;
         
         if (wasActiveBeforeOver) {
-          // Si active estaba delante, ponerlo delante de over
           newActiveIndex = overParamIndex;
         } else {
-          // Si active estaba detrás, ponerlo detrás de over
           newActiveIndex = overParamIndex + 1;
         }
         
-        // Insertar active en la nueva posición
         reorderedParameters.splice(newActiveIndex, 0, updatedActiveObject);
         
         console.log('✅ active movido a posición:', newActiveIndex);
       }
     }
     
-    // console.log('�� Parámetros reordenados:', reorderedParameters.map(p => ({ name: p.name, category: p.category })));
-    // console.log('reorderedParameters', reorderedParameters)
     
     return reorderedParameters;
   };
 
  
   const setOrderedTable = async (orderedColumns, key, id, activeId, overId) => {
-    // console.log('orderedColumns', orderedColumns)
-    // console.log('id', id)
-    // console.log('activeId', activeId)
-    // console.log('overId', overId)
     if (key) {
  
       await dispatch(
@@ -1497,7 +1357,6 @@ export default function useTables({ id, styles }) {
 
 
       const reorderedColumns = reorderParametersFromTableView(tableView?.parametersTables?.[id], orderedColumns, activeId, overId );
-      // console.log('reorderedColumns', reorderedColumns)
     
       await dispatch(
         createVariable({
@@ -1531,9 +1390,7 @@ export default function useTables({ id, styles }) {
     fnTableView();
   };
 
-  /**
-   * Handles click on a row to open popup for editing/viewing.
-   */
+
   const handleClick = (row, tableId, tableType) => {
     if (!longPressTriggeredRef.current) {
       if (tableType == "contacts") {
@@ -1577,9 +1434,8 @@ export default function useTables({ id, styles }) {
       }
     }
   };
-  /**
-   * Handles double click on a row to navigate to detail page.
-   */
+
+  
   const handleDoubleClick = (row, tableId, tableType) => {
     setShowPopup(false);
     if (tableType == "contacts") {
@@ -1611,9 +1467,7 @@ export default function useTables({ id, styles }) {
     }
   };
 
-  /**
-   * Saves a new parameter for a table.
-   */
+
   const saveParameter = async (parameter, tableId) => {
 
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
@@ -1652,33 +1506,14 @@ export default function useTables({ id, styles }) {
 
 
 
-        //   let id = tableId
-        //   if(parameter.hasOwnProperty("code")){
-        //     if(tableView?.parametersTables?.[id]?.length > 0 ) 
-        //        await dispatch(createVariable(
-        //       {variableData:{category: "tableView", title:"tableView", 
-        //         type:"tableView",
-        //         parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
-        //         else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
-        //       }else{
-        //         const newParameter = {
-        //           ...parameter,
-        //           category: tableView?.parametersTables?.[id]?.length > 0 ? tableView?.parametersTables?.[id][0]?.code : "",
-        //         }
-        // if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
-        //   {variableData:{category: "tableView", title:"tableView", 
-        //     type:"tableView",
-        //     parametersTables:{...tableView.parametersTables, [id]:[tableView.parametersTables[id][0], newParameter, ...tableView.parametersTables[id].slice(1)]}}}))
-        //         else await dispatch(createVariable
-        //           ({variableData:{category: "tableView", title:"tableView", 
-        //             type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[newParameter ]}}}))
-        //       }
-        //       await dispatch(getVariable({type:'tableView'}))
+
+
+
         
   };
 
   const updateParameter = async (parameter, tableId) => {
-    console.log('parameter', parameter)
+
 
     await dispatch(updateVariableTableData({tableId: tableId,
       mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
@@ -1687,11 +1522,8 @@ export default function useTables({ id, styles }) {
      setReloadVariable(true)
   }
 
-  /**
-   * Fetches table data with current filters.
-   */
+
   const getTableWithFilter = (tableId) => {
-    // console.log('entra en la funcion getTableWithFilter', tableId)
     dispatch(
       getTableDataFiltered({
         tableId,
@@ -1810,9 +1642,6 @@ export default function useTables({ id, styles }) {
     );
     }
 
-  /**
-   * Handles color change for a table.
-   */
   const handleChangeColor = async (options, table) => {
     if(typeof options == "string"){
       setColorSelectedOptions([
@@ -1855,7 +1684,7 @@ export default function useTables({ id, styles }) {
   };
 
 const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name, accessPermitType, category) => {
-  // console.log('colorAndType', colorAndType)
+
   const resUpdate = await dispatch(
     updateTableType({
       tableId: tableId,

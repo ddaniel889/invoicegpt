@@ -26,7 +26,6 @@ const Asset = ({
   
     const assetRef = useRef(null);
 
-    // Función para manejar la selección/deselección de assets
     const handleAssetSelection = (assetId) => {
       setParameterData(prev => ({
         ...prev,
@@ -38,14 +37,12 @@ const Asset = ({
       }));
     };
 
-    // Función para verificar si un asset está seleccionado
     const isAssetSelected = (asset) => {
       return asset.selected === true;
     };
   
     const handleContactClick = (asset) => {
       setInputValue('')
-      // Agregar el asset con selected: false por defecto
       setParameterData((prev) => ({
         ...prev,
         asset: [...(prev.asset || []), { ...asset, selected: false }],
@@ -72,7 +69,6 @@ const Asset = ({
     
     const handleSelectItem = (item) => {
       setInputValue('')
-      // Agregar el item con selected: false por defecto
       setParameterData((prev) => ({
         ...prev,
         asset: [...(prev.asset || []), { ...item, selected: false }],
@@ -81,12 +77,7 @@ const Asset = ({
   
   return (
     <div>
-    {/* <LabelParameters
-      value={parameterData.asset}
-      text={"asset"}
-      editingInput={editingInput}
-      setEditingInput={setEditingInput}
-    > */}
+
       <div className={styles.inputContainer}>
           <SearchGray/>
         <input
@@ -118,7 +109,6 @@ const Asset = ({
               />
         )}
       </div>
-    {/* </LabelParameters> */}
 
     {parameterData?.asset?.map((asset) => (
        <div key={asset._id} className={styles.contactContent}>
@@ -139,22 +129,7 @@ const Asset = ({
                asset.companyEmail ? asset.companyEmail :  "contactName" in asset ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' : 
                asset.category ? asset.category : "stateStripe" in asset ? "Categoria" : asset.headers?.length ? asset.headers?.length :
                "accessPermitType" in asset ? "Numero de parámetros" :""}</span>
-          {/* {(() => {
-            const bills = asset?.infoBill || [];
-            const selectedBill = bills.find((b) => b.default) || bills[0];
-
-            if (!selectedBill) return null;
-
-            return (
-              <div>
-                <span>{selectedBill.address || t('address')}</span>
-                <span>{selectedBill.population || t('population')}</span>
-                <span>{selectedBill.province || t('province')}</span>
-                <span>{selectedBill.zipCode || t('zipCode')}</span>
-                <span>{selectedBill.country || t('country')}</span>
-              </div>
-            );
-          })()} */}
+          
         </div>
        </div>
        <div className={styles.rightSectionAsset}>

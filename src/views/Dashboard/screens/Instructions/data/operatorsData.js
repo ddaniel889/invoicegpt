@@ -1,5 +1,4 @@
 export const operatorsData = [
-  // 🧮 Comparación Numérica y Lógica
   {
     title: "Igual a",
     description: "Valor igual",
@@ -73,7 +72,6 @@ export const operatorsData = [
     symbol: "F"
   },
 
-  // 🔢 Rango y Listas
   {
     title: "Entre",
     description: "Dentro de un rango (inclusive)",
@@ -123,7 +121,6 @@ export const operatorsData = [
     symbol: "∀"
   },
 
-  // ✍️ Texto
   {
     title: "Contiene",
     description: "Contiene el texto",
@@ -213,7 +210,6 @@ export const operatorsData = [
     symbol: "LOWER"
   },
 
-  // 📆 Fecha y Tiempo
   {
     title: "En fecha específica",
     description: "Igual a una fecha",
@@ -303,7 +299,6 @@ export const operatorsData = [
     symbol: "THIS_YEAR"
   },
 
-  // 🚫 Nulos y Existencia
   {
     title: "Es nulo",
     description: "No tiene valor",
@@ -336,8 +331,7 @@ export const operatorsData = [
     supportedTypes: ["text"],
     symbol: "!EMPTY"
   },
-
-  // ⚙️ Avanzados / Técnicos
+  
   {
     title: "Igual ignorando mayúsculas",
     description: "Case insensitive",

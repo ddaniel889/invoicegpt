@@ -23,11 +23,10 @@ const Audio = ({ parameterData, setParameterData }) => {
   const [editName, setEditName] = useState("");
   const fileInputRef = useRef(null);
 
-  // Función para manejar la subida de archivos de audio
+
   const handleFileUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
-      // Verificar que sea un archivo de audio
       if (!file.type.startsWith("audio/")) {
         alert("Por favor selecciona un archivo de audio válido");
         return;
@@ -49,7 +48,6 @@ const Audio = ({ parameterData, setParameterData }) => {
         const newAudios = [...audios, audioInfo];
         setAudios(newAudios);
 
-        // Actualizar parameterData
         if (setParameterData) {
           setParameterData((prev) => ({
             ...prev,
@@ -61,7 +59,6 @@ const Audio = ({ parameterData, setParameterData }) => {
     }
   };
 
-  // Función para agregar URL de audio
   const handleAddUrl = () => {
     if (urlInput.trim()) {
       const audioInfo = {
@@ -77,7 +74,6 @@ const Audio = ({ parameterData, setParameterData }) => {
       const newAudios = [...audios, audioInfo];
       setAudios(newAudios);
 
-      // Actualizar parameterData
       if (setParameterData) {
         setParameterData((prev) => ({
           ...prev,
@@ -90,12 +86,10 @@ const Audio = ({ parameterData, setParameterData }) => {
     }
   };
 
-  // Función para eliminar audio
   const handleDeleteAudio = (id) => {
     const newAudios = audios.filter((audio) => audio.id !== id);
     setAudios(newAudios);
 
-    // Actualizar parameterData
     if (setParameterData) {
       setParameterData((prev) => ({
         ...prev,
@@ -104,44 +98,34 @@ const Audio = ({ parameterData, setParameterData }) => {
     }
   };
 
-  // Función para iniciar edición
   const handleStartEdit = (audio) => {
-    console.log('editando esto:', audio.id)
     setEditingId(audio.id);
     setEditName(audio.name);
   };
 
-  // Función para cancelar edición
   const handleCancelEdit = () => {
     setEditingId(null);
     setEditName("");
   };
 
-  // Función para manejar el clic en el botón de edición
   const handleEditClick = (audio) => {
     if (editingId === audio.id) {
-      // Si ya está editando, finalizar edición
       setEditingId(null);
       setEditName("");
     } else {
-      // Si no está editando, iniciar edición
-      console.log("iniciando");
       handleStartEdit(audio);
     }
   };
 
-  // Función para manejar cambios en el input de edición
   const handleEditChange = (e, audioId) => {
     const newName = e.target.value;
     setEditName(newName);
     
-    // Actualizar directamente en el array de audios
     const newAudios = audios.map((audio) =>
       audio.id === audioId ? { ...audio, name: newName } : audio
     );
     setAudios(newAudios);
     
-    // Actualizar parameterData
     if (setParameterData) {
       setParameterData((prev) => ({
         ...prev,
@@ -150,13 +134,11 @@ const Audio = ({ parameterData, setParameterData }) => {
     }
   };
 
-  // Función para finalizar edición
   const handleFinishEdit = () => {
     setEditingId(null);
     setEditName("");
   };
 
-  // Función para manejar tecla Enter en input de URL
   const handleUrlKeyPress = (e) => {
     if (e.key === "Enter") {
       handleAddUrl();

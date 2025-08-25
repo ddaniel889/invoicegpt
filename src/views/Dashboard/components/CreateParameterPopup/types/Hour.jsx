@@ -47,7 +47,6 @@ const Hour = ({parameterData, handleChange}) => {
             blackBg={true}
             isChecked={parameterData?.hourRange || false}
             setIsChecked={(value) => {
-              console.log("value", value);
               handleChange({ name: "hourRange", newValue: value });
             }}
           />

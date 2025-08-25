@@ -23,7 +23,6 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
   const [expandedArrays, setExpandedArrays] = useState({});
   const [editingArrays, setEditingArrays] = useState({});
 
-  // Configurar sensores para drag and drop
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -32,12 +31,11 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
     })
   );
 
-  // Inicializar el array de arrays si no existe
   const arrays = parameterData.array || [];
 
   const handleNewValue = () => {
     const newArray = {
-      id: Date.now(), // ID único
+      id: Date.now(), 
       title: "",
       array: [""],
     };
@@ -189,14 +187,12 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
         </>
         {parameterData.mode !== "basic" && (
         <div>
-          {/* Modo avanzado - aquí puedes agregar la funcionalidad avanzada */}
           <div className={styles.switchContainer}>
             <OptionsSwitchComponent
               border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.addUnitOfMeasurement || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "addUnitOfMeasurement", newValue: value });
               }}
             />
@@ -208,7 +204,6 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
               marginLeft={"0"}
               isChecked={parameterData?.convertValuesToAmount || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "convertValuesToAmount", newValue: value });
               }}
             />
