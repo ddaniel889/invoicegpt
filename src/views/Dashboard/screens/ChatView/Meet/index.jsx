@@ -1,7 +1,6 @@
 import React from 'react';
 
 import ApiPage from './ApiPage/ApiPage';
-// import ScrapingContainer from './ScrapingContainer/ScrapingContainer';
 import FileExplorer from './FileExplorer/FileExplorer';
 import HighlightedText from './HighlightedText/HighlightedText';
 import ViewerContainer from './ViewerContainer/ViewerContainer';
@@ -41,11 +40,7 @@ const Meet = ({
 }) => {
   return (
     <>
-      {/* {type === 'api' && <ApiPage
-        web={message.text}
-        timestamp={message.timestamp}
-        messageContainerRef={''}
-      />} */}
+
       {type === 'helper' && <MessageHelper
         message={message}
         setMessages={setMessages}

@@ -21,11 +21,11 @@ const Object = ({
   editingInput,
   setEditingInput,
 }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation("Contacts");
   const [expandedObjects, setExpandedObjects] = useState({});
   const [editingObjects, setEditingObjects] = useState({});
 
-  // Configurar sensores para drag and drop
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -34,12 +34,11 @@ const Object = ({
     })
   );
 
-  // Inicializar el array de objetos si no existe
   const objects = parameterData.objects || [];
 
   const handleNewValue = () => {
     const newObject = {
-      id: Date.now(), // ID único
+      id: Date.now(), 
       title: "",
       array: [""],
     };

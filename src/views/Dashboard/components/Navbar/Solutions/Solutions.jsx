@@ -6,7 +6,6 @@ import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGPT
 import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGPT.svg";
 import { ReactComponent as EduGptIcon } from "../../../assets/EduGPT.svg";
 import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGPT.svg";
-// Importaciones temporales para los nuevos GPTs (usando iconos existentes como placeholders)
 import { ReactComponent as AgroGptIcon } from "../../../assets/AgroGPT.svg";
 import { ReactComponent as TiendaGptIcon } from "../../../assets/TiendaGPT.svg";
 import { ReactComponent as SaludGptIcon } from "../../../assets/SaludGPT.svg";
@@ -30,7 +29,7 @@ import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 
-const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
+const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = true }) => {
   const [t] = useTranslation("Landing");
 
   const solutions = [
@@ -62,7 +61,6 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
       icon: <SaludGptIcon />,
       url: "/go/saludgpt",
     },
-    //
     {
       name: "TurismoGPT",
       desc: t("turismogptDesc"),
@@ -185,12 +183,20 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
     <div
       className={styles.solutionsContainer}
       style={{
-        display:showSolutions && 'flex'
-        // display: true && "flex",
+
+        display:showSolutions && 'flex',
+         position: totalScreen ? 'fixed' : 'relative', 
+         overflow: totalScreen ? 'visible' : 'visible', 
+         top: totalScreen ? '50px' : '0' 
+
       }}
     >
       <div className={styles.container}>
-        <div className={styles.content}>
+        <div className={styles.content} style={{
+          width: totalScreen ? '97vw' : 'auto' ,
+          height: totalScreen ? 'calc(100vh - 50px)' : 'auto' ,
+          overflow: totalScreen ? 'scroll' : 'auto' 
+        }}>
           {isMobile && (
             <HeaderCard
               setState={setShowSolutions}
@@ -202,22 +208,30 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
               }}
             ></HeaderCard>
           )}
-          <div className={styles.headerSolution}>
+          {totalScreen &&(
+            <div className={styles.headerSolution}>
             <p>{t("successStories")}</p>
             <span>{t("solutionRespondsDayToDay")}</span>
           </div>
+          )}
 
           <div className={styles.solutionsList}>
             {solutions.map((solution, index) => (
               <div
-                key={index}
-                className={`${styles.solutionCard} ${solution.name === t("configuration") && styles.configurationCard}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowSolutions(false);
-                  navigate(solution.url);
-                }}
-              >
+                  key={index}
+                  className={`${styles.solutionCard} ${
+                    solution.name === t("configuration") ? styles.configurationCard : ''
+                  } ${
+                    solution.name === t("configuration") && totalScreen ? styles.configurationCardWithHover : ''
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (setShowSolutions) {  // ✅ Verifica el valor del estado, no la función
+                      setShowSolutions(false);
+                      navigate(solution.url);
+                    }
+                  }}
+                >
                 <div className={styles.infoSolution}>
                   <div className={styles.icon}>{solution.icon}</div>
                   <h3>
@@ -228,50 +242,24 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
                   </h3>
                 </div>
                 <p>{solution.desc}</p>
-                {/* {solution.name !== t("configuration") && ( */}
-                  <Button
-                    headerStyle={{
-                      padding: "5px",
-                      fontSize: "13px",
-                      ...(solution.name === t("configuration") && {
-                        backgroundColor:"#71C1AE",
-                        color:"#FFFFFF"
-                      }),
-                    }}
-                  >
-                    {solution.btnText}
-                  </Button>
-                {/* )} */}
+                <Button
+                  headerStyle={{
+                    padding: "5px",
+                    fontSize: "13px",
+                    ...(solution.name === t("configuration") && {
+                      backgroundColor: "#71C1AE",
+                      color: "#FFFFFF"
+                    }),
+                  }}
+                >
+                  {solution.btnText}
+                </Button>
               </div>
             ))}
           </div>
         </div>
 
-        {/* <div className={styles.content}>
-     
-      <div className={styles.headerSolution}>
-         <p>{t("infrastructureAndSupport")}</p>
-        <span>{t("infrastructureAllowsForScaling")}</span>
-      </div>
-     
-        <div 
-        className={`${styles.solutionsList} ${styles.bottom}`}
-        onClick={() => {
-          setShowSolutions(false)
-          navigate('/help')
-        }}
-        >
-          {solutionsPlatform.map((solution, index) => (
-            <div key={index} className={styles.solutionCard} >
-                 <div className={styles.infoSolution}>
-                <div className={styles.icon}>{solution.icon}</div>
-                <h3 className={styles.textSolutions}>{solution.name}</h3>
-              </div>
-              <p>{solution.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div> */}
+
       </div>
     </div>
   );

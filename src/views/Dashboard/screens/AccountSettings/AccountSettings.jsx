@@ -39,7 +39,7 @@ const AccountSettings = ({
     };
   
     fetchInvoices();
-  }, []); // opcional incluir 'dispatch' en dependencias
+  }, []);
   
   
 

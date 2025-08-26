@@ -17,6 +17,8 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { MiniCalendar } from "../../../../screens/CalendarView/Calendar/event";
 import { CalendarContext, CalendarContextProvider } from "../../../../screens/CalendarView/CalendarContext";
 import CalendarPopup from "../../../../screens/CalendarView/Calendar/components/CalendarPopup";
+import { useDispatch } from "react-redux";
+import { getTables } from "../../../../../../actions/user";
 
 const FilterInfoDateKeyComponent = ({
   configuration,
@@ -32,7 +34,7 @@ const FilterInfoDateKeyComponent = ({
   const [bodyArrayKeywords, setBodyArrayKeywords] = useState([]);
   const [inputBodyKeywords, setInputBodyKeywords] = useState("");
   const [inputFileKeywords, setInputFileKeywords] = useState("");
-  const [automateTitle,setAutomateTile] = useState('')
+  const [automateTitle, setAutomateTile] = useState('')
   const [showContent, setShowContent] = useState({
     info9: false,
   });
@@ -40,7 +42,6 @@ const FilterInfoDateKeyComponent = ({
   const startDateRef = useRef(null);
   const endDateRef = useRef(null);
 
-  // Cerrar calendarios cuando se haga clic fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (startDateRef.current && !startDateRef.current.contains(event.target)) {
@@ -58,22 +59,22 @@ const FilterInfoDateKeyComponent = ({
   }, []);
 
   const {
-		selectedDate,
-		setTodayAsSelectedDate,
-		calendar,
-		setCalendar,
-		handleCalendar,
-		handleCellClick,
-		goToActualWeek,
-		currentTimelineDate,
-		goToActualMonth,
-		actualWeek,
-		formattedMonth,
-		handlePreviousMonth,
-		handleNextMonth,
-		currentYear,
-		currentMonth,
-	} = useContext(CalendarContext)
+    selectedDate,
+    setTodayAsSelectedDate,
+    calendar,
+    setCalendar,
+    handleCalendar,
+    handleCellClick,
+    goToActualWeek,
+    currentTimelineDate,
+    goToActualMonth,
+    actualWeek,
+    formattedMonth,
+    handlePreviousMonth,
+    handleNextMonth,
+    currentYear,
+    currentMonth,
+  } = useContext(CalendarContext)
 
   const handleSetShowContent = (infoNumber) => {
     setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
@@ -87,7 +88,7 @@ const FilterInfoDateKeyComponent = ({
     if (
       configuration.showContentFilterInfoDateKey &&
       JSON.stringify(configuration.showContentFilterInfoDateKey) !==
-        JSON.stringify(showContent)
+      JSON.stringify(showContent)
     ) {
       setShowContent(configuration.showContentFilterInfoDateKey);
     }
@@ -97,7 +98,7 @@ const FilterInfoDateKeyComponent = ({
     if (
       configuration.filesArrayEmails &&
       JSON.stringify(configuration.filesArrayEmails) !==
-        JSON.stringify(fileArrayEmails)
+      JSON.stringify(fileArrayEmails)
     ) {
       setFileArrayEmails(configuration.filesArrayEmails);
     }
@@ -107,7 +108,7 @@ const FilterInfoDateKeyComponent = ({
     if (
       configuration.filesArrayKeyWords &&
       JSON.stringify(configuration.filesArrayKeyWords) !==
-        JSON.stringify(fileKeywords)
+      JSON.stringify(fileKeywords)
     ) {
       setFileKeywords(configuration.filesArrayKeyWords);
     }
@@ -117,10 +118,10 @@ const FilterInfoDateKeyComponent = ({
   const startDateInputRef = useRef(null);
   const [showStartDate, setShowStartDate] = useState(false);
   const [selectedStartDay, setSelectedStartDay] = useState(null);
-  
+
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); 
+      startDateInputRef.current.showPicker();
     }
   };
 
@@ -128,11 +129,21 @@ const FilterInfoDateKeyComponent = ({
   const endDateInputRef = useRef(null);
   const [showEndDate, setShowEndDate] = useState(false);
   const [selectedEndDay, setSelectedEndDay] = useState(null);
-  
-  // Estados para navegación del calendario
+  const [tables, setTables] = useState([]);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    const getTablesFn = async () => {
+      const res = await dispatch(getTables());
+      if (res.payload.tables) {
+        setTables(res.payload.tables)
+      }
+    }
+    getTablesFn()
+  }, []);
+
   const [calendarYear, setCalendarYear] = useState(currentYear);
   const [calendarMonth, setCalendarMonth] = useState(currentMonth);
-  
+
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
       endDateInputRef.current.showPicker();
@@ -157,7 +168,6 @@ const FilterInfoDateKeyComponent = ({
     }
   };
 
-  // Resetear calendario cuando se abre
   const handleOpenStartCalendar = () => {
     setCalendarYear(currentYear);
     setCalendarMonth(currentMonth);
@@ -171,9 +181,7 @@ const FilterInfoDateKeyComponent = ({
   };
 
   const handleStartDateSelect = (date) => {
-    console.log('date controller',date)
     const formattedDate = `${date.day}/${date.month}/${date.year}`
-    // formattedDate
     setStartDate(formattedDate);
     handleConfigurationChange("startDate", formattedDate);
     setShowStartDate(false);
@@ -182,21 +190,16 @@ const FilterInfoDateKeyComponent = ({
   const handleEndDateSelect = (date) => {
     const formattedDate = `${date.day}/${date.month}/${date.year}`
     setEndDate(formattedDate);
-    console.log('formattedDate',formattedDate)
     handleConfigurationChange("endDate", formattedDate);
     setShowEndDate(false);
   };
-console.log('configuration',configuration)
-  // Efecto para manejar la selección de fecha inicial
   useEffect(() => {
     if (selectedStartDay && selectedStartDay.month === 'current') {
       handleStartDateSelect(selectedStartDay);
       setSelectedStartDay(null);
     }
   }, [selectedStartDay]);
-  console.log('selectedEndDay',selectedEndDay)
 
-  // Efecto para manejar la selección de fecha final
   useEffect(() => {
     if (selectedEndDay && selectedEndDay.month === 'current') {
       handleEndDateSelect(selectedEndDay);
@@ -220,7 +223,7 @@ console.log('configuration',configuration)
     if (
       configuration.bodyArrayKeyWords &&
       JSON.stringify(configuration.bodyArrayKeyWords) !==
-        JSON.stringify(bodyArrayKeywords)
+      JSON.stringify(bodyArrayKeywords)
     ) {
       setBodyArrayKeywords(configuration.bodyArrayKeyWords);
     }
@@ -255,37 +258,114 @@ console.log('configuration',configuration)
           style={{
             transform: showContent.info9 ? "rotate(180deg)" : "",
             transition: "transform 0.3s ease-in-out",
-            fill:'#71717A'
+            fill: '#71717A'
           }}
         />
       </div>
       <div
         className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled}`}
       >
+        <div className={styles.contentInput}>
+          <p
+            className={styles.titleContentInput}
+            style={{ marginBottom: "0px" }}
+          >
+            {t("title")}
+          </p>
+
+          {!configuration?.allRemitentes && (
+            <InputComponent
+              value={configuration?.inputValue}
+              setValue={(value) => {
+                handleConfigurationChange('inputValue', value)
+              }}
+              placeholder={t('titleAutomate')}
+              typeInput="text"
+
+            />
+          )}
+
+        </div>
+
+        {type === "facturagpt" && (
+          <>
             <div className={styles.contentInput}>
-              <p
-                className={styles.titleContentInput}
-                style={{ marginBottom: "0px" }}
-              >
-                {t("title")}
-              </p>
-           
-              {!configuration?.allRemitentes && (
-                <InputComponent
-                  value={configuration?.inputValue}
-                  setValue={(value) => {
-                    handleConfigurationChange('inputValue',value)
-                  }}
-                  placeholder={t('titleAutomate')}
-                  typeInput="text"
-                 
-                />
-              )}
-           
+              <p className={styles.titleContentInput}>{t("tables")}</p>
+              <CustomDropdown
+                options={tables.map((table) => table.name)}
+                selectedOption={
+                  (configuration?.selectedTable || []).map((table) => table.name)
+                }
+                height="31px"
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selectedName) => {
+                  const selectedTableObj = tables.find((table) => table.name === selectedName);
+                  let newSelectedTables = [];
+                  if (
+                    configuration?.selectedTable &&
+                    configuration.selectedTable.some((table) => table.name === selectedName)
+                  ) {
+                    newSelectedTables = configuration.selectedTable.filter(
+                      (table) => table.name !== selectedName
+                    );
+                  } else {
+                    newSelectedTables = [
+                      ...(configuration?.selectedTable || []),
+                      selectedTableObj,
+                    ];
+                  }
+                  handleConfigurationChange("selectedTable", newSelectedTables);
+                }}
+              />
             </div>
+            <div className={styles.contentInput}>
+              <p className={styles.titleContentInput}>{t("variables")}</p>
+              <CustomDropdown
+                options={tables.map((table) => table.name)}
+                selectedOption={
+                  (configuration?.selectedTable || []).map((table) => table.name)
+                }
+                height="31px"
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selectedName) => {
+                  const selectedTableObj = tables.find((table) => table.name === selectedName);
+                  let newSelectedTables = [];
+                  if (
+                    configuration?.selectedTable &&
+                    configuration.selectedTable.some((table) => table.name === selectedName)
+                  ) {
+                    newSelectedTables = configuration.selectedTable.filter(
+                      (table) => table.name !== selectedName
+                    );
+                  } else {
+                    newSelectedTables = [
+                      ...(configuration?.selectedTable || []),
+                      selectedTableObj,
+                    ];
+                  }
+                  handleConfigurationChange("selectedTable", newSelectedTables);
+                }}
+              />
+            </div>
+          </>
+        )}
+
         {type !== "Google Drive" &&
           type !== "One Drive" &&
-          type !== "WhatsApp" && (
+          type !== "WhatsApp" &&
+          type !== "facturagpt" && (
             <div className={styles.contentInput}>
               <p
                 className={styles.titleContentInput}
@@ -373,14 +453,14 @@ console.log('configuration',configuration)
                 <div className={styles.keyword} key={index}>
                   {keyword}
                   <DeleteButton
-                action={() => {
-                  setFileArrayEmails((prevKeywords) => {
-                    const updated = prevKeywords.filter((_, i) => i !== index);
-                    handleConfigurationChange("filesArrayEmails", updated);
-                    return updated;
-                  });
-                }}
-              />
+                    action={() => {
+                      setFileArrayEmails((prevKeywords) => {
+                        const updated = prevKeywords.filter((_, i) => i !== index);
+                        handleConfigurationChange("filesArrayEmails", updated);
+                        return updated;
+                      });
+                    }}
+                  />
 
                 </div>
               ))}
@@ -432,7 +512,7 @@ console.log('configuration',configuration)
           </div>
         )}
 
-        {(type === "Google Drive" || type === "One Drive") && (
+        {(type === "Google Drive" || type === "One Drive" || type !== "facturagpt") && (
           <div className={styles.contentInput}>
             <p
               className={styles.titleContentInput}
@@ -500,19 +580,19 @@ console.log('configuration',configuration)
             )}
             {type !== "Google Drive" && (
               <CheckboxWithText
-              marginTop="10px"
-              color="var(--_10a37f-background)"
-              state={configuration?.allRemitentes || false}
-              setState={(value) => {
-                handleConfigurationChange("allRemitentes", value);
-              }}
-              text={t("includeAllSenders")}
+                marginTop="10px"
+                color="var(--_10a37f-background)"
+                state={configuration?.allRemitentes || false}
+                setState={(value) => {
+                  handleConfigurationChange("allRemitentes", value);
+                }}
+                text={t("includeAllSenders")}
               />
             )}
           </div>
         )}
 
-        {type !== "WhatsApp" && (
+        {type !== "WhatsApp" && type !== "facturagpt" && (
           <div className={styles.contentInput}>
             <p className={styles.titleContentInput}>
               {type === "Google Drive" || type === "One Drive"
@@ -575,7 +655,7 @@ console.log('configuration',configuration)
           </div>
         )}
 
-        {type !== "Google Drive" && type !== "One Drive" && (
+        {type !== "Google Drive" && type !== "One Drive" && type !== "facturagpt" && (
           <div className={styles.contentInput}>
             <p className={styles.titleContentInput}>{t("bodyContains")}</p>
             <div className={styles.keywordContainer}>
@@ -631,108 +711,149 @@ console.log('configuration',configuration)
           </div>
         )}
 
-        <div className={styles.contentInput}>
-          <p
-            className={styles.titleContentInput}
-            style={{ marginBottom: "6px" }}
-          >
-            {t("attachmentType")}
-          </p>
+        {type !== "facturagpt" && (
+          <div className={styles.contentInput}>
+            <p
+              className={styles.titleContentInput}
+              style={{ marginBottom: "6px" }}
+            >
+              {t("attachmentType")}
+            </p>
 
-          {!configuration?.allowAllFileTypes && (
-            <>
-              <CustomDropdown
-                options={["XML", "JSON", "PDF", "PNG", "JPG", "HTML"]}
-                selectedOption={configuration?.selectedFileTypes || []}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) =>
-                  handleConfigurationChange(
-                    "selectedFileTypes",
-                    configuration?.selectedFileTypes?.includes(selected)
-                      ? configuration?.selectedFileTypes?.filter(
+            {!configuration?.allowAllFileTypes && (
+              <>
+                <CustomDropdown
+                  options={["XML", "JSON", "PDF", "PNG", "JPG", "HTML"]}
+                  selectedOption={configuration?.selectedFileTypes || []}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(selected) =>
+                    handleConfigurationChange(
+                      "selectedFileTypes",
+                      configuration?.selectedFileTypes?.includes(selected)
+                        ? configuration?.selectedFileTypes?.filter(
                           (option) => option !== selected
                         )
-                      : [...(configuration?.selectedFileTypes || []), selected]
-                  )
-                }
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
-              {configuration?.selectedFileTypes &&
-                configuration?.selectedFileTypes.length > 0 && (
-                  <div className={styles.cardTypesContainer}>
-                    {(configuration?.selectedFileTypes || []).map((type) => (
-                      <div className={styles.singleTypeCard} key={type}>
-                        <span>{type}</span>
-                        <DeleteButton
-                          action={() =>
-                            handleConfigurationChange(
-                              "selectedFileTypes",
-                              (configuration?.selectedFileTypes || []).filter(
-                                (option) => option !== type
+                        : [...(configuration?.selectedFileTypes || []), selected]
+                    )
+                  }
+                  formAutomateContainerRef={formAutomateContainerRef}
+                />
+                {configuration?.selectedFileTypes &&
+                  configuration?.selectedFileTypes.length > 0 && (
+                    <div className={styles.cardTypesContainer}>
+                      {(configuration?.selectedFileTypes || []).map((type) => (
+                        <div className={styles.singleTypeCard} key={type}>
+                          <span>{type}</span>
+                          <DeleteButton
+                            action={() =>
+                              handleConfigurationChange(
+                                "selectedFileTypes",
+                                (configuration?.selectedFileTypes || []).filter(
+                                  (option) => option !== type
+                                )
                               )
-                            )
-                          }
-                        ></DeleteButton>
+                            }
+                          ></DeleteButton>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+              </>
+            )}
+            <CheckboxWithText
+              marginTop="10px"
+              color="var(--_10a37f-background)"
+              state={configuration?.allowAllFileTypes || false}
+              setState={(value) => {
+                handleConfigurationChange("allowAllFileTypes", value);
+                handleConfigurationChange(
+                  "selectedFileTypes",
+
+                  value ? ["XML", "JSON", "PDF", "PNG", "JPG", "HTML"] : []
+                );
+              }}
+              text={t("allowAllAttachmentTypes")}
+            />
+          </div>
+        )}
+
+        {type !== "facturagpt" && (
+          <>
+            <p
+              className={styles.titleContentInput}
+              style={{ marginBottom: "6px" }}
+            >
+              {t("shippingDates")}
+            </p>
+            <CheckboxWithText
+              marginTop="10px"
+              color="var(--_10a37f-background)"
+              state={configuration?.filterByPeriod || false}
+              setState={(value) => {
+                setShowStartDate(false);
+                setShowEndDate(false);
+                handleConfigurationChange("startDate", "");
+                handleConfigurationChange("endDate", "");
+                handleConfigurationChange("filterByPeriod", value)
+              }}
+              text={t("filterByPeriod")}
+            />
+            {configuration?.filterByPeriod ? (
+              <span className={styles.quantityContainer}>
+                <span />
+                <div className={styles.quantityContent}>
+                  <div
+                    className={styles.quantityContent}
+                    style={{ position: "relative" }}
+                    ref={startDateRef}
+                  >
+                    <label
+                      onClick={handleOpenStartCalendar}
+                      style={{
+                        cursor: "pointer",
+                        width: "100%",
+                        background: "#f4f4f4",
+                        height: "35px",
+                        borderRadius: "8px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "0 10px",
+                        margin: 0,
+                      }}
+                    >
+                      {startDate ? startDate : t("from")}
+                    </label>
+                    {showStartDate && (
+                      <div className={styles.miniMap}>
+                        <CalendarPopup
+                          selectedDay={selectedStartDay}
+                          setSelectedDay={setSelectedStartDay}
+                          onClose={() => setShowStartDate(false)}
+                          currentYear={calendarYear}
+                          setCurrentYear={setCalendarYear}
+                          currentMonth={calendarMonth}
+                          setCurrentMonth={setCalendarMonth}
+                        />
                       </div>
-                    ))}
+                    )}
                   </div>
-                )}
-            </>
-          )}
-          <CheckboxWithText
-            marginTop="10px"
-            color="var(--_10a37f-background)"
-            state={configuration?.allowAllFileTypes || false}
-            setState={(value) => {
-              handleConfigurationChange("allowAllFileTypes", value);
-              handleConfigurationChange(
-                "selectedFileTypes",
+                </div>
 
-                value ? ["XML", "JSON", "PDF", "PNG", "JPG", "HTML"] : []
-              );
-            }}
-            text={t("allowAllAttachmentTypes")}
-          />
-        </div>
-
-        <>
-          <p
-            className={styles.titleContentInput}
-            style={{ marginBottom: "6px" }}
-          >
-            {t("shippingDates")}
-          </p>
-          <CheckboxWithText
-            marginTop="10px"
-            color="var(--_10a37f-background)"
-            state={configuration?.filterByPeriod || false}
-            setState={(value) => {
-              setShowStartDate(false);
-              setShowEndDate(false);
-              handleConfigurationChange("startDate", "");
-              handleConfigurationChange("endDate", "");
-              handleConfigurationChange("filterByPeriod", value)
-            }}
-            text={t("filterByPeriod")}
-          />
-          {configuration?.filterByPeriod ? (
-            <span className={styles.quantityContainer}>
-              <span />
-              <div className={styles.quantityContent}>
                 <div
                   className={styles.quantityContent}
                   style={{ position: "relative" }}
-                  ref={startDateRef}
+                  ref={endDateRef}
                 >
                   <label
-                    onClick={handleOpenStartCalendar}
+                    onClick={handleOpenEndCalendar}
                     style={{
                       cursor: "pointer",
                       width: "100%",
@@ -746,94 +867,57 @@ console.log('configuration',configuration)
                       margin: 0,
                     }}
                   >
-                    {startDate ? startDate : t("from")}
+                    {endDate ? endDate : t("until")}
                   </label>
-                  {showStartDate && (
+                  {showEndDate && (
                     <div className={styles.miniMap}>
                       <CalendarPopup
- 							selectedDay={selectedStartDay}
- 							setSelectedDay={setSelectedStartDay}
- 							onClose={() => setShowStartDate(false)}
- 							currentYear={calendarYear}
- 							setCurrentYear={setCalendarYear}
- 							currentMonth={calendarMonth}
- 							setCurrentMonth={setCalendarMonth}
- 						/>
+                        selectedDay={selectedEndDay}
+                        setSelectedDay={(date) => {
+                          setSelectedEndDay(date)
+                        }}
+                        onClose={() => setShowEndDate(false)}
+                        currentYear={calendarYear}
+                        setCurrentYear={setCalendarYear}
+                        currentMonth={calendarMonth}
+                        setCurrentMonth={setCalendarMonth}
+                      />
                     </div>
                   )}
                 </div>
-              </div>
+              </span>
+            ) : (
+              <CustomDropdown
+                options={[
+                  '1Day',
+                  '2Days',
+                  '3Days',
+                  '4Days',
+                  '5Days',
+                ]}
+                selectedOption={configuration?.date}
+                height="31px"
+                textStyles={{
+                  fontWeight: 300,
+                  color: "#1E0045",
+                  fontSize: "13px",
+                  marginLeft: "6px",
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selected) =>
+                  handleConfigurationChange("date", selected)
+                }
+                translate={true}
+                formAutomateContainerRef={formAutomateContainerRef}
+              />
+            )}
+          </>
 
-              <div
-                className={styles.quantityContent}
-                style={{ position: "relative" }}
-                ref={endDateRef}
-              >
-                <label
-                  onClick={handleOpenEndCalendar}
-                  style={{
-                    cursor: "pointer",
-                    width: "100%",
-                    background: "#f4f4f4",
-                    height: "35px",
-                    borderRadius: "8px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "0 10px",
-                    margin: 0,
-                  }}
-                >
-                  {endDate ? endDate : t("until")}
-                </label>
-                {showEndDate && (
-                  <div className={styles.miniMap}>
-                    <CalendarPopup
- 							selectedDay={selectedEndDay}
- 							setSelectedDay={(date) => {
-                console.log('date',date)
-                setSelectedEndDay(date)
-              }} 
- 							onClose={() => setShowEndDate(false)}
- 							currentYear={calendarYear}
- 							setCurrentYear={setCalendarYear}
- 							currentMonth={calendarMonth}
- 							setCurrentMonth={setCalendarMonth}
- 						/>
-                  </div>
-                )}
-              </div>
-            </span>
-          ) : (
-            <CustomDropdown
-              options={[
-                '1Day',
-                '2Days',
-                '3Days',
-                '4Days',
-                '5Days',
-              ]}
-              selectedOption={configuration?.date}
-              height="31px"
-              textStyles={{
-                fontWeight: 300,
-                color: "#1E0045",
-                fontSize: "13px",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                handleConfigurationChange("date", selected)
-              }
-              translate={true}
-              formAutomateContainerRef={formAutomateContainerRef}
-            />
-          )}
-        </>
+        )}
 
 
-
-        <CustomAutomationsWrapper
+        {type !== "facturagpt" && (
+          <CustomAutomationsWrapper
             Icon={<WhiteClock />}
             showContent={configuration?.actionFrequency}
           >
@@ -891,6 +975,7 @@ console.log('configuration',configuration)
             </div>
           </CustomAutomationsWrapper>
 
+        )}
 
       </div>
     </CustomAutomationsWrapper>

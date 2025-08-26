@@ -14,7 +14,7 @@ const RichTextEditor = ({
   editingInput,
   setEditingInput,
 }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
 
   const handleModeChange = (mode) => {
     handleChange({ name: "mode", newValue: mode });
@@ -38,9 +38,9 @@ const RichTextEditor = ({
         onModeChange={handleModeChange}
       />
       <p className={styles.textContent}>{t("richTextEditor")}</p>
-      {parameterData.mode === "basic" ? (
+       
         <div>
-          {/* <MiniWordDocs
+          <MiniWordDocs
             configuration={parameterData}
             handleConfigurationChange={(key, value) =>
               handleChange({ name: "noteText", newValue: value })
@@ -50,12 +50,13 @@ const RichTextEditor = ({
             customStyles={{
               width: "100%",
             }}
-          /> */}
+          />
+
           <div className={styles.richTextEditorControls}>
             <Button>{t("generateWithAI")}</Button>
           </div>
         </div>
-      ) : (
+        {parameterData.mode !== "basic" && (
         <div>
           <div className={styles.advancedModeTextbox}>
           

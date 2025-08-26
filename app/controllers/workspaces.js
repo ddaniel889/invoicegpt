@@ -14,9 +14,8 @@ const createWorkspaceController = async (req, res) => {
       return res.status(400).json({ message: "Datos de workspace inválidos." });
     }
 
-    const db = await connectDB("db_workspaces"); // usa el nombre correcto de tu base
+    const db = await connectDB("db_workspaces"); 
 
-    // Asegurar un _id único si no viene uno del frontend
     const newWorkspace = {
       _id: uuidv4(),
       ...workspace,
@@ -36,17 +35,12 @@ const createWorkspaceController = async (req, res) => {
       ],
     };
 
-    // Insertar el nuevo workspace
     await db.insert(newWorkspace);
 
-    // Conectar a la base de cuentas
     const dbAccounts = await connectDB("db_accounts");
 
-    // Buscar la cuenta que coincida con el email del owner
     let account;
     try {
-      // Buscar por índice de email (si existe) o recorrer todos los documentos
-      // Aquí se asume que el campo es "email" en la cuenta
       const selector = {
         selector: {
           email: owner?.email
@@ -61,7 +55,6 @@ const createWorkspaceController = async (req, res) => {
     }
 
     if (account) {
-      // Inicializar los campos si no existen
       if (!Array.isArray(account.workspacesOwner)) {
         account.workspacesOwner = [];
       }
@@ -69,7 +62,6 @@ const createWorkspaceController = async (req, res) => {
         account.workspacesMember = [];
       }
 
-      // Agregar el id del nuevo workspace a workspacesOwner y workspacesMember si corresponde
       if (!account.workspacesOwner.includes(newWorkspace._id)) {
         account.workspacesOwner.push(newWorkspace._id);
       }
@@ -77,7 +69,6 @@ const createWorkspaceController = async (req, res) => {
         account.workspacesMember.push(newWorkspace._id);
       }
 
-      // Actualizar la cuenta en la base de datos
       try {
         await dbAccounts.insert({
           ...account,
@@ -85,7 +76,6 @@ const createWorkspaceController = async (req, res) => {
         });
       } catch (err) {
         console.error("Error actualizando la cuenta con los workspaces:", err);
-        // No retornamos error, solo lo notificamos en consola
       }
     } else {
       console.warn("No se encontró la cuenta del owner para actualizar los workspaces.");
@@ -119,7 +109,6 @@ const updateWorkspaceController = async (req, res) => {
 
     const db = await connectDB("db_workspaces");
 
-    // Obtener el workspace existente
     const existing = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -158,7 +147,6 @@ const getWorkspacesByMemberController = async (req, res) => {
       return res.status(400).json({ message: "Falta el parámetro userId." });
     }
 
-    // Primero, buscar la cuenta del usuario para obtener los IDs de workspaces donde es miembro
     const accountsDb = await connectDB("db_accounts");
     const userAccount = await accountsDb.get(userId).catch((err) => {
       if (err.statusCode === 404) return null;
@@ -177,14 +165,12 @@ const getWorkspacesByMemberController = async (req, res) => {
       return res.status(200).json({ workspaces: [] });
     }
 
-    // Ahora buscar los workspaces cuyos _id estén en el arreglo workspacesMember
     const workspacesDb = await connectDB("db_workspaces");
 
     let selector = {
       _id: { $in: workspacesMember },
     };
 
-    // Aplica búsqueda por título usando regex (case-insensitive)
     if (search) {
       selector.title = {
         $regex: `(?i)${search}`,
@@ -196,7 +182,6 @@ const getWorkspacesByMemberController = async (req, res) => {
       limit: 999999,
     });
 
-    // Buscar el currentMember para cada workspace (opcional, para mantener compatibilidad)
     const workspaces = (result.docs || []).map((workspace) => {
       const members = Array.isArray(workspace.members) ? workspace.members : [];
       const currentMember = members.find((m) => m._id === userId) || null;
@@ -219,7 +204,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
   try {
     let { emails, workspaceId, role } = req.body;
 
-    // Normalizar: puede venir string con comas, o array (cada elemento también puede tener comas)
     if (typeof emails === "string") {
       emails = emails.split(",");
     } else if (Array.isArray(emails)) {
@@ -228,7 +212,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       );
     }
 
-    // Trim y filtrar vacíos
     emails = (emails || [])
       .map((e) => (typeof e === "string" ? e.trim() : ""))
       .filter((e) => e);
@@ -251,7 +234,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     const accountsDb = await connectDB("db_accounts");
     const workspacesDb = await connectDB("db_workspaces");
 
-    // Buscar cuentas por email
     const accountsRes = await accountsDb.find({
       selector: {
         email: { $in: emails },
@@ -271,7 +253,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       });
     }
 
-    // Obtener workspace
     const workspaceDoc = await workspacesDb.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -281,12 +262,10 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace no encontrado." });
     }
 
-    // Asegurar que members exista como arreglo
     const existingMembers = Array.isArray(workspaceDoc.members)
       ? workspaceDoc.members
       : [];
 
-    // Agregar cada cuenta (sin duplicados) con role y status pending
     const accountIdsToAdd = foundAccounts.map((acc) => acc._id);
     const newMembers = accountIdsToAdd.reduce((accum, accountId) => {
       const already = existingMembers.find((m) => m._id === accountId);
@@ -305,7 +284,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       return accum;
     }, []);
 
-    // Enviar invitaciones por cada nuevo miembro (no bloquea si alguna falla)
     if (newMembers.length > 0) {
       await Promise.allSettled(
         newMembers.map((member) =>
@@ -319,28 +297,27 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       );
     }
 
-    // Actualizar cuentas de usuario para agregar el workspaceId a workspacesMember
-    // y crear workspacesMember/workspacesOwner si no existen
+
     for (const account of foundAccounts) {
       let needsUpdate = false;
       let updatedAccount = { ...account };
 
-      // Si no existen los campos, los creamos como arrays
+      
       if (!Array.isArray(updatedAccount.workspacesMember)) {
         updatedAccount.workspacesMember = [];
         needsUpdate = true;
       }
     
 
-      // Si el workspaceId no está en workspacesMember, lo agregamos
+      
       if (!updatedAccount.workspacesMember.includes(workspaceId)) {
         updatedAccount.workspacesMember.push(workspaceId);
         needsUpdate = true;
       }
 
-      // Solo actualizamos si hubo cambios
+      
       if (needsUpdate) {
-        // Necesitamos la _rev para actualizar, así que la buscamos si no está
+        
         let dbAccount = account;
         if (!account._rev) {
           dbAccount = await accountsDb.get(account._id);
@@ -361,13 +338,13 @@ const inviteUsersToWorkspaceController = async (req, res) => {
       });
     }
 
-    // Actualizar workspace con los nuevos miembros
+    
     const updatedWorkspace = {
       ...workspaceDoc,
       members: [...existingMembers, ...newMembers],
     };
 
-    // Guardar con la misma _rev
+    
     await workspacesDb.insert(updatedWorkspace);
 
     res.status(200).json({
@@ -383,7 +360,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
 
 const getMembersSelectedWorkspacesController = async (req, res) => {
   try {
-    // const { userId } = req.params;
     const { user } = req;
     const { search } = req.query;
     const userId = user._id;
@@ -395,7 +371,7 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
     const accountsDb = await connectDB("db_accounts");
     const workspacesDb = await connectDB("db_workspaces");
 
-    // Obtener la cuenta
+    
     const account = await accountsDb.get(userId).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -412,10 +388,10 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
         .json({ message: "User does not have a selectedWorkspace." });
     }
 
-    // Obtener el workspace correspondiente
+    
     const workspace = await workspacesDb
       .get(selectedWorkspace, {
-        // Proyección para traer solo el campo members
+        
         fields: ["members"],
       })
       .catch((err) => {
@@ -430,10 +406,10 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
       ? workspace.members
       : [];
 
-    // Guardar currentMember desde los datos originales
+    
     const currentMember = originalMembers.find((m) => m._id === userId) || null;
 
-    // Aplicar filtro de búsqueda sobre una copia
+    
     let filteredMembers = originalMembers;
     if (search && search.trim() !== "") {
       const lowerSearch = search.toLowerCase();
@@ -457,7 +433,6 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
 const updateMemberStatusController = async (req, res) => {
   try {
     const { userId, workspaceId, type } = req.body;
-    console.log('se esta ejecutando el updateMemberStatusController',type)
 
     if (!userId || !workspaceId || !type) {
       return res
@@ -474,7 +449,7 @@ const updateMemberStatusController = async (req, res) => {
     const workspacesDb = await connectDB("db_workspaces");
     const accountsDb = await connectDB("db_accounts");
 
-    // Obtener workspace
+    
     const workspaceDoc = await workspacesDb.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -498,12 +473,12 @@ const updateMemberStatusController = async (req, res) => {
     const updatedMembers = [...existingMembers];
     let shouldIncrement = false;
     if (type === "denied") {
-      // Eliminar el usuario de los miembros del workspace
+      
       updatedMembers.splice(memberIndex, 1);
 
-      // --- También eliminar el workspace de la cuenta del usuario ---
+      
       try {
-        // Buscar la cuenta por userId
+        
         const selector = {
           selector: {
             _id: userId
@@ -517,13 +492,11 @@ const updateMemberStatusController = async (req, res) => {
           if (Array.isArray(account.workspacesMember)) {
             account.workspacesMember = account.workspacesMember.filter(id => id !== workspaceId);
           }
-          // Actualizar la cuenta en la base de datos
           await accountsDb.insert({
             ...account,
             _rev: account._rev
           });
         } else {
-          // Si no existe la cuenta, solo notificar
           console.warn("No se encontró la cuenta del usuario para actualizar workspacesMember.");
         }
       } catch (err) {
@@ -551,9 +524,7 @@ const updateMemberStatusController = async (req, res) => {
         shouldIncrement = true;
       }
 
-      // --- Aquí se actualiza la cuenta del usuario en db_accounts ---
       try {
-        // Buscar la cuenta por userId
         const selector = {
           selector: {
             _id: userId
@@ -570,23 +541,18 @@ const updateMemberStatusController = async (req, res) => {
           if (!account.workspacesMember.includes(workspaceId)) {
             account.workspacesMember.push(workspaceId);
           }
-          // Actualizar la cuenta en la base de datos
           await accountsDb.insert({
             ...account,
             _rev: account._rev
           });
         } else {
-          // Si no existe la cuenta, podrías crearla o solo notificar
           console.warn("No se encontró la cuenta del usuario para actualizar workspacesMember.");
         }
       } catch (err) {
         console.error("Error actualizando workspacesMember en la cuenta:", err);
-        // No retornamos error, solo lo notificamos en consola
       }
-      // --- Fin actualización db_accounts ---
     }
 
-    // Preparar histórico (solo se agrega en accepted si no estaba)
     const newHistorical = Array.isArray(workspaceDoc.historicalMembers)
       ? [...workspaceDoc.historicalMembers]
       : [];
@@ -595,7 +561,6 @@ const updateMemberStatusController = async (req, res) => {
       newHistorical.push(userId);
     }
 
-    // Construir workspace actualizado
     const updatedWorkspace = {
       ...workspaceDoc,
       members: updatedMembers,
@@ -630,7 +595,6 @@ const deleteWorkspaceController = async (req, res) => {
 
     const db = await connectDB("db_workspaces");
 
-    // Contar la cantidad de workspaces existentes
     const allWorkspaces = await db.list({ include_docs: false });
     const totalWorkspaces = allWorkspaces.rows.length;
 
@@ -640,7 +604,6 @@ const deleteWorkspaceController = async (req, res) => {
       });
     }
 
-    // Obtener el documento del workspace
     const doc = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) {
         return null;
@@ -652,7 +615,6 @@ const deleteWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace no encontrado." });
     }
 
-    // --- Eliminar el workspaceId del campo workspacesMember de cada miembro ---
     const members = Array.isArray(doc.members) ? doc.members : [];
     const accountsDb = await connectDB("db_accounts");
 
@@ -660,7 +622,6 @@ const deleteWorkspaceController = async (req, res) => {
       const memberId = member._id;
       if (!memberId) continue;
 
-      // Buscar la cuenta del miembro
       const account = await accountsDb.get(memberId).catch((err) => {
         if (err.statusCode === 404) return null;
         throw err;
@@ -674,7 +635,6 @@ const deleteWorkspaceController = async (req, res) => {
         ? account.workspacesOwner.filter(id => id !== workspaceId)
         : undefined;
 
-      // Verificar si hay cambios en workspacesMember
       if (
         account &&
         Array.isArray(account.workspacesMember) &&
@@ -683,7 +643,6 @@ const deleteWorkspaceController = async (req, res) => {
         debeActualizar = true;
       }
 
-      // Verificar si hay cambios en workspacesOwner
       if (
         account &&
         Array.isArray(account.workspacesOwner) &&
@@ -701,9 +660,7 @@ const deleteWorkspaceController = async (req, res) => {
         });
       }
     }
-    // --- Fin actualización de cuentas de miembros y owners ---
 
-    // También eliminar el workspaceId del campo workspacesOwner del owner original (createdBy)
     if (doc.createdBy) {
       const ownerAccount = await accountsDb.get(doc.createdBy).catch((err) => {
         if (err.statusCode === 404) return null;
@@ -721,7 +678,6 @@ const deleteWorkspaceController = async (req, res) => {
       }
     }
 
-    // Eliminar el workspace
     await db.destroy(workspaceId, doc._rev);
 
     return res.status(200).json({ message: "Workspace eliminado exitosamente." });
@@ -732,11 +688,8 @@ const deleteWorkspaceController = async (req, res) => {
 };
 const getSelectedWorkspaceController = async (req, res) => {
   try {
-    const { user } = req; // Suponiendo que `user` viene del middleware de autenticación
+    const { user } = req; 
     const userId = user?._id;
-
-    // Alternativa: si usas params en lugar del user del token
-    // const { userId } = req.params;
 
     if (!userId) {
       return res.status(400).json({ message: "Missing userId." });
@@ -745,7 +698,6 @@ const getSelectedWorkspaceController = async (req, res) => {
     const accountsDb = await connectDB("db_accounts");
     const workspacesDb = await connectDB("db_workspaces");
 
-    // 1. Obtener la cuenta del usuario
     const account = await accountsDb.get(userId).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -762,7 +714,6 @@ const getSelectedWorkspaceController = async (req, res) => {
       });
     }
 
-    // 2. Obtener el workspace completo usando el selectedWorkspace como _id
     const workspace = await workspacesDb.get(selectedWorkspace).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -774,9 +725,8 @@ const getSelectedWorkspaceController = async (req, res) => {
 
   
 
-    // 4. Retornar el workspace completo + información útil
     return res.status(200).json({
-      workspace, // ← Todo el objeto del workspace
+      workspace, 
     });
   } catch (error) {
     console.error("Error fetching selected workspace:", error);
@@ -788,7 +738,6 @@ const updateMemberRoleController = async (req, res) => {
     const { workspaceId, memberId } = req.params;
     const { role } = req.body;
 
-    // Validaciones
     if (!workspaceId || !memberId) {
       return res.status(400).json({
         message: "Missing workspaceId or memberId in URL parameters.",
@@ -801,9 +750,8 @@ const updateMemberRoleController = async (req, res) => {
       });
     }
 
-    const db = await connectDB("db_workspaces"); // Asume que tienes una función connectDB
+    const db = await connectDB("db_workspaces"); 
 
-    // 1. Obtener el workspace
     let workspace;
     try {
       workspace = await db.get(workspaceId);
@@ -814,23 +762,22 @@ const updateMemberRoleController = async (req, res) => {
       throw err;
     }
 
-    // 2. Verificar que tenga miembros
+
     if (!Array.isArray(workspace.members)) {
       return res.status(400).json({ message: "Workspace has no members list." });
     }
-console.log('memberId',memberId)
-    // 3. Buscar y actualizar el miembro
+    
     const memberIndex = workspace.members.findIndex(m => m._id === memberId);
 
     if (memberIndex === -1) {
       return res.status(404).json({ message: "Member not found in workspace." });
     }
 
-    // Actualizar el rol
+    
     workspace.members[memberIndex].role = role;
-    workspace.updatedAt = new Date().toISOString(); // Opcional: actualizar timestamp
+    workspace.updatedAt = new Date().toISOString(); 
 
-    // 4. Guardar el documento actualizado
+    
     try {
       const response = await db.insert(workspace);
       return res.status(200).json({
@@ -855,14 +802,14 @@ const removeMemberFromWorkspaceController = async (req, res) => {
   try {
     const { workspaceId, memberId } = req.params;
 
-    // Validaciones iniciales
+    
     if (!workspaceId || !memberId) {
       return res.status(400).json({
         message: "Missing workspaceId or memberId in URL parameters.",
       });
     }
 
-    const db = await connectDB("db_workspaces"); // Asume que tienes connectDB
+    const db = await connectDB("db_workspaces"); 
 
     let workspace;
     try {
@@ -874,30 +821,30 @@ const removeMemberFromWorkspaceController = async (req, res) => {
       throw err;
     }
 
-    // Verificar que el campo `members` exista y sea un array
+    
     if (!Array.isArray(workspace.members)) {
       return res.status(400).json({ message: "Invalid members list." });
     }
 
-    // Buscar el índice del miembro
+    
     const memberIndex = workspace.members.findIndex(m => m._id === memberId);
 
     if (memberIndex === -1) {
       return res.status(404).json({ message: "Member not found in workspace." });
     }
 
-    // ⚠️ Opcional: Evitar eliminar al creador del workspace
+    
     if (workspace.createdBy === memberId) {
       return res.status(400).json({
         message: "Cannot remove the creator of the workspace.",
       });
     }
 
-    // Eliminar al miembro del array
+    
     workspace.members.splice(memberIndex, 1);
     workspace.updatedAt = new Date().toISOString();
 
-    // Guardar el documento actualizado
+
     try {
       const response = await db.insert(workspace);
       return res.status(200).json({

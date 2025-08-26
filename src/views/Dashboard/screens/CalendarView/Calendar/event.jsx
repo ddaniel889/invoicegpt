@@ -80,72 +80,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 
 	return (
 		<div className={styles.panelMenu}>
-			{/* <div
-				ref={searchPeopleRef}
-				onClick={() => {
-					if (!showPeoplePopUp) {
-						setShowEventCreationPopUp(false)
-						setShowPeoplePopUp(true)
-					}
-				}}
-				className={styles.meeting}
-			>
-				<b>Reunirse con ..</b>
-				<div className={styles.input}>
-					<svg fill='none' viewBox='0 0 24 24'>
-						<path
-							stroke='currentColor'
-							strokeLinecap='round'
-							strokeWidth='2'
-							d='M4.5 17H4a1 1 0 0 1-1-1 3 3 0 0 1 3-3h1m0-3.05A2.5 2.5 0 1 1 9 5.5M19.5 17h.5a1 1 0 0 0 1-1 3 3 0 0 0-3-3h-1m0-3.05a2.5 2.5 0 1 0-2-4.45m.5 13.5h-7a1 1 0 0 1-1-1 3 3 0 0 1 3-3h3a3 3 0 0 1 3 3 1 1 0 0 1-1 1Zm-1-9.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z'
-						/>
-					</svg>
-					<input
-						value={searchPeople}
-						className={styles.searchPeopleInput}
-						type='text'
-						onChange={(e) => setSearchPeople(e.target.value)}
-						spellCheck='false'
-						placeholder={'Buscar a gente'}
-					/>
-				</div>
-				{showPeoplePopUp && (
-					<CalendarUsersPopUp
-						setShowPeoplePopUp={setShowPeoplePopUp}
-						setSearchPeople={setSearchPeople}
-						searchPeople={searchPeople}
-						searchPeopleRef={searchPeopleRef}
-					/>
-				)}
-				<div className={styles.buttonWrapper}>
-					<div
-						onClick={(e) => {
-							e.stopPropagation()
-							setShowPeoplePopUp(false)
-							setShowEventCreationPopUp(!showEventCreationPopUp)
-						}}
-						ref={buttonRef}
-						className={styles.button}
-					>
-						{showEventCreationPopUp && (
-							<EventOptionsDropdown
-								parentRef={buttonRef}
-								onClose={() => setShowEventCreationPopUp(false)}
-							/>
-						)}
-						<IoMdCalendar size={20} className={styles.locationIconDropdown} />
-						<div
-							style={{
-								transform: showEventCreationPopUp
-									? 'rotate(180deg)'
-									: 'rotate(0deg)',
-								transition: 'transform 0.2s ease-in-out',
-							}}
-							className={styles.arrowIcon}
-						/>
-					</div>
-				</div>
-			</div> */}
+			
 
 			<div className={styles.date}>
 				<b>{formattedMonth}</b>
@@ -273,7 +208,7 @@ export const MiniCalendar = ({
 			setEventColors(newEventColors)
 		}
 	}, [selectedCalendarEvents])
-console.log('weeks',weeks)
+
 	return (
 		<table className={styles.miniCalendarTable}>
 			<thead>
@@ -322,7 +257,7 @@ console.log('weeks',weeks)
 								userSharedEvents?.filter((e) =>
 									e.sharedWith.some((id) => selectedCalendars.includes(id))
 								) || []
-							const filteredUserInvitations = [...userInvitations].filter(
+							const filteredUserInvitations = [...userInvitations || []]?.filter(
 								(inv) => {
 									if (selectedCalendarData.showDeniedEvents === true) {
 										return true
@@ -358,7 +293,6 @@ console.log('weeks',weeks)
 											handleDateTask(newDate)
 										}
 										if (fromPopup) {
-											console.log('dayObj',dayObj)
 											setSelectedDay({
 												day: dayObj.day,
 												month: dayObj.month,

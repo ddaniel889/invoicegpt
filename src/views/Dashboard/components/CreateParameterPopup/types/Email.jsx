@@ -14,14 +14,13 @@ const Email = ({
   editingInput,
   setEditingInput,
 }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
   const [emailInput, setEmailInput] = useState("");
 
   const handleModeChange = (mode) => {
     handleChange({ target: { name: 'mode', value: mode } });
   };
 
-  // Función para validar formato de email
   const isValidEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
@@ -30,7 +29,6 @@ const Email = ({
   const handleAddEmails = () => {
     if (!emailInput.trim()) return;
 
-    // Separar los correos por comas y limpiar espacios
     const emails = emailInput
       .split(',')
       .map(email => email.trim())
@@ -38,19 +36,15 @@ const Email = ({
 
     if (emails.length === 0) return;
 
-    // Obtener los emails existentes
     const existingEmails = parameterData.emails || [];
     
-    // Filtrar emails válidos y no duplicados
     const validNewEmails = emails
       .filter(email => {
-        // Validar formato de email
         if (!isValidEmail(email)) {
           console.warn(`Email inválido: ${email}`);
           return false;
         }
         
-        // Verificar si ya existe
         const alreadyExists = existingEmails.some(existing => 
           existing.email.toLowerCase() === email.toLowerCase()
         );
@@ -69,10 +63,8 @@ const Email = ({
       return;
     }
     
-    // Combinar emails existentes con nuevos emails válidos
     const updatedEmails = [...existingEmails, ...validNewEmails];
     
-    // Actualizar parameterData.emails
     handleChange({ 
       target: { 
         name: 'email', 
@@ -80,7 +72,6 @@ const Email = ({
       } 
     });
 
-    // Vaciar el campo de entrada
     setEmailInput("");
   };
 
@@ -104,7 +95,6 @@ const Email = ({
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-      {parameterData.mode === "basic" ? (
         <>
          <div className={styles.addEmailContainer}>
          <EditableField
@@ -131,25 +121,25 @@ const Email = ({
             father={"pricing"}
           />
         </>
-      ) : (
-        <div className={styles.corporateEmailContainer}>
-           <OptionsSwitchComponent
-                  border={"none"}
-                  marginLeft={"0"}
-                  isChecked={parameterData?.corporateEmailOnly || false}
-                  setIsChecked={(value) => {
-                    if(parameterData?.corporateEmailOnly){
-                      handleChange({ target: { name: 'corporateEmailOnly', value: false } })
-                    } else {
-                      handleChange({ target: { name: 'corporateEmailOnly', value: true } })
+        
+        {parameterData.mode !== "basic" && (
+          <div className={styles.corporateEmailContainer}>
+             <OptionsSwitchComponent
+                    border={"none"}
+                    marginLeft={"0"}
+                    isChecked={parameterData?.corporateEmailOnly || false}
+                    setIsChecked={(value) => {
+                      if(parameterData?.corporateEmailOnly){
+                        handleChange({ target: { name: 'corporateEmailOnly', value: false } })
+                      } else {
+                        handleChange({ target: { name: 'corporateEmailOnly', value: true } })
+                      }
+                      }
                     }
-                    // handleChange("corporateEmailOnly", value)
-                    }
-                  }
-                />
-                <p>{t("corporateEmailOnly")}</p>
-        </div>
-      )}
+                  />
+                  <p>{t("corporateEmailOnly")}</p>
+          </div>
+        )}
     </div>
   );
 };

@@ -9,6 +9,7 @@ import MentionInput from "../MentionInput/MentionInput";
 import { getVariable } from "../../../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { setShowModal } from "../../../../../../slices/userSlices";
+import RelationshipsFormulas from "../../../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas";
 
 const FiltersLabelOptionsTemplate = ({
   conditionOperator,
@@ -32,8 +33,8 @@ const FiltersLabelOptionsTemplate = ({
 
   const inputRef = useRef(null);
   useEffect(() => {
-    dispatch(getVariable({ type:'global',search:searchTerm}));
-  }, [dispatch,searchTerm]);
+    dispatch(getVariable({ type: 'global', search: searchTerm }));
+  }, [dispatch, searchTerm]);
 
   const variables = useSelector((state) => state.variables.variables);
 
@@ -159,7 +160,7 @@ const FiltersLabelOptionsTemplate = ({
 
   const combinedMentionOptions = [
     ...(configuration?.labels?.[index]?.conditions || []),
-  
+
     ...(selectedAutomates || []).flatMap(automate =>
       (automate.labels || []).flatMap(filter =>
         Array.isArray(filter.conditions) ? filter.conditions : []
@@ -171,100 +172,100 @@ const FiltersLabelOptionsTemplate = ({
       {optionsSecond === "carrusel" ? (
         <div className={styles.carouselContainer} ref={carouselRef}>
           <div className={styles.inputVariablesContainer}>
-          <div className={styles.inputWrapper}>
-            <SearchGray />
-            <input
-              ref={inputRef}
-              className={styles.carouselInput}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onFocus={() => setShowCarousel(true)}
-              placeholder={t("searchVariable")}
-            />
-            <FaChevronDown
-              className={styles.chevronIcon}
-              style={{
-                transform: showCarousel ? "rotate(180deg)" : "",
-                transition: "transform 0.3s ease-in-out",
-              }}
-            />
-          </div>
-
-          {showCarousel && (
-            <div className={styles.variablesContainer} ref={popupRef}>
-              {variables.data.length > 0 ? (
-                variables.data.map((variable) => (
-                  <div
-                    key={variable.id || variable.title}
-                    className={styles.variablesContent}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={
-                        configuration?.labels?.[index]?.filters?.[
-                          filterIndex
-                        ]?.variables?.some((v) => v._id === variable._id) ||
-                        false
-                      }
-                      onChange={() =>{
-                        handleConfigurationChange(
-                          "variables",
-                          variable,
-                          index,
-                          filterIndex
-                        )
-                        setShowCarousel(false)
-                      }}
-                    />
-
-                    <div>
-                      <p>
-                        {variable.title} <span>{variable.type || "name"}</span>
-                      </p>
-                      <span>{variable.description}</span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div>{t("noResultsInVariableAutomates")}</div>
-              )}
+            <div className={styles.inputWrapper}>
+              <SearchGray />
+              <input
+                ref={inputRef}
+                className={styles.carouselInput}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onFocus={() => setShowCarousel(true)}
+                placeholder={t("searchVariable")}
+              />
+              <FaChevronDown
+                className={styles.chevronIcon}
+                style={{
+                  transform: showCarousel ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                }}
+              />
             </div>
-          )}
+
+            {showCarousel && (
+              <div className={styles.variablesContainer} ref={popupRef}>
+                {variables.data.length > 0 ? (
+                  variables.data.map((variable) => (
+                    <div
+                      key={variable.id || variable.title}
+                      className={styles.variablesContent}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={
+                          configuration?.labels?.[index]?.filters?.[
+                            filterIndex
+                          ]?.variables?.some((v) => v._id === variable._id) ||
+                          false
+                        }
+                        onChange={() => {
+                          handleConfigurationChange(
+                            "variables",
+                            variable,
+                            index,
+                            filterIndex
+                          )
+                          setShowCarousel(false)
+                        }}
+                      />
+
+                      <div>
+                        <p>
+                          {variable.title} <span>{variable.type || "name"}</span>
+                        </p>
+                        <span>{variable.description}</span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div>{t("noResultsInVariableAutomates")}</div>
+                )}
+              </div>
+            )}
           </div>
-          
+
           {(
             configuration.labels?.[index]?.filters?.[filterIndex]?.variables ||
             []
           ).map((variable) => (
             <div
-            key={variable.id || variable.title}
-            className={styles.variablesContent}
-          >
-            <input
-              type="checkbox"
-              checked={
-                configuration?.labels?.[index]?.filters?.[
-                  filterIndex
-                ]?.variables?.some((v) => v._id === variable._id) ||
-                false
-              }
-              onChange={() =>
-                handleConfigurationChange(
-                  "variables",
-                  variable,
-                  index,
-                  filterIndex
-                )
-              }
-            />
+              key={variable.id || variable.title}
+              className={styles.variablesContent}
+            >
+              <input
+                type="checkbox"
+                checked={
+                  configuration?.labels?.[index]?.filters?.[
+                    filterIndex
+                  ]?.variables?.some((v) => v._id === variable._id) ||
+                  false
+                }
+                onChange={() =>
+                  handleConfigurationChange(
+                    "variables",
+                    variable,
+                    index,
+                    filterIndex
+                  )
+                }
+              />
 
-            <div>
-              <p>
-                {variable.title} <span>{variable.type || "name"}</span>
-              </p>
-              <span>{variable.description}</span>
+              <div>
+                <p>
+                  {variable.title} <span>{variable.type || "name"}</span>
+                </p>
+                <span>{variable.description}</span>
+              </div>
             </div>
-          </div>
           ))}
 
           <button
@@ -278,33 +279,14 @@ const FiltersLabelOptionsTemplate = ({
           </button>
         </div>
       ) : (
-        <CustomDropdown
-          editable={true}
-          editing={true}
-          options={optionsSecond}
-          selectedOption={conditionOperator}
-          setSelectedOption={setConditionOperator}
-          customStyles={styles.transparentBG}
-          formAutomateContainerRef={formAutomateContainerRef}
-        />
-      )}
-      <MentionInput
-        mentionOptions={combinedMentionOptions || []}
-        textConfiguration={
-          configuration?.labels?.[index]?.filters[filterIndex].labels || ""
-        }
+        <></>
         
-        textPlain={
-          configuration?.labels?.[index]?.filters?.[filterIndex]
-            .plainTextLabels || ""
-        }
-        onTextChange={(text) =>
-          handleConfigurationChange("labels", text, index, filterIndex)
-        }
-        onPlainTextChange={(text) =>
-          handleConfigurationChange("plainTextLabels", text, index, filterIndex)
-        }
-      />
+      )}
+
+      <RelationshipsFormulas parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} handleChange={(name, text) =>
+        handleConfigurationChange(name, text, index, filterIndex)} maxLevels={99} />
+
+
     </div>
   );
 };

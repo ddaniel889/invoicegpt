@@ -1,4 +1,5 @@
 import styles from './index.module.css'
+import { useState, useMemo } from 'react'
 
 
 
@@ -101,7 +102,9 @@ import { ReactComponent as IconBrackets } from './assets/icon-brackets.svg'
 import { ReactComponent as IconAutomate } from './assets/icon-automate.svg'
 
 
-const ActionsView = ({setFilteredScrapActions}) => {
+const ActionsView = ({ onActionSelect, onClose }) => {
+
+    const [searchTerm, setSearchTerm] = useState('')
 
     const actions = [{
         icon: <IconNavegacion />,
@@ -237,30 +240,72 @@ const ActionsView = ({setFilteredScrapActions}) => {
         }]
     }]
 
+    const filteredActions = useMemo(() => {
+        if (!searchTerm.trim()) {
+            return actions
+        }
 
-    const handleAddAction = (action) => {
-        setFilteredScrapActions((prev) => [...prev, {
-            id: 1,
-            icon: action.icon,
-            name: action.name,
-            description: action.description,
-            actions: action.actions,
-            data: [],
-            time: 'Hace 1 min',
-        }])
+        const searchLower = searchTerm.toLowerCase()
+        
+        return actions.filter(category => {
+           
+            const categoryMatch = category.name.toLowerCase().includes(searchLower) ||
+                                category.description.toLowerCase().includes(searchLower)
+            
+           
+            const actionsMatch = category.actions.some(action => 
+                action.name.toLowerCase().includes(searchLower) ||
+                action.description.toLowerCase().includes(searchLower)
+            )
+            
+            return categoryMatch || actionsMatch
+        }).map(category => {
+           
+            if (category.name.toLowerCase().includes(searchLower) ||
+                category.description.toLowerCase().includes(searchLower)) {
+                return category
+            } else {
+                return {
+                    ...category,
+                    actions: category.actions.filter(action =>
+                        action.name.toLowerCase().includes(searchLower) ||
+                        action.description.toLowerCase().includes(searchLower)
+                    )
+                }
+            }
+        }).filter(category => category.actions.length > 0)
+    }, [searchTerm, actions])
+
+   
+    const handleActionSelect = (action) => {
+        if (onActionSelect) {
+            onActionSelect('action', action);
+        }
+    };
+
+   
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value)
     }
 
     return (
         <div className={styles.container}>
         <div className={styles.search}>
-            <div>
+            <div className={styles.icon}>
                 <IconSearch />
             </div>
-            <input type="text" placeholder="Buscar..." />
-            <div>/</div>
+            <input 
+                type="text" 
+                placeholder="Buscar..." 
+                value={searchTerm}
+                onChange={handleSearchChange}
+            />
+            <div className={styles.button}>
+                /
+            </div>
         </div>
         <ul className={styles.actions}>
-            {actions.map((action) => (
+            {filteredActions.map((action) => (
                 <li 
                 key={action.name}
                
@@ -282,7 +327,9 @@ const ActionsView = ({setFilteredScrapActions}) => {
                         {action?.actions?.map((ac) => (
                             <li 
                             key={ac.name}  
-                            onClick={() => handleAddAction(ac)}
+                            onClick={() => handleActionSelect(ac)}
+                            style={{ cursor: 'pointer' }}
+                            title="Haz clic para seleccionar esta acción"
                             >
                                 <div className={styles.icon}>
                                     {ac.icon}
@@ -292,7 +339,6 @@ const ActionsView = ({setFilteredScrapActions}) => {
                                         {ac.name}
                                     </b>
                                     <p>
-                                        
                                         {ac.description}
                                     </p>
                                 </div>

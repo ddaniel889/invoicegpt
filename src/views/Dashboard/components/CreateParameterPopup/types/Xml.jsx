@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import CodeEditor from '../../CodeEditor/CodeEditor'
 
 const Xml = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
     const fileInputRef = useRef(null);
 
     const handleModeChange = (mode) => {
@@ -30,7 +30,7 @@ const Xml = ({parameterData, handleChange}) => {
    selectedMode={parameterData.mode}
    onModeChange={handleModeChange}
  />
- {parameterData.mode === "basic" ? (
+ 
    <div>
      <input
        type="file"
@@ -43,7 +43,7 @@ const Xml = ({parameterData, handleChange}) => {
        {parameterData.xmlFile ? parameterData.xmlFile.name : t('uploadXMLFile')}
      </Button>
    </div>
-   ) : (
+   {parameterData.mode !== "basic" && (
  <CodeEditor/>
  )}
 </div>

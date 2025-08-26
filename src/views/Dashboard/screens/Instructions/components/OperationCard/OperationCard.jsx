@@ -5,15 +5,11 @@ const OperationCard = ({ operator }) => {
   const [isDragging, setIsDragging] = React.useState(false);
 
   const handleDragStart = (event) => {
-    console.log('Drag start triggered for operator:', operator.title);
     setIsDragging(true);
     event.dataTransfer.setData('application/reactflow', 'operator');
     event.dataTransfer.setData('application/operator', JSON.stringify(operator));
     event.dataTransfer.effectAllowed = 'move';
-    console.log('Drag data set:', {
-      type: 'operator',
-      operator: operator
-    });
+
   };
 
   const handleDragEnd = () => {

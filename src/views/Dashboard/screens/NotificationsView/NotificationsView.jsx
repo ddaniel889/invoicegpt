@@ -1,5 +1,4 @@
 
-// import { updateNotificationDB } from "../../../../utils/notification";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -84,7 +83,6 @@ const NotificationsView = () => {
       ...prev,
       [id]: !prev[id],
     }));
-    // await updateNotificationDB(notification?._id);
 
   };
 

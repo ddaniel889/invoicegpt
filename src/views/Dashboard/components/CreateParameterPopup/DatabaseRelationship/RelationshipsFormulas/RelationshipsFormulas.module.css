@@ -372,4 +372,6 @@
 .selectedOptionContainer{
   position: absolute;
   background-color: #fff;
+  height: 300px;
+  overflow-y: auto;
 }

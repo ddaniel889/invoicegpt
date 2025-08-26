@@ -14,7 +14,7 @@ import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
-import  IconWorkspace from "../../assets/icon-workspace.svg";
+import IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
 
 import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
@@ -67,22 +67,22 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { 
-  createVariable, 
-  getTableDataFiltered, 
-  getTables, 
-  getVariable, 
-  selectedWorkspaceUserId, 
+import {
+  createVariable,
+  getTableDataFiltered,
+  getTables,
+  getVariable,
+  selectedWorkspaceUserId,
   updateAccount,
-  createTable, 
-  saveSearchHistory, 
-  getSearchHistory, 
-  SearchHistoryInput, 
-  getTablesWithCounts 
+  createTable,
+  saveSearchHistory,
+  getSearchHistory,
+  SearchHistoryInput,
+  getTablesWithCounts
 } from "../../../../actions/user";
 
 import {
-  getAllNotifications, 
+  getAllNotifications,
 } from "../../../../actions/notifications";
 
 import AudioWaves from "../AudioWaves/AudioWaves";
@@ -111,7 +111,7 @@ import NewDocument from "../NewDocument/NewDocument.jsx";
 
 
 
-const NavbarAdmin = ({ fromPath,  setFromPath = () => { }, setIsOpenSidebar, setActiveFileExplore, } ) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setActiveFileExplore, }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -123,13 +123,12 @@ const NavbarAdmin = ({ fromPath,  setFromPath = () => { }, setIsOpenSidebar, set
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
-const [isMenuOpen2, setIsMenuOpen2] = useState(false);
-  
+  const [isMenuOpen2, setIsMenuOpen2] = useState(false);
+
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
 
-  // const [selectedAgent, setSelectedAgent] = useState({});
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -342,34 +341,32 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
   const showModal = useSelector((state) => state.user.showModal);
 
-  const { 
-    paramModal, 
-    user, 
-    // showNotification, 
-    showAutomation, 
+  const {
+    paramModal,
+    user,
+    showAutomation,
     isWorkBackend,
-    typeContentAutomateSlice, 
-    selectedAutomationDataSlice, 
-    roleAutomateSlice, 
+    typeContentAutomateSlice,
+    selectedAutomationDataSlice,
+    roleAutomateSlice,
     selectedAutomateToDeleteSlice,
-    globalSearch, 
-    tables, 
-    tableDataMap, 
-    assetsTable, 
-    contactsTable, 
+    globalSearch,
+    tables,
+    tableDataMap,
+    assetsTable,
+    contactsTable,
     docsTable,
-    tablesFiltered 
+    tablesFiltered
   } = useSelector((state) => state.user, shallowEqual);
 
 
-  const  {
+  const {
     showNotification,
   } = useSelector((state) => state.notifications, shallowEqual);
 
-    // console.log('tableDataMap NavbarAdmin', tableDataMap)
 
   useEffect(() => {
-    dispatch(getTables({search: globalSearch}))
+    dispatch(getTables({ search: globalSearch }))
   }, [globalSearch])
 
   const [isHoverMixedTable, setIsHoverMixedTable] = useState(false);
@@ -383,28 +380,15 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
   }, [showModal])
 
-  //   useEffect(() => {
-
-  //     dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
-  //   }, [user])
 
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
 
-  // useEffect(() => {
-  //   const getWorkspaces = async () => {
-  //     await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
-
-
-  // const { theme } = useSelector((state) => state.theme);
-  // const { t } = useTranslation("navbarAdmin");
-  // console.log('viendo los datos del user', user)
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
       await dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
-      // dispatch(selectedWorkspaceUserId({ workspaceId: user?.selectedworkspace }));
       await dispatch(getSelectedWorkspace())
 
     };
@@ -466,7 +450,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
 
   useEffect(() => {
-    console.log('roleAutomateSlice', roleAutomateSlice)
     roleAutomateSlice && setRoleAutomate(roleAutomateSlice)
   }, [roleAutomateSlice])
 
@@ -513,14 +496,12 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
     const timer = setTimeout(() => {
       if (clickCount === 0) {
-        // Single click - open profile settings
         if (showModal !== 'profileSetting') {
           dispatch(setShowModal('profileSetting'));
         } else {
           dispatch(setShowModal(false));
         }
       } else {
-        // Double click - navigate to /admin/home
         navigate("/admin/home");
       }
       setClickCount(0);
@@ -528,9 +509,8 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
     setClickTimer(timer);
   };
-  const [GlobalSearchValidate,setGlobalSearchValidate] = useState(false);
+  const [GlobalSearchValidate, setGlobalSearchValidate] = useState(false);
   const handleClickRole = (e) => {
-    console.log('esto es handleClickRole', handleClickRole)
     e.stopPropagation();
 
     if (user.role == "superadmin" || user.role == "admin") {
@@ -669,7 +649,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   } = useColors();
 
 
-  // const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
@@ -718,12 +697,13 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
 
   useEffect(() => {
-    dispatch(
-      getAgentById({
-        idSelectedAgent: agentId,
-      })
-    );
-
+    if (agentId) {
+      dispatch(
+        getAgentById({
+          idSelectedAgent: agentId,
+        })
+      );
+    }
 
   }, [agentId]);
 
@@ -733,7 +713,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-      // alert("Tu navegador no soporta reconocimiento de voz");
       return;
     }
 
@@ -748,14 +727,12 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
       let final = "";
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
-          console.log('event.results[i][0].transcript', event.results[i][0].transcript)
           final += event.results[i][0].transcript;
         } else {
           interimTranscript += event.results[i][0].transcript;
         }
       }
       if (final) {
-        console.log('final', final)
         setFinalTranscript((prev) => {
           const updated = prev + final;
           finalTranscriptRef.current = updated;
@@ -788,29 +765,26 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   }, [selectedAgent]);
 
   const sendTranscriptIfReady = () => {
-   
+
     const transcript = finalTranscriptRef.current.trim();
-   
+
     if (!transcript) {
       return
     }
 
-    if (selectedAgent&&selectedAgent?._id) {
-      console.log('si hay agenteeee')
+    if (selectedAgent && selectedAgent?._id) {
       const navigationState = {
         rowId: transcript,
         selectedAgentState: selectedAgent,
       };
-      
-      
+
+
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: navigationState,
       });
       setFinalTranscript("");
       finalTranscriptRef.current = "";
     } else {
-      console.log('no hay agenteeee')
-      // setShowSelectAgent(true);
       dispatch(setShowModal('selectAgent'))
     }
   };
@@ -936,35 +910,34 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   const stored = localStorage.getItem('messageChatView');
   const [lastSentMessage, setLastSentMessage] = useState([]);
 
- const handleSendMessage = async (message) => {
-  // Validar que el mensaje no esté vacío
-  const messageObject = {
-    text: message.trim(),
-  };
-  dispatch(saveSearchHistory(message))
-
-  if (selectedAgent?._id) {
-    const navigationState = {
-      rowId: messageObject.text,
-      selectedAgentState: selectedAgent,
+  const handleSendMessage = async (message) => {
+    const messageObject = {
+      text: message.trim(),
     };
+    dispatch(saveSearchHistory(message))
 
-    navigate(`/admin/chat/${selectedAgent._id}`, {
-      state: navigationState,
-    });
+    if (selectedAgent?._id) {
+      const navigationState = {
+        rowId: messageObject.text,
+        selectedAgentState: selectedAgent,
+      };
 
-    setFinalTranscript("");
-    finalTranscriptRef.current = "";
-    dispatch(setGlobalSearch(""));
-    setIsFocus(false);
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: navigationState,
+      });
 
-    setIsMenuOpen2(false)
-  } else {
-    setIsMenuOpen2(false)
-    setIsFocus(false);
-    dispatch(setShowModal('selectAgent'));
-  }
-};
+      setFinalTranscript("");
+      finalTranscriptRef.current = "";
+      dispatch(setGlobalSearch(""));
+      setIsFocus(false);
+
+      setIsMenuOpen2(false)
+    } else {
+      setIsMenuOpen2(false)
+      setIsFocus(false);
+      dispatch(setShowModal('selectAgent'));
+    }
+  };
   useEffect(() => {
     if (showModal === 'profileSetting') {
       setIsMenuOpen(true);
@@ -1046,7 +1019,7 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
 
-        e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
+        e.preventDefault(); 
         dispatch(setShowModal('profileSetting'));
 
         return;
@@ -1054,8 +1027,8 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
       if (e.shiftKey) {
         if (e.key.toLowerCase() == "/") {
-          e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
-          e.stopPropagation(); // Detener la propagación del evento
+          e.preventDefault(); 
+          e.stopPropagation(); 
           globalSearchRef.current.focus()
           setIsFocus(true)
 
@@ -1085,9 +1058,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
           case 'j':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + J")?.action();
-            // setIsMenuOpen(false);
-            // dispatch(setShowModal(false))
-
 
             break;
         }
@@ -1096,11 +1066,7 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
-
-        // setIsMenuOpen(false);
         if (showModal == "profileSetting") dispatch(setShowModal(false))
-
-
       }
     };
 
@@ -1116,10 +1082,7 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Control') {
-        console.log('Control')
-        // setIsOpen(true);
         dispatch(setShowModal('floatingMenu'))
-        // dispatch(setShowModal('marketplace'))
         return;
       }
 
@@ -1127,19 +1090,16 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
         switch (e.key.toLowerCase()) {
           case 'a':
             e.preventDefault();
-            console.log('entra aca al control + c')
             setModalOpen(true)
 
             break;
           case 'c':
             e.preventDefault();
-            console.log('entra aca al control + c')
             setModalOpen(true)
 
             break;
           case 'd':
             e.preventDefault();
-            console.log('entra aca al control + c')
             setModalOpen(true)
 
             break;
@@ -1153,7 +1113,6 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
 
       if (e.key === 'Control') {
         if (showModal == "floatingMenu") {
-          // setIsOpen(false);
           dispatch(setShowModal(false))
         }
       }
@@ -1180,32 +1139,32 @@ const [isMenuOpen2, setIsMenuOpen2] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
 
-  const  handleSearchHistorial = async () => {
+  const handleSearchHistorial = async () => {
     const resp = await dispatch(SearchHistoryInput())
     setLastSentMessage(resp?.payload);
   }
 
-useEffect(() => {
-  function handleClickOutside(event) {
-    if (
-      globalSearchRef.current &&
-      menuRef.current &&
-      categoryRef.current &&
-      !globalSearchRef.current.contains(event.target) &&
-      !menuRef.current.contains(event.target) &&
-      !categoryRef.current.contains(event.target)
-    ) {
-      
-      setIsFocus(false);
-      setIsMenuOpen2(false);
-    }
-  }
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        globalSearchRef.current &&
+        menuRef.current &&
+        categoryRef.current &&
+        !globalSearchRef.current.contains(event.target) &&
+        !menuRef.current.contains(event.target) &&
+        !categoryRef.current.contains(event.target)
+      ) {
 
-  document.addEventListener('mousedown', handleClickOutside);
-  return () => {
-    document.removeEventListener('mousedown', handleClickOutside);
-  };
-}, []);
+        setIsFocus(false);
+        setIsMenuOpen2(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
   const filteredMenuOptions = menuOptions.filter((item) => {
     if (!searchTerm.trim()) return true;
 
@@ -1266,8 +1225,7 @@ useEffect(() => {
         }
         if (tables.length > 0) {
           for (let table of tables) {
-         const res = await dispatch(getTableDataFiltered({ tableId: table._id }));
-        //  console.log('res getTableDataFiltered NavbarAdmin', res)
+            const res = await dispatch(getTableDataFiltered({ tableId: table._id }));
           }
         }
       }
@@ -1288,7 +1246,6 @@ useEffect(() => {
       if (tables.length > 0) {
         for (let table of tables) {
           const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
-          // console.log('res getTableDataFiltered NavbarAdmin', res)
         }
       }
     }
@@ -1298,21 +1255,19 @@ useEffect(() => {
   }, [globalSearch, workspaceSelected])
   const clickTimeout = useRef(null);
 
-  // Función para extraer el nombre después de /admin/ en la URL
   const getCurrentSection = () => {
     const pathSegments = location.pathname.split('/');
     const adminIndex = pathSegments.findIndex(segment => segment === 'admin');
-    
+
     if (adminIndex !== -1 && adminIndex + 1 < pathSegments.length) {
       return pathSegments[adminIndex + 1];
     }
-    
-    return null; // Retorna null si no hay nada después de /admin/
+
+    return null; 
   };
 
   useEffect(() => {
     setSelectedLocationNew(workspaceSelected?._id + "/")
-    console.log('workspaceSelected',workspaceSelected)
   }, [workspaceSelected])
 
 
@@ -1350,47 +1305,47 @@ useEffect(() => {
           <div className={styles.mixedTableContent}>
             <div className={styles.mixedTableContentButtons}>
               <button onClick={async () => {
-                                  await dispatch(
-                                    createTable({ headers:   [
-                                        {
-                                          "title": "parameter 1",
-                                          "key": "parameter 1",
-                                          "label": "parameter 1",
-                                          "type": "",
-                                          "selected": false,
-                                          "editing": false
-                                        }
-                                      ],
-                                       name: "newTable",
-                                        type: "blank", 
-                                        color: "black", 
-                                        selectedTags: [],
-                                         userEmail: user.email, 
-                                         activateAlerts: false,
-                                         accessPermitType: "public",
-                                         selectedColumnOption: "none",
-                                         tags: [] })
-                                  );
-                                  let tables = [];
-                            
-                                  const res = await dispatch(getTables());
-                                  if (res.payload?.tables) {
-                                    console.log("res.payload.tables", res.payload.tables)
-                                    tables = res.payload.tables;
-                                  }
-                                  console.log("tables", tables);
-                            
-                                if (tables.length > 0) {
-                                  for (let table of tables) {
-                                    await dispatch(
-                                      getTableDataFiltered({
-                                        tableId: table._id,
-                                      })
-                                    );
-                                  }
-                                }
-                                await dispatch(getTablesWithCounts())
-                        }}>
+                await dispatch(
+                  createTable({
+                    headers: [
+                      {
+                        "title": "parameter 1",
+                        "key": "parameter 1",
+                        "label": "parameter 1",
+                        "type": "",
+                        "selected": false,
+                        "editing": false
+                      }
+                    ],
+                    name: "newTable",
+                    type: "blank",
+                    color: "black",
+                    selectedTags: [],
+                    userEmail: user.email,
+                    activateAlerts: false,
+                    accessPermitType: "public",
+                    selectedColumnOption: "none",
+                    tags: []
+                  })
+                );
+                let tables = [];
+
+                const res = await dispatch(getTables());
+                if (res.payload?.tables) {
+                  tables = res.payload.tables;
+                }
+
+                if (tables.length > 0) {
+                  for (let table of tables) {
+                    await dispatch(
+                      getTableDataFiltered({
+                        tableId: table._id,
+                      })
+                    );
+                  }
+                }
+                await dispatch(getTablesWithCounts())
+              }}>
                 Button Ai
               </button>
               <button className={styles.mixedTableContentButtonAi}>
@@ -1424,7 +1379,6 @@ useEffect(() => {
               <div className={styles.workspaceContainer}>
                 <div className={styles.workspaceImage}>
                   <img src={workspaceSelected?.image || IconWorkspace} alt="" />
-                  {/* <IconWorkspace /> */}
                 </div>
                 <b>
                   {workspaceSelected?.title || 'FacturaGPT'}
@@ -1534,44 +1488,44 @@ useEffect(() => {
                   </React.Fragment>
                 </div>
               </div>
-            
-            {globalSearch.length > 0 || lastSentMessage && lastSentMessage.length > 0 && (
-              <ul key="suggested-messages">
-                <h4>{t('suggested')}</h4>
-                
-                          {lastSentMessage.length > 0 ? (
-                            lastSentMessage.toReversed().map((msg, index) => (
-                              <li className={styles.NavarSearchExpandItem} key="last-sent-message">
-                              <div
-                                className={styles.NavarSearchExpandItemContent}
-                                onClick={(e) => {
-                                  
-                                  setGlobalSearchValidate(true)
-                                  e.preventDefault();
-                                    handleSendMessage(msg.data);
-                                }}
-                                style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }} // Hace claro que es clickeable
-                                role="button"
-                                tabIndex={0}
-                              >
-                                <div className={styles.NavarSearchExpandItemIcon}>
-                                  <IconSearch />
-                                </div>
-                                <div className={styles.NavarSearchExpandItemContentText} style={{alignItems: 'baseline'}}>
-                                  
-                                  <p className={styles.NavarSearchExpandItemContentTextDescription}>
-                                    {msg.data}
-                                  </p>
-                                </div>
-                              </div>
-                            </li>
 
-                            ))
-                          ) : (
-                            <p>No hay mensajes.</p>
-                          )}
-              </ul>
-            )}
+              {globalSearch.length > 0 || lastSentMessage && lastSentMessage.length > 0 && (
+                <ul key="suggested-messages">
+                  <h4>{t('suggested')}</h4>
+
+                  {lastSentMessage.length > 0 ? (
+                    lastSentMessage.toReversed().map((msg, index) => (
+                      <li className={styles.NavarSearchExpandItem} key="last-sent-message">
+                        <div
+                          className={styles.NavarSearchExpandItemContent}
+                          onClick={(e) => {
+
+                            setGlobalSearchValidate(true)
+                            e.preventDefault();
+                            handleSendMessage(msg.data);
+                          }}
+                          style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
+                          role="button"
+                          tabIndex={0}
+                        >
+                          <div className={styles.NavarSearchExpandItemIcon}>
+                            <IconSearch />
+                          </div>
+                          <div className={styles.NavarSearchExpandItemContentText} style={{ alignItems: 'baseline' }}>
+
+                            <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                              {msg.data}
+                            </p>
+                          </div>
+                        </div>
+                      </li>
+
+                    ))
+                  ) : (
+                    <p>No hay mensajes.</p>
+                  )}
+                </ul>
+              )}
               {assetsTable.length > 0 && (selected == 1 || selected == 2) && (
                 <ul>
                   <h4>{t('assets')}</h4>
@@ -1581,11 +1535,9 @@ useEffect(() => {
                       className={styles.NavarSearchExpandItem}
                     >
                       <div className={styles.NavarSearchExpandItemContent} onClick={() => {
-                            // dispatch(setAsset(item));
-                            console.log('getCurrentSection', getCurrentSection())
-                            dispatch(setFatherNewAsset(getCurrentSection()))
-                            navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
-                            dispatch(setGlobalSearch(""))
+                        dispatch(setFatherNewAsset(getCurrentSection()))
+                        navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
+                        dispatch(setGlobalSearch(""))
                       }}>
                         <div className={`${styles.NavarSearchExpandItemIcon}`} >
                           <ProfileModalTemplate
@@ -1623,10 +1575,9 @@ useEffect(() => {
                       className={styles.NavarSearchExpandItem}
                     >
                       <div className={styles.NavarSearchExpandItemContent} onClick={() => {
-                            // dispatch(setContact(item));
-                            dispatch(setFatherNewContact(getCurrentSection()))
-                            navigate(`/admin/contacts/${item._id}`, { state: { backgroundLocation: location } });
-                            dispatch(setGlobalSearch(""))
+                        dispatch(setFatherNewContact(getCurrentSection()))
+                        navigate(`/admin/contacts/${item._id}`, { state: { backgroundLocation: location } });
+                        dispatch(setGlobalSearch(""))
                       }}>
                         <div className={`${styles.NavarSearchExpandItemIcon} ${styles.darkColor}`}>
                           <ProfileModalTemplate
@@ -1665,9 +1616,9 @@ useEffect(() => {
                       className={styles.NavarSearchExpandItem}
                     >
                       <div className={styles.NavarSearchExpandItemContent} onClick={() => {
-                            dispatch(setFatherNewBill(getCurrentSection()))
-                            navigate(`/admin/docs/${undefined}/${item._id}`);
-                            dispatch(setGlobalSearch(""))
+                        dispatch(setFatherNewBill(getCurrentSection()))
+                        navigate(`/admin/docs/${undefined}/${item._id}`);
+                        dispatch(setGlobalSearch(""))
                       }}>
                         <div className={styles.NavarSearchExpandItemIcon}>
                           {item.icon}
@@ -1682,7 +1633,7 @@ useEffect(() => {
                   ))}
                 </ul>
               )}
-               {tablesFiltered.length > 0 && (selected == 1 || selected == 4) && (
+              {tablesFiltered.length > 0 && (selected == 1 || selected == 4) && (
                 <ul>
                   <h4>{t('otherTables')}</h4>
                   {tablesFiltered.map((item, index) => (
@@ -1778,7 +1729,7 @@ useEffect(() => {
               </a>
             </HelpPopup>
 
-         
+
             <HelpPopup helpId="1-1">
               <a
                 onClick={() => {
@@ -1796,17 +1747,17 @@ useEffect(() => {
             </HelpPopup>
             {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
               <HelpPopup helpId="1-7">
-              <a
-                href="#!"
-                onClick={handleClick}
+                <a
+                  href="#!"
+                  onClick={handleClick}
 
-                onMouseLeave={() => {
-                  if (voiceChat) startCountdown();
-                }}
-                onMouseEnter={cancelCountdown}
-                className={voiceChat ? "active" : ""}
-                data-tooltip="Voice Chat"
-                style={{ cursor: "pointer" }}
+                  onMouseLeave={() => {
+                    if (voiceChat) startCountdown();
+                  }}
+                  onMouseEnter={cancelCountdown}
+                  className={voiceChat ? "active" : ""}
+                  data-tooltip="Voice Chat"
+                  style={{ cursor: "pointer" }}
                 >
                   <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
                   {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
@@ -1852,58 +1803,57 @@ useEffect(() => {
                 onClick={handleProfileClick}
                 className={styles.profileContainer}
               >
-              <div className={styles.profileText}>
-                {user?.nombre?.length >= 23 && (
-                  <a style={{ width: "auto", fontSize: "15px" }} 
-                className={styles.pWithTooltip} 
-                data-tooltip={user?.nombre} 
-                onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
-                </a>)}
-                {user?.nombre?.length <= 22 && (
-                  <a 
-                  className={styles.pWithTooltip} 
-                  data-tooltip={user?.nombre} 
-                  onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
-                  </a>
+                <div className={styles.profileText}>
+                  {user?.nombre?.length >= 23 && (
+                    <a style={{ width: "auto", fontSize: "15px" }}
+                      className={styles.pWithTooltip}
+                      data-tooltip={user?.nombre}
+                      onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
+                    </a>)}
+                  {user?.nombre?.length <= 22 && (
+                    <a
+                      className={styles.pWithTooltip}
+                      data-tooltip={user?.nombre}
+                      onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
+                    </a>
                   )}
-                <div onClick={(e) => {
-                  console.log('Span clicked');
-                  e.preventDefault();
-                  e.stopPropagation()
-                  handleClickRole(e)
-                }}
-                  style={{ marginTop: "-8px", marginBottom: "8px", fontSize: "12px" }}
-                >
-                  {(user?.role === "superadmin" && isWorkBackend) && (
-                    <>
-                      👑
-                    </>
-                  )}
+                  <div onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation()
+                    handleClickRole(e)
+                  }}
+                    style={{ marginTop: "-8px", marginBottom: "8px", fontSize: "12px" }}
+                  >
+                    {(user?.role === "superadmin" && isWorkBackend) && (
+                      <>
+                        👑
+                      </>
+                    )}
 
-                  {user?.role || t("noFound")}
+                    {user?.role || t("noFound")}
+                  </div>
+                </div>
+
+                <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
+                  {user?.profileImage && !imageError ? (
+                    <img
+                      className={styles.profileImage}
+                      src={user.profileImage}
+                      onError={() => setImageError(true)}
+                    />
+                  ) : (
+                    <div className={styles.initials}>
+                      {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
+
+                      {elapsedTime > 0 && location.pathname !== '/admin/home' && (
+                        <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
+                          {formatTime(elapsedTime)}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
-
-              <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
-                {user?.profileImage && !imageError ? (
-                  <img
-                    className={styles.profileImage}
-                    src={user.profileImage}
-                    onError={() => setImageError(true)}
-                  />
-                ) : (
-                  <div className={styles.initials}>
-                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
-
-                    {elapsedTime > 0 && location.pathname !== '/admin/home' && (
-                      <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
-                        {formatTime(elapsedTime)}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
             </HelpPopup>
           </div>
 
@@ -1938,7 +1888,6 @@ useEffect(() => {
               setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
               secondaryColor={secondaryColor}
-              // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
@@ -1967,16 +1916,6 @@ useEffect(() => {
         </ModalBlackBgTemplate>
       )}
 
-      {/* {showWorkspace && (
-        <NewWorkspace
-          setShowWorkspace={setShowWorkspace}
-          setShowInviteToWorkspace={setShowInviteToWorkspace}
-          setNewWorkspace={setNewWorkspace}
-          newWorkspace={newWorkspace}
-          setWorkspaceData={setWorkspaceData}
-          workspaceData={workspaceData}
-        />
-      )} */}
 
       {showInviteToWorkspace && (
         <InviteToWorkspace
@@ -2087,7 +2026,6 @@ useEffect(() => {
           color={presetColors[presetColors.length - 1]}
           setColor={
             (tempColor) => {
-              console.log("jjj Color selected:", tempColor);
               dispatch(setThemeColor(tempColor))
               if (!presetColors.includes(tempColor)) {
                 setPresetColors([...presetColors, tempColor]);
@@ -2240,7 +2178,7 @@ useEffect(() => {
       )}
 
 
- 
+
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
@@ -2250,7 +2188,6 @@ useEffect(() => {
           type={typeContentAutomate}
           isAnimating={isAnimating}
           selectedAgent={selectedAgent}
-          // setSelectedAgent={setSelectedAgent}
           showSelectAgent={showSelectAgent}
           setShowSelectAgent={setShowSelectAgent}
           typeVariableModal={typeVariableModal}
@@ -2298,7 +2235,7 @@ useEffect(() => {
           setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
-       {showModal == 'newDocument' && (
+      {showModal == 'newDocument' && (
         <NewDocument
           setIsOpenSidebar={setIsOpenSidebar}
           setActiveFileExplore={setActiveFileExplore}

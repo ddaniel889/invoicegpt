@@ -19,7 +19,6 @@ const StatCard = ({ id, title, value, subtitle, color, border, container, end, m
                     {id === 'total-gastos' && <IconArrowDown />}
                     {id === 'balance-total' && <IconInfo
                         onMouseEnter={() => setShowModal(true)}
-                        // onMouseLeave={() => setShowModal(false)}
                     />}
                     {value}
                 </div>

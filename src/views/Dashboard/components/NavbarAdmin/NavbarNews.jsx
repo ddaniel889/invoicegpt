@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { syncNews } from "../../../../actions/news";
 import { useDispatch } from 'react-redux';
 
-// import { IconArrowDown, IconArrowUp } from '../../../../assets/icons';
 import styles from "./NavbarNews.module.css";
 
 import { setTheme } from "../../../../slices/themeSlices";
@@ -51,25 +50,6 @@ const NavbarNews = () => {
         },
     ];
 
-    useEffect(() => {
-        // const getNews = async () => {
-        //     try {
-        //         const res = await dispatch(syncNews());
-        //         if (res.payload && res.payload.data?.length > 0) {
-        //             setNews(res.payload.data.slice(0, 20));
-        //         } else {
-        //             setNews(fakeNews);
-        //         }
-        //     } catch (error) {
-        //         console.error("Error getting news:", error);
-        //         setNews(fakeNews);
-        //     }
-        // };
-        // getNews();
-        // const theme = localStorage.getItem("theme");
-        // dispatch(setTheme(theme || "light"));
-    }, []);
-
 
 
 
@@ -109,7 +89,6 @@ const NavbarNews = () => {
                                 {item.description?.slice(0, 32)}
                                 {item.description?.length > 32 ? "..." : ""}
                             </p>
-                            {/* <span>{item.time}</span> */}
                         </div>
                         {item.variation?.includes("-") ? (
                             <IconArrowDown />

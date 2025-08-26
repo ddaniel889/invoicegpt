@@ -1,4 +1,3 @@
-// Import and execute ReactFlow-specific ResizeObserver fix immediately
 import './utils/reactFlowResizeObserverFix';
 
 import React, { useState, useCallback } from 'react';
@@ -63,7 +62,6 @@ const Instructions = () => {
   const handleDrop = useCallback(
     (event) => {
       event.preventDefault();
-      console.log('Drop event triggered');
 
       try {
         const reactFlowElement = document.querySelector('.react-flow');
@@ -73,15 +71,12 @@ const Instructions = () => {
         }
 
         const reactFlowBounds = reactFlowElement.getBoundingClientRect();
-        console.log('ReactFlow bounds:', reactFlowBounds);
 
         const type = event.dataTransfer.getData('application/reactflow');
         const operatorDataString = event.dataTransfer.getData('application/operator');
         
-        console.log('Raw drop data:', { type, operatorDataString });
 
         if (typeof type === 'undefined' || !type) {
-          console.log('Invalid type, returning');
           return;
         }
 
@@ -91,14 +86,12 @@ const Instructions = () => {
         }
 
         const operatorData = JSON.parse(operatorDataString);
-        console.log('Parsed operator data:', operatorData);
 
         const position = {
           x: event.clientX - reactFlowBounds.left,
           y: event.clientY - reactFlowBounds.top,
         };
 
-        console.log('Calculated position:', position);
 
         const nodeId = `${type}-${Date.now()}`;
         const newNode = {
@@ -111,16 +104,12 @@ const Instructions = () => {
           },
         };
 
-        console.log('Created new node:', newNode);
 
         setNodes((nds) => {
-          console.log('Current nodes before update:', nds);
           const newNodes = nds.concat(newNode);
-          console.log('Updated nodes array:', newNodes);
           return newNodes;
         });
 
-        console.log('setNodes called successfully');
       } catch (error) {
         console.error('Error in handleDrop:', error);
       }

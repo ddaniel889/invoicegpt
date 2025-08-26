@@ -88,7 +88,6 @@ const PanelAutomate = ({
   const [categoryInput, setCategoryInput] = useState(null)
   const [categoryOutput, setCategoryOutput] = useState(null)
   const [filterUserAutomations, setFilterUserAutomations] = useState([]);
-  // Estado global para saber si se está editando
 
   const [selectedOption, setSelectedOption] = useState({
     [t("orderByType")]: t('all'),
@@ -445,10 +444,11 @@ const PanelAutomate = ({
                     createdBy:user._id,
                     tone: 50,
                     answer: 50,
-                    type: "private",
+                    type: "public",
                     isGlobal: false,
                     isGlobalCopy: true,
                     isAutomateDefault: true,
+                    recommended: true,
                     Capabilities: [
                       {
                         webSearch: false,
@@ -460,7 +460,7 @@ const PanelAutomate = ({
                   const responseCreateAgent = await dispatch(
                     createAgent({ userData: updatedUserData })
                   );
-                  console.log('responseCreateAgent',responseCreateAgent?.payload?.agent._id)
+
                   if(responseCreateAgent?.payload?.agent._id){
                     navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
                       state: {
@@ -468,7 +468,6 @@ const PanelAutomate = ({
                         selectedAgentState: responseCreateAgent?.payload?.agent
                       },
                     });
-                    // Cerrar después de un pequeño delay para asegurar que el navigate se complete
                     await dispatch(getAgents({}))
                     setTimeout(() => {
                       close();
@@ -482,23 +481,10 @@ const PanelAutomate = ({
                     },
                   });
                   await dispatch(getAgents({}))
-                  // Cerrar después de un pequeño delay para asegurar que el navigate se complete
                   setTimeout(() => {
                     close();
                   }, 100);
                 }
-          
-                // if (selectedAgent._id) {
-                //   navigate(`/admin/chat/${selectedAgent._id}`, {
-                //     state: {
-                //       rowId: `${t('automationQuestion', { type })}`,
-                //       selectedAgentState: selectedAgent
-                //     },
-                //   });
-                //   dispatch(setShowModal(false))
-                // }else{
-                //   dispatch(setShowModal('selectAgent'))
-                // }
 
               }}>
                 

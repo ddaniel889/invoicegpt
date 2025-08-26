@@ -99,7 +99,7 @@ const Checklist = ({
           type="white"
           headerStyle={{ borderRadius: "999px" }}
         >
-          {t("addStatus")}
+          {t("newValue")}
         </Button>
       </LabelParameters>
 

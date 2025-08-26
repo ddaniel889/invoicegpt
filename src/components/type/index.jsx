@@ -16,5 +16,3 @@ export { default as AssetTooltip } from './AssetTooltip';
 export { default as MediaTooltip } from './MediaTooltip';
 export { default as RatingTooltip } from './RatingTooltip';
 export { default as SpecialTooltip } from './SpecialTooltip';
-// export { default as UserTooltip } from './UserTooltip';
-// export { default as TooltipShowcase } from './TooltipShowcase';

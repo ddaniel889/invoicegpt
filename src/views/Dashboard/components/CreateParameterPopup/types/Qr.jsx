@@ -6,7 +6,7 @@ import EditableField from '../components/EditableField';
 import { useTranslation } from 'react-i18next';
 
 const Qr = ({parameterData, handleChange}) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation("Contacts");
     const handleModeChange = (mode) => {
         handleChange({ target: { name: 'mode', value: mode } });
       };
@@ -17,7 +17,7 @@ const Qr = ({parameterData, handleChange}) => {
       onModeChange={handleModeChange}
     />
 
-    {parameterData.mode === 'basic' ? (
+ 
         <div>
              <EditableField
           title={t("informationToBeEncoded")}
@@ -35,7 +35,7 @@ const Qr = ({parameterData, handleChange}) => {
           />
           </div>
             </div>
-    ) : (
+            {parameterData.mode !== "basic" && (
         <div>
           
         </div>

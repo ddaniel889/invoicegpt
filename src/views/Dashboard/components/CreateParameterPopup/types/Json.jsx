@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import Button from '../../Button/Button'
 
 const Json = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
     const fileInputRef = useRef(null);
 
     const handleModeChange = (mode) => {
@@ -30,7 +30,7 @@ const Json = ({parameterData, handleChange}) => {
    selectedMode={parameterData.mode}
    onModeChange={handleModeChange}
  />
- {parameterData.mode === "basic" ? (
+  
    <div>
      <input
        type="file"
@@ -43,7 +43,7 @@ const Json = ({parameterData, handleChange}) => {
        {parameterData.jsonFile ? parameterData.jsonFile.name : t('uploadJSONFile')}
      </Button>
    </div>
-   ) : (
+   {parameterData.mode !== "basic" && (
  <CodeEditor
  
  />

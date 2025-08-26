@@ -1,4 +1,4 @@
-import React , { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import style from "./LeftPanel.module.css";
 import ActionButtons from "../ActionButtons/ActionButtons";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,7 @@ import { ReactComponent as Paid } from '../assets/paid.svg';
 import { ReactComponent as DocumentIcon } from '../assets/documentIcon.svg';
 import { ReactComponent as ImageIcon } from '../assets/imageIcon.svg';
 import { ReactComponent as HouseIcon } from '../../../../assets/HouseIcon.svg';
-import {ReactComponent as StarExplore} from "../../../../assets/starExplore.svg"
+import { ReactComponent as StarExplore } from "../../../../assets/starExplore.svg"
 import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
 import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
@@ -85,9 +85,9 @@ import { updateAsset } from "../../../../../../actions/assets.js";
 import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
 import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
-import { fetchMetadataPDF, handleFileUpdate,deletePDF, deleteManyPDF, weighFolder, moveManyFileLocally } from "../../../../../../utils/pdfUtils.js";
+import { fetchMetadataPDF, handleFileUpdate, deletePDF, deleteManyPDF, weighFolder, moveManyFileLocally } from "../../../../../../utils/pdfUtils.js";
 
-const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
+const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit, tabEffect }) => {
 
   return (
     <div className={style.navTabs}>
@@ -121,7 +121,7 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, 
 
 const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOption, options }) => {
 
- const {isAppleOS} = useSelector(state => state.user)
+  const { isAppleOS } = useSelector(state => state.user)
 
   const searchInputRef = useRef(null)
   return (
@@ -141,7 +141,7 @@ const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOpt
           options={options}
           father={"home"}
         />
-       {isAppleOS &&  <FilterIcon1InExplore style={{ width: "28px", height: "28px" }} />}
+        {isAppleOS && <FilterIcon1InExplore style={{ width: "28px", height: "28px" }} />}
         <span onClick={() => searchInputRef.current.focus()} className={style.searchIcon} >
           K
         </span>
@@ -151,55 +151,48 @@ const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOpt
 };
 
 
-const IncomeSection = ({ incomes, t , incomeRef}) => {
+const IncomeSection = ({ incomes, t, incomeRef }) => {
   const [selected, setSelected] = useState(1)
 
 
   return (
     <div className={style.contentSection} ref={incomeRef} name={'income'}>
       <div id="typeContact" className={`${style.typeContact}`}>
-      
-                  <div >
-                    
-                    <button
-                      className={`${style.categoryButton} ${selected == 1 && style.selected}`}
-                      onClick={() => setSelected(1)}
-                      type="button"
-                    > {selected == 1 && <CheckCircleBlack/>}
-                      {t('all')}
-                    </button>
-                  </div>
-                  <div >
-                    
-                    <button
-                      className={`${style.categoryButton} ${selected == 2 && style.selected}`}
-                      onClick={() => setSelected(2)}
-                      type="button"
-                    > {selected == 2 && <CheckCircleBlack/>}
-                      {t('expenseAccounts')}
-                    </button>
-                  </div>
-                  <div >
-                    
-                    <button
-                      className={`${style.categoryButton} ${selected == 3 && style.selected}`}
-                      onClick={() => setSelected(3)}
-                      type="button"
-                    > {selected == 3 && <CheckCircleBlack/>}
-                      {t('incomeAccounts')}
-                    </button>
-                  </div>
-      
-                </div>
 
-      {/* <div className={style.sectionHeader}>
-        <span className={style.sectionTitle}>
-          Ingresos y Gastos
+        <div >
 
-          tengo que recuperarlo todo :
+          <button
+            className={`${style.categoryButton} ${selected == 1 && style.selected}`}
+            onClick={() => setSelected(1)}
+            type="button"
+          > {selected == 1 && <CheckCircleBlack />}
+            {t('all')}
+          </button>
+        </div>
+        <div >
 
-        </span>
-      </div> */}
+          <button
+            className={`${style.categoryButton} ${selected == 2 && style.selected}`}
+            onClick={() => setSelected(2)}
+            type="button"
+          > {selected == 2 && <CheckCircleBlack />}
+            {t('expenseAccounts')}
+          </button>
+        </div>
+        <div >
+
+          <button
+            className={`${style.categoryButton} ${selected == 3 && style.selected}`}
+            onClick={() => setSelected(3)}
+            type="button"
+          > {selected == 3 && <CheckCircleBlack />}
+            {t('incomeAccounts')}
+          </button>
+        </div>
+
+      </div>
+
+
       {incomes?.length > 0 ? incomes?.map((income) => (
         <IncomeItem key={income.id} income={income} />
       )) : null}
@@ -210,9 +203,9 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
-const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload,
+const DocumentsSection = ({ documents, t, documentsRef, searchQuery, user, handleDownload,
   userFiles
- }) => {
+}) => {
 
 
   const { id } = useParams();
@@ -227,14 +220,14 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
 
 
   const hasActiveFilters =
-  userFilters &&
-  (userFilters.keyWord !== "" ||
-    userFilters.maxValue !== "" ||
-    userFilters.minValue !== "" ||
-    userFilters.selectedCategory !== "" ||
-    userFilters.selectedCurrency !== "" ||
-    (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
-    (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
+    userFilters &&
+    (userFilters.keyWord !== "" ||
+      userFilters.maxValue !== "" ||
+      userFilters.minValue !== "" ||
+      userFilters.selectedCategory !== "" ||
+      userFilters.selectedCurrency !== "" ||
+      (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
+      (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
 
 
   const handleMouseDown = (e) => {
@@ -271,7 +264,7 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
       <span key="inicio" className={style.firstSpan}>
         {pathSegments.length > 0 && (
           <span className={style.firstSpan}>
-            {/* <ArrowRightText />{" "} */}{`>`}
+            {`>`}
           </span>
         )}
       </span>,
@@ -282,7 +275,7 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
       const partialPath = `${user.id}/${partialSegments.join("/")}/`;
 
       breadcrumbs.push(
-        <span key={partialPath} className={`${style.firstSpan} ${((pathSegments.length - 1) == index) && style.black} `} style={{color: ((pathSegments.length - 1) == index) && "black"}}>
+        <span key={partialPath} className={`${style.firstSpan} ${((pathSegments.length - 1) == index) && style.black} `} style={{ color: ((pathSegments.length - 1) == index) && "black" }}>
           <div
             onClick={() => handleBreadcrumbClick(partialPath)}
             className={`${index == pathSegments.length - 1 && style.finalBreadcrumbButton} ${style.breadcrumbButton}`}
@@ -306,7 +299,7 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
         onMouseUp={handleMouseUpOrLeave}
         ref={breadCrumbsRef}
         className={style.breadcrumbs}
-        style={{display:"flex"}}
+        style={{ display: "flex" }}
       >
         {breadcrumbs}
       </div>
@@ -322,8 +315,8 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
       const userLocalStorage = localStorage.getItem("user");
       const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
       dispatch(setFromHome(true))
-     await dispatch(
-        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,filters: userFilters,currentPath })
+      await dispatch(
+        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, filters: userFilters, currentPath })
       );
       dispatch(setFromHome(false))
     }
@@ -336,79 +329,80 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
   return (
     <div className={style.contentSection} ref={documentsRef} name={'documents'}>
       <div className={style.documentsRoutes}>
-      {currentPath?.split("/").filter(Boolean).length >= 2 && (
+        {currentPath?.split("/").filter(Boolean).length >= 2 && (
+          <div
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseUpOrLeave}
+            onMouseUp={handleMouseUpOrLeave}
+            ref={breadCrumbsRef}
+            className={style.pathContainer}
+          >
             <div
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseUpOrLeave}
-              onMouseUp={handleMouseUpOrLeave}
-              ref={breadCrumbsRef}
-              className={style.pathContainer}
+              className={style.houseContainer}
+              onClick={() => {
+                setCurrentPath(user.id + "/")
+                dispatch(setFromHome(true))
+
+              }}
             >
-              <div
-                className={style.houseContainer}
+              <HouseIcon
                 onClick={() => {
                   setCurrentPath(user.id + "/")
                   dispatch(setFromHome(true))
-
                 }}
-              >
-                <HouseIcon
-                  onClick={() => {
-                    setCurrentPath(user.id + "/")
-                    dispatch(setFromHome(true))
-                  }}
-                  className={`${style.icon} ${style.house}`}
-                />
-              </div>
-
-              {renderBreadcrumbs()}
+                className={`${style.icon} ${style.house}`}
+              />
             </div>
-          )}
+
+            {renderBreadcrumbs()}
+          </div>
+        )}
       </div>
       <div className={style.filesContainer}>
-          <div className={style.fileListt}>
-              {true && (
-              ((userFiles?.length === 0 || !userFiles) &&
-                (hasActiveFilters || searchQuery !== "") && (
-                  <div className={style.noFilesContainerMessage}>
-                  </div>
-                )) ||
-              (userFiles?.length === 0 && (
-                <div 
-                  className={style.noFilesContainer}
-                >
+        <div className={style.fileListt}>
+          {true && (
+            ((userFiles?.length === 0 || !userFiles) &&
+              (hasActiveFilters || searchQuery !== "") && (
+                <div className={style.noFilesContainerMessage}>
                 </div>
-
               )) ||
-              userFiles
-                ?.filter((item) => {
-                  if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
+            (userFiles?.length === 0 && (
+              <div
+                className={style.noFilesContainer}
+              >
+              </div>
 
-                  const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
-                  return filteredAssetIds.some(id => fileName.includes(id));
-                }).map((item, index) => {
-                  const isFolder = item?.Key?.endsWith("/");
-                  let fileName = isFolder
-                    ? item.Key.split("/").slice(-2, -1)[0]
-                    : item.Key.split("/").pop();
-                  const filePrefix = /^FILE-([^_]+)/;
-                  const match = fileName.match(filePrefix);
-                  const uuid = match ? match[1] : null;
-                  if (id === uuid) {
-                    setSelectedFileS3(item);
-                  }
+            )) ||
+            userFiles
+              ?.filter((item) => {
+                if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
 
-                  fileName = fileName.replace(/^FILE-[^_]+_/, "");
-                  const tempFileName = tempFileNames[item.Key] || fileName;
-                  return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
-                    tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
-                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload} 
-                    setCurrentPath={setCurrentPath} currentPath={currentPath} userFiles={userFiles}/>)})
-                )}
-                
-                  </div>
-                  </div>
+                const fileName = item.Key.split("/").pop(); 
+                return filteredAssetIds.some(id => fileName.includes(id));
+              }).map((item, index) => {
+                const isFolder = item?.Key?.endsWith("/");
+                let fileName = isFolder
+                  ? item.Key.split("/").slice(-2, -1)[0]
+                  : item.Key.split("/").pop();
+                const filePrefix = /^FILE-([^_]+)/;
+                const match = fileName.match(filePrefix);
+                const uuid = match ? match[1] : null;
+                if (id === uuid) {
+                  setSelectedFileS3(item);
+                }
+
+                fileName = fileName.replace(/^FILE-[^_]+_/, "");
+                const tempFileName = tempFileNames[item.Key] || fileName;
+                return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
+                  tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
+                  fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload}
+                  setCurrentPath={setCurrentPath} currentPath={currentPath} userFiles={userFiles} />)
+              })
+          )}
+
+        </div>
+      </div>
     </div>
   );
 };
@@ -421,97 +415,81 @@ const IncomeItem = ({ income }) => {
   const progressPercent = Math.min((currentTotal / max) * 100, 100);
   return (
     <div className={style.incomeItemContainer}>
-    <div className={style.incomeItem}>
-      <div className={style.left}>
-        <span>{income.title}</span>
-      </div>
-      <div>
-        <div className={style.contactAmount} style={{
-          flexDirection: income.subCategory == "insurance" && "row",
-          gap: income.subCategory == "insurance" && "20px"
-          }} >
-                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
-                            {income.subCategory == "insurance" ? 
-                             <span>{'0,00€ ~ 0,00€ (0%)'}</span>
-                            : 
-                            <div className={style.progressWrapper}>
-                                  {currentTotal > 0 &&
-                                    <div className={style.progressBar}>
-                                      <div
-                                        className={style.progressFill}
-                                        style={{ width: `${progressPercent}%` }}
-                                      />
-                                    </div>
-                                  }
-                                </div>
-                            }
-                               
-                          </div>
-      </div>
-      {/* <button>
-        <IconDots />
-      </button>
-      <input type="checkbox" className={style.checkbox} />
-      <div className={style.documentIcon}>
-        <IconDocument />
-      </div>
-      <div className={style.documentInfo}>
-        <span className={style.documentId}>{income.id}</span>
-        <span className={`${style.statusBadge} ${style[`status-${income.statusColor}`]}`}>
-          {income.status}
-        </span>
-        <div className={style.statusDots}>
-          {[1, 2, 3, 4, 5].map((item, index) => (
-            <div key={index} className={style.statusDot} />
-          ))}
+      <div className={style.incomeItem}>
+        <div className={style.left}>
+          <span>{income.title}</span>
         </div>
-      </div> */}
-    </div>
+        <div>
+          <div className={style.contactAmount} style={{
+            flexDirection: income.subCategory == "insurance" && "row",
+            gap: income.subCategory == "insurance" && "20px"
+          }} >
+            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+            {income.subCategory == "insurance" ?
+              <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+              :
+              <div className={style.progressWrapper}>
+                {currentTotal > 0 &&
+                  <div className={style.progressBar}>
+                    <div
+                      className={style.progressFill}
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                }
+              </div>
+            }
+
+          </div>
+        </div>
+      
+      </div>
     </div>
   );
 };
 
 
-const DocumentItem = ({t, key, document,searchQuery,user,
-  setSelectedFileS3,setTempFileNames,tempFileNames,item,
-  index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload,
-  setCurrentPath,currentPath,userFiles}) => {
+const DocumentItem = ({ t, key, document, searchQuery, user,
+  setSelectedFileS3, setTempFileNames, tempFileNames, item,
+  index, isFolder, fileName, uuid, draggedItemRef, id, handleDownload,
+  setCurrentPath, currentPath, userFiles }) => {
 
 
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
 
-    const [fileNameS3, setFileNameS3] = useState(null);
-    const [renameFolder, setRenameFolder] = useState("");
-    const [popupPosition, setPopupPosition] = useState(null);
-    const [activePopup, setActivePopup] = useState(null);
-    const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
-    const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
-    const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('simple')
-    const [selectedOptionToDelete, setSelectedOptionToDelete] = useState(null)
-    const [metadataFiles, setMetadataFiles] = useState(false)
-    const breadCrumbsRef = useRef(null);
-    const optionsButtonRefs = useRef([]);
+  const [fileNameS3, setFileNameS3] = useState(null);
+  const [renameFolder, setRenameFolder] = useState("");
+  const [popupPosition, setPopupPosition] = useState(null);
+  const [activePopup, setActivePopup] = useState(null);
+  const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
+  const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
+  const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('simple')
+  const [selectedOptionToDelete, setSelectedOptionToDelete] = useState(null)
+  const [metadataFiles, setMetadataFiles] = useState(false)
+  const breadCrumbsRef = useRef(null);
+  const optionsButtonRefs = useRef([]);
 
-    useEffect(() => {
-      const fn = async () => {
-        const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
-        setMetadataFiles(metadata)
-        setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe ? metadata?.stateStripe : "Seleccione estado")
-        setSelectedColor(colors[options.findIndex(option => option == metadata?.stateStripe)])
-      }
-      !metadataFiles && !isFolder &&  fn()
-      if(isFolder){ setMetadataFiles(false)
-        setOptionSelected("")
-        setSelectedColor("")
-      }
-    },[currentPath, isFolder])
+  useEffect(() => {
+    const fn = async () => {
+      const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
+      setMetadataFiles(metadata)
+      setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe ? metadata?.stateStripe : "Seleccione estado")
+      setSelectedColor(colors[options.findIndex(option => option == metadata?.stateStripe)])
+    }
+    !metadataFiles && !isFolder && fn()
+    if (isFolder) {
+      setMetadataFiles(false)
+      setOptionSelected("")
+      setSelectedColor("")
+    }
+  }, [currentPath, isFolder])
 
-    
 
-const dropTargetRef = useRef(null);
-const inputRefs = useRef({});
+
+  const dropTargetRef = useRef(null);
+  const inputRefs = useRef({});
 
   useEffect(() => {
     if (renameFolder && inputRefs.current[renameFolder]) {
@@ -520,9 +498,9 @@ const inputRefs = useRef({});
   }, [renameFolder]);
 
   const userLocalStorage = localStorage.getItem("user");
-    const parsedUser = userLocalStorage
-      ? JSON.parse(userLocalStorage)
-      : null;
+  const parsedUser = userLocalStorage
+    ? JSON.parse(userLocalStorage)
+    : null;
 
   const handleDuplicateFolder = async (e, item) => {
     const coincidencias = userFiles.filter(
@@ -562,219 +540,218 @@ const inputRefs = useRef({});
         userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
-        newText:t('new')
+        newText: t('new')
       })
     );
 
-      dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
     dispatch(setFromHome(false))
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
   };
 
 
-    const handleDragStart = (e, item) => {
-      draggedItemRef.current = item;
-      e.dataTransfer.effectAllowed = "move";
-    };
-    
-    const handleDragOver = (e, item) => {
+  const handleDragStart = (e, item) => {
+    draggedItemRef.current = item;
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleDragOver = (e, item) => {
+    e.preventDefault();
+    if (e.stopPropagation) e.stopPropagation();
+    dropTargetRef.current = item;
+  };
+
+  const handleDrop = async (e, targetItem) => {
+    if (e?.preventDefault) {
       e.preventDefault();
-      if (e.stopPropagation) e.stopPropagation();
-      dropTargetRef.current = item;
-    };
-    
-    const handleDrop = async (e, targetItem) => {
-      if (e?.preventDefault) {
-        e.preventDefault();
-      }
-      const draggedItem = draggedItemRef.current;
-    
-      if (!draggedItem || !targetItem.Key.endsWith("/")) {
-        console.warn("[Drop] El destino no es una carpeta:", targetItem.Key);
-        draggedItemRef.current = null;
-        dropTargetRef.current = null;
-        return;
-      }
-    
-      const destinationKey = targetItem.Key;
-      const sourceKey = draggedItem.Key;
-      const isFolder = sourceKey.endsWith("/");
-    
-      dispatchLocalMove(sourceKey, destinationKey, isFolder);
-    
-      await dispatch(
-        moveObject({
-          sourceKey,
-          destinationKey,
-          isFolder,
-        })
+    }
+    const draggedItem = draggedItemRef.current;
+
+    if (!draggedItem || !targetItem.Key.endsWith("/")) {
+      console.warn("[Drop] El destino no es una carpeta:", targetItem.Key);
+      draggedItemRef.current = null;
+      dropTargetRef.current = null;
+      return;
+    }
+
+    const destinationKey = targetItem.Key;
+    const sourceKey = draggedItem.Key;
+    const isFolder = sourceKey.endsWith("/");
+
+    dispatchLocalMove(sourceKey, destinationKey, isFolder);
+
+    await dispatch(
+      moveObject({
+        sourceKey,
+        destinationKey,
+        isFolder,
+      })
+    );
+
+    if (!isFolder) handleFileUpdate({ destinationKey, eTag: draggedItem.ETag.replace(/^"|"$/g, '') })
+
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
+
+    draggedItemRef.current = null;
+    dropTargetRef.current = null;
+  };
+
+  const dispatchLocalMove = (sourceKey, destinationKey, isFolder) => {
+    let updatedFiles;
+
+    if (!isFolder) {
+      updatedFiles = moveSingleFileLocally(
+        userFiles,
+        sourceKey,
+        destinationKey
       );
+    } else {
+      updatedFiles = moveFolderLocally(userFiles, sourceKey, destinationKey);
+    }
+    dispatch(setUserFiles(updatedFiles));
+  };
 
-      if(!isFolder) handleFileUpdate({destinationKey, eTag:draggedItem.ETag.replace(/^"|"$/g, '')})
+  function moveSingleFileLocally(userFiles, sourceKey, destinationKey) {
+    const fileName = sourceKey.split("/").pop();
+    const newKey = `${destinationKey}${fileName}`;
 
-      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                              dispatch(setFromHome(true))
-                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                              dispatch(setFromHome(false))
-    
-      draggedItemRef.current = null;
-      dropTargetRef.current = null;
-    };
-    
-    const dispatchLocalMove = (sourceKey, destinationKey, isFolder) => {
-      let updatedFiles;
-  
-      if (!isFolder) {
-        updatedFiles = moveSingleFileLocally(
-          userFiles,
-          sourceKey,
-          destinationKey
-        );
-      } else {
-        updatedFiles = moveFolderLocally(userFiles, sourceKey, destinationKey);
-        console.log('esto es updatedFiles',updatedFiles)
+    const updated = userFiles.map((item) => {
+      if (item.Key === sourceKey) {
+        return { ...item, Key: newKey };
       }
-      dispatch(setUserFiles(updatedFiles));
-    };
+      return item;
+    });
+    return updated;
+  }
 
-    function moveSingleFileLocally(userFiles, sourceKey, destinationKey) {
-      const fileName = sourceKey.split("/").pop();
-      const newKey = `${destinationKey}${fileName}`;
-  
-      const updated = userFiles.map((item) => {
+  function moveFolderLocally(userFiles, sourceKey, destinationKey) {
+    if (!sourceKey.endsWith("/")) {
+      sourceKey += "/";
+    }
+    if (!destinationKey.endsWith("/")) {
+      destinationKey += "/";
+    }
+
+    const folderSegments = sourceKey.split("/").filter(Boolean);
+    const folderName = folderSegments[folderSegments.length - 1];
+    const targetFolderKey = `${destinationKey}${folderName}/`;
+
+
+    moveManyFileLocally({ initialPath: sourceKey, destinationPath: destinationKey })
+
+    const updated = userFiles.map((item) => {
+      if (item.Key.startsWith(sourceKey)) {
         if (item.Key === sourceKey) {
-          return { ...item, Key: newKey };
+          return { ...item, Key: targetFolderKey };
         }
-        return item;
-      });
-      return updated;
+
+        const relativePath = item.Key.slice(sourceKey.length);
+        const newKey = `${targetFolderKey}${relativePath}`;
+        return { ...item, Key: newKey };
+      }
+      return item;
+    });
+
+    const final = updated.filter((item) => item.Key !== sourceKey);
+
+    return final;
+  }
+
+  const iconToUserFiles = (key) => {
+    return (<>
+      <div
+        className={style.loadingImage}
+      />
+      {getFileIcon(key)}
+
+    </>)
+  };
+
+  const getFileIcon = (key) => {
+    if (key.endsWith("/")) {
+      return <Folder />
     }
 
-    function moveFolderLocally(userFiles, sourceKey, destinationKey) {
-      if (!sourceKey.endsWith("/")) {
-        sourceKey += "/";
-      }
-      if (!destinationKey.endsWith("/")) {
-        destinationKey += "/";
-      }
-  
-      const folderSegments = sourceKey.split("/").filter(Boolean);
-      const folderName = folderSegments[folderSegments.length - 1];
-      const targetFolderKey = `${destinationKey}${folderName}/`;
 
+    const extension = key.split(".").pop().toLowerCase();
 
-      moveManyFileLocally({initialPath: sourceKey,destinationPath: destinationKey})
-  
-      const updated = userFiles.map((item) => {
-        if (item.Key.startsWith(sourceKey)) {
-          if (item.Key === sourceKey) {
-            return { ...item, Key: targetFolderKey };
-          }
-  
-          const relativePath = item.Key.slice(sourceKey.length);
-          const newKey = `${targetFolderKey}${relativePath}`;
-          return { ...item, Key: newKey };
-        }
-        return item;
-      });
-  
-      const final = updated.filter((item) => item.Key !== sourceKey);
-  
-      return final;
+    if (["svg", "gif"].includes(extension)) {
+      return <ImageIcon />
     }
 
-    const iconToUserFiles = (key) => {
-      return (<>
-        <div
-          className={style.loadingImage}
-        />
-        {getFileIcon(key)}
+    if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
+      return <ImageIcon />
+    }
 
-      </>)
-    };
+    if (["js", "css", "java"].includes(extension)) {
+      return codeIcon;
+    }
 
-    const getFileIcon = (key) => {
-      if (key.endsWith("/")) {
-       return  <Folder/>
-      }
+    if (["pdf", "PDF"].includes(extension)) {
+      return <DocumentIcon />
+    }
 
-  
-      const extension = key.split(".").pop().toLowerCase();
-  
-      if (["svg", "gif"].includes(extension)) {
-        return <ImageIcon/>
-      }
-  
-      if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
-        return <ImageIcon/>
-      }
-  
-      if (["js", "css", "java"].includes(extension)) {
-        return codeIcon;
-      }
-  
-      if (["pdf", "PDF"].includes(extension)) {
-        return <DocumentIcon/>
-      }
-  
-      if (["xml", "XML"].includes(extension)) {
-        return codeIcon;
-      }
-  
-      if (["html", "HTML"].includes(extension)) {
-        return codeIcon;
-      }
-  
-      if (["json", "JSON"].includes(extension)) {
-        return codeIcon;
-      }
-  
-      if (["png", "PNG"].includes(extension)) {
-        return  <ImageIcon/>
-      }
+    if (["xml", "XML"].includes(extension)) {
+      return codeIcon;
+    }
 
-      return <DocumentIcon/>
-  
-    };
+    if (["html", "HTML"].includes(extension)) {
+      return codeIcon;
+    }
 
-    const handleDragEnd = (e) => {
-      draggedItemRef.current = null;
-      dropTargetRef.current = null;
-    };
+    if (["json", "JSON"].includes(extension)) {
+      return codeIcon;
+    }
 
-    const handleOptionsClick = (index, event) => {
+    if (["png", "PNG"].includes(extension)) {
+      return <ImageIcon />
+    }
 
-      event.stopPropagation();
-  
-      const ref = optionsButtonRefs.current[index];
-      if (!ref) return;
-  
-      const rect = ref.getBoundingClientRect();
-      const popupHeight = 120;
-      const padding = 0;
-  
-      let top;
-  
-      if (rect.bottom + popupHeight > window.innerHeight) {
-        top = rect.top - popupHeight -10;
-      } else {
-        top = rect.top + rect.height;
-      }
-  
-      setPopupPosition({
-        top,
-        left: rect.left - 130,
-      });
-  
-      setActivePopup(prev => (prev !== index ? index : null));
-    };
+    return <DocumentIcon />
 
-    const handleDelete = (item) => {
+  };
+
+  const handleDragEnd = (e) => {
+    draggedItemRef.current = null;
+    dropTargetRef.current = null;
+  };
+
+  const handleOptionsClick = (index, event) => {
+
+    event.stopPropagation();
+
+    const ref = optionsButtonRefs.current[index];
+    if (!ref) return;
+
+    const rect = ref.getBoundingClientRect();
+    const popupHeight = 120;
+    const padding = 0;
+
+    let top;
+
+    if (rect.bottom + popupHeight > window.innerHeight) {
+      top = rect.top - popupHeight - 10;
+    } else {
+      top = rect.top + rect.height;
+    }
+
+    setPopupPosition({
+      top,
+      left: rect.left - 130,
+    });
+
+    setActivePopup(prev => (prev !== index ? index : null));
+  };
+
+  const handleDelete = (item) => {
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
-     dispatch(setFromHome(true))
+    dispatch(setFromHome(true))
     dispatch(setUserFiles(newUserFiles));
     dispatch(setFromHome(false))
     dispatch(setUserFiles(newUserFiles));
@@ -786,8 +763,8 @@ const inputRefs = useRef({});
         dispatch(setUserFiles(oldUserFiles));
       });
 
-      if(item.Key.endsWith("/"))  deleteManyPDF(item.Key)
-      else deletePDF(metadataFiles?._id)
+    if (item.Key.endsWith("/")) deleteManyPDF(item.Key)
+    else deletePDF(metadataFiles?._id)
 
 
     if (id === item.ETag) {
@@ -849,34 +826,34 @@ const inputRefs = useRef({});
 
   const match = item?.Key?.match(/^account_([^_]+@[^_]+)\_/);
 
-const userName = match ? match[1] : null;
-const [folderSize, setFolderSize] = useState(null) // Inicializar con null para que el useEffect se ejecute
+  const userName = match ? match[1] : null;
+  const [folderSize, setFolderSize] = useState(null) // Inicializar con null para que el useEffect se ejecute
 
-useEffect(() => {
-  if (isFolder && item.Key) {
-    const getFolderSize = async () => {
-      try {
-        const response = await weighFolder(item.Key);
-        setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
-      } catch (error) {
-        console.error("Error al obtener el peso de la carpeta:", error);
-        setFolderSize(0); 
-      }
-    };
-    getFolderSize();
-  }
+  useEffect(() => {
+    if (isFolder && item.Key) {
+      const getFolderSize = async () => {
+        try {
+          const response = await weighFolder(item.Key);
+          setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
+        } catch (error) {
+          console.error("Error al obtener el peso de la carpeta:", error);
+          setFolderSize(0);
+        }
+      };
+      getFolderSize();
+    }
 
-}, [isFolder, item.Key, item]); 
+  }, [isFolder, item.Key, item]);
 
 
-  const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
+  const options = [t('Paid'), t('pending'), t('defaulted'), t('due'), t('voided'), t('draft')]
 
-    const colors = ["#009F7A",
+  const colors = ["#009F7A",
     "#FF9D00",
-     "#FF5500",
-      "#C5221F",
-      "#8A0300",
-       "#4F5660",]
+    "#FF5500",
+    "#C5221F",
+    "#8A0300",
+    "#4F5660",]
 
   const [optionSelected, setOptionSelected] = useState(() => {
     const value = metadataFiles?.stateStripe;
@@ -884,277 +861,278 @@ useEffect(() => {
   });
   const [selectedColor, setSelectedColor] = useState("")
   const [currentIcon, setCurrentIcon] = useState(null)
-  useEffect(()=> {
-    if(optionSelected?.type == "span") return
+  useEffect(() => {
+    if (optionSelected?.type == "span") return
     else setCurrentIcon(optionSelected)
-  },[optionSelected])
+  }, [optionSelected])
 
   return (
-                    <div
+    <div
 
-                      key={index}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, item)}
-                      onDragOver={(e) => handleDragOver(e, item)}
-                      onDrop={(e) => {
-                        handleDrop(e, item);
-                      }}
-                      onDragEnd={handleDragEnd}
-                      className={style.documentItem}
-                    >
-                      <div 
-                        className={style.left}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (isFolder) {
-                            setCurrentPath(item.Key)
-                            dispatch(setFromHome(true))
+      key={index}
+      draggable
+      onDragStart={(e) => handleDragStart(e, item)}
+      onDragOver={(e) => handleDragOver(e, item)}
+      onDrop={(e) => {
+        handleDrop(e, item);
+      }}
+      onDragEnd={handleDragEnd}
+      className={style.documentItem}
+    >
+      <div
+        className={style.left}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (isFolder) {
+            setCurrentPath(item.Key)
+            dispatch(setFromHome(true))
 
-                          }
+          }
 
-                          if (isFolder) {
-                          } else if (uuid) {
-                            if (typeof setSelectedFileS3 === "function") {
-                              setSelectedFileS3(item);
-                            }
-                            setFileNameS3(item.Key.split("/").pop());
-                            dispatch(selectDocument({ item }));
-                            navigate("/admin/panel/" + uuid);
-                          } else {
-
-                            
-                            navigate( "/admin/panel/" + item.ETag.replace(/"/g, ""));
-                            setSelectedFileS3(item);
-                            dispatch(selectDocument({ item }));
-                            setFileNameS3(item.Key.split("/").pop());
-                          }
-                        }}
-                      >
-                        {iconToUserFiles(item.Key)}
-                        {renameFolder == item.Key ? (
-                          <input
-                            ref={(el) => {
-                              if (el) inputRefs.current[item.Key] = el;
-                            }}
-                            value={tempFileNames[item.Key]}
-                            onChange={(e) => {
-                              setTempFileNames((prev) => ({
-                                ...prev,
-                                [item.Key]: e.target.value,
-                              }));
-                            }}
-                            onKeyDown={async (e) => {
-                              if (e.key === "Enter") {
-
-                                const keyParts = item.Key.split("/");
-
-                                const userId = keyParts[0];
-                                const oldFolder = keyParts[1];
-                                const newFolder = tempFileNames[item.Key];
-
-                                setRenameFolder(null);
-
-                                await dispatch(
-                                  updateNameFolderS3({
-                                    userId,
-                                    oldFolder,
-                                    newFolder,
-                                  })
-                                );
-                                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                                dispatch(setFromHome(true))
-                                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                                dispatch(setFromHome(false))
-                              }
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                            }}
-                            onBlur={async (e) => {
-                              const keyParts = item.Key.split("/");
-                              const userId = keyParts[0];
-                              const oldFolder = keyParts[1];
-                              const newFolder = tempFileNames[item.Key];
-
-                              setRenameFolder(null);
-
-                              await dispatch(
-                                updateNameFolderS3({
-                                  userId,
-                                  oldFolder,
-                                  newFolder,
-                                })
-                              );
-                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                              dispatch(setFromHome(true))
-                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                              dispatch(setFromHome(false))
-                            }}
-                          />
-                        ) : (isFolder ?
-                          (<span className={style.itemText} style={{fontSize:"14px"}}>
-                           {  (tempFileNames[item.Key] || fileName)}
-                          </span>):
-                              <div className={style.notFolderContainer} style={{display:"flex:", flexDirection:"columns"}}>
-                                <div style={{display: "flex", alignItems: "center", gap: "5px"}}>
-                             <span>{(tempFileNames[item.Key] || fileName)}</span> 
-                             <div style={{background:"#0000ff", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
-                             <div style={{background:"#b07974", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
-                                </div>
-                            <div>
-                            <span className={style.firstSpan}>{"Factura"}</span> <span className={style.secondSpan}>{"Gastos Operativos"}</span>
-                            </div>
-                            </div>
-                        )}
-                      </div>
-
-                      <div className={style.right}>
-         <div className={style.firstPart}>
-           <div className={style.textContainer}>
-              <span>{`${t('modifiedLastTimeFor')} ${userName ? userName : ""} ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span> 
-             <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${metadataFiles?.createdAt ? formatAgoDate({ dateString: metadataFiles.createdAt, t }): item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span>
-           </div>
-         <div className={ document?.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-          <span style={{ whiteSpace: "nowrap" }} 
-          className={ true ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>
-            {isFolder ? (folderSize !== null ? formatBytes(folderSize,0) : 'Cargando...') : (item?.Size ? formatBytes(item.Size,0) : (metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length ? formatBytes(metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length,0) : null))}</span>
-          {document?.type != "folder" &&  <div className={document?.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
-         </div>
-       {!isFolder &&   
-      
-      <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
-            {currentIcon == null ? (document?.statusColor == "paid"? <Paid/> : document?.statusColor == "fail"? <Fail/> :document?.statusColor == "canceled"? <Canceled/> :
-            document?.statusColor == "draft"? <Draft/> :document?.statusColor == "defeated"? <Defeated/> :document?.statusColor == "pending"? <IconPending/>  :<></>):
-            (currentIcon == t('Paid')? <Paid/> : currentIcon == t('defaulted')? <Fail/> :currentIcon == t('voided')? <Canceled/> :
-            currentIcon == t('draft')? <Draft/> :currentIcon == t('due')? <Defeated/> :currentIcon == t('pending')? <IconPending/>  :<></>)
+          if (isFolder) {
+          } else if (uuid) {
+            if (typeof setSelectedFileS3 === "function") {
+              setSelectedFileS3(item);
             }
-          <div>
-             <CustomDropdown
-                    height="25px"
-                    options={options}
-                    selectedOption={optionSelected}
-                    setSelectedOption={(options) => setOptionSelected(options)}
-                    father={"docHome"}
-                    generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
-                    arrowSizeCustom={12}
-                    stateStripe={true}
-                    generalDropdownHeader={{fontWeight: "bold"}}
-                    selectedColor={selectedColor}
-                    setSelectedColor={setSelectedColor}
-                  />
+            setFileNameS3(item.Key.split("/").pop());
+            dispatch(selectDocument({ item }));
+            navigate("/admin/panel/" + uuid);
+          } else {
+
+
+            navigate("/admin/panel/" + item.ETag.replace(/"/g, ""));
+            setSelectedFileS3(item);
+            dispatch(selectDocument({ item }));
+            setFileNameS3(item.Key.split("/").pop());
+          }
+        }}
+      >
+        {iconToUserFiles(item.Key)}
+        {renameFolder == item.Key ? (
+          <input
+            ref={(el) => {
+              if (el) inputRefs.current[item.Key] = el;
+            }}
+            value={tempFileNames[item.Key]}
+            onChange={(e) => {
+              setTempFileNames((prev) => ({
+                ...prev,
+                [item.Key]: e.target.value,
+              }));
+            }}
+            onKeyDown={async (e) => {
+              if (e.key === "Enter") {
+
+                const keyParts = item.Key.split("/");
+
+                const userId = keyParts[0];
+                const oldFolder = keyParts[1];
+                const newFolder = tempFileNames[item.Key];
+
+                setRenameFolder(null);
+
+                await dispatch(
+                  updateNameFolderS3({
+                    userId,
+                    oldFolder,
+                    newFolder,
+                  })
+                );
+                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                dispatch(setFromHome(true))
+                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                dispatch(setFromHome(false))
+              }
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            onBlur={async (e) => {
+              const keyParts = item.Key.split("/");
+              const userId = keyParts[0];
+              const oldFolder = keyParts[1];
+              const newFolder = tempFileNames[item.Key];
+
+              setRenameFolder(null);
+
+              await dispatch(
+                updateNameFolderS3({
+                  userId,
+                  oldFolder,
+                  newFolder,
+                })
+              );
+              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+              dispatch(setFromHome(true))
+              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+              dispatch(setFromHome(false))
+            }}
+          />
+        ) : (isFolder ?
+          (<span className={style.itemText} style={{ fontSize: "14px" }}>
+            {(tempFileNames[item.Key] || fileName)}
+          </span>) :
+          <div className={style.notFolderContainer} style={{ display: "flex:", flexDirection: "columns" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+              <span>{(tempFileNames[item.Key] || fileName)}</span>
+              <div style={{ background: "#0000ff", height: "2px", width: "2px", padding: "3px", borderRadius: "100%", border: "2px solid #22222233" }}></div>
+              <div style={{ background: "#b07974", height: "2px", width: "2px", padding: "3px", borderRadius: "100%", border: "2px solid #22222233" }}></div>
+            </div>
+            <div>
+              <span className={style.firstSpan}>{"Factura"}</span> <span className={style.secondSpan}>{"Gastos Operativos"}</span>
+            </div>
           </div>
-          <CheckGreen/>
-          <span></span>
-          <Button action={ async () => { await handleFileUpdate({stateStripe:optionSelected, eTag:item.ETag.replace(/^"|"$/g, '')})
-          setMetadataFiles(await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, '')))
-        }} headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
+        )}
+      </div>
+
+      <div className={style.right}>
+        <div className={style.firstPart}>
+          <div className={style.textContainer}>
+            <span>{`${t('modifiedLastTimeFor')} ${userName ? userName : ""} ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }) : t("just_now")}`}</span>
+            <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${metadataFiles?.createdAt ? formatAgoDate({ dateString: metadataFiles.createdAt, t }) : item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }) : t("just_now")}`}</span>
+          </div>
+          <div className={document?.separation == "point" && style.pointSeparator} style={{ marginLeft: "5px" }}></div>
+          <span style={{ whiteSpace: "nowrap" }}
+            className={true ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator}>
+            {isFolder ? (folderSize !== null ? formatBytes(folderSize, 0) : 'Cargando...') : (item?.Size ? formatBytes(item.Size, 0) : (metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length ? formatBytes(metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length, 0) : null))}</span>
+          {document?.type != "folder" && <div className={document?.separation == "point" && style.pointSeparator} style={{ marginRight: "10px" }}></div>}
         </div>
-        
+        {!isFolder &&
+
+          <div className={style.secondPart} style={{ display: "flex", alignItems: "center", gap: "5px", marginRight: "20px" }}>
+            {currentIcon == null ? (document?.statusColor == "paid" ? <Paid /> : document?.statusColor == "fail" ? <Fail /> : document?.statusColor == "canceled" ? <Canceled /> :
+              document?.statusColor == "draft" ? <Draft /> : document?.statusColor == "defeated" ? <Defeated /> : document?.statusColor == "pending" ? <IconPending /> : <></>) :
+              (currentIcon == t('Paid') ? <Paid /> : currentIcon == t('defaulted') ? <Fail /> : currentIcon == t('voided') ? <Canceled /> :
+                currentIcon == t('draft') ? <Draft /> : currentIcon == t('due') ? <Defeated /> : currentIcon == t('pending') ? <IconPending /> : <></>)
+            }
+            <div>
+              <CustomDropdown
+                height="25px"
+                options={options}
+                selectedOption={optionSelected}
+                setSelectedOption={(options) => setOptionSelected(options)}
+                father={"docHome"}
+                generalStyleFilterSort={{ background: "transparent", flexDirection: "row-reverse", minWidth: "10px" }}
+                arrowSizeCustom={12}
+                stateStripe={true}
+                generalDropdownHeader={{ fontWeight: "bold" }}
+                selectedColor={selectedColor}
+                setSelectedColor={setSelectedColor}
+              />
+            </div>
+            <CheckGreen />
+            <span></span>
+            <Button action={async () => {
+              await handleFileUpdate({ stateStripe: optionSelected, eTag: item.ETag.replace(/^"|"$/g, '') })
+              setMetadataFiles(await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, '')))
+            }} headerStyle={{ padding: "6px 12px" }}> <Padlock width={9} height={9} /> {t('approve')} </Button>
+          </div>
+
         }
         <div ref={(el) => (optionsButtonRefs.current[index] = el)}
-         onClick={(e) => handleOptionsClick(index, e)} className={style.thirdPart} style={{width:"10px"}}>
-          <ThreeVerticalPoints/>
+          onClick={(e) => handleOptionsClick(index, e)} className={style.thirdPart} style={{ width: "10px" }}>
+          <ThreeVerticalPoints />
         </div>
       </div>
-                      {activePopup === index &&
-                        (isFolder ? (
-                          <FolderOptionsPopup
-                            parentRef={optionsButtonRefs.current[index]}
-                            onClose={() => setActivePopup(null)}
-                            onRename={() => {
-                              setRenameFolder(item.Key);
-                              setTempFileNames((prev) => ({
-                                ...prev,
-                                [item.Key]: tempFileNames[item.Key] || fileName,
-                              }));
+      {activePopup === index &&
+        (isFolder ? (
+          <FolderOptionsPopup
+            parentRef={optionsButtonRefs.current[index]}
+            onClose={() => setActivePopup(null)}
+            onRename={() => {
+              setRenameFolder(item.Key);
+              setTempFileNames((prev) => ({
+                ...prev,
+                [item.Key]: tempFileNames[item.Key] || fileName,
+              }));
 
-                            }}
-                            onDuplicate={(e) => handleDuplicateFolder(e, item)}
-                            onDelete={() => {
-                              setShowDeleteChatsAgents(true)
-                              setSTypeDeleteChatsAgents("folder");
-                              setVarianteDeleteChatsAgent('simple')
-                              setSelectedOptionToDelete(item)
-                            }}
-                            style={{
-                              position: "fixed",
-                              top: `${popupPosition.top}px`,
-                              left: `${popupPosition.left}px`,
-
-                            }}
-                          />
-                        ) : (
-                          <FileOptionsPopup
-                            parentRef={optionsButtonRefs.current[index]}
-                            onDownload={() => handleDownload(item)}
-                            onShare={() => handleShare(item)}
-                            onDelete={() => {
-                              setShowDeleteChatsAgents(true)
-                              setSTypeDeleteChatsAgents("fileS3");
-                              setVarianteDeleteChatsAgent('simple')
-                              setSelectedOptionToDelete(item)
-                            }}
-                            onEdit={() => {
-
-                              if (typeof setSelectedFileS3 === "function") {
-                                setSelectedFileS3(item);
-                              }
-                              setFileNameS3(item.Key.split("/").pop());
-                              dispatch(selectDocument({ item }));
-                              navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
-
-                            }}
-                            onClose={() => setActivePopup(null)}
-                            style={{
-                              position: "fixed",
-                              top: `${popupPosition.top}px`,
-                              left: `${popupPosition.left}px`,
-
-                            }}
-                          />
-                        ))}
-
-{showDeleteChatsAgents && (
-          <DeleteChatAgents
-            user={user}
-            setDeleteChats={setShowDeleteChatsAgents}
-            type={typeDeleteChatsAgents}
-            deleteFileS3={() => {
-              const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
-              const match = key.match(/^FILE-([a-f0-9\-]+)/i);
-
-              if (match && match[1]) {
-                const cleanId = match[1];
-                deletePDF(cleanId); 
-              } else {
-                console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
-              }
-
-              handleDelete(selectedOptionToDelete);
             }}
-            deleteFolder={() => {
-              handleDelete(selectedOptionToDelete)
+            onDuplicate={(e) => handleDuplicateFolder(e, item)}
+            onDelete={() => {
+              setShowDeleteChatsAgents(true)
+              setSTypeDeleteChatsAgents("folder");
+              setVarianteDeleteChatsAgent('simple')
+              setSelectedOptionToDelete(item)
             }}
+            style={{
+              position: "fixed",
+              top: `${popupPosition.top}px`,
+              left: `${popupPosition.left}px`,
 
-            variant={varianteDeleteChatsAgent}
-            setVariant={setVarianteDeleteChatsAgent}
+            }}
           />
-        )}
-                    </div>
-                  );
+        ) : (
+          <FileOptionsPopup
+            parentRef={optionsButtonRefs.current[index]}
+            onDownload={() => handleDownload(item)}
+            onShare={() => handleShare(item)}
+            onDelete={() => {
+              setShowDeleteChatsAgents(true)
+              setSTypeDeleteChatsAgents("fileS3");
+              setVarianteDeleteChatsAgent('simple')
+              setSelectedOptionToDelete(item)
+            }}
+            onEdit={() => {
 
-      
+              if (typeof setSelectedFileS3 === "function") {
+                setSelectedFileS3(item);
+              }
+              setFileNameS3(item.Key.split("/").pop());
+              dispatch(selectDocument({ item }));
+              navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
+
+            }}
+            onClose={() => setActivePopup(null)}
+            style={{
+              position: "fixed",
+              top: `${popupPosition.top}px`,
+              left: `${popupPosition.left}px`,
+
+            }}
+          />
+        ))}
+
+      {showDeleteChatsAgents && (
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setShowDeleteChatsAgents}
+          type={typeDeleteChatsAgents}
+          deleteFileS3={() => {
+            const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+            const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+
+            if (match && match[1]) {
+              const cleanId = match[1];
+              deletePDF(cleanId);
+            } else {
+              console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
+            }
+
+            handleDelete(selectedOptionToDelete);
+          }}
+          deleteFolder={() => {
+            handleDelete(selectedOptionToDelete)
+          }}
+
+          variant={varianteDeleteChatsAgent}
+          setVariant={setVarianteDeleteChatsAgent}
+        />
+      )}
+    </div>
+  );
 
 
-  
+
+
+
 };
 
 
-const ContactsSection = ({ contacts,  t, handleSelectCard, result, contactsRef  }) => {
+const ContactsSection = ({ contacts, t, handleSelectCard, result, contactsRef }) => {
 
   return (
     <div className={style.contentSection} ref={contactsRef} name={'contacts'}>
-   
+
       {result?.contacts?.length > 0 ? result.contacts.map((contact, index) => (
         <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard}
         />
@@ -1231,76 +1209,76 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
           height="30"
         />
       </div>
-            <div className={style.contactInfo}>
-                <div className={style.contactName}>{contact.contactName || t('contactName')}</div>
-                <div className={style.contactStats}>
-                    {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={contact} /></div> {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
+      <div className={style.contactInfo}>
+        <div className={style.contactName}>{contact.contactName || t('contactName')}</div>
+        <div className={style.contactStats}>
+          {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={contact} /></div> {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
+        </div>
+      </div>
+      <div className={style.contactRightColumn}>
+        <div className={style.firstPart}>
+          <div className={style.btnContactInfoContainer}>
+            {true && (
+              <PhoneIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+                e.stopPropagation()
+                handleBtnsActions("callPhoneNumber")
+              }} />
+            )}
+
+
+            {true && (
+              <EmailIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+                e.stopPropagation()
+                handleBtnsActions("email")
+              }} />
+            )}
+
+
+            {true && (
+              <WebIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+                e.stopPropagation()
+                handleBtnsActions("website")
+              }} />
+            )}
+
+
+            <TagIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+              e.stopPropagation()
+              setShowAddTagsContact(true);
+            }}
+              className={showAddTagsContact && style.activeBtn}
+            />
+          </div>
+          <div className={style.contactAmount} >
+            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+
+            <div className={style.progressWrapper}>
+              {currentTotal > 0 &&
+                <div className={style.progressBar}>
+                  <div
+                    className={style.progressFill}
+                    style={{ width: `${progressPercent}%` }}
+                  />
                 </div>
+              }
             </div>
-            <div className={style.contactRightColumn}>
-              <div className={style.firstPart}>
-                <div className={style.btnContactInfoContainer}>
-                      {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
-                            {true && (               
-                         <PhoneIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
-                                e.stopPropagation()
-                                handleBtnsActions("callPhoneNumber")}} />
-                        )}
-
-
-                         {/* {contact?.companyEmail && ( */}
-                            {true && (
-                            <EmailIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
-                                e.stopPropagation()
-                                handleBtnsActions("email")}} />
-                        )}
-
-
-                      {/* {contact?.webSite && ( */}
-                        {true && (
-                            <WebIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
-                                e.stopPropagation()
-                                handleBtnsActions("website")}} />
-                        )}
-
-
-                          <TagIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
-                            e.stopPropagation()
-                            setShowAddTagsContact(true);
-                          }}
-                            className={showAddTagsContact && style.activeBtn}
-                          />
-                      </div>
-                          <div className={style.contactAmount} >
-                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
-                            
-                               <div className={style.progressWrapper}>
-                                  {currentTotal > 0 &&
-                                    <div className={style.progressBar}>
-                                      <div
-                                        className={style.progressFill}
-                                        style={{ width: `${progressPercent}%` }}
-                                      />
-                                    </div>
-                                  }
-                                </div>
-                          </div>
-                        </div>
-                          <div style={{width:"10px"}}>
-                            <ThreeVerticalPoints/>
-                          </div>
-            </div>
-             {showAddTagsContact && (
-                      <NewTag
-                        customoBg={{background:"#00000008"}}
-                        setShowNewTagModal={setShowAddTagsContact}
-                        setSelectedTags={setSelectedTagsContact}
-                        selectedTags={selectedTagsContact}
-                        setTags={setTagsContact}
-                        tags={tagsContact}
-                        setSaveTime={setSaveTime}
-                      />
-                    )}
+          </div>
+        </div>
+        <div style={{ width: "10px" }}>
+          <ThreeVerticalPoints />
+        </div>
+      </div>
+      {showAddTagsContact && (
+        <NewTag
+          customoBg={{ background: "#00000008" }}
+          setShowNewTagModal={setShowAddTagsContact}
+          setSelectedTags={setSelectedTagsContact}
+          selectedTags={selectedTagsContact}
+          setTags={setTagsContact}
+          tags={tagsContact}
+          setSaveTime={setSaveTime}
+        />
+      )}
 
     </div>
   );
@@ -1314,10 +1292,6 @@ const AssetsSection = ({ assets, t, handleSelectCard, result, assetsRef }) => {
 
   return (
     <div className={style.contentSection} ref={assetsRef} name={'assets'}>
-      {/* <div className={style.sectionHeader}>
-                <span className={style.sectionTitle}>Activos</span>
-                <span className={style.sectionTitle}>Importe</span>
-            </div> */}
       {result?.assets?.length > 0 ? result?.assets?.map((asset, index) => (
         <AssetItem key={index} asset={asset} t={t} handleSelectCard={handleSelectCard} />
       )) : null}
@@ -1411,75 +1385,71 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
           {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={asset} /></div> {` Total 0  (${formatAgoDate({ dateString: asset.createdAt, t })}) `}
         </div>
       </div>
-   
-                <div className={style.contactRightColumn}>
-                   <div className={style.firstPart}>
-                <div className={style.btnContactInfoContainer}>
-                      {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
-                            {true && (               
-                         <MapIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
-                                e.stopPropagation()
-                                handleBtnsActions("map")}} />
-                        )}
+
+      <div className={style.contactRightColumn}>
+        <div className={style.firstPart}>
+          <div className={style.btnContactInfoContainer}>
+            {true && (
+              <MapIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+                e.stopPropagation()
+                handleBtnsActions("map")
+              }} />
+            )}
+
+            {true && (
+              <WebIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+                e.stopPropagation()
+                handleBtnsActions("website")
+              }} />
+            )}
 
 
-                      {/* {contact?.webSite && ( */}
-                        {true && (
-                            <WebIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
-                                e.stopPropagation()
-                                handleBtnsActions("website")}} />
-                        )}
+            <TagIcon style={{ width: "34px", height: "34px", cursor: "pointer" }} onClick={(e) => {
+              e.stopPropagation()
+              setShowAddTags(true);
+            }}
+            />
+          </div>
+          <div className={style.contactAmount} >
+            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
 
-
-                          <TagIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
-                            e.stopPropagation()
-                            setShowAddTags(true);
-                          }}
-                          />
-                      </div>
-                          <div className={style.contactAmount} >
-                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
-                            
-                               <div className={style.progressWrapper}>
-                                  {currentTotal > 0 &&
-                                    <div className={style.progressBar}>
-                                      <div
-                                        className={style.progressFill}
-                                        style={{ width: `${progressPercent}%` }}
-                                      />
-                                    </div>
-                                  }
-                                </div>
-                          </div>
-                    </div>
-                          <div style={{width:"10px"}}>
-                            <ThreeVerticalPoints/>
-                          </div>
+            <div className={style.progressWrapper}>
+              {currentTotal > 0 &&
+                <div className={style.progressBar}>
+                  <div
+                    className={style.progressFill}
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              }
             </div>
-{showAddTags && (
-                      <NewTag
-                      customoBg={{background:"#00000008"}}
-                        setShowNewTagModal={setShowAddTags}
-                        setSelectedTags={setSelectedTags}
-                        selectedTags={selectedTags}
-                        setTags={setTags}
-                        tags={tags}
-                        setSaveTime={setSaveTime}
-                      />
-                    )}
+          </div>
+        </div>
+        <div style={{ width: "10px" }}>
+          <ThreeVerticalPoints />
+        </div>
+      </div>
+      {showAddTags && (
+        <NewTag
+          customoBg={{ background: "#00000008" }}
+          setShowNewTagModal={setShowAddTags}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
+          setSaveTime={setSaveTime}
+        />
+      )}
 
     </div>
   );
 };
 
-const TeamSection = ({t, handleSelectCard, teams, teamRef  }) => {
+const TeamSection = ({ t, handleSelectCard, teams, teamRef }) => {
 
   return (
     <div className={style.contentSection} ref={teamRef} name={'team'}>
-      {/* <div className={style.sectionHeader}>
-                <span className={style.sectionTitle}>Contacto</span>
-                <span className={style.sectionTitle}>Importe</span>
-            </div> */}
+    
       {teams?.length > 0 ? teams.map((team, index) => (
         <TeamItem key={index} team={team} t={t} handleSelectCard={handleSelectCard}
         />
@@ -1489,86 +1459,86 @@ const TeamSection = ({t, handleSelectCard, teams, teamRef  }) => {
 };
 
 
-const TeamItem = ({team, key, t, handleSelectCard }) => {
+const TeamItem = ({ team, key, t, handleSelectCard }) => {
   const dispatch = useDispatch()
   const nada = [
     {
-          id: 'T001',
-          status: 'Aprobado',
-          my:true
-          
-        },
-        {
-          id: 'T002',
-          status: 'Aprobado',
-          email: 'example@email.com',
+      id: 'T001',
+      status: 'Aprobado',
+      my: true
 
-        },
-         {
-          id: 'T003',
-          status: 'Aprobado',
-          email: 'example@email.com'          
-        },
-        {
-          id: 'T004',
-          status: 'pending',
-          email: 'example@email.com',
-        },
+    },
+    {
+      id: 'T002',
+      status: 'Aprobado',
+      email: 'example@email.com',
+
+    },
+    {
+      id: 'T003',
+      status: 'Aprobado',
+      email: 'example@email.com'
+    },
+    {
+      id: 'T004',
+      status: 'pending',
+      email: 'example@email.com',
+    },
   ]
 
   return (
     <div className={style.teamItem}
     >
       <div className={style.teamLeftColumn}>
-      <div className={style.contactAvatar} style={{position:"relative"}}>
-        {team.my?
-        <div className={style.imageProfileDefault}></div>
-        :
-        
-        <img onError={(e) => {
-          e.target.onerror = null;
-          e.target.src = imageDefaultContact;
-        }}
-          src={team.image || <ImageDefaultContact />}
-          alt="Contact"
-          width="30"
-          height="30"
-        />
-        }
-       { team.statusColor &&  <div className={style.statusColor} style={{background:team.statusColor == "green" ? "var(--_10a37f-background)" : team.statusColor == "grey" ? "#c3c3c3" :""}}></div>}
-      </div>
-            <div className={style.textContainer}>
-                <div className={style.topPart}>{team.my ? t('you') : team.status == "pending" ? team.email : t('memberName')}
-                 {team.status == "pending" ? <button>{t('pending')}</button> : <StarExplore/>} 
+        <div className={style.contactAvatar} style={{ position: "relative" }}>
+          {team.my ?
+            <div className={style.imageProfileDefault}></div>
+            :
 
-                </div>
-                <div className={style.bottomPart}>
-                   <span>{t('typeOfAccess')} </span> <div className={style.littlePoint}></div>  <span>{t('role')} </span> {team.status != "pending" && <div className={style.littlePoint}></div>}   { team.my ? <span className={style.clearColor}>{t('memberSince1YearAgo')} </span> : team.status == "pending" ?"" : <span span className={style.clearColor}>{ team.email} </span> }
-                </div>
-            </div></div>
-            <div className={style.teamRightColumn}>
-              <div className={style.firstPart}>
-                <div className={style.topPart}>
-                  <span> {`0,00€ ${t('spent')}`}</span>
-                  <span> {`0,00€ ${t('limit')}`}</span>
-                </div>
-                <div className={style.bottomPart}>
-                  <span>{`# ${t('signatures')} `}</span>
-                  <span className={style.blackColor}>0</span>
-                  <span>{`# ${t('estimatedHours')} `}</span>
-                  <span className={style.blackColor}>0</span>
-                   <span>{`# ${t('hoursWorked')} `}</span>
-                   <span className={style.blackColor}>0</span>
-                  <div className={style.pointColor}></div>
-                  <span className={style.blackColor}>02:02:02</span>
-                  <LittleClock/>
-                  <button>{t('vacations')}</button>
-                </div>
-                        </div>
-                          <div style={{width:"10px"}}>
-                            <ThreeVerticalPoints/>
-                          </div>
-            </div>
+            <img onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = imageDefaultContact;
+            }}
+              src={team.image || <ImageDefaultContact />}
+              alt="Contact"
+              width="30"
+              height="30"
+            />
+          }
+          {team.statusColor && <div className={style.statusColor} style={{ background: team.statusColor == "green" ? "var(--_10a37f-background)" : team.statusColor == "grey" ? "#c3c3c3" : "" }}></div>}
+        </div>
+        <div className={style.textContainer}>
+          <div className={style.topPart}>{team.my ? t('you') : team.status == "pending" ? team.email : t('memberName')}
+            {team.status == "pending" ? <button>{t('pending')}</button> : <StarExplore />}
+
+          </div>
+          <div className={style.bottomPart}>
+            <span>{t('typeOfAccess')} </span> <div className={style.littlePoint}></div>  <span>{t('role')} </span> {team.status != "pending" && <div className={style.littlePoint}></div>}   {team.my ? <span className={style.clearColor}>{t('memberSince1YearAgo')} </span> : team.status == "pending" ? "" : <span span className={style.clearColor}>{team.email} </span>}
+          </div>
+        </div></div>
+      <div className={style.teamRightColumn}>
+        <div className={style.firstPart}>
+          <div className={style.topPart}>
+            <span> {`0,00€ ${t('spent')}`}</span>
+            <span> {`0,00€ ${t('limit')}`}</span>
+          </div>
+          <div className={style.bottomPart}>
+            <span>{`# ${t('signatures')} `}</span>
+            <span className={style.blackColor}>0</span>
+            <span>{`# ${t('estimatedHours')} `}</span>
+            <span className={style.blackColor}>0</span>
+            <span>{`# ${t('hoursWorked')} `}</span>
+            <span className={style.blackColor}>0</span>
+            <div className={style.pointColor}></div>
+            <span className={style.blackColor}>02:02:02</span>
+            <LittleClock />
+            <button>{t('vacations')}</button>
+          </div>
+        </div>
+        <div style={{ width: "10px" }}>
+          <ThreeVerticalPoints />
+        </div>
+      </div>
     </div>
   );
 };
@@ -1607,12 +1577,12 @@ const ChatItem = ({ agent, t, handleSelectCard }) => {
   );
 };
 
-const LeftPanel = ( {incomeRef,
-      documentsRef,
-      contactsRef,
-      assetsRef,
-      contenedorRef,
-      teamRef}) => {
+const LeftPanel = ({ incomeRef,
+  documentsRef,
+  contactsRef,
+  assetsRef,
+  contenedorRef,
+  teamRef }) => {
   const { user } = useSelector((state) => state.user);
   const { contacts, totalContacts } = useSelector((state) => state.contacts);
   const { assets, totalAssets: totalAssetsSlice } = useSelector((state) => state.assets);
@@ -1630,15 +1600,15 @@ const LeftPanel = ( {incomeRef,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
 
-     const {  homeUserFiles } =
-  useSelector((state) => state.scaleway);
- 
+  const { homeUserFiles } =
+    useSelector((state) => state.scaleway);
+
 
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
 
-  const  formatBytes = (bytes, decimals = 2) => {
+  const formatBytes = (bytes, decimals = 2) => {
     if (!+bytes) return '0 Bytes';
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
@@ -1646,7 +1616,7 @@ const LeftPanel = ( {incomeRef,
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
   }
-  
+
   const location = useLocation();
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -1658,7 +1628,7 @@ const LeftPanel = ( {incomeRef,
     setTabEffect(nombre)
   };
 
-useEffect(() => {
+  useEffect(() => {
     if (!contenedorRef?.current) return;
 
     const observer = new IntersectionObserver(
@@ -1688,7 +1658,7 @@ useEffect(() => {
     };
   }, [contenedorRef]);
 
-   const [selectedOption, setSelectedOption] = useState({
+  const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z",
     Estado: "Todos",
     "Moneda Preferida": "USD",
@@ -1798,7 +1768,7 @@ useEffect(() => {
 
   const [resultAssets, setResultAssets] = useState("")
 
-    useEffect(() => {
+  useEffect(() => {
     const fn = async () => {
       const result = await dispatch(getAllAssets({
         search: searchQuery,
@@ -1815,7 +1785,7 @@ useEffect(() => {
     fn()
   }, [searchQuery, limit, page, selectedOption])
 
-    const [resultContacts, setResultContacts] = useState({})
+  const [resultContacts, setResultContacts] = useState({})
 
   useEffect(() => {
     const fn = async () => {
@@ -1854,16 +1824,16 @@ useEffect(() => {
       ...filteredChats.map(chat => ({ ...chat, type: 'chat' })).slice(0, 1)
     ];
   }, [agents, chatList]);
- 
-  
+
+
   const filteredDocuments = useMemo(() => {
-    let processedDocuments = homeUserFiles || []; 
+    let processedDocuments = homeUserFiles || [];
 
     const dateOrder = selectedOption.dateOrder
     const sortAlpha = selectedOption["Orden Alfabético"]
     const sortDate = selectedOption.dateFilter
-  
-    if(searchQuery){
+
+    if (searchQuery) {
       processedDocuments = processedDocuments.filter(file => {
         const isFolder = file?.Key?.endsWith("/");
         const fileName = isFolder
@@ -1871,7 +1841,7 @@ useEffect(() => {
           : file.Key.split("/").pop();
         return fileName?.toLowerCase().includes(searchQuery?.toLowerCase());
       });
-    } 
+    }
 
     if (sortDate) {
       const now = new Date();
@@ -1895,7 +1865,7 @@ useEffect(() => {
         const aDate = a.LastModified ? new Date(a.LastModified) : new Date(0);
         const bDate = b.LastModified ? new Date(b.LastModified) : new Date(0);
 
-        return dateOrder === "falling" 
+        return dateOrder === "falling"
           ? bDate.getTime() - aDate.getTime()
           : aDate.getTime() - bDate.getTime();
       });
@@ -1917,18 +1887,18 @@ useEffect(() => {
     }
 
 
-    return processedDocuments; 
-  }, [searchQuery, homeUserFiles, selectedOption]); 
-  
+    return processedDocuments;
+  }, [searchQuery, homeUserFiles, selectedOption]);
 
-    const filteredTeam = useMemo(() => {
+
+  const filteredTeam = useMemo(() => {
     if (searchQuery.length === 0) {
       return [
         {
           id: 'T001',
           status: 'Aprobado',
-          my:true
-          
+          my: true
+
         },
         {
           id: 'T002',
@@ -1937,11 +1907,11 @@ useEffect(() => {
           email: 'example@email.com',
 
         },
-         {
+        {
           id: 'T003',
           status: 'Aprobado',
           statusColor: 'grey',
-          email: 'example@email.com'          
+          email: 'example@email.com'
         },
         {
           id: 'T004',
@@ -1952,7 +1922,7 @@ useEffect(() => {
     } else {
       return [];
     }
-  }, [searchQuery,selectedOption]);
+  }, [searchQuery, selectedOption]);
 
 
   const filteredIncomes = useMemo(() => {
@@ -2038,7 +2008,7 @@ useEffect(() => {
           type: "pay",
           category: "expense"
         },
-       
+
       ];
     } else {
       return [];
@@ -2101,8 +2071,8 @@ useEffect(() => {
     if (tabs.length > 0 && !tabs.find(tab => tab.value === activeTab)) {
       setActiveTab(tabs[0].value);
     }
-    if(activeTab == "contacts") setTotalPagination(resultContacts.total)
-    else if(activeTab == "assets") setTotalPagination(resultAssets.total)
+    if (activeTab == "contacts") setTotalPagination(resultContacts.total)
+    else if (activeTab == "assets") setTotalPagination(resultAssets.total)
   }, [tabs, activeTab]);
 
 
@@ -2121,19 +2091,21 @@ useEffect(() => {
     const sections = [
 
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
-      { id: 'documents', component: <DocumentsSection handleDownload={handleDownload} user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} 
-      documentsRef={documentsRef} userFiles={filteredDocuments}/>, hasData: true },
+      {
+        id: 'documents', component: <DocumentsSection handleDownload={handleDownload} user={user} searchQuery={searchQuery} documents={filteredDocuments} t={t}
+          documentsRef={documentsRef} userFiles={filteredDocuments} />, hasData: true
+      },
 
       {
-        id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}
-          contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} result={resultContacts} />, hasData: filteredContacts.length > 0 
+        id: 'contacts', component: <ContactsSection contactsRef={contactsRef}
+          contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} result={resultContacts} />, hasData: filteredContacts.length > 0
       },
       {
         id: 'assets', component: <AssetsSection assetsRef={assetsRef}
-         result={resultAssets}
-          assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> , hasData: filteredAssets.length > 0 
+          result={resultAssets}
+          assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} />, hasData: filteredAssets.length > 0
       },
-       { id: 'team', component: <TeamSection t={t} handleSelectCard={handleSelectCard} teams={filteredTeam} teamRef={teamRef} />, hasData: filteredTeam.length > 0 },
+      { id: 'team', component: <TeamSection t={t} handleSelectCard={handleSelectCard} teams={filteredTeam} teamRef={teamRef} />, hasData: filteredTeam.length > 0 },
     ];
 
 
@@ -2180,35 +2152,34 @@ useEffect(() => {
   };
 
 
-  
+
 
   return (
     <div className={style.LeftPanelContainer}>
       <div className={style.leftPanel}>
 
-         <div className={style.sectionHeaderContainer}>
-        <NavigationTabs tabEffect={tabEffect} tabs={tabs} activeTab={activeTab} onTabChange={(value) => {setActiveTab(value)
-        setTabEffect(value)
-        }} totalPagination={totalPagination || 0}
-          limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
-        <div className={style.searchContainer}>
-          <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
+        <div className={style.sectionHeaderContainer}>
+          <NavigationTabs tabEffect={tabEffect} tabs={tabs} activeTab={activeTab} onTabChange={(value) => {
+            setActiveTab(value)
+            setTabEffect(value)
+          }} totalPagination={totalPagination || 0}
+            limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
+          <div className={style.searchContainer}>
+            <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
+          </div>
         </div>
-      </div>
-    
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
-         >
+        >
           {getOrderedSections()}
         </div>
       </div>
-      {/* <ActionButtons /> */}
 
       {!hasAnyData() && (
 
         <div className={style.documentsDontFound}>
-        <DocumentsDontFound/>
-        <span>{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</span>
+          <DocumentsDontFound />
+          <span>{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</span>
         </div>
       )}
 

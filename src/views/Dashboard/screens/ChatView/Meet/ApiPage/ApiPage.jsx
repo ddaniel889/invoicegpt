@@ -282,7 +282,7 @@ const ApiPage = ({
 
             processStream()
                 .then(() => {
-                    console.log("ProcessStream completado");
+                    console.warn("ProcessStream completado");
                 })
                 .catch((error) => {
                     console.error("Error en processStream:", error);
@@ -442,13 +442,6 @@ const ApiPage = ({
                         </div>
                     </div>
                 )}
-
-                {/* 
-                Lo que hará scraping es sacar el texto y te mostrara que esta extrayendo 
-                entonces aqui faltariia el de processing mientras carga y sale un texto en tiempo real..
-                Luego saldran unos botones e ira a info
-            */}
-
 
                 {show.info && (
                     <div className={styles.info}>
@@ -614,16 +607,6 @@ const ApiPage = ({
                         </div>
                     </div>
                 )}
-
-
-                {/*
-                Una vez que se haya scrapeado, se mostrara la info
-                y se mostrara el nombre de la automatizacion, el url, y el ultimo resultado
-                y el ultimo resultado sera el de la ultima ejecucion
-                y el ultimo resultado sera el de la ultima ejecucion
-            */}
-
-
                 {show.endpoints && (
                     <div className={styles.endpoints}>
                         <div className={styles.endpoints_status}>
@@ -780,29 +763,10 @@ const ApiPage = ({
                     </div>
                 )}
 
-                {/*
-                Aqui se mostrara los endpoints que se han seleccionado
-                y se mostrara el estado de cada endpoint
-                y se mostrara el estado de cada endpoint
-            */}
-
+     
                 {show.test && (
                     <div className={styles.test}>
-                        {/* <div className={styles.test_buttons}>
-
-                            
-                            <div
-                                className={`${styles.test_buttons_item} ${styles.gray}`}
-                                onClick={() => setTab("logs")}
-                            >
-                                Ver Logs
-                                <IconInfo />
-                            </div>
-                            <div className={styles.test_logs_title}>
-                                <IconInfo />
-                                Ocultar Logs
-                            </div>
-                        </div> */}
+                        
                         <div className={styles.test_title}>
                             <b>
                                 Test de conexiones API
@@ -877,17 +841,9 @@ const ApiPage = ({
                             ))}
                         </>
 
-                        {/* <div className={styles.test_logs}>
-                        <input type="text" className={styles.test_logs_input} />
-                    </div> */}
                     </div>
                 )}
 
-                {/*
-                Aqui se mostraran los tests 
-                y se mostrara el estado de cada test
-                y se mostrara el estado de cada test
-            */}
 
                 {show.logs && (
                     <div className={styles.logs}>
@@ -918,11 +874,6 @@ const ApiPage = ({
                     </div>
                 )}
 
-                {/*
-                Aqui se mostraran los logs
-                y se mostrara el estado de cada log
-                y se mostrara el estado de cada log
-            */}
 
             </div>
             <AddEndpointPopup

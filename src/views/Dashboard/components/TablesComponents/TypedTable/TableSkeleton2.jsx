@@ -6,7 +6,6 @@ const TableSkeleton = () => {
     const [showTable, setShowTable] = useState(false);
     const [radialExpanded, setRadialExpanded] = useState(false);
 
-    // Datos de ejemplo para la tabla
     const tableData = [
         { id: 1, name: 'Juan Pérez', email: 'juan@example.com', status: 'Activo' },
         { id: 2, name: 'María García', email: 'maria@example.com', status: 'Inactivo' },
@@ -15,8 +14,7 @@ const TableSkeleton = () => {
         { id: 5, name: 'Luis Rodríguez', email: 'luis@example.com', status: 'Activo' },
     ];
 
-    useEffect(() => {
-        // Simular carga de datos
+    useEffect(() => {   
         const timer1 = setTimeout(() => {
             setRadialExpanded(true);
         }, 500);
@@ -38,29 +36,22 @@ const TableSkeleton = () => {
 
     return (
         <div className={styles.container}>
-            {/* Efecto de difusión desde arriba */}
             <div className={styles.diffusionOverlay}></div>
             
-            {/* Efecto de ondas de difusión */}
             <div className={styles.waveEffect}></div>
             
-            {/* Fondo radial que se expande */}
             <div className={`${styles.radialBackground} ${radialExpanded ? styles.expanded : ''}`}></div>
             
-            {/* Contenido principal */}
             <div className={styles.content}>
                 
                 {isLoading ? (
-                    // Skeletons de carga
                     <div className={styles.skeletonContainer}>
-                        {/* Header skeleton */}
                         <div className={styles.skeletonHeader}>
                             {[...Array(4)].map((_, index) => (
                                 <div key={index} className={styles.skeletonHeaderCell}></div>
                             ))}
                         </div>
                         
-                        {/* Rows skeleton */}
                         {[...Array(5)].map((_, rowIndex) => (
                             <div key={rowIndex} className={styles.skeletonRow}>
                                 {[...Array(4)].map((_, colIndex) => (
@@ -74,7 +65,6 @@ const TableSkeleton = () => {
                         ))}
                     </div>
                 ) : (
-                    // Tabla real
                     <div className={`${styles.tableContainer} ${showTable ? styles.tableVisible : ''}`}>
                         <table className={styles.table}>
                             <thead>

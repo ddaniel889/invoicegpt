@@ -58,8 +58,6 @@ import { useParams } from "react-router-dom";
   ( tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" &&  Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ?  tableView?.widthTables?.[fatherWidth] : {});
   
   const dispatch = useDispatch()
-  // console.log('tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length', tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length)
-  // console.log('tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers', tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers)
 
     const initialOrder = tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length
   ? tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.map((col) => col.key):
@@ -69,9 +67,6 @@ import { useParams } from "react-router-dom";
 
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
-
-// console.log('initialOrder', initialOrder)
-// console.log('columnOrder', columnOrder)
 
 
 
@@ -88,12 +83,8 @@ const [overId, setOverId] = useState(null)
 
 const handleDragEnd = (event) => {
     const { active, over } = event;
-    console.log('active', active)
-    console.log('over', over)
 
   if (!active || !over) return;
-  console.log('active', active.id)
-  console.log('over', over.id)
 
   const activeIndex = columnOrder.indexOf(active.id);
   const overIndex = columnOrder.indexOf(over.id);
@@ -123,7 +114,6 @@ let orderedColumns = columnOrder.map((key) => {
  } else  return found || { key, label: key };
 });
 
-// console.log('orderedColumns', orderedColumns)
 
 
   useEffect(() =>{
@@ -136,51 +126,6 @@ let orderedColumns = columnOrder.map((key) => {
     }
   },[tableDataMap])
 
-// useEffect(() => {
-//   const docs = tableView?.[fatherOrder];
-//   if (docs?.length) {
-//     const newOrder = docs.map((col) => col.key);
-
-
-//     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-//       setColumnOrder(newOrder);
-//     }
-//   } else {
-//     const docs = tableView?.tables?.[fatherOrder];
-//     if (docs?.length) {
-//     const newOrder = docs.map((col) => col.key);
-
-
-//     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
-//       setColumnOrder(newOrder);
-//     }
-//   }
-//   }
-
-//   if(Object.keys(columnWidths).length === 0){
-//     const candidate1 = tableView?.[fatherWidth];
-
-
-//   const candidate2 = tableView?.widthTables?.[fatherWidth];
-
-//   if (candidate1 && typeof candidate1 === "object" && Object.keys(candidate1).length > 0) {
-//     setColumnWidths(candidate1);
-//   } else if (candidate2 && typeof candidate2 === "object" && Object.keys(candidate2).length > 0) {
-//     setColumnWidths(candidate2);
-//   }
-// }
-
-
-
-
-// }, [tableView]);
-
-  useEffect(()=> {
-    // console.log('orderedColumns', orderedColumns)
-    // if(tableView){
-    //   setOrderedTable && setOrderedTable(orderedColumns,"",tableId,activeId,overId )
-    // }
-  },[columnOrder])
 
 
 
@@ -421,8 +366,6 @@ let orderedColumns = columnOrder.map((key) => {
     }
   } 
 
-  // console.log('orderedColumns', orderedColumns)
-
   return (
     <div ref={combinedRef} className={styles.clientsTable}
     style={{
@@ -441,8 +384,6 @@ let orderedColumns = columnOrder.map((key) => {
           }}>
         <thead className={showThead ? styles.theadShowThead : styles.theadHideThead}>
           <tr style={{
-            // width: orderedColumns.length == 2 ?  "300%" : orderedColumns.length == 1 ? "200%" : "1px",
-            // display: (orderedColumns.length == 2 || orderedColumns.length == 1 ) && "flex"
             }}>
             {!hideCheckbox && (
               <th style={{ 

@@ -1,7 +1,6 @@
 import React from 'react';
 import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
-// SVG paths will be defined inline for simplicity
 
 
 const SpecialField = ({ title, value, type, hasIcon = false, hasCopyButton = false }) => {

@@ -101,7 +101,7 @@ const FilesMedia = ({
     if (operation === 'increment') {
       newValue = Number(currentValue) + 1000;
     } else if (operation === 'decrement') {
-      newValue = Math.max(0, currentValue - 1); // Evita valores negativos
+      newValue = Math.max(0, currentValue - 1); 
     }
     
     handleChange({ 
@@ -113,13 +113,6 @@ const FilesMedia = ({
   };
   return (
     <div>
-      {/* <LabelParameters
-        value={parameterData.number}
-        text={"filesMedia"}
-        editingInput={editingInput}
-        setEditingInput={setEditingInput}
-        checkEditingValidation={false}
-      > */}
        <BasicAdvancedSelector
         selectedMode={parameterData.mode || "basic"}
         onModeChange={(mode) =>
@@ -127,14 +120,14 @@ const FilesMedia = ({
         }
       />
 
-{parameterData.mode === "basic" ? (
+
       <>
-          <p className={styles.textContent}>{t("filesMedia")}</p>
+          <p className={styles.textContent}>{t("multimedia")}</p>
 
         <Button
           action={handleButtonClick}
         >
-          {t("addFile")}
+          {t("uploadFile")}
         </Button>
     <input
       type="file"
@@ -143,7 +136,6 @@ const FilesMedia = ({
       style={{ display: "none" }}
       multiple
     />
-    {/* </LabelParameters> */}
     <div style={{ marginTop: "10px" }}>
       {(parameterData.files || []).map((file, idx) => (
         <div key={idx} className={styles.filesContainer}>
@@ -169,7 +161,7 @@ const FilesMedia = ({
       ))}
       </div>
     </>
-):(
+    {parameterData.mode !== "basic" && (
   <div className={`${styles.advancedModeTextbox} ${styles.maxMBFilesContainer}`}>
      <div>
           <p>{t("maximumCapacity")}</p>

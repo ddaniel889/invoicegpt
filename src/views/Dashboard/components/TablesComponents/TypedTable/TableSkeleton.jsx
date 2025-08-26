@@ -717,7 +717,6 @@ const TableSkeleton = ({
           <div
             style={{
               marginBottom: '10px',
-              // display: "none"
             }}
           >
             <button
@@ -788,7 +787,6 @@ const TableSkeleton = ({
 
 
           <div
-            // style={{ display: "none" }}
             className="operation-selector">
             <button
               onClick={() => setSelectedOperation('sum')}

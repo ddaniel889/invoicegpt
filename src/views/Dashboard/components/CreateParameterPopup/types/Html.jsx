@@ -6,7 +6,7 @@ import Button from '../../Button/Button'
 import CodeEditor from '../../CodeEditor/CodeEditor'
 
 const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
     const fileInputRef = useRef(null);
 
     const handleModeChange = (mode) => {
@@ -30,7 +30,7 @@ const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-      {parameterData.mode === "basic" ? (
+     
         <div>
           <input
             type="file"
@@ -43,7 +43,7 @@ const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
             {parameterData.htmlfile ? parameterData.htmlfile.name : t('uploadHTMLFile')}
           </Button>
         </div>
-        ) : (
+        {parameterData.mode !== "basic" && (
       <CodeEditor
       
       />

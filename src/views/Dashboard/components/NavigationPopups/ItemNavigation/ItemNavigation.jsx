@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
 
-const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType }) => {
+const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
     const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
@@ -66,18 +66,35 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
   };
 
   return (
-    <ul className={styles.ItemNavigation}>
-      {items.map(({ id, label,Icon,ref },index) => (
-        <li
-          key={id}
-          onClick={() => handleClick(id,index)}
-          className={activeId === id && father !== "asset" ? styles.active : ""}
-        >
-          <button onClick={() => {ref && handleScroll(ref) } } type="button"> 
+  <ul className={styles.ItemNavigation}>
+  {FunctionsValidation ? (
+
+    // Si FunctionsValidation es true: mostramos los items
+    items.map(({ id, label, Icon, desc, ref }, index) => (
+
+      <li
+        key={id}
+        onClick={() => handleClick(id, index)}
+        className={activeId === id && father !== "asset" ? styles.active : ""}
+      >
+        <button type="button" onClick={() => ref && handleScroll(ref)}>
           {Icon && (
             father === "parameter" ? (
               <div className={styles.iconContainer}>
-                 <Icon
+                <Icon
+                  className={
+                    activeId === id && father !== "asset"
+                      ? id === "parameters"
+                        ? styles.activeIconStoke
+                        : styles.activeIcon
+                      : id === "parameters"
+                        ? styles.iconStoke
+                        : styles.icon
+                  }
+                />
+              </div>
+            ) : (
+              <Icon
                 className={
                   activeId === id && father !== "asset"
                     ? id === "parameters"
@@ -88,29 +105,52 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
                       : styles.icon
                 }
               />
-              </div>
-            ) : (
-              <Icon
-              className={
-                activeId === id && father !== "asset"
-                ? id === "parameters"
-                ? styles.activeIconStoke
-                : styles.activeIcon
-                : id === "parameters"
-                ? styles.iconStoke
-                : styles.icon
-              }
-              />
             )
-      )}
-            {label}
+          )}
+        <div className={styles.labelContainer}>
+        {label}
+        {desc && <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C"}}>{desc}</p>}
+        </div>
+        </button>
+
+        {typeContainer === "popup" && father === "asset" && (
+          <input
+            type="checkbox"
+            checked={checkedItems === index}
+            style={{ opacity: checkedItems === index ? 1 : 0 }}
+          />
+        )}
+      </li>
+    ))
+  ) : (
+    <ul className={styles.gridContainer}>
+      {items.map(({ id, label, Icon, desc, ref }, index) => (
+        <span>
+          <button type="button">
+            <div className={styles.iconContainer}>
+              <Icon/>
+            </div>
+            <div>
+            <span style={{display:"flex", flexDirection:"column",justifyContent:"center",alignItems:"baseline"}}>
+              <p>{label}</p>
+              <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C",width:"150px"}}>{desc}</p>
+            </span>
+            </div>
           </button>
-        {typeContainer === "popup" && father === "asset" && 
-           <input type="checkbox" checked={checkedItems === index} style={{opacity: checkedItems === index ? 1 : 0 }}/>
-           }
-        </li>
+
+          {typeContainer === "popup" && father === "asset" && (
+            <input
+              type="checkbox"
+              checked={checkedItems === index}
+              className={styles.checkbox}
+              style={{ opacity: checkedItems === index ? 1 : 0 }}
+            />
+          )}
+        </span>
       ))}
     </ul>
+      )}
+</ul>
   );
 };
 

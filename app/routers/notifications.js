@@ -16,7 +16,6 @@ const {
 
     sendNotification,
     deleteNotification,
-    // getNotificationsStatusNotViewed
 
 } = require('../controllers/notifications');
 
@@ -28,7 +27,6 @@ router
 .post('/get-notifications-status-not-viewed', authenticateToken, catchedAsync(getNotificationsStatusNotViewed))
 
 
-// new
 .post('/send-notification', authenticateToken, catchedAsync(sendNotification))
 .post('/delete-notification', authenticateToken, catchedAsync(deleteNotification))
 

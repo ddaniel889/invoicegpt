@@ -190,72 +190,7 @@ const FileInputNotification = ({
         className={`${styles.contentContainer} ${showContent.info4 ? styles.active : styles.disabled}`}
       >
         <div className={styles.messageConfigurationContainer}>
-          {/* <EmailConfiguration
-            showContent={showContent.info4}
-            mailBox={mailBoxOutlook}
-            setMailBox={setMailBoxOutlook}
-            data={data}
-            emailConnections={emailConnections}
-            placeholder={placeholder || t("addAnEmailAccount")}
-            selectedEmailConnection={
-              selectedEmailConnection || t("exampleMail")
-            }
-            setSelectedEmailConnection={setSelectedEmailConnection}
-            forToMessage={forToMessageOutlook}
-            setForToMessage={setForToMessageOutlook}
-            inputFor={inputForOutlook}
-            setInputFor={setInputForOutlook}
-            setSubjectUpdated={setSubjectUpdatedOutlook}
-            icon={"Outlook"}
-            cssGmail={showContent.info4 ? styles.cssGmail : ""}
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-            setShowGmailModalAddConnection={setShowGmailModalAddConnection}
-          />
-          <EmailConfiguration
-            showContent={showContent.info4}
-            mailBox={mailBox}
-            setMailBox={setMailBox}
-            data={data}
-            emailConnections={emailConnections}
-            placeholder={placeholder || t("addAnEmailAccount")}
-            selectedEmailConnection={
-              selectedEmailConnection || t("exampleMail")
-            }
-            setSelectedEmailConnection={setSelectedEmailConnection}
-            forToMessage={forToMessage}
-            setForToMessage={setForToMessage}
-            inputFor={inputFor}
-            setInputFor={setInputFor}
-            setSubjectUpdated={setSubjectUpdated}
-            icon={"Gmail"}
-            cssGmail={showContent.info1 ? styles.cssGmail : ""}
-            handleConfigurationChange={handleConfigurationChange}
-            configuration={configuration}
-            setShowGmailModalAddConnection={setShowGmailModalAddConnection}
-          />
-          <EmailConfiguration
-            showContent={showContent.info4}
-            mailBox={mailBoxWhatsapp}
-            setMailBox={setMailBoxWhatsapp}
-            handleConfigurationChange={handleConfigurationChange}
-            data={data}
-            emailConnections={emailConnections}
-            placeholder={placeholder || t("addAnEmailAccount")}
-            selectedEmailConnection={selectedEmailConnection || "+987654321"}
-            setSelectedEmailConnection={setSelectedEmailConnection}
-            forToMessage={forToMessageWhatsapp}
-            setForToMessage={setForToMessageWhatsapp}
-            inputFor={inputForWhatsapp}
-            setInputFor={setInputForWhatsapp}
-            configuration={configuration}
-            setSubjectUpdated={setSubjectUpdatedWhatsapp}
-            whatsappConfiguration={"whatsapp"}
-            icon={"WhatsApp"}
-            fromWhatsApp={true}
-            setShowCategory={setShowCategory}
-            keyWordToSetShowCategory={"qr"}
-          /> */}
+        
         </div>
         {showContent.info4 && (
           <div style={{ marginTop: "20px" }}>

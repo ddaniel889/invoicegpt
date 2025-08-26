@@ -93,12 +93,7 @@ const CreateNotePopup = ({
         </HeaderCard>
         <div className={styles.containerCreateNotepopup}>
           <div className={styles.contentCreateNotePopup}>
-           
-          {/* <MiniWordDocs
-              configuration={configuration}
-              handleConfigurationChange={handleConfigurationChange}
-
-            /> */}
+          
             <CircleTagsComponent
               renderAllTags={true}
               selectedTag={selectedTag}

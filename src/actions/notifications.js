@@ -103,8 +103,6 @@ export const getAllNotifications = createAsyncThunk(
       { rejectWithValue, dispatch }
     ) => {
       try {
-        // const res = await getNotificationsViewed()
-        // dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
         return {
           success: true,
         };

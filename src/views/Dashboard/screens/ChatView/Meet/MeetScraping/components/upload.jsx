@@ -2,32 +2,26 @@ import React, { useState, useRef } from 'react';
 import styles from './upload.module.css';
 
 const Upload = ({
-  // Props para configurar el comportamiento
   onFileSelect = () => {},
   onFileUpload = () => {},
   onFileRemove = () => {},
   
-  // Props para personalizar la apariencia
   title = "Subir archivo",
   description = "Arrastra y suelta un archivo aquí o haz clic para seleccionar",
   buttonText = "Seleccionar archivo",
   
-  // Props para validación
   acceptedTypes = "*",
-  maxSize = 10 * 1024 * 1024, // 10MB por defecto
+  maxSize = 10 * 1024 * 1024, 
   maxFiles = 1,
   
-  // Props para estado
   disabled = false,
   loading = false,
   
-  // Props para personalización visual
   className = "",
   showPreview = true,
   showProgress = false,
   progress = 0,
   
-  // Props para mensajes
   errorMessage = "",
   successMessage = "",
 }) => {
@@ -36,7 +30,6 @@ const Upload = ({
   const [error, setError] = useState(errorMessage);
   const fileInputRef = useRef(null);
 
-  // Validar archivo
   const validateFile = (file) => {
     if (maxSize && file.size > maxSize) {
       return `El archivo es demasiado grande. Máximo ${formatFileSize(maxSize)}`;
@@ -62,7 +55,6 @@ const Upload = ({
     return null;
   };
 
-  // Formatear tamaño de archivo
   const formatFileSize = (bytes) => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -71,7 +63,6 @@ const Upload = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  // Manejar selección de archivos
   const handleFileSelect = (files) => {
     const fileList = Array.from(files);
     
@@ -107,7 +98,6 @@ const Upload = ({
     }
   };
 
-  // Manejar drag and drop
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -131,7 +121,6 @@ const Upload = ({
     }
   };
 
-  // Manejar click en input
   const handleInputChange = (e) => {
     const files = e.target.files;
     if (files && files.length > 0) {
@@ -139,21 +128,19 @@ const Upload = ({
     }
   };
 
-  // Abrir selector de archivos
   const openFileSelector = () => {
     if (!disabled && !loading) {
       fileInputRef.current?.click();
     }
   };
 
-  // Remover archivo
   const removeFile = (fileId) => {
     const updatedFiles = selectedFiles.filter(f => f.id !== fileId);
     setSelectedFiles(updatedFiles);
     onFileRemove(fileId);
   };
 
-  // Subir archivos
+
   const uploadFiles = () => {
     if (selectedFiles.length > 0) {
       onFileUpload(selectedFiles);
@@ -163,8 +150,6 @@ const Upload = ({
   return (
     <div className={`${styles.uploadContainer} ${className}`}>
       {title && <h3 className={styles.title}>{title}</h3>}
-      
-      {/* Zona de drop */}
       <div
         className={`${styles.dropZone} ${dragActive ? styles.dragActive : ''} ${disabled ? styles.disabled : ''}`}
         onDragEnter={handleDrag}
@@ -208,7 +193,6 @@ const Upload = ({
         </div>
       </div>
 
-      {/* Mostrar progreso */}
       {showProgress && progress > 0 && (
         <div className={styles.progressContainer}>
           <div className={styles.progressBar}>
@@ -221,7 +205,6 @@ const Upload = ({
         </div>
       )}
 
-      {/* Mostrar archivos seleccionados */}
       {selectedFiles.length > 0 && (
         <div className={styles.selectedFiles}>
           <h4 className={styles.filesTitle}>Archivos seleccionados:</h4>
@@ -262,7 +245,6 @@ const Upload = ({
         </div>
       )}
 
-      {/* Mensajes de error y éxito */}
       {error && <div className={styles.errorMessage}>{error}</div>}
       {successMessage && <div className={styles.successMessage}>{successMessage}</div>}
     </div>

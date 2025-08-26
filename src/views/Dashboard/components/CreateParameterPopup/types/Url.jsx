@@ -45,11 +45,10 @@ return (
       selectedMode={parameterData.mode}
       onModeChange={handleModeChange}
     />
-    {parameterData.mode === "basic" ? (
       <>
        <div className={styles.addEmailContainer}>
        <EditableField
-          title={t("url")}
+          title={'URL'}
           type="text"
           name="url"
           value={urlInput}
@@ -72,7 +71,7 @@ return (
           father={"pricing"}
         />
       </>
-    ) : (
+    {parameterData.mode !== "basic" && (
     <>
       <div className={styles.corporateEmailContainer}>
          <OptionsSwitchComponent

@@ -8,9 +8,9 @@ import React, {
 import LabelParameters from "../LabelParameters";
 import styles from "../../../screens/ChatView/ChatView.module.css";
 import Button from "../../Button/Button";
-import {ReactComponent as PlayIcon} from "../../../assets/PlayIcon.svg";
-import {ReactComponent as PauseIcon} from "../../../assets/PauseIcon.svg";
-import {ReactComponent as TrashIcon} from "../../../assets/trashGrayIcon.svg";
+import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
+import { ReactComponent as PauseIcon } from "../../../assets/PauseIcon.svg";
+import { ReactComponent as TrashIcon } from "../../../assets/trashGrayIcon.svg";
 import { useTranslation } from "react-i18next";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 
@@ -18,7 +18,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioBlob, setAudioBlob] = useState(null);
-  const [samples, setSamples] = useState([]); 
+  const [samples, setSamples] = useState([]);
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [audioChunks, setAudioChunks] = useState([]);
   const [playing, setPlaying] = useState(false);
@@ -28,7 +28,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
   const analyserRef = useRef(null);
   const dataArrayRef = useRef([]);
   const animationRef = useRef(null);
-  const [visualSamples, setVisualSamples] = useState([]); 
+  const [visualSamples, setVisualSamples] = useState([]);
   const [recordingTime, setRecordingTime] = useState(0);
   const [hoverBar, setHoverBar] = useState(null);
   const recordingRef = useRef(recording);
@@ -75,7 +75,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
         const max = Math.max(
           ...dataArrayRef.current.map((v) => Math.abs(v - 128))
         );
-        const scaled = Math.min(1, max / 64); 
+        const scaled = Math.min(1, max / 64);
         tempMax = Math.max(tempMax, scaled);
         const now = Date.now();
         if (now - lastSampleTime >= 250) {
@@ -105,10 +105,9 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
         const blob = new Blob(localChunks, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        
+
         if (onStopRecording) onStopRecording();
-        
-        // Automáticamente guardar el audio cuando termine la grabación
+
         if (onSend) {
           onSend({
             audioBlob: blob,
@@ -173,7 +172,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
           if (isFinite(audio.duration) && audio.duration > 0) {
             setDuration(audio.duration);
             audio.removeEventListener("timeupdate", fixDuration);
-            audio.currentTime = 0; 
+            audio.currentTime = 0;
           }
         };
         audio.addEventListener("timeupdate", fixDuration);
@@ -294,10 +293,10 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
     hasAudio: () => !!audioUrlRef.current,
   }));
   return (
-    <div className={`${styles.chatRecorder} ${styles.chatRecorderParameter}`} style={{width: "100%",padding: "0px",margin: "0px"}}>
+    <div className={`${styles.chatRecorder} ${styles.chatRecorderParameter}`} style={{ width: "100%", padding: "0px", margin: "0px" }}>
       <div className={styles.chatRecorderPlay}>
-        
-      
+
+
         <audio
           ref={audioRef}
           src={audioUrl || undefined}
@@ -329,7 +328,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
       </div>
       <div className={styles.chatRecorderBarsBar}>
         {recording && !audioUrl && <span>{formatTime(recordingTime)}</span>}
-     
+
         {audioUrl && (
           <span style={{ marginLeft: 8 }}>
             {formatTime(currentTime)} /{" "}
@@ -337,9 +336,9 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
               isFinite(duration) && !isNaN(duration) && duration > 0
                 ? duration
                 : audioRef.current &&
-                    !isNaN(audioRef.current.duration) &&
-                    isFinite(audioRef.current.duration) &&
-                    audioRef.current.duration > 0
+                  !isNaN(audioRef.current.duration) &&
+                  isFinite(audioRef.current.duration) &&
+                  audioRef.current.duration > 0
                   ? audioRef.current.duration
                   : 0
             )}
@@ -352,36 +351,35 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
 
 
 const handleSendVoice = ({ audioBlob, samples }, setParameterData) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64String = reader.result.split(',')[1];
+  const reader = new FileReader();
+  reader.onload = () => {
+    const base64String = reader.result.split(',')[1];
 
-      if (!base64String) {
-        console.error('Failed to convert audio to base64');
-        return;
-      }
+    if (!base64String) {
+      console.error('Failed to convert audio to base64');
+      return;
+    }
 
-      // Guardar el audio en parameterData
-      if (setParameterData) {
-        setParameterData(prev => ({
-          ...prev,
-          audioData: {
-            ...prev.audioData,
-            audioBlob: audioBlob,
-            audioBase64: base64String,
-            samples: samples,
-            audioUrl: URL.createObjectURL(audioBlob),
-            timestamp: new Date().toISOString()
-          }
-        }));
-      }
-    };
-
-    reader.onerror = (error) => {
-      console.error('Error converting audio to base64:', error);
-    };
-    reader.readAsDataURL(audioBlob);
+    if (setParameterData) {
+      setParameterData(prev => ({
+        ...prev,
+        audioData: {
+          ...prev.audioData,
+          audioBlob: audioBlob,
+          audioBase64: base64String,
+          samples: samples,
+          audioUrl: URL.createObjectURL(audioBlob),
+          timestamp: new Date().toISOString()
+        }
+      }));
+    }
   };
+
+  reader.onerror = (error) => {
+    console.error('Error converting audio to base64:', error);
+  };
+  reader.readAsDataURL(audioBlob);
+};
 
 
 const VoiceRecorder = ({
@@ -416,19 +414,17 @@ const VoiceRecorder = ({
     return () => clearInterval(interval);
   }, []);
   const handleModeChange = (mode) => {
-    handleChange({name: "mode", newValue: mode})
+    handleChange({ name: "mode", newValue: mode })
   }
 
-  // Función para inicializar transcripción en vivo
   const initializeLiveTranscription = () => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      console.log('Web Speech API no disponible');
       return null;
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-    
+
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'es-ES';
@@ -438,7 +434,7 @@ const VoiceRecorder = ({
 
     recognition.onresult = (event) => {
       let interimTranscript = '';
-      
+
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
         if (result.isFinal) {
@@ -447,22 +443,18 @@ const VoiceRecorder = ({
           interimTranscript += result[0].transcript;
         }
       }
-      
-      // Actualizar la transcripción en vivo
+
       const fullTranscription = finalTranscript + interimTranscript;
       setLiveTranscription(fullTranscription);
     };
 
     recognition.onerror = (event) => {
-      console.log('Error en transcripción en vivo:', event.error);
       if (event.error !== 'no-speech') {
         setTranscriptionError(`Error: ${event.error}`);
       }
     };
 
     recognition.onend = () => {
-      console.log('Transcripción en vivo terminada');
-      // Guardar transcripción final
       if (finalTranscript.trim()) {
         setLiveTranscription(finalTranscript.trim());
       }
@@ -471,7 +463,6 @@ const VoiceRecorder = ({
     return recognition;
   }
 
-  // Función para iniciar transcripción en vivo
   const startLiveTranscription = () => {
     if (recognition) {
       setLiveTranscription("");
@@ -480,41 +471,34 @@ const VoiceRecorder = ({
     }
   }
 
-  // Función para detener transcripción en vivo
   const stopLiveTranscription = () => {
     if (recognition) {
       recognition.stop();
     }
   }
 
-  // Función para "transcribir" (simular procesamiento y mostrar transcripción en vivo)
   const transcribeAudio = async () => {
     if (!recorderRef.current || !recorderRef.current.hasAudio()) {
       setTranscriptionError("No hay audio para transcribir");
       return;
     }
-    
+
     if (!liveTranscription.trim()) {
       setTranscriptionError("No se detectó texto durante la grabación");
       return;
     }
-    
+
     setIsTranscribing(true);
     setTranscriptionError("");
     setTranscribedText("");
 
     try {
-      console.log('Procesando transcripción...');
-      
-      // Simular tiempo de procesamiento
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Usar la transcripción en vivo que se capturó durante la grabación
+
       const finalTranscription = liveTranscription.trim();
-      
+
       setTranscribedText(finalTranscription);
-      
-      // Guardar la transcripción en parameterData
+
       setParameterData(prev => ({
         ...prev,
         audioData: {
@@ -523,10 +507,9 @@ const VoiceRecorder = ({
           transcriptionTimestamp: new Date().toISOString()
         }
       }));
-      
+
       setIsTranscribing(false);
-      console.log('Transcripción completada:', finalTranscription);
-      
+
     } catch (error) {
       console.error('Error al procesar transcripción:', error);
       setTranscriptionError("Error al procesar la transcripción: " + error.message);
@@ -534,82 +517,22 @@ const VoiceRecorder = ({
     }
   }
 
-  // Función para transcripción real del audio grabado (comentada para referencia futura)
   const transcribeAudioWithRealService = async () => {
-    /* 
-    IMPLEMENTACIÓN REAL - Para usar con un servicio de transcripción:
-    
-    1. Obtener el audioBlob del grabador:
-       const audioBlob = parameterData.audioData?.audioBlob;
-       
-    2. Convertir a formato requerido (base64, FormData, etc.)
-    
-    3. Enviar a servicio de transcripción:
-    
-    // OPCIÓN 1: Google Speech-to-Text
-    const response = await fetch('https://speech.googleapis.com/v1/speech:recognize?key=YOUR_API_KEY', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        config: {
-          encoding: 'WEBM_OPUS',
-          sampleRateHertz: 48000,
-          languageCode: 'es-ES',
-        },
-        audio: { content: base64Audio }
-      })
-    });
-    
-    // OPCIÓN 2: Azure Speech Service
-    const formData = new FormData();
-    formData.append('audio', audioBlob, 'audio.webm');
-    const response = await fetch('https://YOUR_REGION.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1', {
-      method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': 'YOUR_KEY',
-        'Content-Type': 'audio/webm'
-      },
-      body: audioBlob
-    });
-    
-    // OPCIÓN 3: Assembly AI
-    // Primero subir el archivo
-    const uploadResponse = await fetch('https://api.assemblyai.com/v2/upload', {
-      method: 'POST',
-      headers: { 'authorization': 'YOUR_API_KEY' },
-      body: audioBlob
-    });
-    const { upload_url } = await uploadResponse.json();
-    
-    // Luego transcribir
-    const transcriptResponse = await fetch('https://api.assemblyai.com/v2/transcript', {
-      method: 'POST',
-      headers: {
-        'authorization': 'YOUR_API_KEY',
-        'content-type': 'application/json'
-      },
-      body: JSON.stringify({ audio_url: upload_url, language_code: 'es' })
-    });
-    */
+
   }
+
   return (
     <div>
-      {/* <LabelParameters
-        value={parameterData.voiceRecorder}
-        text={"voiceRecorder"}
-        editingInput={editingInput}
-        setEditingInput={setEditingInput}
-      > */}
 
-<BasicAdvancedSelector
-   selectedMode={parameterData.mode}
-   onModeChange={handleModeChange}
- />
+      <BasicAdvancedSelector
+        selectedMode={parameterData.mode}
+        onModeChange={handleModeChange}
+      />
 
- {parameterData.mode === "basic" ? (
-     <div className={styles.voiceRecorderContainer}>
-             {!showVoiceRecorder ? (
-            <div
+
+      <div className={styles.voiceRecorderContainer}>
+        {!showVoiceRecorder ? (
+          <div
             className={styles.voiceRecorderButton}
             onClick={() => {
               setShowVoiceRecorder(true);
@@ -617,13 +540,10 @@ const VoiceRecorder = ({
               setTranscriptionError("");
               setIsTranscribing(false);
               setLiveTranscription("");
-              setIsComponentReset(false); // Resetear flag de componente
-              
-              // Inicializar transcripción en vivo
+              setIsComponentReset(false); 
               const newRecognition = initializeLiveTranscription();
               setRecognition(newRecognition);
-              
-              // Limpiar datos previos de audio
+
               setParameterData(prev => ({
                 ...prev,
                 audioData: {
@@ -637,72 +557,36 @@ const VoiceRecorder = ({
                 }
               }));
             }}><PlayIcon /></div>
-        ): (
+        ) : (
           <>
-          <div
-            className={styles.voiceRecorderButton}
-          onClick={() => {
-            recorderRef.current?.stopRecording();
-            stopLiveTranscription(); // Detener transcripción en vivo
-          }}
-          data-tooltip={t("stop")}
-        >
-         <PauseIcon style={{fill:"black"}}/>
-        </div>
-        </>
+            <div
+              className={styles.voiceRecorderButton}
+              onClick={() => {
+                recorderRef.current?.stopRecording();
+                stopLiveTranscription(); 
+              }}
+              data-tooltip={t("stop")}
+            >
+              <PauseIcon style={{ fill: "black" }} />
+            </div>
+          </>
         )}
         {showVoiceRecorder && (
 
-            <VoiceRecorderWave
-          onSend={(data) => handleSendVoice(data, setParameterData)}
-          onCancel={() => {}}
-          ref={recorderRef}
-          setParameterData={setParameterData}
-          onStartRecording={() => startLiveTranscription()}
-          onStopRecording={() => stopLiveTranscription()}
-        />
+          <VoiceRecorderWave
+            onSend={(data) => handleSendVoice(data, setParameterData)}
+            onCancel={() => { }}
+            ref={recorderRef}
+            setParameterData={setParameterData}
+            onStartRecording={() => startLiveTranscription()}
+            onStopRecording={() => stopLiveTranscription()}
+          />
         )}
         {showVoiceRecorder && (
           <>
-            {/* {!hasStoppedRecording && (
-              <button
-                onClick={() => {
-                  recorderRef.current?.stopRecording();
-                  stopLiveTranscription(); // Detener transcripción en vivo
-                }}
-                data-tooltip={t("stop")}
-              >
-                ⏹️
-              </button>
-            )} */}
-
-            {/* {hasStoppedRecording &&
-              (isPlaying ? (
-                <button
-                  onClick={() => {
-                    recorderRef.current?.handlePause();
-                  }}
-                  data-tooltip={t("pause")}
-                >
-                  ⏸️{" "}
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    recorderRef.current?.handlePlay();
-                  }}
-                  data-tooltip={t("play")}
-                >
-                  ▶️{" "}
-                </button>
-              ))} */}
-
             <div
               onClick={() => {
-                // Reiniciar completamente el componente
                 recorderRef.current?.handleCancel();
-                
-                // Resetear todos los estados
                 setTranscribedText("");
                 setTranscriptionError("");
                 setIsTranscribing(false);
@@ -711,15 +595,13 @@ const VoiceRecorder = ({
                 setIsPlaying(false);
                 setIsRecording(false);
                 setIsComponentReset(true);
-                setShowVoiceRecorder(false); // Ocultar el grabador para reiniciar
-                
-                // Detener transcripción en vivo si está activa
+                setShowVoiceRecorder(false); 
+
                 if (recognition) {
                   recognition.stop();
                   setRecognition(null);
                 }
-                
-                // Limpiar datos de audio de parameterData
+
                 setParameterData(prev => ({
                   ...prev,
                   audioData: {
@@ -735,36 +617,34 @@ const VoiceRecorder = ({
               }}
               data-tooltip={t("delete")}
             >
-              <TrashIcon style={{fill:"black",height: "20px",width: "20px",cursor: "pointer"}}/>
+              <TrashIcon style={{ fill: "black", height: "20px", width: "20px", cursor: "pointer" }} />
             </div>
 
-          
+
           </>
         )}
 
-        {hasStoppedRecording && !isComponentReset && (            
-            <Button
+        {hasStoppedRecording && !isComponentReset && (
+          <Button
             type="white"
             headerStyle={{ borderRadius: "999px" }}
             action={transcribeAudio}
             disabled={isTranscribing}
-        >
-          {isTranscribing ? t("transcribing") : t("transcribe")}
-        </Button>
+          >
+            {isTranscribing ? t("transcribing") : t("transcribe")}
+          </Button>
         )}
 
-        {/* Mostrar el texto transcrito */}
         {transcribedText && (
           <p style={{ marginTop: "10px", fontSize: "14px", color: "#333" }}>
             {transcribedText}
           </p>
         )}
 
-        {/* Mostrar errores de transcripción */}
         {transcriptionError && (
-          <p style={{ 
-            marginTop: "10px", 
-            fontSize: "12px", 
+          <p style={{
+            marginTop: "10px",
+            fontSize: "12px",
             color: "#d63031",
             margin: "10px 0 0 0"
           }}>
@@ -772,38 +652,15 @@ const VoiceRecorder = ({
           </p>
         )}
 
-        {/* Mostrar datos guardados en parameterData */}
-        {/* {parameterData.audioData && (parameterData.audioData.audioBase64 || parameterData.audioData.transcription) && (
-          <div style={{ 
-            marginTop: "15px", 
-            padding: "12px", 
-            backgroundColor: "#e8f5e8", 
-            borderRadius: "8px",
-            border: "1px solid #4caf50"
-          }}>
-            <h4 style={{ margin: "0 0 8px 0", fontSize: "14px", fontWeight: "bold", color: "#2e7d32" }}>
-              Datos guardados:
-            </h4>
-            {parameterData.audioData.audioBase64 && (
-              <p style={{ margin: "0 0 4px 0", fontSize: "12px", color: "#4caf50" }}>
-                ✅ Audio guardado ({parameterData.audioData.timestamp && new Date(parameterData.audioData.timestamp).toLocaleTimeString()})
-              </p>
-            )}
-            {parameterData.audioData.transcription && (
-              <p style={{ margin: "0", fontSize: "12px", color: "#4caf50" }}>
-                ✅ Transcripción guardada: "{parameterData.audioData.transcription}"
-              </p>
-            )}
-          </div>
-        )} */}
-     </div>
-     ) : (
-      <div className={`${styles.advancedModeTextbox} ${styles.maxMBFilesContainer}`}>
-      <div>
-           <p>{t("allowedSize")}</p>
-           <div>
-                    <Button 
-                type="white" 
+     
+      </div>
+      {parameterData.mode !== "basic" && (
+        <div className={`${styles.advancedModeTextbox} ${styles.maxMBFilesContainer}`}>
+          <div>
+            <p>{t("allowedSize")}</p>
+            <div>
+              <Button
+                type="white"
                 action={() => handleValueChange('maxMBAudio', 'decrement')}
               >
                 -
@@ -814,17 +671,17 @@ const VoiceRecorder = ({
                 value={parameterData.maxMBAudio || 100000}
                 onChange={handleChange}
               />MB
-              <Button 
-                type="white" 
+              <Button
+                type="white"
                 action={() => handleValueChange('maxMBAudio', 'increment')}
               >
                 +
               </Button>
-           </div>
-         </div>
-   </div>
-     )}
-      {/* </LabelParameters> */}
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

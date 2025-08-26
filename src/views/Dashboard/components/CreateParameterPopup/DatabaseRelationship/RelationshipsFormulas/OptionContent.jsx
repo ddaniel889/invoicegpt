@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Button from "../../../Button/Button";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
@@ -11,30 +11,47 @@ import AutomateView from "../../../../screens/ChatView/Meet/MeetScraping/views/a
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
 import ValueView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
 
-/**
- * Componente para renderizar contenido personalizado según la opción seleccionada
- * Se posiciona de forma absoluta sobre el contenido principal
- */
+
 const OptionContent = React.memo(({ 
   selectedOption, 
   onClose, 
   onConfirm,
   customContent,
-  position = { top: 0, left: 0 } // Posición para el posicionamiento absoluto
+  position = { top: 0, left: 0 }, 
+  onOperatorSelect 
 }) => {
   const { t } = useTranslation();
   const [searchOption, setSearchOption] = useState("");
   const searchInputOptionRef = useRef(null);
+  const containerRef = useRef(null);
 
   if (!selectedOption) return null;
 
-  // Contenido personalizado por opción
+  const handleOperatorSelect = (optionType, operatorData) => {
+    if (onOperatorSelect) {
+      onOperatorSelect(optionType, operatorData);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        onClose();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [onClose]);
+
   const renderCustomContent = () => {
     if (customContent && customContent[selectedOption]) {
       return customContent[selectedOption];
     }
 
-    // Contenido por defecto según la opción
     switch (selectedOption) {
       case 'variable':
         return (
@@ -43,7 +60,10 @@ const OptionContent = React.memo(({
       
       case 'operator':
         return (
-         <OperatorView/>
+         <OperatorView 
+           onOperatorSelect={handleOperatorSelect}
+           onClose={onClose}
+         />
         );
       
       case 'value':
@@ -65,7 +85,10 @@ const OptionContent = React.memo(({
       
       case 'action':
         return (
-        <ActionsView/>
+        <ActionsView 
+           onActionSelect={handleOperatorSelect}
+           onClose={onClose}
+        />
         );
       
       case 'automate':
@@ -84,6 +107,7 @@ const OptionContent = React.memo(({
 
   return (
     <div 
+      ref={containerRef}
       className={styles.selectedOptionContainer}
       style={{
         position: 'absolute',
@@ -94,42 +118,11 @@ const OptionContent = React.memo(({
         maxWidth: '400px'
       }}
     >
-      <div className={styles.optionHeader}>
-        <h3>{t(selectedOption)}</h3>
-        <Button 
-          action={onClose}
-          type="white"
-          headerStyle={{ 
-            borderRadius: "50%",
-            width: "30px",
-            height: "30px",
-            padding: "0",
-            minWidth: "auto"
-          }}
-        >
-          ×
-        </Button>
-      </div>
+     
       
       {renderCustomContent()}
       
-      {/* Barra de búsqueda personalizada */}
-      {/* <div className={styles.searchSection}>
-        <SearchIconWithIcon
-          searchTerm={searchOption}
-          setSearchTerm={setSearchOption}
-          ref={searchInputOptionRef}
-        >
-          <>
-            <div
-              style={{ marginLeft: "5px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={KIcon} alt="kIcon" />
-            </div>
-          </>
-        </SearchIconWithIcon>
-      </div> */}
+    
     </div>
   );
 });

@@ -37,7 +37,6 @@ const NewTable = () => {
     AccessPermitType: "private",
   });
 
-  // Objeto con todos los iconos
   const iconMap = {
     contacts: <IconContact />,
     assets: <IconAsset />,
@@ -45,21 +44,18 @@ const NewTable = () => {
   };
 
 
-  // Mapeo entre traducciones y valores en inglés
   const typeTranslationMap = {
     [t("contacts")]: "contacts",
     [t("assets")]: "assets",
     [t("docs")]: "docs",
   };
 
-  // Mapeo inverso para mostrar la traducción
   const typeValueMap = {
     "contacts": t("contacts"),
     "assets": t("assets"),
     "docs": t("docs"),
   };
 
-  // Opciones para los dropdowns (traducidas para mostrar al usuario)
   const typeOptions = [t("contacts"), t("assets"), t("docs")];
   const columnsOptions = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
@@ -74,10 +70,7 @@ const NewTable = () => {
     });
   };
 
-  // console.log("tableData", tableData);
-
   const handleTypeChange = (selectedType) => {
-    // Convertir la traducción seleccionada a su valor en inglés
     const englishValue = typeTranslationMap[selectedType];
     setTableData({
       ...tableData,
@@ -98,7 +91,6 @@ const NewTable = () => {
   const getSelectedIcon = () => {
     return iconMap[tableData.type];
   };
-  console.log("tableData", tableData);
 
   useEffect(() => {
     setTableData((prev) => ({
@@ -109,27 +101,26 @@ const NewTable = () => {
   }, [selectedTags, tags]);
 
   const handleSave = async () => {
-    console.log("tableData", tableData);
-      await dispatch(
-        createTable({ headers: tableData.columns,
-           name: tableData.name,
-            type: tableData.type, 
-            color: tableData.color, 
-            selectedTags: tableData.selectedTags,
-             userEmail: tableData.userEmail, 
-             activateAlerts: tableData.activateAlerts,
-             accessPermitType: tableData.AccessPermitType,
-             selectedColumnOption: tableData.selectedColumnOption,
-             tags: tableData.tags })
-      );
-      let tables = [];
+    await dispatch(
+      createTable({
+        headers: tableData.columns,
+        name: tableData.name,
+        type: tableData.type,
+        color: tableData.color,
+        selectedTags: tableData.selectedTags,
+        userEmail: tableData.userEmail,
+        activateAlerts: tableData.activateAlerts,
+        accessPermitType: tableData.AccessPermitType,
+        selectedColumnOption: tableData.selectedColumnOption,
+        tags: tableData.tags
+      })
+    );
+    let tables = [];
 
-      const res = await dispatch(getTables());
-      if (res.payload?.tables) {
-        console.log("res.payload.tables", res.payload.tables)
-        tables = res.payload.tables;
-      }
-      console.log("tables", tables);
+    const res = await dispatch(getTables());
+    if (res.payload?.tables) {
+      tables = res.payload.tables;
+    }
 
     if (tables.length > 0) {
       for (let table of tables) {
@@ -141,7 +132,7 @@ const NewTable = () => {
       }
     }
     await dispatch(getTablesWithCounts())
-      close();
+    close();
   };
 
 
@@ -165,7 +156,6 @@ const NewTable = () => {
 
         <div className={styles.newTableContainer}>
           <div className={styles.newTableContent}>
-            {/* Campo Nombre */}
             <div className={styles.fieldContainer}>
               <p className={styles.fieldLabel}>{t("tableName")}</p>
               <input
@@ -178,19 +168,18 @@ const NewTable = () => {
               />
             </div>
 
-            {/* Campo Tipo */}
             <div className={styles.fieldContainer}>
               <div>
                 <p className={styles.fieldLabel}>{t("tableType")}</p>
                 <div className={styles.typeContainer}>
                   <div className={styles.dropdownTypeContainer}>
                     {getSelectedIcon()}
-                                         <CustomDropdown
-                       options={typeOptions}
-                       selectedOption={typeValueMap[tableData.type] || t("contacts")}
-                       setSelectedOption={handleTypeChange}
-                       placeholder="Seleccione el tipo"
-                     />
+                    <CustomDropdown
+                      options={typeOptions}
+                      selectedOption={typeValueMap[tableData.type] || t("contacts")}
+                      setSelectedOption={handleTypeChange}
+                      placeholder="Seleccione el tipo"
+                    />
                   </div>
                   <div>
                     <div
@@ -231,12 +220,12 @@ const NewTable = () => {
               </div>
             </div>
 
-        
+
             <div className={styles.fieldContainer}>
               <p className={styles.fieldLabel}>{t("addTags")}</p>
               <div className={styles.addTagsContainer}>
-                <Button type="grayp" headerStyle={{borderRadius:"999px"}} action={() => setShowAddTags(true)}>
-                  <GrayTagIcon className={styles.tagIcon}/>
+                <Button type="grayp" headerStyle={{ borderRadius: "999px" }} action={() => setShowAddTags(true)}>
+                  <GrayTagIcon className={styles.tagIcon} />
                 </Button>
                 {tableData.selectedTags &&
                   tableData.selectedTags.length > 0 && (
@@ -244,8 +233,6 @@ const NewTable = () => {
                       className={styles.tagsContainer}
                     >
                       {tableData.selectedTags.map((tag, idx) => {
-                        // Calcula un color de fondo más claro basado en el color original del tag
-                        // Esta función simple mezcla el color con blanco para aclararlo
                         function aclararColor(hex, porcentaje = 0.7) {
                           let r = parseInt(hex.slice(1, 3), 16);
                           let g = parseInt(hex.slice(3, 5), 16);
@@ -270,7 +257,7 @@ const NewTable = () => {
                             }}
                           >
                             <p
-                              style={{ marginRight: "6px", fontWeight: "bold",color: tag.color, }}
+                              style={{ marginRight: "6px", fontWeight: "bold", color: tag.color, }}
                             >
                               {tag.name}
                             </p>
@@ -296,12 +283,11 @@ const NewTable = () => {
               </div>
             </div>
 
-    {/* Campo Columnas */}
-<Columns tableData={tableData} setTableData={setTableData} columnsOptions={columnsOptions}/>
-<AccessPermit tableData={tableData} setTableData={setTableData}/>
+            <Columns tableData={tableData} setTableData={setTableData} columnsOptions={columnsOptions} />
+            <AccessPermit tableData={tableData} setTableData={setTableData} />
 
-<div className={`${styles.fieldContainer} ${styles.invitationContainer}`}>
-<div className={styles.inputContainer}>
+            <div className={`${styles.fieldContainer} ${styles.invitationContainer}`}>
+              <div className={styles.inputContainer}>
                 <TwoPeopleGreen />
                 <input
                   type="text"
@@ -309,31 +295,28 @@ const NewTable = () => {
                   placeholder="example@gmail.com"
                   value={tableData?.userEmail}
                   onChange={handleChange
-                    // handleChange({
-                    //   name: "userEmail",
-                    //   newValue: e.target.value,
-                    // })
+              
                   }
                 />
               </div>
-              <Button headerStyle={{borderRadius:"999px"}}> {t('invite')}</Button>
-</div>
+              <Button headerStyle={{ borderRadius: "999px" }}> {t('invite')}</Button>
+            </div>
 
-<div className={styles.activateAlertsContainer}>
-<OptionsSwitchComponent
-              border="none"
-              marginLeft="0"
-              isChecked={tableData.activateAlerts === "public"}
-              blackBg={true}
-              setIsChecked={(isChecked) =>
-                setTableData((prev) => ({
-                  ...prev,
-                  activateAlerts: isChecked ? "public" : "private",
-                }))
-              }
-            />
-            <p>{t("activateAlerts")}</p>
-</div>
+            <div className={styles.activateAlertsContainer}>
+              <OptionsSwitchComponent
+                border="none"
+                marginLeft="0"
+                isChecked={tableData.activateAlerts === "public"}
+                blackBg={true}
+                setIsChecked={(isChecked) =>
+                  setTableData((prev) => ({
+                    ...prev,
+                    activateAlerts: isChecked ? "public" : "private",
+                  }))
+                }
+              />
+              <p>{t("activateAlerts")}</p>
+            </div>
           </div>
         </div>
       </ModalBlackBgTemplate>

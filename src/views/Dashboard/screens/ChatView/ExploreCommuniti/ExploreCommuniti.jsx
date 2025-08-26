@@ -429,25 +429,15 @@ const ExploreCommuniti = ({ close }) => {
                     className={styles.searchIconsWrappers}
                   >
                     <span className={styles.IconA}>A</span>
-                    {/* <img src={k} alt="kIcon" /> */}
                   </div>
                 </div>
-                {/* <FilterIcon2InExplore style={{ paddingRight: "15px" }} /> */}
               </div>
             </div>
           </div>
           <div
             className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}
           >
-            {/* {publicAgents.map((agent) => (
-              <CardExplore
-                review={4.5}
-                name={agent?.name}
-                imageUrl={agent.image}
-                creator={agent.creator}
-                data={agent}
-              />
-              ))} */}
+           
               <CardExplore
                 review={4.5}
               />
@@ -512,7 +502,6 @@ const ExploreCommuniti = ({ close }) => {
             className={`${styles.cardsContainer} ${workspacesOpen && styles.cardContainerOpen} ${animationWorkspaces && styles.animation}`}
           >
             <CardExplore father={"workspace"} review={4.5}
-            //  data={workspace}
              />
           </div>
 
@@ -596,23 +585,6 @@ const ExploreCommuniti = ({ close }) => {
             </div>
             <div className={styles.linea}></div>
           </div>
-{/* 
-          <div
-            onClick={() => setWorkspacesOpen(!workspacesOpen)}
-            className={styles.showMoreContainer}
-          >
-            <div className={styles.linea}></div>
-            <div className={styles.showMore}>
-              {t("showMore")}{" "}
-              <FaChevronDown
-                size={16}
-                fill={"var(--_10a37f-background)"}
-                className={`${styles.chevronIcon} ${workspacesOpen && styles.rotated}`}
-                style={{ opacity: 1 }}
-              />
-            </div>
-            <div className={styles.linea}></div>
-          </div> */}
 
           <div className={styles.subTitleContainer}>
             <div className={styles.subTitle}>

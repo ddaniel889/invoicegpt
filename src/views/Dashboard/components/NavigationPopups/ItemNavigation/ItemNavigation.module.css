@@ -43,7 +43,7 @@
   }
 
 
-  li {
+  li, span {
     list-style: none;
     height: 40px;
     display: flex;
@@ -76,6 +76,7 @@
       }
       .iconContainer{
         background-color: #10A37F;
+        background-color: #C5C5C5;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -102,4 +103,62 @@
     
     }
   }
+ 
+
+.gridContainer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px; 
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  p{
+    margin: 0;
+    padding: 0;
+  }
+}
+
+
+.gridContainer > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gridContainer button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+.icon,
+.activeIcon,
+.iconStoke,
+.activeIconStoke {
+  width: 20px;
+  height: 20px;
+}
+.truncate {
+  white-space: nowrap;    
+  overflow: hidden;       
+  text-overflow: ellipsis;
+  width: 100%;           
+}
+}
+
+.labelContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-wrap: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* p{
+    width: 100% !important;
+  } */
 }

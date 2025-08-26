@@ -319,7 +319,6 @@ const CustomDropdown = ({
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
           ...generalStyleFilterSort,
-          // width: father == "tablesType" && isOpen ? "150px" : father == "tablesType" && !isOpen ? "10px" : ""
         }}
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
@@ -631,8 +630,13 @@ const CustomDropdown = ({
                     >
                       {hasObject ? (
                         <>
-                          {option.label}
-                          {option?.value}
+                          {option.icon && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              {option.icon}
+                              <span>{option.label}</span>
+                            </div>
+                          )}
+                          {!option.icon && option.label}
                         </>
                       ) : option == "es" ? (
                         <>
@@ -717,13 +721,10 @@ const CustomDropdown = ({
                         <Deletebutton
                           action={(e) => {
                             e.stopPropagation();
-                            console.log('delete',option)
                             dispatch(setShowModal({
                               modal: 'deleteChats',
                               type: 'automation',
                               variant: 'confirm',
-                              // automation: option,
-                              // typeAutomate: type,
                               action: async () => {
                                await dispatch(deleteAuth(option._id || option.id));
                                 type === "Gmail" &&
@@ -735,7 +736,7 @@ const CustomDropdown = ({
                                 setIsOpen(false);
                                 type === "WhatsApp" &&
                                   await dispatch(getUserDevices(userId));
-                                console.log('se esta eliminando desde el dropdown')
+                                  
                               }
                             }))
                           }}

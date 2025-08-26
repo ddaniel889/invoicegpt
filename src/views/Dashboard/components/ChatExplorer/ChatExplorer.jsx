@@ -100,19 +100,15 @@ const ChatExplorer = ({
   }, [agentIdParam]);
   const [selectedOption, setSelectedOption] = useState(false);
 
-  // Ref para los botones moreButton de cada agente
+
   const moreButtonRefs = useRef({});
 
-  // Ref para los botones moreButton de cada chat
   const chatMoreButtonRefs = useRef({});
 
-  // Funciones para context menus
   const handleContextMenuContainer = (e) => {
     e.preventDefault();
     e.stopPropagation();
 
-    // Simular el comportamiento de crear nuevo agente
-    // Usar la misma posición que el click
     setSelectedOption({
       type: 'container',
       x: e.clientX,
@@ -120,7 +116,6 @@ const ChatExplorer = ({
     });
   };
 
-  // Context menu para el contenedor de chats
   const handleContextMenuChatsContainer = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -132,31 +127,25 @@ const ChatExplorer = ({
     });
   };
 
-  // Context menu para chats individuales
   const handleContextMenuChat = (e, chat) => {
     e.preventDefault();
     e.stopPropagation();
 
-    // Obtener la posición del botón moreButton del chat específico
     const chatMoreButtonRef = chatMoreButtonRefs.current[chat.id];
     let top, left;
 
     if (chatMoreButtonRef) {
-      // Usar la posición del botón moreButton
       const rect = chatMoreButtonRef.getBoundingClientRect();
       const popupHeight = 120;
 
-      // Calcular posición vertical
       if (rect.bottom + popupHeight > window.innerHeight) {
         top = rect.top - popupHeight + 15;
       } else {
         top = rect.bottom;
       }
 
-      // Usar la posición horizontal del botón
       left = rect.left;
     } else {
-      // Fallback: usar la posición del mouse si no hay ref
       top = e.clientY;
       left = e.clientX;
     }
@@ -168,31 +157,25 @@ const ChatExplorer = ({
     });
   };
 
-  // Utiliza la misma lógica que handleOptionsClick de FileExplorer.jsx para calcular la posición del menú contextual
   const handleContextMenuAgent = (e, agent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    // Obtener la posición del botón moreButton del agente específico
     const moreButtonRef = moreButtonRefs.current[agent._id];
     let top, left;
 
     if (moreButtonRef) {
-      // Usar la posición del botón moreButton
       const rect = moreButtonRef.getBoundingClientRect();
       const popupHeight = 120;
 
-      // Calcular posición vertical
       if (rect.bottom + popupHeight > window.innerHeight) {
         top = rect.top - popupHeight + 15;
       } else {
         top = rect.bottom;
       }
 
-      // Usar la posición horizontal del botón
       left = rect.left;
     } else {
-      // Fallback: usar la posición del mouse si no hay ref
       top = e.clientY;
       left = e.clientX;
     }
@@ -206,7 +189,6 @@ const ChatExplorer = ({
 
 
 
-  // Cerrar selectedOption cuando se hace click fuera o se presiona Escape
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (selectedOption && !event.target.closest(`.${styles.menuOptions}`)) {
@@ -220,7 +202,6 @@ const ChatExplorer = ({
       }
     };
 
-    // Usar mousedown en lugar de click para evitar conflictos
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
 
@@ -267,14 +248,13 @@ const ChatExplorer = ({
         const older = chat.older || 0;
         let groupKey;
 
-        // Agrupar por rangos de días en lugar de días individuales
-        if (older === 0) groupKey = 0; // Hoy
-        else if (older === 1) groupKey = 1; // Ayer
-        else if (older > 1 && older < 7) groupKey = "week1"; // Esta semana (2-6 días)
-        else if (older >= 7 && older < 14) groupKey = "week2"; // Semana pasada (7-13 días)
-        else if (older >= 14 && older < 30) groupKey = "month1"; // Este mes (14-29 días)
-        else if (older >= 30 && older < 60) groupKey = "month2"; // Mes pasado (30-59 días)
-        else groupKey = "ancient"; // Varios meses atrás (60+ días)
+        if (older === 0) groupKey = 0; 
+        else if (older === 1) groupKey = 1; 
+        else if (older > 1 && older < 7) groupKey = "week1";  
+        else if (older >= 7 && older < 14) groupKey = "week2"; 
+        else if (older >= 14 && older < 30) groupKey = "month1"; 
+        else if (older >= 30 && older < 60) groupKey = "month2"; 
+        else groupKey = "ancient"; 
 
         if (!acc[groupKey]) acc[groupKey] = [];
         acc[groupKey].push(chat);
@@ -359,10 +339,8 @@ const ChatExplorer = ({
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
 
-  // Obtener agentes cuando cambie el workspace o el token
   useEffect(() => {
     if (token && workspaceSelected) {
-      // Limpiar agentes anteriores antes de obtener los nuevos
       dispatch(getAgents({
         token,
         search: searchTerm,
@@ -371,49 +349,19 @@ const ChatExplorer = ({
     }
   }, [dispatch, token, workspaceSelected, searchTerm]);
 
-  // Limpiar agentes filtrados cuando cambie el workspace
-  // useEffect(() => {
-  //   setPrivateAgentsFiltered([]);
-  //   setPublicAgentsFiltered([]);
-  //   setFilteredAgents([]);
-
-  //   // También limpiar el estado de agents del Redux si es necesario
-  //   // Esto asegura que no se muestren agentes del workspace anterior
-  //   if (workspaceSelected && agents?.agents) {
-  //     // Solo limpiar si hay un workspace seleccionado y hay agentes
-  //     // Los agentes se volverán a cargar en el siguiente useEffect
-  //   }
-  // }, [workspaceSelected]);
 
 
-  // Procesar y filtrar agentes privados cuando cambien los agentes o el workspace
   useEffect(() => {
-    // Solo procesar agentes si están disponibles y hay un workspace seleccionado
     if (!agents?.agents || !workspaceSelected) {
       setPrivateAgentsFiltered([]);
       return;
     }
 
-    // Filtrar agentes por workspace actual
     const workspaceId = workspaceSelected._id || workspaceSelected.id;
-    console.log('agents.agents', agents.agents)
 
-    // Filtrar agentes que pertenezcan al workspace actual
     const agentsInWorkspace = agents.agents
-    // .filter(agent => 
-    //   agent.workspaceId === workspaceId || agent.workspace === workspaceId
-    // );
-
 
     const filtered = agentsInWorkspace
-    // searchTerm.trim() === ""
-    //   ? agentsInWorkspace
-    //   : agentsInWorkspace
-    //   .filter((agent) =>
-    //     agent.name.toLowerCase().includes(searchTerm.toLowerCase())
-    //   );
-    console.log('Agentes filtrados por búsqueda:', filtered?.length);
-    // console.log('filtered',filtered)
     const agentIds = filtered?.map((agent) => agent._id);
 
     if (agentIds?.length > 0) {
@@ -440,12 +388,11 @@ const ChatExplorer = ({
     } else {
       setPrivateAgentsFiltered(filtered || []);
     }
-  }, [searchTerm, agents.agents, dispatch, workspaceSelected]);
+      
+  }, [searchTerm, agents, dispatch, workspaceSelected]);
 
-  // Obtener agentes públicos cuando cambie el término de búsqueda o el workspace
   useEffect(() => {
     const searchPublicAgent = async () => {
-      // Solo buscar agentes públicos si hay un workspace seleccionado
       if (!workspaceSelected) {
         setPublicAgentsFiltered([]);
         return;
@@ -457,7 +404,6 @@ const ChatExplorer = ({
           workspaceId: workspaceSelected._id || workspaceSelected.id
         }));
 
-        console.log('response de agentes publicos', response)
 
         if (response.payload.success && response.payload.agents.length > 0) {
           setPublicAgentsFiltered(response.payload.agents);
@@ -473,9 +419,7 @@ const ChatExplorer = ({
     searchPublicAgent();
   }, [searchTerm, workspaceSelected, dispatch, agents.agents]);
 
-  // Combinar agentes privados y públicos cuando cambien o cuando cambie el workspace
   useEffect(() => {
-    // Solo combinar agentes si hay un workspace seleccionado
     if (!workspaceSelected) {
       setFilteredAgents([]);
       return;
@@ -489,7 +433,6 @@ const ChatExplorer = ({
 
 
   useEffect(() => {
-    // Solo ejecutar cuando cambie el workspace, no por chatId o agentId
     if (workspaceSelected) {
       dispatch(setSelectedAgent(null));
       localStorage.removeItem("selectedAgentId");
@@ -503,28 +446,23 @@ const ChatExplorer = ({
       console.error("Token no disponible, evitando la petición");
       return;
     }
-    console.log('este es el agente a fijar', agent)
 
     try {
       if (agent.isGlobalCopy) {
-        // const res = await dispatch(duplicateAgent({ agent: agent }))
         const res = await dispatch(
           deleteAgent({
             agentId: agent._id,
             agentName: agent.name,
           })
         )
-        console.log('res de la eliminacion', res)
         if (res) dispatch(getAgents({ token }));
       }
-      // Aquí validamos si ya existe una copia privada del agente público.
       const hasPrivateCopy = privateAgentsFiltered?.some(
         (privateAgent) => privateAgent.idOriginalAgent === agent._id
       );
 
       if (agent.isGlobal) {
         if (hasPrivateCopy) {
-          // Si ya existe una copia privada, la eliminamos
           const privateCopy = privateAgentsFiltered.find(
             (privateAgent) => privateAgent.idOriginalAgent === agent._id
           );
@@ -535,13 +473,10 @@ const ChatExplorer = ({
                 agentName: privateCopy.name,
               })
             );
-            console.log('res de la eliminación de la copia privada', res);
             if (res) dispatch(getAgents({ token }));
           }
         } else {
-          // Si no existe copia privada, la creamos (duplicamos)
           const res = await dispatch(duplicateAgent({ agent: agent }));
-          console.log('res de la duplicación', res);
           if (res) dispatch(getAgents({ token }));
         }
       } else if (agent.type == 'private' && !agent.isGlobalCopy && !agent.isGlobal) {
@@ -558,13 +493,6 @@ const ChatExplorer = ({
         );
         dispatch(getAgents({ token }));
       }
-      // if (agent.type == 'public') {
-      // } else 
-      // {
-
-      // }
-      // {
-      // }
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
     }
@@ -703,6 +631,7 @@ const ChatExplorer = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         setOptionsSelectedAgent(true);
+                        console.log('selectedAgent',selectedAgent)
                         setSelectedOption({
                           selectedAgent,
                           x: e.clientX,
@@ -734,7 +663,6 @@ const ChatExplorer = ({
               ) : (
                 Object.entries(sortChat)
                   .sort(([a], [b]) => {
-                    // Ordenar los grupos en orden cronológico
                     const order = { 0: 0, "0": 0, 1: 1, "1": 1, "week1": 2, "week2": 3, "month1": 4, "month2": 5, "ancient": 6 };
                     return order[a] - order[b];
                   })
@@ -859,7 +787,6 @@ const ChatExplorer = ({
               {filteredAgents?.length > 0 ? (
                 <ul>
                   {[...(privateAgentsFiltered || [])]
-                    // .filter((agent) => agent.type !== "public")
                     .sort((a, b) => b.pinned - a.pinned)
                     .map((agent) => (
                       <li
@@ -919,7 +846,6 @@ const ChatExplorer = ({
                   )}
 
                   {[...(publicAgentsFiltered || [])]
-                    // .filter((agent) => agent.type === "public")
                     .sort((a, b) => b.pinned - a.pinned)
                     .map((agent) => (
                       <li
@@ -949,11 +875,9 @@ const ChatExplorer = ({
                         </div>
                         <div className={styles.pinnedIcon}>
                           {(() => {
-                            // Verificar si este agente público tiene una copia en agentes privados
                             const hasPrivateCopy = privateAgentsFiltered.some(
                               privateAgent => privateAgent.idOriginalAgent === agent._id
                             );
-                            // Si tiene copia privada, mostrar icono pinned, si no, notpinned
                             return hasPrivateCopy ?
                               <Pinned className={styles.pinnedIconSvg} /> :
                               <NotPinned />;
@@ -1002,7 +926,6 @@ const ChatExplorer = ({
                 <li
                   onClick={() => {
                     setSelectedOption(null);
-                    // Navegar a crear nuevo agente
                     navigate('/admin/bot');
                   }}
                 >
@@ -1013,7 +936,6 @@ const ChatExplorer = ({
               <>
                 <li
                   onClick={async () => {
-                    console.log('chatList', chatList)
                     dispatch(setShowModal({
                       modal: 'deleteChats',
                       type: 'emptyAgent',
@@ -1022,8 +944,6 @@ const ChatExplorer = ({
                       agent: selectedAgent
                     }))
                     dispatch(setGlobalSearch(""))
-                    // dispatch(setEmptyChat("all"))
-                    // setSelectedOption(null);
                   }}
                 >
                   {t('emptyAgent')}
@@ -1035,7 +955,7 @@ const ChatExplorer = ({
                 {
                   (agent?.isGlobal === true
                     ? user?.id?.split("_").pop() === agent?.createdBy
-                    : true
+                    : agent?.isAutomateDefault && user.email === "info@aythen.com" && true
                   ) && (
 
                     <li
@@ -1056,8 +976,6 @@ const ChatExplorer = ({
                 <li
                   onClick={async () => {
                     if (selectedAgent) {
-                      // if (user?.id?.split("_").pop() !== agent?.createdBy) {
-
 
                       handleTogglePinned(
                         selectedAgent._id,
@@ -1069,9 +987,6 @@ const ChatExplorer = ({
                         pinned: !prev.pinned,
                       })));
                     } else {
-                      // if (user?.id?.split("_").pop() !== agent?.createdBy) {
-
-
                       handleTogglePinned(
                         selectedOption.agent._id,
                         selectedOption.agent?.pinned,
@@ -1102,12 +1017,9 @@ const ChatExplorer = ({
                   }
                   {t("bot")}
                 </li>
-                {/* {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && ( */}
                 {
                   (
-                    // Solo mostrar si NO es copia global
                     !agent?.isGlobalCopy &&
-                    // Si es global, solo el creador puede eliminar; si no es global, cualquiera puede eliminar
                     (
                       (agent?.isGlobal === true
                         ? user?.id?.split("_").pop() === agent?.createdBy
@@ -1132,7 +1044,6 @@ const ChatExplorer = ({
                       {t("deleteBot")}
                     </li>
                   )}
-                {/* {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && ( */}
                 <li
                   onClick={async () => {
 
@@ -1149,7 +1060,6 @@ const ChatExplorer = ({
                 >
                   {t("emptyAgent")}
                 </li>
-                {/* )} */}
               </>
             ) : (
               <>
@@ -1199,8 +1109,6 @@ const ChatExplorer = ({
         <div
           className={styles.newChatContainer}
           style={{
-            // maxWidth: `${leftWidth || 0}px`,
-            // maxWidth: "42%",
             width: isMobile ? "0px" : `${leftWidth ? leftWidth - 10 : 0}px`,
           }}
         >

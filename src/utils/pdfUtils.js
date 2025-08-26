@@ -162,8 +162,6 @@ export const weighFolder = async (currentPath) => {
 };
 export const moveManyFileLocally = async ({initialPath,destinationPath}) => {
   if (!destinationPath) return false;
-  console.log('esto es destinationPath', destinationPath)
-  console.log('esto es initialPath', initialPath)
   try {
     const user = localStorage.getItem("user");
     if (!user) return false;

@@ -2,7 +2,6 @@ import React from 'react';
 import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import ratingStyles from './RatingTooltip.module.css';
-// SVG paths will be defined inline for simplicity
 
 
 const Star = ({ filled, partial = false }) => {

@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../../assets/ImageEmpty.svg"; 
 import DynamicTable from "../../DynamicTable/DynamicTable";
-// import TableSkeleton from "./TableSkeleton";
 import TableSkeleton from "./TableSkeleton2";
 import { basicSkeletonConfig, advancedSkeletonConfig, financialSkeletonConfig, modernSkeletonConfig, mixedTablesSkeletonConfig } from "./skeletonConfigs";
 export default function TypedTable ({ 
@@ -27,12 +26,9 @@ export default function TypedTable ({
   const { t } = useTranslation(["Contacts", "Assets"]);
 
 
-  // console.log('table', table)
-  // console.log('tableDataMap', tableDataMap)
   let newData = tableDataMap[table.tableId]
   newData = newData.filter(tab => !(tab?.hasOwnProperty("main")) );
 
-  // console.log('newData', newData)
   
   const commonProps = {
     columns: table.headers,
@@ -62,7 +58,6 @@ export default function TypedTable ({
 
   const renderRow = renderRowMap[table.type];
 
-  // console.log('renderRow', renderRow)
 
   const config = skeletonConfig || mixedTablesSkeletonConfig;
   if (!renderRow) {

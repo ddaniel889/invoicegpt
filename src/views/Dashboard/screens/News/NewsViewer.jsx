@@ -6,7 +6,6 @@ import ImageExample from "./assets/example-image.png";
 import { syncNews } from "../../../../actions/news";
 
 
-// import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
 
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
@@ -17,7 +16,6 @@ import { ReactComponent as IconCategoryTech } from "./assets/icon-category-tech.
 import { ReactComponent as IconCategoryTravel } from "./assets/icon-category-travel.svg";
 import { ReactComponent as IconCategoryVehicle } from "./assets/icon-category-vehicle.svg";
 
-// import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
 import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
@@ -61,7 +59,6 @@ const PopUpNews = ({ }) => {
     "Noticias destacadas"
   ]);
 
-  // Estado para la categoría seleccionada
   const [selectedCategory, setSelectedCategory] = useState({
     name: "Noticias",
     icon: <IconCategoryNews />,
@@ -69,7 +66,6 @@ const PopUpNews = ({ }) => {
   });
   const [categoryHistory, setCategoryHistory] = useState([]);
 
-  // Referencias para las animaciones
   const carouselRef = useRef(null);
   const animationRefs = useRef([]);
 
@@ -135,7 +131,6 @@ const PopUpNews = ({ }) => {
 
   const [news, setNews] = useState([]);
 
-  // Fecha actual formateada en español (ej: "martes, 22 de julio")
   const formattedDate = new Date().toLocaleDateString("es-ES", {
     weekday: 'long',
     day: 'numeric',
@@ -148,7 +143,6 @@ const PopUpNews = ({ }) => {
       try {
         const res = await dispatch(syncNews());
         if (res.payload && res.payload.data?.length > 0) {
-          console.log("🔄 Noticias obtenidas", res.payload.data);
           setNews(res.payload.data.slice(0, 20));
         } else {
           setNews(fallbackNews);
@@ -163,39 +157,6 @@ const PopUpNews = ({ }) => {
 
 
 
-  // const [spots, setSpots] = useState([
-  //   {
-  //     type: "spot",
-  //     name: "Spotify",
-  //     price: "60,80",
-  //     variation: "-0,10%",
-  //   }, {
-  //     type: "spot",
-  //     name: "Google",
-  //     price: "100,20",
-  //     variation: "+0,20%",
-  //   }, {
-  //     type: "spot",
-  //     name: "Apple",
-  //     price: "10,45",
-  //     variation: "+10,15%",
-  //   }, {
-  //     type: "spot",
-  //     name: "Microsoft",
-  //     price: "40,45",
-  //     variation: "-5,10%",
-  //   }, {
-  //     type: "spot",
-  //     name: "Spotify",
-  //     price: "60,80",
-  //     variation: "-0,10%",
-  //   }, {
-  //     type: "spot",
-  //     name: "Google",
-  //     price: "100,20",
-  //     variation: "+0,20%",
-  //   }
-  // ])
 
 
   const categories = [
@@ -241,20 +202,16 @@ const PopUpNews = ({ }) => {
     { name: "Fotografía", icon: null, color: "#CC3366" }
   ]
 
-  // Función para generar degradados dinámicos
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
   };
 
-  // Función para generar degradado a partir de un color base
   const generateGradientFromColor = (baseColor, intensity = 0.3) => {
-    // Convertir color hex a RGB
     const hex = baseColor.replace('#', '');
     const r = parseInt(hex.substr(0, 2), 16);
     const g = parseInt(hex.substr(2, 2), 16);
     const b = parseInt(hex.substr(4, 2), 16);
 
-    // Crear color más claro
     const lighterR = Math.min(255, r + (255 - r) * intensity);
     const lighterG = Math.min(255, g + (255 - g) * intensity);
     const lighterB = Math.min(255, b + (255 - b) * intensity);
@@ -264,7 +221,6 @@ const PopUpNews = ({ }) => {
     return generateGradient(baseColor, lighterColor, Math.random() * 360);
   };
 
-  // Función para crear efecto de confeti mejorado
   const createConfetti = (color) => {
     const confettiContainer = document.createElement('div');
     confettiContainer.style.cssText = `
@@ -278,7 +234,6 @@ const PopUpNews = ({ }) => {
       overflow: hidden;
     `;
 
-    // Colores más sutiles
     const colors = [color, '#ffffff', '#f8fafc', '#e2e8f0'];
     const shapes = ['circle', 'square'];
 
@@ -314,7 +269,7 @@ const PopUpNews = ({ }) => {
     }, 6000);
   };
 
-  // Función para crear efecto de ondas de sonido
+
   const createSoundWaves = (color) => {
     const wavesContainer = document.createElement('div');
     wavesContainer.style.cssText = `
@@ -351,28 +306,23 @@ const PopUpNews = ({ }) => {
     }, 2500);
   };
 
-  // Función para manejar el cambio de categoría
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
 
-    // Crear efectos visuales
     createConfetti(category.color);
     createSoundWaves(category.color);
 
-    // Actualizar el header con la nueva categoría
     const headerElement = document.querySelector(`.${styles.popUpNewsContainerHeader}`);
     if (headerElement) {
       const gradient = generateGradientFromColor(category.color, 0.4);
       headerElement.style.background = gradient;
     }
-    // update history (max 5, unique, latest first)
     setCategoryHistory(prev => {
       const next = [category.name, ...prev.filter(n => n !== category.name)];
       return next.slice(0, 5);
     });
   };
 
-  // Efecto para inicializar las animaciones
   useEffect(() => {
     const carousel = carouselRef.current;
     if (!carousel) return;
@@ -380,18 +330,17 @@ const PopUpNews = ({ }) => {
     const rows = carousel.querySelectorAll(`.${styles.carouselRow}`);
 
     rows.forEach((row, index) => {
-      const direction = index % 2 === 0 ? 1 : -1; // Direcciones alternadas
-      const speed = 0.3 + (index * 0.1); // Velocidades más lentas y suaves
+      const direction = index % 2 === 0 ? 1 : -1; 
+      const speed = 0.3 + (index * 0.1); 
 
       let animationId;
       let isPaused = false;
-      let currentX = index % 2 === 0 ? 0 : -200; // Posiciones iniciales alternadas
+      let currentX = index % 2 === 0 ? 0 : -200; 
 
       const animate = () => {
         if (!isPaused) {
           currentX += direction * speed;
 
-          // Resetear posición cuando se sale de los límites
           const rowWidth = row.scrollWidth;
           const containerWidth = carousel.offsetWidth;
 
@@ -406,7 +355,6 @@ const PopUpNews = ({ }) => {
         animationId = requestAnimationFrame(animate);
       };
 
-      // Pausar en hover con transición suave
       row.addEventListener('mouseenter', () => {
         isPaused = true;
         row.style.transition = 'transform 0.5s ease-out';
@@ -421,11 +369,9 @@ const PopUpNews = ({ }) => {
 
       animate();
 
-      // Guardar referencia para limpiar
       animationRefs.current.push(animationId);
     });
 
-    // Cleanup
     return () => {
       animationRefs.current.forEach(id => {
         if (id) cancelAnimationFrame(id);
@@ -435,19 +381,16 @@ const PopUpNews = ({ }) => {
 
 
   const CategoryContainer = () => {
-    // Crear múltiples filas con las categorías - sin espacios vacíos
     const createCarouselRows = () => {
       const rows = [];
-      const itemsPerRow = 15; // Más items por fila para evitar espacios
+      const itemsPerRow = 15; 
 
       for (let i = 0; i < 3; i++) {
         const rowItems = [];
-        // Crear un loop continuo de categorías
         for (let j = 0; j < itemsPerRow; j++) {
           const categoryIndex = j % categories.length;
           rowItems.push(categories[categoryIndex]);
         }
-        // Agregar más items para asegurar continuidad perfecta
         for (let j = 0; j < 8; j++) {
           const categoryIndex = j % categories.length;
           rowItems.push(categories[categoryIndex]);
@@ -502,7 +445,6 @@ const PopUpNews = ({ }) => {
           ))}
         </div>
 
-        {/* Indicador de categoría seleccionada */}
         <div className={styles.selectedCategoryIndicator}>
           <div
             className={styles.selectedCategoryIcon}
@@ -523,136 +465,6 @@ const PopUpNews = ({ }) => {
 
 
 
-  // const SearchContainer = () => {
-  //   return (
-  //     <div className={styles.searchContainer}>
-  //       <div className={styles.searchContainerHeader}>
-  //         <div>
-  //           1
-  //         </div>
-  //         <b>
-  //           ¿Qué tipo de vehículo buscas?
-  //         </b>
-  //       </div>
-  //       <div className={styles.searchContainerList}>
-  //         <ul>
-  //           <li>
-  //             🚗 Coches
-  //           </li>
-  //           <li>
-  //             🏍️ Motos
-  //           </li>
-  //           <li>
-  //             🚐 Caravanas
-  //           </li>
-  //           <li>
-  //             🚛 Furgonetas
-  //           </li>
-  //         </ul>
-  //         <div className={styles.searchContainerListButton}>
-  //           <button>
-
-  //             Otros
-  //           </button>
-  //         </div>
-  //       </div>
-  //       <div className={styles.searchContainerTextarea}>
-  //         <textarea
-  //           placeholder="Escribe tu búsqueda"
-  //           value={''}
-  //         />
-  //         <button>
-
-  //           Generar búsqueda
-  //         </button>
-  //       </div>
-  //     </div>
-  //   )
-  // }
-
-  // const OpportunityContainer = () => {
-  //   return (
-  //     <div className={styles.opportunityContainer}>
-  //       <div className={styles.opportunityContainerHeader}>
-  //         <div 
-  //           style={{ 
-  //             background: selectedCategory.color,
-  //             boxShadow: `0 0 15px ${selectedCategory.color}60`
-  //           }}
-  //         >
-  //           {selectedCategory.icon}
-  //         </div>
-  //         <b>
-  //           oportunidades encontradas en {selectedCategory.name.toLowerCase()}
-  //         </b>
-  //       </div>
-
-  //       <div className={styles.opportunityContainerContent}>
-
-  //         <div className={styles.opportunityContainerItem}>
-
-  //           <div className={styles.opportunityContainerImage}>
-  //             image not found
-  //           </div>
-
-  //           <div className={styles.opportunityContainerActions}>
-  //             <button>
-  //               <IconDelete />
-  //             </button>
-  //             <button>
-  //               <IconMap /> chat
-  //             </button>
-  //             <button>
-  //               <IconContact />
-  //             </button>
-  //             <button>
-  //               <IconMagic />
-  //             </button>
-  //             <button>
-  //               <IconUpload />
-  //             </button>
-  //             <button>
-  //               <IconNew />
-  //             </button>
-  //             <button>
-  //               <IconAlert />
-  //             </button>
-  //           </div>
-  //           <div className={styles.opportunityContainerTitle}>
-  //             <b>
-  //               Audi A4 2019 oportunidad única
-  //             </b>
-  //             <b>
-  //               €28.500
-  //             </b>
-  //           </div>
-  //           <p>
-  //             Audi A4 con mantenimiento completo, único propietario, 100.000 km, 2019
-  //           </p>
-  //           <ul>
-  //             <li>
-  //               bmw,
-  //             </li>
-  //             <li>
-  //               sedán
-  //             </li>
-  //             <li>
-  //               automático, diesel
-  //             </li>
-  //           </ul>
-  //           <div className={styles.opportunityContainerFooter}>
-  //             <span>
-  //               hace 15 minutos
-  //             </span>
-  //             <span>
-  //               autoocasion.com
-  //             </span>
-  //           </div>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   )
-  // }
 
 
   const [_categories, _setCategories] = useState([{
@@ -789,18 +601,15 @@ const PopUpNews = ({ }) => {
     }]
   }])
 
-  // Estado para la pestaña activa y referencia al orden inicial
   const [activeCategory, setActiveCategory] = useState('new');
   const initialCategoriesRef = useRef([]);
 
-  // Guardar el orden inicial solo una vez
   useEffect(() => {
     if (initialCategoriesRef.current.length === 0 && _categories.length > 0) {
       initialCategoriesRef.current = _categories;
     }
   }, [_categories]);
 
-  // Reordenar para que la categoría seleccionada quede primero
   useEffect(() => {
     if (activeCategory === 'all') {
       if (initialCategoriesRef.current.length > 0) {
@@ -986,132 +795,12 @@ const PopUpNews = ({ }) => {
           ))}
         </div>
       </div>
-      {/* <SearchContainer /> */}
-      {/* <OpportunityContainer /> */}
     </div>
 
   )
 
 
-  // return (
 
-  //   <div className={styles.popUpNewsContainer}>
-  //     <div className={styles.popUpNewsContainerHeader}>
-  //       <div
-  //         className={styles.popUpNewsHeaderBanner}
-  //         style={{ backgroundImage: `url(${news[0]?.image})` }}
-  //       >
-  //         <div className={styles.bannerOverlay}></div>
-
-  //         <div className={styles.headerText}>
-  //           <b>Tu resumen</b>
-  //           <span>{new Date().toLocaleDateString("es-ES", { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-  //         </div>
-  //         <div className={styles.magicIconOverlay}>
-  //           <IconMagic className={styles.iconMagicSvg} />
-  //         </div>
-  //       </div>
-  //     </div>
-  //     <div className={styles.popUpNewsActionsBar}>
-  //       {/* <div className={styles.stockTicker}>
-  //         {spots.map((item, index) => (
-  //           <div key={index} className={styles.stockItem}>
-  //             <div className={styles.stockLeft}>
-  //               <span className={styles.stockType}>{item.type.toUpperCase()}</span>
-  //               <span className={styles.stockName}>{item.name}</span>
-  //             </div>
-  //             <div className={styles.stockRight}>
-  //               <b className={styles.stockPrice}>{item.price}</b>
-  //               <span
-  //                 className={`${styles.stockVariation} ${item.variation.includes("-") ? styles.negative : styles.positive
-  //                   }`}
-  //               >
-  //                 {item.variation} {item.variation.includes("-") ? "↓" : "↑"}
-  //               </span>
-  //             </div>
-  //           </div>
-
-  //         ))}
-  //       </div> */}
-
-  //       <div className={styles.newsFilters}>
-  //         {filters.map((filter, index) => (
-  //           <button
-  //             key={index}
-  //             className={styles.filterButton}
-  //             onClick={() => handleRemoveFilter(filter)}
-  //             title={filter === "Para ti" || filter === "Noticias destacadas" ? "" : "Haz clic para eliminar"}
-  //           >
-  //             {filter}
-  //           </button>
-  //         ))}
-
-  //         {showSearchInput && (
-  //           <form onSubmit={handleSearchSubmit} style={{ display: 'inline-block' }}>
-  //             <input
-  //               type="text"
-  //               value={searchValue}
-  //               onChange={handleSearchInputChange}
-  //               placeholder="Buscar..."
-  //               autoFocus
-  //               style={{
-  //                 padding: '4px 8px',
-  //                 border: '1px solid rgb(221, 221, 221)',
-  //                 borderRadius: '16px',
-  //                 fontSize: '13px',
-  //                 width: '90%',
-  //                 background: '#fff',
-  //               }}
-  //             />
-  //           </form>
-  //         )}
-
-  //         <button className={styles.coverageButton}>
-  //           Cobertura completa
-  //           <IconMagic />
-  //         </button>
-  //         <button
-  //           className={styles.searchButton}
-  //           onClick={handleSearchClick}
-  //         >
-  //           <IconSearch />
-  //         </button>
-  //       </div>
-  //     </div>
-
-
-  //     <div className={styles.popUpNewsContainerItems}>
-  //       {news.map((item, index) => (
-  //         <div key={index} className={styles.popUpNewsContainerItem}>
-  //           <div className={styles.image}>
-  //             <img src={item.image || ImageExample} alt="imagen noticia" className={styles.newsImage} />
-  //             <div
-  //               className={styles.iconOverlay}
-  //               onClick={() => {
-  //                 navigate(`/admin/chat/${selectedAgent?._id || ''}`, {
-  //                   state: {
-  //                     selectedAgentState: selectedAgent || ''
-  //                   },
-  //                 });
-  //               }}
-  //             >
-  //               <IconMagic />
-  //             </div>
-  //           </div>
-  //           <div className={styles.content}>
-  //             <div className={styles.header}>
-  //               <img src={ImageLogoExample} alt="logo" />
-  //               <span className={styles.sourceEllipsis}>{item.source}</span>
-  //             </div>
-  //             <p className={styles.titleEllipsis}>{item.title}</p>
-  //             <span>{item.time}</span>
-  //           </div>
-
-  //         </div>
-  //       ))}
-  //     </div>
-  //   </div>
-  // );
 };
 
 export default PopUpNews;

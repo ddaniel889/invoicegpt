@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import Button from '../../Button/Button'
 
 const Hour = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("");
+    const [t] = useTranslation("Contacts");
   const handleModeChange = (mode) => {
     handleChange({ name: "mode", newValue: mode });
   };
@@ -17,7 +17,7 @@ const Hour = ({parameterData, handleChange}) => {
       selectedMode={parameterData.mode}
       onModeChange={handleModeChange}
     />
-    {parameterData.mode === "basic" ? (
+    
       <>
         {!parameterData?.hourRange && (
           <>
@@ -47,7 +47,6 @@ const Hour = ({parameterData, handleChange}) => {
             blackBg={true}
             isChecked={parameterData?.hourRange || false}
             setIsChecked={(value) => {
-              console.log("value", value);
               handleChange({ name: "hourRange", newValue: value });
             }}
           />
@@ -90,7 +89,7 @@ const Hour = ({parameterData, handleChange}) => {
           </>
         )}
       </>
-    ) : (
+      {parameterData.mode !== "basic" && (
       <div className={styles.dateFormatContainer}>
             <p className={styles.textContent}>{t("hourFormat")}</p>
 

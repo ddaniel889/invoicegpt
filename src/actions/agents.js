@@ -66,7 +66,6 @@ export const getAgents = createAsyncThunk(
     try {
       let url = `/chat/get-agents?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}`;
       
-      // Agregar workspaceId si está disponible
       if (workspaceId) {
         url += `&workspaceId=${workspaceId}`;
       }
@@ -118,6 +117,30 @@ export const getDefaultAutomateAgent = createAsyncThunk(
 
     try {
       const res = await apiBackend.get(`/chat/default-automate-agent`,
+         {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+
+    }
+  }
+);
+
+
+export const getRecommendedAgents = createAsyncThunk(
+  "/chat/get-recommended-agents",
+  async (_,{ rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      const res = await apiBackend.get(`/chat/recommended-agents`,
          {
         headers: {
           Authorization: `Bearer ${token}`,

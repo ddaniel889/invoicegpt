@@ -26,7 +26,6 @@ const Select = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const selectRef = useRef(null);
 
-  // Filter options based on search term
   const filteredOptions = searchable 
     ? options.filter(option => 
         option.label?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -34,7 +33,6 @@ const Select = ({
       )
     : options;
 
-  // Handle opening modal
   const openModal = () => {
     if (disabled) return;
     setIsModalOpen(true);
@@ -42,7 +40,6 @@ const Select = ({
     onModalOpen();
   };
 
-  // Handle closing modal
   const closeModal = () => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -52,7 +49,6 @@ const Select = ({
     }, 200);
   };
 
-  // Handle option selection
   const handleOptionSelect = (selectedOption) => {
     if (multiple) {
       const currentValues = Array.isArray(value) ? value : [];
@@ -73,7 +69,6 @@ const Select = ({
     }
   };
 
-  // Get display value
   const getDisplayValue = () => {
     if (multiple && Array.isArray(value)) {
       if (value.length === 0) return placeholder;
@@ -83,7 +78,6 @@ const Select = ({
     return value ? value.label : placeholder;
   };
 
-  // Check if option is selected (for multiple select)
   const isOptionSelected = (option) => {
     if (multiple && Array.isArray(value)) {
       return value.some(v => v.value === option.value);
@@ -91,7 +85,6 @@ const Select = ({
     return value && value.value === option.value;
   };
 
-  // Handle keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (isModalOpen) {

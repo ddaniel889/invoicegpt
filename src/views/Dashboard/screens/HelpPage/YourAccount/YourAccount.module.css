@@ -12,46 +12,51 @@
   flex-direction: column;
   gap: 20px;
 }
-.SteepCategory  h3{
+.SteepCategory{
+  h3{
     font-weight: 600;
     font-size: 17px;
 }
-.SteepCategory  h4{
-    font-weight: 600;
-    font-size: 16px;
+h4{
+  font-weight: 600;
+  font-size: 16px;
 }
-.SteepCategory  h5{
-    font-weight: 600;
-    font-size: 15px;
-    margin: 0;
+h5{
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
 }
+} 
+
 .card{
     background-color: #ECFDF5;
-    padding: 16px;
+    padding: 10px;
     border-radius: 10px;
     margin-bottom: 10px;
     border: #10A37F 1px solid;
     display: flex;
     gap: 25px;
     align-items: center;
-}
-.card h4{
-    color: #064E3B;
-    font-size: 16px;
-    font-weight: 600; 
-    padding: 0;
-    margin: 0;
-}
-.card svg{
-  width: 50px;
+    h4{
+      color: #064E3B;
+      font-size: 16px;
+      font-weight: 600; 
+      padding: 0;
+      margin: 0;
+  }
+  svg{
+    width: 50px;
+  }
 }
 
-.SteepCategory .olstyle {
-  list-style: none;
-  counter-reset: item;
-  padding-left: 0;
-  position: relative; /* Necesario para posicionar la línea */
-}
+.SteepCategory{
+  .olstyle {
+    list-style: none;
+    counter-reset: item;
+    padding-left: 0;
+    position: relative; /* Necesario para posicionar la línea */
+  }
+} 
 .textGray{
   color: #6E6E80;
   margin: 20px 0;
@@ -60,16 +65,19 @@
   
 }
 /* Línea vertical central - ahora en #f5f5f5 */
-.SteepCategory .olstyle::before {
-  content: '';
-  position: absolute;
-  left: 14px; /* Centrado con el círculo de 28px */
-  top: 14px; /* Comienza justo debajo del primer círculo */
-  bottom: 10px; /* Termina antes del final para no llegar al fondo */
-  width: 2px;
-  background: #f5f5f5; /* ✅ Mismo color gris claro que el fondo del círculo */
-  z-index: 0; /* Detrás de los elementos */
-}
+.SteepCategory{
+
+  .olstyle::before {
+    content: '';
+    position: absolute;
+    left: 14px; /* Centrado con el círculo de 28px */
+    top: 14px; /* Comienza justo debajo del primer círculo */
+    bottom: 10px; /* Termina antes del final para no llegar al fondo */
+    width: 2px;
+    background: #f5f5f5; /* ✅ Mismo color gris claro que el fondo del círculo */
+    z-index: 0; /* Detrás de los elementos */
+  }
+} 
 
 .SteepCategory .olstyle > li {
   counter-increment: item;
@@ -126,9 +134,11 @@
     color: #71717A;
     font-weight: bold;
 }
-.SteepCategory p, span, li, td, th{
-  font-size: 13px;
-}
+.SteepCategory{
+  p, span, li, td, th{
+    font-size: 13px;
+  }
+} 
 .cardContent p{
     color: #669C8D;
     margin: 0;
@@ -152,11 +162,11 @@
 .containerFlags{
   display: flex;
   justify-content: space-between;
-}
-.containerFlags p svg{
-  width: 40px;
-  height: 40px;
-  border-radius: 15px;
+  p svg{
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+  }
 }
 .contentFlags{
   display: flex;
@@ -167,7 +177,7 @@
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
-  max-height: 200px;
+  max-height: 250px;
 }
 
 .coinItem {
@@ -214,6 +224,7 @@
   border-collapse: collapse;
   font-size: 14px;
   table-layout: fixed; /* Opcional: para controlar anchos de columnas */
+  border-bottom: 1px solid #e0e0e0;
 }
 
 /* Cabecera: fondo gris */
@@ -234,6 +245,7 @@
 .customTable tbody td {
   padding: 8px 8px;
   color: #333;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .semibold{

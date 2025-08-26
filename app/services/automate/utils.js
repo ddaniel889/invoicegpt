@@ -253,7 +253,6 @@ const extractCodeBlocks = (fullCode) => {
 
 const saveNotificationData = async ({ selectedWorkspace }) => {
   try {
-    // const id = userId?.split("_").pop();
     const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     let price = 0
@@ -373,14 +372,9 @@ const saveNotificationData = async ({ selectedWorkspace }) => {
 
 const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) => {
   try {
-    // const id = userId?.split("_").pop();
-
     const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
     const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
     const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
-
-
-
 
     let contactId = uuidv4();
 
@@ -508,20 +502,7 @@ const assistantPrompt = async ({
       scrapId,
     } = conf
 
-    // Interlocutors:
-    // - Whatsapp
-    // - Gmail
-    // - OpenAi
-    // - FacturaGPT
-
-    // El tema de la conversación es sobre:
-    //  - Conectar una API de whatsapp, usa conectando..
-    //  - Analizar el número de whatsapp, estoy conectado haciendo una lista
-    //  - Hablar con OpenAi para analizar las conversaciones
-    //  - Usar OpenAi para crear una tabla de datos
-    //  - Pedir conectarte a Gmail para analizar mensajes
-    //  - Analizar con OpenAi los datos del email
-    //  - Conectar a la plataforma de FacturaGPT
+   
 
     const num = prompt?.num || 20
 
@@ -580,10 +561,9 @@ const assistantPrompt = async ({
 
 
     const content_value = extractCodeBlocks(response.data.choices[0].message.content)
-    // const json = JSON.parse(content_value[1])
     
     const value = JSON.parse(content_value[1])
-    console.log('json response', value)
+
     await sendTextData({
       res,
       data: {
@@ -787,7 +767,6 @@ entienda un joven de 7 años.
 
   const dbChat = await connectDB(`db_${userId}_chat`)
 
-  console.log('chatId', chatId)
   let chat = await dbChat.find({
     selector: {
       _id: chatId
@@ -795,7 +774,6 @@ entienda un joven de 7 años.
   })
 
 
-  console.log('chat', chat)
 
   if (!chat) {
     return false

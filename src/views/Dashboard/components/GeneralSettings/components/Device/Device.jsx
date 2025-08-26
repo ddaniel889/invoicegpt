@@ -131,7 +131,6 @@ const Device = ({
                     })()
                 };
 
-                // 5. Enviar al backend
                 const response = await dispatch(updateSubscription({
                     subscription,
                     deviceInfo

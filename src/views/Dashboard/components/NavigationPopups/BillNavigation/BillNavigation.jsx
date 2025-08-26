@@ -44,8 +44,6 @@ import AddTax from "../../AddTax/AddTax";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import {
-  // fetchMetadataPDF,
-  // fetchPDF,
   getPdfBase64,
   handleFileUpload,
 } from "../../../../../utils/pdfUtils";
@@ -77,7 +75,6 @@ const BillNavigation = ({
   setBeforeApproveDocument,
   handleBtnsActions,
   setShowAddTags,
-  // showAddTags,
   setSelectedTags,
   fileInputRef,
   typeContainer,
@@ -137,7 +134,7 @@ const BillNavigation = ({
     <LittleIconStateStripeVoided2 />,
   ];
   useEffect(() => {
-    const stateKey = infoBill.stateStripe; // ejemplo: "Paid"
+    const stateKey = infoBill.stateStripe; 
     const translatedState = t(stateKey);
     const newColor = colorMap[translatedState];
   

@@ -12,8 +12,6 @@ import { useTranslation } from "react-i18next";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
 import { deleteNotification, getAllNotifications } from '@src/actions/notifications'
-// import { updateNotificationDB } from '../../../../../../utils/notification'
-// import { deleteNotification } from '../../../../../../actions/user'
 
 
 import Button from "../../../../components/Button/Button"
@@ -197,9 +195,6 @@ const CalendarSchedule = () => {
 			...prev,
 			[id]: !prev[id],
 		}));
-		// await updateNotificationDB(notification?._id);
-
-
 	};
 
 

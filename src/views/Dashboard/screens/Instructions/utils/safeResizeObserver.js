@@ -1,4 +1,3 @@
-// Safe ResizeObserver implementation that completely avoids the loop error
 
 class SafeResizeObserver {
   constructor(callback) {
@@ -8,7 +7,6 @@ class SafeResizeObserver {
     this.lastCall = 0;
     this.isProcessing = false;
     
-    // Debounce and throttle settings
     this.debounceDelay = 100;
     this.throttleDelay = 200;
   }
@@ -18,7 +16,6 @@ class SafeResizeObserver {
       return;
     }
 
-    // Create a safe observer that won't cause loops
     const safeObserver = {
       element,
       options,
@@ -29,7 +26,6 @@ class SafeResizeObserver {
 
     this.observers.set(element, safeObserver);
 
-    // Use simple polling instead of complex observers
     this.startPolling(element);
   }
 
@@ -39,7 +35,6 @@ class SafeResizeObserver {
       return;
     }
 
-    // Stop polling
     if (observer.pollId) {
       clearInterval(observer.pollId);
       observer.pollId = null;
@@ -49,13 +44,11 @@ class SafeResizeObserver {
   }
 
   disconnect() {
-    // Stop all polling
     for (const [element, observer] of this.observers) {
       this.unobserve(element);
     }
     this.observers.clear();
 
-    // Clear any pending timeouts
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
       this.timeoutId = null;
@@ -98,7 +91,6 @@ class SafeResizeObserver {
           const currentWidth = element.offsetWidth;
           const currentHeight = element.offsetHeight;
 
-          // Only trigger if size actually changed
           if (currentWidth !== observer.lastWidth || currentHeight !== observer.lastHeight) {
             observer.lastWidth = currentWidth;
             observer.lastHeight = currentHeight;
@@ -116,12 +108,10 @@ class SafeResizeObserver {
       }
 
       if (entries.length > 0 && this.callback) {
-        // Use requestAnimationFrame to prevent loops
         requestAnimationFrame(() => {
           try {
             this.callback(entries, this);
           } catch (error) {
-            // Silently handle callback errors
             if (!error.message.includes('ResizeObserver')) {
               console.warn('SafeResizeObserver callback error:', error);
             }
@@ -129,7 +119,6 @@ class SafeResizeObserver {
         });
       }
     } catch (error) {
-      // Silently handle processing errors
       if (!error.message.includes('ResizeObserver')) {
         console.warn('SafeResizeObserver processing error:', error);
       }
@@ -138,9 +127,8 @@ class SafeResizeObserver {
     }
   }
 
-  // Simple polling mechanism
   startPolling(element) {
-    const pollInterval = 2000; // Poll every 2 seconds
+    const pollInterval = 2000; 
     const pollId = setInterval(() => {
       if (element && element.isConnected) {
         this.scheduleCallback();
@@ -149,7 +137,6 @@ class SafeResizeObserver {
       }
     }, pollInterval);
 
-    // Store poll ID for cleanup
     const observer = this.observers.get(element);
     if (observer) {
       observer.pollId = pollId;
@@ -157,19 +144,15 @@ class SafeResizeObserver {
   }
 }
 
-// Replace the global ResizeObserver with our safe version
 export const installSafeResizeObserver = () => {
   if (typeof window !== 'undefined') {
-    // Store original if it exists
     if (window.ResizeObserver) {
       window.OriginalResizeObserver = window.ResizeObserver;
     }
     
-    // Replace with safe version
     window.ResizeObserver = SafeResizeObserver;
     
     return () => {
-      // Restore original if it existed
       if (window.OriginalResizeObserver) {
         window.ResizeObserver = window.OriginalResizeObserver;
         delete window.OriginalResizeObserver;
@@ -180,5 +163,4 @@ export const installSafeResizeObserver = () => {
   return () => {};
 };
 
-// Export the safe observer class
 export { SafeResizeObserver }; 

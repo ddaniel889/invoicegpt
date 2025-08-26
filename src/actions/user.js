@@ -1,8 +1,6 @@
 import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-// import { getNotificationsViewed } from "../utils/notification";
-
 
 export const getBackup = createAsyncThunk(
   "user/getBackup",
@@ -54,9 +52,6 @@ export const setNotification = createAsyncThunk(
   "user/setNotification",
   async (data, { dispatch }) => {
     try {
-
-      console.log('data', data)
-
       dispatch(_setNotification(data));
     } catch (error) {
       console.error(error, 'Error setting notification');
@@ -690,8 +685,6 @@ export const getResumeAccount = createAsyncThunk(
 export const createVariable = createAsyncThunk(
   "variables/createVariable",
   async ({ variableData }) => {
-    // console.log("entra en el createVariable")
-    // console.log("variableData", variableData)
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1073,7 +1066,6 @@ export const exportTable = createAsyncThunk(
       });
 
       const data = response.data;
-      // Si el backend devuelve base64, disparamos descarga inmediata
       if (data?.success && data?.format === 'xlsx-base64' && data?.base64) {
         try {
           const byteCharacters = atob(data.base64);
@@ -1284,7 +1276,6 @@ export const getTables = createAsyncThunk(
 
       const requestParams = {};
       if (params.search) {
-        console.log('entra en el if de search', params.search)
         requestParams.search = params.search;
       }
 
@@ -1565,7 +1556,6 @@ export const createVariableTableData = createAsyncThunk(
   "user/create-variable-table-data",
   async ({ tableId,mainId, parameter }, { rejectWithValue }) => {
     try {
-      console.log('entra en la funcion createVariableTableData')
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -1641,7 +1631,6 @@ export const deleteVariableTableData = createAsyncThunk(
   "user/delete-variable-table-data",
   async ({ tableId, mainId, data }, { rejectWithValue }) => {
     try {
-      console.log('entra en la funcion deleteVariableTableData')
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;

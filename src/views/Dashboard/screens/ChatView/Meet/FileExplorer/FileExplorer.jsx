@@ -1124,7 +1124,6 @@ export function capitalize(str) {
 
   return (
     <div className={`${styles.container} ${isEditorExpanded ? styles.expanded : ''}`}>
-      {/* 📁 Directorio */}
       <div
         className={styles.sidebar}
         style={{
@@ -1233,7 +1232,6 @@ export function capitalize(str) {
         </FolderNavigator>
       </div>
 
-      {/* 🔐 Preview */}
       {showPreview && (
         <div style={{ position: 'relative', zIndex: 1000 }}>
           <ReactPreview
@@ -1248,7 +1246,6 @@ export function capitalize(str) {
         </div>
       )}
 
-      {/* 📝 Editor */}
       {isFilePath(selectedPath) && (
         <div className={`${styles.editor} ${isEditorExpanded ? styles.editorExpanded : ''}`}>
           <div className={styles.editorHeader}>
