@@ -66,8 +66,8 @@ export default function HelpCategory({ category, updateCategory }) {
         t('tourWorkspace'),
       ]
     }, {
-      id: "workflows",
-      name: t('workflows'),
+      id: "automatize",
+      name: t('automatize'),
       icon: <Workflows />,
       subcategories: [
         t('whatIsFacturaGPT'),

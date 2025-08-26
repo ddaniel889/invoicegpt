@@ -27,6 +27,21 @@ const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
 
   const [fileNameS3, setFileNameS3] = useState("");
   const [selectedFileS3, setSelectedFileS3] = useState({});
+  
+  // Estados para las variables seleccionadas
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedConcept, setSelectedConcept] = useState(null);
+
+  // Función para actualizar las variables seleccionadas
+  const handleSetSelectedVariable = (variableData) => {
+    console.log('variableData',variableData)
+    if (variableData.category) {
+      setSelectedCategory(variableData.category);
+    }
+    if (variableData.concept) {
+      setSelectedConcept(variableData.concept);
+    }
+  };
 
   return (
     <header className={styles.header}>
@@ -40,7 +55,7 @@ const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
             }}
           >
             <p>
-            {t("selectCategory")}{" "}
+            {selectedCategory ? selectedCategory.title : t("selectCategory")}{" "}
             <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
             </p>
             <FaChevronDown className={styles.chevronIcon} />
@@ -52,7 +67,9 @@ const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
               setShowVariableListModal(true);
             }}
           >
-            {t("concept")}
+            <p>
+            {selectedConcept ? selectedConcept.title : t("concept")}
+            </p>
             <FaChevronDown className={styles.chevronIcon} />
           </div>
         </div>
@@ -63,6 +80,7 @@ const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
           setShowVariableListModal={setShowVariableListModal}
           setShowVariableModal={setShowVariableModal}
           fromAutomateOut={"SelectCategoryAndConcept"}
+          setSelectedVariable={handleSetSelectedVariable}
         />
       )}
     </header>

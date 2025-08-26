@@ -48,7 +48,7 @@ const Table = ({setSelectedCategory}) => {
         </div>
   </section>
 
-  <section id="accessAndPermissions">
+  <section id="accessPermissions">
     <h3>{t('access_and_permissions')}</h3>
     <p>{t('you_can_access_tables_via')}</p>
     <ul >
@@ -67,7 +67,7 @@ const Table = ({setSelectedCategory}) => {
     </ul>
   </section>
 
-  <section id="planLimits">
+  <section id="limits_by_plan">
     <h3>{t('limits_by_plan')}</h3>
     <p>{t('limits_depend_on_subscription')}</p>
     <ul>
@@ -100,7 +100,7 @@ const Table = ({setSelectedCategory}) => {
     </div>
   </section>
 
-  <section id="tableTypesAndUseCases">
+  <section id="table_types_and_use_cases">
     <h3>{t('table_types_and_use_cases')}</h3>
     <div className={styles.tableWrapper}>
       <table className={styles.customTable}>
@@ -175,7 +175,7 @@ const Table = ({setSelectedCategory}) => {
     </div>
   </section>
 
-  <section id="whatYouCanDoInTables">
+  <section id="what_you_can_do_in_tables">
     <h3>{t('what_you_can_do_in_tables')}</h3>
     <ul>
       <li>{t('edit_table_name_color_icon')}</li>
@@ -206,7 +206,7 @@ const Table = ({setSelectedCategory}) => {
   </section>
 
 
-  <section id="createNewTableStepByStep">
+  <section id="create_new_table_step_by_step">
     <h3>{t('create_new_table_step_by_step')}</h3>
     <ol className={styles.olstyle}>
       <li >
@@ -433,23 +433,23 @@ const Table = ({setSelectedCategory}) => {
       <li>{t('associate_invoices_contracts')}</li>
       <li>{t('automate_management_processes')}</li>
     </ul>
+    <div id="assetActions">
+      <h3 className={styles.textGray}>{t('asset_actions')}</h3>
+      <ul>
+        <li>{t('edit_delete_assets')}</li>
+        <li>{t('add_tags_categories')}</li>
+        <li>{t('view_key_metrics')}</li>
+        <li>{t('view_usage_patterns')}</li>
+        <li>{t('assign_relations')}</li>
+        <li>{t('attach_tech_docs')}</li>
+        <li>{t('detect_duplicates')}</li>
+        <li>{t('manage_locations')}</li>
+        <li>{t('use_automations')}</li>
+        <li>{t('query_update_via_chat')}</li>
+      </ul>
+    </div>
   </section>
 
-  <section id="assetActions">
-    <h3 className={styles.textGray}>{t('asset_actions')}</h3>
-    <ul>
-      <li>{t('edit_delete_assets')}</li>
-      <li>{t('add_tags_categories')}</li>
-      <li>{t('view_key_metrics')}</li>
-      <li>{t('view_usage_patterns')}</li>
-      <li>{t('assign_relations')}</li>
-      <li>{t('attach_tech_docs')}</li>
-      <li>{t('detect_duplicates')}</li>
-      <li>{t('manage_locations')}</li>
-      <li>{t('use_automations')}</li>
-      <li>{t('query_update_via_chat')}</li>
-    </ul>
-  </section>
 
   <section id="createNewAsset">
     <h3>{t('how_to_create_new_asset')}</h3>
@@ -498,7 +498,7 @@ const Table = ({setSelectedCategory}) => {
     </ol>
   </section>
 
-  <section id="tableVisibility">
+  <section id="table_visibility">
     <h3>{t('table_visibility')}</h3>
     <ul>
       <li><span className={styles.semibold}>{t('public')}</span >→ {t('visible_to_all_members')}</li>
@@ -514,7 +514,7 @@ const Table = ({setSelectedCategory}) => {
     </div>
   </section>
 
-  <section id="importExportData">
+  <section id="import_export_data">
     <h3>{t('import_export_data')}</h3>
     <ul>
       <li><span className={styles.semibold}>{t('import')}</span >: {t('from_csv_excel_google_sheets_api')}</li>
@@ -527,45 +527,45 @@ const Table = ({setSelectedCategory}) => {
         <p>{t('remember_connect_table_with_automations')}</p>
       </div>
     </div>
+    <div id="variablesTypesAndBestPractices">
+      <h3>{t('variables_types_and_best_practices')}</h3>
+      <p>{t('variables_are_the_base')}</p>
+
+      <div className={styles.semibold}>{t('what_are_variables_for')}</div>
+      <ul>
+        <li>{t('customize_visible_fields')}</li>
+        <li>{t('automate_flows_conditions')}</li>
+        <li>{t('filter_group_classify')}</li>
+        <li>{t('make_intelligent_queries')}</li>
+        <li>{t('feed_chat_responses_with_at')}</li>
+      </ul>
+
+      <p className={styles.semibold}>{t('types_of_variables')}</p>
+      <ul>
+        <li>
+          <span className={styles.semibold}>{t('global_variables')}</span>: {t('columns_added_to_table')}
+          <ul>
+            <li>{t('managed_from_table_config')}</li>
+            <li>{t('used_for_filters_conditions')}</li>
+            <li>{t('example_add_proveedor_column')}</li>
+          </ul>
+        </li>
+        <li>
+          <span className={styles.semibold}>{t('per_record_variables')}</span >: {t('values_entered_per_row')}
+        </li>
+      </ul>
+
+      <div className={styles.textGray}>{t('where_are_variables_used')}</div>
+      <ul>
+        <span>{t('var_can_add_and_use_in')}</span>
+        <li><span className={styles.semibold}>→{t('contacts')}</span>: {t('variables_contacts_examples')}</li>
+        <li><span className={styles.semibold}>→{t('assets')}</span>: {t('variables_assets_examples')}</li>
+        <li><span className={styles.semibold}>→{t('documents')}</span>: {t('variables_documents_examples')}</li>
+        <li><span className={styles.semibold}>→{t('custom_tables')}</span>: {t('variables_custom_tables_examples')}</li>
+      </ul>
+    </div>
   </section>
 
-  <section id="variablesTypesAndBestPractices">
-    <h3>{t('variables_types_and_best_practices')}</h3>
-    <p>{t('variables_are_the_base')}</p>
-
-    <div className={styles.semibold}>{t('what_are_variables_for')}</div>
-    <ul>
-      <li>{t('customize_visible_fields')}</li>
-      <li>{t('automate_flows_conditions')}</li>
-      <li>{t('filter_group_classify')}</li>
-      <li>{t('make_intelligent_queries')}</li>
-      <li>{t('feed_chat_responses_with_at')}</li>
-    </ul>
-
-    <p className={styles.semibold}>{t('types_of_variables')}</p>
-    <ul>
-      <li>
-        <span className={styles.semibold}>{t('global_variables')}</span>: {t('columns_added_to_table')}
-        <ul>
-          <li>{t('managed_from_table_config')}</li>
-          <li>{t('used_for_filters_conditions')}</li>
-          <li>{t('example_add_proveedor_column')}</li>
-        </ul>
-      </li>
-      <li>
-        <span className={styles.semibold}>{t('per_record_variables')}</span >: {t('values_entered_per_row')}
-      </li>
-    </ul>
-
-    <div className={styles.textGray}>{t('where_are_variables_used')}</div>
-    <ul>
-      <span>{t('var_can_add_and_use_in')}</span>
-      <li><span className={styles.semibold}>→{t('contacts')}</span>: {t('variables_contacts_examples')}</li>
-      <li><span className={styles.semibold}>→{t('assets')}</span>: {t('variables_assets_examples')}</li>
-      <li><span className={styles.semibold}>→{t('documents')}</span>: {t('variables_documents_examples')}</li>
-      <li><span className={styles.semibold}>→{t('custom_tables')}</span>: {t('variables_custom_tables_examples')}</li>
-    </ul>
-  </section>
 
   <section id="availableVariableTypes">
     <h3 className={styles.textGray}>{t('available_variable_types')}</h3>
@@ -628,7 +628,7 @@ const Table = ({setSelectedCategory}) => {
     </ol>
   </section>
 
-  <section id="dataTableRelationships">
+  <section id="data_table_relationships">
     <h3>{t('data_table_relationships')}</h3>
     <p>{t('relationships_allow_connect')}</p>
 
@@ -689,7 +689,7 @@ const Table = ({setSelectedCategory}) => {
 
   </section>
 
-  <section id="advancedFunctionsWithIA">
+  <section id="advanced_functions_with_ia_and_best_practices">
     <h3>{t('advanced_functions_with_ia_and_best_practices')}</h3>
     <ul>
     <h3 className={styles.textGray}>{t('advanced_functions_with_ia')}</h3>

@@ -82,6 +82,7 @@ import DigitalSignature from "./types/DigitalSignature";
 import Coordinates from "./types/Coordinates";
 import Audio from "./types/Audio";
 import DatabaseRelationship from "./DatabaseRelationship/DatabaseRelationship";
+import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
 
 const CreateParameterPopup = ({
   setState,
@@ -551,12 +552,14 @@ const CreateParameterPopup = ({
         );
       case "date":
         return (
-          <DateComponent
-            parameterData={parameterData}
-            handleChange={handleChange}
-            editingInput={editingInput}
-            setEditingInput={setEditingInput}
-          />
+          <CalendarContextProvider>
+            <DateComponent
+              parameterData={parameterData}
+              handleChange={handleChange}
+              editingInput={editingInput}
+              setEditingInput={setEditingInput}
+            />
+          </CalendarContextProvider>
         );
       case "hour":
         return (
@@ -569,12 +572,14 @@ const CreateParameterPopup = ({
         );
       case "dateAndHour":
         return (
-          <DateAndHour
-            parameterData={parameterData}
-            handleChange={handleChange}
-            editingInput={editingInput}
-            setEditingInput={setEditingInput}
-          />
+          <CalendarContextProvider>
+            <DateAndHour
+              parameterData={parameterData}
+              handleChange={handleChange}
+              editingInput={editingInput}
+              setEditingInput={setEditingInput}
+            />
+          </CalendarContextProvider>
         );
       case "richTextEditor":
         return (
@@ -614,12 +619,14 @@ const CreateParameterPopup = ({
         );
       case "dateRanges":
         return (
-          <DateRanges
-            parameterData={parameterData}
-            handleChange={handleChange}
-            editingInput={editingInput}
-            setEditingInput={setEditingInput}
-          />
+          <CalendarContextProvider>
+            <DateRanges
+              parameterData={parameterData}
+              handleChange={handleChange}
+              editingInput={editingInput}
+              setEditingInput={setEditingInput}
+            />
+          </CalendarContextProvider>
         );
       case "location":
         return (
