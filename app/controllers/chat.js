@@ -358,6 +358,8 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
 
+  console.log(req.body)
+
   const {
     type,
     timestamp,
@@ -631,6 +633,7 @@ const sendMessageController = async (req, res) => {
     docId: docId,
     appId: appId,
     scrapId: scrapId,
+    //imageId: imageId,
     replyId: replyId,
     isRAG: isRAG,
     isHelper: isHelper,

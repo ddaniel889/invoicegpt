@@ -2957,6 +2957,7 @@ export const ChatBody = ({
                                     <Meet
                                       type="image"
                                       message={message}
+                                      insertMessage={insertMessage}
                                     />
                                   ) : message.isAudio ? (
                                     <Meet
@@ -4349,7 +4350,7 @@ const ChatView = ({ typeChat }) => {
       navigate(`/admin/help`);
     } else if (action.id !== 0) {
 
-      if (action.file.name) {
+      if (action.file?.name) {
         setMessages((prevMessages) => {
 
           return [

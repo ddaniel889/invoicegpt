@@ -5,22 +5,30 @@ import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
 import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIcon.svg";
 import { ReactComponent as Edit } from "./assets/editor.svg";
+import { ReactComponent as ArrowUp } from "./assets/arrowUp.svg";
+import { ReactComponent as ArrowDown } from "./assets/arrowDown.svg";
+
 import MessageImageImprove from "./MessageImageImprove.jsx";
-import improvementOptions from "./improvementOptions.js";
-import useImageAnalyze from "./hooks/useImageAnalyze.js";
-import useMaskImage from "./hooks/useMaskImage.js";
+// import improvementOptions from "./improvementOptions.js";
+
 // import { safeText } from "../utils.js";
-import useImageEdit from "./hooks/useImageEdit.js";
 import ViewImage from "./ViewImage.jsx";
 import { downloadImage, formatSimpleDate } from "./util.js";
+import useImageChat from "./hooks/useImageChat.js";
 
-const MessageImage = ({ message }) => {
+const MessageImage = ({ message, insertMessage }) => {
+	const [imageId, setImageId] = useState();
+	const { sendMessage, simpleSendTextMessage, isLoading } = useImageChat(
+		insertMessage,
+		imageId,
+	);
+
 	const [isOpenImageView, setIsOpenImageView] = useState(false);
 	const [isOpenFastPanel, setIsOpenFastPanel] = useState(false);
 	const [messageType, setMessageType] = useState("");
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [imageContext, setImageContext] = useState([]);
-	const [isLoading, setIsLoading] = useState(false);
+	//const [isLoading, setIsLoading] = useState(false);
 	const [optionSelected, setOptionSelected] = useState(null);
 	// const [isMaskingMode, setIsMaskingMode] = useState(false);
 	const imgRef = useRef(null);
@@ -29,26 +37,6 @@ const MessageImage = ({ message }) => {
 	const [size, setSize] = useState("");
 	// const [type, setType] = useState("png");
 	const [imageFileName, setImageFileName] = useState("");
-
-	const { isAnalyzing, handleImageAnalyze } = useImageAnalyze({
-		message,
-		url,
-		improvementOptions,
-		setImageContext,
-	});
-
-	const { handleImageMask, isLoadingMask } = useMaskImage({
-		url,
-		optionSelected,
-	});
-
-	const { removeBackground, isEditing } = useImageEdit({
-		message,
-		url,
-		improvementOptions,
-		setImageContext,
-		setUrl,
-	});
 
 	useEffect(() => {
 		if (message?.text) {
@@ -63,6 +51,7 @@ const MessageImage = ({ message }) => {
 					setUrl(imageUrl);
 				}
 				setMessageType("image");
+				setImageId(imageId);
 			} else if (type === "image-improve") {
 				console.log("image-improve", data);
 				const { context } = data;
@@ -74,25 +63,54 @@ const MessageImage = ({ message }) => {
 	}, [message]);
 
 	const handleImproveClick = () => {
-		//setIsPanelOpen(true);
-		handleImageAnalyze();
+		sendMessage("dame opciones de mejora para esta imagen", null);
 	};
 
-	// const handleOptionClick = (option) => {
-	// 	setOptionSelected(option);
-	// 	handleImageMask();
-	// };
-
-	// const handleClosePanel = () => {
-	// 	setIsPanelOpen(false);
-	// 	setImageContext(null);
-	// };
+	/*
+	const handleImproveClick = useCallback(() => {
+  // Mostrar el panel de análisis
+  sendMessage("Como puedo mejorar esta imagen");
+  
+  // Verificar si tenemos la información necesaria
+  if (imageId) {
+	// Crear un mensaje que el backend pueda interpretar
+	const improvementMessage = {
+	  text: `Mejora esta imagen: ${imageId}`,
+	  type: 'user',
+	  timestamp: new Date().toISOString(),
+	  isRAG: true,
+	  file: {
+		id: imageId,
+		type: 'image',
+		action: 'improve',
+		imageId: imageId
+	  },
+	  // Incluir metadatos adicionales para el backend
+	  metadata: {
+		action: 'improve_image',
+		imageId: imageId
+	  }
+	};
+    
+	// Insertar el mensaje en el chat
+	insertMessage(improvementMessage);
+  }
+}, [sendMessage, insertMessage, imageId]);
+*/
 
 	const handleDownload = () => {
 		downloadImage(url, imageFileName);
 	};
 
+	const handleEdit = (mask, option) => {
+		sendMessage(
+			`edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`,
+			null,
+		);
+	};
+
 	const handleSave = () => {
+		sendMessage("guarda esta imagen", null);
 		// Lógica para guardar la imagen
 	};
 
@@ -139,15 +157,6 @@ const MessageImage = ({ message }) => {
 								}}
 							/>
 							<div className={styles.imageOverlayButtons}>
-								{!isPanelOpen && (
-									<button
-										type="button"
-										className={styles.improveButton}
-										onClick={handleImproveClick}
-									>
-										Mejorar imagen <Sparck />
-									</button>
-								)}
 								<button
 									type="button"
 									className={styles.downloadButton}
@@ -180,6 +189,20 @@ const MessageImage = ({ message }) => {
 							className={styles.nameInputField}
 						/>
 					</div>
+					<div className={styles.improveBar}>
+						<div className={styles.improveDiv} />
+						<button
+							type="button"
+							className={styles.improveButton}
+							onClick={handleImproveClick}
+							disabled={isLoading}
+						>
+							<Sparck />
+							Mejorar imagen
+							{!isPanelOpen ? <ArrowDown /> : <ArrowUp />}
+						</button>
+						<div className={styles.improveDiv} />
+					</div>
 				</div>
 			</div>
 			<ViewImage
@@ -189,9 +212,12 @@ const MessageImage = ({ message }) => {
 			/>
 		</div>
 	) : messageType === "image-improve" ? (
-		<MessageImageImprove imageContext={imageContext} />
+		<MessageImageImprove
+			imageContext={imageContext}
+			onOptionClick={handleEdit}
+		/>
 	) : (
-		<>No se reconoce el tipo de mensaje</>
+		<>{/*No se reconoce el tipo de mensaje*/}</>
 	);
 };
 
