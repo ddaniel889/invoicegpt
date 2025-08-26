@@ -1,6 +1,3 @@
-/* .articlesContent{
-    background-color: aqua;
-} */
 .subtitle{
     font-size: 24px;
     font-weight: 600;
@@ -172,7 +169,7 @@
 .SteepCategory p, span, li, td, th{
   font-size: 13px;
 }
-.cardContent p{
+.cardContent p, .cardContent span{
     color: #669C8D;
     margin: 0;
 }
@@ -241,9 +238,34 @@
 .inColumn{
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 5px;
+}
+/* styles.module.css */
+.AutomatizeIconContainer {
+  display: flex;
+  flex-wrap: wrap;           /* Esto permite el salto a nueva fila */
+  gap: 10px;                 /* Espacio entre elementos (opcional pero recomendado) */
+  padding: 10px;
 }
 
+.AutomatizeIconContent {
+  /* Define el ancho que quieras para cada elemento */
+  flex: 0 0 auto;            /* No crece, no encoge, tamaño fijo */
+  width: 50px;               /* O el tamaño que necesites */
+  height: 50px;
+  background: #FFFFFF;
+  padding: 5px;
+  margin: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  svg{
+    width: 40px;
+    height: 40px;
+  }
+}
 /* Contenedor para permitir border-radius si es necesario */
 .tableWrapper {
   overflow: hidden;
@@ -284,6 +306,14 @@
 .semibold{
   font-weight: 500;
   font-size: 14px !important;
+}
+.tdGroup{
+  padding: 8px;
+  background-color: #F5F6F8;
+  border: 1px solid #D8DEE4;
+  border-radius: 20px;
+  margin: 15px;
+  width: fit-content;
 }
 /* Responsive: 1 columna en móviles */
 @media (max-width: 768px) {

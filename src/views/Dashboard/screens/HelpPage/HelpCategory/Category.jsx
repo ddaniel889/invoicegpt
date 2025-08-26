@@ -6,6 +6,8 @@ const Category = ({ id, category, icon, subcategories, selectedCategory, updateC
   const isSelected = selectedCategory === id;
 
   const handleCategoryUpdate = () => {
+    console.log(id);
+    
     updateCategory(id);
   };
 
