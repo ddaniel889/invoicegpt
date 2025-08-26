@@ -78,12 +78,12 @@ const MessageDoc = () => {
     const section = e.target.closest('section');
     if (section && section.id) {
       dispatch(setMessageDocsSelectedSection(section.id));
-      
-      section.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center' 
+
+      section.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
       });
-      
+
       section.classList.add(styles.sectionClicked);
       setTimeout(() => {
         section.classList.remove(styles.sectionClicked);
@@ -97,13 +97,13 @@ const MessageDoc = () => {
       allSections.forEach(section => {
         section.classList.remove(styles.selected);
       });
-      
+
       if (selectedSectionId) {
         const selectedSection = editorRef.current.querySelector(`#${selectedSectionId}`);
         if (selectedSection) {
           selectedSection.classList.add(styles.selected);
-          
-   
+
+
         }
       }
     }
@@ -130,7 +130,7 @@ const MessageDoc = () => {
     if (editorRef.current) {
       const sections = Array.from(editorRef.current.querySelectorAll('section'));
       const currentIndex = sections.findIndex(section => section.id === selectedSectionId);
-      
+
       if (currentIndex !== -1) {
         let newIndex;
         if (direction === 'next') {
@@ -138,7 +138,7 @@ const MessageDoc = () => {
         } else {
           newIndex = currentIndex === 0 ? sections.length - 1 : currentIndex - 1;
         }
-        
+
         const newSection = sections[newIndex];
         if (newSection && newSection.id) {
           dispatch(setMessageDocsSelectedSection(newSection.id));
@@ -293,7 +293,7 @@ const MessageDoc = () => {
 
   const handleFormat = (type, value = null) => {
     const savedPosition = saveCursorPosition();
-    
+
     switch (type) {
       case 'bold':
         execCommand('bold');
@@ -385,7 +385,7 @@ const MessageDoc = () => {
         execCommand('removeFormat');
         break;
     }
-    
+
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -397,7 +397,7 @@ const MessageDoc = () => {
     if (!editorRef.current) return;
 
     const savedPosition = saveCursorPosition();
-    
+
     const selection = window.getSelection();
     if (selection.rangeCount > 0) {
       const range = selection.getRangeAt(0);
@@ -409,7 +409,7 @@ const MessageDoc = () => {
     }
     setShowEmojiPicker(false);
     updateFormatState();
-    
+
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -421,7 +421,7 @@ const MessageDoc = () => {
     if (!linkUrl.trim()) return;
 
     const savedPosition = saveCursorPosition();
-    
+
     const selection = window.getSelection();
     if (selection.toString().length > 0) {
       execCommand('createLink', linkUrl);
@@ -435,7 +435,7 @@ const MessageDoc = () => {
     setShowLinkDialog(false);
     setLinkUrl('');
     updateFormatState();
-    
+
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -447,7 +447,7 @@ const MessageDoc = () => {
     if (!imageUrl.trim()) return;
 
     const savedPosition = saveCursorPosition();
-    
+
     const imgElement = document.createElement('img');
     imgElement.src = imageUrl;
     imgElement.alt = 'Imagen';
@@ -462,7 +462,7 @@ const MessageDoc = () => {
     setShowImageDialog(false);
     setImageUrl('');
     updateFormatState();
-    
+
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -472,7 +472,7 @@ const MessageDoc = () => {
 
   const insertTable = () => {
     const savedPosition = saveCursorPosition();
-    
+
     const tableHTML = `
       <table style="border-collapse: collapse; width: 100%; margin: 10px 0;">
         <tr>
@@ -495,7 +495,7 @@ const MessageDoc = () => {
       range.insertNode(tableElement);
     }
     updateFormatState();
-    
+
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -522,18 +522,18 @@ const MessageDoc = () => {
   const restoreCursorPosition = (savedPosition) => {
     if (savedPosition && editorRef.current) {
       const selection = window.getSelection();
-      
+
       try {
         if (savedPosition.startContainer && savedPosition.startContainer.parentNode) {
           const range = document.createRange();
           range.setStart(savedPosition.startContainer, savedPosition.startOffset);
-          
+
           if (savedPosition.endContainer && savedPosition.endOffset !== savedPosition.startOffset) {
             range.setEnd(savedPosition.endContainer, savedPosition.endOffset);
           } else {
             range.collapse(true);
           }
-          
+
           selection.removeAllRanges();
           selection.addRange(range);
         } else {
@@ -552,8 +552,8 @@ const MessageDoc = () => {
       const container = document.createElement('div');
       container.appendChild(range.cloneContents());
       const selectedHtml = container.innerHTML;
-      
-      
+
+
     }
   };
 
@@ -561,7 +561,7 @@ const MessageDoc = () => {
     if (editorRef.current) {
       isUserTypingRef.current = true;
       const content = editorRef.current.innerHTML;
-      
+
       const selection = window.getSelection();
       if (selection.rangeCount > 0) {
         const range = selection.getRangeAt(0);
@@ -572,18 +572,18 @@ const MessageDoc = () => {
           endOffset: range.endOffset !== range.startOffset ? range.endOffset : null
         };
       }
-      
+
       if (editorRef.current.timeoutId) {
         clearTimeout(editorRef.current.timeoutId);
       }
-      
+
       editorRef.current.timeoutId = setTimeout(() => {
         dispatch(setMessageDocsData(content));
-        
+
         if (docId) {
           dispatch(updateMessageByDocId({ docId, newText: content }));
         }
-        
+
         isUserTypingRef.current = false;
       }, 1000);
     }
@@ -598,7 +598,7 @@ const MessageDoc = () => {
       if (!isUserTypingRef.current && editorRef.current.innerHTML !== data) {
         const savedPosition = saveCursorPosition();
         editorRef.current.innerHTML = data;
-        
+
         if (savedPosition) {
           setTimeout(() => {
             restoreCursorPosition(savedPosition);
@@ -648,11 +648,11 @@ const MessageDoc = () => {
     setShowImageDialog(false);
     setLinkUrl('');
     setImageUrl('');
-    
+
     if (editorRef.current) {
       editorRef.current.innerHTML = '';
     }
-    
+
     dispatch(resetMessageDocs());
   };
 
@@ -664,7 +664,7 @@ const MessageDoc = () => {
     setShowImageDialog(false);
     setLinkUrl('');
     setImageUrl('');
-    
+
     dispatch(clearMessageDocs());
   };
 
@@ -785,7 +785,7 @@ const MessageDoc = () => {
         const selectedSection = editorRef.current.querySelector(`#${selectedSectionId}`);
         if (selectedSection) {
           selectedSection.classList.add('selected');
-          
+
           selectedSection.scrollIntoView({
             behavior: 'smooth',
             block: 'center'
@@ -812,11 +812,11 @@ const MessageDoc = () => {
   const getStatusIcon = () => {
     switch (status) {
       case 'fullscreen':
-        return '⤓'; 
+        return '⤓';
       case 'expanded':
-        return '⤢'; 
+        return '⤢';
       default:
-        return '⤢'; 
+        return '⤢';
     }
   };
 
@@ -831,11 +831,10 @@ const MessageDoc = () => {
         height: size.height
       }}
     >
-      {/* Header */}
       <div className={styles.header} onMouseDown={handleMouseDown}>
         <div className={styles.title}>MessageDocs Editor</div>
         <div className={styles.controls}>
-          
+
           <button
             className={styles.controlButton}
             onClick={handleToggleSize}
@@ -854,19 +853,17 @@ const MessageDoc = () => {
         </div>
       </div>
 
-      {/* Editor Toolbar */}
       <div className={styles.editorToolbar}>
-        {/* Text Formatting */}
         <div className={styles.toolbarGroup}>
 
-        <button 
+          <button
             className={styles.toolbarButton}
             onClick={handleRefresh}
             title="Refresh"
           >
             🔄
           </button>
-          <button 
+          <button
             className={styles.toolbarButton}
             onClick={handlePrint}
             title="Print"
@@ -903,7 +900,6 @@ const MessageDoc = () => {
           </button>
         </div>
 
-        {/* Alignment */}
         <div className={styles.toolbarGroup}>
           <button
             className={`${styles.toolbarButton} ${formatState.align === 'left' ? styles.active : ''}`}
@@ -928,7 +924,6 @@ const MessageDoc = () => {
           </button>
         </div>
 
-        {/* Lists and Blocks */}
         <div className={styles.toolbarGroup}>
           <button
             className={`${styles.toolbarButton} ${formatState.orderedList ? styles.active : ''}`}
@@ -960,7 +955,6 @@ const MessageDoc = () => {
           </button>
         </div>
 
-        {/* Font Controls */}
         <div className={styles.toolbarGroup}>
           <select
             className={styles.toolbarSelect}
@@ -984,7 +978,6 @@ const MessageDoc = () => {
           </select>
         </div>
 
-        {/* Color and Media */}
         <div className={styles.toolbarGroup}>
           <button
             className={styles.toolbarButton}
@@ -1032,7 +1025,6 @@ const MessageDoc = () => {
         </div>
       </div>
 
-      {/* Color Picker */}
       {showColorPicker && (
         <div ref={colorPickerRef} className={styles.colorPicker}>
           {colors.map(color => (
@@ -1050,7 +1042,6 @@ const MessageDoc = () => {
         </div>
       )}
 
-      {/* Emoji Picker */}
       {showEmojiPicker && (
         <div ref={emojiPickerRef} className={styles.emojiPicker}>
           {emojis.map((emoji, index) => (
@@ -1065,7 +1056,6 @@ const MessageDoc = () => {
         </div>
       )}
 
-      {/* Link Dialog */}
       {showLinkDialog && (
         <div className={styles.dialogOverlay}>
           <div className={styles.dialog}>
@@ -1085,7 +1075,6 @@ const MessageDoc = () => {
         </div>
       )}
 
-      {/* Image Dialog */}
       {showImageDialog && (
         <div className={styles.dialogOverlay}>
           <div className={styles.dialog}>
@@ -1105,7 +1094,6 @@ const MessageDoc = () => {
         </div>
       )}
 
-            {/* Editor Content */}
       <div className={styles.content} onClick={handleEditorClick}>
         <div
           ref={editorRef}
@@ -1145,7 +1133,7 @@ const MessageDoc = () => {
               }
             }, 0);
           }}
- 
+
           onMouseUp={(e) => {
             updateFormatState();
             handleTextSelection();
@@ -1156,7 +1144,6 @@ const MessageDoc = () => {
         />
       </div>
 
-      {/* Preview Content (hidden) */}
       <div style={{ display: 'none' }}>
         <div
           ref={contentRef}
@@ -1165,27 +1152,26 @@ const MessageDoc = () => {
         />
       </div>
 
-      {/* Section Selection Indicator */}
       {selectedSectionId && (
         <div className={`${styles.sectionIndicator} ${styles.show}`}>
           <div className={styles.sectionInfo}>
             <span className={styles.sectionId}>📄 {selectedSectionId.substring(0, 8)}...</span>
             <div className={styles.sectionActions}>
-              <button 
+              <button
                 className={styles.sectionActionBtn}
                 onClick={() => navigateSection('prev')}
                 title="Previous Section (↑)"
               >
                 ↑
               </button>
-              <button 
+              <button
                 className={styles.sectionActionBtn}
                 onClick={() => navigateSection('next')}
                 title="Next Section (↓)"
               >
                 ↓
               </button>
-              <button 
+              <button
                 className={styles.sectionActionBtn}
                 onClick={() => dispatch(setMessageDocsSelectedSection(null))}
                 title="Clear Selection (Esc)"
@@ -1197,7 +1183,6 @@ const MessageDoc = () => {
         </div>
       )}
 
-      {/* Resize handles */}
       <div
         className={`${styles.resizeHandle} ${styles.resizeTop}`}
         onMouseDown={(e) => handleResizeStart(e, 'top')}

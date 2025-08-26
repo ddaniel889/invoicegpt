@@ -1,10 +1,7 @@
-// import svgPaths from "./imports/svg-64jj3qqo0k.ts";
-// import { imgGroup } from "../imports/svg-blj98";
 import styles from "./ViewerContact.module.css";
 import ToolbarSection from "./components/ToolbarSection";
 
 
-// export const imgGroup = "data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22none%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20overflow%3D%22visible%22%20style%3D%22display%3A%20block%3B%22%20viewBox%3D%220%200%2015%2015%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cg%20id%3D%22clip0_429_11046%22%3E%0A%3Cpath%20id%3D%22Vector%22%20d%3D%22M14.5455%200H0V14.5455H14.5455V0Z%22%20fill%3D%22var(--fill-0%2C%20black)%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A";
 import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
 import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
@@ -22,17 +19,13 @@ export default function AythenCard() {
       <div className={styles.cardInner}>
         <div className={styles.cardContent}>
 
-          {/* Header Section */}
           <div className={styles.headerSection}>
             <div className={styles.headerRow}>
               <div className={styles.headerContent}>
 
-                {/* Left Content */}
                 <div className={styles.leftContent}>
-                  {/* Profile Icon */}
                   <div className={styles.profileIcon} />
 
-                  {/* Profile Info */}
                   <div className={styles.profileInfo}>
                     <div className={styles.profileTitleRow}>
                       <div className={styles.profileTitle}>
@@ -52,10 +45,8 @@ export default function AythenCard() {
                   </div>
                 </div>
 
-                {/* Right Actions */}
                 <div className={styles.rightActions}>
 
-                  {/* Action Buttons */}
                   <div className={styles.actionButtons}>
                     <div className={styles.editButton}>
                       <div
@@ -63,7 +54,6 @@ export default function AythenCard() {
                         className={styles.editButtonBorder}
                       />
                       <div className={styles.editButtonInner}>
-                        {/* <EditIcon /> */}
                         <IconEdit />
                         <div className={styles.editText}>
                           <p className={styles.editTextP}>Editar</p>
@@ -76,12 +66,10 @@ export default function AythenCard() {
                         aria-hidden="true"
                         className={styles.moreButtonBorder}
                       />
-                      {/* <MoreIcon /> */}
                         <IconCog />
                     </div>
                   </div>
 
-                  {/* Etiqueta Badge */}
                   <div className={styles.etiquetaBadge}>
                     <div className={styles.etiquetaText}>
                       <p className={styles.etiquetaTextP}>Etiqueta 1</p>
@@ -97,9 +85,7 @@ export default function AythenCard() {
             </div>
           </div>
 
-          {/* Toolbar Section */}
           <ToolbarSection />
-          {/* Footer Info */}
           <div className={styles.footerInfo}>
             <div className={styles.footerText}>
               <div className={styles.footerTransactions}>

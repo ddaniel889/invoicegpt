@@ -1,7 +1,6 @@
 import React from "react";
 import styles from "../CreateParameterPopup.module.css";
 import EditableField from "../components/EditableField";
-import { t } from "i18next";
 import Button from "../../Button/Button";
 import { ReactComponent as IconHelp } from "../../../assets/HelpExclamationIcon.svg";
 import { ReactComponent as IconAdvertency } from "../../../assets/GreenExclamationIcon.svg";
@@ -14,8 +13,10 @@ import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import ManyToManyRelationship from "./ManyToManyRelationship/ManyToManyRelationship";
 import OneToMany from "./OneToMany/OneToMany";
+import { useTranslation } from "react-i18next";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
+  const [t] = useTranslation("Contacts");
   const databaseRelationship = [
     {
       type: t("oneToOne"),
@@ -59,7 +60,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           <div
             key={index}
             className={`${styles.databaseRelationshipItem} ${parameterData?.databaseRelationship === item.type ? styles.active : ""}`}
-            //   onClick={() => handleChange({ name: "databaseRelationship", newValue: item.type })}
           >
             <div className={styles.databaseRelationshipItemHeader}>
               <div className={styles.databaseRelationshipOption}>
@@ -90,8 +90,8 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
            <div className={styles.wantCreateWorkspaceHeader}>
            <IconAdvertency />
             <div className={styles.wantCreateWorkspaceContent}>
-              <p>{t("wantCreateWorkspace")}</p>
-              <span>{t("wantCreateWorkspaceDescription")}</span>
+              <p>{t("wantCreateWorkflow")}</p>
+              <span>{t("wantCreateWorkflowDescription")}</span>
               <div className={styles.wantCreateWorkspaceIcons}>
                 <div>
                   <IconGmailCircle />

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import styles from './MessageTimer.module.css';
 import svgPaths from './imports/svg-bt0sxe1y3v.ts';
 
-// Componente para el icono del header
 const HeaderIcon = () => (
   <div className={styles.headerIconFrame}>
     <svg
@@ -33,7 +32,6 @@ const HeaderIcon = () => (
   </div>
 );
 
-// Componente para el icono de reset
 const ResetIcon = () => (
   <div className={styles.controlButtonIcon}>
     <svg
@@ -64,7 +62,6 @@ const ResetIcon = () => (
   </div>
 );
 
-// Componente para el icono de play
 const PlayIcon = () => (
   <div className={styles.playIcon}>
     <div className={styles.playIconInner}>
@@ -88,7 +85,6 @@ const PlayIcon = () => (
   </div>
 );
 
-// Componente para el icono de pause
 const PauseIcon = () => (
   <div className={styles.pauseIcon}>
     <svg
@@ -108,7 +104,6 @@ const PauseIcon = () => (
   </div>
 );
 
-// Componente para el icono de save
 const SaveIcon = () => (
   <div className={styles.saveButtonIcon}>
     <div className={styles.saveButtonIconInner}>
@@ -149,7 +144,6 @@ const SaveIcon = () => (
   </div>
 );
 
-// Componente para el icono de stop
 const StopIcon = () => (
   <div className={styles.controlButtonIconSmall}>
     <svg
@@ -172,7 +166,6 @@ const StopIcon = () => (
   </div>
 );
 
-// Componente para el icono de play pequeño
 const PlaySmallIcon = () => (
   <div className={styles.recentTimerPlay}>
     <svg
@@ -204,7 +197,6 @@ const PlaySmallIcon = () => (
   </div>
 );
 
-// Componente del cronómetro
 const StopwatchInterface = () => {
   const activities = [
     { emoji: '🏃', text: 'Correr' },
@@ -335,7 +327,6 @@ const StopwatchInterface = () => {
   );
 };
 
-// Componente del cronómetro en ejecución
 const RunningStopwatchInterface = () => {
   const laps = [
     { number: 5, time: '00:01.36', totalTime: '00:19', highlight: false },
@@ -456,7 +447,6 @@ const RunningStopwatchInterface = () => {
   );
 };
 
-// Componente del temporizador
 const TimerInterface = () => {
   const quickTags = [
     { emoji: '💼', text: 'Trabajo' },
@@ -617,7 +607,6 @@ const TimerInterface = () => {
   );
 };
 
-// Componente del temporizador en ejecución
 const RunningTimerInterface = () => {
   const recentTimers = [
     { time: '5:00', emoji: '☕', text: 'Café' },
@@ -747,9 +736,7 @@ const RunningTimerInterface = () => {
   );
 };
 
-// Componente principal
 const TimerInterfaceMain = () => {
-//   const [currentView, setCurrentView] = useState<'stopwatch' | 'running-stopwatch' | 'timer' | 'running-timer'>('stopwatch');
   const [currentView, setCurrentView] = useState('stopwatch');
 
   const renderCurrentView = () => {
@@ -769,7 +756,6 @@ const TimerInterfaceMain = () => {
 
   return (
     <div className={styles.container}>
-      {/* Navigation buttons for demo */}
       <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', justifyContent: 'center' }}>
         <button onClick={() => setCurrentView('stopwatch')}>Cronómetro</button>
         <button onClick={() => setCurrentView('running-stopwatch')}>Cronómetro Activo</button>

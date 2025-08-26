@@ -51,7 +51,6 @@ function MiniWordDocs({
   const [loadingSeconds, setLoadingSeconds] = useState(0);
   const loadingIntervalRef = useRef(null);
 
-  // Resizer overlay state
   const containerRef = useRef(null);
   const [resizerVisible, setResizerVisible] = useState(false);
   const [overlayRect, setOverlayRect] = useState({ top: 0, left: 0, width: 0, height: 0 });
@@ -296,12 +295,6 @@ function MiniWordDocs({
     };
   }, [isLoading]);
 
-  // Temporal stub until backend is wired: dispatch(imageToHtml(base64Pdf))
-  // Returns a resolved object with HTML content
-  // const imageToHtml = (base64Pdf) => async (dispatchFn) => {
-  //   return { html: "<div>hello world </div>" };
-  // };
-
   const handleMagicPdfClick = () => {
     if (pdfInputRef.current) {
       pdfInputRef.current.value = "";
@@ -331,16 +324,13 @@ function MiniWordDocs({
       setLoadingSeconds(0);
 
       const base64 = await fileToBase64(file);
-      console.log("base64", base64);
       const { payload } = await dispatch(imageToHtml({ base64 }));
      
-     console.log("payload html", payload);
       const resultHtml = (payload && payload.data && payload.data.html) || "<div>hello world </div>";
 
       if (editorRef.current) {
         editorRef.current.innerHTML = resultHtml;
         setHtmlContent(resultHtml);
-        // Propaga el cambio a la configuración asociada
         checkFormatState();
       }
     } catch (err) {
@@ -364,7 +354,6 @@ function MiniWordDocs({
     );
   };
   
-  // Image upload helpers
   const triggerImagePickerFor = (imgEl) => {
     currentImageTargetRef.current = imgEl;
     if (imageInputRef.current) {
@@ -424,7 +413,6 @@ function MiniWordDocs({
 
       const dataUrl = await resizeImageTo500(file);
       targetImg.src = dataUrl;
-      // Mantener tamaño visual previo
       targetImg.style.width = prevWidth;
       targetImg.style.height = prevHeight;
 
@@ -447,7 +435,6 @@ function MiniWordDocs({
     }
   }, [initialContent, oneClickToStopReRender]);
 
-  // Helpers for resizer overlay
   const getNumberFromCssValue = (value) => {
     if (!value || value === "auto") return 0;
     const parsed = parseFloat(value.toString().replace("px", ""));
@@ -496,7 +483,6 @@ function MiniWordDocs({
     };
     dragStateRef.current = { handleType, initial };
 
-    // If resizing width on inline elements, make them inline-block to respect width
     if (handleType === "right" || handleType.endsWith("Right")) {
       const display = computed.display;
       if (display === "inline") {
@@ -508,7 +494,6 @@ function MiniWordDocs({
       if (display === "inline") {
         targetEl.style.display = "inline-block";
       }
-      // Lock min height to avoid collapse
       const currentH = targetEl.getBoundingClientRect().height;
       if (!targetEl.style.minHeight) targetEl.style.minHeight = `${Math.max(1, Math.round(currentH / 4))}px`;
     }
@@ -566,7 +551,6 @@ function MiniWordDocs({
     if (!editorRef.current) return;
     if (!editorRef.current.contains(e.target)) return;
 
-    // Avoid selecting the editor container itself
     let target = e.target;
     if (target === editorRef.current) {
       setResizerVisible(false);
@@ -574,7 +558,6 @@ function MiniWordDocs({
       return;
     }
 
-    // If text node, get parent element
     if (target && target.nodeType === Node.TEXT_NODE) {
       target = target.parentElement;
     }
@@ -586,7 +569,6 @@ function MiniWordDocs({
 
   const handleEditorClick = (e) => {
     setOneClickToStopReRender(false);
-    // Triple click on image to replace
     if (e && e.detail === 3) {
       let target = e.target;
       if (target && target.nodeType === Node.TEXT_NODE) target = target.parentElement;
@@ -626,7 +608,6 @@ function MiniWordDocs({
     }
   };
 
-  // Hide resizer when clicking outside selected element and overlay
   useEffect(() => {
     const onDocMouseDown = (e) => {
       const inEditor = editorRef.current && editorRef.current.contains(e.target);
@@ -646,7 +627,6 @@ function MiniWordDocs({
         }
         return;
       }
-      // Clicked completely outside
       setResizerVisible(false);
       selectedElementRef.current = null;
     };
@@ -654,7 +634,6 @@ function MiniWordDocs({
     return () => document.removeEventListener("mousedown", onDocMouseDown);
   }, []);
 
-  // Selection helpers for toolbar actions
   const saveCurrentSelection = () => {
     const sel = window.getSelection();
     if (sel && sel.rangeCount > 0) {
@@ -671,7 +650,6 @@ function MiniWordDocs({
     return true;
   };
   
-  // Keyboard handling within editor
   const handleEditorKeyDown = (e) => {
     if (!editorRef.current) return;
     if (!editorRef.current.contains(e.target)) return;
@@ -684,7 +662,6 @@ function MiniWordDocs({
       e.stopPropagation();
     }
 
-    // Ctrl + Z -> Undo
     if (hasCtrl && (e.key === "z" || e.key === "Z")) {
       e.preventDefault();
       document.execCommand("undo", false, null);
@@ -692,7 +669,6 @@ function MiniWordDocs({
       updateOverlayPosition();
       return;
     }
-    // Ctrl + Y -> Redo
     if (hasCtrl && (e.key === "y" || e.key === "Y")) {
       e.preventDefault();
       document.execCommand("redo", false, null);
@@ -700,7 +676,6 @@ function MiniWordDocs({
       updateOverlayPosition();
       return;
     }
-    // Ctrl + A -> Select all within editor
     if (hasCtrl && (e.key === "a" || e.key === "A")) {
       e.preventDefault();
       const range = document.createRange();
@@ -709,7 +684,6 @@ function MiniWordDocs({
       selection.addRange(range);
       return;
     }
-    // Delete (Supr) behavior
     if (e.key === "Delete") {
       const sel = window.getSelection();
       if (!sel) return;
@@ -732,7 +706,6 @@ function MiniWordDocs({
       }
       if (range && !range.collapsed) {
         e.preventDefault();
-        // Delete selected text and place caret at start of what was next
         range.deleteContents();
         const newRange = document.createRange();
         if (range.startContainer) {
@@ -746,7 +719,6 @@ function MiniWordDocs({
         return;
       }
     }
-    // Alt + D -> Duplicate
     if (hasAlt && (e.key === "d" || e.key === "D")) {
       e.preventDefault();
       if (selectedElementRef.current) {
@@ -758,7 +730,6 @@ function MiniWordDocs({
         updateOverlayPosition();
         checkFormatState();
       } else {
-        // Fallback: duplicate selected text if any
         const sel = window.getSelection();
         if (sel && sel.rangeCount > 0) {
           const range = sel.getRangeAt(0);
@@ -777,7 +748,6 @@ function MiniWordDocs({
     <div ref={containerRef} className={styles.wordApp} style={{ position: "relative", height:autoResize && 'fit-content', ...customStyles }}>
       <div ref={toolbarRef} className={styles.toolbar} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
       <button
-          // onClick={() => formatText("bold")}
           onClick={handleMagicPdfClick}
           className={`${styles.toolButton} ${
             formatState.bold ? styles.active : ""
@@ -1223,7 +1193,6 @@ function MiniWordDocs({
           style={{ top: overlayRect.top, left: overlayRect.left, width: overlayRect.width, height: overlayRect.height }}
         >
           <div className={styles.resizeBox}></div>
-          {/* Edge handles */}
           <div className={`${styles.resizeHandle} ${styles.top}`}
             onMouseDown={(e) => beginDrag("top", e)}
             title="Ajustar margin-top"
@@ -1240,7 +1209,6 @@ function MiniWordDocs({
             onMouseDown={(e) => beginDrag("left", e)}
             title="Ajustar margin-left"
           />
-          {/* Corner handles */}
           <div className={`${styles.resizeHandle} ${styles.topLeft}`}
             onMouseDown={(e) => beginDrag("topLeft", e)}
           />

@@ -18,7 +18,6 @@ const workspaceSlice = createSlice({
       state.selectedWorkspaceId = action.payload; 
     },
     setSelectWorkspace: (state, action) => {
-      console.log('guardando toda la informacion del workspace:',action.payload)
       state.workspaceSelected = action.payload; 
     }
   },
@@ -54,7 +53,6 @@ const workspaceSlice = createSlice({
       })
       .addCase(getSelectedWorkspace.fulfilled, (state, action) => {
         state.loading = false;
-        console.log('action.payloadaction.payload',action?.payload?.workspace        )
         state.workspaceSelected = action.payload?.workspace;
       })
       .addCase(getSelectedWorkspace.rejected, (state, action) => {

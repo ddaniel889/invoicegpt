@@ -36,9 +36,9 @@ const SaveProcessDocument = ({
   const [t] = useTranslation("AutomatesComponent");
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
-    const [showColorPicker,setShowColorPicker] = useState(false)
-    const [presetColors, setPresetColors] = useState([]);
-  
+  const [showColorPicker, setShowColorPicker] = useState(false)
+  const [presetColors, setPresetColors] = useState([]);
+
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -55,7 +55,7 @@ const SaveProcessDocument = ({
   const automate = useSelector((state) => state.automate);
 
   const handleSetShowContent = (infoNumber) => {
-    
+
     setShowContent((prev) => {
       const newShowContent = { ...prev, [infoNumber]: !prev[infoNumber] };
       handleConfigurationChange("docsProcessedShowContent", newShowContent);
@@ -67,7 +67,7 @@ const SaveProcessDocument = ({
     if (
       configuration?.docsProcessedShowContent &&
       JSON.stringify(configuration?.docsProcessedShowContent) !==
-        JSON.stringify(showContent)
+      JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.docsProcessedShowContent);
     } else if (
@@ -93,7 +93,7 @@ const SaveProcessDocument = ({
     if (
       configuration?.categoryConcept &&
       JSON.stringify(configuration?.categoryConcept) !==
-        JSON.stringify(dataCategoryConcept)
+      JSON.stringify(dataCategoryConcept)
     ) {
       setDataCategoryConcept(configuration?.categoryConcept);
     }
@@ -125,7 +125,7 @@ const SaveProcessDocument = ({
           style={{
             transform: showContent.info1 ? "rotate(180deg)" : "",
             transition: "transform 0.3s ease-in-out",
-            fill:'#71717A'
+            fill: '#71717A'
           }}
         />
       </div>
@@ -147,34 +147,7 @@ const SaveProcessDocument = ({
             fromImport={"fromImport"}
           />
         </div>
-        {/* <div
-          className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
-        >
-          <p style={{ marginBottom: "10px" }} className={styles.formLabel}>
-            {t("fileFormat")}
-          </p>
-          <CustomDropdown
-            options={["XML", "JSON", "PDF", "PNG", "JPG", "HTML"]}
-            selectedOption={
-              configuration?.docsProcessedSelectedStandardExport || []
-            }
-            height="31px"
-            textStyles={{
-              fontWeight: 300,
-              color: "#1E0045",
-              fontSize: "13px",
-              marginLeft: "6px",
-              userSelect: "none",
-            }}
-            setSelectedOption={(selected) =>
-              handleConfigurationChange(
-                "docsProcessedSelectedStandardExport",
-                selected
-              )
-            }
-            formAutomateContainerRef={formAutomateContainerRef}
-          />
-        </div> */}
+
         <CustomAutomationsWrapper
           Icon={<TtWhite />}
           showContent={showContent.info2}
@@ -219,22 +192,21 @@ const SaveProcessDocument = ({
                 typeInput="text"
               />
               <Advertency
-                text={`${t("write")} ${
-                  automate.allVariablesFromEnPointUse.length > 3
+                text={`${t("write")} ${automate.allVariablesFromEnPointUse.length > 3
                     ? automate.allVariablesFromEnPointUse.map(
-                        (variable, index) => {
-                          if (index >= 6) {
-                            return "";
-                          }
-                          return ` [${variable.title}]`;
+                      (variable, index) => {
+                        if (index >= 6) {
+                          return "";
                         }
-                      )
+                        return ` [${variable.title}]`;
+                      }
+                    )
                     : automate.allVariablesFromEnPointUse.length > 0
                       ? `${automate.allVariablesFromEnPointUse.map(
-                          (variable) => ` [${variable.title}]`
-                        )} [id], [title], [date], [totalamount]`
+                        (variable) => ` [${variable.title}]`
+                      )} [id], [title], [date], [totalamount]`
                       : "[id], [title], [date], [totalamount], [contactid], [category]"
-                } ${t("toCustomizeUploadedDocuments")}`}
+                  } ${t("toCustomizeUploadedDocuments")}`}
               />
             </div>
           </div>
@@ -291,18 +263,18 @@ const SaveProcessDocument = ({
                 setShowVariableModal={setShowVariableModal}
               />
             </div>
-            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote}/>
-          
+            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote} />
+
             {showColorPicker && (
-        <ColorPicker
-          setShowColorPicker={() => setShowColorPicker(null)}
-          color={configuration.colorNote}
-          setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
-          presetColors={presetColors}
-          setPresetColors={setPresetColors}
-        />
-      )}
-           
+              <ColorPicker
+                setShowColorPicker={() => setShowColorPicker(null)}
+                color={configuration.colorNote}
+                setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
+                presetColors={presetColors}
+                setPresetColors={setPresetColors}
+              />
+            )}
+
           </div>
         </CustomAutomationsWrapper>
       </div>

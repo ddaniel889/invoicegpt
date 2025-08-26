@@ -1,39 +1,7 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-// import { Sidebar } from '../../../ScrapView/Sidebar';
-// import { ScrapingWorkspace } from '../../../ScrapView/ScrapingWorkspace';
-// import { ResultsTable } from '../../../ScrapView/ResultsTable';
 import styles from './ScrapingRightPanel.module.css';
 
 import ViewerContainer from './views';
-
-// import {
-//   CheckList,
-//   Data,
-//   DoClick,
-//   Drag,
-//   FillText,
-//   Html,
-//   Image,
-//   Link,
-//   Menu,
-//   OnMouse,
-//   Radio,
-//   Reload,
-//   Return,
-//   Screen,
-//   Script,
-//   Scroll,
-//   Source,
-//   Table,
-//   Text,
-//   UploadFile,
-//   ValidateElement,
-//   ValidateText,
-//   WaitElement,
-//   WaitLoad,
-//   WaitTime,
-//   Zoom,
-// } from './actions';
 
 
 
@@ -89,8 +57,6 @@ import { ReactComponent as IconWaitLoad } from './assets/icon-wait-load.svg';
 import { ReactComponent as IconZoom } from './assets/icon-zoom.svg';
 import { ReactComponent as IconLink } from './assets/icon-extract-link.svg';
 
-// import { ReactComponent as IconEdit } from './assets/icon-capture.svg';
-
 
 const ScrapingRightPanel = ({
   agentId,
@@ -98,7 +64,7 @@ const ScrapingRightPanel = ({
   scrapId,
   apiUrl,
   onClose,
-  setMessages, // Función para añadir mensajes al chat
+  setMessages, 
   messageContainerRef,
   scrap,
   setScrap,
@@ -111,31 +77,10 @@ const ScrapingRightPanel = ({
   const [uploadedFile, setUploadedFile] = useState(null);
   const [showAddSource, setShowAddSource] = useState(true);
   const [newUrl, setNewUrl] = useState('');
-  const [previewType, setPreviewType] = useState(null); // 'pdf' | 'url' | null
+  const [previewType, setPreviewType] = useState(null); 
   const [previewSrc, setPreviewSrc] = useState(null);
   const fileInputRef = useRef(null);
 
-  // Añadir mensaje de ayuda cuando se abre el panel de scraping
-  // React.useEffect(() => {
-  //   if (setMessages) {
-  //     const helpMessage = {
-  //       type: 'bot',
-  //       text: '🔧 **Panel de Scraping abierto**\n\n¿Necesitas ayuda? Puedo ayudarte con:\n• Configurar selectores de datos\n• Añadir variables personalizadas\n• Extraer información de PDFs y páginas web\n• Resolver problemas de scraping\n\n¡Pregúntame lo que necesites!',
-  //       timestamp: Date.now(),
-  //       isScrapingHelp: true,
-  //       scrapId: scrapId || 'not found'
-  //     };
-
-  //     setTimeout(() => {
-  //       setMessages(prev => [...prev, helpMessage]);
-  //     }, 1000);
-
-  //     messageContainerRef.current.scrollTo({
-  //       top: messageContainerRef.current.scrollHeight,
-  //       behavior: 'smooth'
-  //     });
-  //   }
-  // }, [setMessages]);
 
   const activeLayerObj = useMemo(
     () => (activeLayer ? layers.find((l) => l.id === activeLayer) : null),
@@ -166,7 +111,6 @@ const ScrapingRightPanel = ({
   const addDocumentLayer = async (file) => {
     if (!file) return;
 
-    // Verificar que sea un PDF
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       alert('Solo se pueden subir archivos PDF');
       return;
@@ -176,11 +120,10 @@ const ScrapingRightPanel = ({
       name: file.name,
       type: 'pdf',
       size: file.size,
-      previewUrl: URL.createObjectURL(file) // Para mostrar preview del PDF
+      previewUrl: URL.createObjectURL(file) 
     };
     handleFileUpload(fileData);
     addLayer({ name: file.name, url: file.name, type: 'pdf', selectors: [], variables: [] });
-    // Mostrar el preview del PDF y asegurar que solo haya una fuente activa
     setIsPreview(true);
     setIsEditingUrl(false);
     setNewUrl('');
@@ -189,56 +132,8 @@ const ScrapingRightPanel = ({
     fnMessage(201)
   };
 
-  // const executeScrapingForLayer = async (layerId) => {
-  //   const layer = layers.find((l) => l.id === layerId);
-  //   if (!layer) return;
-
-  //   setIsProcessing(true);
-
-  //   try {
-  //     // Integración backend: ejecutar scraping de una capa en el scrapId actual
-  //     const user = localStorage.getItem('user');
-  //     const userJson = JSON.parse(user || '{}');
-  //     const token = userJson?.accessToken;
-
-  //     const response = await fetch(`${apiUrl}/api/chat/scraping`, {
-  //       method: 'POST',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  //       },
-  //       body: JSON.stringify({
-  //         scrapId,
-  //         action: 'executeLayer',
-  //         layer,
-  //       }),
-  //     });
-
-  //     if (!response.ok) {
-  //       throw new Error(`HTTP ${response.status}`);
-  //     }
-
-  //     // Esperar JSON con resultados de la capa (si el backend devuelve streaming, se puede adaptar)
-  //     const data = await response.json();
-
-  //     const resultPayload = data?.result || {};
-  //     const result = {
-  //       id: Date.now().toString(),
-  //       layerName: layer.name,
-  //       data: resultPayload,
-  //       timestamp: new Date(),
-  //     };
-
-  //     setResults((prev) => [...prev, result]);
-  //   } catch (error) {
-  //     console.error('Error ejecutando scraping:', error);
-  //   } finally {
-  //     setIsProcessing(false);
-  //   }
-  // };
 
   const handleUploadFile = () => {
-    // Abrir selector de archivos PDF
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
       fileInputRef.current.click();
@@ -246,7 +141,6 @@ const ScrapingRightPanel = ({
     }
   }
   const handleUploadUrl = () => {
-    // Activar input de URL y limpiar cualquier PDF previo del preview
     setIsEditingUrl(true)
     setUploadedFile(null)
     setPreviewType(null)
@@ -255,7 +149,6 @@ const ScrapingRightPanel = ({
   }
 
 
-  // Funciones para drag and drop
   const handleDragStart = (e, item) => {
     setDraggedItem(item)
     e.dataTransfer.effectAllowed = 'move'
@@ -268,7 +161,6 @@ const ScrapingRightPanel = ({
   }
 
   const handleDragLeave = (e) => {
-    // Solo limpiar si realmente salimos del elemento
     if (!e.currentTarget.contains(e.relatedTarget)) {
       setDragOverItem(null)
     }
@@ -283,7 +175,6 @@ const ScrapingRightPanel = ({
       return
     }
 
-    // Check if we're dealing with variables or actions based on the draggedItem type
     const isVariable = scrapVariables.some(item => item.id === draggedItem.id)
     const isAction = scrapActions.some(item => item.id === draggedItem.id)
 
@@ -292,23 +183,18 @@ const ScrapingRightPanel = ({
       const draggedIndex = newVariables.findIndex(item => item.id === draggedItem.id)
       const targetIndex = newVariables.findIndex(item => item.id === targetItem.id)
 
-      // Remover el elemento arrastrado
       const [draggedElement] = newVariables.splice(draggedIndex, 1)
 
-      // Insertar en la nueva posición
       newVariables.splice(targetIndex, 0, draggedElement)
 
       setScrapVariables(newVariables)
-      // Variables filtering will be handled by the useEffect
     } else if (isAction) {
       const newActions = [...scrapActions]
       const draggedIndex = newActions.findIndex(item => item.id === draggedItem.id)
       const targetIndex = newActions.findIndex(item => item.id === targetItem.id)
 
-      // Remover el elemento arrastrado
       const [draggedElement] = newActions.splice(draggedIndex, 1)
 
-      // Insertar en la nueva posición
       newActions.splice(targetIndex, 0, draggedElement)
 
       setScrapActions(newActions)
@@ -382,38 +268,6 @@ const ScrapingRightPanel = ({
   const [scrapTableSize, setScrapTableSize] = useState(0)
 
 
-  // const [scrapVariables, setScrapVariables] = useState([
-  //   {
-  //     id: 2,
-  //     icon: <IconExtractImage />,
-  //     selected: false,
-  //     name: 'Imagen principal',
-  //     title: 'Imagen',
-  //     description: 'Extrae imagen de la página',
-  //     type: 'image',
-  //     value: '',
-  //   },
-  //   {
-  //     id: 3,
-  //     icon: <IconExtractLink />,
-  //     selected: true,
-  //     name: 'Enlaces',
-  //     title: 'Enlaces',
-  //     description: 'Extrae todos los enlaces',
-  //     type: 'link',
-  //     value: '',
-  //   },
-  //   {
-  //     id: 4,
-  //     icon: <IconExtractTable />,
-  //     selected: false,
-  //     name: 'Tabla de datos',
-  //     title: 'Tabla',
-  //     description: 'Extrae datos de tabla',
-  //     type: 'table',
-  //     value: '',
-  //   }
-  // ])
 
   const setIcon = (type) => {
     switch (type) {
@@ -461,7 +315,6 @@ const ScrapingRightPanel = ({
   const [actionsSearchTerm, setActionsSearchTerm] = useState('')
 
 
-  // Estados para drag and drop
   const [draggedItem, setDraggedItem] = useState(null)
   const [dragOverItem, setDragOverItem] = useState(null)
 
@@ -477,7 +330,7 @@ const ScrapingRightPanel = ({
 
 
   useEffect(() => {
-    // setIsEdit(true)
+
     setFilteredScrapVariables(scrapVariables)
   }, [scrapVariables])
 
@@ -487,7 +340,6 @@ const ScrapingRightPanel = ({
     ))
   }, [scrapActions, actionsSearchTerm])
 
-  // Detectar clic fuera del contenido del modal para cerrar con setPath(null)
   const modalContentRef = useRef(null)
 
   useEffect(() => {
@@ -521,8 +373,7 @@ const ScrapingRightPanel = ({
           value,
         }),
       }).then(response => {
-        console.log('res', response)
-
+          
         if (response.ok) {
           const reader = response.body.getReader(); 
   
@@ -548,14 +399,9 @@ const ScrapingRightPanel = ({
                     const chunk = JSON.parse(line);
                     const { text, type, scrapId } = chunk.data;
   
-                    console.log('chunk automate indexx', text, type, scrapId)
                     if (type === "script") {
-                      console.log('1111111')
                       insertMessage({ text: text, isScript: true, scrapId, timestamp: Date.now() })
-                      // if (text?.type === 'data-error') {
                       break
-                      // }
-                      
                     }
   
                   } catch (error) {
@@ -583,7 +429,6 @@ const ScrapingRightPanel = ({
         <div
           className={styles.modal}
           onClick={(e) => {
-            // Si se hace clic en el fondo del modal (no en el contenido), cerrar el modal
             if (e.target === e.currentTarget) {
               setPath(null);
             }
@@ -625,9 +470,6 @@ const ScrapingRightPanel = ({
             <button>
               <IconExpand />
             </button>
-            {/* <button className={styles.save}>
-              <IconSave />
-            </button> */}
             <button onClick={() => {
               setPath(null)
               fnMessage(206)

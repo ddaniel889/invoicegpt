@@ -173,8 +173,8 @@ const HelpPage = () => {
   const handleScrollTo = (id) => {
     const element = document.getElementById(id);
     if (element) {
-      const offset = -100; // Subir 5px
-      const elementPosition = element.getBoundingClientRect().top; // Posición del elemento respecto al viewport
+      const offset = -100; 
+      const elementPosition = element.getBoundingClientRect().top; 
       const offsetPosition = elementPosition + window.pageYOffset + offset;
 
       window.scrollTo({
@@ -392,14 +392,11 @@ const HelpPage = () => {
         node.offsetHeight
       );
 
-      // Compute a safe scale to avoid exceeding browser canvas limits
-      const MAX_CANVAS_DIMENSION = 16384; // common browser limit
+      const MAX_CANVAS_DIMENSION = 16384; 
       const maxDim = Math.max(elementWidth, elementHeight);
       const scale = Math.min(1, Math.max(0.1, MAX_CANVAS_DIMENSION / Math.max(1, maxDim)));
 
-      console.log("pdf node size:", { elementWidth, elementHeight, scale });
 
-      // Clone the node to avoid issues with floats/transforms/overflow
       const clone = node.cloneNode(true);
       clone.style.position = "fixed";
       clone.style.left = "0px";
@@ -425,7 +422,6 @@ const HelpPage = () => {
           backgroundColor: "#ffffff",
           letterRendering: true,
           scrollX: 0,
-          // Use negative window scroll to avoid cropping when page is scrolled
           scrollY: -window.scrollY,
           windowWidth: Math.max(
             clone.scrollWidth || elementWidth,
@@ -440,7 +436,6 @@ const HelpPage = () => {
         pagebreak: { mode: ["css", "legacy"] },
       };
 
-      // Ensure images inside the node are loaded before rendering
       const images = Array.from(clone.querySelectorAll("img"));
       await Promise.all(
         images.map((img) =>
@@ -454,7 +449,6 @@ const HelpPage = () => {
 
       await html2pdf().set(options).from(clone).save();
 
-      // Cleanup clone
       document.body.removeChild(clone);
     } catch (error) {
       console.error("Error generating PDF:", error);
@@ -496,7 +490,6 @@ const HelpPage = () => {
                         onMouseDown={() => {
                           navigate(`${baseHelpPath}/${category.id}`);
                           setSelectedCategory(category.id);
-                          // 👇 Aquí va el setTimeout con handleScrollTo
                           setTimeout(() => {
                             handleScrollTo(article.id);
                           }, 100);
@@ -520,20 +513,7 @@ const HelpPage = () => {
           <div onClick={handleDownload}>
             download here
           </div>
-          {/* <div 
-         
-          style={{
-            position: "relative",
-            width: "100%",
-            backgroundColor: "red",
-            float: "right",
-          }}
-          >
-           
-            <AllCategoryList
-             ref={pdfRef} 
-              />
-          </div> */}
+        
         </div>
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>

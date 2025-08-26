@@ -69,7 +69,6 @@ const categories = [
 
 
 const syncNews = async (req, res) => {
-  console.log("🔄 Sincronizando noticias");
   try {
     const dbName = `db_${getFormattedDate()}_notices`;
     const db = await connectDB(dbName);
@@ -85,8 +84,6 @@ const syncNews = async (req, res) => {
           type: { $in: user_category }
         }
       });
-
-      console.log("🔄 Noticias encontradas en la base de datos", existingNews.docs);
 
 
       if (existingNews.docs.length > 0) {

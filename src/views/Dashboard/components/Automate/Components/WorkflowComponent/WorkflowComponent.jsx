@@ -122,7 +122,6 @@ const WorkflowComponent = ({
           const updatedFilters = [...label.filters];
           const filter = { ...updatedFilters[filterIndex] };
 
-          // ✅ Soporte toggle para 'variables' en filtros
           if (field === "variables") {
             const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
             const exists = currentArray.some(v => v._id === value._id);
@@ -131,14 +130,12 @@ const WorkflowComponent = ({
               ? currentArray.filter(v => v._id !== value._id)
               : [...currentArray, value];
           } else {
-            // Resto de campos normales en filtros
             filter[field] = value;
           }
 
           updatedFilters[filterIndex] = filter;
           label.filters = updatedFilters;
         }
-        // ✅ Soporte original para campos directos en label
         else if (["plainTextLabels", "labels", "variables"].includes(field)) {
           label[field] = value;
         }
@@ -151,15 +148,13 @@ const WorkflowComponent = ({
         };
       }
 
-      // ✅ Fallback global
       return {
         ...prev,
         [field]: value
       };
     });
   };
-  console.log('saveConfiguration', saveConfiguration)
-  console.log('type', type)
+
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
@@ -172,7 +167,7 @@ const WorkflowComponent = ({
         }
 
 
-        console.log('guardando workflow', selectedAutomationData)
+
         if (user && selectedAutomationData?.id) {
           dispatch(
             updateAutomation({
@@ -204,7 +199,6 @@ const WorkflowComponent = ({
         }
         emailConnections={(
           configuration?.emailConnectionData ||
-          // authDataTelametel ||
           []
         ).map((connection) => connection.email)}
         action={() => setShowAddConnection(true)}
@@ -241,21 +235,11 @@ const WorkflowComponent = ({
             setRoleAutomate={setRoleAutomate}
             setSelectedAutomates={setSelectedAutomates}
             selectedAutomates={selectedAutomates}
-            // onlyShowConfigDataKey={true}
           />
 
-{/* <DataToSync
-            configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
-            formAutomateContainerRef={formAutomateContainerRef}
-            typeContent={typeContent}
-            type={type}
-            setShowVariableModal={setShowVariableModal}
-            setTypeVariableModal={setTypeVariableModal}
-          />   */}
 
 
-<CustomAgent
+          <CustomAgent
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             formAutomateContainerRef={formAutomateContainerRef}
@@ -263,8 +247,8 @@ const WorkflowComponent = ({
             setShowGmailModalAddConnection={handleModalAddConnection}
           />
 
-          
-<SaveProcessDocument
+
+          <SaveProcessDocument
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
             setShowCategory={setShowCategory}
@@ -277,21 +261,14 @@ const WorkflowComponent = ({
             setShowVariableModal={setShowVariableModal}
           />
 
-<CustomNotify
-        showContent={showContent.info7}
-        handleConfigurationChange={handleConfigurationChange}
-        configuration={configuration}
-        formAutomateContainerRef={formAutomateContainerRef}
-        setShowCategory={setShowCategory}
-        setShowGmailModalAddConnection={handleModalAddConnection}
-      />
-          {/* <FileInputNotification
-            configuration={configuration}
+          <CustomNotify
+            showContent={showContent.info7}
             handleConfigurationChange={handleConfigurationChange}
+            configuration={configuration}
             formAutomateContainerRef={formAutomateContainerRef}
             setShowCategory={setShowCategory}
             setShowGmailModalAddConnection={handleModalAddConnection}
-          /> */}
+          />
         </>
       ) :
         (

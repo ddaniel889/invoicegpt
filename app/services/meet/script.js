@@ -19,9 +19,6 @@ const meetScript = async ({
       agent
     } = conf
 
-    console.log('prompt: meet script', prompt)
-
-    // console.log('conf: ', conf)
 
     const response = await assistantPrompt({
       res,
@@ -39,10 +36,6 @@ const meetScript = async ({
       conf
     })
 
-    console.log('Response from assistantPrompt:', response)
-
-    // El assistantPrompt ya envía los datos via sendTextData
-    // Solo necesitamos retornar true para indicar éxito
     return true
   } catch (error) {
     console.error(error)

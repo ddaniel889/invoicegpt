@@ -21,7 +21,6 @@ const meetGraph = async ({
 
         const systemPrompt = ` `
 
-        console.log('status', status)
 
         if(!status) {
             const json_response = await axios.post("https://api.openai.com/v1/chat/completions",
@@ -84,7 +83,6 @@ const meetGraph = async ({
     
     
             const value_response = extractCodeBlocks(json_response.data.choices[0].message.content)
-            console.log(value_response)
             const json_response_data = JSON.parse(value_response[1])
     
     

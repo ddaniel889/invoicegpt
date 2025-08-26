@@ -19,7 +19,6 @@ const meetExitAgent = async ({
         if (chatId) {
           try {
             const dbChat = await connectDB(`db_${userId}_chat`)
-            // const chat = await dbChat.get(chatId)
 
             let chat = await dbChat.find({
               selector: {
@@ -27,7 +26,6 @@ const meetExitAgent = async ({
               }
             })
 
-            console.log('chat: ', chat)
 
             if (chat.docs.length > 0) {
               chat = chat.docs[0]
@@ -36,10 +34,6 @@ const meetExitAgent = async ({
                 _id: chatId,
               }
             }
-
-            console.log('chat: ', chat)
-            console.log('chatId: ', chatId)
-
 
             chat.data = {}
             chat.action = {}
@@ -70,7 +64,6 @@ const meetExitAgent = async ({
 
         const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
 
-        console.log('randomMessage: ', randomMessage)
 
         await sendTextData({
           res,

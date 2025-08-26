@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react';
 
 function CodeEditor() {
   const handleEditorDidMount = (editor, monaco) => {
-    // Opcional: personalizar el editor después de montarlo
+
     console.log('Editor montado', editor);
   };
 
@@ -12,7 +12,7 @@ function CodeEditor() {
   };
 
   return (
-    <div style={{ height: '300px',maxHeight: '300px', borderRadius: '4px' }}>
+    <div style={{ height: '300px', maxHeight: '300px', borderRadius: '4px' }}>
       <Editor
         height="100%"
         defaultLanguage="javascript"
@@ -24,14 +24,13 @@ function CodeEditor() {
   }
 }
 `}
-        theme="light" // Temas: 'vs-dark', 'light', 'hc-black'
+        theme="light"
         options={{
-          minimap: { enabled: true }, // desactivar minimapa si es muy pesado
+          minimap: { enabled: true },
           fontSize: 14,
-          lineNumbers: 'on', // números de línea activados
+          lineNumbers: 'on',
           scrollBeyondLastLine: false,
-          automaticLayout: true, // ajusta tamaño automáticamente
-        //   overviewRulerBorder: false, 
+          automaticLayout: true,
         }}
         onMount={handleEditorDidMount}
         onChange={handleEditorChange}

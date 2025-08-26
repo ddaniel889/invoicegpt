@@ -51,8 +51,6 @@ const meetOnline = async ({
         const onlineText = online.data.choices[0].message.content
         const onlineAnnotations = online.data.choices[0].message.annotations
 
-        console.log('onlineText', onlineText)
-        console.log('onlineAnnotations', onlineAnnotations)
 
         await sendTextData({
           res,

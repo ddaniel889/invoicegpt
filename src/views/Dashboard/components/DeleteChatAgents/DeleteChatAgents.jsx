@@ -20,7 +20,6 @@ import {
 import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
 import {
   deleteAllTables,
-  // deleteNotification,
   logicalDeletedAccount,
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
@@ -141,32 +140,25 @@ const DeleteChatAgents = ({
           dispatch(getAgents({ token: user?.token }));
         }
       } else if (type == "emptyChat") {
-               await dispatch(emptyChat({chatId: currentChat.id}))
-                 await dispatch(setEmptyChat(currentChat.id))
-      } else if(type == 'deleteWorkspace') {
+        await dispatch(emptyChat({ chatId: currentChat.id }))
+        await dispatch(setEmptyChat(currentChat.id))
+      } else if (type == 'deleteWorkspace') {
         await dispatch(deleteWorkspace({ workspaceId: idWorkspace }));
         await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
-      } else if(type == "table") {
+      } else if (type == "table") {
         deleteTableAndUpdateView(
-          dispatch, 
-          table, 
-          deleteTableAndUpdateViewProps.tableView, 
-          deleteTableAndUpdateViewProps.setActiveSelectIndex, 
-          deleteTableAndUpdateViewProps.id, 
+          dispatch,
+          table,
+          deleteTableAndUpdateViewProps.tableView,
+          deleteTableAndUpdateViewProps.setActiveSelectIndex,
+          deleteTableAndUpdateViewProps.id,
           deleteTableAndUpdateViewProps.navigate)
-          setShowDeleteTableModal(null)
-      } else if(type == "automation") {
+        setShowDeleteTableModal(null)
+      } else if (type == "automation") {
         action()
-        // dispatch(deleteAuth(option._id || option.id));
-        //                     type === "Gmail" &&
-        //                       dispatch(setDeleteAuthData(option._id));
-        //                     type === "Google Drive" &&
-        //                       dispatch(setDeleteAuthDrive(option.id));
-        //                     dispatch(setSelectedEmailConnection(""));
-        //                     handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
-        //                     setIsOpen(false);
+
       }
-      else if(type == "parameterGlobal"){
+      else if (type == "parameterGlobal") {
         deleteParameterDB(parametersGlobals.find(param => param.id == showDeleteTableModal))
         setShowDeleteTableModal(null)
       }
@@ -176,15 +168,15 @@ const DeleteChatAgents = ({
       }
 
       dispatch(setShowModal(false));
-      if(type == "folder" || type == "fileS3")  setDeleteChats(false);
+      if (type == "folder" || type == "fileS3") setDeleteChats(false);
     } else {
       setPasswordError(true);
     }
   };
   const close = () => {
     dispatch(setShowModal(false));
-    if(type == "folder" || type == "fileS3")  setDeleteChats(false);
-   
+    if (type == "folder" || type == "fileS3") setDeleteChats(false);
+
   };
 
   const textsByType = {
@@ -271,13 +263,13 @@ const DeleteChatAgents = ({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if(variant !== "confirm"){
-      if (e?.key?.toLowerCase() === "y") {
-        verifyPassword();
-      }
-      if (e?.key?.toLowerCase() === "n") {
-        close();
-      }
+      if (variant !== "confirm") {
+        if (e?.key?.toLowerCase() === "y") {
+          verifyPassword();
+        }
+        if (e?.key?.toLowerCase() === "n") {
+          close();
+        }
       }
     };
 
@@ -298,13 +290,13 @@ const DeleteChatAgents = ({
         maxHeight: "700px",
         maxWidth: "400px",
       }}
-customZIndex={99}
+      customZIndex={99}
     >
       <HeaderCard
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if(type == "table" || type == "parameterGlobal") setShowDeleteTableModal(null)
+          if (type == "table" || type == "parameterGlobal") setShowDeleteTableModal(null)
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >

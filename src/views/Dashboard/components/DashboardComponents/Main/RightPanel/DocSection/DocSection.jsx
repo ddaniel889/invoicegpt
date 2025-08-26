@@ -5,19 +5,18 @@ import { useSelector } from 'react-redux'
 import DataItemCard from '../DataItemCard/DataItemCard';
 
 const DocSection = () => {
-    const { tables, contactsTable, assetsTable, docsTable, tablesFiltered } =
+  const { tables, contactsTable, assetsTable, docsTable, tablesFiltered } =
     useSelector((state) => state.user);
 
-    console.log('docsTable',docsTable)
   return (
     <div>
       {docsTable.map((doc) => (
-      <DataItemCard
-      data={doc}
-      type="doc"
-      showPercentage={true}
-      className={styles.docItem}
-      />
+        <DataItemCard
+          data={doc}
+          type="doc"
+          showPercentage={true}
+          className={styles.docItem}
+        />
       ))}
     </div>
   )

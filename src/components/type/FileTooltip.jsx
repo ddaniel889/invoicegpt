@@ -1,8 +1,6 @@
 import React from 'react';
 import BaseTooltip from './BaseTooltip';
-// import styles from './Tooltip.module.css';
 import fileStyles from './FileTooltip.module.css';
-// import svgPaths from '../../imports/svg-mr8k9f3odm';
 
 
 

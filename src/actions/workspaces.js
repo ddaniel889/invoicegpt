@@ -202,7 +202,6 @@ export const getMembersSelectedWorkspacesAction = createAsyncThunk(
       "workspace/update-member-role",
       async ({workspaceId, memberId,role}, { rejectWithValue }) => {
         try {
-          console.log('role',role)
           const user = localStorage.getItem("user");
           const userJson = JSON.parse(user);
           const token = userJson.accessToken;

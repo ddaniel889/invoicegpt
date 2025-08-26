@@ -346,7 +346,6 @@ const NewAgentComponent = ({
       let scrapId = null;
 
       if (newChat) {
-        // setMessages("");
       } else {
         const lastMessage = messages[messages.length - 1];
         threadId = lastMessage?.threadId || null;
@@ -1012,8 +1011,6 @@ const NewAgentComponent = ({
         accounts: `/admin/accounts`,
         home: `/admin/home`,
       };
-      console.log('cerrandooo',shouldCloseOnly)
-      console.log('cerrandooo fatherNewAgent',fatherNewAgent)
       const route = routes[fatherNewAgent] || `/admin/chat/${id}`;
       navigate(route);
     }

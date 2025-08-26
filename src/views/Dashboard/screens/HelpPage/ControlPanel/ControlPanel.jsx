@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-// import styles from "./ControlPanel.module.css";
 import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
 import { ReactComponent as DotsNotification } from "../../../assets/DotsNotificationGray.svg";
 import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";

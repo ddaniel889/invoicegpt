@@ -13,7 +13,6 @@ const Checklist = ({
     let newSelected;
     
     if (allowMultiple) {
-      // Modo checkbox - permite múltiples selecciones
       newSelected = new Set(selectedItems);
       if (newSelected.has(itemId)) {
         newSelected.delete(itemId);
@@ -21,7 +20,6 @@ const Checklist = ({
         newSelected.add(itemId);
       }
     } else {
-      // Modo radio - solo una selección
       newSelected = new Set();
       if (!selectedItems.has(itemId)) {
         newSelected.add(itemId);
@@ -34,12 +32,10 @@ const Checklist = ({
 
   return (
     <div className={styles.checklist}>
-      {/* Header con título */}
       <div className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
       </div>
 
-      {/* Lista de items */}
       <div className={styles.items}>
         {items.map((item) => {
           const isSelected = selectedItems.has(item.id);
@@ -49,7 +45,6 @@ const Checklist = ({
               key={item.id} 
               className={`${styles.item} ${isSelected ? styles.completed : ''}`}
             >
-              {/* Input (checkbox o radio) */}
               <div className={styles.checkbox}>
                 <input
                   type={allowMultiple ? "checkbox" : "radio"}
@@ -62,7 +57,6 @@ const Checklist = ({
                 <div className={styles.checkmark}></div>
               </div>
 
-              {/* Contenido del item */}
               <div className={styles.content}>
                 <label 
                   htmlFor={`item-${item.id}`}

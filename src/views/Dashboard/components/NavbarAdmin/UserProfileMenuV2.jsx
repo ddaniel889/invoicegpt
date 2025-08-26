@@ -2,16 +2,9 @@ import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { shallowEqual, useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-// import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
-// import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
-// import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 
-// IconDashboard
-// IconCommunity
-// IconBotss
-// IconWorkspace
 import { ReactComponent as IconDashboard } from "../../assets/iconDashboard.svg";
 import { ReactComponent as IconCommunity } from "../../assets/iconCommunity.svg";
 import { ReactComponent as IconBotss } from "../../assets/iconBotss.svg";
@@ -20,11 +13,6 @@ import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg"
 import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
 import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
 import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
-// import { ReactComponent as IconLogout } from "../../assets/iconLogout.svg";
-
-// import { ReactComponent as IconBots } from "../HomeExplorer/assets/icon-bots.svg";
-// import { ReactComponent as IconExploreCommunity } from "../HomeExplorer/assets/icon-explore-community.svg";
-// import { IconSettings, IconHelp } from "./icons";
 import { MdLightMode } from 'react-icons/md'
 import styles from './UserProfileMenuV2.module.css'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
@@ -58,7 +46,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     }
   }
 
-  // Workspaces hardcodeados para demo con iconos SVG exactos
   const allWorkspaces = [
     { 
       id: 'workspace1', 
@@ -94,12 +81,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     },
   ]
 
-  
-
-  // const workspaces = [
-  //   ...allWorkspaces.filter(w => w.id === selectedWorkspace),
-  //   ...allWorkspaces.filter(w => w.id !== selectedWorkspace)
-  // ]
 
 
   const allMenuOptions = [
@@ -166,7 +147,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       ) : (
         <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" class="noFill_vR4gn" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"></path></svg>
       ),
-      // <MdLightMode size={18} className={styles.noFill}/> : <LunaDarkMode className={styles.noFill}/>,
       text: theme === 'dark' ? 'Modo claro' : 'Modo oscuro',
       shortcut: 'Alt + J',
       action: () => {
@@ -249,7 +229,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const handleSaveUpgrade = async (workspace,workspaceId) => {
     await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
     await dispatch(setSelectedWorkspaceId(workspaceId));
-    //await dispatch(setSelectWorkspace(workspace));
     await dispatch(getSelectedWorkspace())
   };
 
@@ -277,7 +256,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       zIndex: 9999
     }}>
       <div ref={menuRef} className={styles.menuContainer} data-theme={theme}>
-        {/* Header con información del usuario */}
         <div className={styles.userHeader}>
           <div className={styles.userAvatar}>
             <ProfileModalTemplate
@@ -310,10 +288,8 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
           </div>
         </div>
 
-        {/* Separador de 15px */}
         <div className={styles.userHeaderSeparator}></div>
 
-        {/* Sección de Workspace */}
         <div className={styles.workspaceSection}>
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
@@ -361,7 +337,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
           </div>
         </div>
 
-        {/* Opciones del menú */}
         <div className={styles.menuSection}>
           {allMenuOptions.map((option) => (
             <button

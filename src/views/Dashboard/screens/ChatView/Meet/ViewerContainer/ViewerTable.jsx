@@ -18,22 +18,8 @@ import { ReactComponent as IconSave } from "./assets/icon-save.svg";
 import { ReactComponent as IconPlusStar } from "./assets/icon-plus-star.svg";
 
 
-// Componente principal
 const DataTable = () => {
-  // const tableColumns = [
-  //   { name: 'Nombre', icon: <NameColumnIcon /> },
-  //   { name: 'Categoría', icon: <CategoryColumnIcon /> },
-  //   { name: 'Descripción', icon: <DescriptionColumnIcon /> },
-  //   { name: 'Código de referéncia', icon: <CategoryColumnIcon /> },
-  //   { name: 'URL de referéncia', icon: <CategoryColumnIcon /> },
-  //   { name: 'Proveedor', icon: <DescriptionColumnIcon /> },
-  //   { name: 'Parámetro', icon: <CategoryColumnIcon /> },
-  //   { name: 'Tabla', icon: <NameColumnIcon /> },
-  //   { name: 'Tipo de activo', icon: <CategoryColumnIcon /> },
-  //   { name: 'Importe', icon: <NameColumnIcon /> },
-  //   { name: 'Porcentaje', icon: <CategoryColumnIcon /> },
-  //   { name: 'Activos', icon: <NameColumnIcon /> }
-  // ];
+ 
 
   const tableRows = Array.from({ length: 3 }, (_, i) => ({
     id: i,
@@ -44,13 +30,11 @@ const DataTable = () => {
     <div className={styles.container}>
       <div className={styles.innerContainer}>
         <div className={styles.mainContent}>
-          {/* Sección del header */}
           <div className={styles.headerSection}>
             <div className={styles.headerInner}>
               <div className={styles.headerContent}>
                 <div className={styles.mainInfo}>
                   <div className={styles.avatarContainer}>
-                    {/* <DatabaseIcon /> */}
                     <IconTables />
                   </div>
                   <div className={styles.tableInfo}>
@@ -66,7 +50,7 @@ const DataTable = () => {
                         <p className={styles.publicText}>Público</p>
                       </div>
                       <div className={styles.privateContainer}>
-                        {/* <LockIcon /> */}
+                       
                         <IconLock />
                         <div className={styles.publicLabel}>
                           <p className={styles.publicText}>Privado</p>
@@ -92,7 +76,6 @@ const DataTable = () => {
                         <div className={styles.authorName}>
                           <p className={styles.publicText}>Aythen</p>
                         </div>
-                        {/* <VerifiedIcon /> */}
                         <IconPlusStar />
                       </div>
                       <div className={styles.timeLabel}>
@@ -104,7 +87,6 @@ const DataTable = () => {
                     <div className={styles.editButton}>
                       <div className={styles.editButtonBorder} />
                       <div className={styles.editButtonContent}>
-                        {/* <EditIcon /> */}
                         <IconEdit />
                         <div className={styles.editText}>
                           <p className={styles.publicText}>Editar</p>
@@ -113,7 +95,6 @@ const DataTable = () => {
                     </div>
                     <div className={styles.moreButton}>
                       <div className={styles.editButtonBorder} />
-                      {/* <MoreIcon /> */}
                       <IconCog />
                     </div>
                   </div>
@@ -144,7 +125,6 @@ const DataTable = () => {
             </div>
           </div>
 
-          {/* Sección de datos */}
           <div className={styles.dataSection}>
             <div className={styles.dataSectionInner}>
               <div className={styles.dataContent}>
@@ -185,14 +165,12 @@ const DataTable = () => {
                 <div className={styles.buttonSection}>
                   <div className={styles.addRelationButton}>
                     <div className={styles.addRelationButtonBorder} />
-                    {/* <AddRelationIcon /> */}
                     <IconAddRelation />
                     <div className={styles.addRelationText}>
                       <p className={styles.publicText}>Añadir Relación</p>
                     </div>
                   </div>
                   <div className={styles.newAssetButton}>
-                    {/* <NewAssetIcon /> */}
                     <IconSave />
                     <div className={styles.newAssetText}>
                       <p className={styles.publicText}>Guardar</p>
@@ -200,106 +178,12 @@ const DataTable = () => {
                   </div>
                   <div className={styles.moreButton}>
                     <div className={styles.editButtonBorder} />
-                    {/* <MoreIcon /> */}
                     <IconPlus />
                   </div>
                 </div>
                 <TableSkeleton />
 
-                {/* <div className={styles.tableSection}>
-                  <div className={styles.tableContainer}>
-                    <div className={styles.tableWrapper}>
-                      <div className={styles.tableWrapperBorder} />
-                      <div className={styles.tableInner}>
-                        <div className={styles.tableHeader}>
-                          <div className={styles.tableHeaderBorder} />
-                          {tableColumns.map((column, index) => (
-                            <div key={index} className={styles.headerColumn}>
-                              <div className={styles.headerColumnContent}>
-                                <ExpandIcon />
-                                {column.icon}
-                                <div className={styles.columnText}>
-                                  <p className={styles.columnTextSpan}>{column.name}</p>
-                                </div>
-                              </div>
-                              <div className={styles.headerColumnBorder} />
-                            </div>
-                          ))}
-                          <div className={styles.headerColumn} style={{ width: '84px' }} />
-                        </div>
-
-                        <div className={styles.tableRows}>
-                          {tableRows.map((row) => (
-                            <div key={row.id} className={styles.tableRow}>
-                              <div className={styles.tableRowBorder} />
-                              <div className={styles.rowControls}>
-                                <div className="flex h-[20px] items-center justify-center relative shrink-0 w-[20px]">
-                                  <OptionsVerticalIcon />
-                                </div>
-                                <CheckBox />
-                              </div>
-                              <div className={styles.rowData}>
-                                <div className={styles.rowDataContent}>
-                                  {row.data.map((cellData, cellIndex) => (
-                                    <div key={cellIndex} className={styles.dataCell}>
-                                      <div className={styles.dataCellContent}>
-                                        <div className={styles.dataCellText}>
-                                          <p className={styles.dataCellTextSpan}>{cellData}</p>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className={styles.showMoreSection}>
-                    <div className={styles.divider}>
-                      <div className={styles.dividerLine}>
-                        <svg
-                          className={styles.dividerSvg}
-                          fill="none"
-                          preserveAspectRatio="none"
-                          viewBox="0 0 266 1"
-                        >
-                          <line
-                            stroke="var(--stroke-0, #DEDEDF)"
-                            x2="266"
-                            y1="0.5"
-                            y2="0.5"
-                          />
-                        </svg>
-                      </div>
-                    </div>
-                    <div className={styles.showMoreButton}>
-                      <div className={styles.showMoreText}>
-                        <p className={styles.showMoreTextSpan}>Show more</p>
-                      </div>
-                      <DownIcon />
-                    </div>
-                    <div className={styles.divider}>
-                      <div className={styles.dividerLine}>
-                        <svg
-                          className={styles.dividerSvg}
-                          fill="none"
-                          preserveAspectRatio="none"
-                          viewBox="0 0 266 1"
-                        >
-                          <line
-                            stroke="var(--stroke-0, #DEDEDF)"
-                            x2="266"
-                            y1="0.5"
-                            y2="0.5"
-                          />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
+               
               </div>
             </div>
           </div>

@@ -2,7 +2,6 @@ import React from 'react';
 import styles from './ViewerApp.module.css';
 import svgPaths from './imports/svg-qarxlsr89v.ts';
 
-// Componente para el icono OpenAI
 const OpenAIIcon = () => (
   <div className={styles.openaiIcon}>
     <svg
@@ -26,7 +25,6 @@ const OpenAIIcon = () => (
   </div>
 );
 
-// Componente para el icono de estrella
 const StarIcon = () => (
   <div className={styles.starIcon}>
     <svg
@@ -45,7 +43,6 @@ const StarIcon = () => (
   </div>
 );
 
-// Componente para el icono verificado
 const VerifiedIcon = () => (
   <div className={styles.verifiedIcon}>
     <svg
@@ -67,7 +64,6 @@ const VerifiedIcon = () => (
   </div>
 );
 
-// Componente para el icono de editar
 const EditIcon = () => (
   <div className={styles.editIcon}>
     <svg
@@ -86,7 +82,6 @@ const EditIcon = () => (
   </div>
 );
 
-// Componente para el icono de más opciones
 const MoreIcon = () => (
   <div className={styles.moreIcon}>
     <svg
@@ -122,7 +117,6 @@ const MoreIcon = () => (
   </div>
 );
 
-// Componente para el icono de candado
 const LockIcon = () => (
   <div className={styles.lockIcon}>
     <svg
@@ -139,7 +133,6 @@ const LockIcon = () => (
   </div>
 );
 
-// Componente para iconos de modelos en badges
 const ModelIcon = () => (
   <div className={styles.iconFrame16}>
     <div className={styles.openaiIcon}>
@@ -165,7 +158,6 @@ const ModelIcon = () => (
   </div>
 );
 
-// Componente para el icono de respuestas
 const ResponseIcon = () => (
   <div className={styles.modelIcon}>
     <svg
@@ -204,7 +196,6 @@ const ResponseIcon = () => (
   </div>
 );
 
-// Componente para el icono de workflows
 const WorkflowIcon = () => (
   <div className={styles.workflowIcon}>
     <svg
@@ -226,7 +217,6 @@ const WorkflowIcon = () => (
   </div>
 );
 
-// Componente para la estrella de rating más grande
 const RatingStarIcon = () => (
   <div className={styles.ratingIcon18}>
     <svg
@@ -245,7 +235,6 @@ const RatingStarIcon = () => (
   </div>
 );
 
-// Componente principal
 const AgentCard = () => {
   const avatarCount = 5;
   const rating = 4.5;
@@ -254,7 +243,6 @@ const AgentCard = () => {
     <div className={styles.container}>
       <div className={styles.innerContainer}>
         <div className={styles.mainContent}>
-          {/* Sección superior */}
           <div className={styles.topSection}>
             <div className={styles.topSectionInner}>
               <div className={styles.topSectionContent}>
@@ -336,7 +324,6 @@ const AgentCard = () => {
             </div>
           </div>
 
-          {/* Sección inferior */}
           <div className={styles.bottomSection}>
             <div className={styles.bottomSectionInner}>
               <div className={styles.bottomContent}>

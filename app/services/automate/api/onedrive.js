@@ -359,8 +359,8 @@ async function getOneDriveFiles(automate) {
               const searchName = n.toLowerCase();
         
               return exactNameMatch
-                ? itemName === searchName // Coincidencia exacta
-                : itemName.startsWith(searchName); // Coincidencia parcial
+                ? itemName === searchName 
+                : itemName.startsWith(searchName); 
             })
           );
         }

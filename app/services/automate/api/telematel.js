@@ -408,7 +408,7 @@ const getTelematelTokenController = async (req, res) => {
           Accept: "application/json",
           "Content-Type": "application/x-www-form-urlencoded",
         },
-        timeout: 3000, // 3 seconds timeout
+        timeout: 3000,
       }
     );
 

@@ -29,17 +29,17 @@ const Chronometer = ({
 export default Chronometer;
 
 const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
-  const [t] = useTranslation("");
+  const [t] = useTranslation("Contacts");
 
-  // Estados del cronómetro
-  const [time, setTime] = useState(0); // Tiempo en milisegundos
+
+  const [time, setTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [laps, setLaps] = useState([]); // Array de tiempos de vueltas
-  const [startTime, setStartTime] = useState(null); // Timestamp de inicio
-  const [pausedTime, setPausedTime] = useState(0); // Tiempo acumulado en pausas
-  const [selectedActivity, setSelectedActivity] = useState("run"); // Actividad seleccionada por defecto
+  const [laps, setLaps] = useState([]);
+  const [startTime, setStartTime] = useState(null);
+  const [pausedTime, setPausedTime] = useState(0);
+  const [selectedActivity, setSelectedActivity] = useState("run");
 
-  // Función para formatear el tiempo completo (HH:MM:SS)
+
   const formatTime = (timeInMs) => {
     const totalSeconds = Math.floor(timeInMs / 1000);
     const hours = Math.floor(totalSeconds / 3600);
@@ -49,7 +49,7 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  // Función para formatear el tiempo corto (MM:SS)
+
   const formatTimeShort = (timeInMs) => {
     const totalSeconds = Math.floor(timeInMs / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -58,7 +58,7 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
     return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  // Lógica del timer basada en timestamps
+
   useEffect(() => {
     let interval;
     if (isRunning) {
@@ -66,34 +66,29 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
         const now = Date.now();
         const elapsedTime = now - startTime + pausedTime;
         setTime(elapsedTime);
-      }, 10); // Actualiza cada 10ms para suavidad visual
+      }, 10);
     } else {
       clearInterval(interval);
     }
     return () => clearInterval(interval);
   }, [isRunning, startTime, pausedTime]);
 
-  // Funciones de control
+
   const handlePlayPause = () => {
     if (!isRunning) {
-      // Iniciar cronómetro
       if (startTime === null) {
-        // Primera vez que se inicia
         setStartTime(Date.now());
         setPausedTime(0);
       } else {
-        // Reanudar después de pausa
         setStartTime(Date.now());
       }
       setIsRunning(true);
     } else {
-      // Pausar cronómetro
-      setPausedTime(time); // Guardar el tiempo actual
+      setPausedTime(time);
       setIsRunning(false);
     }
   };
 
-  // Función para encontrar el lap con menor tiempo
   const getBestLapIndex = () => {
     if (laps.length === 0) return -1;
     let bestIndex = 0;
@@ -110,14 +105,13 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
   };
 
   const handleRestart = () => {
-    // Guardar resumen de la sesión si existen laps
     if (laps.length > 0) {
       const sessionSummary = {
         activity: selectedActivity,
         totalLaps: laps.length,
         totalTime: time,
         bestLapTime: Math.min(...laps.map((l) => l.lapTime)),
-        date: new Date().toISOString(), // Agregar fecha de la sesión
+        date: new Date().toISOString(),
       };
 
       handleChange({
@@ -128,7 +122,6 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
       });
     }
 
-    // Limpiar estados
     setTime(0);
     setIsRunning(false);
     setLaps([]);
@@ -152,7 +145,6 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
     handleChange({ name: "mode", newValue: mode });
   };
 
-  // Función para seleccionar actividad
   const handleActivitySelect = (activity) => {
     setSelectedActivity(activity);
   };
@@ -164,112 +156,111 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
       />
       <p className={styles.textContent}>{t("chronometer")}</p>
 
- 
-        <div className={styles.chronometerContainer}>
-          <div className={styles.timeDisplayContainer}>
-            <div className={styles.timeDisplay}>
-              {formatTime(time)}
-              <span>{t(selectedActivity)}</span>
-            </div>
 
-            <div className={styles.chronometerControls}>
-              <div className={styles.restartButton} onClick={handleRestart}>
-                <IconRestart />
-              </div>
-              {isRunning && (
-                <div
-                  className={styles.finishLapButton}
-                  onClick={handleFinishLap}
-                >
-                  <IconFinishLap />
-                </div>
-              )}
-
-              <div
-                className={`${styles.playButton} ${isRunning ? styles.pause : styles.play}`}
-                onClick={handlePlayPause}
-              >
-                {isRunning ? <IconPause /> : <IconPlay />}
-              </div>
-            </div>
+      <div className={styles.chronometerContainer}>
+        <div className={styles.timeDisplayContainer}>
+          <div className={styles.timeDisplay}>
+            {formatTime(time)}
+            <span>{t(selectedActivity)}</span>
           </div>
-          <div className={styles.infoChronometer}>
-            <div className={styles.section}>
-              <p className={styles.sectionTitle}>{t("activity")}</p>
-              <div className={styles.activityContainer}>
-                <div
-                  className={`${styles.activity} ${selectedActivity === "run" ? styles.activitySelected : ""}`}
-                  onClick={() => handleActivitySelect("run")}
-                >
-                  {t("run")}
-                </div>
-                <div
-                  className={`${styles.activity} ${selectedActivity === "swim" ? styles.activitySelected : ""}`}
-                  onClick={() => handleActivitySelect("swim")}
-                >
-                  {t("swim")}
-                </div>
-                <div
-                  className={`${styles.activity} ${selectedActivity === "cycling" ? styles.activitySelected : ""}`}
-                  onClick={() => handleActivitySelect("cycling")}
-                >
-                  {t("cycling")}
-                </div>
-                <div
-                  className={`${styles.activity} ${selectedActivity === "study" ? styles.activitySelected : ""}`}
-                  onClick={() => handleActivitySelect("study")}
-                >
-                  {t("study")}
-                </div>
-              </div>
-            </div>
-                         <div className={styles.section}>
-               <p className={styles.sectionTitle}>{t("recentTimes")}</p>
-               {parameterData?.savedSessions?.map((session, index) => {
-                 return (
-                   <div
-                     key={index}
-                     className={styles.lap}
-                   >
-                     <div className={styles.sessionHeader}>
-                       <p>{t(session.activity)}</p>
-                       <span>{session.totalLaps} {t("laps")}</span>
-                     </div>
-                     <div>
-                       <span>{formatTime(session.totalTime)}</span>
-                       {/* <span>{formatTimeShort(session.bestLapTime)}</span> */}
-                     </div>
-                   </div>
-                 );
-               })}
-             </div>
-            <div className={styles.section}>
-              <p className={styles.sectionTitle}>
-                {t("laps")} {laps.length > 0 && laps.length}
-              </p>
 
-              {laps?.map((lap, index) => {
-                const isBestLap = index === getBestLapIndex();
-                return (
-                  <div
-                    key={index}
-                    className={`${styles.lap} ${isBestLap ? styles.bestLap : ""}`}
-                  >
-                    <span>
-                      {t("lap")} {lap.lapNumber}
-                      {isBestLap && "🏆"}
-                    </span>
-                    <div>
-                      <span>{formatTime(lap.totalTime)}</span>
-                      <span>{formatTimeShort(lap.lapTime)}</span>
-                    </div>
-                  </div>
-                );
-              })}
+          <div className={styles.chronometerControls}>
+            <div className={styles.restartButton} onClick={handleRestart}>
+              <IconRestart />
+            </div>
+            {isRunning && (
+              <div
+                className={styles.finishLapButton}
+                onClick={handleFinishLap}
+              >
+                <IconFinishLap />
+              </div>
+            )}
+
+            <div
+              className={`${styles.playButton} ${isRunning ? styles.pause : styles.play}`}
+              onClick={handlePlayPause}
+            >
+              {isRunning ? <IconPause /> : <IconPlay />}
             </div>
           </div>
         </div>
-        {parameterData.mode !== "basic" && (
+        <div className={styles.infoChronometer}>
+          <div className={styles.section}>
+            <p className={styles.sectionTitle}>{t("activity")}</p>
+            <div className={styles.activityContainer}>
+              <div
+                className={`${styles.activity} ${selectedActivity === "run" ? styles.activitySelected : ""}`}
+                onClick={() => handleActivitySelect("run")}
+              >
+                {t("run")}
+              </div>
+              <div
+                className={`${styles.activity} ${selectedActivity === "swim" ? styles.activitySelected : ""}`}
+                onClick={() => handleActivitySelect("swim")}
+              >
+                {t("swim")}
+              </div>
+              <div
+                className={`${styles.activity} ${selectedActivity === "cycling" ? styles.activitySelected : ""}`}
+                onClick={() => handleActivitySelect("cycling")}
+              >
+                {t("cycling")}
+              </div>
+              <div
+                className={`${styles.activity} ${selectedActivity === "study" ? styles.activitySelected : ""}`}
+                onClick={() => handleActivitySelect("study")}
+              >
+                {t("study")}
+              </div>
+            </div>
+          </div>
+          <div className={styles.section}>
+            <p className={styles.sectionTitle}>{t("recentTimes")}</p>
+            {parameterData?.savedSessions?.map((session, index) => {
+              return (
+                <div
+                  key={index}
+                  className={styles.lap}
+                >
+                  <div className={styles.sessionHeader}>
+                    <p>{t(session.activity)}</p>
+                    <span>{session.totalLaps} {t("laps")}</span>
+                  </div>
+                  <div>
+                    <span>{formatTime(session.totalTime)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className={styles.section}>
+            <p className={styles.sectionTitle}>
+              {t("laps")} {laps.length > 0 && laps.length}
+            </p>
+
+            {laps?.map((lap, index) => {
+              const isBestLap = index === getBestLapIndex();
+              return (
+                <div
+                  key={index}
+                  className={`${styles.lap} ${isBestLap ? styles.bestLap : ""}`}
+                >
+                  <span>
+                    {t("lap")} {lap.lapNumber}
+                    {isBestLap && "🏆"}
+                  </span>
+                  <div>
+                    <span>{formatTime(lap.totalTime)}</span>
+                    <span>{formatTimeShort(lap.lapTime)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {parameterData.mode !== "basic" && (
         <div>
           <div className={styles.chronometersOptions}>
             <OptionsSwitchComponent
@@ -277,7 +268,6 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
               marginLeft={"0"}
               isChecked={parameterData?.chronometerHours || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "chronometerHours", newValue: value });
               }}
             />

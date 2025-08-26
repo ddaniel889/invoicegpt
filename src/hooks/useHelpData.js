@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-// Datos de ayuda predefinidos
 const helpData = {
   "1-1": {
     title: "Chat con IA",

@@ -125,10 +125,8 @@ const CreateParameterPopup = ({
     ...currentParameter
   });
 
-  console.log("currentParameter", currentParameter);
 
   const handleChange = (eOrObj) => {
-    console.log("eOrObj", eOrObj);
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));
@@ -159,7 +157,6 @@ const CreateParameterPopup = ({
     }
 
     if (currentParameter) {
-      console.log('parameterData', parameterData)
       updateParameter({...parameterData, id: currentParameter.id, rowId: currentParameter.rowId, type: parameterType}, tableId);
       setCurrentParameter(null)
       setShowCreateParameter(false);
@@ -223,249 +220,249 @@ const CreateParameterPopup = ({
   useEffect(() => {
     setParameterData((prev) => ({
       ...prev,
-      // selectedtags: selectedTags,
       tags: tags,
     }));
   }, [selectedTags, tags]);
 
   const parameterInfo = {
     textBox: {
-      title: t("textBoxTitle"),
-      description: t("textBoxDescription"),
+      title: t("text"),
+      description: t("textBoxDesc"),
       icon: <TextBoxIcon />,
       type: t("textBoxType"),
     },
     number: {
-      title: t("numberTitle"),
-      description: t("numberDescription"),
+      title: t("number"),
+      description: t("numberDesc"),
       icon: <NumberIcon />,
       type: t("numberType"),
     },
     unitOfMeasurement: {
-      title: t("unitOfMeasurementTitle"),
-      description: t("unitOfMeasurementDescription"),
+      title: t("unitOfMeasurement"),
+      description: t("unitOfMeasurementDesc"),
       icon: <UnitOfMeasurementIcon />,
       type: t("unitOfMeasurementType"),
     },
     amount: {
-      title: t("amountTitle"),
-      description: t("amountDescription"),
+      title: t("amount"),
+      description: t("amountDesc"),
       icon: <AmountIcon />,
       type: t("amountType"),
     },
-    // discount: {
-    //   title: t("discountTitle"),
-    //   description: t("discountDescription"),
-    //   icon: <DiscountIcon />,
-    //   type: t("discountType"),
-    // },
+
     percentage: {
-      title: t("percentageTitle"),
-      description: t("percentageDescription"),
+      title: t("percentage"),
+      description: t("percentageDesc"),
       icon: <PercentageIcon />,
       type: t("percentageType"),
     },
     date: {
-      title: t("dateTitle"),
-      description: t("dateDescription"),
+      title: t("date"),
+      description: t("dateDesc"),
       icon: <DateIcon />,
       type: t("dateType"),
     },
     dateRanges: {
-      title: t("dateRangesTitle"),
-      description: t("dateRangesDescription"),
+      title: t("dateRanges"),
+      description: t("dateRangesDesc"),
       icon: <DateRangesIcon />,
       type: t("dateRangesType"),
     },
     hour: {
-      title: t("hourTitle"),
-      description: t("hourDescription"),
+      title: t("hour"),
+      description: t("hourDesc"),
       icon: <DateIcon />,
       type: t("hourType"),
     },
     dateAndHour: {
-      title: t("dateAndHourTitle"),
-      description: t("dateAndHourDescription"),
+      title: t("dateAndHour"),
+      description: t("dateAndHourDesc"),
       icon: <DateIcon />,
       type: t("dateAndHourType"),
     },
     richTextEditor: {
-      title: t("richTextEditorTitle"),
-      description: t("richTextEditorDescription"),
+      title: t("richTextEditor"),
+      description: t("richTextEditorDesc"),
       icon: <DateIcon />,
       type: t("richTextEditorType"),
     },
     html: {
-      title: t("htmlTitle"),
-      description: t("htmlDescription"),
+      title: t("html"),
+      description: t("htmlDesc"),
       icon: <DateIcon />,
       type: t("htmlType"),
     },
     array: {
-      title: t("arrayTitle"),
-      description: t("arrayDescription"),
+      title: t("array"),
+      description: t("arrayDesc"),
       icon: <DateIcon />,
       type: t("arrayType"),
     },
+    currency: {
+      title: t("currency"),
+      description: t("currencyDesc"),
+      icon: <DateIcon />,
+      type: t("currencyType"),
+    },
     object: {
-      title: t("objectTitle"),
-      description: t("objectDescription"),
+      title: t("object"),
+      description: t("objectDesc"),
       icon: <DateIcon />,
       type: t("objectType"),
     },
     location: {
-      title: t("locationTitle"),
-      description: t("locationDescription"),
+        title: t("location"),
+      description: t("locationDesc"),
       icon: <LocationIcon />,
       type: t("locationType"),
     },
     filesMedia: {
-      title: t("filesMediaTitle"),
-      description: t("filesMediaDescription"),
+      title: t("filesMedia"),
+      description: t("filesMediaDesc"),
       icon: <FilesMediaIcon />,
       type: t("filesMediaType"),
     },
     List: {
-      title: t("listTitle"),
-      description: t("listDescription"),
+      title: t("list"),
+      description: t("listDesc"),
       icon: <listIcon />,
       type: t("listType"),
     },
     category: {
-      title: t("categoryTitle"),
-      description: t("categoryDescription"),
+      title: t("category"),
+      description: t("categoryDesc"),
       icon: <CategoryIcon />,
       type: t("categoryType"),
     },
     colorList: {
-      title: t("colorListTitle"),
-      description: t("colorListDescription"),
+      title: t("colorList"),
+      description: t("colorListDesc"),
       icon: <CharacterParamIcon />,
       type: t("colorListType"),
     },
     tag: {
-      title: t("tagTitle"),
-      description: t("tagDescription"),
+      title: t("tag"),
+      description: t("tagDesc"),
       icon: <TagIcon />,
       type: t("tagType"),
     },
     status: {
-      title: t("statusTitle"),
-      description: t("statusDescription"),
+      title: t("status"),
+      description: t("statusDesc"),
       icon: <StatusIcon />,
       type: t("statusType"),
     },
     checklist: {
-      title: t("checklistTitle"),
-      description: t("checklistDescription"),
+      title: t("checklist"),
+      description: t("checklistDesc"),
       icon: <ChecklistIcon />,
       type: t("checklistType"),
     },
     json: {
-      title: t("jsonTitle"),
-      description: t("jsonDescription"),
+      title: t("json"),
+      description: t("jsonDesc"),
       icon: <ChecklistIcon />,
       type: t("jsonType"),
     },
     xml: {
-      title: t("xmlTitle"),
-      description: t("xmlDescription"),
+      title: t("xml"),
+      description: t("xmlDesc"),
       icon: <ChecklistIcon />,
       type: t("xmlType"),
     },
     uuid: {
-      title: t("uuidTitle"),
-      description: t("uuidDescription"),
+      title: t("uuid"),
+      description: t("uuidDesc"),
       icon: <ChecklistIcon />,
       type: t("uuidType"),
     },
     qr: {
-      title: t("qrTitle"),
-      description: t("qrDescription"),
+      title: t("qr"),
+      description: t("qrDesc"),
       icon: <ChecklistIcon />,
       type: t("qrType"),
     },
     barCode: {
-      title: t("barCodeTitle"),
-      description: t("barCodeDescription"),
+          title: t("barCode"),
+      description: t("barCodeDesc"),
       icon: <ChecklistIcon />,
       type: t("barCodeType"),
     },
     digitalSignature: {
-      title: t("digitalSignatureTitle"),
-      description: t("digitalSignatureDescription"),
+      title: t("digitalSignature"),
+      description: t("digitalSignatureDesc"),
       icon: <ChecklistIcon />,
       type: t("digitalSignatureType"),
     },
     coordinates: {
-      title: t("coordinatesTitle"),
-      description: t("coordinatesDescription"),
+      title: t("coordinates"),
+          description: t("coordinatesDesc"),
       icon: <ChecklistIcon />,
       type: t("coordinatesType"),
     },
     audio: {
-      title: t("audioTitle"),
+      title: t("audio"),
       description: t("audioDescription"),
       icon: <LanguageIcon />,
       type: t("audioType"),
     },
     email: {
-      title: t("emailTitle"),
-      description: t("emailDescription"),
+      title: t("emailInboxes"),
+      description: t("emailInboxesDesc"),
       icon: <EmailIcon />,
       type: t("emailType"),
     },
     phone: {
-      title: t("phoneTitle"),
-      description: t("phoneDescription"),
+      title: t("phone"),
+      description: t("phoneDesc"),
       icon: <PhoneIcon />,
       type: t("phoneType"),
     },
     contact: {
-      title: t("contactTitle"),
-      description: t("contactDescription"),
+      title: t("contact"),
+      description: t("contactDesc"),
       icon: <ContactIcon />,
       type: t("contactType"),
     },
     asset: {
-      title: t("assetTitle"),
-      description: t("assetDescription"),
+      title: t("asset"),
+      description: t("assetDesc"),
       icon: <AssetIcon />,
-      type: t("assetType"),
+      type: t("assetsType"),
     },
     url: {
-      title: t("urlTitle"),
-      description: t("urlDescription"),
+      title: t("Url"),
+      description: t("UrlDesc"),
       icon: <UrlIcon />,
       type: t("urlType"),
     },
     chronometer: {
-      title: t("chronometerTitle"),
-      description: t("chronometerDescription"),
+      title: t("chronometer"),
+      description: t("chronometerDesc"),
       icon: <ChronometerIcon />,
       type: t("chronometerType"),
     },
     voiceRecorder: {
-      title: t("voiceRecorderTitle"),
-      description: t("voiceRecorderDescription"),
+      title: t("voiceRecorder"),
+      description: t("voiceRecorderDesc"),
       icon: <VoiceRecorderIcon />,
       type: t("voiceRecorderType"),
     },
     language: {
-      title: t("languageTitle"),
-      description: t("languageDescription"),
+      title: t("language"),
+      description: t("languageDesc"),
       icon: <LanguageIcon />,
       type: t("languageType"),
     },
     assessment: {
-      title: t("assessmentTitle"),
-      description: t("assessmentDescription"),
+          title: t("assessment"),
+      description: t("assessmentDesc"),
       icon: <AssessmentIcon />,
       type: t("assessmentType"),
     },
     formula: {
-      title: t("relationShipTitle"),
-      description: t("relationShipDescription"),
+      title: t("formula"),
+      description: t("formulaDesc"),
       icon: <FormulaIcon />,
       type: t("relationShipType"),
     },
@@ -542,15 +539,7 @@ const CreateParameterPopup = ({
             selectedCurrency={selectedCurrency}
           />
         );
-      // case "discount":
-      //   return (
-      //     <Discount
-      //       parameterData={parameterData}
-      //       handleChange={handleChange}
-      //       editingInput={editingInput}
-      //       setEditingInput={setEditingInput}
-      //     />
-      //   );
+ 
       case "percentage":
         return (
           <Percentage
@@ -1007,35 +996,7 @@ const CreateParameterPopup = ({
                    </div>
                  )}
                </div>
-              {/* <div className={styles.categoryParameter}>
-            <p className={styles.textContent}>{t("parameterTitle")}</p>
-                <div className={styles.rightSideCategoryParameter}>
-               <div className={styles.row}>
-               <CustomDropdown
-              editable={true}
-              editing={true}
-              options={[
-                t("length"),
-                t("weight"),
-                t("volumen"),
-                t("time"),
-                t("speed"),
-              ]}
-              customStyles={styles.noPadding}
-              selectedOption={parameterData?.physicalQuantities}
-              setSelectedOption={(option) =>
-                handleChange({ name: "categoryParameter", newValue: option })
-              }
-              father={'automate'}
-            />
-            <Button type="white" headerStyle={{borderRadius:"999px"}}>{t('newCategory')}</Button>
-               </div>
-               <p>{t('parameterCanBeBlocked')}</p>
-                </div>
-            </div> */}
-
-            {/* <DatabaseRelationship parameterData={parameterData} handleChange={handleChange}/> */}
-
+      
               <div>{renderParameterInput()}</div>
             </div>
           </div>
@@ -1056,7 +1017,6 @@ const CreateParameterPopup = ({
                   className={styles.dropdownOption}
                   onClick={async () => {
                     const newCurrency = currency;
-                    console.log("newCurrency", newCurrency);
 
                     setParameterData((prev) => ({
                       ...prev,
@@ -1075,13 +1035,6 @@ const CreateParameterPopup = ({
         </>
       )}
 
-      {/* {showSelectCurrencyPopup && ( <SelectCurrencyPopup
-          setShowSelectCurrencyPopup={() => setShowSelectCurrencyPopup(false)}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
-          father="general"
-        />
-      )} */}
       {showAddTags && (
         <NewTag
           setShowNewTagModal={setShowAddTags}

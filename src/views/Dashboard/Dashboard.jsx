@@ -12,9 +12,6 @@ import NewAsset from "./components/NewAsset/NewAsset";
 
 import {
   getResumeAccount,
-
-  // addNotification,
-  // deleteResume,
   addRandom,
   deleteRandom
 } from "@src/actions/user";

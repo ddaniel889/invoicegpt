@@ -2,7 +2,6 @@ import React from 'react';
 import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import checklistStyles from './ChecklistTooltip.module.css';
-// import svgPaths from '../../imports/svg-nmcjl7opqt';
 
 
 

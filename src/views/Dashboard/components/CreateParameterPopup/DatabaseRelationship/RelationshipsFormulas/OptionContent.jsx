@@ -11,17 +11,14 @@ import AutomateView from "../../../../screens/ChatView/Meet/MeetScraping/views/a
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
 import ValueView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
 
-/**
- * Componente para renderizar contenido personalizado según la opción seleccionada
- * Se posiciona de forma absoluta sobre el contenido principal
- */
+
 const OptionContent = React.memo(({ 
   selectedOption, 
   onClose, 
   onConfirm,
   customContent,
-  position = { top: 0, left: 0 }, // Posición para el posicionamiento absoluto
-  onOperatorSelect // Nueva prop para manejar la selección de operadores
+  position = { top: 0, left: 0 }, 
+  onOperatorSelect 
 }) => {
   const { t } = useTranslation();
   const [searchOption, setSearchOption] = useState("");
@@ -30,14 +27,12 @@ const OptionContent = React.memo(({
 
   if (!selectedOption) return null;
 
-  // Función para manejar la selección de un operador
   const handleOperatorSelect = (optionType, operatorData) => {
     if (onOperatorSelect) {
       onOperatorSelect(optionType, operatorData);
     }
   };
 
-  // Efecto para detectar clics fuera del contenedor
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
@@ -45,22 +40,18 @@ const OptionContent = React.memo(({
       }
     };
 
-    // Agregar event listener para clics en el documento
     document.addEventListener('mousedown', handleClickOutside);
     
-    // Cleanup: remover event listener cuando el componente se desmonte
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [onClose]);
 
-  // Contenido personalizado por opción
   const renderCustomContent = () => {
     if (customContent && customContent[selectedOption]) {
       return customContent[selectedOption];
     }
 
-    // Contenido por defecto según la opción
     switch (selectedOption) {
       case 'variable':
         return (
@@ -127,42 +118,11 @@ const OptionContent = React.memo(({
         maxWidth: '400px'
       }}
     >
-      {/* <div className={styles.optionHeader}>
-        <h3>{t(selectedOption)}</h3>
-        <Button 
-          action={onClose}
-          type="white"
-          headerStyle={{ 
-            borderRadius: "50%",
-            width: "30px",
-            height: "30px",
-            padding: "0",
-            minWidth: "auto"
-          }}
-        >
-          ×
-        </Button>
-      </div> */}
+     
       
       {renderCustomContent()}
       
-      {/* Barra de búsqueda personalizada */}
-      {/* <div className={styles.searchSection}>
-        <SearchIconWithIcon
-          searchTerm={searchOption}
-          setSearchTerm={setSearchOption}
-          ref={searchInputOptionRef}
-        >
-          <>
-            <div
-              style={{ marginLeft: "5px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={KIcon} alt="kIcon" />
-            </div>
-          </>
-        </SearchIconWithIcon>
-      </div> */}
+    
     </div>
   );
 });

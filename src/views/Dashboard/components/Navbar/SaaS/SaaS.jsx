@@ -54,7 +54,6 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
         },
      
       ];
-    // Corrección: la estructura del array estaba incorrecta, se debe usar un array de objetos.
     const solutionsPlatform2 = [
       {
         name: t("dynamicTables"),

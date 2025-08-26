@@ -16,7 +16,6 @@ export default function useColors() {
   const [secondaryColor, setSecondaryColor] = useState(fallbackColor);
   const [loading, setLoading] = useState(true);
 
-  // Load themeSettings from backend on mount
   useEffect(() => {
     async function loadThemeSettingsFromDB() {
       setLoading(true);
@@ -38,28 +37,23 @@ export default function useColors() {
           }
         }
         setPresetColors(loadedPresetColors);
-        // secondaryColor is always the last of presetColors or fallback
         const loadedSecondaryColor = loadedPresetColors.length > 0 ? loadedPresetColors[loadedPresetColors.length - 1] : fallbackColor;
-        
+
         setSecondaryColor(loadedSecondaryColor);
-        // Update global state for themeColor and theme if different
         if (loadedThemeColor && loadedThemeColor !== themeColor) {
           dispatch(setThemeColor(loadedThemeColor));
-          console.log("jjj set themeColor", loadedThemeColor);
         }
         if (loadedTheme && loadedTheme !== theme) {
           dispatch(setTheme(loadedTheme));
-          console.log("jjj set theme", loadedTheme);
         }
       } catch (e) {
-        console.log("jjj error loading themeSettings", e);
+        console.error("error loading themeSettings", e);
       }
       setLoading(false);
     }
     loadThemeSettingsFromDB();
   }, []);
 
-  // Sync themeSettings in DB when presetColors, themeColor or theme change
   useEffect(() => {
 
     if (loading) return;
@@ -70,11 +64,13 @@ export default function useColors() {
           themeColor,
           theme
         };
-        const res = await dispatch(createVariable({ variableData: {
-          title: "themeSettings",
-          category: THEME_SETTINGS_CATEGORY,
-          value: themeConfiguration
-        }}));
+        const res = await dispatch(createVariable({
+          variableData: {
+            title: "themeSettings",
+            category: THEME_SETTINGS_CATEGORY,
+            value: themeConfiguration
+          }
+        }));
       } catch (e) {
         console.error("error createVariable themeSettings", e);
       }
@@ -82,7 +78,6 @@ export default function useColors() {
     saveThemeSettings();
   }, [presetColors, themeColor, theme]);
 
-  // Keep secondaryColor updated when themeColor changes
   useEffect(() => {
     if (loading) return;
     const lastPresetColorOrFallback = presetColors[presetColors.length - 1] || fallbackColor;
@@ -94,17 +89,16 @@ export default function useColors() {
 
 
   const updatePresetColors = (newColors) => {
-    
+
     setPresetColors((prevColors) => {
       const newColor = newColors[newColors.length - 1];
       if (prevColors.includes(newColor)) return prevColors;
-      
+
       let updatedColors = [...prevColors, newColor];
-      // Limit to last 21 colors
       if (updatedColors.length > 21) {
         updatedColors = updatedColors.slice(-21);
       }
-      
+
       return updatedColors;
     });
   };

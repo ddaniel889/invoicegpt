@@ -413,45 +413,37 @@ const createFolderController = async (req, res) => {
 
     const bucketName = "factura-gpt";
 
-    // Asegurarse de que la ruta termine en "/"
     const fullFolderKey = folderPath.endsWith("/") ? folderPath : folderPath + "/";
 
     try {
-      // Verificar si la carpeta ya existe
       const folderExists = await doesFolderExist(bucketName, fullFolderKey);
       if (folderExists) {
-        // Si ya existe, solo devolvemos los datos actuales
         const existingFolderData = await getFolderData(bucketName, fullFolderKey);
         return res.status(200).json(existingFolderData ? [existingFolderData] : []);
       }
 
-      // 1. Crear la carpeta en S3
       const folderResponse = await putFolderObject(bucketName, fullFolderKey);
       const ETag = folderResponse.ETag;
-      const cleanETag = ETag.replace(/^"|"$/g, ''); // Limpiar comillas
+      const cleanETag = ETag.replace(/^"|"$/g, '');
 
-      // 2. Conectar a la base de datos de CouchDB
       const dbName = `db_${selectedWorkspace}_docs`;
       const db = await connectDB(dbName);
 
-      // 3. Crear el documento para la carpeta
       const createdAt = new Date().toISOString();
 
       const doc = {
-        _id: cleanETag, // Puedes usar el ETag limpio como _id, o generar uno
-        type: "folder", // Tipo para identificar que es una carpeta
+        _id: cleanETag, 
+        type: "folder", 
         ETag: cleanETag,
         path: fullFolderKey,
         name: fullFolderKey.split('/').filter(Boolean).pop() || 'root',
         createdAt,
         isFolder: true,
-        bgColor: "#ADD8E6", // Color por defecto para carpetas
+        bgColor: "#ADD8E6", 
       };
 
-      // 4. Guardar en CouchDB
       await db.insert(doc);
 
-      // 5. Obtener datos actualizados de la carpeta (opcional)
       const newFolderData = await getFolderData(bucketName, fullFolderKey);
 
       return res.status(200).json(newFolderData ? [newFolderData] : []);
@@ -699,7 +691,7 @@ const deleteObjectController = async (req, res) => {
 const emptyFolderController = async (req, res) => {
   try {
     const { key } = req.body;
-console.log('key',key)
+
     if (!key) {
       return res
         .status(400)
@@ -709,12 +701,10 @@ console.log('key',key)
     const bucketName = "factura-gpt";
     let folderKey = key;
     
-    // Asegurar que el key termine con "/" para indicar que es una carpeta
     if (!folderKey.endsWith("/")) {
       folderKey += "/";
     }
 
-    // Listar todos los objetos dentro de la carpeta
     const listParams = {
       Bucket: bucketName,
       Prefix: folderKey,
@@ -731,13 +721,10 @@ console.log('key',key)
       });
     }
 
-    // Eliminar solo los objetos DENTRO de la carpeta, NO la carpeta principal
     const deletedItems = [];
     const deletePromises = [];
 
     for (const obj of data.Contents) {
-      // IMPORTANTE: Solo eliminar objetos que NO sean la carpeta principal
-      // La carpeta principal tiene exactamente el mismo key que folderKey
       if (obj.Key !== folderKey) {
         deletePromises.push(
           deleteObject(bucketName, obj.Key)
@@ -752,7 +739,6 @@ console.log('key',key)
       }
     }
 
-    // Si no hay objetos para eliminar (solo la carpeta principal), retornar
     if (deletePromises.length === 0) {
       return res.status(200).json({
         success: true,
@@ -762,7 +748,6 @@ console.log('key',key)
       });
     }
 
-    // Ejecutar todas las eliminaciones en paralelo
     await Promise.all(deletePromises);
 
     return res.status(200).json({

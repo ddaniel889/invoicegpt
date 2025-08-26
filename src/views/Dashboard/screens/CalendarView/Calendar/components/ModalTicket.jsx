@@ -309,7 +309,6 @@ const ModalTicket = ({ dataPriority, dataStatus, task, ticket: _ticket }) => {
 				</div>
 				<div className={styles.buttons}>
 					<button className={styles.doList} onClick={() => handleOpenToDo()}>
-						{/* prettier-ignore */}
 						<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"> <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6h8m-8 6h8m-8 6h8M4 16a2 2 0 1 1 3.321 1.5L4 20h5M4 5l2-1v6m-2 0h4" /> </svg>
 						{`${task?.list?.filter((l) => l.status === 101).length}/ ${task?.list?.length}`}
 					</button>
@@ -418,7 +417,6 @@ const ModalTicket = ({ dataPriority, dataStatus, task, ticket: _ticket }) => {
 						onChange={handleInputMessage}
 					/>
 					<button onClick={handleSendMessage}>
-						{/* prettier-ignore */}
 						<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"> <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m12 18-7 3 7-18 7 18-7-3Zm0 0v-5" /> </svg>
 					</button>
 				</div>

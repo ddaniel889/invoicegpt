@@ -3,7 +3,7 @@ import RelationshipsFormulas from '../RelationshipsFormulas/RelationshipsFormula
 import styles from '../../CreateParameterPopup.module.css'
 import { useTranslation } from 'react-i18next'
 const ManyToManyRelationship = ({parameterData, handleChange}) => {
-    const { t } = useTranslation()
+    const [t] = useTranslation("Contacts");
   return (
     <div>
         <p className={styles.textContent}>{t("manyToMany")}</p>

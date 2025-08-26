@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import RelationshipsFormulas from "./RelationshipsFormulas";
 
-// Componente de prueba para verificar la funcionalidad
 const TestComponent = () => {
   const [testData, setTestData] = useState({
     oneToOneSelectedOption: "length",
@@ -13,7 +12,6 @@ const TestComponent = () => {
   });
 
   const handleTestChange = (change) => {
-    console.log("Test - Cambio detectado:", change);
     
     if (change.name === "relationships") {
       setTestData(prev => ({

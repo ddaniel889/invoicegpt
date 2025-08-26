@@ -26,7 +26,6 @@ const meetScraping = async ({
             scrapId: _scrapId
         } = conf;
 
-        // console.log('prompt scraping', prompt.data.scrapVariables);
 
 
         let scrapId = _scrapId
@@ -35,10 +34,8 @@ const meetScraping = async ({
             conf.scrapId = scrapId
         }
 
-        console.log('conf scraping', conf);
 
         const dbChat = await connectDB(`db_${userId}_chat`);
-        // let chat = await dbChat.get(chatId);
 
         let chat = await dbChat.find({
             selector: {
@@ -54,7 +51,6 @@ const meetScraping = async ({
         }
 
 
-        console.log('value', value, _prompt)
 
         if (!value && _prompt.data) {
             const response0 = await sendTextData({
@@ -74,7 +70,6 @@ const meetScraping = async ({
         let prompt = {}
 
         if (value == 200) {
-            // guardar tabla
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -90,7 +85,6 @@ const meetScraping = async ({
                 ]
             }
         } else if (value == 201) {
-            // subir documento
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -106,7 +100,6 @@ const meetScraping = async ({
                 ]
             }
         } else if (value == 202) {
-            // subir link
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -122,7 +115,6 @@ const meetScraping = async ({
                 ]
             }
         } else if (value == 203) {
-            // nueva regla
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -138,7 +130,6 @@ const meetScraping = async ({
                 ]
             }
         } else if (value == 204) {
-            // nueva variable
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -154,7 +145,6 @@ const meetScraping = async ({
                 ]
             }
         } else if (value == 205) {
-            // eliminar variable
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -170,7 +160,6 @@ const meetScraping = async ({
                 ]
             }
         } else if (value == 206) {
-            // salir de la conversación
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -186,7 +175,6 @@ const meetScraping = async ({
                 ]
             }
         } else {
-            // nuevo
             prompt = {
                 num: Math.floor(Math.random() * (6 - 2 + 1)) + 2,
                 interlocutors: [
@@ -209,33 +197,6 @@ const meetScraping = async ({
             prompt: prompt,
             conf
         })
-
-        console.log('response scraping', response);
-
-
-        // const response = await assistantAgent({
-        //     res,
-        //     token,
-        //     prompt,
-        //     agent: {
-        //         tone: 70,
-        //         answer: 60,
-        //         formality: 60,
-        //         presicion: 80
-        //     },
-        //     userId,
-        //     agentId,
-        //     chatId,
-        //     scrapId,
-        //     action: 'fnMeetScraping',
-        //     data: {
-        //         websiteUrl: {
-        //             description: "¿Cuál es la URL de la página web que quieres analizar?",
-        //             type: "url",
-        //             required: true
-        //         }
-        //     }
-        // });
 
 
     } catch (error) {
