@@ -151,12 +151,24 @@ const Phone = ({
   ]
 
   const renderRow = (item, index) => {
+    // Buscar la bandera del país basándose en el código o nombre del país
+    const countryInfo = countryFlags.find(flag => 
+      flag.value === item.code || flag.country === item.country
+    );
     return (
       <tr key={index}>
         <td><input type="checkbox" checked={item.default} /></td>
         <td>{item.number}</td>
         <td>{item.country}</td>
-        <td>{item.code}</td>
+        <td>
+          {countryInfo ? (
+            <div className={styles.countryFlagPhoneContainer}>
+              {countryInfo.flag} {item.code}
+            </div>
+          ) : (
+            item.code
+          )}
+        </td>
       </tr>
     );
   };
@@ -186,28 +198,21 @@ const Phone = ({
             onChange={handleNumberChange}
           />
           <Button
-            type='white'
+            // type='white'
             headerStyle={{ borderRadius: "999px" }}
             action={handleAddPhone}
           >
             {t('addPhone')}
           </Button>
         </div>
-        <DynamicTable
-          columns={tableHeaders}
-          data={phoneData.phone || []}
-          renderRow={renderRow}
-          hideCheckbox={true}
-          father={"pricing"}
-        />
+{/*       
          <Button 
        type='white' 
        headerStyle={{borderRadius:"999px"}}
        action={handleAddPhone}
      >
        {t('aceptar')}
-     </Button>
-      </div>
+     </Button> */}
            <DynamicTable
         columns={tableHeaders}
         data={phoneData.phone || []}

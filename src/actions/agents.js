@@ -131,3 +131,27 @@ export const getDefaultAutomateAgent = createAsyncThunk(
   }
 );
 
+
+export const getRecommendedAgents = createAsyncThunk(
+  "/chat/get-recommended-agents",
+  async (_,{ rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      const res = await apiBackend.get(`/chat/recommended-agents`,
+         {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+
+    }
+  }
+);
+

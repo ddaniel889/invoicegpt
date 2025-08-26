@@ -55,10 +55,16 @@ const VariableListModal = ({
           <div className={styles.variablesList}>
             {showVariables.map((variable) => (
               <p key={variable._id} className={styles.variableItem}onClick={() => {
-                setSelectedVariable((prev) => ({
-                  ...prev,
-                  ...(type === 'category' ? { category: variable } : { concept: variable }),
-                }));
+                if (fromAutomateOut) {
+                  setSelectedVariable({
+                    ...(type === 'category' ? { category: variable } : { concept: variable }),
+                  });
+                } else {
+                  setSelectedVariable((prev) => ({
+                    ...prev,
+                    ...(type === 'category' ? { category: variable } : { concept: variable }),
+                  }));
+                }
                 setShowVariableListModal(false)
               }}
               >
