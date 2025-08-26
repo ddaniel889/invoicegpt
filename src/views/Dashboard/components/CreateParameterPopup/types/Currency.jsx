@@ -8,16 +8,10 @@ import DeleteButton from '../../DeleteButton/DeleteButton'
 import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
 
 const Currency = ({ parameterData, handleChange }) => {
-  const [t] = useTranslation("");
-
-
-const Currency = ({parameterData, handleChange}) => {
-    const [t] = useTranslation("Contacts");
-
+  const [t] = useTranslation("Contacts");
 
   const [showSelector, setShowSelector] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState(parameterData?.defaultCurrency || "");
-
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -44,6 +38,7 @@ const Currency = ({parameterData, handleChange}) => {
     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
+
   return (
     <div>
       <BasicAdvancedSelector
@@ -52,7 +47,6 @@ const Currency = ({parameterData, handleChange}) => {
           handleChange({ target: { name: "mode", value: mode } })
         }
       />
-
 
       <div>
         <p className={styles.textContent}>{t("currency")}</p>
@@ -76,6 +70,7 @@ const Currency = ({parameterData, handleChange}) => {
           father="automate"
         />
       </div>
+      
       {parameterData.mode !== "basic" && (
         <div>
           {(() => {
@@ -137,17 +132,10 @@ const Currency = ({parameterData, handleChange}) => {
                           }}
                           CustonIcon={CloseXIcon}
                         />
-
-
-  <div className={styles.addCurrencyContainer}>
-  <Button
-        type="white"
-        headerStyle={{ borderRadius: "999px" }}
-        action={() => setShowSelector((prev) => !prev)}
-      >
-        {t("addCurrency")}
-      </Button>
-
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 <div className={styles.addCurrencyContainer}>
                   <Button
@@ -155,7 +143,7 @@ const Currency = ({parameterData, handleChange}) => {
                     headerStyle={{ borderRadius: "999px" }}
                     action={() => setShowSelector((prev) => !prev)}
                   >
-                    {t("addBadge")}
+                    {t("addCurrency")}
                   </Button>
 
                   {showSelector && (
@@ -171,7 +159,6 @@ const Currency = ({parameterData, handleChange}) => {
                       />
 
                       <button
-
                         onClick={handleAddCurrency}
                         disabled={!selectedOption}
                       >

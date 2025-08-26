@@ -257,7 +257,7 @@ export const MiniCalendar = ({
 								userSharedEvents?.filter((e) =>
 									e.sharedWith.some((id) => selectedCalendars.includes(id))
 								) || []
-							const filteredUserInvitations = [...userInvitations].filter(
+							const filteredUserInvitations = [...userInvitations || []]?.filter(
 								(inv) => {
 									if (selectedCalendarData.showDeniedEvents === true) {
 										return true

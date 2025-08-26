@@ -14,7 +14,6 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
     handleChange({ target: { name: 'mode', value: mode } });
   };
 
-
   const handleValueChange = (fieldName, operation) => {
     const currentValue = parameterData[fieldName] || 0;
     let newValue;
@@ -25,7 +24,6 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
       newValue = Math.max(0, currentValue - 1); 
     }
 
-    
     // Validación especial para decimales (máximo 10 decimales)
     if (fieldName === 'decimals') {
       newValue = Math.min(10, Math.max(0, newValue));
@@ -36,7 +34,6 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
         name: fieldName, 
         value: newValue 
       } 
-
     });
   };
 
@@ -95,136 +92,23 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
         onModeChange={handleModeChange}
       />
 
-{/* <LabelParameters value={parameterData.number} text={'number'} editingInput={editingInput} setEditingInput={setEditingInput}> */}
- 
- <>
- <EditableField
-  title={t("number")}
-  type="number"
-  name="number"
-  value={parameterData?.number}
-  onChange={handleNumberChange}
-  placeholder={t('number')}
-  step={parameterData.decimals > 0 ? `0.${'0'.repeat(parameterData.decimals - 1)}1` : '1'}
- />
- </>
- {parameterData.mode !== "basic" && (
-  <div className={styles.advancedModeTextbox}>
-  <div>
-    <p>{t("minValue")}</p>
-    <div>
-             <Button 
-         type="white" 
-         action={() => handleValueChange('minValue', 'decrement')}
-       >
-         -
-       </Button>
-       <input
-         type="number"
-         name="minValue"
-         value={parameterData.minValue || 0}
-         onChange={handleChange}
-       />
-       <Button 
-         type="white" 
-         action={() => handleValueChange('minValue', 'increment')}
-       >
-         +
-       </Button>
-    </div>
-  </div>
-  <div>
-    <p>{t("maxValue")}</p>
-    <div>
-             <Button 
-         type="white" 
-         action={() => handleValueChange('maxValue', 'decrement')}
-       >
-         -
-       </Button>
-       <input
-         type="number"
-         name="maxValue"
-         value={parameterData.maxValue || 0}
-         onChange={handleChange}
-       />
-       <Button 
-         type="white" 
-         action={() => handleValueChange('maxValue', 'increment')}
-       >
-         +
-       </Button>
-    </div>
-  </div>
-  <div>
-    <p>{t("increment")}</p>
-    <div>
-             <Button 
-         type="white" 
-         action={() => handleValueChange('increment', 'decrement')}
-       >
-         -
-       </Button>
-       <input
-         type="number"
-         name="increment"
-         value={parameterData.increment || 0}
-         onChange={handleChange}
-       />
-       <Button 
-         type="white" 
-         action={() => handleValueChange('increment', 'increment')}
-       >
-         +
-       </Button>
-    </div>
-  </div>
-  <div>
-    <p>{t("decimals")}</p>
-    <div>
-             <Button 
-         type="white" 
-         action={() => handleValueChange('decimals', 'decrement')}
-       >
-         -
-       </Button>
-       <input
-         type="number"
-         name="decimals"
-         value={parameterData.decimals || 0}
-         onChange={handleDecimalChange}
-         min="0"
-         max="10"
-         step="1"
-       />
-       <Button 
-         type="white" 
-         action={() => handleValueChange('decimals', 'increment')}
-       >
-         +
-       </Button>
-    </div>
-   
-  </div>
+      <EditableField
+        title={t("number")}
+        type="number"
+        name="number"
+        value={parameterData?.number}
+        onChange={handleNumberChange}
+        placeholder={t('number')}
+        step={parameterData.decimals > 0 ? `0.${'0'.repeat(parameterData.decimals - 1)}1` : '1'}
+      />
 
-
-      <>
-        <EditableField
-          title={t("number")}
-          type="number"
-          name="number"
-          value={parameterData?.number}
-          onChange={handleChange}
-          placeholder={t('number')}
-        />
-      </>
       {parameterData.mode !== "basic" && (
         <div className={styles.advancedModeTextbox}>
           <div>
             <p>{t("minValue")}</p>
             <div>
-              <Button
-                type="white"
+              <Button 
+                type="white" 
                 action={() => handleValueChange('minValue', 'decrement')}
               >
                 -
@@ -235,8 +119,8 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
                 value={parameterData.minValue || 0}
                 onChange={handleChange}
               />
-              <Button
-                type="white"
+              <Button 
+                type="white" 
                 action={() => handleValueChange('minValue', 'increment')}
               >
                 +
@@ -246,8 +130,8 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
           <div>
             <p>{t("maxValue")}</p>
             <div>
-              <Button
-                type="white"
+              <Button 
+                type="white" 
                 action={() => handleValueChange('maxValue', 'decrement')}
               >
                 -
@@ -258,8 +142,8 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
                 value={parameterData.maxValue || 0}
                 onChange={handleChange}
               />
-              <Button
-                type="white"
+              <Button 
+                type="white" 
                 action={() => handleValueChange('maxValue', 'increment')}
               >
                 +
@@ -269,8 +153,8 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
           <div>
             <p>{t("increment")}</p>
             <div>
-              <Button
-                type="white"
+              <Button 
+                type="white" 
                 action={() => handleValueChange('increment', 'decrement')}
               >
                 -
@@ -281,15 +165,40 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
                 value={parameterData.increment || 0}
                 onChange={handleChange}
               />
-              <Button
-                type="white"
+              <Button 
+                type="white" 
                 action={() => handleValueChange('increment', 'increment')}
               >
                 +
               </Button>
             </div>
           </div>
-
+          <div>
+            <p>{t("decimals")}</p>
+            <div>
+              <Button 
+                type="white" 
+                action={() => handleValueChange('decimals', 'decrement')}
+              >
+                -
+              </Button>
+              <input
+                type="number"
+                name="decimals"
+                value={parameterData.decimals || 0}
+                onChange={handleDecimalChange}
+                min="0"
+                max="10"
+                step="1"
+              />
+              <Button 
+                type="white" 
+                action={() => handleValueChange('decimals', 'increment')}
+              >
+                +
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>

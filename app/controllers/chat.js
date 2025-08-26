@@ -711,7 +711,7 @@ const createAgentController = async (req, res) => {
 
     const newAgent = {
       _id: uuidv4(),
-      createdBy: user._id.split("_").pop(),
+      createdBy:!agent?.isAutomateDefault && user._id.split("_").pop(),
       ...agent,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -1857,6 +1857,53 @@ const getDefaultAutomateAgentController = async (req, res) => {
   }
 };
 
+const getRecommendedAgentsController = async (req, res) => {
+  try {
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+    // Conectar a la base de datos de agentes públicos
+    const dbPublicAgents = await connectDB('db_agents');
+
+    // Buscar agentes con campo recommended en true
+    const result = await dbPublicAgents.find({
+      selector: {
+        recommended: true
+      }
+    });
+
+    if (result.docs.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No se encontraron agentes recomendados",
+        agents: [],
+        count: 0
+      });
+    }
+
+    // Procesar los agentes para eliminar campos sensibles
+    const recommendedAgents = result.docs.map(agent => {
+      const cleanAgent = { ...agent };
+      delete cleanAgent.image; // Eliminar imagen para reducir tamaño de respuesta
+      return cleanAgent;
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Agentes recomendados encontrados",
+      agents: recommendedAgents,
+      count: recommendedAgents.length
+    });
+
+  } catch (error) {
+    console.error("Error en getRecommendedAgentsController:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error al buscar agentes recomendados"
+    });
+  }
+};
+
 module.exports = {
   getChatListController,
   getChatMessagesController,
@@ -1888,7 +1935,8 @@ module.exports = {
   scrapingController,
   graphController,
   templateSaveController,
-  getDefaultAutomateAgentController
+  getDefaultAutomateAgentController,
+  getRecommendedAgentsController
 };
 
 

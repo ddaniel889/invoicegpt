@@ -631,6 +631,7 @@ const ChatExplorer = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         setOptionsSelectedAgent(true);
+                        console.log('selectedAgent',selectedAgent)
                         setSelectedOption({
                           selectedAgent,
                           x: e.clientX,
@@ -954,7 +955,7 @@ const ChatExplorer = ({
                 {
                   (agent?.isGlobal === true
                     ? user?.id?.split("_").pop() === agent?.createdBy
-                    : true
+                    : agent?.isAutomateDefault && user.email === "info@aythen.com" && true
                   ) && (
 
                     <li
