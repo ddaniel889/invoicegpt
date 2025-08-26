@@ -6,7 +6,6 @@
   justify-content: center;
   flex-direction: column;
   z-index: 1;
-  overflow: scroll;
   gap: 30px;
   position: fixed;
   top: 50px;
@@ -21,8 +20,6 @@
   }
 
   .container {
-    height: calc(100vh - 50px);
-    overflow: scroll;
     margin: 0 auto;
     @media (width<=1000px) {
       height: 100vh;
@@ -31,11 +28,11 @@
 
   .content {
     margin: 0px auto;
-    width: 97vw;
     background-color: #f5f5f574;
     padding: 10px;
     border-radius: 8px;
     box-sizing: border-box;
+    width: 100%;
     .headerSolution{
       margin: 10px 0;
       display: flex;
@@ -120,7 +117,14 @@
   background-color: #10a37e2e;
 
 
-  &:hover{
+
+  .starPlusIcon{
+    fill: #10A37F;
+    color: #10A37F;
+  }
+}
+.configurationCardWithHover:hover{
+    
     background-color: #10A37F;
     p{
       color: var(--white-color);
@@ -135,11 +139,7 @@
       fill: var(--white-color);
       color: var(--white-color);
     }
-  }
-  .starPlusIcon{
-    fill: #10A37F;
-    color: #10A37F;
-  }
+  
 }
   .solutionsList {
     display: grid;

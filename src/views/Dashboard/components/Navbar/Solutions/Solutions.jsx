@@ -29,7 +29,7 @@ import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 
-const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
+const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = true }) => {
   const [t] = useTranslation("Landing");
 
   const solutions = [
@@ -183,11 +183,20 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
     <div
       className={styles.solutionsContainer}
       style={{
-        display: showSolutions && 'flex'
+
+        display:showSolutions && 'flex',
+         position: totalScreen ? 'fixed' : 'relative', 
+         overflow: totalScreen ? 'visible' : 'visible', 
+         top: totalScreen ? '50px' : '0' 
+
       }}
     >
       <div className={styles.container}>
-        <div className={styles.content}>
+        <div className={styles.content} style={{
+          width: totalScreen ? '97vw' : 'auto' ,
+          height: totalScreen ? 'calc(100vh - 50px)' : 'auto' ,
+          overflow: totalScreen ? 'scroll' : 'auto' 
+        }}>
           {isMobile && (
             <HeaderCard
               setState={setShowSolutions}
@@ -199,22 +208,30 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile }) => {
               }}
             ></HeaderCard>
           )}
-          <div className={styles.headerSolution}>
+          {totalScreen &&(
+            <div className={styles.headerSolution}>
             <p>{t("successStories")}</p>
             <span>{t("solutionRespondsDayToDay")}</span>
           </div>
+          )}
 
           <div className={styles.solutionsList}>
             {solutions.map((solution, index) => (
               <div
-                key={index}
-                className={`${styles.solutionCard} ${solution.name === t("configuration") && styles.configurationCard}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowSolutions(false);
-                  navigate(solution.url);
-                }}
-              >
+                  key={index}
+                  className={`${styles.solutionCard} ${
+                    solution.name === t("configuration") ? styles.configurationCard : ''
+                  } ${
+                    solution.name === t("configuration") && totalScreen ? styles.configurationCardWithHover : ''
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (setShowSolutions) {  // ✅ Verifica el valor del estado, no la función
+                      setShowSolutions(false);
+                      navigate(solution.url);
+                    }
+                  }}
+                >
                 <div className={styles.infoSolution}>
                   <div className={styles.icon}>{solution.icon}</div>
                   <h3>

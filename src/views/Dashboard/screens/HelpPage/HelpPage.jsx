@@ -70,6 +70,8 @@ const HelpPage = () => {
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
+    console.log("CATEGORY", category);
+    
     setSelectedCategory(category);
     navigate(`/help/${category}`);
   }
@@ -219,19 +221,32 @@ const HelpPage = () => {
       id: "tables",
       name: t("tables"),
       articles: [
-        { title: t("createYourGPTs"), id: "createYourGPTs" },
-        { title: t("automate"), id: "automate" },
-        { title: t("notifications"), id: "notifications" },
+        { title: t("accessPermissions"), id: "accessPermissions" },
+        { title: t("limits_by_plan"), id: "limits_by_plan" },
+        { title: t("table_types_and_use_cases"), id: "table_types_and_use_cases" },
+        { title: t("what_you_can_do_in_tables"), id: "what_you_can_do_in_tables" },
+        { title: t("create_new_table_step_by_step"), id: "create_new_table_step_by_step" },
+        { title: t("contacts"), id: "contacts" },
+        { title: t("assets"), id: "assets" },
+        { title: t("table_visibility"), id: "table_visibility" },
+        { title: t("import_export_data"), id: "import_export_data" },
+        { title: t("data_table_relationships"), id: "data_table_relationships" },
+        { title: t("advanced_functions_with_ia_and_best_practices"), id: "advanced_functions_with_ia_and_best_practices" },
       ],
     },
     {
       id: "automatize",
       name: t("automatize"),
       articles: [
-        { title: t("fileUpload"), id: "fileUpload" },
-        { title: t("navigateFolders"), id: "navigateFolders" },
-        { title: t("classificationConcepts"), id: "classificationConcepts" },
-        { title: t("quickActions"), id: "quickActions" },
+        { title: t("what_are_automations"), id: "what_are_automations" },
+        { title: t("how_to_access_automations"), id: "how_to_access_automations" },
+        { title: t("glossary"), id: "glossary" },
+        { title: t("how_to_configure_automation"), id: "how_to_configure_automation" },
+        { title: t("external_app_integration"), id: "external_app_integration" },
+        { title: t("automation_management"), id: "automation_management" },
+        { title: t("automate_from_agent_conversations"), id: "automate_from_agent_conversations" },
+        { title: t("common_errors_and_optimization_tips"), id: "common_errors_and_optimization_tips" },
+        { title: t("practical_examples"), id: "practical_examples" },
       ],
     },
     {
@@ -320,6 +335,8 @@ const HelpPage = () => {
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
+  console.log("CONSOLELOG SELECTEDCATEOGRY", selectedCategory);
+  
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
