@@ -7,11 +7,7 @@ import { ReactComponent as DownloadIcon } from "./assets/downloadIcon.svg";
 import { ReactComponent as Edit } from "./assets/editor.svg";
 import { ReactComponent as ArrowUp } from "./assets/arrowUp.svg";
 import { ReactComponent as ArrowDown } from "./assets/arrowDown.svg";
-
 import MessageImageImprove from "./MessageImageImprove.jsx";
-// import improvementOptions from "./improvementOptions.js";
-
-// import { safeText } from "../utils.js";
 import ViewImage from "./ViewImage.jsx";
 import { downloadImage, formatSimpleDate } from "./util.js";
 import useImageChat from "./hooks/useImageChat.js";
@@ -24,18 +20,14 @@ const MessageImage = ({ message, insertMessage }) => {
 	);
 
 	const [isOpenImageView, setIsOpenImageView] = useState(false);
-	const [isOpenFastPanel, setIsOpenFastPanel] = useState(false);
 	const [messageType, setMessageType] = useState("");
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [imageContext, setImageContext] = useState([]);
-	//const [isLoading, setIsLoading] = useState(false);
 	const [optionSelected, setOptionSelected] = useState(null);
-	// const [isMaskingMode, setIsMaskingMode] = useState(false);
 	const imgRef = useRef(null);
 	const [version, setVersion] = useState("");
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
-	// const [type, setType] = useState("png");
 	const [imageFileName, setImageFileName] = useState("");
 
 	useEffect(() => {
@@ -104,14 +96,16 @@ const MessageImage = ({ message, insertMessage }) => {
 
 	const handleEdit = (mask, option) => {
 		sendMessage(
-			`edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`,
+			`[edit-image] edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`,
 			null,
 		);
 	};
 
 	const handleSave = () => {
-		sendMessage("guarda esta imagen", null);
-		// Lógica para guardar la imagen
+		sendMessage(
+			`[image-save] - guarda esta imagen con el nombre:${imageFileName}`,
+			null,
+		);
 	};
 
 	return messageType === "image" ? (

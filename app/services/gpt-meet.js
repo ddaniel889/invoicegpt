@@ -241,6 +241,8 @@ const meetGPT = async ({
       - analyze-image: Si el usuario te pide analizar una imagen
       - improve-image: Si el usuario te pide opciones de mejora para la una imagen o pregunta como puede mejorar una imagen
       - image-variation: Si el usuario te pide una variacion de la imagen
+      - image-save: Si el usuario te pide que guardes una imagen o encuentras la orden explicitamente
+      - image-generate: Si el usuario te pide que generes una imagen de alta calidad o encuentras la orden explicitamente
       
       - coming-soon: Cuando el usuario te hable sobre DEPORTEGPT, EDUGPT, EVENTOSGPT, LEGALGPT, TALENTO GPT, TURISMO GPT, GRÁFICAS
       - coming-soon: Cuando el usuario te hable sobre APPS, MAPA, CRONOMETRO y TEMPORIZADOR, BLUETOOTH, TAREAS, GENERAR DOCUMENTOS, TAREAS, CALENDAR CHAT
@@ -516,6 +518,8 @@ const meetGPT = async ({
         json_response?.type === 'edit-image' || 
         json_response?.type === 'improve-image' ||
         json_response?.type === 'image-variation' || 
+        json_response?.type === 'image-save' || 
+        json_response?.type === 'image-generate' || 
         json_response?.type === 'analyze-image') {
 
         await meetImage({
