@@ -122,7 +122,7 @@ const Hour = ({parameterData, handleChange}) => {
 
 <div className={styles.availablesHoursInput}>
   <Button type='white'>-</Button>
-  <input type="text" placeholder="00:00:00"/>
+  <input value={parameterData?.minValueHour} onChange={(e) => handleChange({ name: "minValueHour", newValue: e.target.value })} type="text" placeholder="00:00:00"/>
   <Button type='white'>+</Button>
 </div>
 
@@ -131,7 +131,7 @@ const Hour = ({parameterData, handleChange}) => {
 <span>{t('maxValue')}</span>
 <div className={styles.availablesHoursInput}>
   <Button type='white'>-</Button>
-  <input type="text" placeholder="00:00:00"/>
+  <input value={parameterData?.maxValueHour} onChange={(e) => handleChange({ name: "maxValueHour", newValue: e.target.value })} type="text" placeholder="00:00:00"/>
   <Button type='white'>+</Button>
 </div>
 

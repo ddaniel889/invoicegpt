@@ -188,6 +188,8 @@ const SortableItem = ({ parameter,
     { id: "discount", label: t('discount'), Icon: DiscountIcon },
     { id: "percentage", label: t('percentage'), Icon: PercentageIcon },
     { id: "date", label: t('date'), Icon: DateIcon },
+    { id: "hour", label: t('hour'), Icon: DateIcon },
+    { id: "dateAndHour", label: t('dateAndHour'), Icon: DateIcon },
     { id: "dateRanges", label: t('dateRanges'), Icon: DateRangesIcon },
     { id: "location", label: t('location'), Icon: LocationIcon },
     { id: "filesMedia", label: t('filesMedia'), Icon: FilesMediaIcon },
@@ -287,7 +289,7 @@ const SortableItem = ({ parameter,
                       setParameterName(e.target.value)
                     }} />}
                 {parameter.hasOwnProperty("subName") && !isEditing ?
-                  <span className={styles.subNameParameter}>{data[parameter.name] ? (typeof data[parameter.name] === "string" ? data[parameter.name] : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
+                  <span className={styles.subNameParameter}>{data[parameter.name] ? (typeof data[parameter.name] === "string" ?( data[parameter.name].length > 20 ? data[parameter.name].slice(0, 20) + "..." : data[parameter.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
                   : parameter.hasOwnProperty("subName") && isEditing ?
 
                     <input onBlur={(e) => {

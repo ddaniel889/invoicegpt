@@ -184,3 +184,42 @@
     margin-left: 1rem;
   }
 }
+
+.spanAndInput{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width:100%
+
+}
+
+.spanAndPencil{
+  display: flex;
+  align-items: center;
+  gap:5px;
+  width: fit-content;
+  span{
+    width: auto;
+  }
+
+  .buttonEdit{
+    margin-left: 3px;
+  }
+
+  svg{
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.inputTextareaContainerVisible{
+  width:100%;
+}
+
+.pencilPetit{
+  margin-left:0;
+  svg{
+    width:16px;
+    height:16px;
+  }
+}

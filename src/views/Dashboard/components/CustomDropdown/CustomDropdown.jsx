@@ -85,8 +85,6 @@ const CustomDropdown = ({
   const [selectedAutomations, setSelectedAutomations] = useState([]);
   const [pagination, setPagination] = useState(false)
 
-
-
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user?.user?.id);
 
@@ -369,15 +367,17 @@ const CustomDropdown = ({
                   </div>
                 );
               })) ||
-              translate ? t(selectedOption) :  father == "docHome" ? <span style={{color:initialColor}}> {selectedOption}</span> :
+             ( translate ? t(selectedOption) :  father == "docHome" ? <span style={{color:initialColor}}> {selectedOption}</span> :
               father == 'tablesType'? <div className={styles.iconContainerWhite} style={{backgroundColor:currentColor}} > 
               {typeIcons[selectedOption]}
                </div>
               
-              :  selectedOption ||
+              :  selectedOption )||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
-            father == "tableStats" ? <span style={{display: "flex", gap: "5px", fontSize: "14px", alignItems: "center"}}>{placeholder} {placeholder == "new Table" ? <TableLockClose  style={{width:"12px", height:"12px"}} /> : ""}</span> : placeholder ||
+            (father == "tableStats" ? 
+            <span style={{display: "flex", gap: "5px", fontSize: "14px", alignItems: "center"}}>
+              {placeholder} {placeholder == "new Table" ? <TableLockClose  style={{width:"12px", height:"12px"}} /> : ""}</span> : placeholder) ||
             t("selectAnOption")
           )}
         </div>

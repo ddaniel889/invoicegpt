@@ -43,7 +43,7 @@ const ContactsPopup = forwardRef(
       }
     }, [tablesFiltered])
 
-
+    console.log('esto es assetTable', assetsTable )
     useEffect(() => {
       const processedData = (() => {
         if (!tableView?.parametersTables) {
