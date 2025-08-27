@@ -103,6 +103,7 @@ const Meet = ({
       />}
       {type === 'image' && <MessageImage
         message={message}
+        insertMessage={insertMessage}
       />}
       {type === 'audio' && <MessageAudio
         message={message}

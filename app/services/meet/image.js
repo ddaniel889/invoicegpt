@@ -1,59 +1,867 @@
+const Replicate = require("replicate");
 const axios = require("axios");
 const { sendTextData } = require("../processChat.js");
+const { v4: uuidv4 } = require("uuid");
+const sharp = require("sharp");
 
+const REPLICATE_TOKEN = "r8_dEIGiQ2UMjKzi9OhD9DH1NG38PnMnvw0ZoGdB";
+const REMBG_API = "http://localhost:7000/api/remove";
 
-const meetImage = async ({
-    res,
-    token,
-    prompt,
-    type,
-    conf
-}) => {
-    try {
-        const {
-            userId,
-            agentId,
-            chatId
-        } = conf
+const { connectDB } = require("../../controllers/utils.js");
 
-        const systemPrompt = `
-        Eres un agente que tiene que devolverme una imagen con el siguiente prompt:
-        ${prompt}
-        `
+const AWS = require("aws-sdk");
 
-        const image = await axios.post(`https://api.openai.com/v1/images/generations`, {
-          prompt: systemPrompt,
-          n: 1,
-          size: "1024x1024"
-        }, {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
+const s3 = new AWS.S3({
+	accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
+	secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
+	endpoint: "https://s3.fr-par.scw.cloud",
+	s3ForcePathStyle: true,
+});
 
+const IMAGE_DB_PREFIX = "db_";
+const IMAGE_DOC_TYPE = "image";
+const IMAGE_STATE_DB_PREFIX = "db_img_state_";
+const IMAGE_STATE_DOC_ID = "last_image_state";
 
-        await sendTextData({
-          res,
-          data: image.data.data[0].url,
-          type: 'image',
-          conf: {
-            userId: userId,
-            agentId: agentId,
-            chatId: chatId
+const meetImage = async ({ res, token, prompt, type, conf }) => {
+	try {
+		const { userId, agentId, chatId, imageId: providedImageId } = conf;
+
+		if (!userId) {
+			throw new Error("Se requiere un userId para operaciones con imágenes");
+		}
+
+		const { sendText, sendNewImage } = utilSendMessages(
+			res,
+			token,
+			userId,
+			agentId,
+			chatId,
+			prompt,
+		);
+
+		console.log(type, prompt);
+
+		const targetImageId =
+			type === "image" || type === "image-generate"
+				? providedImageId
+				: await getImageState(userId, agentId, chatId);
+
+		if (!targetImageId && type !== "image" && type !== "image-generate") {
+			// TODO: Modificar por image-generate en vez de image
+			throw new Error(
+				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
+			);
+		}
+
+		if (targetImageId) {
+			const imageDoc = await getImage(userId, targetImageId);
+
+			switch (type) {
+				case "analyze-image":
+					{
+						const analysis = await analyzeImage({
+							token,
+							image: imageDoc.data,
+							prompt,
+						});
+						sendText(analysis);
+					}
+
+					break;
+
+				case "improve-image": {
+					const improve = await getImageImproveContext({
+						token,
+						image: imageDoc.data,
+					});
+
+					return await sendTextData({
+						res,
+						data: { type: "image-improve", data: improve },
+						type: "image",
+						imageId: targetImageId,
+					});
+				}
+
+				case "image-variation":
+					{
+						const imageData = await getImageVariation({
+							token,
+							image: imageDoc.data,
+						});
+
+						await sendNewImage(imageData);
+					}
+					break;
+
+				case "edit-image":
+					{
+						const imageData = await editImage({
+							token,
+							image: imageDoc.data,
+							mask: imageDoc.mask,
+							prompt,
+						});
+						await sendNewImage(imageData);
+					}
+
+					break;
+
+				case "image-save":
+					{
+						// Guardar imagen en S3
+						const imageUrl = await saveToS3(
+							s3,
+							conf,
+							imageDoc.data.replace(/^data:image\/\w+;base64,/, ""),
+						);
+						await sendText(`Imagen guardada exitosamente: ${imageUrl}`);
+					}
+
+					break;
+
+				default:
+					throw new Error(`Tipo de operación no soportada: ${type}`);
+			}
+		} else {
+			switch (type) {
+				case "image":
+				case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
+				{
+					return await generateNewImage({
+						token,
+						prompt,
+						sendNewImage,
+					});
+				}
+
+				// biome-ignore lint/suspicious/noDuplicateCase: <explanation>
+				case "image-generate":
+					{
+						// Generar nueva imagen con gpt-image-1 de Replicate
+						console.log("Generando imagen con prompt:", prompt);
+						const imageData = await getImageFromGPTImage1(token, prompt);
+
+						await sendNewImage(imageData);
+					}
+					break;
+
+				default:
+					throw new Error(`Tipo de operación no soportada: ${type}`);
+			}
+		}
+	} catch (error) {
+		console.error("Error en meetImage:", error);
+		await sendTextData({
+			res,
+			data: `❌ Error al procesar la imagen: ${error.message}`,
+			type: "text",
+			conf: {
+				userId: conf.userId,
+				agentId: conf.agentId,
+				chatId: conf.chatId,
+			},
+		});
+		return { success: false, error: error.message };
+	}
+};
+
+const generateNewImage = async ({ token, prompt, sendNewImage }) => {
+	try {
+		const systemPrompt = `
+   Eres un agente que tiene que devolverme una imagen con el siguiente prompt:
+   ${prompt}
+   `;
+
+		const response = await axios.post(
+			`https://api.openai.com/v1/images/generations`,
+			{
+				prompt: systemPrompt,
+				n: 1,
+				size: "1024x1024",
+			},
+			{
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			},
+		);
+
+		const imageUrl = response.data.data[0].url;
+		//const imageId = `img_${uuidv4()}`;
+
+		const imageData = await fetchImageAsBase64(imageUrl);
+
+		await sendNewImage(imageData);
+
+		return {
+			success: true,
+		};
+	} catch (error) {
+		console.error("Error en generateNewImage:", error);
+		throw error;
+	}
+};
+
+const analyzeImage = async ({ token, image, prompt }) => {
+	try {
+		const systemPrompt = `
+        Eres un agente de inteligencia artificial que analiza imagenes y responde en referencia al siguiente prompt:
+
+		{${prompt}}
+        
+        - No uses saltos de línea ni markdown.
+        `;
+
+		const analysis = await axios.post(
+			`https://api.openai.com/v1/chat/completions`,
+			{
+				model: "gpt-4o-mini",
+				messages: [
+					{
+						role: "user",
+						content: [
+							{ type: "text", text: systemPrompt },
+							{
+								type: "image_url",
+								image_url: {
+									//url: `data:image/jpeg;base64,${image}`,
+									url: image,
+								},
+							},
+						],
+					},
+				],
+				max_tokens: 1000,
+			},
+			{
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			},
+		);
+
+		const aiResponse = analysis.data.choices[0].message.content;
+		return aiResponse;
+	} catch (error) {
+		console.error("Error en análisis de imagen:", error);
+		return error.message;
+	}
+};
+
+const getImageImproveContext = async ({ token, image }) => {
+	try {
+		const systemPrompt = `
+        Analiza esta imagen y determina qué categorías de mejora son más relevantes.
+        
+        Categorías disponibles: ["character","hairStyle","clothing","accessories","facialExpression","age","gender","gaze","landscape","scenario","weather","lightTone","imageFilter","proportions","artStyle","mask"]
+        
+        Devuelve solo un JSON con esta estructura exacta:
+        {
+          "context": ["array", "de", "categorias", "disponibles"],
+          "detectedElements": {
+            "person": true/false,
+            "clothing": true/false,
+            "landscape": true/false,
+            "portrait": true/false,
+            "product": true/false,
+            "studioLighting": true/false,
+            "naturalLighting": true/false,
+			      "removableBackground": {"isRemovable": true/false, "color": "colorHex"},
           }
-        })
-
-        return {
-            success: true,
-            text: 'Mira tu nueva imagen'
         }
+        
 
-    } catch (error) {
-        console.error(error)
-    }
+		    - removableBackground: Indica si el fondo de la imagen puede ser removido o no, en base a que tenga un color solido.
+
+        Sé específico y solo incluye las categorías que realmente aplican a esta imagen.
+        No incluyas explicaciones adicionales, solo el JSON.
+        No uses saltos de línea ni markdown.
+        No uses comillas invertidas para el JSON.
+        `;
+
+		const analysis = await axios.post(
+			`https://api.openai.com/v1/chat/completions`,
+			{
+				model: "gpt-4o-mini",
+				messages: [
+					{
+						role: "user",
+						content: [
+							{ type: "text", text: systemPrompt },
+							{
+								type: "image_url",
+								image_url: {
+									//url: `data:image/jpeg;base64,${imageBase64}`,
+									url: image,
+								},
+							},
+						],
+					},
+				],
+				max_tokens: 500,
+			},
+			{
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			},
+		);
+
+		const aiResponse = analysis.data.choices[0].message.content;
+
+		let parsedResponse;
+		try {
+			parsedResponse = JSON.parse(aiResponse);
+		} catch (parseError) {
+			console.error("Error parsing AI response:", parseError);
+			// Fallback si la IA no devuelve JSON válido
+			parsedResponse = {
+				context: [],
+			};
+		}
+		console.log("parsedResponse", parsedResponse);
+
+		if (!parsedResponse.context || !Array.isArray(parsedResponse.context)) {
+			parsedResponse.context = [];
+		}
+
+		return {
+			context: parsedResponse.context,
+			detectedElements: parsedResponse.detectedElements,
+		};
+	} catch (error) {
+		console.error("Error en análisis de imagen:", error);
+
+		// Fallback en caso de error
+		return {
+			context: [],
+		};
+	}
+};
+
+const fetchImageAsBase64 = async (url) => {
+	try {
+		const response = await axios.get(url, {
+			responseType: "arraybuffer",
+		});
+		const base64 = Buffer.from(response.data, "binary").toString("base64");
+		return `data:${response.headers["content-type"]};base64,${base64}`;
+	} catch (error) {
+		console.error("Error fetching image:", error);
+		throw new Error("Could not fetch image");
+	}
+};
+
+const normalizeImageToBase64 = async (image) => {
+	if (image.startsWith("http")) {
+		image = await fetchImageAsBase64(image);
+	}
+
+	return image.replace(/^data:image\/\w+;base64,/, "");
+};
+
+const editImage = async ({ token, image, mask, prompt }) => {
+	try {
+		const prePrompt = `
+        Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
+        Si el usuario quiere editar el cabello, por ejemplo, debes identificar que el usuario quiere editar el cabello y que quiere hacer con con el cabello.
+        
+		Debuelve un JSON con el sigiente formato:
+
+		{
+		action: "rembg-api" | "replicate-api",
+		prompt: "prompt optimizado"
+		}
+
+		# action:
+
+		- rembg-api: Si se trata de modificar elementos de fondo (prority 7/10)
+		- replicate-api: Se se trata de modificar objetos en primer plano
+
+
+		- Si el usuario no indica explictamente una
+		- Devuelve unicamente json valido, sin markdown, sin explicaciones adicionales, sin saltos de linea.
+      `;
+
+		const { getPromptCompletionFromText } = sendToOpenAI(
+			token,
+			"gpt-4o-mini",
+			500,
+		);
+
+		const systemPrompt = await getPromptCompletionFromText(prePrompt);
+
+		console.log("edit image system", systemPrompt);
+
+		const { action, optimizedPrompt } = JSON.parse(systemPrompt);
+
+		const base64Data = await normalizeImageToBase64(image);
+
+		let imageMask;
+
+		if (action === "replicate-api") {
+			imageMask = await getImageMask({
+				token,
+				imageBase64: base64Data,
+				prompt,
+			});
+		} else {
+			imageMask = await removeBackgroundBase64(base64Data);
+		}
+
+		const maskBlob = new Blob([Buffer.from(imageMask, "base64")], {
+			type: "image/png",
+		});
+		const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
+			type: "image/png",
+		});
+
+		const formData = new FormData();
+		formData.append("image", imageBlob, "image.png");
+		formData.append("mask", mask ?? maskBlob);
+		formData.append("prompt", systemPrompt);
+		formData.append("model", "dall-e-2");
+		formData.append("size", "1024x1024");
+		formData.append("n", "1");
+
+		console.log("formData", formData);
+
+		const response = await axios.post(
+			"https://api.openai.com/v1/images/edits",
+			formData,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			},
+		);
+
+		// return response.data.data[0].b64_json;
+		return response.data.data[0].url;
+	} catch (error) {
+		console.error("Error editing image:", error);
+		return {
+			success: false,
+			text: "Error al editar la imagen",
+		};
+	}
+};
+
+const getImageVariation = async ({ token, image }) => {
+	try {
+		if (!image) {
+			throw new Error("Image base64 is required");
+		}
+
+		console.log("Variation creation request:", { image });
+
+		const base64Data = await normalizeImageToBase64(image);
+
+		const formData = new FormData();
+		const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
+			type: "image/png",
+		});
+		formData.append("image", imageBlob, "image.png");
+		formData.append("model", "dall-e-2");
+		formData.append("size", "1024x1024");
+		formData.append("n", "1");
+
+		const response = await axios.post(
+			"https://api.openai.com/v1/images/variations",
+			formData,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			},
+		);
+
+		console.log("Variation creation response:", response.data);
+		return response.data.data[0].url;
+
+		// const maskBase64 = response.data.data[0].b64_json;
+		// return maskBase64;
+	} catch (error) {
+		console.error("Error creando variation:", error);
+		throw error;
+	}
+};
+
+const getImageMask = async ({ token, imageBase64, prompt }) => {
+	try {
+		const systemPrompt = `
+		Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
+		Devuelve uno de los siguientes valores:
+			["character","hairStyle","clothing","accessories","facialExpression","age","gender","gaze","landscape","scenario","weather","lightTone","imageFilter","proportions","artStyle","mask"]
+		`;
+		const { getPromptCompletionFromText } = sendToOpenAI(
+			token,
+			"gpt-4o-mini",
+			100,
+		);
+
+		const maskArea = await getPromptCompletionFromText(systemPrompt);
+
+		console.log("maskArea", maskArea);
+
+		const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
+
+		console.log("imageMask", imageMask);
+
+		return imageMask;
+	} catch (error) {
+		console.error("Error obteniendo area de máscara:", error);
+		throw error;
+	}
+};
+
+const removeBackgroundBase64 = async (base64Image) => {
+	const formData = new FormData();
+	const imageBlob = new Blob([Buffer.from(base64Image, "base64")], {
+		type: "image/png",
+	});
+	formData.append("file", imageBlob, "image.png");
+
+	const response = await axios.post(REMBG_API, formData, {
+		responseType: "arraybuffer",
+	});
+
+	return Buffer.from(response.data, "binary").toString("base64");
+};
+
+// TODO: Funciones Utiles, se recomienda mover esto
+
+async function storeImage(userId, imageData, metadata = {}) {
+	try {
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+		const db = await connectDB(dbName);
+
+		// Crear ID único para la imagen
+		// aqui tambien podemos usar uuid
+		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+		const doc = {
+			_id: imageId,
+			type: IMAGE_DOC_TYPE,
+			data: imageData, // Imagen en base64
+			metadata: {
+				...metadata,
+				createdAt: new Date().toISOString(),
+				size: Buffer.byteLength(imageData, "utf8"),
+				format: imageData.split(";")[0].split("/")[1] || "png",
+			},
+		};
+
+		const response = await db.insert(doc);
+		return {
+			success: true,
+			imageId: response.id,
+			rev: response.rev,
+			metadata: doc.metadata,
+		};
+	} catch (error) {
+		console.error("Error al almacenar la imagen:", error);
+		throw error;
+	}
 }
+
+async function getImage(userId, imageId) {
+	try {
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+		const db = await connectDB(dbName);
+		return await db.get(imageId);
+	} catch (error) {
+		if (error.statusCode === 404) {
+			return null; // Imagen no encontrada
+		}
+		throw error;
+	}
+}
+
+async function updateImageMetadata(userId, imageId, updates) {
+	try {
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+		const db = await connectDB(dbName);
+
+		// Obtener el documento actual
+		const doc = await db.get(imageId);
+
+		// Actualizar metadatos
+		const updatedDoc = {
+			...doc,
+			metadata: {
+				...doc.metadata,
+				...updates,
+				updatedAt: new Date().toISOString(),
+			},
+			_rev: doc._rev,
+		};
+
+		// Guardar cambios
+		const response = await db.insert(updatedDoc);
+		return {
+			success: true,
+			rev: response.rev,
+		};
+	} catch (error) {
+		console.error("Error al actualizar metadatos de la imagen:", error);
+		throw error;
+	}
+}
+
+const getImageState = async (userId, agentId, chatId) => {
+	try {
+		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;
+
+		const db = await connectDB(dbName);
+		const doc = await db.get(IMAGE_STATE_DOC_ID).catch((err) => {
+			if (err.status === 404) return null;
+			throw err;
+		});
+
+		return doc ? doc[agentId]?.[chatId] || null : null;
+	} catch (error) {
+		console.error("Error al obtener el estado de imágenes:", error);
+		throw error;
+	}
+};
+
+/**
+ * Establece la última imagen generada para un usuario, agente y chat específicos
+ */
+const setLastImageId = async (userId, agentId, chatId, imageId) => {
+	try {
+		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;
+		const db = await connectDB(dbName);
+
+		console.log("conectando con base de datos:", dbName);
+
+		// Intentar obtener el documento existente
+		let doc;
+		try {
+			console.log("obteniendo documento existente");
+			doc = await db.get(IMAGE_STATE_DOC_ID);
+		} catch (err) {
+			console.log("documento no encontrado", err);
+			if (err.statusCode === 404) {
+				console.log("creando nuevo documento");
+				// Crear un nuevo documento si no existe
+				doc = {
+					_id: IMAGE_STATE_DOC_ID,
+					[agentId]: {
+						[chatId]: imageId,
+					},
+				};
+			} else {
+				throw err;
+			}
+		}
+
+		// Actualizar o crear la entrada para este agente y chat
+		if (!doc[agentId]) doc[agentId] = {};
+		doc[agentId][chatId] = imageId;
+
+		// Guardar los cambios
+		//await db.put(doc);
+		const response = await db.insert(doc);
+		console.log("documento guardado", response);
+		return true;
+	} catch (error) {
+		console.error("Error al actualizar el estado de imágenes:", error);
+		throw error;
+	}
+};
+
+const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
+	const sendText = (text) => {
+		return sendTextData({
+			res,
+			data: text,
+			type: "text",
+			conf: {
+				userId,
+				agentId,
+				chatId,
+			},
+		});
+	};
+
+	const sendNewImage = async (imageData) => {
+		const { imageId: newImageId } = await storeImage(userId, imageData, {
+			prompt,
+			type: "generated",
+			agentId,
+			chatId,
+		});
+
+		await setLastImageId(userId, agentId, chatId, newImageId);
+
+		return sendTextData({
+			res,
+			data: {
+				type: "image",
+				data: { imageUrl: imageData, imageId: newImageId, action: "image" },
+			},
+			type: "image",
+			conf: {
+				userId,
+				agentId,
+				chatId,
+				imageId: newImageId,
+			},
+			imageId: newImageId,
+		});
+	};
+
+	return {
+		sendText,
+		sendNewImage,
+	};
+};
+
+const getMaskFromReplicate = async (imageUrl, prompt) => {
+	console.log("Getting mask from Replicate with prompt:", prompt, {
+		img: imageUrl,
+	});
+
+	// Asegurarse de que la imagen es una URL o un data URL
+	if (!imageUrl.startsWith("data:image")) {
+		imageUrl = `data:image/png;base64,${imageUrl}`;
+	}
+
+	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+	try {
+		// const output = await replicate.run("cjwbw/grounded-sam:latest", {
+		const output = await replicate.run(
+			"schananas/grounded_sam:ee871c19efb1941f55f66a3d7d960428c8a5afcb77449547fe8e5a3ab9ebc21c",
+			{
+				input: {
+					image: imageUrl,
+					mask_prompt: prompt, // ejemplo: "hair", "clothing", "face"
+				},
+			},
+		);
+
+		console.log("Mask output from Replicate:", output);
+		console.log("Mask output from Replicate:", output[0].url());
+
+		for (const [index, item] of Object.entries(output)) {
+			console.log(`Output item ${index}:`, item.url());
+		}
+
+		const imageMaskBase64 = await convertMaskToPNGBase64(output[2].url());
+
+		// El output normalmente devuelve una URL con la máscara generada
+		return imageMaskBase64;
+	} catch (error) {
+		console.error("Error obteniendo máscara con Replicate:", error);
+		throw error;
+	}
+};
+
+async function convertMaskToPNGBase64(inputUrl) {
+  // Descargar imagen
+  const response = await axios.get(inputUrl, { responseType: "arraybuffer" });
+  const inputBuffer = Buffer.from(response.data, "binary");
+
+  // Procesar con Sharp
+  const outputBuffer = await sharp(inputBuffer)
+    .ensureAlpha() // Asegura canal alpha
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+    .then(({ data, info }) => {
+      const { width, height, channels } = info;
+      const rgba = Buffer.alloc(width * height * 4);
+
+      for (let i = 0; i < width * height; i++) {
+        const lum = data[i]; // gris del JPG
+        rgba[i * 4 + 0] = 0; // R
+        rgba[i * 4 + 1] = 0; // G
+        rgba[i * 4 + 2] = 0; // B
+        rgba[i * 4 + 3] = 255 - lum; // Alpha: blanco → 0, negro → 255
+      }
+
+      return sharp(rgba, { raw: { width, height, channels: 4 } }).png().toBuffer();
+    });
+
+  return outputBuffer.toString("base64");
+}
+
+
+const getImageFromGPTImage1 = async (token, prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+	try {
+		const output = await replicate.run("openai/gpt-image-1", {
+			input: {
+				prompt: prompt,
+				openai_api_key: token,
+			},
+		});
+
+		return output[0].url;
+	} catch (error) {
+		console.error("Error obteniendo imagen de Replicate:", error);
+		throw error;
+	}
+};
+
+const sendToOpenAI = (token, model, maxTokens) => {
+	const getPromptCompletionFromText = async (prompt) => {
+		try {
+			const response = await axios.post(
+				"https://api.openai.com/v1/chat/completions",
+				{
+					model: model,
+					temperature: 0.5,
+					max_tokens: maxTokens,
+					messages: [{ role: "user", content: prompt }],
+				},
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				},
+			);
+
+			return response.data.choices[0].message.content;
+		} catch (error) {
+			console.error("Error obteniendo area de máscara:", error);
+			throw error;
+		}
+	};
+
+	return {
+		getPromptCompletionFromText,
+	};
+};
+
+const saveToS3 = async (s3, conf, imageData) => {
+	try {
+		const params = {
+			Bucket: "factura-gpt",
+			Key: `images/${Date.now()}.png`,
+			Body: Buffer.from(imageData, "base64"),
+			ContentType: "image/png",
+		};
+		const response = await s3.upload(params).promise();
+		return response.Location;
+	} catch (error) {
+		console.error("Error al guardar la imagen en S3:", error);
+		throw error;
+	}
+};
 
 module.exports = {
-    meetImage
-}
+	meetImage,
+};

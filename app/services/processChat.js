@@ -22,6 +22,7 @@ const sendTextData = async ({
       appId,
       scrapId,
       replyId,
+      imageId,
       record,
       typeChat,
       selectedWorkspace
@@ -74,6 +75,7 @@ const sendTextData = async ({
         ...(threadId ? { threadId: threadId } : null),
         ...(docId ? { docId: docId } : null),
         ...(appId ? { appId: appId } : null),
+        ...(imageId ? { imageId: imageId } : null),
         ...(scrapId ? { scrapId: scrapId } : null),
         ...(replyId ? { replyId: replyId } : null),
         ...(record ? { isRecord: record } : null),
@@ -90,6 +92,8 @@ const sendTextData = async ({
         ...((type == "location") ? { isLocation: true } : {}),
         ...((type == "token") ? { isToken: true } : {}),
       };
+
+      console.log("message", message)
 
       chat.messages.push(message)
 
@@ -144,6 +148,7 @@ const sendTextData = async ({
             docId: docId,
             appId: appId,
             scrapId: scrapId,
+            imageId: imageId,
             timestamp: timestamp,
             finishedAt: new Date().toISOString(),
           },
@@ -166,7 +171,8 @@ const sendRealTime = async ({
   threadId = null,
   docId = null,
   appId = null,
-  scrapId = null
+  scrapId = null,
+  imageId = null
 }) => {
   return new Promise(async (resolve, reject) => {
 
@@ -208,7 +214,8 @@ const sendRealTime = async ({
                     threadId: threadId,
                     docId: docId,
                     appId: appId,
-                    scrapId: scrapId
+                    scrapId: scrapId,
+                    imageId: imageId
                   }
                 })
                 text += buffer
@@ -232,7 +239,9 @@ const sendRealTime = async ({
                       threadId: threadId,
                       docId: docId,
                       appId: appId,
-                      scrapId: scrapId
+                      scrapId: scrapId,
+                      imageId: imageId
+
                     }
                   })
                   text += buffer
@@ -259,7 +268,8 @@ const sendRealTime = async ({
               threadId: threadId,
               docId: docId,
               appId: appId,
-              scrapId: scrapId
+              scrapId: scrapId,
+              imageId: imageId
             }
           })
         }

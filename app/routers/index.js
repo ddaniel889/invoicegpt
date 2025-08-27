@@ -18,7 +18,6 @@ const gmailRouter = require("./gmail");
 const scrapingRouter = require("./scraping");
 const workspacesManagerRouter = require("./workspaces");
 
-
 const newsRouter = require("./news");
 const upgradeRouter = require("./upgrade");
 const kanbanRouter = require("./kanban");
