@@ -4526,7 +4526,20 @@ const updateVariableTableDataController = async (req, res) => {
 
       if(data.editParameter.hasOwnProperty("parameter")){
         const doc = await db.get(data.editParameter.parameter.rowId);
-        doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type]
+        if(data.editParameter.parameter.type === "dateAndHour"){
+          if(data.editParameter.parameter.dateAndHourRange){
+            doc[data.editParameter.parameter.name] =  data.editParameter.parameter.typeTo + " " + data.editParameter.parameter.to + " " + data.editParameter.parameter.typeFrom   + " " + data.editParameter.parameter.from
+          }else {
+            doc[data.editParameter.parameter.name] = data.editParameter.parameter.hour + " " + data.editParameter.parameter.date
+          }
+        }
+        else if(data.editParameter.parameter.type === "hour" && data.editParameter.parameter.hourRange){
+          doc[data.editParameter.parameter.name] = data.editParameter.parameter.fromHour + " " + data.editParameter.parameter.toHour
+        }
+        else{
+          doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
+        }
+        console.log("doc",doc.name)
         await db.insert(doc);
       }
 

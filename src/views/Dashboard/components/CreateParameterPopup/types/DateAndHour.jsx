@@ -222,9 +222,9 @@ const DateAndHour = ({
                     t("time"),
                     t("speed"),
                   ]}
-                  selectedOption={parameterData?.from}
+                  selectedOption={parameterData?.typeFrom}
                   setSelectedOption={(option) =>
-                    handleChange({ name: "from", newValue: option })
+                    handleChange({ name: "typeFrom", newValue: option })
                   }
                   father={"automate"}
                   placeholder={t("from")}
@@ -240,9 +240,9 @@ const DateAndHour = ({
                     t("time"),
                     t("speed"),
                   ]}
-                  selectedOption={parameterData?.to}
+                  selectedOption={parameterData?.typeTo}
                   setSelectedOption={(option) =>
-                    handleChange({ name: "to", newValue: option })
+                    handleChange({ name: "typeTo", newValue: option })
                   }
                   father={"automate"}
                   placeholder={t("to")}
@@ -348,7 +348,7 @@ const DateAndHour = ({
 
                 <div className={styles.availablesHoursInput}>
                   <Button type="white">-</Button>
-                  <input type="text" placeholder="00:00:00" />
+                  <input value={parameterData?.minValueHour} onChange={(e) => handleChange({ name: "minValueHour", newValue: e.target.value })} type="text" placeholder="00:00:00" />
                   <Button type="white">+</Button>
                 </div>
               </div>
@@ -356,7 +356,7 @@ const DateAndHour = ({
                 <span>{t("maxValue")}</span>
                 <div className={styles.availablesHoursInput}>
                   <Button type="white">-</Button>
-                  <input type="text" placeholder="00:00:00" />
+                  <input value={parameterData?.maxValueHour} onChange={(e) => handleChange({ name: "maxValueHour", newValue: e.target.value })} type="text" placeholder="00:00:00" />
                   <Button type="white">+</Button>
                 </div>
               </div>
@@ -422,11 +422,11 @@ const DateAndHour = ({
             <div className={styles.availablesDaysContainer}>
               <div>
                 <span>{t("minValue")}</span>
-                <input type="text" placeholder="YYYY-MM-DD" />
+                <input value={parameterData?.minValueDay} onChange={(e) => handleChange({ name: "minValueDay", newValue: e.target.value })} type="text" placeholder="YYYY-MM-DD" />
               </div>
               <div>
                 <span>{t("maxValue")}</span>
-                <input type="text" placeholder="YYYY-MM-DD" />
+                <input value={parameterData?.maxValueDay} onChange={(e) => handleChange({ name: "maxValueDay", newValue: e.target.value })} type="text" placeholder="YYYY-MM-DD" />
               </div>
             </div>
           </div>

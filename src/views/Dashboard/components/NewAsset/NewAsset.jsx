@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 import VariableModal from "../VariableModal/VariableModal";
-
+import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
 import AddLocation from "../AddLocation/AddLocation";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
@@ -62,6 +62,7 @@ const CheckedInput = ({
   value,
   valueChecked,
   valueCheckedName,
+  titleH5
 }) => {
   const { t } = useTranslation("Assets");
   const [isChecked, setIsChecked] = useState(valueChecked);
@@ -94,9 +95,10 @@ const CheckedInput = ({
     }, 100);
   };
   return (
-    <div className={styles.CheckedInput}>
-      {title && <p>{title}</p>}
-      <div>
+    <div className={`${styles.CheckedInput} ${titleH5 && styles.titleH5}`}>
+      {titleH5 && title && <h5>{title}</h5>}
+      { title && !titleH5 && <p>{title}</p>}
+      <div className={styles.checkboxContainer}>
         <input
           type="checkbox"
           checked={isChecked}
@@ -109,6 +111,10 @@ const CheckedInput = ({
       </div>
 
       {isChecked && (
+        <div className={styles.inputDefaultProvider}> 
+       { !value && <div className={styles.searchIconContainer}>
+          <Lupa />
+          </div>}
         <input
           type="text"
           placeholder={inputPlaceholder || t("enterAValue")}
@@ -117,13 +123,15 @@ const CheckedInput = ({
           value={value}
           onChange={(e) => setValueState(fieldName, e.target.value)}
         />
+        </div>
       )}
       {type === "supplier" && isFocused && value && (
         <ContactsPopup
           ref={contactsRef}
           handleContactClick={handleContactClick}
           setShowNewContact={setShowNewContact}
-          type="contact"
+          type="asset"
+          father={"newAsset"}
           inputValue={value}
         />
       )}
@@ -193,7 +201,7 @@ const NewProduct = ({
   const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
   const [focused2, setFocused2] = useState(false)
-
+  const [showLocation, setShowLocation] = useState(false)
   const contactsRef = useRef(null);
   const contactsRef2 = useRef(null);
   const [deleteCategory, setDeleteCategory] = useState(false)
@@ -282,7 +290,7 @@ const NewProduct = ({
   }, [showInput]);
 
   const [userData, setUserData] = useState({
-    category: t("selectAnOption"),
+    category: "",
     parameters: [],
     tags: [],
     selectedtags: [],
@@ -1253,7 +1261,7 @@ const NewProduct = ({
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
               <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
-                <div className={styles.contactinfo} style={customStyleContactinfo}>
+                {/* <div className={styles.contactinfo} style={customStyleContactinfo}>
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
 
@@ -1366,20 +1374,22 @@ const NewProduct = ({
                       )}
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 <div ref={assetRef} className={styles.sectionContact} style={customStyleSectionContact}>
-                  <h3 id="assetIdentification">{t("assetIdentification")}</h3>
+                  <h5 id="assetIdentification">{t("assetIdentification")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.label}>
                       {" "}
-                      <div>
+                        <div className={styles.row}>
                         <EditableInput
                           label={t("name")}
                           nameInput={"name"}
-                          placeholderInput={userData?.name || t("enterAName")}
+                          placeholderInput={userData?.name || t("enterANameAsset")}
+                          placeholderSpan={userData?.name || t("name")}
                           isEditing={inputsEditing.name}
                           value={userData?.name}
+                          inputVisible={true}
                           onChange={(e) => {
                             setUserData({
                               ...userData,
@@ -1394,8 +1404,30 @@ const NewProduct = ({
                           }
                           newFormat={true}
                         ></EditableInput>
+                          <EditableInput
+                          label={t("category")}
+                          nameInput={"category"}
+                          placeholderInput={userData?.category || t("otherServiceProduct")}
+                          placeholderSpan={userData?.category || t("other")}
+                          isEditing={inputsEditing.category}
+                          value={userData?.category}
+                          onChange={(e) => {
+                            setUserData({
+                              ...userData,
+                              category: e.target.value,
+                            });
+                          }}
+                          onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              category: !prev.category,
+                            }))
+                          }
+                          newFormat={true}
+                          inputVisible={true}
+                        ></EditableInput>
 
-                      </div>
+                     </div>
                     </div>
                     <div className={styles.label}>
                       <EditableInput
@@ -1405,6 +1437,8 @@ const NewProduct = ({
                         type="textarea"
                         isEditing={inputsEditing.description}
                         value={userData?.description}
+                        placeholderSpan={t("withoutDescription")}
+                        inputVisible={true}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
@@ -1423,21 +1457,48 @@ const NewProduct = ({
 
                     <div className={styles.label}>
                       <EditableInput
-                        label={"# ID"}
-                        nameInput={"code"}
+                        label={t("referenceCode")}
+                        nameInput={"referenceCode"}
                         placeholderInput={"#"}
-                        isEditing={inputsEditing.code}
-                        value={userData?.code}
+                        isEditing={inputsEditing.referenceCode}
+                        value={userData?.referenceCode}
+                        placeholderSpan={t("autogenerated")}
+                        inputVisible={true}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
-                            code: e.target.value,
+                            referenceCode: e.target.value,
                           });
                         }}
                         onClick={() =>
                           setInputsEditing((prev) => ({
                             ...prev,
-                            code: !prev.code,
+                            referenceCode: !prev.referenceCode,
+                          }))
+                        }
+                        newFormat={true}
+                      />
+                    </div>
+
+                    <div className={styles.label}>
+                      <EditableInput
+                        label={t("referenceUrl")}
+                        nameInput={"referenceUrl"}
+                        placeholderSpan={t("autogenerated")}
+                        placeholderInput={"#"}
+                        isEditing={inputsEditing.referenceUrl}
+                        value={userData?.referenceUrl}
+                        inputVisible={true}
+                        onChange={(e) => {
+                          setUserData({
+                            ...userData,
+                            referenceUrl: e.target.value,
+                          });
+                        }}
+                        onClick={() =>
+                          setInputsEditing((prev) => ({
+                            ...prev,
+                            referenceUrl: !prev.referenceUrl,
                           }))
                         }
                         newFormat={true}
@@ -1449,19 +1510,20 @@ const NewProduct = ({
                         <div className={styles.row}>
                           <CheckedInput
                             title={t("defaultProvider")}
-                            text={t("checkIfYourAreOwner")}
-                            inputPlaceholder={t("searchAndSelectSuppliers")}
+                            text={t("checkIfYouProvideThisAsset")}
+                            inputPlaceholder={ t("searchAndSelectSuppliers")}
                             type={"supplier"}
                             value={userData?.provider_default}
                             valueChecked={userData?.provider_default_checked}
                             setShowNewContact={setShowNewContact}
                             showNewContact={showNewContact}
                             setValueState={handleCheckedInputs}
+                            titleH5={true}
                             fieldName="provider_default"
                             valueCheckedName={"provider_default_checked"}
                           />
 
-                          <div className={styles.customLabel}>
+                          {/* <div className={styles.customLabel}>
                             <p>{t("storeOrWarehouse")}</p>
                             <Button
                               type="transparent"
@@ -1516,9 +1578,41 @@ const NewProduct = ({
                                 </Button>
                               </div>
                             </div>
-                          </div>
+                          </div> */}
+        <div className={styles.locationContainer}>
+                        <h5>{t("location")}</h5>
+                        <button onClick={(e) => {
+                          e.stopPropagation()
+                          e.preventDefault()
+                          setShowLocation(true)
+                        }}>
+                         {t("addLocation")}
+                        </button>
+                        <EditableInput
+                        label={t("")}
+                        nameInput={"location"}
+                        placeholderInput={t("location1")}
+                        isEditing={inputsEditing.location}
+                        value={userData?.location}
+                        pencilPetit={true}
+                        onChange={(e) => {
+                          setUserData({
+                            ...userData,
+                            location: e.target.value,
+                          });
+                        }}
+                        onClick={() =>
+                          setInputsEditing((prev) => ({
+                            ...prev,
+                            location: !prev.location,
+                          }))
+                        }
+                        newFormat={true}
+                      />
+                      </div>
                         </div>
                       </div>
+                      
                     </div>
                   </div>
                 </div>
@@ -2005,6 +2099,12 @@ const NewProduct = ({
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
+        />
+      )}
+
+      {showLocation && (
+        <Location
+          setShowLocation={setShowLocation}
         />
       )}
     </div>
