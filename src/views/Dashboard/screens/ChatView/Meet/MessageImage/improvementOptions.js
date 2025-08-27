@@ -17,7 +17,7 @@ import { ReactComponent as ScenarioIcon } from "./assets/scenarioIcon.svg";
 import { ReactComponent as Skin } from "./assets/skin.svg";
 import { ReactComponent as WeatherIcon } from "./assets/weatherIcon.svg";
 
-import { ReactComponent as Tattoos } from "./assets/tattoos.svg";
+import { ReactComponent as Abstract } from "./assets/abstract.svg";
 import { ReactComponent as AddDetails } from "./assets/addDetails.svg";
 import { ReactComponent as Adult } from "./assets/adult.svg";
 import { ReactComponent as Angry } from "./assets/angry.svg";
@@ -33,6 +33,7 @@ import { ReactComponent as ChangeLighting } from "./assets/changeLighting.svg";
 import { ReactComponent as ChangeMaterial } from "./assets/changeMaterial.svg";
 import { ReactComponent as ChangeShape } from "./assets/changeShape.svg";
 import { ReactComponent as ChangeWeather } from "./assets/changeWeather.svg";
+import { ReactComponent as Clothing } from "./assets/clothing.svg";
 import { ReactComponent as Cloudy } from "./assets/cloudy.svg";
 import { ReactComponent as ColdTone } from "./assets/coldTone.svg";
 import { ReactComponent as Colors } from "./assets/colors.svg";
@@ -71,6 +72,7 @@ import { ReactComponent as Storm } from "./assets/storm.svg";
 import { ReactComponent as Sunny } from "./assets/sunny.svg";
 import { ReactComponent as Surprised } from "./assets/surprised.svg";
 import { ReactComponent as Surreal } from "./assets/surreal.svg";
+import { ReactComponent as Tattoos } from "./assets/tattoos.svg";
 import { ReactComponent as Texture } from "./assets/texture.svg";
 import { ReactComponent as Urban } from "./assets/urban.svg";
 import { ReactComponent as WarmTone } from "./assets/warmTone.svg";
@@ -81,7 +83,7 @@ const improvementOptions = {
     label: 'Personaje',
     icon: Person,
     options: [
-      { id: 'clothes', label: 'Ropa', icon: ClothingIcon },
+      { id: 'clothes', label: 'Ropa', icon: Clothing },
       { id: 'skin', label: 'Piel', icon: Skin },
       { id: 'hair', label: 'Pelo', icon: Hair },
       { id: 'tattoos', label: 'Tatuajes', icon: Tattoos }
@@ -102,7 +104,7 @@ const improvementOptions = {
     label: 'Ropa',
     icon: ClothingIcon,
     options: [
-      { id: 'clothingType', label: 'Tipo de Ropa', icon: ClothingIcon },
+      { id: 'clothingType', label: 'Tipo de Ropa', icon: Clothing },
       { id: 'era', label: 'Época', icon: Era },
       { id: 'material', label: 'Material de la Ropa', icon: Material },
       { id: 'colors', label: 'Colores', icon: Colors }
@@ -171,7 +173,7 @@ const improvementOptions = {
       { id: 'urban', label: 'Urbano', icon: Urban },
       { id: 'natural', label: 'Natural', icon: Natural },
       { id: 'futuristic', label: 'Futurista', icon: Futuristic },
-      { id: 'abstract', label: 'Abstracto', icon: ScenarioIcon }
+      { id: 'abstract', label: 'Abstracto', icon: Abstract }
     ]
   },
   weather: {

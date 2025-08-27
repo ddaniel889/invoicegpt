@@ -14,7 +14,7 @@ import useImageChat from "./hooks/useImageChat.js";
 
 const MessageImage = ({ message, insertMessage }) => {
 	const [imageId, setImageId] = useState();
-	const { sendMessage, simpleSendTextMessage, isLoading } = useImageChat(
+	const { sendMessage, isLoading } = useImageChat(
 		insertMessage,
 		imageId,
 	);
@@ -23,7 +23,6 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [messageType, setMessageType] = useState("");
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [imageContext, setImageContext] = useState([]);
-	const [optionSelected, setOptionSelected] = useState(null);
 	const imgRef = useRef(null);
 	const [version, setVersion] = useState("");
 	const [url, setUrl] = useState(null);
@@ -58,43 +57,12 @@ const MessageImage = ({ message, insertMessage }) => {
 		sendMessage("dame opciones de mejora para esta imagen", null);
 	};
 
-	/*
-	const handleImproveClick = useCallback(() => {
-  // Mostrar el panel de análisis
-  sendMessage("Como puedo mejorar esta imagen");
-  
-  // Verificar si tenemos la información necesaria
-  if (imageId) {
-	// Crear un mensaje que el backend pueda interpretar
-	const improvementMessage = {
-	  text: `Mejora esta imagen: ${imageId}`,
-	  type: 'user',
-	  timestamp: new Date().toISOString(),
-	  isRAG: true,
-	  file: {
-		id: imageId,
-		type: 'image',
-		action: 'improve',
-		imageId: imageId
-	  },
-	  // Incluir metadatos adicionales para el backend
-	  metadata: {
-		action: 'improve_image',
-		imageId: imageId
-	  }
-	};
-    
-	// Insertar el mensaje en el chat
-	insertMessage(improvementMessage);
-  }
-}, [sendMessage, insertMessage, imageId]);
-*/
-
 	const handleDownload = () => {
 		downloadImage(url, imageFileName);
 	};
 
 	const handleEdit = (mask, option) => {
+		setIsPanelOpen(!isPanelOpen)
 		sendMessage(
 			`[edit-image] edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`,
 			null,

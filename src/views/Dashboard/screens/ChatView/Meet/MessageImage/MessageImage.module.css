@@ -474,21 +474,21 @@
 }
 
 .improveBar {
+	width: 100%;
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
 	margin-top: 8px;
-	background-color: #f8f9fa;
-	border-radius: 8px;
-	border: 1px solid #e9ecef;
 }
 
 .inproveDiv {
-	height: 2px;
-	background: rgba(0, 0, 0, 0.7);
+	height: 3px;
+	border-radius: 3px;
+	background: #444;
 	width: 100%;
+	display: inline-flex;
 }
 
 .improveButton {
@@ -498,7 +498,6 @@
 	align-items: center;
 	justify-content: center;
 	gap: 12px;
-	background: rgba(255, 255, 255, 0.95);
 	border: none;
 	color: #222;
 	padding: 8px 16px;
@@ -507,4 +506,9 @@
 	cursor: pointer;
 	backdrop-filter: blur(10px);
 	transition: all 0.2s;
+}
+
+.improveButton:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
 }
