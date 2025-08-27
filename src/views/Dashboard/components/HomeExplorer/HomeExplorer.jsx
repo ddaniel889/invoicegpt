@@ -132,7 +132,7 @@ const HomeExplorer = ({
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
-            navigate("/admin/workflow");
+            navigate("/admin/accounts");
         }
     }, {
         name: t('bots'),

@@ -13,7 +13,7 @@ import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
+// import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import KIcon from "./assets/KIcon.svg";
 import Button from "./components/Button/Button";
 
@@ -22,6 +22,7 @@ import { getStatsPolling } from "../../actions/automate";
 
 import IconProcess from "./assets/icon-process.svg";
 import IconTask from "./assets/icon-tasks.svg";
+import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import IconPerformance from "./assets/icon-performance.svg";
 
 import visa from "./assets/visaPayment.png";
@@ -428,6 +429,9 @@ const AccountsDashboard = () => {
     creditCard: <div className={styles.paymentMethodIconsContainer}>
       <img src={mastercard} alt="Mastercard" />
     </div>,
+    card: <div className={styles.paymentMethodIconsContainer}>
+      <img src={mastercard} alt="Mastercard" />
+    </div>,
     paypal: <div className={styles.paymentMethodIconsContainer}><img src={paypal} alt="Paypal" /></div>,
     gPay: <div className={styles.paymentMethodIconsContainer}><img src={gpay} alt="GPay" /></div>,
     crypto: <div className={styles.paymentMethodIconsContainer}>
@@ -523,16 +527,22 @@ const AccountsDashboard = () => {
       </td>
    
 
-      <td >
-        {" 1234"}
-        {row?.referralCode || ""}
+      <td className={styles.referralCodeCell}>
+        {row?.referralCode && (
+          <Button type="border" action={() => setSearchTerm(row?.referralCode)}>{row?.referralCode || ""} <IconUpload/></Button>
+        )}
       </td>
       <td className={styles.paymentMethodCell}>
         {(() => {
-          const defaultMethod = row?.payMethod?.find(
+          // Verificar que payMethod sea un array antes de usar métodos de array
+          if (!Array.isArray(row?.payMethod) || row.payMethod.length === 0) {
+            return null;
+          }
+
+          const defaultMethod = row.payMethod.find(
             (method) => method?.default === true
           );
-          const methodToUse = defaultMethod || row.payMethod?.[0];
+          const methodToUse = defaultMethod || row.payMethod[0];
 
           if (!methodToUse) return null;
 
