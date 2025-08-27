@@ -255,6 +255,8 @@
     "dateFilter": "Filtrar de fecha",
     "dateOrder": "Ordenar por fecha",
     "ascendant":"Ascendente",
-    "falling":"Descendente"
+    "falling":"Descendente",
+    "recommendedAgents":"Agentes Recomendados",
+    "defaultAgentAutomate":"Agente Predeterminado de Automatizaciones"
 }
 

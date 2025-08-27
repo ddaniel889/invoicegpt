@@ -196,6 +196,9 @@ Ubicación: `@/services/automate/index.js`
 3. Datos disponibles para conversación con ChatGPT
 4. Se registra la automatización para futuras ejecuciones
 
+### Agentes Recomendados
+Los agentes recomendados se identifican por el campo `recommended` establecido en `true`. Estos agentes son sugeridos por el sistema como las mejores opciones para los usuarios basándose en su rendimiento, confiabilidad y popularidad.
+
 ### 📁 actions
 La carpeta actions contiene funciones reutilizables que encapsulan operaciones asíncronas, principalmente llamados a la API del backend. Estas funciones, conocidas como thunks, se crean utilizando createAsyncThunk de Redux Toolkit.
 

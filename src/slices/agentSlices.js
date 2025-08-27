@@ -2,13 +2,15 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { 
   getAgents,
-  getAgentsByIds
+  getAgentsByIds,
+  getRecommendedAgents
 } from '../actions/agents';
 
 const agentsSlice = createSlice({
   name: 'agents',
   initialState: {
     agents: [],
+    recommendedAgents: [],
     loading: false,
     error: null,
     fatherNewAgent:'',
@@ -40,7 +42,18 @@ const agentsSlice = createSlice({
         state.loading = false;
         state.error = action.payload; 
       })
-
+      .addCase(getRecommendedAgents.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getRecommendedAgents.fulfilled, (state, action) => {
+        state.loading = false;
+        state.recommendedAgents = action.payload.agents;
+      })
+      .addCase(getRecommendedAgents.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload; 
+      })
       .addCase(getAgentsByIds.pending, (state) => {
         state.loading = true;
         state.error = null;

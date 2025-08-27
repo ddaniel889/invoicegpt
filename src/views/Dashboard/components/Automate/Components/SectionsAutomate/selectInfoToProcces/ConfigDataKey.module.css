@@ -471,14 +471,20 @@
   width: 100%;
   /* max-width: 405px; */
   justify-content: space-between;
+  margin-top: 10px;
+
 }
 
 .outputContent {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  /* gap: 10px; */
   width: 100%;
   justify-content: space-between;
+  border: 1px solid #e2f4f0;
+  >div{
+    border: 1px solid #e2f4f0;
+  }
 }
 
 .deleteButtonContainer {
@@ -522,14 +528,27 @@
     border: none;
   }
 }
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--db-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
 
 .headerSelectedAutomate{
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 16px;
   >div{
     display: flex;
     align-items: center;
+    gap: 5px;
   }
 }
 .labelsContainer {
@@ -578,4 +597,29 @@
   cursor: pointer;
 }
 
+/* Estilos para el texto informativo */
+.infoText {
+  font-size: 12px;
+  color: #717171;
+  margin: 8px 0;
+  font-style: italic;
+  text-align: center;
+  background: #f8f9fa;
+  padding: 8px;
+  border-radius: 4px;
+  border-left: 3px solid #00d4aa;
+}
 
+
+.automateOutputInfo{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  p{
+    margin: 0;
+  }
+  .dateAutomate{
+    font-size: 13px;
+    color: #717171;
+  }
+}
