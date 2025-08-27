@@ -97,13 +97,15 @@ import { languageFlags } from "../../../../utils/flags.js";
 import { apiUrl } from "../../../../apiBackend.js";
 import { getAgents } from "../../../../actions/agents.js";
 
-
 import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
-
 
 import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
 export const ChatBody = ({
+  typingUsers,
+  setTypingUsers,
+  emitTyping,
+
   insertMessage,
   scrap,
   setScrap,
@@ -423,8 +425,8 @@ export const ChatBody = ({
   };
 
   const calculatePopupPosition = () => {
-    const containerWidth = 300; 
-    const popupWidth = 200; 
+    const containerWidth = 300;
+    const popupWidth = 200;
     const windowWidth = window.innerWidth;
     const element = contactsRef.current;
 
@@ -2926,7 +2928,7 @@ export const ChatBody = ({
                                         message={message}
                                         messageContainerRef={messageContainerRef}
                                       />
-                             
+
                                     </>
                                   ) : message.isAutomate ? (
                                     <Meet
@@ -3180,7 +3182,7 @@ export const ChatBody = ({
                 }}
               >
 
-              
+
                 {inputValue && (
                   <div
                     style={{
@@ -3282,6 +3284,18 @@ export const ChatBody = ({
                     />
                   </div>
                 )}
+{/* 
+typingUsers.length > 0
+                      ? `${typingUsers.join(', ')} ${typingUsers.length === 1 ? t('isTyping') : t('areTyping')}`
+                      : selectedAgent
+                        ? t("talkWith") + " " + selectedAgent?.name
+                        : t("talkToFacturaGPT") */}
+
+                        {typingUsers.length > 0
+                          ? `${typingUsers.join(', ')} ${typingUsers.length === 1 ? t('isTyping') : t('areTyping')}`
+                          : selectedAgent
+                            ? t("talkWith") + " " + selectedAgent?.name
+                            : t("talkToFacturaGPT")}
 
                 <textarea
                   ref={textareaRef}
@@ -3301,6 +3315,7 @@ export const ChatBody = ({
                   onChange={(e) => {
                     setInputValue(e.target.value);
                     setShowInfoMessage(false);
+                    emitTyping();
 
                     if (!isNavigatingHistory) {
                       setHistoryIndex(messageHistory.length);
@@ -3443,7 +3458,7 @@ export const ChatBody = ({
                         </button>
 
 
-                      
+
 
                       </>
                     )}
@@ -4032,6 +4047,36 @@ const ChatView = ({ typeChat }) => {
           return newMessages;
         });
 
+        // Emit WS message with dedupe id
+        try {
+          const userStr = localStorage.getItem('user');
+          const user = userStr ? JSON.parse(userStr) : {};
+          const userId = user?.id || user?._id || user?.userId || undefined;
+          const userName = user?.name || user?.username || user?.email || 'Usuario';
+          const messageId = uuidv4();
+          if (timestamp) {
+            wsMessageIdsRef.current.add(messageId);
+            ws && wsConnected && chatId && ws.send(JSON.stringify({
+              type: 'message',
+              roomId: chatId,
+              userId,
+              userName,
+              messageId,
+              payload: {
+                text: text || "",
+                type: type || "me",
+                agent: agentName,
+                fileName: file?.name,
+                fileType: file?.type,
+                timestamp: timestamp,
+                ...(isRAG && { isRAG: isRAG }),
+                ...(showReply.timestamp && { replyId: showReply }),
+                ...(record && { isRecord: record }),
+              }
+            }));
+          }
+        } catch (e) {}
+
         setInputValue("");
 
         setTimeout(() => {
@@ -4348,34 +4393,32 @@ const ChatView = ({ typeChat }) => {
     } else if (action.id == 5) {
     } else if (action.id == 6) {
       navigate(`/admin/help`);
-    } else if (action.id !== 0) {
+    } else if (action.file) {
 
-      if (action.file?.name) {
-        setMessages((prevMessages) => {
+      setMessages((prevMessages) => {
 
-          return [
-            ...prevMessages, {
-              type: "me",
-              fileName: action.file.name,
-              text: {
-              },
-            }, {
-              type: "bot",
-              text: {
-                text: `${action.file.name} se ha procesado correctamente`,
-                data: action.file.content || []
-              },
-              isTable: true,
-            }]
-        });
-      } else {
-        handleSendMessage({
-          text: action.text,
-          agentName: selectedAgent?.name,
-          agentId: selectedAgent?._id,
-          file: action.file
-        });
-      }
+        return [
+          ...prevMessages, {
+            type: "me",
+            fileName: action.file.name,
+            text: {
+            },
+          }, {
+            type: "bot",
+            text: {
+              text: `${action.file.name} se ha procesado correctamente`,
+              data: action.file.content || []
+            },
+            isTable: true,
+          }]
+      });
+    } else {
+      handleSendMessage({
+        text: action.text,
+        agentName: selectedAgent?.name,
+        agentId: selectedAgent?._id,
+        file: action.file
+      });
     }
 
     if (action.type === 'scraping_execute') {
@@ -4430,6 +4473,184 @@ const ChatView = ({ typeChat }) => {
   }
 
   const [inputValueBackup, setInputValueBackup] = useState("")
+
+
+  const [ws, setWs] = useState(null);
+  const [wsConnected, setWsConnected] = useState(false);
+  const [wsError, setWsError] = useState(null);
+  const [wsMessages, setWsMessages] = useState([]);
+
+  // WebSocket collaboration state
+  const wsMessageIdsRef = useRef(new Set());
+  const typingUsersMapRef = useRef(new Map());
+  const [typingUsers, setTypingUsers] = useState([]);
+  const isTypingRef = useRef(false);
+  const typingTimeoutRef = useRef(null);
+  const currentRoomIdRef = useRef(null);
+  const isApplyingRemoteUpdateRef = useRef(false);
+
+  const MAX_CLIENT_SEEN = 2000;
+  const rememberMessageId = (messageId) => {
+    const set = wsMessageIdsRef.current;
+    set.add(messageId);
+    if (set.size > MAX_CLIENT_SEEN) {
+      const trimmed = Array.from(set).slice(Math.floor(MAX_CLIENT_SEEN / 2));
+      wsMessageIdsRef.current = new Set(trimmed);
+    }
+  };
+
+  const emitStopTyping = () => {
+    if (!ws || !wsConnected || !chatId) return;
+    try {
+      const userStr = localStorage.getItem('user');
+      const user = userStr ? JSON.parse(userStr) : {};
+      const userId = user?.id || user?._id || user?.userId || undefined;
+      const userName = user?.name || user?.username || user?.email || 'Usuario';
+      ws.send(JSON.stringify({ type: 'stop_typing', roomId: chatId, userId, userName }));
+    } catch (e) {}
+  };
+
+  const emitBotUpdate = (payload) => {
+    if (!ws || !wsConnected || !chatId) return;
+    if (isApplyingRemoteUpdateRef.current) return;
+    try {
+      ws.send(JSON.stringify({ type: 'bot_update', roomId: chatId, payload }));
+    } catch (e) {}
+  };
+
+
+
+  useEffect(() => {
+    const socket = new WebSocket("wss://facturagpt.com/ws");
+    setWs(socket);
+
+    socket.onmessage = (event) => {
+      let data = null;
+      try { data = JSON.parse(event.data); } catch (e) { return; }
+      if (!data || !data.type) return;
+
+      if (data.type === 'typing' || data.type === 'stop_typing') {
+        const { userId: tUserId, userName: tUserName } = data;
+        const map = typingUsersMapRef.current;
+        if (data.type === 'typing') {
+          map.set(tUserId || tUserName || 'anon', tUserName || 'Usuario');
+        } else {
+          map.delete(tUserId || tUserName || 'anon');
+        }
+        setTypingUsers(Array.from(map.values()));
+        return;
+      }
+
+      if (data.type === 'message') {
+        const { messageId, payload } = data;
+        if (messageId && wsMessageIdsRef.current.has(messageId)) return;
+        if (messageId) rememberMessageId(messageId);
+        if (!payload) return;
+        const incomingTimestamp = payload?.timestamp;
+        setMessages(prev => {
+          if (incomingTimestamp && prev.some(m => m.timestamp === incomingTimestamp)) {
+            return prev;
+          }
+          const next = [...prev, payload];
+          emitBotUpdate(payload);
+          return next;
+        });
+        return;
+      }
+
+      if (data.type === 'bot_update') {
+        const { payload } = data;
+        if (!payload) return;
+        // Avoid rebroadcast loops
+        isApplyingRemoteUpdateRef.current = true;
+        setMessages(prev => {
+          const idx = payload?.timestamp ? prev.findIndex(m => m.timestamp === payload.timestamp) : -1;
+          if (idx >= 0) {
+            const copy = [...prev];
+            copy[idx] = { ...copy[idx], ...payload };
+            return copy;
+          }
+          return [...prev, payload];
+        });
+        // Let the state settle
+        setTimeout(() => { isApplyingRemoteUpdateRef.current = false; }, 0);
+        return;
+      }
+    };
+
+    socket.onopen = () => {
+      setWsConnected(true);
+      setWsError(null);
+      console.log('🔴 WebSocket connection opened');
+      // Join current room if available
+      try {
+        const userStr = localStorage.getItem('user');
+        const user = userStr ? JSON.parse(userStr) : {};
+        const userId = user?.id || user?._id || user?.userId || undefined;
+        const userName = user?.name || user?.username || user?.email || 'Usuario';
+        if (chatId) {
+          currentRoomIdRef.current = chatId;
+          socket.send(JSON.stringify({ type: 'join', roomId: chatId, userId, userName }));
+        }
+      } catch (e) {}
+    };
+
+    socket.onerror = (error) => {
+      setWsConnected(false);
+      setWsError(error);
+      console.error('WebSocket error:', error);
+    };
+
+    socket.onclose = () => {
+      setWsConnected(false);
+      console.log('WebSocket connection closed');
+    };
+
+    return () => socket.close();
+  }, []);
+
+  // Join room when chatId changes
+  useEffect(() => {
+    if (!ws || !wsConnected || !chatId) return;
+    if (currentRoomIdRef.current === chatId) return;
+    try {
+      const userStr = localStorage.getItem('user');
+      const user = userStr ? JSON.parse(userStr) : {};
+      const userId = user?.id || user?._id || user?.userId || undefined;
+      const userName = user?.name || user?.username || user?.email || 'Usuario';
+      currentRoomIdRef.current = chatId;
+      ws.send(JSON.stringify({ type: 'join', roomId: chatId, userId, userName }));
+    } catch (e) {}
+  }, [ws, wsConnected, chatId]);
+
+  const emitTyping = () => {
+    if (!ws || !wsConnected || !chatId) return;
+    if (!isTypingRef.current) {
+      isTypingRef.current = true;
+      try {
+        const userStr = localStorage.getItem('user');
+        const user = userStr ? JSON.parse(userStr) : {};
+        const userId = user?.id || user?._id || user?.userId || undefined;
+        const userName = user?.name || user?.username || user?.email || 'Usuario';
+        ws.send(JSON.stringify({ type: 'typing', roomId: chatId, userId, userName }));
+      } catch (e) {}
+    }
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      isTypingRef.current = false;
+      try {
+        const userStr = localStorage.getItem('user');
+        const user = userStr ? JSON.parse(userStr) : {};
+        const userId = user?.id || user?._id || user?.userId || undefined;
+        const userName = user?.name || user?.username || user?.email || 'Usuario';
+        ws && wsConnected && ws.send(JSON.stringify({ type: 'stop_typing', roomId: chatId, userId, userName }));
+      } catch (e) {}
+    }, 1500);
+  };
+
+
+
+
 
   useEffect(() => {
     if (inputValueBackup.length > inputValue.length) {
@@ -4639,6 +4860,10 @@ const ChatView = ({ typeChat }) => {
 
       <div className={lastMessageScrapId ? styles.chatMainWithRightPanel : styles.chatMainFullWidth}>
         <ChatBody
+          typingUsers={typingUsers} 
+          setTypingUsers={setTypingUsers}
+          emitTyping={emitTyping}
+          
           insertMessage={insertMessage}
           scrap={scrap}
           setScrap={setScrap}

@@ -8,7 +8,9 @@ import DeleteButton from '../../DeleteButton/DeleteButton'
 import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
 
 const Currency = ({ parameterData, handleChange }) => {
+
   const [t] = useTranslation("Contacts");
+
 
   const [showSelector, setShowSelector] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState(parameterData?.defaultCurrency || "");
@@ -73,6 +75,7 @@ const Currency = ({ parameterData, handleChange }) => {
       
       {parameterData.mode !== "basic" && (
         <div>
+
           {(() => {
             let selectedCurrenciesArray = [];
             if (Array.isArray(parameterData?.currenciesAvailable)) {
@@ -137,6 +140,7 @@ const Currency = ({ parameterData, handleChange }) => {
                   </div>
                 )}
 
+
                 <div className={styles.addCurrencyContainer}>
                   <Button
                     type="white"
@@ -167,13 +171,67 @@ const Currency = ({ parameterData, handleChange }) => {
                     </div>
                   )}
                 </div>
+
               </div>
             );
           })()}
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default Currency
+export default Currency;
+
+
+//   <div className={styles.addCurrencyContainer}>
+//   <Button
+//         type="white"
+//         headerStyle={{ borderRadius: "999px" }}
+//         action={() => setShowSelector((prev) => !prev)}
+//       >
+//         {t("addCurrency")}
+//       </Button>
+
+
+//                 <div className={styles.addCurrencyContainer}>
+//                   <Button
+//                     type="white"
+//                     headerStyle={{ borderRadius: "999px" }}
+//                     action={() => setShowSelector((prev) => !prev)}
+//                   >
+//                     {t("addBadge")}
+//                   </Button>
+
+//                   {showSelector && (
+//                     <div className={styles.addCurrencyDropdown}>
+//                       <CustomDropdown
+//                         options={currenciesOptions.map(
+//                           (currency) =>
+//                             `${currency.name} (${currency.symbol}) ${currency.code}`
+//                         )}
+//                         setSelectedOption={(option) => setSelectedOption(option)}
+//                         selectedOption={selectedOption}
+//                         father="automate"
+//                       />
+
+//                       <button
+
+//                         onClick={handleAddCurrency}
+//                         disabled={!selectedOption}
+//                       >
+//                         {t("add")}
+//                       </button>
+//                     </div>
+//                   )}
+//                 </div>
+//               </div>
+//             );
+//           })()}
+//         </div>
+//       )}
+//     </div>
+//   )
+// }
+
+// export default Currency

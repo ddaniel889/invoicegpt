@@ -23,6 +23,60 @@ const fs = require("fs");
 require("dotenv").config();
 
 
+
+const serverws = http.createServer(app);
+const WebSocket = require("ws");
+const wss = new WebSocket.Server({ server: serverws }); // WebSocket server
+
+// --- WebSocket rooms and events protocol ---
+// roomId -> Set<ws>
+const wsRooms = new Map();
+// ws -> { userId, userName, rooms: Set<string> }
+const wsClientState = new WeakMap();
+// roomId -> Set<messageId> for basic dedup (bounded)
+const roomSeenMessageIds = new Map();
+
+const MAX_SEEN_IDS_PER_ROOM = 2000;
+
+function getOrCreateRoom(roomId) {
+  if (!wsRooms.has(roomId)) wsRooms.set(roomId, new Set());
+  return wsRooms.get(roomId);
+}
+
+function trackSeenMessage(roomId, messageId) {
+  if (!roomSeenMessageIds.has(roomId)) roomSeenMessageIds.set(roomId, new Set());
+  const set = roomSeenMessageIds.get(roomId);
+  set.add(messageId);
+  if (set.size > MAX_SEEN_IDS_PER_ROOM) {
+    // crude bound: clear half by recreating from last half of entries
+    const trimmed = Array.from(set).slice(Math.floor(MAX_SEEN_IDS_PER_ROOM / 2));
+    roomSeenMessageIds.set(roomId, new Set(trimmed));
+  }
+}
+
+function hasSeenMessage(roomId, messageId) {
+  const set = roomSeenMessageIds.get(roomId);
+  return !!(set && set.has(messageId));
+}
+
+function safeJsonParse(str) {
+  try { return JSON.parse(str); } catch { return null; }
+}
+
+function broadcastToRoom(roomId, data, exceptWs) {
+  const room = wsRooms.get(roomId);
+  if (!room) return;
+  const payload = JSON.stringify(data);
+  room.forEach(client => {
+    if (client !== exceptWs && client.readyState === WebSocket.OPEN) {
+      client.send(payload);
+    }
+  });
+}
+
+
+
+
 app.use(cors());
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -41,6 +95,7 @@ app.use((req, res, next) => {
   }
   next();
 });
+
 
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({ limit: "500mb", extended: true }));
@@ -407,13 +462,112 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
 
 
 
+
+
+/* */
+
+wss.on("connection", (ws) => {
+  console.log("Cliente conectado");
+
+  wsClientState.set(ws, { userId: null, userName: null, rooms: new Set() });
+
+  ws.on("message", (raw) => {
+    const text = raw.toString();
+    const data = safeJsonParse(text);
+
+    if (!data || typeof data !== "object" || !data.type) {
+      // Fallback: echo for non-JSON legacy messages
+      return;
+    }
+
+    const { type, roomId, userId, userName, messageId, payload } = data;
+    const state = wsClientState.get(ws);
+
+    if (type === "join") {
+      if (!roomId) return;
+      const room = getOrCreateRoom(roomId);
+      room.add(ws);
+      state.rooms.add(roomId);
+      state.userId = userId || state.userId;
+      state.userName = userName || state.userName;
+      // Ack join
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "joined", roomId }));
+      }
+      return;
+    }
+
+    if (type === "typing" || type === "stop_typing") {
+      if (!roomId) return;
+      // Broadcast typing state to room without echoing back to sender
+      broadcastToRoom(roomId, {
+        type,
+        roomId,
+        userId: userId || state.userId,
+        userName: userName || state.userName,
+        at: Date.now(),
+      }, ws);
+      return;
+    }
+
+    if (type === "message") {
+      if (!roomId || !messageId) return;
+      if (hasSeenMessage(roomId, messageId)) return; // dedupe
+      trackSeenMessage(roomId, messageId);
+
+      const enriched = {
+        type: "message",
+        roomId,
+        userId: userId || state.userId,
+        userName: userName || state.userName,
+        messageId,
+        serverTimestamp: Date.now(),
+        payload,
+      };
+      // Broadcast to all (including sender's other sessions, but not this ws)
+      broadcastToRoom(roomId, enriched, ws);
+      return;
+    }
+
+    if (type === "bot_update") {
+      if (!roomId || !payload) return;
+      // payload should contain an identifier to dedupe on client (e.g., timestamp)
+      broadcastToRoom(roomId, {
+        type: "bot_update",
+        roomId,
+        payload,
+        at: Date.now(),
+      }, ws);
+      return;
+    }
+  });
+
+  ws.on("close", () => {
+    const state = wsClientState.get(ws);
+    if (state) {
+      state.rooms.forEach((roomId) => {
+        const room = wsRooms.get(roomId);
+        if (room) {
+          room.delete(ws);
+          if (room.size === 0) wsRooms.delete(roomId);
+        }
+      });
+    }
+    wsClientState.delete(ws);
+    console.log("Cliente desconectado");
+  });
+});
+
+
+
+
+serverws.listen(3004, () => {
+  console.log("WebSocket server is running on port 3004");
+});
+
 const PORT = 3006;
 server.listen(PORT, () => {
-
   const isProduction = process.argv.includes('-pro');
-
-
-
   if (true) {
     
   }

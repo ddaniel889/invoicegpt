@@ -1,6 +1,8 @@
 .HelpPage {
   background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
-
+  display: flex;
+  flex-direction: column;
+  padding: 50px 20px;
 
   .HelpPageBody {
     gap: 20px;
@@ -53,8 +55,8 @@
           display: inline-flex;
           gap: 5px;
 
-          
-          button{
+
+          button {
             border: none;
             border-radius: 8px;
             padding: 2px 10px;
@@ -62,7 +64,8 @@
 
             &.deleteButton {
               background-color: #dc3545;
-              color: white;  
+              color: white;
+
               &:hover {
                 background-color: #c82333;
               }
@@ -70,7 +73,8 @@
 
             &.addButton {
               background-color: var(--f5-background);
-              color:var(--black);
+              color: var(--black);
+
               &:hover {
                 background-color: #e9ecef;
               }
@@ -276,7 +280,7 @@
 
       &:disabled {
         background-color: var(--f5-background);
-        color:var(--black);
+        color: var(--black);
         cursor: not-allowed;
       }
     }
@@ -296,7 +300,7 @@
     display: flex;
     flex-direction: column;
 
-  
+
   }
 
   .formGroup {
@@ -361,7 +365,7 @@
       align-items: center;
       justify-content: center;
       min-width: 30px;
-      color:var(--black);
+      color: var(--black);
 
       &:hover {
         background: #e9ecef;
@@ -493,6 +497,7 @@
     display: flex;
     gap: 10px;
     justify-content: flex-end;
+    margin-top: -60px;
     margin-bottom: 10px;
 
     button {
@@ -646,8 +651,332 @@
     height: unset;
     flex-direction: column-reverse;
   }
-  .recomendQuestions{
+
+  .recomendQuestions {
     top: unset !important;
     max-height: unset !important;
+  }
+}
+
+
+
+
+/* Upgrade Page */
+
+.upgradePageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  /* border-bottom: 1px solid #D9D9E3; */
+  gap: 10px;
+
+  .upgradePageHeaderItem {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: var(--f5-background);
+    padding: 10px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 200px;
+    box-sizing: border-box;
+
+    b {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1F1F1F;
+    }
+
+    span {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--8c9caf-border);
+    }
+
+    &:last-child {
+      padding: 0px;
+      background: transparent;
+    }
+
+    button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      background: red;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+  }
+
+}
+
+.upgradePageHeaderInfo {
+  display: flex;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #D9D9E3;
+  gap: 20px;
+
+  .upgradePageHeaderInfoIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    background-color: var(--f5-background);
+
+    svg {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .upgradePageHeaderInfoText {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    b {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1F1F1F;
+    }
+
+    p {
+      font-size: 15px;
+      font-weight: 400;
+      color: #1F1F1F;
+      margin: 0px;
+    }
+  }
+}
+
+.upgradeItems {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  margin: 0px;
+  list-style: none;
+
+  .upgradeItem {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--db-background);
+    padding: 10px;
+    border-radius: 10px;
+    position: relative;
+
+    &.active {
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0px;
+        left: -14px;
+        width: 6px;
+        height: 100%;
+        background: var(--3cb077-background);
+        border-radius: 10px;
+      }
+    }
+
+    .upgradeItemHeader {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 26px;
+
+      .upgradeItemHeaderLeft {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        b {
+          font-size: 18px;
+          line-height: 24px;
+          font-weight: 600;
+          color: #1F1F1F;
+        }
+
+        .upgradeItemHeaderLeftTags {
+          display: flex;
+          gap: 10px;
+
+          label {
+            margin: 0px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: none;
+            background-color: var(--f5-background);
+            color: #1F1F1F;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+
+            &:hover {
+              background-color: #e9ecef;
+            }
+          }
+        }
+
+        p {
+          font-size: 16px;
+          line-height: 20px;
+          font-weight: 400;
+          color: #1F1F1F;
+          margin: 0px;
+        }
+
+        .upgradeItemHeaderLeftInfo {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          align-items: center;
+          margin-bottom: 10px;
+
+          button {
+            padding: 8px 11px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--_18181b-color);
+            color: var(--white-color);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+
+            &:hover {
+              background-color: #e9ecef;
+            }
+          }
+
+          span {
+            font-size: 12px;
+            font-weight: 400;
+            color: #1F1F1F;
+          }
+        }
+      }
+
+      .upgradeItemHeaderRight {
+        display: flex;
+        gap: 10px;
+
+        button {
+          border-radius: 5px;
+          border: none;
+          background-color: var(--f5-background);
+          color: #1F1F1F;
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 500;
+          transition: background-color 0.2s;
+          height: 22px;
+          width: 22px;
+
+          &:hover {
+            background-color: #e9ecef;
+          }
+
+          &:active {
+            background-color: #dee2e6;
+          }
+        }
+
+      }
+    }
+
+    .upgradeItemContent {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0px;
+      margin: 0px;
+      list-style: none;
+
+      li {
+        font-size: 12px;
+        font-weight: 400;
+        color: #1F1F1F;
+      }
+    }
+
+    .upgradeItemButton {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: -40px;
+      margin-bottom: 10px;
+
+      button {
+        width: 25px;
+        height: 40px;
+        min-width: 33px;
+        min-height: 40px;
+        border-radius: 50%;
+        background-color: var(--f5-background);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+
+    .upgradeItemReactions {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 16px;
+
+      button {
+        padding: 5px 10px;
+        border-radius: 5px;
+        border: none;
+        background-color: var(--f5-background);
+        color: #1F1F1F;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+
+
+        &:hover {
+          background-color: #e9ecef;
+        }
+
+        &:active {
+          background-color: #dee2e6;
+        }
+      }
+
+      ul {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+        list-style: none;
+
+        li {
+          font-size: 12px;
+          font-weight: 400;
+          color: #1F1F1F;
+        }
+      }
+    }
   }
 }
