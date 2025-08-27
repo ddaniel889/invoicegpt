@@ -2,6 +2,7 @@ const Replicate = require("replicate");
 const axios = require("axios");
 const { sendTextData } = require("../processChat.js");
 const { v4: uuidv4 } = require("uuid");
+const sharp = require("sharp");
 
 const REPLICATE_TOKEN = "r8_dEIGiQ2UMjKzi9OhD9DH1NG38PnMnvw0ZoGdB";
 const REMBG_API = "http://localhost:7000/api/remove";
@@ -126,8 +127,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			switch (type) {
 				case "image":
-				case "image-generate": // TODO: eliminar este case combinado cuando tengamos acceso a image-1
-				// Por ahora ambos llaman a generateNewImage
+				case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 				{
 					return await generateNewImage({
 						token,
@@ -725,25 +725,76 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 };
 
 const getMaskFromReplicate = async (imageUrl, prompt) => {
+	console.log("Getting mask from Replicate with prompt:", prompt, {
+		img: imageUrl,
+	});
+
+	// Asegurarse de que la imagen es una URL o un data URL
+	if (!imageUrl.startsWith("data:image")) {
+		imageUrl = `data:image/png;base64,${imageUrl}`;
+	}
+
 	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
 	const replicate = new Replicate({
 		auth: replicate_token,
 	});
 	try {
-		const output = await replicate.run("cjwbw/grounded-sam:latest", {
-			input: {
-				image: imageUrl,
-				text_prompt: prompt, // ejemplo: "hair", "clothing", "face"
+		// const output = await replicate.run("cjwbw/grounded-sam:latest", {
+		const output = await replicate.run(
+			"schananas/grounded_sam:ee871c19efb1941f55f66a3d7d960428c8a5afcb77449547fe8e5a3ab9ebc21c",
+			{
+				input: {
+					image: imageUrl,
+					mask_prompt: prompt, // ejemplo: "hair", "clothing", "face"
+				},
 			},
-		});
+		);
+
+		console.log("Mask output from Replicate:", output);
+		console.log("Mask output from Replicate:", output[0].url());
+
+		for (const [index, item] of Object.entries(output)) {
+			console.log(`Output item ${index}:`, item.url());
+		}
+
+		const imageMaskBase64 = await convertMaskToPNGBase64(output[2].url());
 
 		// El output normalmente devuelve una URL con la máscara generada
-		return output;
+		return imageMaskBase64;
 	} catch (error) {
 		console.error("Error obteniendo máscara con Replicate:", error);
 		throw error;
 	}
 };
+
+async function convertMaskToPNGBase64(inputUrl) {
+  // Descargar imagen
+  const response = await axios.get(inputUrl, { responseType: "arraybuffer" });
+  const inputBuffer = Buffer.from(response.data, "binary");
+
+  // Procesar con Sharp
+  const outputBuffer = await sharp(inputBuffer)
+    .ensureAlpha() // Asegura canal alpha
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+    .then(({ data, info }) => {
+      const { width, height, channels } = info;
+      const rgba = Buffer.alloc(width * height * 4);
+
+      for (let i = 0; i < width * height; i++) {
+        const lum = data[i]; // gris del JPG
+        rgba[i * 4 + 0] = 0; // R
+        rgba[i * 4 + 1] = 0; // G
+        rgba[i * 4 + 2] = 0; // B
+        rgba[i * 4 + 3] = 255 - lum; // Alpha: blanco → 0, negro → 255
+      }
+
+      return sharp(rgba, { raw: { width, height, channels: 4 } }).png().toBuffer();
+    });
+
+  return outputBuffer.toString("base64");
+}
+
 
 const getImageFromGPTImage1 = async (token, prompt) => {
 	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
