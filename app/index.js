@@ -475,12 +475,14 @@ wss.on("connection", (ws) => {
     const text = raw.toString();
     const data = safeJsonParse(text);
 
+    console.log('data', data);
+
     if (!data || typeof data !== "object" || !data.type) {
       // Fallback: echo for non-JSON legacy messages
       return;
     }
 
-    const { type, roomId, userId, userName, messageId, payload } = data;
+    const { type, roomId, user, messageId, payload } = data;
     const state = wsClientState.get(ws);
 
     if (type === "join") {
@@ -488,8 +490,8 @@ wss.on("connection", (ws) => {
       const room = getOrCreateRoom(roomId);
       room.add(ws);
       state.rooms.add(roomId);
-      state.userId = userId || state.userId;
-      state.userName = userName || state.userName;
+      state.userId = user.id || state.userId;
+      state.userName = user.name || state.userName;
       // Ack join
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "joined", roomId }));
@@ -503,8 +505,8 @@ wss.on("connection", (ws) => {
       broadcastToRoom(roomId, {
         type,
         roomId,
-        userId: userId || state.userId,
-        userName: userName || state.userName,
+        userId: user.id || state.userId,
+        userName: user.name || state.userName,
         at: Date.now(),
       }, ws);
       return;
@@ -518,8 +520,8 @@ wss.on("connection", (ws) => {
       const enriched = {
         type: "message",
         roomId,
-        userId: userId || state.userId,
-        userName: userName || state.userName,
+        userId: user.id || state.userId,
+        userName: user.name || state.userName,
         messageId,
         serverTimestamp: Date.now(),
         payload,
