@@ -1026,6 +1026,7 @@
 }
 
 .NavarSearchExpand {
+  position: relative;
   .NavarSearchExpandInput {
     display: flex;
     align-items: center;
@@ -1088,8 +1089,8 @@
     border-radius: 8px;
     box-shadow: 0px 2px 12px -10px black;
     position: absolute;
-    right: 410px;
-    width: 100%;
+    right: -41px;
+    width: 140%;
     max-width: 420px;
     max-height: 80vh;
     overflow-y: auto;

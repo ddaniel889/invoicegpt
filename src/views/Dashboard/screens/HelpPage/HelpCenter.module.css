@@ -170,9 +170,9 @@
 .SteepCategory p, span, li, td, th{
   font-size: 13px;
 }
-.cardContent p, .cardContent span{
+.cardContent p, .cardContent span, .cardContent li{
 
-    color: #669C8D;
+    color: #669C8D !important;
     margin: 0;
 }
 .cardContent a{
@@ -268,11 +268,17 @@
     height: 40px;
   }
 }
+.buttomBackground{
+  background-color: white;
+  border-radius: 20px;
+  padding: 8px;
+}
 /* Contenedor para permitir border-radius si es necesario */
 .tableWrapper {
   overflow: hidden;
   border-radius: 10px;
   width: 100%;
+  margin-bottom: 10px;
 }
 
 /* Estilo base de la tabla */
