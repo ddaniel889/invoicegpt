@@ -31,7 +31,7 @@ const DetailsBillLabel = ({
       ...Array.isArray(prev) ? prev : [],
       {
         _id: uuidv4(),
-        email: "",
+        address: "",
         zipCode: "",
         population: "",
         province: "",
@@ -51,7 +51,7 @@ const DetailsBillLabel = ({
 
   const [selectedBillIndex, setSelectedBillIndex] = useState(null);
   const [currentBill, setCurrentBill] = useState({
-    email: "",
+    address: "",
     zipCode: "",
     population: "",
     province: "",
@@ -121,7 +121,7 @@ const DetailsBillLabel = ({
                   >
                     <div className={styles.info}>
                       <p>
-                        <span> {bill.email || t("address")},</span>
+                        <span> {bill.address || t("address")},</span>
                         <span> {bill.population || t("population")},</span>
                         <span> {bill.province || t("province")},</span>
                         <span>{bill.zipCode || t("zipCode")},</span>
@@ -145,7 +145,8 @@ const DetailsBillLabel = ({
                   </div>
                   {selectedBillIndex === index && (
                     <DetailsBillInputs
-                    email={currentBill.email || ""}
+                    type="bill"
+                    address={currentBill.address || ""}
                       population={currentBill.population || ""}
                       province={currentBill.province || ""}
                       zipCode={currentBill.zipCode || ""}

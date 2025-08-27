@@ -991,3 +991,16 @@ input:checked+.slider:before {
 .failed{
   color: rgb(197, 34, 31);
 }
+
+.referralCodeCell{
+  button{
+    color: #666666;
+    font-size: 12px;
+  }
+  svg{
+    color: #0E1318;
+    fill: #0E1318;
+    height: 12px;
+    width: 12px;
+  }
+}

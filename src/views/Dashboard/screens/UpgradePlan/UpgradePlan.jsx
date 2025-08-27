@@ -35,6 +35,7 @@ import {
 import { loadStripe } from "@stripe/stripe-js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { handleSaveUpgrade } from "../../../../utils/createPaymethod";
 
 const UpgradePlanModal = ({
   user,
@@ -74,63 +75,63 @@ const UpgradePlanModal = ({
   }, [user]);
   const [message, setMessage] = useState("");
 
-  const handleSaveUpgrade = async () => {
-    alert(1)
-    const { paymentMethod } = await stripe.createPaymentMethod({
-      type: 'card',
-      card: elements.getElement(CardNumberElement),
-      billing_details: {
-        email: billingDetails.email,
-        address: {
-          country: billingDetails.country,
-          postal_code: billingDetails.zipCode
-        }
-      }
-    });
+  // const handleSaveUpgrade = async () => {
+  //   alert(1)
+  //   const { paymentMethod } = await stripe.createPaymentMethod({
+  //     type: 'card',
+  //     card: elements.getElement(CardNumberElement),
+  //     billing_details: {
+  //       email: billingDetails.email,
+  //       address: {
+  //         country: billingDetails.country,
+  //         postal_code: billingDetails.zipCode
+  //       }
+  //     }
+  //   });
 
 
-    if (paymentMethod) {
+  //   if (paymentMethod) {
 
-      const userDataToSave = {
-        payMethod: [
-          ...(user.payMethod || []),
-          {
-            id: paymentMethod?.id,
-            brand: paymentMethod?.card?.brand,
-            last4: paymentMethod?.card?.last4,
-            exp_month: paymentMethod?.card?.exp_month,
-            exp_year: paymentMethod?.card?.exp_year,
-            country: paymentMethod?.card?.country,
-            funding: paymentMethod?.card?.funding,
-            type: "creditCard",
-            createdAt: Date.now()
-          }],
-        billingDetails: billingDetails,
-      };
-      ("saving1 user data 2", userDataToSave);
-      dispatch(updateAccount({ data: userDataToSave }));
-
-      const response = await dispatch(attachCustomPaymentMethod({
-        id: paymentMethod.id,
-        type: paymentMethod.type,
-        brand: paymentMethod.card.brand,
-        last4: paymentMethod.card.last4,
-        exp_month: paymentMethod.card.exp_month,
-        exp_year: paymentMethod.card.exp_year,
-        country: paymentMethod.card.country,
-      }));
-
+  //     const userDataToSave = {
+  //       payMethod: [
+  //         ...(user.payMethod || []),
+  //         {
+  //           id: paymentMethod?.id,
+  //           brand: paymentMethod?.card?.brand,
+  //           last4: paymentMethod?.card?.last4,
+  //           exp_month: paymentMethod?.card?.exp_month,
+  //           exp_year: paymentMethod?.card?.exp_year,
+  //           country: paymentMethod?.card?.country,
+  //           funding: paymentMethod?.card?.funding,
+  //           type: "creditCard",
+  //           createdAt: Date.now()
+  //         }],
+  //       billingDetails: billingDetails,
+  //     };
+  //     ("saving1 user data 2", userDataToSave);
+      
+  //     const response = await dispatch(attachCustomPaymentMethod({
+  //       id: paymentMethod.id,
+  //       type: paymentMethod.type,
+  //       brand: paymentMethod.card.brand,
+  //       last4: paymentMethod.card.last4,
+  //       exp_month: paymentMethod.card.exp_month,
+  //       exp_year: paymentMethod.card.exp_year,
+  //       country: paymentMethod.card.country,
+  //     }));
 
 
+  //     console.log("response", response)
+      
+  //     if (response?.payload?.success) {
+  //       dispatch(updateAccount({ data: userDataToSave }));
+  //       setMessage("Se valido el metodo de pago correctamente");
+  //     } else {
+  //       setMessage(result?.error?.message);
+  //     }
+  //   }
 
-      if (response.payload.success) {
-        setMessage("Se valido el metodo de pago correctamente");
-      } else {
-        setMessage(result?.error?.message);
-      }
-    }
-
-  };
+  // };
 
   const handleCardNumberChange = (event) => {
     setCardNumber(event.complete);
@@ -344,7 +345,7 @@ const UpgradePlanModal = ({
           <span
             style={{
               color:
-                message == "Se valido el metodo de pago correctamente"
+                message !== t('common.errorProcessingRequest')
                   ? "green"
                   : "red",
             }}
@@ -356,13 +357,12 @@ const UpgradePlanModal = ({
             setState={setSavePaymentInfo}
             text={t("savePaymentInformation")}
           />
-          jdjj
           <h3>{t('billingDetails')}</h3>
           <DetailsBillLabel
             user={user}
             billingDetails={billingDetails}
             setBillingDetails={setBillingDetails}
-            handleSave={handleSaveUpgrade}
+            handleSave={() => handleSaveUpgrade(stripe, elements, billingDetails, user, dispatch,CardNumberElement,setMessage,updateAccount,attachCustomPaymentMethod,t)}
           />
         </div>
       </div>
@@ -800,13 +800,14 @@ const UpgradePlan = ({
 
   const handleSave = async () => {
     const userDataToSave = {
+      id: user.id,
       billingDetails: billingDetails,
     };
     dispatch(updateAccount({ data: userDataToSave }));
   };
 
   const publicKey =
-    // "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
+    // "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
     "pk_live_51RU836ArbxvCEfvZCcefKJ0VvOkw9ZxQa5XsZiltbdqoA21LcGKLJU6WkKZUJuUge4g34NEoURvF41n9KcFGe79y00vmB4eBWo";
   const [stripePromise, setStripePromise] = useState(null);
 

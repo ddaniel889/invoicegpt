@@ -266,5 +266,15 @@
   "TakePicture":"Hacer una foto",
   "pictureDesc":"Usa tu cámara para capturar y subir una imagen directamente.",
   "upDocDesc":"Arrastra o selecciona documentos desde tu dispositivo.",
-  "workspaceCreatedBy": "Workspace creado por: {{name}}"
+  "workspaceCreatedBy": "Workspace creado por: {{name}}",
+  "billing": {
+    "billingDetailsUpdated": "Se actualizaron los datos de facturación"
+  },
+  "payment": {
+    "paymentMethodValidated": "Se validó el método de pago correctamente",
+    "billingUpdatedPaymentFailed": "Se actualizaron los datos de facturación, pero hubo un problema con el método de pago"
+  },
+  "common": {
+    "errorProcessingRequest": "Hubo un error al procesar la solicitud"
+  }
 }
