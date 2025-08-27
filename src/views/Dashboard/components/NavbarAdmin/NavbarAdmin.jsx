@@ -1143,7 +1143,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     const resp = await dispatch(SearchHistoryInput())
     setLastSentMessage(resp?.payload);
   }
-
+  useEffect(()=>{
+    handleSearchHistorial()
+  }, [])
   useEffect(() => {
     function handleClickOutside(event) {
       if (

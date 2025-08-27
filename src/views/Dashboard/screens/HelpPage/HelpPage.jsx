@@ -253,11 +253,18 @@ const HelpPage = () => {
       id: "agents",
       name: t("agents"),
       articles: [
-        { title: t("contactRegistrationControl"), id: "contactRegistrationControl" },
-        { title: t("importContacts"), id: "importContacts" },
-        { title: t("settingsParameters"), id: "settingsParameters" },
-        { title: t("exportContacts"), id: "exportContacts" },
-        { title: t("historyTraceability"), id: "historyTraceability" },
+        { title: t("what_are_agents"), id: "what_are_agents" },
+        { title: t("available_capabilities"), id: "available_capabilities" },
+        { title: t("send_read_voice_messages"), id: "send_read_voice_messages" },
+        { title: t("agent_general_vs_custom"), id: "agent_general_vs_custom" },
+        { title: t("share_and_monetize_agents"), id: "share_and_monetize_agents" },
+        { title: t("create_and_configure_agent"), id: "create_and_configure_agent" },
+        { title: t("temperature_and_tone_settings"), id: "temperature_and_tone_settings" },
+        { title: t("programmed_responses"), id: "programmed_responses" },
+        { title: t("upload_and_scraping"), id: "upload_and_scraping" },
+        { title: t("voice_and_accessibility"), id: "voice_and_accessibility" },
+        { title: t("visibility_share_publish"), id: "visibility_share_publish" },
+        { title: t("best_practices_prompts"), id: "best_practices_prompts" }
       ],
     },
     {
@@ -335,7 +342,6 @@ const HelpPage = () => {
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
-  console.log("CONSOLELOG SELECTEDCATEOGRY", selectedCategory);
   
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
