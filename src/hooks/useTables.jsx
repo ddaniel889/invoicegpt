@@ -883,7 +883,6 @@ export default function useTables({ id, styles }) {
           </div>
         )}
       </td>
-
       {orderedColumns
         .filter((col) => !col.hidden)
         .map(({ key, createdAt }, index) => {
@@ -930,11 +929,13 @@ export default function useTables({ id, styles }) {
               ) : (
                 ""
               )
-            ) : key === "category" ? (
-              row.category ? (
-                <>cc</>
-              ) : null
-            ) : key === "supplier_name" ? (
+            ) 
+            // : key === "category" ? (
+            //   row.category ? (
+            //     <>cc</>
+            //   ) : null
+            // ) 
+            : key === "supplier_name" ? (
               <>
                 {row.supplier_name} {row.supplier_supplier_address}
               </>
@@ -968,7 +969,7 @@ export default function useTables({ id, styles }) {
                     : "transparent",
               }}
             >
-              {typeof value === "string" ? value : "ver variable"}
+              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
             </td>
           );
         })}
@@ -1595,13 +1596,21 @@ export default function useTables({ id, styles }) {
                 [
                   { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
 
-                  { name: "AssetName",subName:"Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "Category",subName:"Categoría", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "Lorem Ipsum...",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                  { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "ContactName",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "location",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "Contactos",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "name",subName:"Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "category",subName:"Categoría", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "description",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  
+                { name: "referenceCode",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                 {name:"referenceUrl",subName:"URL", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox"},
+                { name: "provider",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  { name: "locations",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                  { name: "tablesSelected",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+
+                  // { name: "tablesSelected",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                  // { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  // { name: "ContactName",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  // { name: "location",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                  // { name: "Contactos",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
 
 
                   { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },

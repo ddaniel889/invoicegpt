@@ -66,6 +66,7 @@ const DetailsBillLabelCorporative = ({
     taxNumber: "",
   });
 
+
   const handleEditBillingDetail = (index) => {
     setSelectedBillIndex(index);
     setCurrentBill({ ...billingDetails[index] });
@@ -97,8 +98,13 @@ const DetailsBillLabelCorporative = ({
         return updatedInfoBill;
       });
 
-      setSelectedBillIndex(null);
     }
+      const newBillingDetails = [...billingDetails]
+      newBillingDetails[selectedBillIndex] = { ...currentBill };
+      setSelectedBillIndex(null);
+        handleSave(newBillingDetails)
+
+    
   };
 
   return (
@@ -168,10 +174,10 @@ const DetailsBillLabelCorporative = ({
                     />
                       <div className={styles.footerDetailsbill}>
                     <Button  action={() => {
-                        handleSave()
-                        selectedBillIndex === index
-                        ? handleSaveBillingDetail()
-                        : handleEditBillingDetail(index);
+                      selectedBillIndex === index
+                      ? handleSaveBillingDetail()
+                      : handleEditBillingDetail(index);
+                      // handleSave()
                     }}>
                         {t("save")}
                       </Button>

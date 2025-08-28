@@ -210,7 +210,7 @@ const ColumnHeader = ({ column,
             <button style={{ padding: "0px" }} {...attributes} {...listeners}>
               <GrabIcon width={8} height={12} className={styles.icon} {...attributes} {...listeners} />
             </button>}
-          {column.type && <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>}{label}{" "}
+          {column.type && <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>}{t(label)}{" "}
         </span>
 
         {label !== t('articles') &&
