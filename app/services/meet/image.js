@@ -3,6 +3,8 @@ const axios = require("axios");
 const { sendTextData } = require("../processChat.js");
 const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
+require("dotenv").config();
+
 
 const REPLICATE_TOKEN = "r8_dEIGiQ2UMjKzi9OhD9DH1NG38PnMnvw0ZoGdB";
 const REMBG_API = "http://localhost:7000/api/remove";
@@ -858,6 +860,31 @@ const saveToS3 = async (s3, conf, imageData) => {
 		return response.Location;
 	} catch (error) {
 		console.error("Error al guardar la imagen en S3:", error);
+		throw error;
+	}
+};
+
+
+const getImageFromGoogleImagen4Fast = async (prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+const input = {
+    prompt: prompt,
+    aspect_ratio: "1:1", //permitodo valores: "1:1", "4:3"
+};
+
+
+	try {
+		const output = await replicate.run("google/imagens-4-fast", {
+			input: input
+		});
+
+		return output.url();
+	} catch (error) {
+		console.error("Error obteniendo imagen de Replicate:", error);
 		throw error;
 	}
 };
