@@ -5,8 +5,8 @@ const { sendInvoiceEmail, sendBillEmail } = require("../services/email");
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
-const stripe = require("stripe")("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");
-// const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
+// const stripe = require("stripe")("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");
+const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
 
 
 const createSetupIntentController = async (req, res) => {
@@ -275,6 +275,7 @@ const createInvoice = async (account, status, paymentMethod) => {
     }
     const id = account._id.split('_').pop();
     const invoicesDB = await connectDB(`db_${id}_invoice`);
+    console.log('[FACTURA]',`db_${id}_invoice`)
 
 
     const tokenMonth = Number(account.tokenMonth);

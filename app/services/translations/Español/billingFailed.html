@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Requerido - FacturaGPT</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e74c3c;
+        }
+        .logo {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        .title {
+            color: #e74c3c;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin: 10px 0 0 0;
+        }
+        .content {
+            margin-bottom: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .message {
+            font-size: 16px;
+            color: #34495e;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid #f39c12;
+        }
+        .warning-title {
+            color: #856404;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .warning-text {
+            color: #856404;
+            font-size: 16px;
+            margin: 0;
+        }
+        .action-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .action-title {
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .action-text {
+            color: #34495e;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #3498db;
+            color: #ffffff;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        .cta-button:hover {
+            background-color: #2980b9;
+        }
+        .contact-info {
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .contact-title {
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        .contact-text {
+            color: #34495e;
+            font-size: 16px;
+            margin: 0;
+        }
+        .contact-email {
+            color: #3498db;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .date {
+            color: #95a5a6;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .steps {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .steps-title {
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #ffffff;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+        }
+        .step-number {
+            background-color: #3498db;
+            color: #ffffff;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .step-text {
+            color: #34495e;
+            font-size: 16px;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="cid:logo" alt="FacturaGPT Logo" class="logo">
+            <h1 class="title">⚠️ Pago Requerido</h1>
+            <p class="subtitle">Su cuenta tiene facturas pendientes de pago</p>
+        </div>
+
+        <div class="date">
+            {{currentDate}}
+        </div>
+
+        <div class="content">
+            <p class="greeting">Hola {{nombre}},</p>
+            
+            <p class="message">
+                Hemos detectado que su cuenta tiene facturas pendientes de pago. Para mantener el acceso a FacturaGPT y continuar disfrutando de todos nuestros servicios, es necesario regularizar su situación de facturación.
+            </p>
+
+            <div class="warning-box">
+                <p class="warning-title">🚫 Acceso Suspendido</p>
+                <p class="warning-text">
+                    Su acceso a la plataforma ha sido temporalmente suspendido hasta que se resuelva la situación de pago. Esto incluye el acceso al chat, documentos y todas las funcionalidades de FacturaGPT.
+                </p>
+            </div>
+
+            <div class="steps">
+                <p class="steps-title">📋 Cómo Resolver el Problema</p>
+                
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <p class="step-text">Verifique su método de pago en su perfil de facturación</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <p class="step-text">Actualice la información de su tarjeta de crédito o débito si es necesario</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <p class="step-text">Confirme que tiene fondos suficientes en su cuenta bancaria</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <p class="step-text">Complete el proceso de pago pendiente</p>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <p class="action-title">💳 Acceso Inmediato</p>
+                <p class="action-text">
+                    Una vez completado el pago, su acceso será restaurado automáticamente en cuestión de minutos.
+                </p>
+                <a href="https://facturagpt.com/billing" class="cta-button">
+                    Ir a Facturación
+                </a>
+            </div>
+
+            <div class="contact-info">
+                <p class="contact-title">¿Necesita Ayuda?</p>
+                <p class="contact-text">
+                    Nuestro equipo de soporte está disponible para ayudarle con cualquier consulta relacionada con su facturación.
+                </p>
+                <p class="contact-text">
+                    <strong>Email:</strong> 
+                    <a href="mailto:soporte@facturagpt.com" class="contact-email">
+                        soporte@facturagpt.com
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Este es un correo automático del sistema de FacturaGPT.</p>
+            <p>Por favor, no responda a este mensaje.</p>
+            <p>&copy; 2024 FacturaGPT. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>
