@@ -5,8 +5,6 @@ const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
 require("dotenv").config();
 
-
-const REPLICATE_TOKEN = "r8_dEIGiQ2UMjKzi9OhD9DH1NG38PnMnvw0ZoGdB";
 const REMBG_API = "http://localhost:7000/api/remove";
 
 const { connectDB } = require("../../controllers/utils.js");
@@ -129,7 +127,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			switch (type) {
 				case "image":
-				case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
+				//case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 				{
 					return await generateNewImage({
 						token,
@@ -143,7 +141,8 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					{
 						// Generar nueva imagen con gpt-image-1 de Replicate
 						console.log("Generando imagen con prompt:", prompt);
-						const imageData = await getImageFromGPTImage1(token, prompt);
+						//const imageData = await getImageFromGPTImage1(token, prompt);
+						const imageData = await getImageFromGoogleImagen4Fast(prompt);
 
 						await sendNewImage(imageData);
 					}
@@ -694,6 +693,15 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 	};
 
 	const sendNewImage = async (imageData) => {
+
+		console.log("image-message", imageData)
+
+		if(!imageData.startsWith("data:image")) {
+			imageData = await fetchImageAsBase64(imageData);
+		}
+
+
+
 		const { imageId: newImageId } = await storeImage(userId, imageData, {
 			prompt,
 			type: "generated",
@@ -866,7 +874,14 @@ const saveToS3 = async (s3, conf, imageData) => {
 
 
 const getImageFromGoogleImagen4Fast = async (prompt) => {
-	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
+	const replicate_token = process.env.REPLICATE_API_KEY
+
+
+	if(!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+
 	const replicate = new Replicate({
 		auth: replicate_token,
 	});
@@ -878,11 +893,13 @@ const input = {
 
 
 	try {
-		const output = await replicate.run("google/imagens-4-fast", {
+		const output = await replicate.run("google/imagen-4-fast", {
 			input: input
 		});
 
-		return output.url();
+		console.log("Image generate from google Done!!!", output, output.url());
+
+		return output.url().href;
 	} catch (error) {
 		console.error("Error obteniendo imagen de Replicate:", error);
 		throw error;
