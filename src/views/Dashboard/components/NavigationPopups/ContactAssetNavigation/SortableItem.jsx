@@ -264,7 +264,7 @@ const SortableItem = ({ parameter,
                 {!isEditing ? (
                   <span className={styles.nameParameter} style={{ fontSize: !(parameter.hasOwnProperty("type")) && "12px" }}>
                     {parameter.hasOwnProperty("type") && parameter?.name?.length >= 21 ? parameter.name.slice(0, 20) + "..." :
-                      !(parameter.hasOwnProperty("type")) && parameter?.name?.length >= 23 ? parameter.name.slice(0, 22) + "..." : parameter?.name}
+                      !(parameter.hasOwnProperty("type")) && parameter?.name?.length >= 23 ? parameter.name.slice(0, 22) + "..." : t(parameter?.name)}
                   </span>) :
 
                   <input ref={firstInputRef} onBlur={(e) => {
