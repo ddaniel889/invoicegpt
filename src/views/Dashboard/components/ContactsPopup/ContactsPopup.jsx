@@ -43,28 +43,27 @@ const ContactsPopup = forwardRef(
       }
     }, [tablesFiltered])
 
-    console.log('esto es assetTable', assetsTable )
-    useEffect(() => {
-      const processedData = (() => {
-        if (!tableView?.parametersTables) {
-          dispatch(getVariable({ type: 'tableView' }))
-          return [];
-        }
+    // useEffect(() => {
+    //   const processedData = (() => {
+    //     if (!tableView?.parametersTables) {
+    //       dispatch(getVariable({ type: 'tableView' }))
+    //       return [];
+    //     }
 
-        const allObjects = Object.values(tableView.parametersTables).flat();
+    //     const allObjects = Object.values(tableView.parametersTables).flat();
 
-        const uniqueObjects = allObjects.filter((obj, index, self) => {
-          if (!obj.name) return true;
+    //     const uniqueObjects = allObjects.filter((obj, index, self) => {
+    //       if (!obj.name) return true;
 
-          const firstIndex = self.findIndex(item => item.name === obj.name);
-          return firstIndex === index;
-        });
+    //       const firstIndex = self.findIndex(item => item.name === obj.name);
+    //       return firstIndex === index;
+    //     });
 
-        return uniqueObjects;
-      })()
-      setParametersTablesBackup(processedData)
+    //     return uniqueObjects;
+    //   })()
+    //   setParametersTablesBackup(processedData)
 
-    }, [tableView])
+    // }, [tableView])
 
 
 

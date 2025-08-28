@@ -156,7 +156,7 @@
   }
   h5{
     color:var(--6-color);
-    margin: 20px 0 !important;
+    margin: 20px 0 ;
   }
 
   .infoLabel,
@@ -592,8 +592,10 @@ margin: 0 !important;
     padding:3px;
     display:flex;
     justify-content:start;
-    background-color:#f5f5f5;
+    background-color: #fafafa;
     margin-bottom:2px;
+    border:1px solid #ced4d4;
+    cursor:pointer;
   }
 }
 
@@ -616,4 +618,60 @@ margin: 0 !important;
 
 .titleH5{
   gap:0;
+}
+
+.tableSelectedMain{
+  display:flex;
+}
+
+.tableSelectedContainer{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:fit-content;
+  background-color:#f5f5f5;
+  border-radius: 8px;
+  padding: 5px;
+  margin: 7px;
+  svg{
+    width:12px;
+    height:12px;
+    fill:#10a37a;
+    color:#10a37a;
+    
+  }
+  span{
+
+    color:var(--_67-color);
+  }
+
+  button{
+    background-color:#c5221f;
+    border:none;
+    cursor:pointer;
+    color:var(--white-color);
+    border-radius: 100%;
+    font-size: 12px;
+        padding: 2px;
+        width: 15px;
+        height: 15px;
+        display: flex
+;
+        align-items: center;
+        justify-content: center;
+  }
+}
+
+.selectAtLeastOneTable{
+  color:var(--_67-color);
+  margin: 10px 0px;
+
+}
+
+.titleH5Margin{
+  margin:0px 0px 5px 0px !important;
+}
+
+.customDropdownContainer{
+  margin: 10px 0px;
 }

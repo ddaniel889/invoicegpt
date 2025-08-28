@@ -482,5 +482,11 @@
   "relationFieldToField1":"Conecta campos específicos entre dos tablas",
   "relationFieldToField2":"Permite validación de tipos de datos",
   "relationFieldToField3":"Facilita la sincronización automática",
-  "relationFieldToField4":"Ideal para campos con el mismo propósito (ej: emails, códigos)"
+  "relationFieldToField4":"Ideal para campos con el mismo propósito (ej: emails, códigos)",
+  "description":"Descripción",
+  "referenceCode":"Código de referencia",
+  "referenceUrl":"URL de referencia",
+  "provider":"Provedor",
+  "locations":"Ubicación",
+  "tablesSelected":"Tabla"
 }

@@ -2621,7 +2621,7 @@ const sendEmailUser = async (req, res) => {
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-
+    console.log('variableData', variableData)
     const user = req.user;
 
     if (!variableData?.title || !variableData?.category) {
@@ -2631,7 +2631,6 @@ const createVariable = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
-
 
     const existing = await dbVariables.find({
       selector: {
@@ -2644,9 +2643,13 @@ const createVariable = async (req, res) => {
     });
 
 
+
+
     let result;
 
     if (existing.docs.length > 0) {
+
+      console.log('existing.docs', existing.docs)
 
       const existingDoc = existing.docs[0];
 
@@ -2655,10 +2658,13 @@ const createVariable = async (req, res) => {
         ...variableData,
       };
 
+      console.log('updatedVariable', updatedVariable)
+
       result = await dbVariables.insert(updatedVariable);
 
       return res.status(200).json({ message: "Variable actualizada exitosamente", data: result });
     } else {
+      console.log('else')
 
       const newVariable = {
         _id: uuidv4(),
@@ -3515,7 +3521,7 @@ const createTableController = async (req, res) => {
       return {
         key: variable.name,
         label: variable.name,
-        type: "",
+        type: variable.type,
         title: variable.name,
         selected: false,
       }

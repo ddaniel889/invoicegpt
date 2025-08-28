@@ -8,6 +8,12 @@ import Button from "../Button/Button";
 import NewTag from "../NewTag/NewTag";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
+import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+// import { ReactComponent as IconTables } from "../HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { getOneContact } from "../../../../actions/contacts";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,7 +31,7 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
-
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import VariableModal from "../VariableModal/VariableModal";
 import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
@@ -201,7 +207,6 @@ const NewProduct = ({
   const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
   const [focused2, setFocused2] = useState(false)
-  const [showLocation, setShowLocation] = useState(false)
   const contactsRef = useRef(null);
   const contactsRef2 = useRef(null);
   const [deleteCategory, setDeleteCategory] = useState(false)
@@ -212,6 +217,52 @@ const NewProduct = ({
   const parameterAssetRef = useRef(null)
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
   const [parametersGlobals, setParametersGlobals] = useState([])
+  const [dropdownTable, setDropdownTable] = useState(null)
+  const [tableSelected, setTableSelected] = useState([])
+
+  const customTableDataMap = Object.keys(tableDataMap).map(table => {
+    let tableFiltered = tableDataMap[table]?.filter(tab => tab.main)
+   return {
+    name: tableFiltered[0].name, 
+    id: tableFiltered[0].tableId,
+    type: tableFiltered[0].type
+  }
+  })
+
+
+
+  const handleOptionClickTable = (option) => {
+    if(tableSelected.find(tab => tab.id === option.id)){
+      setTableSelected(tableSelected.filter(tab => tab.id !== option.id))
+      setUserData((prev) => ({
+        ...prev,
+        tablesSelected: tableSelected.filter(tab => tab.id !== option.id)
+      }))
+    }else{
+      setTableSelected([...tableSelected, option])
+      setUserData((prev) => ({
+        ...prev,
+        tablesSelected: [...tableSelected, option]
+      }))
+    }
+  }
+
+  const typeIcons = {
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    contacts: <IconContact />,
+    blank: <IconTables />,
+    folder:<IconFolder />,
+  };
+
+  const handleDeleteTable = (id) => {
+    setTableSelected(tableSelected.filter(tab => tab.id !== id))
+    setUserData((prev) => ({
+      ...prev,
+      tablesSelected: tableSelected.filter(tab => tab.id !== id)
+    }))
+  } 
+
 
 
   const handleAssetInsumoClick = (asset) => {
@@ -299,6 +350,12 @@ const NewProduct = ({
     insumo: [],
     substitute: [],
   });
+
+    useEffect(() => {
+    if(userData?.tablesSelected?.length > 0 && tableSelected?.length === 0){
+      setTableSelected(userData?.tablesSelected)
+    }
+  }, [userData])
 
   const [image, setImage] = useState({});
 
@@ -595,19 +652,25 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-
+    console.log('en el handleCreateAsset')
     if (isGlobalTables) {
+      console.log('en el isGlobalTables')
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
     } else {
+      console.log('en el else de isGlobalTables')
       let action;
       if (asset && Object.keys(asset).length > 0) {
+        console.log('en el asset')
         action = updateAsset({
           id: userData?._id,
           assetData: userData,
         });
-      } else {
+        dispatch(updateTableData({ tableId: userData.tableId,data: userData }));
 
+
+      } else {
+        console.log('en el else de asset')
         const fn = async () => {
           let filteredTable
           const res = await dispatch(getTables())
@@ -651,7 +714,8 @@ const NewProduct = ({
               }
             }
           }
-
+          console.log('en el create asset')
+          console.log('userData', userData)
           await dispatch(
             createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type: 'assets' })
           ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
@@ -1584,7 +1648,8 @@ const NewProduct = ({
                         <button onClick={(e) => {
                           e.stopPropagation()
                           e.preventDefault()
-                          setShowLocation(true)
+                          setTypeLocation('location')
+                          setLocationState(true)
                         }}>
                          {t("addLocation")}
                         </button>
@@ -1613,6 +1678,52 @@ const NewProduct = ({
                         </div>
                       </div>
                       
+                    </div>
+
+                    <div className={styles.label}>
+                        <h5 className={styles.titleH5Margin}>{t("tables")}</h5>
+                        <div className={styles.tableSelectedMain}>
+                        {tableSelected?.length > 0 && tableSelected?.map(tab => (
+                          <div key={tab.id} className={styles.tableSelectedContainer}>
+                            <div className={styles.tableSelectedContainerIcon}>
+                            {typeIcons[tab.type]}
+                            </div>
+                            <div>
+                            <span>{tab.name}</span>
+                            </div>
+                            <button onClick={() => handleDeleteTable(tab.id)} >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                        </div>
+                        <div className={styles.customDropdownContainer}>
+                        <CustomDropdown
+              height="25px"
+              options={customTableDataMap}
+              selectedOption={dropdownTable || t("selectTable")}
+              setSelectedOption={setDropdownTable}
+              handleOptionClickTable={handleOptionClickTable}
+              father={"nameAndId"}
+              placeholder={t("selectTable")}
+              customSelectedOption={{
+                color:"#676767",
+              }}
+              textStyles={{
+                fontSize:"12px",
+                color:"#676767",
+              }}
+              // generalStyleFilterSort={{
+              //   background: "transparent",
+              //   minWidth: "10px",
+              //   color: "var(--black)",
+              // }}
+              arrowSizeCustom={12}
+              arrowColorCustom={"#676767"}
+              stateStripe={false}
+              />
+              </div>
+              <span className={styles.selectAtLeastOneTable}>{t("selectAtLeastOneTable")}</span>
                     </div>
                   </div>
                 </div>
@@ -2033,6 +2144,8 @@ const NewProduct = ({
                 name_store: location,
               }))
           }}
+          setUserData={setUserData}
+          userData={userData}
           setBillingDetails={setBillingDetails}
           billingDetails={billingDetails}
           showButtonsOptions={false}
@@ -2099,12 +2212,6 @@ const NewProduct = ({
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
-        />
-      )}
-
-      {showLocation && (
-        <Location
-          setShowLocation={setShowLocation}
         />
       )}
     </div>
