@@ -13,8 +13,9 @@ import { ReactComponent as DataPersonalThree } from "../../../assets/DataPersona
 import { ReactComponent as DataPersonalFour } from "../../../assets/DataPersonalFOur.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const YourAccount = ({setSelectedCategory, setSelectedSubCategory}) => {
+const YourAccount = ({setSelectedCategory, setSelectedSubCategory, articles}) => {
   const { t } = useTranslation("helpPage");
   
 const shortcuts = [
@@ -621,8 +622,13 @@ const shortcuts = [
           </div>
         </section>
       </div>
-  </div>
-        
+      <div>
+        <RedirectionCategoryHelp
+          SelectedCategory={"firstSteeps"}
+          articles={articles}
+        />
+      </div>
+  </div> 
     );
   };
 
