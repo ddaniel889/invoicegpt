@@ -1053,7 +1053,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
 
-        e.preventDefault(); 
+        e.preventDefault();
         dispatch(setShowModal('profileSetting'));
 
         return;
@@ -1061,8 +1061,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
       if (e.shiftKey) {
         if (e.key.toLowerCase() == "/") {
-          e.preventDefault(); 
-          e.stopPropagation(); 
+          e.preventDefault();
+          e.stopPropagation();
           globalSearchRef.current.focus()
           setIsFocus(true)
 
@@ -1177,7 +1177,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     const resp = await dispatch(SearchHistoryInput())
     setLastSentMessage(resp?.payload);
   }
-  useEffect(()=>{
+  useEffect(() => {
     handleSearchHistorial()
   }, [])
   useEffect(() => {
@@ -1299,7 +1299,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       return pathSegments[adminIndex + 1];
     }
 
-    return null; 
+    return null;
   };
 
   useEffect(() => {
@@ -1385,10 +1385,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               }}>
                 Button Ai
               </button>
-              <button 
-              className={styles.mixedTableContentButtonAi}
-               onClick={() => dispatch(setShowModal(false))}
-               >
+              <button
+                className={styles.mixedTableContentButtonAi}
+                onClick={() => dispatch(setShowModal(false))}
+              >
                 Cancelar
               </button>
             </div>
@@ -1401,14 +1401,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           </div>
         </div>
       )}
-
       <div className={`${styles.navbarAdmin}`}>
         <div
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
         />
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
-
             {user?.methodPlan ? (
               <div className={styles.name}>
                 <FacturaGPTSVG />
@@ -1426,9 +1424,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                 <IconStar />
               </div>
             )}
-
           </a>
-          {selectedLocationNew}
           <div
             onClick={() => setMenuOpen(true)}
             className={styles.MenuMobileIcon}
@@ -1741,7 +1737,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           )}
         </div>
 
-        {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded'? (
+        {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
           <div className={styles.hiddenTablet}>
             <button
               onClick={() => setShowPlusModal(true)}
@@ -1845,24 +1841,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               >
                 <div className={styles.profileText}>
                   {user?.nombre?.length >= 23 && (
-                    <a style={{ width: "auto", fontSize: "15px" }}
+                    <p style={{ width: "auto", fontSize: "15px" }}
                       className={styles.pWithTooltip}
                       data-tooltip={user?.nombre}
                       onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
-                    </a>)}
+                    </p>)}
                   {user?.nombre?.length <= 22 && (
-                    <a
+                    <p
                       className={styles.pWithTooltip}
                       data-tooltip={user?.nombre}
                       onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
-                    </a>
+                    </p>
                   )}
-                  <div onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation()
-                    handleClickRole(e)
-                  }}
-                    style={{ marginTop: "-8px", marginBottom: "8px", fontSize: "12px" }}
+                  <span
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation()
+                      handleClickRole(e)
+                    }}
                   >
                     {(user?.role === "superadmin" && isWorkBackend) && (
                       <>
@@ -1871,7 +1867,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                     )}
 
                     {user?.role || t("noFound")}
-                  </div>
+                  </span>
                 </div>
 
                 <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
@@ -1919,8 +1915,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           customStyle={{
             maxWidth: "700px",
             width: "100vw",
-            height: "80vh",
-            minHeight: "80vh",
+            height: "62vh",
+            minHeight: "62vh",
           }}
         >
           <div className={`${styles.sidebar}`}>
