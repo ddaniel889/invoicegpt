@@ -3397,9 +3397,50 @@ const getAllInvoicesById = async (req, res) => {
     
     const db = await connectDB(`db_${id}_invoice`);
 
-    const response = await db.find({
-      selector: {},
-    });
+    // Crear índice para el campo createdAt si no existe
+    try {
+      await db.createIndex({
+        index: { fields: ['createdAt'] },
+        name: 'createdAt-index',
+        type: 'json'
+      });
+    } catch (indexError) {
+      // El índice ya existe o hay un error, continuamos
+      console.log('Índice createdAt ya existe o error al crearlo:', indexError.message);
+    }
+
+    // Intentar obtener las facturas ordenadas por fecha de creación
+    let response;
+    try {
+      response = await db.find({
+        selector: {
+          createdAt: { $exists: true }
+        },
+        sort: [{ createdAt: 'desc' }],
+        limit: 10,
+        use_index: 'createdAt-index'
+      });
+    } catch (sortError) {
+      console.log('Error con sort, usando método alternativo:', sortError.message);
+      
+      // Método alternativo: obtener todas las facturas y ordenar en JavaScript
+      const allInvoices = await db.find({
+        selector: {},
+        limit: 5 // Obtener más facturas para tener un buen conjunto de datos
+      });
+      
+      // Filtrar y ordenar en JavaScript
+      const validInvoices = allInvoices.docs
+        .filter(doc => !doc._deleted && doc.createdAt)
+        .sort((a, b) => {
+          const dateA = new Date(a.createdAt);
+          const dateB = new Date(b.createdAt);
+          return dateB - dateA; // Orden descendente (más recientes primero)
+        })
+        .slice(0, 10); // Limitar a las primeras 10
+      
+      return res.status(200).json({ invoices: validInvoices });
+    }
 
     const invoices = response.docs.filter(doc => !doc._deleted);
 

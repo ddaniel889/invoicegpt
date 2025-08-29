@@ -158,7 +158,7 @@ const AddAdminModal = ({
           <label className={styles.label}>
             {t('role')}
           <CustomDropdown
-              options={['user','admin','superadmin']}
+              options={['user','admin','superadmin','developer']}
               selectedOption={role}
               height="31px"
               textStyles={{

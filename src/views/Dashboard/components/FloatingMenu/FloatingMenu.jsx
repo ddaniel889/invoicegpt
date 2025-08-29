@@ -230,8 +230,8 @@ export default function FloatingMenu({
               {menuItems.map((item, index) => (
                 <button
                   key={index}
-                  className={`${styles.menuItem} ${item.text == t('createTemplate') && styles.disabledMenuItem}`}
-                  disabled={item.text == t('createTemplate') }
+                  className={`${styles.menuItem} ${(item.text == t('createTemplate') || item.text == t('seeAllTransactions')) && styles.disabledMenuItem}`}
+                  disabled={(item.text == t('createTemplate') || item.text == t('seeAllTransactions')) }
                   onClick={() => {
                     item.action();
                     setIsVisible(false);
