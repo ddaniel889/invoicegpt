@@ -16,6 +16,38 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
 import emptyImage from "../../assets/ImageEmpty.svg";
+
+import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
+import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
+import ChatTags from "./ChatTags/ChatTags";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
+
+import Meet from "./Meet/index.jsx";
+
+import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
+
+import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
+import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
+
+import Google from "../../../../translation/AutomatesComponent/ch/google.js";
+import DonutTimer from "./DonutTimer/DonutTimer.jsx";
+import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
+// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
+import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
+import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
+import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
+import Scroller from "./ChatTags/Scroller.jsx";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
+import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
+import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
+
+
+import { languageFlags } from "../../../../utils/flags.js";
+import { apiUrl } from "../../../../apiBackend.js";
+
+
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
@@ -37,42 +69,18 @@ import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
 import { ReactComponent as IconAutomate } from "./assets/icon-automate.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconTag } from "./assets/icon-tag.svg";
-
-import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
-import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
-import ChatTags from "./ChatTags/ChatTags.jsx";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import analizeBill from "../../assets/analizeBill.svg";
-import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
-import askAssets from "../../assets/askAssets.svg";
-import askClient from "../../assets/askClient.svg";
-import askDocument from "../../assets/askDocument.svg";
-import askHelp from "../../assets/askHelp.svg";
-import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
-import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
-
-import Google from "../../../../translation/AutomatesComponent/ch/google.js";
-import DonutTimer from "./DonutTimer/DonutTimer.jsx";
-import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
-import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
-import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
-import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
-import Scroller from "./ChatTags/Scroller.jsx";
-import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
-import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
-import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
-
-import Meet from "./Meet/index.jsx";
-
-import { setShowModal } from "../../../../slices/userSlices";
+import { ReactComponent as OrangeAgentIcon } from "../../assets/orangeAgentIcon.svg";
+import { ReactComponent as AnalizeBill } from "../../assets/analizeBill.svg";
+import { ReactComponent as AskAssets } from "../../assets/askAssets.svg";
+import { ReactComponent as AskClient } from "../../assets/askClient.svg";
+import { ReactComponent as AskDocument } from "../../assets/askDocument.svg";
+import { ReactComponent as AskHelp } from "../../assets/askHelp.svg";
+import { ReactComponent as FacturaGPTBlack } from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as FacturaGPTWhite } from "../../assets/FacturaGPTW.svg";
 
 
-import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
-import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
+
 
 import {
   fetchByChat,
@@ -80,26 +88,35 @@ import {
   restartLastMessage,
   searchInWebAction,
   validateTokenGPT
-} from "../../../../actions/chat.js";
+} from "../../../../actions/chat";
 
 import { setAppFiles } from "../../../../slices/docsSlices";
 
 
 import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
-import { setShowAutomation, } from "@src/slices/userSlices";
+import { 
+  setShowAutomation, 
+  setShowModal, 
+  setFatherNewBill, 
+  setFatherIdNewBill 
+} from "../../../../slices/userSlices";
 
-import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
-import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
-import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
+// import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
+import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices";
+import { 
+  setMessageDocsShow, 
+  setMessageDocsData, 
+  setMessageDocsDocId, 
+  setMessageDocsSelectedSection, 
+  createAppFile 
+} from "../../../../slices/docsSlices";
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
-import { languageFlags } from "../../../../utils/flags.js";
-import { apiUrl } from "../../../../apiBackend.js";
+
 import { getAgents } from "../../../../actions/agents.js";
 
-import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
 
-import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
 
 export const ChatBody = ({
@@ -1510,7 +1527,7 @@ export const ChatBody = ({
   const actions = [
     {
       id: 0,
-      img: orangeAgentIcon,
+      img: <OrangeAgentIcon />,
       text: t("createAnAgent"),
       action: () => {
         navigate(`/admin/bot`, { state: { backgroundLocation: location } });
@@ -1518,35 +1535,35 @@ export const ChatBody = ({
     },
     {
       id: 1,
-      img: analizeBill,
+      img: <AnalizeBill />,
       text: t("analyzeYourBilling"),
     },
     {
       id: 2,
-      img: analizeBill,
+      img: <AnalizeBill />,
       text: t("createAnInvoice"),
     },
     {
       id: 3,
-      img: askDocument,
+      img: <AskDocument />,
       text: t("askAboutYourDocuments"),
       message: t("documentMessages"),
     },
     {
       id: 4,
-      img: askAssets,
+      img: <AskAssets />,
       text: t("askAbourYourAssets"),
       message: t("assetMessages"),
     },
     {
       id: 5,
-      img: askClient,
+      img: <AskClient />,
       text: t("askAbourYourClients"),
       message: t("contactMessages"),
     },
     {
       id: 6,
-      img: askHelp,
+      img: <AskHelp />,
       text: t("askForHelp"),
     },
   ];
@@ -2476,13 +2493,16 @@ export const ChatBody = ({
                     }}
                   >
                     <div className={styles.messageDragAgentItemHeaderIcon}>
-                      <img
+                      <div>
+                        <auto.image />
+                      </div>
+                      {/* <img
                         src={
                           automateData?.find((item) => item.type === auto.type)
                             ?.image
                         }
                         alt="icon"
-                      />
+                      /> */}
                     </div>
                     <div className={styles.messageDragAgentItemHeaderContent}>
                       <b>{auto.inputValue}</b>
@@ -3080,7 +3100,11 @@ export const ChatBody = ({
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>
                 <div className={styles.message}>
-                  <img src={facturaGPTBlack} className={styles.avatarBot} />
+
+                  <div className={styles.avatarBot}>
+                    <FacturaGPTBlack />
+                  </div>
+
                   <div className={styles.isApi}>
                     <div
                       style={{ marginBottom: "0px" }}
@@ -3101,7 +3125,10 @@ export const ChatBody = ({
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
-                <img src={facturaGPTWhite} className={styles.avatar} />
+                {/* <img src={facturaGPTWhite} className={styles.avatar} /> */}
+                <div className={styles.avatar}>
+                  <FacturaGPTWhite />
+                </div>
                 <p>{t("loading")}</p>
               </div>
             )}
@@ -3706,7 +3733,10 @@ typingUsers.length > 0
                       })
                     }
                   >
-                    <img src={action.img} alt="Icon" />
+                    {action.img}
+                    {/* <action.img /> */}
+                    {/* {action.img} */}
+                    {/* <img src={action.img} alt="Icon" /> */}
                     {action.text}
                     <GrayDiagonalArrow />
                   </button>

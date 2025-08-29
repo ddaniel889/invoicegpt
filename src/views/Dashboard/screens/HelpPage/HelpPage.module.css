@@ -187,3 +187,8 @@
   width: 25px;
   height: 25px;
 }
+
+.pdfHidden {
+  opacity: 0.01;
+  pointer-events: none;
+}
