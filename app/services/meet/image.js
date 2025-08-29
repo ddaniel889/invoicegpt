@@ -40,7 +40,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			prompt,
 		);
 
-		console.log(type, prompt);
+		console.log("43", type, prompt);
 
 		const targetImageId =
 			type === "image" || type === "image-generate"
@@ -90,7 +90,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 					return await sendTextData({
 						res,
-						data: { type: "image-improve", data: improve },
+						data: { type: "image-improve", data: improve, imageId: targetImageId },
 						type: "image",
 						imageId: targetImageId,
 					});
@@ -114,6 +114,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							image: imageDoc.data,
 							mask: imageDoc.mask,
 							systemPrompt,
+							prompt,
 						});
 						await sendNewImage(imageData);
 					}
@@ -378,7 +379,30 @@ const normalizeImageToBase64 = async (image) => {
 	return image.replace(/^data:image\/\w+;base64,/, "");
 };
 
-const editImage = async ({ token, image, mask, prompt }) => {
+const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
+
+	const { getPromptCompletionFromText } = sendToOpenAI(
+		token,
+		"gpt-4o-mini",
+		500,
+	);
+
+	// enum model = {replicate-apis,rembg-api}
+
+	let model,
+		maskArea,
+		originPrompt;
+
+	let isBot = false;
+
+	if(typeof prompt !== "string"){
+		model = prompt.model;
+		maskArea = prompt.mask;
+		originPrompt = prompt.prompt;
+		isBot = true;
+	}
+
+
 	try {
 		const prePrompt = `
         Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
@@ -387,42 +411,51 @@ const editImage = async ({ token, image, mask, prompt }) => {
 		Debuelve un JSON con el sigiente formato:
 
 		{
-		action: "rembg-api" | "replicate-api",
-		prompt: "prompt optimizado"
+		action: "rembg-api" | "replicate-apis",
+		optimizedPrompt: "prompt optimizado"
 		}
 
 		# action:
 
 		- rembg-api: Si se trata de modificar elementos de fondo (prority 7/10)
-		- replicate-api: Se se trata de modificar objetos en primer plano (prority 3/10)
+		- replicate-apis: Se se trata de modificar objetos en primer plano (prority 3/10)
 
 
 		- Si el usuario no indica explictamente una
 		- Devuelve unicamente json valido, sin markdown, sin explicaciones adicionales, sin saltos de linea.
       `;
 
-		const { getPromptCompletionFromText } = sendToOpenAI(
-			token,
-			"gpt-4o-mini",
-			500,
-		);
+		
 
-		const systemPrompt = await getPromptCompletionFromText(prePrompt);
+		let systemPrompt;
+
+		if(isBot){
+			systemPrompt = {
+				action: model,
+				optimizedPrompt: originPrompt,
+			};
+		}else{
+			systemPrompt = await getPromptCompletionFromText(prePrompt);
+		}
+
+		
 
 		console.log("edit image system", systemPrompt);
 
-		const { action, optimizedPrompt } = JSON.parse(systemPrompt);
+		const { action, optimizedPrompt } = typeof systemPrompt === "string" ? JSON.parse(systemPrompt) : systemPrompt;
 
 		const base64Data = await normalizeImageToBase64(image);
 
 		let imageMask;
 
-		if (action === "replicate-api") {
+		if (action === "replicate-apis") {
 			imageMask = await getImageMask({
 				token,
 				imageBase64: base64Data,
-				prompt,
+				prompt: optimizedPrompt,
+				maskArea,
 			});
+
 		} else {
 			imageMask = await removeBackgroundBase64(base64Data);
 		}
@@ -436,8 +469,8 @@ const editImage = async ({ token, image, mask, prompt }) => {
 
 		const formData = new FormData();
 		formData.append("image", imageBlob, "image.png");
-		formData.append("mask", mask ?? maskBlob);
-		formData.append("prompt", systemPrompt);
+		formData.append("mask", maskBlob);
+		formData.append("prompt", optimizedPrompt);
 		formData.append("model", "dall-e-2");
 		formData.append("size", "1024x1024");
 		formData.append("n", "1");
@@ -505,8 +538,16 @@ const getImageVariation = async ({ token, image }) => {
 	}
 };
 
-const getImageMask = async ({ token, imageBase64, prompt }) => {
+const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
 	try {
+		if(maskArea){
+			const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
+
+			console.log("imageMask", maskArea,{image:imageMask} );
+
+			return imageMask;
+		}
+
 		const systemPrompt = `
 		Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
 		Devuelve uno de los siguientes valores:
@@ -518,13 +559,13 @@ const getImageMask = async ({ token, imageBase64, prompt }) => {
 			100,
 		);
 
-		const maskArea = await getPromptCompletionFromText(systemPrompt);
+		const maskAreaFromPrompt = await getPromptCompletionFromText(systemPrompt);
 
-		console.log("maskArea", maskArea);
+		console.log("maskAreaFromPrompt", maskAreaFromPrompt);
 
-		const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
+		const imageMask = await getMaskFromReplicate(imageBase64, maskAreaFromPrompt);
 
-		console.log("imageMask", imageMask);
+		console.log("imageMask", {maskAreaFromPrompt, image:imageMask} );
 
 		return imageMask;
 	} catch (error) {
@@ -706,7 +747,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 
 	const sendNewImage = async (imageData) => {
 
-		console.log("image-message", imageData)
+		console.log("image-message", {image: imageData})
 
 		if(!imageData.startsWith("data:image")) {
 			imageData = await fetchImageAsBase64(imageData);

@@ -358,7 +358,7 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
 
-  console.log(req.body)
+  console.log("361", req.body)
 
   const {
     type,
@@ -378,7 +378,7 @@ const sendMessageController = async (req, res) => {
     scrapId,
     typeChat
   } = JSON.parse(req.body);
-
+  console.log("361", {type, timestamp, isAutomate, isRAG, isHelper, automate, text, record, file: filed, replyId, threadId, docId, appId, imageId, scrapId, typeChat})
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
   const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);

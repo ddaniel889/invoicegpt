@@ -82,175 +82,191 @@ const improvementOptions = {
   character: {
     label: 'Personaje',
     mask: "person",
+    model: "replicate-apis",
     icon: Person,
     options: [
-      { id: 'clothes', label: 'Ropa', icon: Clothing },
-      { id: 'skin', label: 'Piel', icon: Skin },
-      { id: 'hair', label: 'Pelo', icon: Hair },
-      { id: 'tattoos', label: 'Tatuajes', icon: Tattoos }
+      { id: 'clothes', label: 'Ropa', icon: Clothing, prompt: 'Crea una versión del personaje con nuevas ropas, manteniendo proporciones y estilo' },
+      { id: 'skin', label: 'Piel', icon: Skin, prompt: 'Crea una versión del personaje con una nueva piel, manteniendo proporciones y estilo' },
+      { id: 'hair', label: 'Pelo', icon: Hair, prompt: 'Crea una versión del personaje con un nuevo pelo, manteniendo proporciones y estilo' },
+      { id: 'tattoos', label: 'Tatuajes', icon: Tattoos, prompt: 'Crea una versión del personaje con nuevos tatuajes, manteniendo proporciones y estilo' }
     ]
   },
   hairStyle: {
     label: 'Cabello',
     mask: "hair",
+    model: "replicate-apis",
     icon: HairStyleIcon,
     options: [
-      { id: 'hairstyle', label: 'Estilo del Peinado', icon: Hairstyle },
-      { id: 'long', label: 'Largo', icon: Long },
-      { id: 'short', label: 'Corto', icon: Short },
-      { id: 'hairColor', label: 'Color del Cabello', icon: HairColor },
-      { id: 'texture', label: 'Textura', icon: Texture }
+      { id: 'hairstyle', label: 'Estilo del Peinado', icon: Hairstyle, prompt: 'Crea una versión del personaje con un nuevo estilo de peinado, manteniendo proporciones y estilo' },
+      { id: 'long', label: 'Largo', icon: Long, prompt: 'Crea una versión del personaje con un nuevo largo, manteniendo proporciones y estilo' },
+      { id: 'short', label: 'Corto', icon: Short, prompt: 'Crea una versión del personaje con un nuevo corto, manteniendo proporciones y estilo' },
+      { id: 'hairColor', label: 'Color del Cabello', icon: HairColor, prompt: 'Crea una versión del personaje con un nuevo color de cabello, manteniendo proporciones y estilo' },
+      { id: 'texture', label: 'Textura', icon: Texture, prompt: 'Crea una versión del personaje con una nueva textura, manteniendo proporciones y estilo' }
     ]
   },
   clothing: {
     label: 'Ropa',
     mask: "clothing",
+    model: "replicate-apis",
     icon: ClothingIcon,
     options: [
-      { id: 'clothingType', label: 'Tipo de Ropa', icon: Clothing },
-      { id: 'era', label: 'Época', icon: Era },
-      { id: 'material', label: 'Material de la Ropa', icon: Material },
-      { id: 'colors', label: 'Colores', icon: Colors }
+      { id: 'clothingType', label: 'Tipo de Ropa', icon: Clothing, prompt: 'Crea una versión del personaje con un nuevo tipo de ropa, manteniendo proporciones y estilo' },
+      { id: 'era', label: 'Época', icon: Era, prompt: 'Crea una versión del personaje con una nueva época, manteniendo proporciones y estilo' },
+      { id: 'material', label: 'Material de la Ropa', icon: Material, prompt: 'Crea una versión del personaje con un nuevo material de la ropa, manteniendo proporciones y estilo' },
+      { id: 'colors', label: 'Colores', icon: Colors, prompt: 'Crea una versión del personaje con nuevos colores, manteniendo proporciones y estilo' }
     ]
   },
   accessories: {
     label: 'Accesorios',
     mask: "accessories",
+    model: "replicate-apis",
     icon: AccessoriesIcon,
     options: [
-      { id: 'glasses', label: 'Gafas', icon: Glasses },
-      { id: 'hat', label: 'Sombrero', icon: Hat },
-      { id: 'jewelry', label: 'Joyas', icon: Jewelry }
+      { id: 'glasses', label: 'Gafas', icon: Glasses, prompt: 'Crea una versión del personaje con nuevas gafas, manteniendo proporciones y estilo' },
+      { id: 'hat', label: 'Sombrero', icon: Hat, prompt: 'Crea una versión del personaje con un nuevo sombrero, manteniendo proporciones y estilo' },
+      { id: 'jewelry', label: 'Joyas', icon: Jewelry, prompt: 'Crea una versión del personaje con nuevas joyas, manteniendo proporciones y estilo' }
     ]
   },
   facialExpression: {
     label: 'Expresión Facial',
     mask: "face",
+    model: "replicate-apis",
     icon: FacialExpressionIcon,
     options: [
-      { id: 'happy', label: 'Feliz', icon: Happy },
-      { id: 'serious', label: 'Seria', icon: Serious },
-      { id: 'angry', label: 'Enfadada', icon: Angry },
-      { id: 'surprised', label: 'Sorprendida', icon: Surprised }
+      { id: 'happy', label: 'Feliz', icon: Happy, prompt: 'Crea una versión del personaje con una nueva expresión facial feliz, manteniendo proporciones y estilo' },
+      { id: 'serious', label: 'Seria', icon: Serious, prompt: 'Crea una versión del personaje con una nueva expresión facial seria, manteniendo proporciones y estilo' },
+      { id: 'angry', label: 'Enfadada', icon: Angry, prompt: 'Crea una versión del personaje con una nueva expresión facial enfadada, manteniendo proporciones y estilo' },
+      { id: 'surprised', label: 'Sorprendida', icon: Surprised, prompt: 'Crea una versión del personaje con una nueva expresión facial sorprendida, manteniendo proporciones y estilo' }
     ]
   },
   age: {
     label: 'Edad',
     mask: "person",
+    model: "replicate-apis",
     icon: AgeIcon,
     options: [
-      { id: 'infant', label: 'Infante', icon: Infant },
-      { id: 'young', label: 'Joven', icon: Young },
-      { id: 'adult', label: 'Adulto', icon: Adult },
-      { id: 'elderly', label: 'Anciano', icon: Elderly }
+      { id: 'infant', label: 'Infante', icon: Infant, prompt: 'Crea una versión infantil del personaje, manteniendo proporciones y estilo' },
+      { id: 'young', label: 'Joven', icon: Young, prompt: 'Crea una versión joven del personaje, manteniendo proporciones y estilo' },
+      { id: 'adult', label: 'Adulto', icon: Adult, prompt: 'Crea una versión adulta del personaje, manteniendo proporciones y estilo' },
+      { id: 'elderly', label: 'Anciano', icon: Elderly, prompt: 'Crea una versión anciano del personaje, manteniendo proporciones y estilo' }
     ]
   },
   gender: {
     label: 'Género',
     mask: "person",
+    model: "replicate-apis",
     icon: GenderIcon,
     options: [
-      { id: 'male', label: 'Hombre', icon: Male },
-      { id: 'female', label: 'Mujer', icon: Female },
-      { id: 'animal', label: 'Animal', icon: Animal }
+      { id: 'male', label: 'Hombre', icon: Male, prompt: 'Crea una versión masculina del personaje, manteniendo proporciones y estilo' },
+      { id: 'female', label: 'Mujer', icon: Female, prompt: 'Crea una versión femenina del personaje, manteniendo proporciones y estilo' },
+      { id: 'animal', label: 'Animal', icon: Animal, prompt: 'Crea una versión animal del personaje, manteniendo proporciones y estilo' }
     ]
   },
   gaze: {
     label: 'Dirección de Mirada',
     mask: "eyes",
+    model: "replicate-apis",
     icon: GazeIcon,
     options: [
-      { id: 'lookingUp', label: 'Mirando arriba', icon: LookingUp },
-      { id: 'lookingSide', label: 'Mirando de lado', icon: LookingSide },
-      { id: 'lostGaze', label: 'Mirada perdida', icon: LostGaze }
+      { id: 'lookingUp', label: 'Mirando arriba', icon: LookingUp, prompt: 'Crea una versión del personaje mirando arriba, manteniendo proporciones y estilo' },
+      { id: 'lookingSide', label: 'Mirando de lado', icon: LookingSide, prompt: 'Crea una versión del personaje mirando de lado, manteniendo proporciones y estilo' },
+      { id: 'lostGaze', label: 'Mirada perdida', icon: LostGaze, prompt: 'Crea una versión del personaje con mirada perdida, manteniendo proporciones y estilo' }
     ]
   },
   landscape: {
     label: 'Paisaje',
     mask: "landscape",
+    model: "rembg-api",
     icon: LandscapeIcon,
     options: [
-      { id: 'changeBackground', label: 'Cambiar Fondo', icon: ChangeBackground },
-      { id: 'changeWeather', label: 'Cambiar Clima', icon: ChangeWeather },
-      { id: 'changeLighting', label: 'Cambiar Iluminación', icon: ChangeLighting }
+      { id: 'changeBackground', label: 'Cambiar Fondo', icon: ChangeBackground, prompt: 'Crea una versión del paisaje con un nuevo fondo, manteniendo proporciones y estilo' },
+      { id: 'changeWeather', label: 'Cambiar Clima', icon: ChangeWeather, prompt: 'Crea una versión del paisaje con un nuevo clima, manteniendo proporciones y estilo' },
+      { id: 'changeLighting', label: 'Cambiar Iluminación', icon: ChangeLighting, prompt: 'Crea una versión del paisaje con una nueva iluminación, manteniendo proporciones y estilo' }
     ]
   },
   scenario: {
     label: 'Escenario',
     mask: "landscape",
+    model: "rembg-api",
     icon: ScenarioIcon,
     options: [
-      { id: 'urban', label: 'Urbano', icon: Urban },
-      { id: 'natural', label: 'Natural', icon: Natural },
-      { id: 'futuristic', label: 'Futurista', icon: Futuristic },
-      { id: 'abstract', label: 'Abstracto', icon: Abstract }
+      { id: 'urban', label: 'Urbano', icon: Urban, prompt: 'Crea una versión del paisaje con un nuevo escenario urbano, manteniendo proporciones y estilo' },
+      { id: 'natural', label: 'Natural', icon: Natural, prompt: 'Crea una versión del paisaje con un nuevo escenario natural, manteniendo proporciones y estilo' },
+      { id: 'futuristic', label: 'Futurista', icon: Futuristic, prompt: 'Crea una versión del paisaje con un nuevo escenario futurista, manteniendo proporciones y estilo' },
+      { id: 'abstract', label: 'Abstracto', icon: Abstract, prompt: 'Crea una versión del paisaje con un nuevo escenario abstracto, manteniendo proporciones y estilo' }
     ]
   },
   weather: {
     label: 'Clima',
     mask: "landscape",
+    model: "rembg-api",
     icon: WeatherIcon,
     options: [
-      { id: 'sunny', label: 'Soleado', icon: Sunny },
-      { id: 'cloudy', label: 'Nublado', icon: Cloudy },
-      { id: 'rainy', label: 'Lluvioso', icon: Rainy },
-      { id: 'dayNight', label: 'Noche / Día', icon: DayNight },
-      { id: 'storm', label: 'Rayos / Tormenta', icon: Storm }
+      { id: 'sunny', label: 'Soleado', icon: Sunny, prompt: 'Crea una versión del paisaje con un nuevo clima soleado, manteniendo proporciones y estilo' },
+      { id: 'cloudy', label: 'Nublado', icon: Cloudy, prompt: 'Crea una versión del paisaje con un nuevo clima nublado, manteniendo proporciones y estilo' },
+      { id: 'rainy', label: 'Lluvioso', icon: Rainy, prompt: 'Crea una versión del paisaje con un nuevo clima lluvioso, manteniendo proporciones y estilo' },
+      { id: 'dayNight', label: 'Noche / Día', icon: DayNight, prompt: 'Crea una versión del paisaje con un nuevo clima noche/día, manteniendo proporciones y estilo' },
+      { id: 'storm', label: 'Rayos / Tormenta', icon: Storm, prompt: 'Crea una versión del paisaje con un nuevo clima tormenta, manteniendo proporciones y estilo' }
     ]
   },
   lightTone: {
     label: 'Tonalidad de Luz',
     mask: "landscape",
+    model: "rembg-api",
     icon: LightToneIcon,
     options: [
-      { id: 'softLight', label: 'Luz Suave', icon: SoftLight },
-      { id: 'lightSource', label: 'Fuente de Luz', icon: LightSource },
-      { id: 'warmTone', label: 'Tonalidad Cálida', icon: WarmTone },
-      { id: 'coldTone', label: 'Tonalidad Fría', icon: ColdTone },
-      { id: 'shadows', label: 'Sombras', icon: Shadows }
+      { id: 'softLight', label: 'Luz Suave', icon: SoftLight, prompt: 'Crea una versión del paisaje con una nueva tonalidad de luz suave, manteniendo proporciones y estilo' },
+      { id: 'lightSource', label: 'Fuente de Luz', icon: LightSource, prompt: 'Crea una versión del paisaje con una nueva fuente de luz, manteniendo proporciones y estilo' },
+      { id: 'warmTone', label: 'Tonalidad Cálida', icon: WarmTone, prompt: 'Crea una versión del paisaje con una nueva tonalidad cálida, manteniendo proporciones y estilo' },
+      { id: 'coldTone', label: 'Tonalidad Fría', icon: ColdTone, prompt: 'Crea una versión del paisaje con una nueva tonalidad fría, manteniendo proporciones y estilo' },
+      { id: 'shadows', label: 'Sombras', icon: Shadows, prompt: 'Crea una versión del paisaje con una nueva tonalidad de sombras, manteniendo proporciones y estilo' }
     ]
   },
   imageFilter: {
     label: 'Filtro de Imagen',
     mask: "landscape",
+    model: "rembg-api",
     icon: ImageFilterIcon,
     options: [
-      { id: 'retro', label: 'Retro', icon: Retro },
-      { id: 'blackAndWhite', label: 'Blanco y Negro', icon: BlackAndWhite },
-      { id: 'sepia', label: 'Sepia', icon: Sepia },
-      { id: 'glitch', label: 'Glitch', icon: Glitch }
+      { id: 'retro', label: 'Retro', icon: Retro, prompt: 'Crea una versión del paisaje con un nuevo filtro retro, manteniendo proporciones y estilo' },
+      { id: 'blackAndWhite', label: 'Blanco y Negro', icon: BlackAndWhite, prompt: 'Crea una versión del paisaje con un nuevo filtro blanco y negro, manteniendo proporciones y estilo' },
+      { id: 'sepia', label: 'Sepia', icon: Sepia, prompt: 'Crea una versión del paisaje con un nuevo filtro sepia, manteniendo proporciones y estilo' },
+      { id: 'glitch', label: 'Glitch', icon: Glitch, prompt: 'Crea una versión del paisaje con un nuevo filtro glitch, manteniendo proporciones y estilo' }
     ]
   },
   proportions: {
     label: 'Cambiar Proporciones',
     mask: "person",
+    model: "replicate-apis",
     icon: ProportionsIcon,
     options: [
-      { id: 'head', label: 'Cabeza', icon: Head },
-      { id: 'body', label: 'Cuerpo', icon: Body },
-      { id: 'background', label: 'Fondo', icon: Background }
+      { id: 'head', label: 'Cabeza', icon: Head, prompt: 'Crea una versión del personaje con nuevas proporciones de cabeza, manteniendo proporciones y estilo' },
+      { id: 'body', label: 'Cuerpo', icon: Body, prompt: 'Crea una versión del personaje con nuevas proporciones de cuerpo, manteniendo proporciones y estilo' },
+      { id: 'background', label: 'Fondo', icon: Background, prompt: 'Crea una versión del personaje con nuevas proporciones de fondo, manteniendo proporciones y estilo' }
     ]
   },
   artStyle: {
     label: 'Estilo Artístico',
     mask: "person",
+    model: "replicate-apis",
     icon: ArtStyleIcon,
     options: [
-      { id: 'realistic', label: 'Realista', icon: Realistic },
-      { id: 'anime', label: 'Anime', icon: Anime },
-      { id: 'cartoon', label: 'Cartoon', icon: Cartoon },
-      { id: 'surreal', label: 'Surrealista', icon: Surreal }
+      { id: 'realistic', label: 'Realista', icon: Realistic, prompt: 'Crea una versión del personaje con un nuevo estilo artístico realista, manteniendo proporciones y estilo' },
+      { id: 'anime', label: 'Anime', icon: Anime, prompt: 'Crea una versión del personaje con un nuevo estilo artístico anime, manteniendo proporciones y estilo' },
+      { id: 'cartoon', label: 'Cartoon', icon: Cartoon, prompt: 'Crea una versión del personaje con un nuevo estilo artístico cartoon, manteniendo proporciones y estilo' },
+      { id: 'surreal', label: 'Surrealista', icon: Surreal, prompt: 'Crea una versión del personaje con un nuevo estilo artístico surrealista, manteniendo proporciones y estilo' }
     ]
   },
   mask: {
     label: 'Máscara',
     mask: "landscape",
+    model: "rembg-api",
     icon: MaskIcon,
     options: [
-      { id: 'changeColor', label: 'Cambiar Color', icon: ChangeColor },
-      { id: 'changeMaterial', label: 'Cambiar Material', icon: ChangeMaterial },
-      { id: 'changeShape', label: 'Cambiar Forma', icon: ChangeShape },
-      { id: 'addDetails', label: 'Agregar Detalles', icon: AddDetails }
+      { id: 'changeColor', label: 'Cambiar Color', icon: ChangeColor, prompt: 'Crea una versión del paisaje con un nuevo color, manteniendo proporciones y estilo' },
+      { id: 'changeMaterial', label: 'Cambiar Material', icon: ChangeMaterial, prompt: 'Crea una versión del paisaje con un nuevo material, manteniendo proporciones y estilo' },
+      { id: 'changeShape', label: 'Cambiar Forma', icon: ChangeShape, prompt: 'Crea una versión del paisaje con una nueva forma, manteniendo proporciones y estilo' },
+      { id: 'addDetails', label: 'Agregar Detalles', icon: AddDetails, prompt: 'Crea una versión del paisaje con nuevos detalles, manteniendo proporciones y estilo' }
     ]
   }
 };

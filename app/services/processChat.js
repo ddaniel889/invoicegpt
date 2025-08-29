@@ -105,16 +105,18 @@ const sendTextData = async ({
     }
 
 
-    let textChunk = ''
+    let textChunk = '';
     if (type === 'me' || type === 'bot-end') {
+      // No hacer nada para estos tipos
     }
-    else if (
-(!text && data)
-
-    ) {
-      textChunk = data
-    } else {
-      textChunk = text?.replace(/\n/g, '<br/>') || text;
+    else if (!text && data) {
+      textChunk = data;
+    } else if (typeof text === 'string') {
+      // Solo aplicar replace si text es un string
+      textChunk = text.replace(/\n/g, '<br/>');
+    } else if (typeof text === 'object' && text !== null) {
+      // Si es un objeto, lo dejamos como está
+      textChunk = text;
     }
 
     let n = 1

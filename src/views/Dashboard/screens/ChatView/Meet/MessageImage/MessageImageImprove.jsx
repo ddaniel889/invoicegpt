@@ -4,8 +4,8 @@ import { ReactComponent as ExitIcon } from "./assets/exit.svg";
 import improvementOptions from "./improvementOptions.js";
 
 const MessageImageImprove = ({ imageContext, onOptionClick }) => {
-	const handleOptionClick = (mask, option) => {
-		onOptionClick(mask, option);
+	const handleOptionClick = (improveOption) => {
+		onOptionClick(improveOption);
 	};
 
 	if (!imageContext) {
@@ -28,9 +28,9 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 	const [isLoading, setIsLoading] = useState(false);
 	
 
-	const handleOptionClick = (mask, option) => {
-		console.log("Option clicked:", option);
-		onOptionClick(mask, option);
+	const handleOptionClick = (improveOption) => {
+		console.log("Option clicked:", improveOption);
+		onOptionClick(improveOption);
 		setIsLoading(true);
 	};
 
@@ -80,7 +80,6 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 
 const OptionGroup = ({ section, onOptionClick }) => {
 	const [isOpen, setIsOpen] = useState(false);
-	console.log(section);
 	return (
 		<div className={styles.buttonGroup}>
 			<button
@@ -112,7 +111,7 @@ const OptionGroup = ({ section, onOptionClick }) => {
 						type="button"
 						key={option.id}
 						className={styles.actionButton}
-						onClick={() => onOptionClick(section.mask, option.label)}
+						onClick={() => onOptionClick({mask: section.mask, model: section.model, option: option.label, prompt: option.prompt})}
 					>
 						{option.icon && <option.icon className={styles.optionIcon} />}
 						{option.label}

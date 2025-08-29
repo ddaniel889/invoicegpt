@@ -46,29 +46,31 @@ const MessageImage = ({ message, insertMessage }) => {
 			} else if (type === "image-improve") {
 				console.log("image-improve", data);
 				const { context } = data;
-				console.log("context", context);
+				const { imageId } = message.text;
 				setImageContext(context);
 				setMessageType("image-improve");
+				setImageId(imageId);
 			}
 		}
 	}, [message]);
 
 	const handleImproveClick = () => {
-		sendMessage({action:"improve-image", prompt: "dame opciones de mejora para esta imagen"}, null);
+		sendMessage({action:"improve-image"}, null);
 	};
 
 	const handleDownload = () => {
 		downloadImage(url, imageFileName);
 	};
 
-	const handleEdit = (mask, option) => {
+	const handleEdit = (improveOption) => {
 		setIsPanelOpen(!isPanelOpen)
 		sendMessage(
 			{
 			action: "edit-image",
-			mask: mask,
-			option: option,
-			prompt:`Edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`
+			mask: improveOption.mask,
+			option: improveOption.option,
+			prompt: improveOption.prompt,
+			model: improveOption.model,
 			}
 			,
 			null,
