@@ -223,3 +223,23 @@
     height:16px;
   }
 }
+
+.textarea{
+  height: 100px;
+}
+
+.rigthText{
+  color:var(--_67-color);
+}
+
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.numberInput {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+

@@ -42,6 +42,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo, updateTableData, createVariableTableData } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 
 const LabelCommponent = ({ textHeader, children }) => {
   return (
@@ -101,11 +102,12 @@ const CheckedInput = ({
     }, 100);
   };
   return (
-    <div className={`${styles.CheckedInput} ${titleH5 && styles.titleH5}`}>
-      {titleH5 && title && <h5>{title}</h5>}
+    <div className={`${styles.CheckedInput}`}>
+      {titleH5 && title && <h5 className={styles.titleH5}>{title}</h5>}
       { title && !titleH5 && <p>{title}</p>}
+      <div className={styles.checkboxAndInputContainer}>
       <div className={styles.checkboxContainer}>
-        <input
+        <input className={styles.checkbox}
           type="checkbox"
           checked={isChecked}
           onChange={() => {
@@ -118,12 +120,12 @@ const CheckedInput = ({
 
       {isChecked && (
         <div className={styles.inputDefaultProvider}> 
-       { !value && <div className={styles.searchIconContainer}>
+       { !value && type === "supplier" && <div className={styles.searchIconContainer}>
           <Lupa />
           </div>}
         <input
           type="text"
-          placeholder={inputPlaceholder || t("enterAValue")}
+          placeholder={inputPlaceholder || t("0.0")}
           onFocus={() => setIsFocused(true)}
           onBlur={handleBlur}
           value={value}
@@ -131,6 +133,7 @@ const CheckedInput = ({
         />
         </div>
       )}
+      </div>
       {type === "supplier" && isFocused && value && (
         <ContactsPopup
           ref={contactsRef}
@@ -221,11 +224,11 @@ const NewProduct = ({
   const [tableSelected, setTableSelected] = useState([])
 
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
-    let tableFiltered = tableDataMap[table]?.filter(tab => tab.main)
+    let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
    return {
-    name: tableFiltered[0].name, 
-    id: tableFiltered[0].tableId,
-    type: tableFiltered[0].type
+    name: tableFiltered[0]?.name, 
+    id: tableFiltered[0]?.tableId,
+    type: tableFiltered[0]?.type
   }
   })
 
@@ -582,12 +585,13 @@ const NewProduct = ({
   const [retention, setRetention] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
   const [editingLocation, setEditingLocation] = useState(false);
-
+  const [searchTerm, setSearchTerm] = useState("");
   const handleTaxQuantityChange = (newTaxQuantity) => {
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
-  const handleDiscountQuantityChange = (newDiscountQuantity) => {
-    setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
+  const handleDiscountQuantityChange = (newDiscountQuantity, typeVariable) => {
+    if(typeVariable === "retention") setUserData((prev) => ({ ...prev, retentionQuantity: newDiscountQuantity }));
+    else setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
     setUserData((prev) => ({ ...prev, [field]: value }));
@@ -666,7 +670,8 @@ const NewProduct = ({
           id: userData?._id,
           assetData: userData,
         });
-        dispatch(updateTableData({ tableId: userData.tableId,data: userData }));
+        await dispatch(updateTableData({ tableId: userData.tableId,data: userData }));
+        await dispatch(getTableDataFiltered({ tableId: userData.tableId }));
 
 
       } else {
@@ -1644,7 +1649,7 @@ const NewProduct = ({
                             </div>
                           </div> */}
         <div className={styles.locationContainer}>
-                        <h5>{t("location")}</h5>
+                        <h5 className={styles.titleH5}>{t("location")}</h5>
                         <button onClick={(e) => {
                           e.stopPropagation()
                           e.preventDefault()
@@ -1681,7 +1686,7 @@ const NewProduct = ({
                     </div>
 
                     <div className={styles.label}>
-                        <h5 className={styles.titleH5Margin}>{t("tables")}</h5>
+                        <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tables")}</h5>
                         <div className={styles.tableSelectedMain}>
                         {tableSelected?.length > 0 && tableSelected?.map(tab => (
                           <div key={tab.id} className={styles.tableSelectedContainer}>
@@ -1729,8 +1734,8 @@ const NewProduct = ({
                 </div>
 
                 <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
-                  <h3 id="financialInformation">{t("financialInformation")}</h3>
-                  <div className={styles.infoLabelIdentification}>
+                  <h5 id="financialInformation">{t("financialInformation")}</h5>
+                  <div className={`${styles.infoLabelFinancial} ${styles.infoLabelIdentification}`}>
                     <div className={styles.row}>
                       <EditableInput
                         label={t("type")}
@@ -1739,6 +1744,7 @@ const NewProduct = ({
                         type="dropdown"
                         isEditing={inputsEditing.typeFinancialInformation}
                         value={userData?.typeFinancialInformation}
+                        inputVisible={true}
                         onChange={(option) => {
                           setUserData({
                             ...userData,
@@ -1757,12 +1763,13 @@ const NewProduct = ({
                       />
 
                       <EditableInput
-                        label={t("typeOfExpense")}
-                        nameInput={"typeOfExpense"}
+                        label={t("typeOfExpense2")}
+                        nameInput={"typeOfExpense2"}
                         placeholderInput={t("sale")}
                         type="dropdown"
                         isEditing={inputsEditing.typeOfExpense}
                         value={userData?.typeOfExpense}
+                        inputVisible={true}
                         onChange={(option) => {
                           setUserData({
                             ...userData,
@@ -1788,7 +1795,9 @@ const NewProduct = ({
                         isEditing={inputsEditing.baseImport}
                         rigthText={t("retailPriceWithoutVat")}
                         value={userData?.baseImport}
+                        placeholderSpan={"0.00"}
                         type="number"
+                        inputVisible={true}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
@@ -1805,27 +1814,31 @@ const NewProduct = ({
                       />
                       <div className={styles.taxRetentionContainer}>
                         <div className={styles.customLabel}>
-                          <p>{t("tax")}</p>
+                          <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tax")}</h5>
                           <Button
                             type="transparent"
                             action={() => setTaxState(true)}
                             headerStyle={{
                               borderRadius: "3.2px",
-                              border: " 1px solid var(--ced4da-border)",
-                              background: "var(--fa-background)",
+                              border: " 1px solid #ced4da",
+                              background: "#fafafa",
                               width: "100%",
                               justifyContent: "start",
+                              padding:"4px",
+                              fontSize:"12px"
                             }}
                           >
                             {t("addTax")}
                           </Button>
                           <div className={styles.infoCustomLabel}>
                             {!editingTax ? (
-                              <span>{userData?.taxQuantity}%</span>
+                              <span className={styles.spanGrey}>{userData?.taxQuantity?.quantity || "21.00"}%</span>
                             ) : (
                               <input
+                                className={styles.numberInput}
                                 type="number"
-                                value={userData?.taxQuantity}
+                                value={userData?.taxQuantity?.quantity}
+                                placeholder={"21.00"}
                                 onChange={(e) => {
                                   if (
                                     e.target.value >= 0 &&
@@ -1833,7 +1846,7 @@ const NewProduct = ({
                                   ) {
                                     setUserData({
                                       ...userData,
-                                      taxQuantity: e.target.value,
+                                      taxQuantity:{ quantity: e.target.value},
                                     });
                                   }
                                 }}
@@ -1855,27 +1868,31 @@ const NewProduct = ({
                         </div>
 
                         <div className={styles.customLabel}>
-                          <p>{t("retention")}</p>
+                          <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("retention")}</h5>
                           <Button
                             type="transparent"
                             action={() => setDiscountState(true)}
                             headerStyle={{
                               borderRadius: "3.2px",
-                              border: " 1px solid var(--ced4da-border)",
-                              background: "var(--fa-background)",
+                              border: " 1px solid #ced4da",
+                              background: "#fafafa",
                               width: "100%",
                               justifyContent: "start",
+                              padding:"4px",
+                              fontSize:"12px"
                             }}
                           >
                             {t("addRetention")}
                           </Button>
                           <div className={styles.infoCustomLabel}>
                             {!retention ? (
-                              <span>{userData?.retentionQuantity}%</span>
+                              <span className={styles.spanGrey}>{userData?.retentionQuantity?.quantity || "15.00"}%</span>
                             ) : (
                               <input
+                                className={styles.numberInput}
                                 type="number"
-                                value={userData?.retentionQuantity}
+                                value={userData?.retentionQuantity?.quantity}
+                                placeholder={"15.00"}
                                 onChange={(e) => {
                                   if (
                                     e.target.value >= 0 &&
@@ -1883,10 +1900,11 @@ const NewProduct = ({
                                   ) {
                                     setUserData({
                                       ...userData,
-                                      retentionQuantity: e.target.value,
+                                      retentionQuantity: {quantity: e.target.value},
                                     });
                                   }
                                 }}
+                                
                                 min={0}
                                 max={100}
                                 disabled={!retention}
@@ -1915,6 +1933,7 @@ const NewProduct = ({
                         value={userData?.costProduction}
                         valueChecked={userData?.costProduction_checked}
                         valueCheckedName={"costProduction_checked"}
+                        titleH5={true}
                       />
                     </div>
 
@@ -1927,6 +1946,7 @@ const NewProduct = ({
                         value={userData?.retail_price}
                         valueChecked={userData?.retail_price_checked}
                         valueCheckedName={"retail_price_checked"}
+                        titleH5={true}
                       />
                       <CheckedInput
                         title={t("supplement")}
@@ -1936,12 +1956,79 @@ const NewProduct = ({
                         value={userData?.supplement}
                         valueChecked={userData?.supplement_checked}
                         valueCheckedName={"supplement_checked"}
+                        titleH5={true}
                       />
                     </div>
                   </div>
                 </div>
 
-                <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                <div className={styles.sectionContact} style={customStyleSectionContact}>
+                  <div className={styles.headerRow}>
+                  <h5 id="productsOrServicesRelated">{t("productsOrServicesRelated")}</h5>
+                  <div className={styles.headerContent}>
+                  <input type="text" placeholder={t("productsOrServicesRelatedDescription")} />
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                    placeholder={t("searchForAssetsRelated")}
+
+                  />
+                            
+                  <Button headerStyle={{
+                    borderRadius: "3.2px",
+                  }} type="white" action={() => {}}>{t("addAssetRelated")}</Button>
+                   </div>
+                  </div>
+                  {/* <div className={styles.infoLabelIdentification}>
+                    <div className={styles.inputContainer}>
+                      <Lupa />
+                      <input
+                        type="text"
+                        placeholder={t("searchForAssetsRelated")}
+                        onFocus={() => setFocused(true)}
+                        onBlur={handleBlur}
+                        onChange={(e) =>
+                          setInputValueAssetPopup(e.target.value)
+                        }
+                        value={inputValueAssetPopup}
+                        className={styles.searchContactInput}
+                      />
+                      {focused && inputValueAssetPopup.length > 0 && (
+                        <ContactsPopup
+                          ref={contactsRef}
+                          handleAssetClick={handleAssetInsumoClick}
+                          type={"asset"}
+                          inputValue={inputValueAssetPopup}
+                          father={"newAsset"}
+                        />
+                      )}
+                    </div>
+                    <Button
+                      type="white"
+                      action={() => {
+                        setUserData((prev) => ({
+                          ...prev,
+                          insumo: [
+                            ...(Array.isArray(prev.insumo) ? prev.insumo : []),
+                            {
+                              id: Date.now(),
+                              img: "",
+                              name: "",
+                              description: "",
+                              unitPrice: 0,
+                              sku: 0,
+                              tax: 0,
+                            },
+                          ],
+                        }));
+                      }}
+                    >
+                      {t("addInsumo")}
+                    </Button>
+                  </div> */}
+                </div>
+
+                {/* <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="complementaryAndSubstitute">
                     {t("complementaryAndSubstitute")}
                   </h3>
@@ -2072,10 +2159,8 @@ const NewProduct = ({
                       />
                     )}
                   </div>
-                </div>
-                <div className={styles.infoContact}>
-
-
+                </div> */}
+                {/* <div className={styles.infoContact}>
                   <div ref={parameterAssetRef} className={styles.label} >
 
                     {" "}
@@ -2089,9 +2174,8 @@ const NewProduct = ({
                       customStyleColumnDirection={customStyleColumnDirection}
                     />
                   </div>
-
-                </div>
-                <div className={styles.sectionContact}>
+                </div> */}
+                {/* <div className={styles.sectionContact}>
                   <h3 id="transactions">
                     {t("transactions")}{" "}
                     {userData?.docs?.length > 0 &&
@@ -2115,7 +2199,7 @@ const NewProduct = ({
                       />
                     )}
                   </div>
-                </div>
+                </div> */}
               </form>
             </div>
 
@@ -2129,6 +2213,7 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setTaxQuantity={handleTaxQuantityChange}
+          fatherSelectedTax={userData.taxQuantity}
         />
       )}
       {locationState && (
@@ -2177,7 +2262,8 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setDiscountQuantity={handleDiscountQuantityChange}
-          fatherSelectedDiscount={userData.DiscountQuantity}
+          fatherSelectedDiscount={userData.retentionQuantity}
+          typeVariable={"retention"}
         />
       )}
       {showVariableModal && (

@@ -488,5 +488,18 @@
   "referenceUrl":"URL de referencia",
   "provider":"Provedor",
   "locations":"Ubicación",
-  "tablesSelected":"Tabla"
+  "tablesSelected":"Tabla",
+  "typeOfExpenseIncome":"Tipo de gasto/ingreso",
+  "baseOfImport":"Base de importe",
+  "retention":"Retención",
+  "costOfProductionAcquisition":"Costo de producción/adquisición",
+  "recommendedRetailPrice":"Recomended retail price (RRP)",
+  "typeFinancialInformation":"Tipo",
+  "typeOfExpense":"Tipo de gasto/ingreso",
+  "baseImport":"Base de importe",
+  "taxQuantity":"Impuesto",
+  "retentionQuantity":"Retención",
+  "costProduction":"Costo de producción/adquisición",
+  "retail_price":"Precio de venta recomendado (RRP)",
+  "supplement":"Suplemento"
 }
