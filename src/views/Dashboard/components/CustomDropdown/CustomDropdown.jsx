@@ -71,7 +71,9 @@ const CustomDropdown = ({
   typeIcons = {},
   currentColor,
   setCurrentColor,
-  initialTablesColorMapArray
+  initialTablesColorMapArray,
+  handleOptionClickTable,
+  customSelectedOption
 }) => {
   const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -371,6 +373,9 @@ const CustomDropdown = ({
               father == 'tablesType'? <div className={styles.iconContainerWhite} style={{backgroundColor:currentColor}} > 
               {typeIcons[selectedOption]}
                </div>
+               : father == "nameAndId" ? <span style={customSelectedOption} > 
+              {selectedOption}
+                </span>
               
               :  selectedOption )||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
@@ -601,7 +606,11 @@ const CustomDropdown = ({
                         `}
                       onClick={() => {
                         if (!AIModels) {
-                          
+                            if(father == "nameAndId"){
+                              handleOptionClickTable && handleOptionClickTable(option)
+                              setSelectedOption && setSelectedOption(option.name)
+                              setIsOpen(false)
+                            } else {
                             setSelectedOption && father == "tablesType" ? 
                             handleOptionClick(
                              {color: tablesColorMapArray[index], type: option}, index
@@ -613,6 +622,7 @@ const CustomDropdown = ({
                             setTableSelectedColor && setTableSelectedColor(tablesColorMap[option])
                           setIcon && setIcon(index)
                           setCurrentColor && setCurrentColor(tablesColorMapArray[index])
+                          }
                         } else {
                           setSelectedOption && AIModels && father == "tablesType" ?
                             handleOptionClick(
@@ -714,7 +724,9 @@ const CustomDropdown = ({
       borderRadius: "100%"}}></div> 
       <span style={{color:"71717a"}}> {option}</span>  </div>
 
-     : option}
+     : father == "nameAndId" ? <div style={{display:"flex", gap:"5px"}}> 
+     <span> {option.name}</span> 
+     </div> : option}
                         </>
                       )}
                       {emailsDropdown && (
