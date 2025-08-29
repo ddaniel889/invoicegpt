@@ -43,9 +43,10 @@ import { ReactComponent as ShipOverseas } from "../../../assets/shipoverseas-ico
 import { ReactComponent as Dhl } from "../../../assets/DHL-icon.svg";
 import { ReactComponent as Fedex } from "../../../assets/fedex-icon.svg";
 import Solutions from "../../../components/Navbar/Solutions/Solutions";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 // import Solutions from "./Solutions/Solutions";
 
-const DocumentManagement = ({ setSelectedCategory }) => {
+const DocumentManagement = ({ setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
 
   const automatizeIcon = [
@@ -749,6 +750,12 @@ const DocumentManagement = ({ setSelectedCategory }) => {
       />
   </section>
 </div>
+<div>
+    <RedirectionCategoryHelp
+      SelectedCategory={"automatize"}
+      articles={articles}
+    />
+  </div>
     </div>
   );
 };

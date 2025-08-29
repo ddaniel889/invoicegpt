@@ -1,9 +1,3 @@
-.subtitle{
-    font-size: 24px;
-    font-weight: 600;
-    color: #10A37F;
-    margin: 16px 0;
-}
 .SteepCategory{
   display: flex;
   flex-direction: column;
@@ -28,13 +22,7 @@
   gap: 16px;
   margin-top: 20px;
 }
-.cardGrid {
-  display: flex;
-  align-items: flex-start; /* Alinea al inicio para que el icono no se centre */
-  gap: 12px;
-  color: #1b5e20;
-  width: 100%;
-}
+
 .cardIconContainer {
   display: flex;
   align-items: center;
@@ -179,14 +167,7 @@
     color: #10A37F;
     text-decoration: none;
 }
-.padUl{
-  padding-bottom: 22px;
-}
-.gptVideo{
-  text-align: center;
-  width: 100%;
-  height: 483px;
-}
+
 .SteepCategory p{
   padding: 0;
   margin: 15px 0;
@@ -234,7 +215,7 @@
 }
 .InLine{
   display: flex;
-  gap: 15px;
+  gap: 6px;
   align-items: center;
 }
 .inColumn{
@@ -315,6 +296,9 @@
   font-weight: 500;
   font-size: 14px !important;
 }
+.negrita{
+  font-weight: 500;
+}
 .tdGroup{
   padding: 8px;
   background-color: #F5F6F8;
@@ -323,6 +307,75 @@
   margin: 15px;
   width: fit-content;
 }
+.overlapcircles {
+  position: relative;
+  display: inline-block; /* Solo ocupa el espacio necesario */
+}
+.circle {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.secondary {
+  background-color: #3b82f6;
+  position: absolute;
+  top: 45%;      
+  left: 50%;     
+  transform: translate(25%, 25%); 
+ 
+}
+.containerNotificationCard,
+.contentNotificationCard {
+  line-height: 1.4;
+  font-size: 14px;
+}
+.containerNotificationCard{
+  background-color: #ffffff;
+  padding: 8px;
+  display: flex;
+  justify-content: space-between;
+  .buttonRed{
+    background-color: #d4183d;
+    color: white;
+    border-radius: 8px;
+    border: transparent;
+    padding: 6px;
+    font-size: 11px;
+  }
+  .buttonGreen{
+    background-color: #10a37f;;
+    color: white;
+    border-radius: 8px;
+    border: transparent;
+    padding: 6px;
+    font-size: 11px;
+  }
+}
+.contentNotificationCard{
+  background-color: #f5fbfa;
+  padding: 8px 10px;
+  width: 100%;
+}
+.iconNotification {
+  background-color: #10a37f;
+  border-radius: 50%; 
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  padding: 6px;
+}
+.iconNotificationU {
+  background-color: #ececf0;
+  border-radius: 50%; 
+  width: 18px;
+  height: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+}
+
 /* Responsive: 1 columna en móviles */
 @media (max-width: 768px) {
   .shortcutsContainer {

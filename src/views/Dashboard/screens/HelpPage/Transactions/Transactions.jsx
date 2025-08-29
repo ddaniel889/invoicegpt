@@ -7,8 +7,12 @@ import { ReactComponent as PenIconOutline } from "../../../assets/PenIconOutline
 import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import styles from "../FirstSteeps/FirstSteeps.module.css";
-const Transactions = ({setSelectedCategory}) => {
+import { ReactComponent as DocIconBlue } from "../../../assets/docIconBlue.svg";
+import { ReactComponent as TableBlackIcon } from "../../../assets/tableBlackIcon.svg";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+
+import styles from "../HelpCenter.module.css";
+const Transactions = ({setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
 
  
@@ -23,26 +27,37 @@ const Transactions = ({setSelectedCategory}) => {
 
       />
        <div className={styles.SteepCategory}>
-  <section id="activity">
-      <h2>{t('system_activity')}</h2>
-    
-    <p>{t('system_activity_description')}</p>
-    <p>{t('everything_stored_with_date_user_action')}</p>
-  </section>
 
-  <section id="mainFunctions">
-    <h3>{t('main_functions')}</h3>
-    <p>{t('from_activity_section_you_can')}</p>
+  <section>
+    <div id="What_is_system_activity">
+        <h2>{t('system_activity')}</h2>
+      
+      <p>{t('system_activity_description')}</p>
+      <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        <p>{t('everything_stored_with_date_user_action')}</p>
+      </div>
+    </div>
+    </div>
+    <h3 id="main_functions">{t('main_functions')}</h3>
+    
     <ul>
+    <span>{t('from_activity_section_you_can')}</span>
       <li>{t('view_real_time_actions_notifications')}</li>
       <li>{t('visualize_automated_tasks_daily_weekly_monthly')}</li>
       <li>{t('receive_alerts_for_processes_relevant_info')}</li>
       <li>{t('access_complete_log_list')}</li>
     </ul>
-    <p>{t('each_workspace_has_own_activity')}</p>
+    <div className={styles.card}>
+      <GreenExclamationIcon />
+      <div className={styles.cardContent}>
+        <p>{t('each_workspace_has_own_activity')}</p>
+      </div>
+    </div>
   </section>
 
-  <section id="activityAgenda">
+  <section id="activity_agenda">
     <h3>{t('activity_agenda')}</h3>
     <p>{t('each_event_shows')}</p>
     <ul>
@@ -66,7 +81,7 @@ const Transactions = ({setSelectedCategory}) => {
     </p>
   </section>
 
-  <section id="whatIsRecorded">
+  <section id="activity_recorded">
     <h3>{t('what_is_recorded_in_activity')}</h3>
     <p>{t('activity_shows_chronological_timeline')}</p>
     <ul>
@@ -76,8 +91,8 @@ const Transactions = ({setSelectedCategory}) => {
       <li>{t('agent_actions_programmed_responses')}</li>
     </ul>
 
-    <div className={styles.textGray}>{t('why_is_it_important')}</div>
     <ul>
+      <span className={styles.semibold}>{t('why_is_it_important')}</span>
       <li>{t('audit_actions_clearly')}</li>
       <li>{t('identify_incidents_or_blocks')}</li>
       <li>{t('prepare_fiscal_audits_comply_policies')}</li>
@@ -97,7 +112,7 @@ const Transactions = ({setSelectedCategory}) => {
     </p>
   </section>
 
-  <section id="activityTimeline">
+  <section id="activity_timeline">
     <h3>{t('activity_timeline')}</h3>
     <p>{t('allows_chronological_view_all_actions')}</p>
     <p>{t('each_notification_includes')}</p>
@@ -108,8 +123,8 @@ const Transactions = ({setSelectedCategory}) => {
       <li>{t('affected_object')}</li>
     </ul>
 
-    <p>{t('in_each_record_you_can')}</p>
     <ul>
+      <span className={styles.semibold}>{t('in_each_record_you_can')}</span>
       <li>{t('view_complete_details')}</li>
       <li>{t('open_linked_documents')}</li>
       <li>{t('share_secure_links')}</li>
@@ -118,65 +133,156 @@ const Transactions = ({setSelectedCategory}) => {
 
   <section id="activityCalendar">
     <h3>{t('activity_calendar')}</h3>
-    <p>{t('three_visualization_modes_available')}</p>
     <ul>
-      <li><strong>{t('day_view')}</strong>: {t('detailed_operational_planning')}</li>
-      <li><strong>{t('week_view')}</strong>: {t('workload_control')}</li>
-      <li><strong>{t('month_view')}</strong>: {t('accounting_closure_reviews_planning')}</li>
+      <span>{t('three_visualization_modes_available')}</span>
+      <li>{t('day_view')}→{t('detailed_operational_planning')}</li>
+      <li>{t('week_view')}→ {t('workload_control')}</li>
+      <li>{t('month_view')}→ {t('accounting_closure_reviews_planning')}</li>
     </ul>
   </section>
 
-  <section id="notificationTypes">
+  <section id="notification_types">
     <h3>{t('notification_types')}</h3>
-    <p>{t('facturagpt_sends_real_time_notifications_about')}</p>
-
-    <h4>{t('workspaces')}</h4>
+    <span>{t('facturagpt_sends_real_time_notifications_about')}</span>
+    <h3>{t('workspaces')}</h3>
     <ul>
       <li>{t('invitations_to_new_workspaces')}</li>
       <li>{t('plan_limit_reached')}</li>
       <li>{t('uses_or_sales_in_community')}</li>
     </ul>
+    <div className={styles.containerNotificationCard}>
+      <div className={styles.contentNotificationCard}>
+          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+            <div className={styles.InLine}>
+              <div className={styles.iconNotificationU}><p>U</p></div>
+              <div className={styles.negrita}>{t('user_name')}</div>
+              <div style={{color:"#6E6E80"}}>{t('invite_you')}</div>
+              <div className={styles.negrita}>{t('workspace')}</div>
+              <div style={{color:"#6E6E80"}}>{t('how')}</div>
+              <div className={styles.negrita}>{t('rol')}</div>
+            </div>
+            <div className={styles.InLine} style={{fontSize:"11px"}}>
+              <button className={styles.buttonGreen}>{t('accept_invitation')}</button>
+              <div style={{color:"#6E6E80"}}>570d</div>
+            </div>
+          </div>
+      </div>
+    </div>
 
-    <h4>{t('automations')}</h4>
+    <h3>{t('automations')}</h3>
     <ul>
       <li>{t('successful_execution')}</li>
       <li>{t('execution_errors')}</li>
     </ul>
-
-    <h4>{t('agents')}</h4>
+    <div className={styles.containerNotificationCard}>
+      <div className={styles.contentNotificationCard}>
+        <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+          <div className={styles.InLine}>
+            <div className={styles.iconNotification}></div>
+            <div className={styles.negrita}>{t('workflow')}</div>
+            <div style={{color:"#6E6E80"}}>{t('error_failed')}</div>
+            <div className={styles.negrita}>{t('api_name')}</div>
+          </div>
+          <div className={styles.InLine} style={{fontSize:"11px"}}>
+            <button className={styles.buttonRed}>{t('errorNotification')}</button>
+            <div style={{color:"#6E6E80"}}>570d</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h3>{t('agents')}</h3>
     <ul>
       <li>{t('agent_messages')}</li>
       <li>{t('automation_execution')}</li>
       <li>{t('community_publications')}</li>
       <li>{t('plan_merge_limit_reached')}</li>
     </ul>
-
-    <h4>{t('documents')}</h4>
+      <div className={styles.containerNotificationCard}>
+        <div className={styles.contentNotificationCard}>
+            <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+              <div className={styles.InLine}>
+                <div className={styles.overlapcircles}>
+                <div className={`${styles.iconNotificationU} ${styles.circle}`}><p>U</p></div>
+                  <div className={`${styles.secondary} ${styles.circle}`}> 
+                    <span className={styles.iconNotification} style={{width:"auto", height:"auto"}}></span>
+                  </div>
+                </div>
+                <div className={styles.negrita}>{t('user_name')}</div>
+                <div style={{color:"#6E6E80"}}>{t('delete_agent')}</div>
+                <div className={styles.negrita}>{t('agent_name')}</div>
+                
+              </div>
+              <div className={styles.InLine} style={{fontSize:"11px"}}>
+                <div style={{color:"#6E6E80"}}>570d</div>
+              </div>
+            </div>
+        </div>
+      </div>
+    <h3>{t('documents')}</h3>
     <ul>
       <li>{t('upload_new_documents')}</li>
       <li>{t('status_changes_annotations')}</li>
       <li>{t('approvals')}</li>
       <li>{t('deletions')}</li>
     </ul>
-
-    <h4>{t('tables')}</h4>
+    <div className={styles.containerNotificationCard}>
+      <div className={styles.contentNotificationCard}>
+          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"10px"}}>
+            <div className={styles.InLine}>
+              <div className={styles.overlapcircles}>
+                <div className={`${styles.iconNotificationU} ${styles.circle}`}><p>U</p></div>
+                <div className={`${styles.secondary} ${styles.circle}`}><DocIconBlue/></div>
+              </div>
+              <div className={styles.negrita}>{t('user_name')}</div>
+              <div style={{color:"#6E6E80"}}>{t('has_create_facturable')}</div>
+              <div className={styles.negrita}>{t('doc_title')}</div>
+              <div style={{color:"#6E6E80"}}>{t('in')}</div>
+              <div className={styles.negrita}>{t('ubication')}</div>
+              
+            </div>
+            <div className={styles.InLine} style={{fontSize:"10px"}}>
+              <div style={{color:"#29ad8d"}}>{t("view_file")}</div>
+              <div style={{color:"#6E6E80"}}>570d</div>
+            </div>
+          </div>
+      </div>
+    </div>
+    <h3>{t('tables')}</h3>
     <ul>
       <li>{t('new_tables_created')}</li>
       <li>{t('updates')}</li>
       <li>{t('deletions')}</li>
     </ul>
+    <div className={styles.containerNotificationCard}>
+      <div className={styles.contentNotificationCard}>
+          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+            <div className={styles.InLine}>
+              <div className={styles.overlapcircles}>
+                <div className={`${styles.iconNotificationU} ${styles.circle}`}><p>U</p></div>
+                <div className={`${styles.secondary} ${styles.circle}`}><TableBlackIcon/></div>
+              </div>
+              <div className={styles.negrita}>{t('user_name')}</div>
+              <div style={{color:"#6E6E80"}}>{t('has_create_table')}</div>
+              <div className={styles.negrita}>{t('table_name')}</div>
+            </div>
+            <div className={styles.InLine} style={{fontSize:"11px"}}>
+              <div style={{color:"#6E6E80"}}>570d</div>
+            </div>
+          </div>
+      </div>
+    </div>
   </section>
 
-  <section id="howToReceiveNotifications">
+  <section id="reception_options">
     <h3>{t('how_to_receive_notifications')}</h3>
-    <p>{t('you_can_configure_reception_via')}</p>
     <ul>
+      <span>{t('you_can_configure_reception_via')}</span>
       <li>{t('internal_plus_email_real_time')}</li>
       <li>{t('internal_only_default')}</li>
     </ul>
   </section>
 
-  <section id="usageRecommendations">
+  <section id="usage_recommendations">
     <h3>{t('usage_recommendations')}</h3>
     <ul>
       <li>{t('use_agenda_to_monitor_specific_tasks_recent_flows')}</li>
@@ -187,7 +293,13 @@ const Transactions = ({setSelectedCategory}) => {
     </ul>
   </section>
 </div>
+    <div>
+      <RedirectionCategoryHelp
+        SelectedCategory={"activity"}
+        articles={articles}
+      />
     </div>
+  </div>
   );
 };
 

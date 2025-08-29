@@ -6,7 +6,8 @@ import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarning
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import styles from "../FirstSteeps/FirstSteeps.module.css";
-const Security = ({ setSelectedCategory }) => {
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+const Security = ({ setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
 
   const [activeArticles, setActiveArticles] = useState({
@@ -203,6 +204,12 @@ const Security = ({ setSelectedCategory }) => {
             </ul>
           </section>
 </div>
+    <div>
+      <RedirectionCategoryHelp
+        SelectedCategory={"security"}
+        articles={articles}
+      />
+    </div>
     </div>
   );
 };

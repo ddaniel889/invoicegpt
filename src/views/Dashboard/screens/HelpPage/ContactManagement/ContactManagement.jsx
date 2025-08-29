@@ -12,8 +12,9 @@ import { ReactComponent as OndaIcon } from "../../../assets/ondaIcon.svg";
 import { ReactComponent as UpAndDowmVolume } from "../../../assets/UpAndDowmVolume.svg";
 import { ReactComponent as Micro } from "../../../assets/icon-micro.svg";
 import styles from "../HelpCenter.module.css";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const ContactManagement = ({setSelectedCategory}) => {
+const ContactManagement = ({setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
 
 
@@ -509,6 +510,12 @@ const ContactManagement = ({setSelectedCategory}) => {
     </div>
   </section>
 </div>
+<div>
+    <RedirectionCategoryHelp
+      SelectedCategory={"agents"}
+      articles={articles}
+    />
+  </div>
     </div>
   );
 };
