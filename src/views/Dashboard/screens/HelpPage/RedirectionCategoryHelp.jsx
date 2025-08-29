@@ -53,10 +53,10 @@ const Redirect = {
     },
   };
   
-  const currentArticleLast = articles.find(article => article.key === Redirect[SelectedCategory].redirectLast);
+  const currentArticleLast = articles?.find(article => article.key === Redirect[SelectedCategory].redirectLast);
   const iconLast = currentArticleLast ? currentArticleLast.icon : null;
 
-  const currentArticleNext = articles.find(article => article.key === Redirect[SelectedCategory].redirectNext);
+  const currentArticleNext = articles?.find(article => article.key === Redirect[SelectedCategory].redirectNext);
   const iconNext = currentArticleNext ? currentArticleNext.icon : null;
   
   const { t } = useTranslation("helpPage");

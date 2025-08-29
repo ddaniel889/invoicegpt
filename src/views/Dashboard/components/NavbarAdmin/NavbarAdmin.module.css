@@ -186,7 +186,7 @@
   outline: none;
   border: none;
   cursor: pointer;
-  background: var(--_073f31-color);
+  background: var(--_16c09821-background);
   font-weight: 550;
   padding: 5px 10px;
   border-radius: 16px;
@@ -495,7 +495,7 @@
   left: 50%;
   width: 100vw;
   max-width: 700px;
-  height: 80vh;
+  height: 62vh;
   overflow: hidden;
   background-color: var(--white-color);
   z-index: 1000;
@@ -1041,8 +1041,9 @@
     position: 'relative';
 
     svg {
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
     }
 
     input {
