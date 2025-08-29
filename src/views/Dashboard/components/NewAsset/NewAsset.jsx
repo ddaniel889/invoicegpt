@@ -8,6 +8,12 @@ import Button from "../Button/Button";
 import NewTag from "../NewTag/NewTag";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
+import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+// import { ReactComponent as IconTables } from "../HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { getOneContact } from "../../../../actions/contacts";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,9 +31,9 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
-
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import VariableModal from "../VariableModal/VariableModal";
-
+import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
 import AddLocation from "../AddLocation/AddLocation";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
@@ -62,6 +68,7 @@ const CheckedInput = ({
   value,
   valueChecked,
   valueCheckedName,
+  titleH5
 }) => {
   const { t } = useTranslation("Assets");
   const [isChecked, setIsChecked] = useState(valueChecked);
@@ -94,9 +101,10 @@ const CheckedInput = ({
     }, 100);
   };
   return (
-    <div className={styles.CheckedInput}>
-      {title && <p>{title}</p>}
-      <div>
+    <div className={`${styles.CheckedInput} ${titleH5 && styles.titleH5}`}>
+      {titleH5 && title && <h5>{title}</h5>}
+      { title && !titleH5 && <p>{title}</p>}
+      <div className={styles.checkboxContainer}>
         <input
           type="checkbox"
           checked={isChecked}
@@ -109,6 +117,10 @@ const CheckedInput = ({
       </div>
 
       {isChecked && (
+        <div className={styles.inputDefaultProvider}> 
+       { !value && <div className={styles.searchIconContainer}>
+          <Lupa />
+          </div>}
         <input
           type="text"
           placeholder={inputPlaceholder || t("enterAValue")}
@@ -117,13 +129,15 @@ const CheckedInput = ({
           value={value}
           onChange={(e) => setValueState(fieldName, e.target.value)}
         />
+        </div>
       )}
       {type === "supplier" && isFocused && value && (
         <ContactsPopup
           ref={contactsRef}
           handleContactClick={handleContactClick}
           setShowNewContact={setShowNewContact}
-          type="contact"
+          type="asset"
+          father={"newAsset"}
           inputValue={value}
         />
       )}
@@ -193,7 +207,6 @@ const NewProduct = ({
   const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
   const [focused2, setFocused2] = useState(false)
-
   const contactsRef = useRef(null);
   const contactsRef2 = useRef(null);
   const [deleteCategory, setDeleteCategory] = useState(false)
@@ -204,6 +217,52 @@ const NewProduct = ({
   const parameterAssetRef = useRef(null)
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
   const [parametersGlobals, setParametersGlobals] = useState([])
+  const [dropdownTable, setDropdownTable] = useState(null)
+  const [tableSelected, setTableSelected] = useState([])
+
+  const customTableDataMap = Object.keys(tableDataMap).map(table => {
+    let tableFiltered = tableDataMap[table]?.filter(tab => tab.main)
+   return {
+    name: tableFiltered[0].name, 
+    id: tableFiltered[0].tableId,
+    type: tableFiltered[0].type
+  }
+  })
+
+
+
+  const handleOptionClickTable = (option) => {
+    if(tableSelected.find(tab => tab.id === option.id)){
+      setTableSelected(tableSelected.filter(tab => tab.id !== option.id))
+      setUserData((prev) => ({
+        ...prev,
+        tablesSelected: tableSelected.filter(tab => tab.id !== option.id)
+      }))
+    }else{
+      setTableSelected([...tableSelected, option])
+      setUserData((prev) => ({
+        ...prev,
+        tablesSelected: [...tableSelected, option]
+      }))
+    }
+  }
+
+  const typeIcons = {
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    contacts: <IconContact />,
+    blank: <IconTables />,
+    folder:<IconFolder />,
+  };
+
+  const handleDeleteTable = (id) => {
+    setTableSelected(tableSelected.filter(tab => tab.id !== id))
+    setUserData((prev) => ({
+      ...prev,
+      tablesSelected: tableSelected.filter(tab => tab.id !== id)
+    }))
+  } 
+
 
 
   const handleAssetInsumoClick = (asset) => {
@@ -282,7 +341,7 @@ const NewProduct = ({
   }, [showInput]);
 
   const [userData, setUserData] = useState({
-    category: t("selectAnOption"),
+    category: "",
     parameters: [],
     tags: [],
     selectedtags: [],
@@ -291,6 +350,12 @@ const NewProduct = ({
     insumo: [],
     substitute: [],
   });
+
+    useEffect(() => {
+    if(userData?.tablesSelected?.length > 0 && tableSelected?.length === 0){
+      setTableSelected(userData?.tablesSelected)
+    }
+  }, [userData])
 
   const [image, setImage] = useState({});
 
@@ -587,19 +652,25 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-
+    console.log('en el handleCreateAsset')
     if (isGlobalTables) {
+      console.log('en el isGlobalTables')
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
     } else {
+      console.log('en el else de isGlobalTables')
       let action;
       if (asset && Object.keys(asset).length > 0) {
+        console.log('en el asset')
         action = updateAsset({
           id: userData?._id,
           assetData: userData,
         });
-      } else {
+        dispatch(updateTableData({ tableId: userData.tableId,data: userData }));
 
+
+      } else {
+        console.log('en el else de asset')
         const fn = async () => {
           let filteredTable
           const res = await dispatch(getTables())
@@ -643,7 +714,8 @@ const NewProduct = ({
               }
             }
           }
-
+          console.log('en el create asset')
+          console.log('userData', userData)
           await dispatch(
             createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type: 'assets' })
           ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
@@ -1253,7 +1325,7 @@ const NewProduct = ({
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
               <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
-                <div className={styles.contactinfo} style={customStyleContactinfo}>
+                {/* <div className={styles.contactinfo} style={customStyleContactinfo}>
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
 
@@ -1366,20 +1438,22 @@ const NewProduct = ({
                       )}
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 <div ref={assetRef} className={styles.sectionContact} style={customStyleSectionContact}>
-                  <h3 id="assetIdentification">{t("assetIdentification")}</h3>
+                  <h5 id="assetIdentification">{t("assetIdentification")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.label}>
                       {" "}
-                      <div>
+                        <div className={styles.row}>
                         <EditableInput
                           label={t("name")}
                           nameInput={"name"}
-                          placeholderInput={userData?.name || t("enterAName")}
+                          placeholderInput={userData?.name || t("enterANameAsset")}
+                          placeholderSpan={userData?.name || t("name")}
                           isEditing={inputsEditing.name}
                           value={userData?.name}
+                          inputVisible={true}
                           onChange={(e) => {
                             setUserData({
                               ...userData,
@@ -1394,8 +1468,30 @@ const NewProduct = ({
                           }
                           newFormat={true}
                         ></EditableInput>
+                          <EditableInput
+                          label={t("category")}
+                          nameInput={"category"}
+                          placeholderInput={userData?.category || t("otherServiceProduct")}
+                          placeholderSpan={userData?.category || t("other")}
+                          isEditing={inputsEditing.category}
+                          value={userData?.category}
+                          onChange={(e) => {
+                            setUserData({
+                              ...userData,
+                              category: e.target.value,
+                            });
+                          }}
+                          onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              category: !prev.category,
+                            }))
+                          }
+                          newFormat={true}
+                          inputVisible={true}
+                        ></EditableInput>
 
-                      </div>
+                     </div>
                     </div>
                     <div className={styles.label}>
                       <EditableInput
@@ -1405,6 +1501,8 @@ const NewProduct = ({
                         type="textarea"
                         isEditing={inputsEditing.description}
                         value={userData?.description}
+                        placeholderSpan={t("withoutDescription")}
+                        inputVisible={true}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
@@ -1423,21 +1521,48 @@ const NewProduct = ({
 
                     <div className={styles.label}>
                       <EditableInput
-                        label={"# ID"}
-                        nameInput={"code"}
+                        label={t("referenceCode")}
+                        nameInput={"referenceCode"}
                         placeholderInput={"#"}
-                        isEditing={inputsEditing.code}
-                        value={userData?.code}
+                        isEditing={inputsEditing.referenceCode}
+                        value={userData?.referenceCode}
+                        placeholderSpan={t("autogenerated")}
+                        inputVisible={true}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
-                            code: e.target.value,
+                            referenceCode: e.target.value,
                           });
                         }}
                         onClick={() =>
                           setInputsEditing((prev) => ({
                             ...prev,
-                            code: !prev.code,
+                            referenceCode: !prev.referenceCode,
+                          }))
+                        }
+                        newFormat={true}
+                      />
+                    </div>
+
+                    <div className={styles.label}>
+                      <EditableInput
+                        label={t("referenceUrl")}
+                        nameInput={"referenceUrl"}
+                        placeholderSpan={t("autogenerated")}
+                        placeholderInput={"#"}
+                        isEditing={inputsEditing.referenceUrl}
+                        value={userData?.referenceUrl}
+                        inputVisible={true}
+                        onChange={(e) => {
+                          setUserData({
+                            ...userData,
+                            referenceUrl: e.target.value,
+                          });
+                        }}
+                        onClick={() =>
+                          setInputsEditing((prev) => ({
+                            ...prev,
+                            referenceUrl: !prev.referenceUrl,
                           }))
                         }
                         newFormat={true}
@@ -1449,19 +1574,20 @@ const NewProduct = ({
                         <div className={styles.row}>
                           <CheckedInput
                             title={t("defaultProvider")}
-                            text={t("checkIfYourAreOwner")}
-                            inputPlaceholder={t("searchAndSelectSuppliers")}
+                            text={t("checkIfYouProvideThisAsset")}
+                            inputPlaceholder={ t("searchAndSelectSuppliers")}
                             type={"supplier"}
                             value={userData?.provider_default}
                             valueChecked={userData?.provider_default_checked}
                             setShowNewContact={setShowNewContact}
                             showNewContact={showNewContact}
                             setValueState={handleCheckedInputs}
+                            titleH5={true}
                             fieldName="provider_default"
                             valueCheckedName={"provider_default_checked"}
                           />
 
-                          <div className={styles.customLabel}>
+                          {/* <div className={styles.customLabel}>
                             <p>{t("storeOrWarehouse")}</p>
                             <Button
                               type="transparent"
@@ -1516,9 +1642,88 @@ const NewProduct = ({
                                 </Button>
                               </div>
                             </div>
-                          </div>
+                          </div> */}
+        <div className={styles.locationContainer}>
+                        <h5>{t("location")}</h5>
+                        <button onClick={(e) => {
+                          e.stopPropagation()
+                          e.preventDefault()
+                          setTypeLocation('location')
+                          setLocationState(true)
+                        }}>
+                         {t("addLocation")}
+                        </button>
+                        <EditableInput
+                        label={t("")}
+                        nameInput={"location"}
+                        placeholderInput={t("location1")}
+                        isEditing={inputsEditing.location}
+                        value={userData?.location}
+                        pencilPetit={true}
+                        onChange={(e) => {
+                          setUserData({
+                            ...userData,
+                            location: e.target.value,
+                          });
+                        }}
+                        onClick={() =>
+                          setInputsEditing((prev) => ({
+                            ...prev,
+                            location: !prev.location,
+                          }))
+                        }
+                        newFormat={true}
+                      />
+                      </div>
                         </div>
                       </div>
+                      
+                    </div>
+
+                    <div className={styles.label}>
+                        <h5 className={styles.titleH5Margin}>{t("tables")}</h5>
+                        <div className={styles.tableSelectedMain}>
+                        {tableSelected?.length > 0 && tableSelected?.map(tab => (
+                          <div key={tab.id} className={styles.tableSelectedContainer}>
+                            <div className={styles.tableSelectedContainerIcon}>
+                            {typeIcons[tab.type]}
+                            </div>
+                            <div>
+                            <span>{tab.name}</span>
+                            </div>
+                            <button onClick={() => handleDeleteTable(tab.id)} >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                        </div>
+                        <div className={styles.customDropdownContainer}>
+                        <CustomDropdown
+              height="25px"
+              options={customTableDataMap}
+              selectedOption={dropdownTable || t("selectTable")}
+              setSelectedOption={setDropdownTable}
+              handleOptionClickTable={handleOptionClickTable}
+              father={"nameAndId"}
+              placeholder={t("selectTable")}
+              customSelectedOption={{
+                color:"#676767",
+              }}
+              textStyles={{
+                fontSize:"12px",
+                color:"#676767",
+              }}
+              // generalStyleFilterSort={{
+              //   background: "transparent",
+              //   minWidth: "10px",
+              //   color: "var(--black)",
+              // }}
+              arrowSizeCustom={12}
+              arrowColorCustom={"#676767"}
+              stateStripe={false}
+              />
+              </div>
+              <span className={styles.selectAtLeastOneTable}>{t("selectAtLeastOneTable")}</span>
                     </div>
                   </div>
                 </div>
@@ -1939,6 +2144,8 @@ const NewProduct = ({
                 name_store: location,
               }))
           }}
+          setUserData={setUserData}
+          userData={userData}
           setBillingDetails={setBillingDetails}
           billingDetails={billingDetails}
           showButtonsOptions={false}

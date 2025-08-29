@@ -175,6 +175,12 @@ const Tables = () => {
 }
   }, [tableView])
 
+  useEffect(() => {
+    if(tableView === undefined){
+         createAssetVariables()
+}
+  }, [])
+
 
   useEffect(() => {
     getAllTables();

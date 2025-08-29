@@ -12,7 +12,8 @@ import { ReactComponent as AddTag } from "../../../assets/AddTagIcon.svg";
 
 import { useTranslation } from "react-i18next";
 import ParameterNavigation from "../../../components/NavigationPopups/ParameterNavigation/ParameterNavigation";
-const Table = ({setSelectedCategory}) => {
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+const Table = ({setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
 
   return (
@@ -753,6 +754,13 @@ const Table = ({setSelectedCategory}) => {
     </ul>
   </section>
 </div>
+  <div>
+    <RedirectionCategoryHelp
+      SelectedCategory={"tables"}
+      articles={articles}
+    />
+  </div>
+  
     </div>
   );
 };

@@ -60,7 +60,10 @@ const EditableInput = ({
   rigthText,
   newFormat,
   optionsDropdown,
-  containerType
+  containerType,
+  inputVisible,
+  placeholderSpan,
+  pencilPetit
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
@@ -111,6 +114,7 @@ const EditableInput = ({
           display: "flex",
           gap: "20px",
           flexDirection: phone && "column",
+          width: inputVisible && "100%",
         }}
       >
         {type === "categories" ? (
@@ -150,7 +154,33 @@ const EditableInput = ({
           )}
         </>
         ) : type == "textarea" ? (
-          <>
+
+          inputVisible && containerType !== 'popup' ? (
+            <div className={styles.spanAndInput}>
+           
+              
+           <div className={styles.spanAndPencil}>
+  <span>{value || placeholderSpan}</span>
+  <div className={styles.buttonEdit} onClick={toggleEditing}>
+                <Pencil />
+              </div>
+              </div>
+
+
+
+              <textarea
+                type={type}
+                placeholder={placeholderInput}
+                value={value}
+                name={nameInput}
+                onChange={onChange}
+                className={newFormat && styles.newFormatInputTextarea}
+              ></textarea>
+          
+           
+          </div>
+          ) : (
+            <>
             {!isEditing ? (
               <span>{value || placeholderInput}</span>
             ) : (
@@ -170,9 +200,11 @@ const EditableInput = ({
               </div>
             )}
           </>
+          )
+         
         ) : (
           <div
-            className={newFormat && styles.inputTextareaContainer}
+            className={`${newFormat && styles.inputTextareaContainer} ${inputVisible && styles.inputTextareaContainerVisible}`}
             style={{
               width: isEditing && "100%",
             }}
@@ -185,6 +217,7 @@ const EditableInput = ({
               </div>
             </div>
             ) : (
+        
               <div className={styles.inputPopupContainer} >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'start' }}>
                <span style={{width:"auto"}}>{value || placeholderInput}</span>
@@ -203,7 +236,25 @@ const EditableInput = ({
               />
               </div>
             )) }
-            { containerType !== 'popup' && (!isEditing ? (
+            { containerType !== 'popup' && inputVisible ? (
+              <div className={styles.spanAndInput}>
+               <div className={styles.spanAndPencil}>
+  <span>{value || placeholderSpan}</span>
+  <div className={styles.buttonEdit} onClick={toggleEditing}>
+                <Pencil />
+              </div>
+              </div>
+                <input
+                type={type}
+                placeholder={placeholderInput}
+                value={value}
+                name={nameInput}
+                onChange={onChange}
+                className={newFormat && styles.newFormatInputTextarea}
+              />
+              </div>
+
+            ):  (containerType !== 'popup' && (!isEditing ? (
               <span>{value || placeholderInput}</span>
             ) : (
               <input
@@ -215,10 +266,25 @@ const EditableInput = ({
                 onChange={onChange}
                 className={newFormat && styles.newFormatInputTextarea}
               />
-            ))}
-            {newFormat && (
+            )))}
+
+{/* {containerType !== 'popup' && (!isEditing ? (
+              <span>{value || placeholderInput}</span>
+            ) : (
+              <input
+                type={type}
+                placeholder={placeholderInput}
+                value={value}
+                disabled={!isEditing}
+                name={nameInput}
+                onChange={onChange}
+                className={newFormat && styles.newFormatInputTextarea}
+              />
+            ))} */}
+            
+            {newFormat && !inputVisible && (
               containerType !== 'popup' &&(
-              <div className={styles.buttonEdit} onClick={toggleEditing}>
+              <div className={`${styles.buttonEdit} ${pencilPetit && styles.pencilPetit}`} onClick={toggleEditing}>
                 <Pencil />
               </div>)
             )}

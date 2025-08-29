@@ -528,8 +528,8 @@ const AccountsDashboard = () => {
    
 
       <td className={styles.referralCodeCell}>
-        {row?.referralCode && (
-          <Button type="border" action={() => setSearchTerm(row?.referralCode)}>{row?.referralCode || ""} <IconUpload/></Button>
+        {row?.PIN && (
+          <Button type="border" action={() => setSearchTerm(row?.PIN)}>{row?.PIN || ""} <IconUpload/></Button>
         )}
       </td>
       <td className={styles.paymentMethodCell}>

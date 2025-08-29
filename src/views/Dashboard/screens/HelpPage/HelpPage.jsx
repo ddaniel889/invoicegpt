@@ -77,99 +77,68 @@ const HelpPage = () => {
   }
 
 
-  const articles = [
-
-    {
-      icon: (
-        <>
-          <Rocket />
-        </>
-      ),
-      title: t("firstSteeps"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Account />
-        </>
-      ),
-      title: t("yourAccount"),
-      quantity: 5,
-    },
-    {
-      icon: (
-        <>
-          <Bd />
-        </>
-      ),
-      title: t("tables"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Workflows />
-        </>
-      ),
-      title: t("automatize"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Agent />
-        </>
-      ),
-      title: t("agents"),
-      quantity: 5,
-    },
-    {
-      icon: (
-        <>
-          <ClipPath />
-        </>
-      ),
-      title: t("docs"),
-      quantity: 5,
-    },
-    {
-      icon: (
-        <>
-          <ButtonIcon />
-        </>
-      ),
-      title: t("activity"),
-      quantity: 6,
-    },
-    {
-      icon: (
-        <>
-          <Vector />
-        </>
-      ),
-      title: t("comunity"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <SecurityIcon />
-        </>
-      ),
-      title: t("security"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Star />
-        </>
-      ),
-      title: t("subscription"),
-      quantity: 3,
-    },
-  ];
+ const articles = [
+  {
+    key: "firstSteeps",
+    icon: <Rocket />,
+    title: t("firstSteeps"),
+    quantity: 3,
+  },
+  {
+    key: "yourAccount",
+    icon: <Account />,
+    title: t("yourAccount"),
+    quantity: 5,
+  },
+  {
+    key: "tables",
+    icon: <Bd />,
+    title: t("tables"),
+    quantity: 3,
+  },
+  {
+    key: "automatize",
+    icon: <Workflows />,
+    title: t("automatize"),
+    quantity: 3,
+  },
+  {
+    key: "agents",
+    icon: <Agent />,
+    title: t("agents"),
+    quantity: 5,
+  },
+  {
+    key: "docs",
+    icon: <ClipPath />,
+    title: t("docs"),
+    quantity: 5,
+  },
+  {
+    key: "activity",
+    icon: <ButtonIcon />,
+    title: t("activity"),
+    quantity: 6,
+  },
+  {
+    key: "comunity",
+    icon: <Vector />,
+    title: t("comunity"),
+    quantity: 3,
+  },
+  {
+    key: "security",
+    icon: <SecurityIcon />,
+    title: t("security"),
+    quantity: 3,
+  },
+  {
+    key: "subscription",
+    icon: <Star />,
+    title: t("subscription"),
+    quantity: 3,
+  },
+];
   const handleScrollTo = (id) => {
     const element = document.getElementById(id);
     if (element) {
@@ -271,32 +240,42 @@ const HelpPage = () => {
       id: "docs",
       name: t("docs"),
       articles: [
-        { title: t("assetRegistrationControl"), id: "assetRegistrationControl" },
-        { title: t("discountsTaxes"), id: "discountsTaxes" },
-        { title: t("customSettings"), id: "customSettings" },
-        { title: t("exportAssets"), id: "exportAssets" },
-        { title: t("historyTraceability"), id: "historyTraceability" },
+        { title: t("what_is_documents_section"), id: "what_is_documents_section" },
+        { title: t("ways_to_work_with_documents"), id: "ways_to_work_with_documents" },
+        { title: t("supported_file_types"), id: "supported_file_types" },
+        { title: t("folder_structure_navigation"), id: "folder_structure_navigation" },
+        { title: t("advanced_filters"), id: "advanced_filters" },
+        { title: t("document_overview"), id: "document_overview" },
+        { title: t("data_extraction"), id: "data_extraction" },
+        { title: t("document_states_and_approval"), id: "document_states_and_approval" },
+        { title: t("add_annotation"), id: "add_annotation" },
+        { title: t("send_document_by_email"), id: "send_document_by_email" },
+        { title: t("create_billable_documents"), id: "create_billable_documents" },
+        { title: t("document_security_traceability"), id: "document_security_traceability" },
       ],
     },
     {
       id: "activity",
       name: t("activity"),
       articles: [
-        { title: t("invoiceManagement"), id: "invoiceManagement" },
-        { title: t("transactionQueries"), id: "transactionQueries" },
-        { title: t("documentApproval"), id: "documentApproval" },
-        { title: t("transactionStatuses"), id: "transactionStatuses" },
-        { title: t("paymentAutomation"), id: "paymentAutomation" },
-        { title: t("stripeRefundsInProgress"), id: "stripeRefundsInProgress" },
+        { title: t("What_is_system_activity"), id: "What_is_system_activity" },
+        { title: t("activity_agenda"), id: "activity_agenda" },
+        { title: t("activity_recorded"), id: "activity_recorded" },
+        { title: t("notification_types"), id: "notification_types" },
+        { title: t("reception_options"), id: "reception_options" },
+        { title: t("usage_recommendations"), id: "usage_recommendations" },
       ],
     },
     {
       id: "comunity",
       name: t("comunity"),
       articles: [
-        { title: t("kpiMonitoring"), id: "kpiMonitoring" },
-        { title: t("incomeExpenses"), id: "incomeExpenses" },
-        { title: t("timeTrackingManagement"), id: "timeTrackingManagement" },
+        { title: t("what_is_community"), id: "what_is_community" },
+        { title: t("explore_all_resources"), id: "explore_all_resources" },
+        { title: t("usage_metrics_and_ratings"), id: "usage_metrics_and_ratings" },
+        { title: t("publish_any_resource_step_by_step"), id: "publish_any_resource_step_by_step" },
+        { title: t("publish_and_monetize_resources"), id: "publish_and_monetize_resources" },
+        { title: t("community_recommendations"), id: "community_recommendations" },
       ],
     },
     {
@@ -344,16 +323,16 @@ const HelpPage = () => {
   }
 
   const categoryComponents = {
-    firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    automatize: <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    agents: <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    docs: <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
+    firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    automatize: <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    agents: <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    docs: <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
+    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
   };
 
   useEffect(() => {

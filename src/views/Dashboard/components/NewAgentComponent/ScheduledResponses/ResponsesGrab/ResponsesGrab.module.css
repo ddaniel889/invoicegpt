@@ -2,11 +2,27 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  position: relative;
+}
+
+/* Línea vertical para el nivel principal (scheduledItem) */
+.scheduledItem::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #757575 0%, #757575 100%);
+  border-radius: 2px;
+}
+
 input:disabled,
 textarea:disabled{
   background-color: transparent;
   cursor: initial;
 }
+
 .toggleSwitch {
   position: relative;
   display: inline-block;
@@ -56,85 +72,151 @@ textarea:disabled{
   -ms-transform: translateX(14px);
   -o-transform: translateX(14px);
 }
+
 .deleteButtonBlack{
   cursor: pointer;
 }
-  .responseheader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    .inputTitle{
-      max-width: 250px;
-    }
-    .optionsResponsesGrab {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .responseInfo {
-      color: #92959862;
-      display: flex;
-      align-items: center;
-    }
-    .grabIcon {
-      outline: none;
-      border: none;
-      background-color: transparent;
-      cursor: grab;
-      display: flex;
-      align-items: center;
-    }
-  }
 
-  .responsesBlock {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .responseItem {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .addResponse {
-    outline: none;
-    border: 1px solid #b8b8b8;
-    border-radius: 4px;
-    height: 28px;
-    width: 26px;
-    background-color: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
+.responseheader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 20px; /* Espacio para la línea principal */
+  
+  .inputTitle{
+    max-width: 250px;
   }
   
-  input,textarea {
-    border: none;
+  .optionsResponsesGrab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  .responseInfo {
+    color: #92959862;
+    display: flex;
+    align-items: center;
+  }
+  
+  .grabIcon {
     outline: none;
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--_67-color);
-    background-color: var(--f5-background);
-    border-radius: 5px;
-    box-sizing: border-box;
-    width: 100%;
-    field-sizing: content;
-    min-height: 21px !important;
-    padding: 8px;
-    font-family: "Inter", sans-serif;
-    box-sizing: border-box;
-    resize: none;
-    &::placeholder{
-      color: var(--_67-color);
+    border: none;
+    background-color: transparent;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+    
+    &:active {
+      cursor: grabbing;
+    }
+    
+    .icon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.6;
     }
   }
 }
 
+.responsesBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 20px; /* Espacio para la línea principal */
+}
 
+.responseItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: var(--f5-background);
+  border-radius: 6px;
+  margin-left: 20px; /* Espacio para la línea de entry */
+  position: relative;
+}
 
+/* Línea vertical para responses */
+.responseItem::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #757575 0%, #757575 100%);
+  border-radius: 1px;
+}
 
+.responseItem .grabIcon {
+  outline: none;
+  border: none;
+  background-color: transparent;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.responseItem .grabIcon:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.responseItem .grabIcon:active {
+  cursor: grabbing;
+}
+
+.responseItem .grabIcon .icon {
+  width: 14px;
+  height: 14px;
+  opacity: 0.5;
+}
+
+.addResponse {
+  outline: none;
+  border: 1px solid #b8b8b8;
+  border-radius: 4px;
+  height: 28px;
+  width: 26px;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+input,textarea {
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--_67-color);
+  background-color: var(--f5-background);
+  border-radius: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  field-sizing: content;
+  min-height: 21px !important;
+  padding: 8px;
+  font-family: "Inter", sans-serif;
+  box-sizing: border-box;
+  resize: none;
+  
+  &::placeholder{
+    color: var(--_67-color);
+  }
+}
 
 .responsesBlock {
   overflow: hidden;
@@ -151,7 +233,6 @@ textarea:disabled{
   padding-top: 0;
 }
 
-
 .ArrowDown{
   transition: transform 0.3s ease;
   cursor: pointer;
@@ -165,10 +246,91 @@ textarea:disabled{
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 20px;
+  padding: 8px 12px;
+  background-color: var(--f5-background);
+  border-radius: 6px;
+  position: relative;
+  
+  .grabIcon {
+    outline: none;
+    border: none;
+    background-color: transparent;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+    
+    &:active {
+      cursor: grabbing;
+    }
+    
+    .icon {
+      width: 15px;
+      height: 15px;
+      opacity: 0.6;
+    }
+  }
 }
+
 .questionGroup{
   display: flex;
   flex-direction: column;
   gap: 15px;
+  padding-left: 20px; /* Espacio para la línea de entry */
+  margin-left: 20px; /* Espacio para la línea principal */
+  position: relative;
+}
+
+/* Línea vertical para entries */
+.questionGroup::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #757575 0%, #757575 100%);
+  border-radius: 1px;
+}
+
+/* Estilos para el estado de arrastre */
+.scheduledItem[data-dragging="true"] {
+  opacity: 0.8;
+  transform: rotate(2deg);
+}
+
+.questionGroup[data-dragging="true"] {
+  opacity: 0.8;
+  transform: rotate(1deg);
+}
+
+.responseItem[data-dragging="true"] {
+  opacity: 0.8;
+  transform: rotate(0.5deg);
+}
+
+.actionsContainer{
+  width: 100%;
+  .actionsButtonContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #F4F4F4;
+    padding: 4px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+}
+
+
+.actionsDropdownContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }

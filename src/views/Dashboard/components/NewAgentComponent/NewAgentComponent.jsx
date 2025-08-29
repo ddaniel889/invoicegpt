@@ -1142,6 +1142,7 @@ const NewAgentComponent = ({
       title: "",
       entries: [
         {
+          id:`id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           question: "",
           responses: [""],
         },

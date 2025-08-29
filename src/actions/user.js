@@ -154,6 +154,29 @@ export const validateSecondFactorAuth = createAsyncThunk(
   }
 );
 
+export const checkBillingStatus = createAsyncThunk(
+  "user/checkBillingStatus",
+  async ({ email }) => {
+    try {
+      const res = await apiBackend.post(
+        `/user/checkBillingStatus`,
+        { email },
+        {
+          headers: {
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error checking billing status:", error.response?.data || error.message);
+      return {
+        success: false,
+        message: "Error al verificar el estado de facturación"
+      };
+    }
+  }
+);
+
 export const getAllAccounts = createAsyncThunk(
   "user/getAllAccounts",
   async ({

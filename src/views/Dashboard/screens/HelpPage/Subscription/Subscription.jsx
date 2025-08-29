@@ -5,8 +5,9 @@ import TemplateArticleHelp from '../TemplateArticleHelp/TemplateArticleHelp';
 import { useTranslation } from "react-i18next";
 import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
 import { ReactComponent as Star } from "../../../assets/star-alt.svg";
+import RedirectionCategoryHelp from '../RedirectionCategoryHelp';
 
-export default function Subscription({setSelectedCategory}) {
+export default function Subscription({setSelectedCategory, articles}) {
     const { t } = useTranslation(["helpPage", "ChatView"]);
   
   return (
@@ -186,7 +187,12 @@ export default function Subscription({setSelectedCategory}) {
     </ul>
   </section>
 </div>
-
+    <div>
+      <RedirectionCategoryHelp
+        SelectedCategory={"subscription"}
+        articles={articles}
+      />
+    </div>
     </div>
   )
 }

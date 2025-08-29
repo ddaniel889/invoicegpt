@@ -24,7 +24,8 @@ import { ReactComponent as PaidIcon } from "../../../assets/paidIcon.svg";
 import { ReactComponent as AddNote } from "../../../assets/addNote.svg";
 
 import { useTranslation } from "react-i18next";
-const AssetManagement = ({setSelectedCategory}) => {
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+const AssetManagement = ({setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
 
 const statusDocuments = [
@@ -72,7 +73,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="waysToWorkWithDocuments">
+        <section id="ways_to_work_with_documents">
           <h3>{t('ways_to_work_with_documents')}</h3>
           <p>Puedes añadir documentos de varias maneras:</p>
           <ul>
@@ -147,7 +148,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="supportedFileTypes">
+        <section id="supported_file_types">
           <h3>{t('supported_file_types')}</h3>
           <ul>
           <span>{t('facturagpt_supports')}</span>
@@ -164,7 +165,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="folderStructureNavigation">
+        <section id="folder_structure_navigation">
           <h3>{t('folder_structure_navigation')}</h3>
           <ul>
 
@@ -180,7 +181,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="advancedFilters">
+        <section id="advanced_filters">
           <h3>{t('advanced_filters')}</h3>
           <ul>
             <span>{t('you_can_filter_by')}</span>
@@ -192,7 +193,7 @@ const statusDocuments = [
           </ul>
         </section>
 
-        <section id="documentOverview">
+        <section id="document_overview">
           <h3>{t('document_overview')}</h3>
           <ul>
             <span>{t('each_document_has_enriched_preview')}</span>
@@ -203,7 +204,7 @@ const statusDocuments = [
           </ul>
         </section>
 
-        <section id="dataExtraction">
+        <section id="data_extraction">
           <h3>{t('data_extraction')}</h3>
           <p>{t('data_extraction_triggers')}</p>
           <ol>
@@ -231,7 +232,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="documentStatesAndApproval">
+        <section id="document_states_and_approval">
           <h3>{t('document_states_and_approval')}</h3>
           <p>{t("documents_in_some_status")}</p>
           <div className={styles.tableWrapper}>
@@ -274,7 +275,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="addAnnotation">
+        <section id="add_annotation">
           <h3>{t('add_annotation')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.inColumn}>
@@ -302,7 +303,7 @@ const statusDocuments = [
           </ol>
         </section>
 
-        <section id="sendDocumentByEmail">
+        <section id="send_document_by_email">
           <h3>{t('send_document_by_email')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.inColumn}>
@@ -344,7 +345,7 @@ const statusDocuments = [
           </ol>
         </section>
 
-        <section id="createBillableDocuments">
+        <section id="create_billable_documents">
           <h3>{t('create_billable_documents')}</h3>
           <p>{t('facturagpt_allows_generate_invoices')}</p>
 
@@ -423,7 +424,7 @@ const statusDocuments = [
           </ol>
         </section>
 
-        <section id="documentSecurityTraceability">
+        <section id="document_security_traceability">
           <h3>{t('document_security_traceability')}</h3>
           <ul>
             <span>{t('you_can_locate_each_document_via')}</span>
@@ -481,6 +482,12 @@ const statusDocuments = [
               </div>
         </section>
       </div>
+      <div>
+    <RedirectionCategoryHelp
+      SelectedCategory={"docs"}
+      articles={articles}
+    />
+  </div>
     </div>
   );
 };

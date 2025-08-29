@@ -21,7 +21,8 @@ import { ReactComponent as IconInvteUser } from "../../../assets/ProfileIconInvi
 
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-const YourAccount = ({setSelectedCategory}) => {
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+const YourAccount = ({setSelectedCategory,articles}) => {
   const { t } = useTranslation("helpPage");
 const coins = [
   {
@@ -1076,6 +1077,12 @@ const languageFlags = [
       </div>
     </div>
   </section>
+</div>
+<div>
+  <RedirectionCategoryHelp
+    SelectedCategory={"yourAccount"}
+    articles={articles}
+  />
 </div>
       </div>
   );
