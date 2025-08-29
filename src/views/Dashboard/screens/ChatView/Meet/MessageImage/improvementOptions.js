@@ -81,6 +81,7 @@ import { ReactComponent as Young } from "./assets/young.svg";
 const improvementOptions = {
   character: {
     label: 'Personaje',
+    mask: "person",
     icon: Person,
     options: [
       { id: 'clothes', label: 'Ropa', icon: Clothing },
@@ -91,6 +92,7 @@ const improvementOptions = {
   },
   hairStyle: {
     label: 'Cabello',
+    mask: "hair",
     icon: HairStyleIcon,
     options: [
       { id: 'hairstyle', label: 'Estilo del Peinado', icon: Hairstyle },
@@ -102,6 +104,7 @@ const improvementOptions = {
   },
   clothing: {
     label: 'Ropa',
+    mask: "clothing",
     icon: ClothingIcon,
     options: [
       { id: 'clothingType', label: 'Tipo de Ropa', icon: Clothing },
@@ -112,6 +115,7 @@ const improvementOptions = {
   },
   accessories: {
     label: 'Accesorios',
+    mask: "accessories",
     icon: AccessoriesIcon,
     options: [
       { id: 'glasses', label: 'Gafas', icon: Glasses },
@@ -121,6 +125,7 @@ const improvementOptions = {
   },
   facialExpression: {
     label: 'Expresión Facial',
+    mask: "face",
     icon: FacialExpressionIcon,
     options: [
       { id: 'happy', label: 'Feliz', icon: Happy },
@@ -131,6 +136,7 @@ const improvementOptions = {
   },
   age: {
     label: 'Edad',
+    mask: "person",
     icon: AgeIcon,
     options: [
       { id: 'infant', label: 'Infante', icon: Infant },
@@ -141,6 +147,7 @@ const improvementOptions = {
   },
   gender: {
     label: 'Género',
+    mask: "person",
     icon: GenderIcon,
     options: [
       { id: 'male', label: 'Hombre', icon: Male },
@@ -150,6 +157,7 @@ const improvementOptions = {
   },
   gaze: {
     label: 'Dirección de Mirada',
+    mask: "eyes",
     icon: GazeIcon,
     options: [
       { id: 'lookingUp', label: 'Mirando arriba', icon: LookingUp },
@@ -159,6 +167,7 @@ const improvementOptions = {
   },
   landscape: {
     label: 'Paisaje',
+    mask: "landscape",
     icon: LandscapeIcon,
     options: [
       { id: 'changeBackground', label: 'Cambiar Fondo', icon: ChangeBackground },
@@ -168,6 +177,7 @@ const improvementOptions = {
   },
   scenario: {
     label: 'Escenario',
+    mask: "landscape",
     icon: ScenarioIcon,
     options: [
       { id: 'urban', label: 'Urbano', icon: Urban },
@@ -178,6 +188,7 @@ const improvementOptions = {
   },
   weather: {
     label: 'Clima',
+    mask: "landscape",
     icon: WeatherIcon,
     options: [
       { id: 'sunny', label: 'Soleado', icon: Sunny },
@@ -189,6 +200,7 @@ const improvementOptions = {
   },
   lightTone: {
     label: 'Tonalidad de Luz',
+    mask: "landscape",
     icon: LightToneIcon,
     options: [
       { id: 'softLight', label: 'Luz Suave', icon: SoftLight },
@@ -200,6 +212,7 @@ const improvementOptions = {
   },
   imageFilter: {
     label: 'Filtro de Imagen',
+    mask: "landscape",
     icon: ImageFilterIcon,
     options: [
       { id: 'retro', label: 'Retro', icon: Retro },
@@ -210,6 +223,7 @@ const improvementOptions = {
   },
   proportions: {
     label: 'Cambiar Proporciones',
+    mask: "person",
     icon: ProportionsIcon,
     options: [
       { id: 'head', label: 'Cabeza', icon: Head },
@@ -219,6 +233,7 @@ const improvementOptions = {
   },
   artStyle: {
     label: 'Estilo Artístico',
+    mask: "person",
     icon: ArtStyleIcon,
     options: [
       { id: 'realistic', label: 'Realista', icon: Realistic },
@@ -229,6 +244,7 @@ const improvementOptions = {
   },
   mask: {
     label: 'Máscara',
+    mask: "landscape",
     icon: MaskIcon,
     options: [
       { id: 'changeColor', label: 'Cambiar Color', icon: ChangeColor },

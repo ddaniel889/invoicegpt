@@ -374,6 +374,7 @@ const sendMessageController = async (req, res) => {
     threadId,
     docId,
     appId,
+    imageId,
     scrapId,
     typeChat
   } = JSON.parse(req.body);
@@ -633,7 +634,7 @@ const sendMessageController = async (req, res) => {
     docId: docId,
     appId: appId,
     scrapId: scrapId,
-    //imageId: imageId,
+    imageId: imageId,
     replyId: replyId,
     isRAG: isRAG,
     isHelper: isHelper,

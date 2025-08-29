@@ -54,7 +54,7 @@ const MessageImage = ({ message, insertMessage }) => {
 	}, [message]);
 
 	const handleImproveClick = () => {
-		sendMessage("dame opciones de mejora para esta imagen", null);
+		sendMessage({action:"improve-image", prompt: "dame opciones de mejora para esta imagen"}, null);
 	};
 
 	const handleDownload = () => {
@@ -64,7 +64,13 @@ const MessageImage = ({ message, insertMessage }) => {
 	const handleEdit = (mask, option) => {
 		setIsPanelOpen(!isPanelOpen)
 		sendMessage(
-			`[edit-image] edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`,
+			{
+			action: "edit-image",
+			mask: mask,
+			option: option,
+			prompt:`Edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`
+			}
+			,
 			null,
 		);
 	};

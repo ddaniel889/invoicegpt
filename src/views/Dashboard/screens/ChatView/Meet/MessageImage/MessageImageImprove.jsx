@@ -25,12 +25,13 @@ const MessageImageImprove = ({ imageContext, onOptionClick }) => {
 export default MessageImageImprove;
 
 const ImprovePanel = ({ context, onOptionClick }) => {
-	const [selected, setSelected] = useState(null);
+	const [isLoading, setIsLoading] = useState(false);
+	
 
 	const handleOptionClick = (mask, option) => {
 		console.log("Option clicked:", option);
-		setSelected(option);
 		onOptionClick(mask, option);
+		setIsLoading(true);
 	};
 
 	if (!context || !Array.isArray(context))
@@ -50,6 +51,7 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 	);
 
 	return (
+		!isLoading ? (
 		<div className={styles.improvePanelContainer}>
 			{relevantSections.length > 0 ? (
 				relevantSections.map(([key, section]) => (
@@ -63,6 +65,16 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 				<div>No se detectaron categorías de mejora para esta imagen.</div>
 			)}
 		</div>
+		) : (
+			<div className={styles.analyzingWrapper}>
+				<div className={styles.analyzingText}>Analizando</div>
+				<div className={styles.analyzingDots}>
+					<span className={styles.dot1}>.</span>
+					<span className={styles.dot2}>.</span>
+					<span className={styles.dot3}>.</span>
+				</div>
+			</div>
+		)
 	);
 };
 
@@ -100,7 +112,7 @@ const OptionGroup = ({ section, onOptionClick }) => {
 						type="button"
 						key={option.id}
 						className={styles.actionButton}
-						onClick={() => onOptionClick(section.label, option.label)}
+						onClick={() => onOptionClick(section.mask, option.label)}
 					>
 						{option.icon && <option.icon className={styles.optionIcon} />}
 						{option.label}

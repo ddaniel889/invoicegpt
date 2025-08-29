@@ -54,16 +54,28 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			);
 		}
 
+		let action;
+		let systemPrompt;
+
+		if(typeof prompt == 'object'){
+			action = prompt.action
+			systemPrompt = prompt.prompt;
+
+		}else{
+			action = type;
+			systemPrompt = prompt;
+		}
+
 		if (targetImageId) {
 			const imageDoc = await getImage(userId, targetImageId);
 
-			switch (type) {
+			switch (action) {
 				case "analyze-image":
 					{
 						const analysis = await analyzeImage({
 							token,
 							image: imageDoc.data,
-							prompt,
+							systemPrompt,
 						});
 						sendText(analysis);
 					}
@@ -101,7 +113,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							token,
 							image: imageDoc.data,
 							mask: imageDoc.mask,
-							prompt,
+							systemPrompt,
 						});
 						await sendNewImage(imageData);
 					}
@@ -127,7 +139,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			switch (type) {
 				case "image":
-				//case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
+				case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 				{
 					return await generateNewImage({
 						token,
@@ -382,7 +394,7 @@ const editImage = async ({ token, image, mask, prompt }) => {
 		# action:
 
 		- rembg-api: Si se trata de modificar elementos de fondo (prority 7/10)
-		- replicate-api: Se se trata de modificar objetos en primer plano
+		- replicate-api: Se se trata de modificar objetos en primer plano (prority 3/10)
 
 
 		- Si el usuario no indica explictamente una
