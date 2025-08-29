@@ -1703,7 +1703,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           )}
         </div>
 
-        {user?.payMethod?.length == 0 ? (
+        {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded'? (
           <div className={styles.hiddenTablet}>
             <button
               onClick={() => setShowPlusModal(true)}

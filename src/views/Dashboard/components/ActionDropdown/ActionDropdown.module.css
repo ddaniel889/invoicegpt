@@ -1,0 +1,33 @@
+
+.relationshipDropdownContainer {
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 6px;
+  
+    .relationshipDropdownIcon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #10a37f;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 6px;
+      svg {
+        fill: #fff;
+        color: #fff;
+        height: 20px;
+        width: 20px;
+      }
+    }
+  }
+
+  .actionsDropdownContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }

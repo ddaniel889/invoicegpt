@@ -61,6 +61,7 @@ getTokensController,
   updateSecondFactorAuth,
   generateAndSend2FaController,
   validateSecondFactorAuthController,
+  checkBillingStatusController,
   logicalDeletedAccount,
 
   generateAndSendRecoveryCodeController,
@@ -145,6 +146,7 @@ userManagerRouter
   .post("/updateAccountPassword", updateAccountPasswordController)
   .post("/loginToManager", loginToManagerController)
   .post("/validateSecondFactorAuth", validateSecondFactorAuthController)
+  .post("/checkBillingStatus", checkBillingStatusController)
 
 
   .post("/createAccount", createAccountController)

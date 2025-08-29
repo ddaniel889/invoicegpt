@@ -5,8 +5,49 @@ const { sendInvoiceEmail, sendBillEmail } = require("../services/email");
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
-const stripe = require("stripe")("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");
-// const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
+// const stripe = require("stripe")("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");
+const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
+
+// Función de utilidad para buscar o crear clientes de Stripe de manera consistente
+const findOrCreateStripeCustomer = async (email, metadata = {}) => {
+  try {
+    // Primero intentar buscar con stripe.customers.search (más preciso)
+    const searchResult = await stripe.customers.search({
+      query: `email:'${email}'`,
+    });
+
+    if (searchResult.data.length > 0) {
+      console.log(`🔍 [STRIPE] Cliente encontrado con search: ${searchResult.data[0].id}`);
+      return searchResult.data[0];
+    }
+
+    // Si no se encuentra con search, usar list como respaldo
+    const listResult = await stripe.customers.list({
+      email: email,
+      limit: 1
+    });
+
+    if (listResult.data.length > 0) {
+      console.log(`🔍 [STRIPE] Cliente encontrado con list: ${listResult.data[0].id}`);
+      return listResult.data[0];
+    }
+
+    // Si no existe, crear uno nuevo
+    console.log(`➕ [STRIPE] Cliente no encontrado, creando nuevo cliente para: ${email}`);
+    const newCustomer = await stripe.customers.create({
+      email: email,
+      metadata: metadata,
+      description: `Customer for ${email}`,
+    });
+
+    console.log(`✅ [STRIPE] Nuevo cliente creado: ${newCustomer.id}`);
+    return newCustomer;
+
+  } catch (error) {
+    console.error(`❌ [STRIPE] Error en findOrCreateStripeCustomer: ${error.message}`);
+    throw error;
+  }
+};
 
 
 const createSetupIntentController = async (req, res) => {
@@ -74,58 +115,34 @@ const createSetupIntentController = async (req, res) => {
         let customer;
         try {
           console.log(`🔍 [STRIPE] Buscando cliente en Stripe para: ${account.email}`);
-          customer = await stripe.customers.search({
-            query: `email:'${account.email}'`,
-          });
+          customer = await findOrCreateStripeCustomer(account.email, { accountId: account._id.split('_').pop() });
 
-          if (customer.data.length === 0) {
-            console.log(`➕ [STRIPE] Cliente no encontrado, creando nuevo cliente...`);
-            const id = account._id.split('_').pop()
-            customer = await stripe.customers.create({
-              email: account.email,
-              metadata: { accountId: id }
-            });
-            console.log(`✅ [STRIPE] Nuevo cliente creado con ID: ${customer.id}`);
+          // Verificar metadatos del cliente para evitar cobros duplicados
+          try {
+            console.log(`🔍 [STRIPE] Obteniendo detalles del cliente...`);
+            const customerDetails = await stripe.customers.retrieve(customer.id);
 
-          } else {
-            console.log(`✅ [STRIPE] Cliente encontrado con ID: ${customer.data[0].id}`);
-            customer = customer.data[0];
+            const lastPaymentDate = customerDetails.metadata?.lastPaymentDate;
+            console.log(`📅 [STRIPE] Última fecha de pago: ${lastPaymentDate || 'Nunca'}`);
+            
+            if (lastPaymentDate) {
+              const [lastYear, lastMonth] = lastPaymentDate.split('-');
+              const currentDate = new Date();
+              const currentYear = currentDate.getFullYear();
+              const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0');
 
-            try {
-              console.log(`🔍 [STRIPE] Obteniendo detalles del cliente...`);
-              const customerDetails = await stripe.customers.retrieve(customer.id);
+              console.log(`📅 [STRIPE] Comparando fechas - Último: ${lastYear}-${lastMonth}, Actual: ${currentYear}-${currentMonth}`);
 
-              const lastPaymentDate = customerDetails.metadata?.lastPaymentDate;
-              console.log(`📅 [STRIPE] Última fecha de pago: ${lastPaymentDate || 'Nunca'}`);
-              
-              if (lastPaymentDate) {
-                const [lastYear, lastMonth] = lastPaymentDate.split('-');
-                const currentDate = new Date();
-                const currentYear = currentDate.getFullYear();
-                const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0');
-
-                console.log(`📅 [STRIPE] Comparando fechas - Último: ${lastYear}-${lastMonth}, Actual: ${currentYear}-${currentMonth}`);
-
-                if (lastYear === currentYear.toString() && lastMonth === currentMonth) {
-                  console.log(`⏭️  [STRIPE] Saltando - Ya se cobró este mes`);
-                  // continue;
-                }
-              }
-            } catch (retrieveError) {
-              console.log(`⚠️  [STRIPE] Error al obtener detalles del cliente: ${retrieveError.message}`);
-              if (retrieveError.code === 'resource_missing') {
-                console.log(`🔄 [STRIPE] Cliente no existe en Stripe, recreando...`);
-                const id = account._id.split('_').pop()
-                customer = await stripe.customers.create({
-                  email: account.email,
-                  metadata: { accountId: id }
-                });
-                console.log(`✅ [STRIPE] Cliente recreado con ID: ${customer.id}`);
-              } else {
-                throw retrieveError;
+              if (lastYear === currentYear.toString() && lastMonth === currentMonth) {
+                console.log(`⏭️  [STRIPE] Saltando - Ya se cobró este mes`);
+                // continue;
               }
             }
+          } catch (retrieveError) {
+            console.log(`⚠️  [STRIPE] Error al obtener detalles del cliente: ${retrieveError.message}`);
+            // Si hay error al obtener detalles, continuar con el proceso
           }
+
         } catch (err) {
           console.error(`❌ [STRIPE] Error con cliente ${account.email}: ${err.message}`);
           continue;
@@ -213,7 +230,7 @@ const createSetupIntentController = async (req, res) => {
           console.log(`💾 [STRIPE] Actualizando cuenta en la base de datos...`);
           account.lastPayment = new Date().toISOString();
           account.typePlan = "plus";
-          account.tokenMonth = 0;         
+          // account.tokenMonth = 0;         
 
           if (paymentMethod) {
             account.statusLastInvoice = paymentIntent.status;
@@ -275,6 +292,7 @@ const createInvoice = async (account, status, paymentMethod) => {
     }
     const id = account._id.split('_').pop();
     const invoicesDB = await connectDB(`db_${id}_invoice`);
+    console.log('[FACTURA]',`db_${id}_invoice`)
 
 
     const tokenMonth = Number(account.tokenMonth);
@@ -296,6 +314,7 @@ const createInvoice = async (account, status, paymentMethod) => {
       subtotal: parseFloat(subtotal.toFixed(2)),
       vat: parseFloat(vat.toFixed(2)),
       total: parseFloat(total.toFixed(2)),
+      createdAt: new Date().toISOString(),
       status,
       paymentMethod: {
         id: paymentMethod?.id,
@@ -338,13 +357,19 @@ const createInvoice = async (account, status, paymentMethod) => {
 const generateInvoicePDF = async (invoice, account) => {
   const path = require('path');
 
+  // Determinar qué plantilla usar según el status
+  let templateName = 'bill.html'; // Plantilla por defecto
+  if (invoice.status === 'failed') {
+    templateName = 'impago.html';
+  }
+
   const templatePath = path.join(
     __dirname,           // → ...\app\controllers
     '..',                // → sube a ...\app
     'services',          // → entra a ...\app\services
     'translations',
     account.language || 'Español',
-    'FacturaTemplate.html'
+    templateName
   );
 
   let html = fs.readFileSync(templatePath, 'utf8');
@@ -375,8 +400,6 @@ const generateInvoicePDF = async (invoice, account) => {
 
 const attachCustomPaymentMethodController = async (req, res) => {
   try {
-
-
     const { payMethod } = req.body
 
     const user = req.user
@@ -391,31 +414,21 @@ const attachCustomPaymentMethodController = async (req, res) => {
         .send({ success: false, message: "User not found." });
     }
 
-    await dbAccounts.insert({
-      ...account,
-      payMethod: [
-        ...(account.payMethod || []),
-        payMethod
-      ],
-    })
-
+    // Buscar o crear cliente de Stripe de manera consistente
     let stripeCustomerId = account.stripeCustomerId;
+    
     if (!stripeCustomerId) {
-      const customer = await stripe.customers.create({
-        email: account.email,
-        metadata: { userId: selectedWorkspace },
-        description: `Customer for ${account.email}`,
-      });
-
+      const customer = await findOrCreateStripeCustomer(account.email, { userId: selectedWorkspace });
       stripeCustomerId = customer.id;
-
+      
+      // Actualizar la cuenta con el stripeCustomerId
       account.stripeCustomerId = stripeCustomerId;
 
+      // Actualizar la base de datos con el stripeCustomerId
       let updateSuccessful = false;
       while (!updateSuccessful) {
         try {
-          const response = await dbAccounts.insert({ ...account, _rev: account._rev });
-
+          await dbAccounts.insert({ ...account, _rev: account._rev });
           updateSuccessful = true;
         } catch (conflictError) {
           if (conflictError.statusCode === 409) {
@@ -427,7 +440,29 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     }
 
+    // Verificar que el método de pago no esté ya adjunto a este cliente
+    try {
+      const existingPaymentMethods = await stripe.paymentMethods.list({
+        customer: stripeCustomerId,
+        type: 'card'
+      });
 
+      const isAlreadyAttached = existingPaymentMethods.data.some(
+        pm => pm.id === payMethod.id
+      );
+
+      if (isAlreadyAttached) {
+        console.log(`⚠️ [STRIPE] Método de pago ${payMethod.id} ya está adjunto al cliente ${stripeCustomerId}`);
+        return res.status(200).send({
+          success: true,
+          message: "Payment method already attached.",
+        });
+      }
+    } catch (error) {
+      console.log(`⚠️ [STRIPE] Error verificando métodos de pago existentes:`, error.message);
+    }
+
+    // Adjuntar el método de pago al cliente
     const attachmentResponse = await stripe.paymentMethods.attach(
       payMethod.id,
       {
@@ -435,13 +470,23 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     );
 
+    console.log(`✅ [STRIPE] Método de pago ${payMethod.id} adjuntado al cliente ${stripeCustomerId}`);
 
+    // Actualizar el método de pago por defecto
     const updatedCustomer = await stripe.customers.update(stripeCustomerId, {
       invoice_settings: {
         default_payment_method: payMethod.id,
       },
     });
 
+    // Actualizar la base de datos con el nuevo método de pago
+    await dbAccounts.insert({
+      ...account,
+      payMethod: [
+        ...(account.payMethod || []),
+        payMethod
+      ],
+    });
 
     return res.status(200).send({
       success: true,
@@ -553,7 +598,94 @@ const setDefaultPaymentMethod = async (req, res) => {
   }
 };
 
-
+// Función para limpiar y consolidar clientes duplicados en Stripe
+const cleanupDuplicateCustomersController = async (req, res) => {
+  try {
+    console.log('🧹 [STRIPE] Iniciando limpieza de clientes duplicados...');
+    
+    const dbAccounts = await connectDB("db_accounts");
+    const allAccounts = await dbAccounts.list({ include_docs: true });
+    
+    const emailGroups = {};
+    let totalCustomers = 0;
+    let consolidatedCustomers = 0;
+    
+    // Agrupar cuentas por email
+    for (const row of allAccounts.rows) {
+      const account = row.doc;
+      if (account.email && account.stripeCustomerId) {
+        if (!emailGroups[account.email]) {
+          emailGroups[account.email] = [];
+        }
+        emailGroups[account.email].push(account);
+        totalCustomers++;
+      }
+    }
+    
+    console.log(`📊 [STRIPE] Total de cuentas con stripeCustomerId: ${totalCustomers}`);
+    console.log(`📧 [STRIPE] Emails únicos encontrados: ${Object.keys(emailGroups).length}`);
+    
+    for (const [email, accounts] of Object.entries(emailGroups)) {
+      if (accounts.length > 1) {
+        console.log(`🔄 [STRIPE] Consolidando ${accounts.length} cuentas para: ${email}`);
+        
+        // Ordenar por fecha de creación (más antigua primero)
+        accounts.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        
+        const primaryAccount = accounts[0];
+        const primaryCustomerId = primaryAccount.stripeCustomerId;
+        
+        console.log(`✅ [STRIPE] Cuenta principal: ${primaryAccount._id} con cliente: ${primaryCustomerId}`);
+        
+        // Consolidar métodos de pago de todas las cuentas
+        const allPaymentMethods = [];
+        for (const account of accounts) {
+          if (account.payMethod && Array.isArray(account.payMethod)) {
+            allPaymentMethods.push(...account.payMethod);
+          }
+        }
+        
+        // Actualizar la cuenta principal con todos los métodos de pago
+        if (allPaymentMethods.length > 0) {
+          await dbAccounts.insert({
+            ...primaryAccount,
+            payMethod: allPaymentMethods
+          });
+          console.log(`💳 [STRIPE] ${allPaymentMethods.length} métodos de pago consolidados`);
+        }
+        
+        // Actualizar las otras cuentas para que apunten al cliente principal
+        for (let i = 1; i < accounts.length; i++) {
+          const account = accounts[i];
+          console.log(`🔄 [STRIPE] Actualizando cuenta ${account._id} para usar cliente principal`);
+          
+          await dbAccounts.insert({
+            ...account,
+            stripeCustomerId: primaryCustomerId
+          });
+        }
+        
+        consolidatedCustomers += accounts.length;
+      }
+    }
+    
+    console.log(`✅ [STRIPE] Limpieza completada. ${consolidatedCustomers} cuentas consolidadas.`);
+    
+    return res.status(200).send({
+      success: true,
+      message: `Cleanup completed. ${consolidatedCustomers} accounts consolidated.`,
+      totalCustomers,
+      consolidatedCustomers
+    });
+    
+  } catch (error) {
+    console.error('❌ [STRIPE] Error en cleanupDuplicateCustomersController:', error);
+    return res.status(500).send({
+      success: false,
+      message: "Error during cleanup process."
+    });
+  }
+};
 
 module.exports = {
 
@@ -562,4 +694,5 @@ module.exports = {
   createCustomPaymentIntentController: catchedAsync(createCustomPaymentIntentController),
   deletePaymentMethod: catchedAsync(deletePaymentMethod),
   setDefaultPaymentMethod: catchedAsync(setDefaultPaymentMethod),
+  cleanupDuplicateCustomersController: catchedAsync(cleanupDuplicateCustomersController)
 };

@@ -400,6 +400,73 @@ async function sendWorkspacesInvitation(
 }
 
 
+const sendBillingFailedEmail = async (nombre, email, language = "Español") => {
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "info@aythen.com",
+      pass: "fyin lnvb fapo ezfp",
+    },
+    tls: {
+      rejectUnauthorized: false,
+    },
+  });
+  console.log('se esta enviadno el email de status failed')
+  
+  const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `billingFailed.html`);
+  let htmlTemplate = fs.readFileSync(templatePath, "utf8");
+
+  const htmlContent = htmlTemplate
+    .replace(/{{\s*nombre\s*}}/g, nombre)
+    .replace(/{{\s*currentDate\s*}}/g, new Date().toLocaleDateString('es-ES', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    }));
+
+  const subjects = {
+    billingFailed: {
+      English: "Payment Required - Account Access Suspended",
+      Español: "Pago Requerido - Acceso a Cuenta Suspendido",
+      普通话: "需要付款 - 账户访问已暂停",
+      日本語: "支払いが必要 - アカウントアクセスが停止されました",
+      Italiano: "Pagamento Richiesto - Accesso Account Sospeso",
+      Deutsch: "Zahlung erforderlich - Kontozugang gesperrt",
+      Français: "Paiement requis - Accès au compte suspendu",
+      Português: "Pagamento Necessário - Acesso à Conta Suspenso",
+    },
+  };
+  
+  const subjectMap = subjects['billingFailed'] || subjects["billingFailed"];
+  const subject = subjectMap[language] || subjectMap["Español"]; 
+
+  const mailOptions = {
+    from: "info@aythen.com",
+    to: email,
+    subject: subject,
+    html: htmlContent,
+    attachments: [
+      {
+        filename: "GreenLogo.png",
+        path: path.join(__dirname, "assets/GreenLogo.png"),
+        cid: "logo",
+      },
+    ],
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log(`✅ Correo de facturación fallida enviado a ${email}`);
+    return {
+      success: true,
+      message: "Correo de facturación fallida enviado correctamente",
+    };
+  } catch (error) {
+    console.error("Error al enviar el correo de facturación fallida:", error);
+    throw new Error("No se pudo enviar el correo de facturación fallida.");
+  }
+};
+
 const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
   const defaultNames = {
     English: "FacturaGPT user",
@@ -480,4 +547,5 @@ module.exports = {
   sendWelcomeEmail: sendWelcomeEmail,
   sendRecoveryCode: sendRecoveryCode,
   sendWorkspacesInvitation: sendWorkspacesInvitation,
+  sendBillingFailedEmail: sendBillingFailedEmail,
 };
