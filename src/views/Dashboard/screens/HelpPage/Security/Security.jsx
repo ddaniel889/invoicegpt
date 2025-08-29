@@ -5,19 +5,10 @@ import { ReactComponent as SecurityGreenIcon } from "../../../assets/SecurityGre
 import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarningIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import styles from "../FirstSteeps/FirstSteeps.module.css";
+import styles from "../HelpCenter.module.css";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 const Security = ({ setSelectedCategory, articles}) => {
   const { t } = useTranslation("helpPage");
-
-  const [activeArticles, setActiveArticles] = useState({
-    1: true,
-    2: true,
-    3: true,
-    4: true,
-    5: true,
-    6: true,
-  });
 
   const handleClick = (index) => {
     setActiveArticles((prevState) => ({
@@ -40,29 +31,27 @@ const Security = ({ setSelectedCategory, articles}) => {
           <h2>{t('security')}</h2>
 
             <p>{t('facturagpt_processes_your_data_securely')}</p>
-            <p>
-              {t('for_more_information_consult')}:{' '}
-              <a href="https://facturagpt.com/terms" target="_blank">{t('terms_and_conditions')}</a>,{' '}
-              <a href="https://facturagpt.com/privacy" target="_blank">{t('privacy_policy')}</a>
-            </p>
+              <ul className={styles.green}>
+                <span>{t('for_more_information_consult')}</span>
+                <li ><a style={{color:"#10A37F"}} href="https://facturagpt.com/terms" target="_blank">{t('terms_and_conditions')}</a>,{' '}</li>
+                <li ><a style={{color:"#10A37F"}} href="https://facturagpt.com/privacy" target="_blank">{t('privacy_policy')}</a></li>
+              </ul>
+            
           </section>
 
-          <section id="accountSecurity">
+          <section id="account_security">
             <h3>{t('account_security')}</h3>
-            <p>{t('in_settings_you_can_manage')}:</p>
             <ul>
+              <span>{t('in_settings_you_can_manage')}:</span>
               <li>{t('email_verify_or_change')}</li>
               <li>{t('password_change_anytime')}</li>
               <li>{t('two_factor_auth_2fa')}</li>
               <li>{t('logout_all_devices')}</li>
             </ul>
-          </section>
-
-          <section id="howToEnable2FA">
-            <h3>{t('how_to_enable_2fa')}</h3>
+        
+            <h3 className={styles.textGray}>{t('how_to_enable_2fa')}</h3>
             <p>{t('2fa_adds_extra_security_layer')}</p>
-            <p>{t('once_enabled_login_requires_password_and_code')}</p>
-            <p><strong>{t('where_to_activate')}:</strong> {t('settings')} &gt; {t('security')} &gt; {t('activate_2fa')}</p>
+            <p><span className={styles.semibold}>{t('where_to_activate')}:</span > {t('settings')} &gt; {t('security')} &gt; {t('activate_2fa')}</p>
 
             <ol className={styles.olstyle}>
               <li>{t('go_to_settings_security_and_click_2fa')}</li>
@@ -80,11 +69,11 @@ const Security = ({ setSelectedCategory, articles}) => {
             </div>
           </section>
 
-          <section id="resetPassword">
+          <section id="reset_password">
             <h3>{t('reset_password')}</h3>
             <p>{t('if_you_forgot_your_password')}:</p>
             <ol className={styles.olstyle}>
-              <li>{t('go_to_facturagpt_login')}</li>
+              <li>{t('go_to_facturagpt_login')} <span style={{color:"#10A37F"}}>{t('facturagtpLogin')}</span> </li>
               <li>{t('click_forgot_password')}</li>
               <li>{t('enter_email_and_send_code')}</li>
               <li>{t('check_inbox_and_spam')}</li>
@@ -97,40 +86,45 @@ const Security = ({ setSelectedCategory, articles}) => {
             <ul>
               <li>{t('verify_email_is_correct')}</li>
               <li>{t('check_spam_promotions')}</li>
-              <li>{t('resend_code_or_contact_support')}</li>
+              <li>{t('resend_code_or_contact_support')} <span style={{color:"#10A37F"}}>{t("infoGmail")}</span></li>
             </ul>
           </section>
 
           <section id="logout">
             <h3>{t('logout')}</h3>
-            <p>{t('secure_logout_options')}:</p>
             <ul>
+              <span>{t('secure_logout_options')}:</span>
               <li>{t('from_profile_menu_avatar_shortcut_logout')}</li>
               <li>{t('from_settings_general_exit')}</li>
-              <li>{t('from_settings_devices_close_all_sessions')}</li>
+              <span>{t('confirmation_dialog_shown_before_logout')}</span>
             </ul>
-            <p>{t('confirmation_dialog_shown_before_logout')}</p>
           </section>
 
-          <section id="workspaceAndTableSecurity">
+          <section id="workspace_and_table_security">
             <h3>{t('workspace_and_table_security')}</h3>
             <ul>
               <li>{t('each_workspace_is_isolated')}</li>
               <li>{t('tables_configurable_as_public_private')}</li>
               <li>{t('only_users_with_permissions_can_modify')}</li>
-              <li>{t('access_managed_when_inviting_or_in_settings')}</li>
             </ul>
-            <p>
-              {t('visit')}{' '}
-              <a href="https://tudominio.com/ayuda/tu-cuenta" target="_blank">
-                {t('help_center')} &gt; {t('your_account')}
-              </a> {t('for_more_information')}
-            </p>
+            <div className={styles.card}>
+              <GreenExclamationIcon />
+              <div className={`${styles.cardContent} ${styles.inColumn}`}>
+                <span>{t('access_managed_when_inviting_or_in_settings')}</span>
+                <span>
+                  {t('visit')}{' '}
+                  <a href="https://tudominio.com/ayuda/tu-cuenta" target="_blank">
+                    {t('help_center')} &gt; {t('your_account')}
+                  </a> {t('for_more_information')}
+                </span>
+              </div>
+            </div>
           </section>
 
-          <section id="agentSecurity">
+          <section id="agent_security">
             <h3>{t('agent_security')}</h3>
             <ul>
+              <span>{t('agent_security')}</span>
               <li>{t('agents_only_access_configured_data')}</li>
               <li>{t('can_be_restricted_to_specific_workspace')}</li>
               <li>{t('private_agents_accessible_only_to_authorized_users')}</li>
@@ -138,7 +132,7 @@ const Security = ({ setSelectedCategory, articles}) => {
             </ul>
           </section>
 
-          <section id="documentCustody">
+          <section id="document_custody">
             <h3>{t('document_custody')}</h3>
             <ul>
               <li>{t('compliance_with_document_retention_laws')}</li>
@@ -146,15 +140,21 @@ const Security = ({ setSelectedCategory, articles}) => {
               <li>{t('extended_period_up_to_7_years')}</li>
               <li>{t('documents_stored_on_secure_servers')}</li>
             </ul>
-            <p>
-              {t('see')}{' '}
-              <a href="https://tudominio.com/ayuda/documentos" target="_blank">
-                {t('help_center')} &gt; {t('documents')}
-              </a>
-            </p>
+             <div className={styles.card}>
+              <GreenExclamationIcon />
+              <div className={`${styles.cardContent} ${styles.inColumn}`}>
+                 <p>
+                    {t('see')}{' '}
+                    <a href="https://tudominio.com/ayuda/documentos" target="_blank">
+                      {t('help_center')} &gt; {t('documents')}
+                    </a>
+                  </p>
+              </div>
+            </div>
+           
           </section>
 
-          <section id="paymentMethodsAndBankData">
+          <section id="payment_methods_and_bank_data">
             <h3>{t('payment_methods_and_bank_data')}</h3>
             <ul>
               <li>{t('card_data_encrypted_shows_last_4_digits')}</li>
@@ -164,7 +164,7 @@ const Security = ({ setSelectedCategory, articles}) => {
             </ul>
           </section>
 
-          <section id="deleteAccount">
+          <section id="delete_account">
             <h3>{t('delete_account')}</h3>
             <ol className={styles.olstyle}>
               <li>{t('go_to_settings_data_control')}</li>
@@ -180,7 +180,7 @@ const Security = ({ setSelectedCategory, articles}) => {
             </div>
           </section>
 
-          <section id="privacyAndDataStoragePolicy">
+          <section id="privacy_and_data_storage_policy">
             <h3>{t('privacy_and_data_storage_policy')}</h3>
             <ul>
               <li>{t('complies_with_iso_27001_9001_and_gdpr')}</li>
@@ -190,7 +190,7 @@ const Security = ({ setSelectedCategory, articles}) => {
             </ul>
           </section>
 
-          <section id="securityRecommendations">
+          <section id="security_recommendations">
             <h3>{t('security_recommendations')}</h3>
             <ul>
               <li>{t('use_unique_and_strong_password')}</li>

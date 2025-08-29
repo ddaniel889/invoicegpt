@@ -22,6 +22,8 @@ const SubcategoriesList = ({
     docs: "what_is_documents_section",
     activity: "What_is_system_activity",
     comunity: "what_is_community",
+    security: "account_security",
+    subscription: "manage_from_settings_subscription",
   };
 
   const [activeSubcategory, setActiveSubcategory] = useState(
@@ -30,7 +32,7 @@ const SubcategoriesList = ({
 
   useEffect(() => {
     setActiveSubcategory(SelectSubcategories[selectedCategory]);
-  }, [selectedCategory, SelectSubcategories]);
+  }, [selectedCategory]);
 
   const setSelectedSubCategory = (id) => {
     onSelectSubCategory(id);

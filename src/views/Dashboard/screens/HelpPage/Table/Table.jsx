@@ -369,9 +369,8 @@ const Table = ({setSelectedCategory, articles}) => {
     <h3>{t('how_to_create_new_contact')}</h3>
     <ol className={styles.olstyle}>
       <li>
-        <h4>{t('manual_upload')}</h4>
+        <h4>{t('manual_upload')}</h4> 
           <div className={styles.InLine}>
-            <div className={styles.gptVideo}></div>
             <div>
               <ol className={styles.olstyle}>
                   <li>{t('go_to_tables_contacts_add')}</li>
@@ -456,7 +455,6 @@ const Table = ({setSelectedCategory, articles}) => {
     <h3>{t('how_to_create_new_asset')}</h3>
     <ol className={styles.olstyle}>
       <div className={styles.InLine}>
-        <div className={styles.gptVideo}></div>
         <li>
           <h4>{t('manual_upload')}</h4>
           <ol className={styles.olstyle}>
@@ -674,7 +672,6 @@ const Table = ({setSelectedCategory, articles}) => {
       <p>@Factura.Email = @Contactos.Email @Mantenimiento.ActivoID = @Inventario.ActivoID</p>
     </div>
 
-    <div className={styles.gptVideo}></div>
 
   </section>
 
@@ -686,8 +683,6 @@ const Table = ({setSelectedCategory, articles}) => {
       <li>{t('select_other_table_variable')}</li>
       <li>{t('save_relation_appears')}</li>
     </ol>
-    <div className={styles.gptVideo}></div>
-
   </section>
 
   <section id="advanced_functions_with_ia_and_best_practices">

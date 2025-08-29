@@ -67,3 +67,14 @@
   background-color: #ECECEC;
   padding-left: 15px;
 }
+@media screen and (max-width: 768px) {
+  .subcategoriesContainer button, .subcategoriesContainer span {
+    font-size: 10px;
+  }
+  .subcategoriesList 
+    button svg {
+      width: 10px;
+      height: 10px;
+    }
+  
+}

@@ -2122,8 +2122,7 @@
   "logout_all_devices": "Cerrar sesión en todos los dispositivos: útil si sospechas de accesos no autorizados.",
 
   "how_to_enable_2fa": "¿Cómo activar Autenticación en dos factores (2FA)? (próximamente)",
-  "2fa_adds_extra_security_layer": "La autenticación en dos factores (2FA) añade una capa adicional de seguridad a tu cuenta personal o de espacio de trabajo.",
-  "once_enabled_login_requires_password_and_code": "Una vez activada, cada inicio de sesión requerirá dos pasos: tu contraseña habitual y un código temporal generado desde tu móvil.",
+  "2fa_adds_extra_security_layer": "La autenticación en dos factores (2FA) añade una capa adicional de seguridad a tu cuenta personal o de espacio de trabajo. Una vez activada, cada inicio de sesión requerirá dos pasos: tu contraseña habitual y un código temporal generado desde tu móvil.",
   "where_to_activate": "Dónde activarla",
   "go_to_settings_security_and_click_2fa": "Ve a Ajustes > Seguridad y pulsa “Autenticación 2FA”.",
   "scan_qr_with_auth_app": "Escanea el código QR con tu app de autenticación. (Google o Microsoft)",
@@ -2134,7 +2133,8 @@
 
   "reset_password": "Restablecer contraseña",
   "if_you_forgot_your_password": "Si olvidaste tu contraseña",
-  "go_to_facturagpt_login": "Accede a https://facturagpt.com/login.",
+  "go_to_facturagpt_login": "Accede a",
+  "facturagtpLogin": " https://facturagpt.com/login.",
   "click_forgot_password": "Pulsa ¿Olvidaste tu contraseña?.",
   "enter_email_and_send_code": "Introduce tu correo y selecciona Enviar código.",
   "check_inbox_and_spam": "Revisa tu bandeja de entrada (y spam).",
@@ -2144,13 +2144,16 @@
   "if_you_do_not_receive_email": "Si no recibes el correo",
   "verify_email_is_correct": "Verifica que el email es correcto.",
   "check_spam_promotions": "Revisa carpetas de spam/promociones.",
-  "resend_code_or_contact_support": "Pulsa Reenviar código o contacta con soporte en info@facturagpt.com.",
+  "resend_code_or_contact_support": "Pulsa Reenviar código o contacta con soporte en ",
+  "infoGmail": "info@facturagpt.com.",
 
   "logout": "Cerrar sesión",
+  "from_chat": "Desde el Chat",
+  "via_automated_flows": "Flujos automáticos",
+  "from_table_settings_global_variable": "Desde la configuración de la tabla (Variable global)",
   "secure_logout_options": "Opciones para cerrar sesión de forma segura",
   "from_profile_menu_avatar_shortcut_logout": "Desde el menú de perfil (avatar o (⌘) Shift + Cntrl → Cerrar sesión).",
-  "from_settings_general_exit": "Desde Ajustes > General > “Salir”",
-  "from_settings_devices_close_all_sessions": "o dirígete a Ajustes > Dispositivos para cerrar todas las sesiones activas.",
+  "from_settings_general_exit": "Desde Ajustes > General > “Salir”. o dirígete a Ajustes > Dispositivos para cerrar todas las sesiones activas.",
   "confirmation_dialog_shown_before_logout": "Siempre se mostrará una ventana de confirmación antes de cerrar sesión.",
 
   "workspace_and_table_security": "Seguridad de espacios de trabajo y tablas",
@@ -2159,6 +2162,7 @@
   "only_users_with_permissions_can_modify": "Solo usuarios con permisos específicos pueden crear, editar o eliminar registros y automatizaciones.",
   "access_managed_when_inviting_or_in_settings": "Accesos gestionables al invitar un miembro al equipo o desde Ajustes > Espacio de trabajo > [nombre_del_espacio].",
   "visit": "Visita ",
+  "from_settings_subscription_you_can": "Desde Ajustes > Suscripción puedes en todo momento:",
   "for_more_information": " para más información.",
 
   "agent_security": "Seguridad de los agentes",
@@ -2200,6 +2204,7 @@
   "keep_workspaces_private_if_sensitive": "Mantén espacios privados si contienen información sensible.",
   "limit_agent_access_to_needed_capabilities": "Limita el acceso de agentes a solo las capacidades necesarias.",
   "activate_2fa_for_maximum_security": "Activa 2FA para mayor seguridad.",
+  "activate_2fa": "Activar 2FA",
   "never_share_your_configuration_code": "Nunca compartas tu código de configuración.",
 
 

@@ -275,7 +275,6 @@ const DocumentManagement = ({ setSelectedCategory, articles}) => {
       </li>
       <li>{t('from_chat_describe_flow')}</li>
     </ol>
-    <div className={styles.gptVideo}></div>
   </section>
 
   <section id="glossary">
@@ -377,14 +376,12 @@ const DocumentManagement = ({ setSelectedCategory, articles}) => {
           <li>{t('name_condition_descriptively')}</li>
           <li>{t('define_filters_manually_or_ia')}</li>
           <li>{t('save_filter')}</li>
-          <div className={styles.gptVideo}></div>
 
         </ol>
       </li>
       <li>
         <h4 className={styles.semibold}>{t('data_mapper_field_mapping')}</h4>
         <p>{t('relate_fields_between_systems')}</p>
-        <div className={styles.gptVideo}></div>
       </li>
       <li>
         <h4 className={styles.semibold}>{t('set_document_save_location')}</h4>
@@ -742,7 +739,7 @@ const DocumentManagement = ({ setSelectedCategory, articles}) => {
     </div>
   </section>
 
-  <section id="practical_examples">
+  <section id="practical_examples" style={{overflow:"auto"}}>
     <h3 className={styles.semibold}>{t("practical_examples")}</h3>
       <Solutions
       showSolutions={true}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import styles from "./FirstSteeps.module.css";
+import styles from "../HelpCenter.module.css";
 import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
 import { ReactComponent as SettingGrayIcon } from "../../../assets/SettingGrayIcon.svg";
 import { ReactComponent as GrayDotsAppIcon } from "../../../assets/GrayDotsAppIcon.svg";
@@ -260,7 +260,7 @@ const shortcuts = [
                     <li>{t('workspace_new_upload_icon')}</li>
                     <li>{t('workspace_new_configure_owner')}</li>
                   </ul>
-                  <div className={styles.card} style={{ height: '30px', margin: '29px 0 0 0' }}>
+                  <div className={styles.card} >
                     <GreenExclamationIcon />
                     <div className={styles.cardContent}>
                       <p>{t('workspace_new_must_create')}</p>
@@ -277,7 +277,7 @@ const shortcuts = [
                   <ul>
                     <li>{t('workspace_invitation_accept')}</li>
                   </ul>
-                  <div className={styles.card} style={{ height: '30px', margin: '45px 0 0 0' }}>
+                  <div className={styles.card} >
                     <GreenExclamationIcon />
                     <div className={styles.cardContent}>
                       <p>{t('workspace_invitation_revoked')}</p>
@@ -294,7 +294,6 @@ const shortcuts = [
                   <DataPersonalFour />
                 </div>
                 <div className={styles.containerVideo}>
-                  <div style={{ height: '500px' }}>VIDEO</div>
                   <p>{t('intro_video_recommendation')}</p>
                   <div className={styles.card}>
                     <GreenExclamationIcon />

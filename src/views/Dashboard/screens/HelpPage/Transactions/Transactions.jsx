@@ -152,7 +152,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
     </ul>
     <div className={styles.containerNotificationCard}>
       <div className={styles.contentNotificationCard}>
-          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"9px"}}>
             <div className={styles.InLine}>
               <div className={styles.iconNotificationU}><p>U</p></div>
               <div className={styles.negrita}>{t('user_name')}</div>
@@ -161,7 +161,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
               <div style={{color:"#6E6E80"}}>{t('how')}</div>
               <div className={styles.negrita}>{t('rol')}</div>
             </div>
-            <div className={styles.InLine} style={{fontSize:"11px"}}>
+            <div className={styles.InLine} style={{fontSize:"9px"}}>
               <button className={styles.buttonGreen}>{t('accept_invitation')}</button>
               <div style={{color:"#6E6E80"}}>570d</div>
             </div>
@@ -176,14 +176,14 @@ const Transactions = ({setSelectedCategory, articles}) => {
     </ul>
     <div className={styles.containerNotificationCard}>
       <div className={styles.contentNotificationCard}>
-        <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+        <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"9px"}}>
           <div className={styles.InLine}>
             <div className={styles.iconNotification}></div>
             <div className={styles.negrita}>{t('workflow')}</div>
             <div style={{color:"#6E6E80"}}>{t('error_failed')}</div>
             <div className={styles.negrita}>{t('api_name')}</div>
           </div>
-          <div className={styles.InLine} style={{fontSize:"11px"}}>
+          <div className={styles.InLine} style={{fontSize:"9px"}}>
             <button className={styles.buttonRed}>{t('errorNotification')}</button>
             <div style={{color:"#6E6E80"}}>570d</div>
           </div>
@@ -199,7 +199,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
     </ul>
       <div className={styles.containerNotificationCard}>
         <div className={styles.contentNotificationCard}>
-            <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+            <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"9px"}}>
               <div className={styles.InLine}>
                 <div className={styles.overlapcircles}>
                 <div className={`${styles.iconNotificationU} ${styles.circle}`}><p>U</p></div>
@@ -212,7 +212,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
                 <div className={styles.negrita}>{t('agent_name')}</div>
                 
               </div>
-              <div className={styles.InLine} style={{fontSize:"11px"}}>
+              <div className={styles.InLine} style={{fontSize:"9px"}}>
                 <div style={{color:"#6E6E80"}}>570d</div>
               </div>
             </div>
@@ -227,7 +227,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
     </ul>
     <div className={styles.containerNotificationCard}>
       <div className={styles.contentNotificationCard}>
-          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"10px"}}>
+          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"8px"}}>
             <div className={styles.InLine}>
               <div className={styles.overlapcircles}>
                 <div className={`${styles.iconNotificationU} ${styles.circle}`}><p>U</p></div>
@@ -255,7 +255,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
     </ul>
     <div className={styles.containerNotificationCard}>
       <div className={styles.contentNotificationCard}>
-          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"11px"}}>
+          <div className={styles.InLine} style={{justifyContent:"space-between", fontSize:"9px"}}>
             <div className={styles.InLine}>
               <div className={styles.overlapcircles}>
                 <div className={`${styles.iconNotificationU} ${styles.circle}`}><p>U</p></div>
@@ -265,7 +265,7 @@ const Transactions = ({setSelectedCategory, articles}) => {
               <div style={{color:"#6E6E80"}}>{t('has_create_table')}</div>
               <div className={styles.negrita}>{t('table_name')}</div>
             </div>
-            <div className={styles.InLine} style={{fontSize:"11px"}}>
+            <div className={styles.InLine} style={{fontSize:"9px"}}>
               <div style={{color:"#6E6E80"}}>570d</div>
             </div>
           </div>

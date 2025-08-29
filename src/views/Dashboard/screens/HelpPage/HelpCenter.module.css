@@ -1,27 +1,272 @@
-.SteepCategory{
+/* ===== Variables y Reset Básico ===== */
+:root {
+  --font-size-sm: 0.8125rem;     /* 13px */
+  --font-size-base: 0.875rem;    /* 14px */
+  --font-size-md: 0.9375rem;     /* 15px */
+  --font-size-lg: 1rem;          /* 16px */
+  --font-size-xl: 1.0625rem;     /* 17px */
+  --spacing-xs: 0.5rem;          /* 8px */
+  --spacing-sm: 1rem;            /* 16px */
+  --spacing-md: 1.5rem;          /* 24px */
+  --spacing-lg: 2rem;            /* 32px */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 15px;
+  --line-height: 1.5;
+}
+
+/* Mobile-first: reset base */
+.SteepCategory {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--spacing-sm);
+  font-family: "inter", sans-serif;
 }
-.SteepCategory  h3{
-    font-weight: 600;
-    font-size: 17px;
+
+/* ===== Tipografía Responsiva ===== */
+.SteepCategory h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: var(--spacing-md) 0 var(--spacing-sm);
 }
-.SteepCategory  h4{
-    font-weight: 600;
-    font-size: 16px;
+
+.SteepCategory h3 {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: #1f2937;
+  margin: var(--spacing-md) 0 var(--spacing-sm);
 }
-.SteepCategory  h5{
-    font-weight: 600;
-    font-size: 15px;
-    margin: 0;
+
+.SteepCategory h4 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0.75rem 0 0.5rem;
 }
+
+.SteepCategory h5 {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  margin: 0.5rem 0;
+}
+
+.textGray {
+  color: #6E6E80;
+  margin: var(--spacing-md) 0 var(--spacing-sm);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}
+
+/* ===== Párrafos y texto base ===== */
+.SteepCategory p,
+.SteepCategory span,
+.SteepCategory li,
+.SteepCategory td,
+.SteepCategory th {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height);
+  color: #333;
+}
+
+.SteepCategory p {
+  margin: 0.75rem 0;
+}
+
+/* ===== Listas ===== */
+.SteepCategory ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.75rem 0;
+}
+
+.SteepCategory ul li {
+  position: relative;
+  padding-left: 1.2em;
+  margin: 0.375rem 0;
+  color: black;
+}
+
+.SteepCategory ul li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #000;
+  font-weight: bold;
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+/* Listas verdes */
+.SteepCategory ul.green li,
+.SteepCategory ul.green li::before {
+  color: #10A37F !important;
+}
+
+/* Enlaces */
+.SteepCategory a {
+  color: #000;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+/* SVGs */
+.SteepCategory svg {
+  fill: white !important;
+}
+
+/* ===== Tarjetas (.card) ===== */
+.card {
+  background-color: #ECFDF5;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+  border: 1px solid #10A37F;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.card svg {
+  width: 17px;
+  
+  flex-shrink: 0;
+}
+
+.cardContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardContent p,
+.cardContent span,
+.cardContent li {
+  color: #669C8D !important;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.cardContent a {
+  color: #10A37F;
+  text-decoration: none;
+}
+
+/* ===== Listas numeradas con línea vertical (olstyle) ===== */
+.SteepCategory .olstyle {
+  list-style: none;
+  counter-reset: item;
+  padding-left: 0;
+  position: relative;
+  /* margin-left: 1.5rem; */
+}
+
+/* Línea vertical central */
+.SteepCategory .olstyle::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  bottom: 10px;
+  width: 2px;
+  background: #f5f5f5;
+  z-index: 0;
+}
+
+/* Elementos de la lista */
+.SteepCategory .olstyle > li {
+  counter-increment: item;
+  position: relative;
+  padding-left: 2.5rem;
+  margin-bottom: 1.5rem;
+  z-index: 1;
+}
+
+.SteepCategory .olstyle > li::before {
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  background: #f5f5f5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #000;
+  font-size: 14px;
+  z-index: 2;
+  border: 1px solid #e0e0e0;
+}
+
+/* ===== Tabla responsiva (conservando diseño original) ===== */
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
+.customTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: fixed;
+  border-bottom: 1px solid #e0e0e0;
+  background-color: white;
+}
+
+.customTable th {
+  background-color: #e0e0e0;
+  color: #000;
+  padding: 12px 8px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.customTable tbody {
+  background-color: white;
+}
+
+.customTable tbody td {
+  padding: 8px 8px;
+  color: #333;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* ===== Utilidades de layout ===== */
+.InLine {
+  display: flex;
+  align-items: center;
+  /* gap: 0.5rem; */
+  /* flex-wrap: wrap; */
+}
+.DataPersonaContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ===== Grid responsivo ===== */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
 }
+
+/* ===== Iconos y contenedores adicionales (del CSS original) ===== */
 
 .cardIconContainer {
   display: flex;
@@ -29,16 +274,12 @@
   justify-content: center;
   padding: 5px;
   font-size: 15px;
-  min-width: 40px; /* Para que tenga un tamaño mínimo consistente */
-  fill: white; 
+  min-width: 40px;
+  fill: white;
   background-color: #10A37F;
   border-radius: 15px;
 }
-.cardContent {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
+
 .cardText {
   font-weight: bold;
   font-size: 14px;
@@ -50,147 +291,29 @@
   line-height: 1.4;
   color: #1b5e20;
 }
-.card{
-    background-color: #ECFDF5;
-    padding: 10px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    border: #10A37F 1px solid;
-    display: flex;
-    gap: 25px;
-    align-items: center;
-}
-.card h4{
-    color: #064E3B;
-    font-size: 16px;
-    font-weight: 600; 
-    padding: 0;
-    margin: 0;
-}
-.card svg{
-  width: 50px;
-}
 
-.SteepCategory .olstyle {
-  list-style: none;
-  counter-reset: item;
-  padding-left: 0;
-  position: relative; /* Necesario para posicionar la línea */
-}
-.textGray{
-  color: #6E6E80;
-  margin: 20px 0;
-  font-size: 16px;
-  font-weight: 600;
-  
-}
-/* Línea vertical central - ahora en #f5f5f5 */
-.SteepCategory .olstyle::before {
-  content: '';
-  position: absolute;
-  left: 14px; /* Centrado con el círculo de 28px */
-  top: 14px; /* Comienza justo debajo del primer círculo */
-  bottom: 10px; /* Termina antes del final para no llegar al fondo */
-  width: 2px;
-  background: #f5f5f5; /* ✅ Mismo color gris claro que el fondo del círculo */
-  z-index: 0; /* Detrás de los elementos */
-}
-
-.SteepCategory .olstyle > li {
-  counter-increment: item;
-  position: relative;
-  padding-left: 3rem;
-  margin-bottom: 2rem;
-  z-index: 1; /* Mantiene el contenido del li por encima de la línea */
-}
-
-.SteepCategory .olstyle > li::before {
-  content: counter(item);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 28px;
-  height: 28px;
-  background: #f5f5f5; /* Fondo gris claro */
-  border-radius: 50%;
+.containerFlags {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  color: #000;
-  font-size: 14px;
-  z-index: 2; /* El círculo y número encima de la línea */
-  border: 1px solid #e0e0e0; /* Bordes sutiles para definir el círculo */
-}
-.SteepCategory  ul {
-  list-style: none;
-  padding-left: 0;
-}
-.SteepCategory  ul li {
-  position: relative;
-  padding-left: 1.2em;
-  color: black;
-  margin: 6px;
+  flex-wrap: wrap
 }
 
-.SteepCategory ul li::before {
-  content: "•";
-  position: absolute;
-  left: 0;
-  color: black;
-  font-weight: bold;
-  font-size: 1.2em;
-  line-height: 1;
-}
-.SteepCategory a{  
-    color: #000;
-    text-decoration: underline;
-}
-.SteepCategory svg{  
-  fill: white !important;
-}
-
-.SteepCategory .secondarySubTitle{
-    color: #71717A;
-    font-weight: bold;
-}
-
-.SteepCategory p, span, li, td, th{
-  font-size: 13px;
-}
-.cardContent p, .cardContent span, .cardContent li{
-
-    color: #669C8D !important;
-    margin: 0;
-}
-.cardContent a{
-    color: #10A37F;
-    text-decoration: none;
-}
-
-.SteepCategory p{
-  padding: 0;
-  margin: 15px 0;
-}
-.containerFlags{
-  display: flex;
-  justify-content: space-between;
-}
-.containerFlags p svg{
+.containerFlags p svg {
   width: 30px;
   height: 30px;
   border-radius: 15px;
 }
-.contentFlags{
+
+.contentFlags {
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap
 }
+
 .coinContainer {
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
-  max-height: 250px;
 }
 
 .coinItem {
@@ -201,105 +324,26 @@
   white-space: nowrap;
   color: #868686;
 }
-.IconContainer{
+
+.IconContainer {
   display: flex;
   gap: 5px;
   align-items: center;
   margin-bottom: 10px;
 }
-.tableContainer{
+
+.tableContainer {
   display: flex;
   gap: 5px;
   align-items: baseline;
   margin-bottom: 10px;
 }
-.InLine{
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.inColumn{
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-/* styles.module.css */
-.AutomatizeIconContainer {
-  display: flex;
-  flex-wrap: wrap;           /* Esto permite el salto a nueva fila */
-  gap: 10px;                 /* Espacio entre elementos (opcional pero recomendado) */
-  padding: 10px;
-}
 
-.AutomatizeIconContent {
-  /* Define el ancho que quieras para cada elemento */
-  flex: 0 0 auto;            /* No crece, no encoge, tamaño fijo */
-  width: 50px;               /* O el tamaño que necesites */
-  height: 50px;
-  background: #FFFFFF;
-  padding: 5px;
-  margin: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 30px;
-  svg{
-    width: 40px;
-    height: 40px;
-  }
-}
-.buttomBackground{
-  background-color: white;
-  border-radius: 20px;
-  padding: 8px;
-}
-/* Contenedor para permitir border-radius si es necesario */
-.tableWrapper {
-  overflow: hidden;
-  border-radius: 10px;
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-/* Estilo base de la tabla */
-.customTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  table-layout: fixed; /* Opcional: para controlar anchos de columnas */
-  border-bottom: 1px solid #e0e0e0;
-}
-
-/* Cabecera: fondo gris */
-.customTable th {
-  background-color: #e0e0e0; /* Gris claro */
-  color: #000;
-  padding: 12px 8px;
-  text-align: left;
-  font-weight: 600;
-}
-
-/* Cuerpo de la tabla: fondo blanco en toda el área */
-.customTable tbody {
-  background-color: white;
-}
-
-/* Celdas del cuerpo: fondo transparente o blanco (opcional) */
-.customTable tbody td {
-  padding: 8px 8px;
-  color: #333;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.semibold{
-  font-weight: 500;
-  font-size: 14px !important;
-}
-.negrita{
+.negrita {
   font-weight: 500;
 }
-.tdGroup{
+
+.tdGroup {
   padding: 8px;
   background-color: #F5F6F8;
   border: 1px solid #D8DEE4;
@@ -307,78 +351,231 @@
   margin: 15px;
   width: fit-content;
 }
+
+/* ===== Overlap de círculos ===== */
 .overlapcircles {
   position: relative;
-  display: inline-block; /* Solo ocupa el espacio necesario */
+  display: inline-block;
 }
+
 .circle {
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .secondary {
   background-color: #3b82f6;
   position: absolute;
-  top: 45%;      
-  left: 50%;     
-  transform: translate(25%, 25%); 
- 
+  top: 45%;
+  left: 50%;
+  transform: translate(25%, 25%);
 }
+
+/* ===== Notificaciones ===== */
 .containerNotificationCard,
 .contentNotificationCard {
   line-height: 1.4;
   font-size: 14px;
 }
-.containerNotificationCard{
+
+.containerNotificationCard {
   background-color: #ffffff;
   padding: 8px;
   display: flex;
   justify-content: space-between;
-  .buttonRed{
-    background-color: #d4183d;
-    color: white;
-    border-radius: 8px;
-    border: transparent;
-    padding: 6px;
-    font-size: 11px;
-  }
-  .buttonGreen{
-    background-color: #10a37f;;
-    color: white;
-    border-radius: 8px;
-    border: transparent;
-    padding: 6px;
-    font-size: 11px;
-  }
 }
-.contentNotificationCard{
+
+.containerNotificationCard .buttonRed {
+  background-color: #d4183d;
+  color: white;
+  border-radius: 8px;
+  border: transparent;
+  padding: 6px;
+  font-size: 11px;
+}
+
+.containerNotificationCard .buttonGreen {
+  background-color: #10a37f;
+  color: white;
+  border-radius: 8px;
+  border: transparent;
+  padding: 6px;
+  font-size: 11px;
+}
+
+.contentNotificationCard {
   background-color: #f5fbfa;
   padding: 8px 10px;
   width: 100%;
 }
+
 .iconNotification {
   background-color: #10a37f;
-  border-radius: 50%; 
-  width: 18px;
-  height: 18px;
+  border-radius: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
   display: inline-block;
   padding: 6px;
 }
+
 .iconNotificationU {
   background-color: #ececf0;
-  border-radius: 50%; 
-  width: 18px;
-  height: 18px;
+  border-radius: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 6px;
 }
 
-/* Responsive: 1 columna en móviles */
+/* ===== Otros ===== */
+.buttomBackground {
+  background-color: white;
+  border-radius: 20px;
+  padding: 8px;
+}
+
+/* ===== Media Queries: Tablets y Escritorio ===== */
+@media (min-width: 768px) {
+  .SteepCategory {
+    gap: var(--spacing-md);
+  }
+
+  .card {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+
+  .InLine {
+    gap: 0.5rem;
+  }
+
+  .gptVideo {
+    width: 240px;
+    height: 140px;
+  }
+
+  /* .SteepCategory .olstyle {
+    margin-left: 2rem;
+  } */
+
+  .SteepCategory .olstyle::before {
+    left: 24px;
+  }
+
+  .SteepCategory .olstyle > li::before {
+    left: 10px;
+  }
+}
+
+.shortcutsContainer {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  width: 100%;
+}
+.shortcutsCard {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ECECF1;
+  border: 1px solid #e0e0e0;
+  border-radius: 7px;
+  padding: 10px 16px;
+  color: #6E6E80;
+  font-size: 14px;
+  white-space: nowrap;
+
+  svg {
+    height: 15px;
+    flex-shrink: 0;
+  }
+}
 @media (max-width: 768px) {
   .shortcutsContainer {
     grid-template-columns: 1fr;
   }
+  .categoryClass{
+    font-size: 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .SteepCategory {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .SteepCategory h2 {
+    font-size: 1.5rem;
+  }
+
+  .SteepCategory h3 {
+    font-weight: 600;
+  }
+
+  .customTable {
+    font-size: 14px;
+  }
+
+  .card svg {
+    width: 17px;
+   
+  }
+}
+
+/* ===== Accesibilidad ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+* {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+/* ===== Contenedores de iconos (AutomatizeIconContainer) - Versión completa y responsive ===== */
+
+.AutomatizeIconContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+}
+
+.AutomatizeIconContent {
+  flex: 0 0 auto;
+  width: 50px;
+  height: 50px;
+  background: #FFFFFF;
+  padding: 5px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.AutomatizeIconContent svg {
+  width: 40px;
+  height: 40px;
+  fill: currentColor;
 }

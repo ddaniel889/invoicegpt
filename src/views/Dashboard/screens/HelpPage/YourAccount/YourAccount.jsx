@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
-import styles from "../YourAccount/YourAccount.module.css";
+import styles from "../HelpCenter.module.css";
 import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
 import { ReactComponent as Flag_of_UnitedStates } from "../../../assets/Flag_of_UnitedStates.svg";
 import { ReactComponent as Flag_of_Spain } from "../../../assets/Flag_of_Spain.svg";
@@ -215,7 +215,6 @@ const languageFlags = [
         <p>{t('each_workspace_has_own_dashboard')}</p>
       </div>
     </div>
-    <div className={styles.gptVideo}></div>
     <div className={styles.textGray}>{t('what_you_can_do_here')}</div>
     <ul>
       <li>{t('view_income_expenses_by_period')}</li>
@@ -274,7 +273,6 @@ const languageFlags = [
       <li>{t('follow_topic_in_news_panel')}</li>
       <li>{t('manage_preferences_in_settings_general')}</li>
     </ol>
-    <div className={styles.gptVideo}></div>
     <h4 className={styles.textGray}>{t('tabs_available')}</h4>
     <ol style={{display:"flex", flexDirection: "column", gap:"20px"}}>
       <li>
@@ -485,7 +483,6 @@ const languageFlags = [
         <p>{t('select_saved_style_future_docs')}</p>
       </li>
     </ol>
-    <div className={styles.gptVideo}></div>
 
     <div className={styles.card}>
       <GreenExclamationIcon />
@@ -575,7 +572,7 @@ const languageFlags = [
       <li>{t('close_single_session')}</li>
       <li>{t('close_all_sessions')}</li>
     </ul>
-    <div className={styles.gptVideo}></div>
+    
     <div className={styles.card}>
       <GreenExclamationIcon />
       <div className={styles.cardContent}>
@@ -722,7 +719,7 @@ const languageFlags = [
         <p className={styles.semibold}>{t('save_and_activate')}</p>
       </li>
     </ol>
-    <div className={styles.gptVideo}></div>
+    
       <ul>
         <p className={styles.textGray}>{t('edite_getout')}</p>
         <p>
@@ -808,7 +805,7 @@ const languageFlags = [
         <p>{t('remeberIfyouuGestioneFirstChangeWOrkspace')}</p>
       </div>
     </div>
-    <div className={styles.gptVideo}></div>
+   
 
     <h4 className={styles.textGray}>{t('team_management')}</h4>
     <ul>
@@ -1012,7 +1009,7 @@ const languageFlags = [
       </li>
       <li>{t('other_models_coming')}</li>
     </ul>
-    <div className={styles.gptVideo}></div>
+    
 
     <h4 className={styles.textGray}>{t('revoke_token')}</h4>
     <p>{t("if_you_want_to_delete_token_dont_uses")}</p>
@@ -1053,7 +1050,7 @@ const languageFlags = [
       <li>{t('export_contacts')}</li>
       <li>{t('export_assets')}</li>
     </ul>
-    <div className={styles.gptVideo}></div>
+    
 
     <h4 className={styles.textGray}>{t('data_deletion')}</h4>
       <p>{t('you_can_delete_concrects_data')}</p>
