@@ -38,7 +38,6 @@ const AddLocation = ({
   
   const handleAddLocation = async (billingDetailsUpdated) => {
     if (billingDetailsUpdated.length > 0) {
-      console.log('billingDetailsUpdated', billingDetailsUpdated)
       // await Promise.all(
       //   billingDetailsUpdated.map((detail) =>
       //     dispatch(
@@ -57,7 +56,7 @@ const AddLocation = ({
       await dispatch(createVariable({
         variableData: {
           locations: billingDetailsUpdated,
-          selectedLocation: selectedBill,
+          // selectedLocation: selectedBill,
           type: "location",
           category: "location",
           title: "location",
@@ -67,7 +66,7 @@ const AddLocation = ({
     }
     setUserData((prev) => ({
       ...prev,
-      locations: billingDetailsUpdated,
+      // locations: billingDetailsUpdated,
       selectedLocation: selectedBill,
     }))
   
@@ -77,21 +76,21 @@ const AddLocation = ({
 
   useEffect(() => {
 
-    // if (variables?.data?.[0]?.locations?.length && billingDetails.length === 0) {
-    //   const clonedData = variables.data[0].locations.map(detail => ({ ...detail }));
-    //   setBillingDetails(clonedData);
-    // }
+    if (variables?.data?.[0]?.locations?.length && billingDetails.length === 0) {
+      const clonedData = variables.data[0].locations.map(detail => ({ ...detail }));
+      setBillingDetails(clonedData);
+    }
     // if (variables?.data?.[0]?.selectedLocation?._id && selectedBill === null) {
     //   setSelectedBill(variables.data[0].selectedLocation);
     // }
 
-    if(userData?.locations?.length > 0 && billingDetails?.length === 0){
-      setBillingDetails(userData.locations)
-    } 
+    // if(userData?.locations?.length > 0 && billingDetails?.length === 0){
+    //   setBillingDetails(userData.locations)
+    // } 
     if(userData?.selectedLocation && selectedBill === null){
       setSelectedBill(userData.selectedLocation)
     }
-  }, [userData, billingDetails.length]);
+  }, [userData, billingDetails.length, variables]);
   
 
 
