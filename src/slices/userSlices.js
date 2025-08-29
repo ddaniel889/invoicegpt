@@ -19,7 +19,8 @@ import {
   getLastPayment,
   getUpgradeNotes,
   upgradeNote,
-  deleteCategoryNote
+  deleteCategoryNote,
+  checkBillingStatus
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -31,6 +32,8 @@ const userSlices = createSlice({
     updatingAccountLoading: false,
     loginLoading: false,
     error: false,
+    billingCheckLoading: false,
+    billingStatus: null,
     
     isWorkBackend: false,
     loading: false,
@@ -192,6 +195,18 @@ const userSlices = createSlice({
       .addCase(loginToManager.rejected, (state, action) => {
         state.error = action.payload;
         state.loginLoading = false;
+      })
+
+      .addCase(checkBillingStatus.pending, (state) => {
+        state.billingCheckLoading = true;
+      })
+      .addCase(checkBillingStatus.fulfilled, (state, action) => {
+        state.billingCheckLoading = false;
+        state.billingStatus = action.payload;
+      })
+      .addCase(checkBillingStatus.rejected, (state, action) => {
+        state.billingCheckLoading = false;
+        state.error = action.payload;
       })
 
       .addCase(getAllAccounts.pending, (state) => {

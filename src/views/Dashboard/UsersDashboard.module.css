@@ -108,3 +108,16 @@
   border: none;
   outline: none;
 }
+
+.referralCodeCell{
+  button{
+    color: #666666;
+    font-size: 12px;
+  }
+  svg{
+    color: #0E1318;
+    fill: #0E1318;
+    height: 12px;
+    width: 12px;
+  }
+}

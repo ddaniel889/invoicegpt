@@ -20,6 +20,7 @@ import { ReactComponent as EyePasswordSlash } from "./assets/eyePasswordSlash.sv
 import monitorIcon from "./assets/monitorIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
+import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import redArrow from "./assets/redArrow.svg";
 import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import KIcon from "./assets/KIcon.svg";
@@ -450,13 +451,23 @@ const UsersDashboard = () => {
               </div>
             )}
           </div>
-          <span onClick={() => setShowAccountSettings(row)}>
+          <span onClick={(e) => {
+            e.stopPropagation()
+            console.log('row',row)
+            setShowAccountSettings(row)
+          }}>
             {row?.email}
           </span>
         </div>
       </div></td>
 
-      <td> {row?.PIN || "-"}</td>
+      <td className={styles.referralCodeCell}>  
+        {row?.referralCode && (
+          <Button type="border" action={(e) =>{
+            e.stopPropagation()
+            setSearchQuery(row?.referralCode)
+          }}>{row?.referralCode || ''} <IconUpload/></Button>
+        )}</td>
       <td>{row?.email || "-"}</td>
       <PasswordCell password={row?.password} />
       <td className={style.columnContact}>{row.email || "-"}</td>
@@ -663,8 +674,8 @@ const UsersDashboard = () => {
         )}
         {showAccountSettings && (
           <AccountSettings
-            showUserSettings={showAccountSettings}
-            setShowAccountSettings={setShowAccountSettings}
+          showAccountSettings={showAccountSettings}
+          setShowAccountSettings={setShowAccountSettings}
           />
         )}
       </div>

@@ -35,9 +35,12 @@ const AddDiscount = ({
     if (discountName.trim() === "" || discountRate.trim() === "") return;
   
     const newDiscount = {
-      title: discountName,
-      quantity: `${discountRate}`,
+      // title: discountName,
+      // quantity: `${discountRate}`,
+      title: typeVariable || "discount",
       type: typeVariable || "discount",
+      category: typeVariable || "discount",
+      [typeVariable || "discount"]: [...(variables?.data[0]?.[typeVariable || "discount"] || []), { title: discountName, quantity: discountRate }],
     };
   
     await dispatch(createVariable({ variableData: newDiscount }));
@@ -54,9 +57,15 @@ const AddDiscount = ({
   }, [dispatch]);
 
   useEffect(() => {
-    setDiscounts(Array.isArray(variables.data) ? variables.data : []);
+    if(typeVariable) setDiscounts(Array.isArray(variables.data?.[0]?.[typeVariable]) ? variables.data?.[0]?.[typeVariable] : []);
+    else setDiscounts(Array.isArray(variables.data?.[0]?.discounts) ? variables.data?.[0]?.discounts : []);
   }, [variables]);
-  
+
+  useEffect(() => {
+  if(fatherSelectedDiscount?.title && !selectedDiscount?.title) {
+    setSelectedRow(discounts.findIndex(discount => discount.title === fatherSelectedDiscount.title))
+    setSelectedDiscount(discounts.filter(discount => discount.title === fatherSelectedDiscount.title)[0])}
+  }, [discounts])
 
   const [showDiscardChange, setShowDiscardChange] = useState(false);
 
@@ -95,7 +104,7 @@ const AddDiscount = ({
         className={`${styles.addTaxContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
         <HeaderCard
-          title={t('selectDiscount')}
+          title={t('select') + " " + t(typeVariable || "discount")}
           setState={setShowDiscountModal}
         >
           <Button type="white" action={() => handleCloseNewClient()}>
@@ -106,14 +115,12 @@ const AddDiscount = ({
               handleCloseNewClient();
 
               if(selectedDiscount){
+
                 if(fatherSelectedDiscount && fatherSelectedDiscount._id === selectedDiscount._id){
+
                 dispatch(deleteVariable({variableId:selectedDiscount._id}))
-                setDiscountQuantity({
-                  title: "cero",
-                  quantity: 0,
-                  type: "discount",
-                })
-              }else setDiscountQuantity(selectedDiscount);
+                setDiscountQuantity(selectedDiscount, typeVariable)
+              }else setDiscountQuantity(selectedDiscount, typeVariable);
             } 
               else setDiscountQuantity({
                 title: "cero",
@@ -128,16 +135,16 @@ const AddDiscount = ({
         <div className={styles.addTaxContent}>
           <div className={styles.taxes}>
             <div className={styles.columnLeft}>
-              <p>{t('discountName')}</p>
+              <p>{t('nameOrDescription')}</p>
               <input
                 type="text"
-                placeholder={t('discountName2')}
+                placeholder={t('[nameOrDescription]')}
                 value={discountName}
                 onChange={(e) => setDiscountName(e.target.value)}
               />
             </div>
             <div className={styles.column}>
-              <p>{t('discountApplied')}</p>
+              <p>{t(typeVariable || "discount") + " " + t('Applied')}</p>
               <input
                 type="number"
                 placeholder="%"
@@ -152,13 +159,13 @@ const AddDiscount = ({
             </div>
           </div>
           <div className={styles.tableTaxes}>
-            <button onClick={handleAddDiscount}>{t('addDiscount')}</button>
+            <button onClick={handleAddDiscount}>{t('add') + " " + t(typeVariable || "discount")}</button>
             <table>
               <thead>
                 <tr>
                   <th className={styles.small}></th>
-                  <th>{t('taxName')}</th>
-                  <th>{t('discountApplied')}</th>
+                  <th>{t('nameOrDescription')}</th>
+                  <th>{t(typeVariable || "discount") + " " + t('Applied')}</th>
                   <th className={styles.small}></th>
                 </tr>
               </thead>

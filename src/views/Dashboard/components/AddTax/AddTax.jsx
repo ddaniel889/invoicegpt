@@ -12,7 +12,8 @@ const AddTax = ({
   setShowTaxModal,
   isAnimating,
   setTaxQuantity,
-  setEditingTax
+  setEditingTax,
+  fatherSelectedTax
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -33,10 +34,13 @@ const AddTax = ({
     if (taxName.trim() === "" || taxRate.trim() === "") return;
 
     const newTax = {
-      title: taxName,
-      quantity: `${taxRate}`,
-      compound: isCompound ? "Si" : "No",
+      // title: taxName,
+      // quantity: `${taxRate}`,
+      // compound: isCompound ? "Si" : "No",
+      taxes: [...(variables?.data[0]?.taxes || []), { title: taxName, quantity: taxRate, compound: isCompound ? "Si" : "No" }],
       type: "taxes",
+      category: "taxes",
+      title: "taxes",
     };
 
     
@@ -53,13 +57,25 @@ const AddTax = ({
   }, [dispatch]);
 
   useEffect(() => {
-    setTaxes(Array.isArray(variables.data) ? variables.data : []);
+    setTaxes(Array.isArray(variables?.data[0]?.taxes) ? variables?.data[0]?.taxes : []);
   }, [variables]);
+
+  useEffect(() => {
+    if(fatherSelectedTax?.title && !selectedTax?.title) {
+      setSelectedTax(taxes.filter(tax => tax.title === fatherSelectedTax.title)[0])
+      setSelectedRow(taxes.findIndex(tax => tax.title === fatherSelectedTax.title))
+    }
+  }, [taxes])
   
 
-  const handleDeleteTax = (index) => {
+  const handleDeleteTax = async (index) => {
+    await dispatch(createVariable({ variableData: { taxes: taxes.filter((_, i) => i !== index) ,type: "taxes",
+      category: "taxes",
+      title: "taxes"}}));
     setTaxes(taxes.filter((_, i) => i !== index));
     setSelectedRow(null);
+    // await dispatch(getVariable({ type: "taxes" }));
+
   };
   const [showDiscardChange, setShowDiscardChange] = useState(false);
   const handleCloseNewClient = () => {
@@ -153,7 +169,7 @@ const AddTax = ({
                   className={selectedRow === index ? styles.selectedRow : ""}
                   onClick={() => {
                       selectedRow !== index
-                        ? setSelectedTax(tax.quantity)
+                        ? setSelectedTax(tax)
                         : setSelectedTax(0);
                       handleRowClick(index);
                     }}

@@ -623,6 +623,10 @@
     justify-content: space-between;
     gap: 10px;
     cursor: pointer;
+
+    svg {
+      fill: var(--10b981-background);
+    }
   }
 }
 

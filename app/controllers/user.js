@@ -16,7 +16,7 @@ const s3 = new AWS.S3({
 const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
-const { sendOtpEmail, sendWelcomeEmail } = require("../services/email");
+const { sendOtpEmail, sendWelcomeEmail, sendBillingFailedEmail } = require("../services/email");
 const { v4: uuidv4 } = require("uuid");
 
 const { connectDB } = require("./utils");
@@ -1076,8 +1076,66 @@ const validateSecondFactorAuthController = async (req, res) => {
   }
 };
 
+const checkBillingStatusController = async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    if (!email) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Email es requerido" 
+      });
+    }
 
+    const db = await connectDB("db_accounts");
+    
+    const queryResponse = await db.find({
+      selector: { email }
+    });
 
+    if (queryResponse.docs.length === 0) {
+      return res.status(404).json({ 
+        success: false, 
+        message: "Cuenta no encontrada" 
+      });
+    }
+
+    const account = queryResponse.docs[0];
+    const billingStatus = account.statusLastInvoice || 'unknown';
+
+    // Si el estado de facturación es 'failed', enviar correo de notificación
+    if (billingStatus === 'failed') {
+      try {
+        // Obtener el idioma del usuario (por defecto español)
+        const language = account.language || "Español";
+        const nombre = account.nombre || account.name || "Usuario";
+        
+        // Enviar correo de facturación fallida
+        await sendBillingFailedEmail(nombre, email, language);
+        console.log(`📧 Correo de facturación fallida enviado a ${email}`);
+      } catch (emailError) {
+        console.error(`❌ Error al enviar correo de facturación fallida a ${email}:`, emailError);
+        // No fallar la operación principal si el correo falla
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      billingStatus,
+      canLogin: billingStatus !== 'failed',
+      message: billingStatus === 'failed' 
+        ? 'yorAccountHasUnpaidInvoices' 
+        : 'Estado de facturación válido'
+    });
+
+  } catch (err) {
+    console.error("Error in checkBillingStatusController:", err);
+    return res.status(500).json({ 
+      success: false, 
+      message: "Error interno del servidor" 
+    });
+  }
+};
 
 const getAllAccountsController = async (req, res) => {
   try {
@@ -3306,9 +3364,8 @@ const getAllInvoices = async (req, res) => {
     }
 
     const id = req.user._id.split("_").pop();
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${selectedWorkspace}_invoice`);
+    const db = await connectDB(`db_${id}_invoice`);
 
     const response = await db.find({
       selector: {},
@@ -3329,19 +3386,61 @@ const getAllInvoices = async (req, res) => {
 
 const getAllInvoicesById = async (req, res) => {
   try {
-    const { id } = req.params;
-    const idFormated = id.split("_").pop();
+    // const { id } = req.params;
+    const idFormated = req.user._id.split("_").pop();
     if (!idFormated) {
       return res.status(400).json({ error: "ID de usuario no proporcionado en los parámetros" });
     }
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    const id = req.user._id.split("_").pop();
     
-    const db = await connectDB(`db_${selectedWorkspace}_invoice`);
+    const db = await connectDB(`db_${id}_invoice`);
 
-    const response = await db.find({
-      selector: {},
-    });
+    // Crear índice para el campo createdAt si no existe
+    try {
+      await db.createIndex({
+        index: { fields: ['createdAt'] },
+        name: 'createdAt-index',
+        type: 'json'
+      });
+    } catch (indexError) {
+      // El índice ya existe o hay un error, continuamos
+      console.log('Índice createdAt ya existe o error al crearlo:', indexError.message);
+    }
+
+    // Intentar obtener las facturas ordenadas por fecha de creación
+    let response;
+    try {
+      response = await db.find({
+        selector: {
+          createdAt: { $exists: true }
+        },
+        sort: [{ createdAt: 'desc' }],
+        limit: 10,
+        use_index: 'createdAt-index'
+      });
+    } catch (sortError) {
+      console.log('Error con sort, usando método alternativo:', sortError.message);
+      
+      // Método alternativo: obtener todas las facturas y ordenar en JavaScript
+      const allInvoices = await db.find({
+        selector: {},
+        limit: 5 // Obtener más facturas para tener un buen conjunto de datos
+      });
+      
+      // Filtrar y ordenar en JavaScript
+      const validInvoices = allInvoices.docs
+        .filter(doc => !doc._deleted && doc.createdAt)
+        .sort((a, b) => {
+          const dateA = new Date(a.createdAt);
+          const dateB = new Date(b.createdAt);
+          return dateB - dateA; // Orden descendente (más recientes primero)
+        })
+        .slice(0, 10); // Limitar a las primeras 10
+      
+      return res.status(200).json({ invoices: validInvoices });
+    }
 
     const invoices = response.docs.filter(doc => !doc._deleted);
 
@@ -3361,9 +3460,9 @@ const getInvoicePdf = async (req, res) => {
   try {
     const { invoiceId } = req.params;
     const idFormated = req.user._id.split("_").pop();
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbName = `db_${selectedWorkspace}_invoice`;
+    const dbName = `db_${idFormated}_invoice`;
     const db = await connectDB(dbName);
 
     let invoice;
@@ -4953,6 +5052,7 @@ module.exports = {
 
   loginToManagerController: catchedAsync(loginToManagerController),
   validateSecondFactorAuthController: catchedAsync(validateSecondFactorAuthController),
+  checkBillingStatusController: catchedAsync(checkBillingStatusController),
 
 
   uploadFileController: catchedAsync(uploadFileController),

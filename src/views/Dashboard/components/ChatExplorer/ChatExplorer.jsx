@@ -437,7 +437,7 @@ const ChatExplorer = ({
       dispatch(setSelectedAgent(null));
       localStorage.removeItem("selectedAgentId");
       localStorage.removeItem("selectedChatId");
-      navigate('/admin/chat');
+      // navigate('/admin/chat');
     }
   }, [workspaceSelected]);
 

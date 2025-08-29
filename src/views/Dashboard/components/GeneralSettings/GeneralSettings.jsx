@@ -10,6 +10,7 @@ import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg"
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
 import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
 import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
+import { ReactComponent as NotificationIcon } from "../../assets/notificationIcon.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
 import AccountSettings from "../AccountSettings/AccountSettings";
@@ -110,15 +111,31 @@ const GeneralSettings = ({
   }, [userData, initialUserData]);
 
   const settingsOptions = [
-    { id: "general", icon: <GeneralIcon />, label: t("general") },
-    { id: "account", icon: <AccountSettingIcon />, label: t("account") },
-    { id: "devices", icon: <AccountSettingIcon />, label: 'Devices' },
+    { 
+      id: "general", 
+      icon: <GeneralIcon />, 
+      label: t("general") 
+    },
+    { 
+      id: "account", 
+      icon: <AccountSettingIcon />, 
+      label: t("account") 
+    },
+    { 
+      id: "devices", 
+      icon: <NotificationIcon />, 
+      label: 'Devices' 
+    },
      {
      id: "speech",
      icon: <SpeechIcon />,
      label: t("speech"),
    },
-    { id: "getPlus", icon: <SubscriptionIcon className={styles.themed} />, label: t("getPlus") },
+    { 
+      id: "getPlus", 
+      icon: <SubscriptionIcon className={styles.themed} />, 
+      label: t("getPlus") 
+    },
     {
       id: "workspace",
       icon: <WorkspaceIcon className={styles.noFill} />,
@@ -140,7 +157,11 @@ const GeneralSettings = ({
       icon: <ConnectedAppsSettingIcon />,
       label: t("connectedApps"),
     },
-    { id: "security", icon: <SecuritySettingIcon />, label: t("security") },
+    { 
+      id: "security", 
+      icon: <SecuritySettingIcon />, 
+      label: t("security") 
+    },
   ];
 
   

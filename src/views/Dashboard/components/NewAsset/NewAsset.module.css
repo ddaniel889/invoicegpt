@@ -117,9 +117,10 @@
 .taxRetentionContainer {
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
+  /* flex-wrap: wrap; */
   align-items: center;
   gap: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .infoInsumo {
@@ -155,14 +156,15 @@
     margin: 20px 0 !important;
   }
   h5{
-    color:var(--6-color);
+    color:#666666;
     margin: 20px 0 ;
   }
 
   .infoLabel,
   .infoLabelIdentification {
     background-color: var(--white-color);
-    padding: 10px 20px;
+    /* padding: 10px 20px; */
+    padding: 20px;
     border: 1px solid var(--db-background);
     border-radius: 16px;
     display: flex;
@@ -334,7 +336,10 @@ margin: 0 !important;
   }
 
   .checkboxContainer{
-    margin-bottom: 10px;
+    /* margin-bottom: 10px; */
+    display:flex;
+    align-items:center;
+    gap:10px;
   }
 
   span {
@@ -434,7 +439,7 @@ margin: 0 !important;
 .customLabel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
 
   p {
@@ -446,6 +451,7 @@ margin: 0 !important;
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 7px;
 
   span {
     color: var(--black)
@@ -494,6 +500,11 @@ margin: 0 !important;
 
 .btnContainer {
   opacity: 0;
+
+  svg{
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .customLabel:hover {
@@ -583,6 +594,7 @@ margin: 0 !important;
 .locationContainer{
   display:flex;
   flex-direction:column;
+  gap:7px;
   h5{
     margin-top: 0 !important;
     margin-bottom: 8px !important;
@@ -618,6 +630,7 @@ margin: 0 !important;
 
 .titleH5{
   gap:0;
+  color:black !important;
 }
 
 .tableSelectedMain{
@@ -674,4 +687,64 @@ margin: 0 !important;
 
 .customDropdownContainer{
   margin: 10px 0px;
+}
+
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.numberInput {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  height: 10px;
+  width: 40% !important;
+}
+
+.spanGrey{
+  color:var(--_67-color) !important;
+}
+
+.checkbox{
+  height: auto;
+  align-self: baseline;
+  margin: 0;
+}
+
+.checkboxAndInputContainer{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  height:100%;
+}
+
+.infoLabelFinancial{
+  gap:20px !important;
+}
+
+.headerRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  justify-content:space-between;
+
+.headerContent{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:67%;
+    justify-content:space-between;
+  }
+
+  input{
+    width:44%;
+    background-color:white;
+  }
+
+  h5{
+    margin:0;
+  }
 }

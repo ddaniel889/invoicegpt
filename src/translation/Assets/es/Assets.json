@@ -98,6 +98,7 @@
   "nameStore": "Almacén1, A2, A3" ,
   "financialInformation": "Información Financiera",
   "typeOfExpense": "Tipo de Gasto/Ingreso" ,
+  "typeOfExpense2": "Tipo de Gasto Ingreso",
   "purchaseSale": "Compra, Venta",
   "purchase": "Compra",
   "retention": "Retención" ,
@@ -135,7 +136,9 @@
   "location1":"Almacén1, A2, A3",
   "selectTable":"Seleccionar tabla",
   "selectAtLeastOneTable":"Elige al menos una tabla para mostrar el activo",
-  "tables":"Tablas"
-
-
+  "tables":"Tablas",
+  "productsOrServicesRelated":"Productos o servicios relacionados",
+  "productsOrServicesRelatedDescription":"Insumo, variante, suplente, etc.",
+  "searchForAssetsRelated":"Busca entre tus activos ...",
+  "addAssetRelated":"Añadir activo"
 }

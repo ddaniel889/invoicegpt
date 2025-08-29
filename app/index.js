@@ -485,6 +485,8 @@ wss.on("connection", (ws) => {
     const { type, roomId, user, messageId, payload } = data;
     const state = wsClientState.get(ws);
 
+    if(!user) return;
+    
     if (type === "join") {
       if (!roomId) return;
       const room = getOrCreateRoom(roomId);

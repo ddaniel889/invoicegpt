@@ -69,7 +69,9 @@ const HelpPage = () => {
 
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
-  const UpdateHelpCategory = (category) => {    
+  const UpdateHelpCategory = (category) => {
+    console.log("CATEGORY", category);
+
     setSelectedCategory(category);
     navigate(`/help/${category}`);
   }
@@ -140,8 +142,8 @@ const HelpPage = () => {
   const handleScrollTo = (id) => {
     const element = document.getElementById(id);
     if (element) {
-      const offset = -100; 
-      const elementPosition = element.getBoundingClientRect().top; 
+      const offset = -100;
+      const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset + offset;
 
       window.scrollTo({
@@ -155,17 +157,17 @@ const HelpPage = () => {
       id: "yourAccount",
       name: t("yourAccount"),
       articles: [
-        { title: t("controlPanel"), id: "controlPanel", icon: <ControlPanelIcon/> },
-        { title: t('news_and_opportunities'), id: "news_and_opportunities" , icon: <WebNewsOportunityIcon/> },
+        { title: t("controlPanel"), id: "controlPanel", icon: <ControlPanelIcon /> },
+        { title: t('news_and_opportunities'), id: "news_and_opportunities", icon: <WebNewsOportunityIcon /> },
         { title: t("access_to_settings"), id: "access_to_settings" },
-        { title: t("general_settings"), id: "general_settings", icon :<IconSettings/> },
-        { title: t("account_profile"), id: "account_profile", icon :<BlackProfileIcon/> },
-        { title: t("device_session_management"), id: "device_session_management", icon :<ManagementIcon/> },
-        { title: t("speech_and_accessibility"), id: "speech_and_accessibility", icon :<SpeechAndAccesibilityIcon/> },
-        { title: t("workspaces"), id: "workspaces", icon :<CubeIcon/> },
-        { title: t("invite_team_roles_access"), id: "invite_team_roles_access", icon :<InviteMembersIcon/> },
-        { title: t("connected_apps_llms"), id: "connected_apps_llms", icon :<AppsMOdelAndLanguage/> },
-        { title: t("data_control"), id: "data_control", icon :<DataControlHelpIcon/> },
+        { title: t("general_settings"), id: "general_settings", icon: <IconSettings /> },
+        { title: t("account_profile"), id: "account_profile", icon: <BlackProfileIcon /> },
+        { title: t("device_session_management"), id: "device_session_management", icon: <ManagementIcon /> },
+        { title: t("speech_and_accessibility"), id: "speech_and_accessibility", icon: <SpeechAndAccesibilityIcon /> },
+        { title: t("workspaces"), id: "workspaces", icon: <CubeIcon /> },
+        { title: t("invite_team_roles_access"), id: "invite_team_roles_access", icon: <InviteMembersIcon /> },
+        { title: t("connected_apps_llms"), id: "connected_apps_llms", icon: <AppsMOdelAndLanguage /> },
+        { title: t("data_control"), id: "data_control", icon: <DataControlHelpIcon /> },
       ],
     },
     {
@@ -334,7 +336,7 @@ const HelpPage = () => {
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
-  
+
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
@@ -372,86 +374,43 @@ const HelpPage = () => {
     article => article.title === selectedCategoryData?.name
   );
 
-
-  const handleDownload = async () => {
+  const handlePrint = async () => {
     try {
-      if (!pdfRef.current) return;
-
       const node = pdfRef.current;
+      if (!node) return;
 
-      const elementWidth = Math.max(
-        node.scrollWidth,
-        node.clientWidth,
-        node.offsetWidth
-      );
-      const elementHeight = Math.max(
-        node.scrollHeight,
-        node.clientHeight,
-        node.offsetHeight
-      );
+      const printWindow = window.open('', 'PRINT', 'height=842,width=595');
+      if (!printWindow) return;
 
-      const MAX_CANVAS_DIMENSION = 16384; 
-      const maxDim = Math.max(elementWidth, elementHeight);
-      const scale = Math.min(1, Math.max(0.1, MAX_CANVAS_DIMENSION / Math.max(1, maxDim)));
+      const headHtml = document.head ? document.head.innerHTML : '';
+      // Ensure visibility in print window (override hidden styles)
+      const printableHtml = node.outerHTML
+        .replace(/display:\s*none/gi, 'display: block')
+        .replace(/visibility:\s*hidden/gi, 'visibility: visible')
+        .replace(/opacity:\s*0(\s*;)?/gi, 'opacity: 1$1');
 
+      printWindow.document.open();
+      printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><base href="${window.location.origin}">${headHtml}<style>
+        @page { margin: 10mm; }
+        @media print {
+          html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          svg, img { image-rendering: optimizeQuality; }
+        }
+      </style></head><body>${printableHtml}</body></html>`);
+      printWindow.document.close();
 
-      const clone = node.cloneNode(true);
-      clone.style.position = "fixed";
-      clone.style.left = "0px";
-      clone.style.top = "0px";
-      clone.style.width = `${elementWidth}px`;
-      clone.style.maxWidth = "none";
-      clone.style.background = "#ffffff";
-      clone.style.zIndex = "-1";
-      clone.style.opacity = "1";
-      clone.style.transform = "none";
-      clone.style.float = "none";
-      document.body.appendChild(clone);
-
-      const options = {
-        margin: [10, 10, 10, 10],
-        filename: "help-center.pdf",
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: {
-          scale,
-          useCORS: true,
-          allowTaint: true,
-          foreignObjectRendering: true,
-          backgroundColor: "#ffffff",
-          letterRendering: true,
-          scrollX: 0,
-          scrollY: -window.scrollY,
-          windowWidth: Math.max(
-            clone.scrollWidth || elementWidth,
-            document.documentElement.clientWidth
-          ),
-          windowHeight: Math.max(
-            clone.scrollHeight || elementHeight,
-            document.documentElement.clientHeight
-          ),
-        },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"] },
-      };
-
-      const images = Array.from(clone.querySelectorAll("img"));
-      await Promise.all(
-        images.map((img) =>
-          img.complete
-            ? Promise.resolve()
-            : new Promise((res) => {
-                img.onload = img.onerror = res;
-              })
-        )
-      );
-
-      await html2pdf().set(options).from(clone).save();
-
-      document.body.removeChild(clone);
-    } catch (error) {
-      console.error("Error generating PDF:", error);
+      // Wait for resources
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      printWindow.focus();
+      printWindow.print();
+      setTimeout(() => {
+        try { printWindow.close(); } catch (_) {}
+      }, 500);
+    } catch (err) {
+      console.error('Error while printing:', err);
     }
-  }
+  };
+
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
@@ -508,10 +467,31 @@ const HelpPage = () => {
               </div>
             )}
           </div>
-          <div onClick={handleDownload}>
+    
+              <button
+                type="button"
+                onClick={() => handlePrint()}
+              >
+                Imprimir/Guardar PDF (nativo)
+              </button>
+          {/* <div onClick={handleDownload}>
             download here
+          </div> */}
+          <div
+            ref={pdfRef}
+            style={{
+              // Keep it in the DOM for native print, but hide visually when not downloading
+              // visibility: `${!isDownloading ? "hidden" : "visible"}`,
+              // position: 'relative'
+              display: 'none'
+            }}
+          >
+            <AllCategoryList
+              // ref={pdfRef}
+              setSelectedCategory={setSelectedCategory}
+            />
           </div>
-        
+
         </div>
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>
