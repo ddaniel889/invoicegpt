@@ -37,6 +37,7 @@ const Calendar = () => {
 	const navigate = useNavigate()
 	const dispatch = useDispatch()
 	const { tag } = useParams()
+	console.log('tag', tag)
 
 	const inputRef = useRef(null)
 	const calendarRef = useRef(null)
@@ -262,8 +263,8 @@ const Calendar = () => {
 	}
 
 	if (
-		!calendar ||
-		!selectedCalendar ||
+		!calendar &&
+		!selectedCalendar &&
 		Object.keys(selectedCalendarData).length === 0
 	) {
 		return null
@@ -325,9 +326,6 @@ const Calendar = () => {
 						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
 						ref={tableCalendarRef}
 					>
-
-
-
 
 						{tag === 'day' ? (
 							<CalendarDay scrollX={scrollX} />
