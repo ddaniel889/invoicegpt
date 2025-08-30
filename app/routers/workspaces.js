@@ -4,7 +4,7 @@ const fs = require("fs");
 const { authenticateToken } = require("../middlewares/auth/auth");
 
 const multer = require("multer");
-const { createWorkspaceController, getWorkspacesByMemberController, inviteUsersToWorkspaceController, getMembersSelectedWorkspacesController, updateMemberStatusController, updateWorkspaceController, deleteWorkspaceController, getSelectedWorkspaceController, updateMemberRoleController,  removeMemberFromWorkspaceController } = require("../controllers/workspaces");
+const { createWorkspaceController, getWorkspacesByMemberController, inviteUsersToWorkspaceController, getMembersSelectedWorkspacesController, updateMemberStatusController, updateWorkspaceController, deleteWorkspaceController, getSelectedWorkspaceController, updateMemberRoleController,  removeMemberFromWorkspaceController, getUserInfoInWorkspaceController } = require("../controllers/workspaces");
 
 
 const workspacesManagerRouter = Router();
@@ -25,5 +25,6 @@ workspacesManagerRouter
   .get("/get-selected-workspace",authenticateToken, getSelectedWorkspaceController)
   .post("/update-member-role/:workspaceId/:memberId",authenticateToken, updateMemberRoleController)
   .delete("/remove-member-workspace/:workspaceId/:memberId",authenticateToken, removeMemberFromWorkspaceController)
+  .get("/get-user-info-in-workspace/:userId/:workspaceId",authenticateToken, getUserInfoInWorkspaceController)
 
 module.exports = workspacesManagerRouter;

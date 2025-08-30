@@ -863,6 +863,84 @@ const removeMemberFromWorkspaceController = async (req, res) => {
   }
 };
 
+const getUserInfoInWorkspaceController = async (req, res) => {
+  try {
+    const { userId, workspaceId } = req.params;
+    
+    if (!userId || !workspaceId) {
+      return res.status(400).json({ 
+        message: "Se requieren tanto userId como workspaceId." 
+      });
+    }
+
+    const db = await connectDB("db_workspaces");
+    
+    // Obtener el workspace
+    const workspace = await db.get(workspaceId).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!workspace) {
+      return res.status(404).json({ 
+        message: "Workspace no encontrado." 
+      });
+    }
+
+    // Buscar el usuario en los miembros del workspace
+    const members = Array.isArray(workspace.members) ? workspace.members : [];
+    console.log('members',members)
+    console.log('userId',userId)
+    const userInfo = members.find(member => member._id === userId);
+console.log('userInfo',userInfo)
+    if (!userInfo) {
+      return res.status(404).json({ 
+        message: "Usuario no encontrado en este workspace." 
+      });
+    }
+
+    // Obtener información adicional del usuario desde la base de datos de cuentas
+    const accountsDb = await connectDB("db_accounts");
+    let userAccount = null;
+    
+    try {
+      userAccount = await accountsDb.get(userId);
+    } catch (err) {
+      if (err.statusCode !== 404) {
+        console.error("Error obteniendo información de la cuenta:", err);
+      }
+    }
+
+    // Combinar información del workspace con información de la cuenta
+    const userWorkspaceInfo = {
+      ...userInfo,
+      workspaceId: workspace._id,
+      workspaceTitle: workspace.title,
+      workspaceDescription: workspace.description,
+      workspaceType: workspace.type,
+      workspaceSettings: workspace.settings,
+      accountInfo: userAccount ? {
+        email: userAccount.email,
+        nombre: userAccount.nombre,
+        apellido: userAccount.apellido,
+        profileImage: userAccount.profileImage,
+        plan: userAccount.plan,
+        status: userAccount.status
+      } : null
+    };
+
+    res.status(200).json({
+      message: "Información del usuario en el workspace obtenida exitosamente.",
+      userWorkspaceInfo
+    });
+
+  } catch (error) {
+    console.error("Error obteniendo información del usuario en el workspace:", error);
+    res.status(500).json({ 
+      message: "Error interno del servidor." 
+    });
+  }
+};
 
 module.exports = {
   createWorkspaceController: catchedAsync(createWorkspaceController),
@@ -881,4 +959,5 @@ module.exports = {
   getSelectedWorkspaceController: catchedAsync(getSelectedWorkspaceController),
   updateMemberRoleController: catchedAsync(updateMemberRoleController),
   removeMemberFromWorkspaceController: catchedAsync(removeMemberFromWorkspaceController),
+  getUserInfoInWorkspaceController: catchedAsync(getUserInfoInWorkspaceController)
 };

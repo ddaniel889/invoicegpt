@@ -14,7 +14,7 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 
 import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
@@ -80,7 +80,17 @@ const HomeExplorer = ({
     const dispatch = useDispatch();
 
     const { workspaceSelected } = useSelector((state) => state.workspace);
-
+    const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
+        (state) => ({
+          currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+          currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+          loadingUserInfo: state.workspace.loadingUserInfo,
+          errorUserInfo: state.workspace.errorUserInfo,
+          permissionsUserInWorkspace: state.workspace.permissionsUserInWorkspace,
+        }),
+        shallowEqual
+      );
+      console.log('permissionsUserInWorkspace?.manageAutomation',permissionsUserInWorkspace?.manageAutomation)
     const {
         user,
         tablesSidebar,
@@ -99,8 +109,123 @@ const HomeExplorer = ({
         setTables(ordered)
     }, [tablesSidebar])
 
+    // useEffect para actualizar menuSections, menuPoints y menuTables cuando cambien los permisos
+    useEffect(() => {
+        setMenuSections(prevSections => 
+            prevSections.map(section => {
+                if (section.name === t('Workflows')) {
+                    return {
+                        ...section,
+                        disabled: !shouldShowWorkflows()
+                    };
+                }
+                if (section.name === t('bots')) {
+                    return {
+                        ...section,
+                        disabled: !shouldShowBots()
+                    };
+                }
+                if (section.name === t('conversations')) {
+                    return {
+                        ...section,
+                        disabled: !shouldShowConversations()
+                    };
+                }
+                return section;
+            })
+        );
+        
+        setMenuPoints(prevPoints => 
+            prevPoints.map(point => {
+                if (point.name === t('newWorkflow')) {
+                    return {
+                        ...point,
+                        disabled: !shouldShowWorkflows()
+                    };
+                }
+                return point;
+            })
+        );
+
+        setMenuTables(prevTables => 
+            prevTables.map(table => {
+                if (table.name === t('tables')) {
+                    return {
+                        ...table,
+                        disabled: !shouldShowTables()
+                    };
+                }
+                return table;
+            })
+        );
+    }, [permissionsUserInWorkspace, t]);
+
 
     let isExpanded = isOpen;
+
+    // Función para verificar si se debe mostrar workflows
+    const shouldShowWorkflows = () => {
+        // Si el usuario es admin u owner, mostrar workflows
+        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
+            return true;
+        }
+        
+        // Si no es admin/owner, verificar si tiene permisos de manageAutomation
+        const manageAutomation = permissionsUserInWorkspace?.manageAutomation;
+        if (manageAutomation === 1 || manageAutomation === 3 || manageAutomation === 5 || manageAutomation === 7) {
+            return true;
+        }
+        
+        return false;
+    };
+
+    // Función para verificar si se debe mostrar bots
+    const shouldShowBots = () => {
+        // Si el usuario es admin u owner, mostrar bots
+        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
+            return true;
+        }
+        
+        // Si no es admin/owner, verificar si tiene permisos de manageBots
+        const manageBots = permissionsUserInWorkspace?.manageBots;
+        if (manageBots === 1 || manageBots === 3 || manageBots === 5 || manageBots === 7) {
+            return true;
+        }
+        
+        return false;
+    };
+
+    // Función para verificar si se debe mostrar conversations
+    const shouldShowConversations = () => {
+        // Si el usuario es admin u owner, mostrar conversations
+        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
+            return true;
+        }
+        
+        // Si no es admin/owner, verificar si tiene permisos de manageConversations
+        const manageConversations = permissionsUserInWorkspace?.manageConversations;
+        if (manageConversations === 1 || manageConversations === 3 || manageConversations === 5 || manageConversations === 7) {
+            return true;
+        }
+        
+        return false;
+    };
+
+    // Función para verificar si se debe mostrar tables
+    const shouldShowTables = () => {
+        // Si el usuario es admin u owner, mostrar tables
+        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
+            return true;
+        }
+        
+        // Si no es admin/owner, verificar si tiene permisos de manageTables
+        const manageTables = permissionsUserInWorkspace?.manageTables;
+        if (manageTables === 1 || manageTables === 3 || manageTables === 5 || manageTables === 7) {
+            return true;
+        }
+        
+        return false;
+    };
 
     const [menuSections, setMenuSections] = useState([{
         name: t('expand'),
@@ -124,22 +249,23 @@ const HomeExplorer = ({
             setIsOpen(true);
             setActiveFileExplore(false);
             navigate("/admin/chats");
-        }
-    }
-
-    , {
+        },
+        disabled: !shouldShowConversations() // Ocultar si no tiene permisos
+    }, {
         name: t('Workflows'),
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
             navigate("/admin/accounts");
-        }
+        },
+        disabled: !shouldShowWorkflows() // Ocultar si no tiene permisos
     }, {
         name: t('bots'),
         icon: <IconBots />,
         action: () => {
             dispatch(setShowModal('selectAgent'));
-        }
+        },
+        disabled: !shouldShowBots() // Ocultar si no tiene permisos
     }, {
         name: t('docs'),
         label: "Documentos",
@@ -248,7 +374,7 @@ const HomeExplorer = ({
     }, {
         name: t('newWorkflow'),
         icon: <IconAddWorkflow className={styles.noFill} />,
-        disabled: true,
+        disabled: !shouldShowWorkflows(), // Ocultar si no tiene permisos
         action: () => {
             dispatch(setShowModal('automate'));
         }
@@ -277,7 +403,8 @@ const HomeExplorer = ({
         icon: <TableIconDefault className={styles.iconTable} />,
         action: () => {
             navigate("/admin/tables");
-        }
+        },
+        disabled: !shouldShowTables() // Ocultar si no tiene permisos
     },
 
     ])
@@ -463,60 +590,9 @@ const HomeExplorer = ({
                         </div>
                     ))}
                 </div>
-                <div className={styles.menuSections}>
-                    {menuTables.map((item) => (
-                        <div
-                            key={item.name}
-                            className={styles.menuItem}
-                            onClick={() => {
-                                item.action()
-                                handleSidebarClose && handleSidebarClose()
-                            }}
-                            style={{
-                                display: item.disabled ? "none" : "flex"
-                            }}
-                            onMouseEnter={(e) => isHover(e, item.name)}
-                            onMouseLeave={(e) => isHover(null)}
-                        >
-                            <div className={styles.menuItemIcon} style={{ color: item.color }} >
-                                {item.icon}
-                            </div>
-                            <span>{item.name}</span>
-                            {item.label && (
-                                <label>{item.label}</label>
-                            )}
-                        </div>
-                    ))}
-
-                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                        <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
-                            <ul>
-
-                                {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
-                                    <SortableItem
-                                        key={table._id}
-                                        parameter={table}
-                                        tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
-                                        index={index}
-                                        action={() => {
-                                            navigate(`/admin/tables/${table._id}`)
-                                            handleSidebarClose && handleSidebarClose()
-                                        }}
-                                        father={'homeExplorerTable'}
-                                        TruncatedText={TruncatedText}
-                                        typeIcons={typeIcons}
-                                        isOpen={isOpen}
-                                        isHover={isHover}
-                                    />
-                                ))}
-                            </ul>
-                        </SortableContext>
-                    </DndContext>
-
-
-
-                    {menuTable > 0 &&
-                        (less.map((item) => (
+                                {shouldShowTables() && (
+                    <div className={styles.menuSections}>
+                        {menuTables.map((item) => (
                             <div
                                 key={item.name}
                                 className={styles.menuItem}
@@ -530,31 +606,7 @@ const HomeExplorer = ({
                                 onMouseEnter={(e) => isHover(e, item.name)}
                                 onMouseLeave={(e) => isHover(null)}
                             >
-                                <div className={styles.menuItemIcon}>
-                                    <p style={{ fontSize: "40px" }}>-</p>
-                                </div>
-                                <span>{item.name}</span>
-                                {item.label && (
-                                    <label>{item.label}</label>
-                                )}
-                            </div>
-                        )))}
-                    {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
-                        (more.map((item) => (
-                            <div
-                                key={item.name}
-                                className={styles.menuItem}
-                                onClick={() => {
-                                    item.action()
-                                    handleSidebarClose && handleSidebarClose()
-                                }}
-                                style={{
-                                    display: item.disabled ? "none" : "flex"
-                                }}
-                                onMouseEnter={(e) => isHover(e, item.name)}
-                                onMouseLeave={(e) => isHover(null)}
-                            >
-                                <div className={styles.menuItemIcon}>
+                                <div className={styles.menuItemIcon} style={{ color: item.color }} >
                                     {item.icon}
                                 </div>
                                 <span>{item.name}</span>
@@ -562,74 +614,151 @@ const HomeExplorer = ({
                                     <label>{item.label}</label>
                                 )}
                             </div>
-                        )))}
-                    <div
-                    className={styles.menuItem}
-                        onMouseEnter={(e) => {
-                            clearTimeout(timeoutRef.current)
-                            dispatch(setShowModal({
-                                name: "add",
-                                x: 52,
-                                y: e.target.getBoundingClientRect().y - 360
-                            }))
-                        }}
-                        onMouseLeave={() => {
-                            timeoutRef.current = setTimeout(() => {
-                                dispatch(setShowModal(null))
-                            }, 3000)
-                        }}
-                        onClick={async () => {
-                                  await dispatch(
-                                    createTable({ headers:   [
-                                        {
-                                          "title": "parameter 1",
-                                          "key": "parameter 1",
-                                          "label": "parameter 1",
-                                          "type": "",
-                                          "selected": false,
-                                          "editing": false
+                        ))}
+
+                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                            <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+                                <ul>
+
+                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
+                                        <SortableItem
+                                            key={table._id}
+                                            parameter={table}
+                                            tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
+                                            index={index}
+                                            action={() => {
+                                                navigate(`/admin/tables/${table._id}`)
+                                                handleSidebarClose && handleSidebarClose()
+                                            }}
+                                            father={'homeExplorerTable'}
+                                            TruncatedText={TruncatedText}
+                                            typeIcons={typeIcons}
+                                            isOpen={isOpen}
+                                            isHover={isHover}
+                                        />
+                                    ))}
+                                </ul>
+                            </SortableContext>
+                        </DndContext>
+
+
+
+                        {menuTable > 0 &&
+                            (less.map((item) => (
+                                <div
+                                    key={item.name}
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }}
+                                    style={{
+                                        display: item.disabled ? "none" : "flex"
+                                    }}
+                                    onMouseEnter={(e) => isHover(e, item.name)}
+                                    onMouseLeave={(e) => isHover(null)}
+                                >
+                                    <div className={styles.menuItemIcon}>
+                                        <p style={{ fontSize: "40px" }}>-</p>
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </div>
+                            )))}
+                        {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
+                            (more.map((item) => (
+                                <div
+                                    key={item.name}
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }}
+                                    style={{
+                                        display: item.disabled ? "none" : "flex"
+                                    }}
+                                    onMouseEnter={(e) => isHover(e, item.name)}
+                                    onMouseLeave={(e) => isHover(null)}
+                                >
+                                    <div className={styles.menuItemIcon}>
+                                        {item.icon}
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </div>
+                            )))}
+                        <div
+                        className={styles.menuItem}
+                            onMouseEnter={(e) => {
+                                clearTimeout(timeoutRef.current)
+                                dispatch(setShowModal({
+                                    name: "add",
+                                    x: 52,
+                                    y: e.target.getBoundingClientRect().y - 360
+                                }))
+                            }}
+                            onMouseLeave={() => {
+                                timeoutRef.current = setTimeout(() => {
+                                    dispatch(setShowModal(null))
+                                }, 3000)
+                            }}
+                            onClick={async () => {
+                                      await dispatch(
+                                        createTable({ headers:   [
+                                            {
+                                              "title": "parameter 1",
+                                              "key": "parameter 1",
+                                              "label": "parameter 1",
+                                              "type": "",
+                                              "selected": false,
+                                              "editing": false
+                                            }
+                                          ],
+                                           name: "newTable",
+                                            type: "blank", 
+                                            color: "#black", 
+                                            selectedTags: [],
+                                             userEmail: user.email, 
+                                             activateAlerts: false,
+                                             accessPermitType: "public",
+                                             selectedColumnOption: "none",
+                                             tags: [] })
+                                      );
+                                      let tables = [];
+                                 
+                                      const res = await dispatch(getTables());
+                                      if (res.payload?.tables) {
+                                        tables = res.payload.tables;
+                                      }
+                                 
+                                        if (tables.length > 0) {
+                                          for (let table of tables) {
+                                            await dispatch(
+                                              getTableDataFiltered({
+                                                tableId: table._id,
+                                              })
+                                            );
+                                          }
                                         }
-                                      ],
-                                       name: "newTable",
-                                        type: "blank", 
-                                        color: "#black", 
-                                        selectedTags: [],
-                                         userEmail: user.email, 
-                                         activateAlerts: false,
-                                         accessPermitType: "public",
-                                         selectedColumnOption: "none",
-                                         tags: [] })
-                                  );
-                                  let tables = [];
-                            
-                                  const res = await dispatch(getTables());
-                                  if (res.payload?.tables) {
-                                    tables = res.payload.tables;
-                                  }
-                            
-                                if (tables.length > 0) {
-                                  for (let table of tables) {
-                                    await dispatch(
-                                      getTableDataFiltered({
-                                        tableId: table._id,
-                                      })
-                                    );
-                                  }
-                                }
-                                await dispatch(getTablesWithCounts())
-                        }}
-                    >
-                        <div className={styles.menuItemIcon}>
-                            <TableIconAdd />
+                                        await dispatch(getTablesWithCounts())
+                            }}
+                        >
+                            <div className={styles.menuItemIcon}>
+                                <TableIconAdd />
+                            </div>
+                            <span>
+                                Nueva tabla
+                            </span>
+                            <label>
+                                AI ASK
+                            </label>
                         </div>
-                        <span>
-                            Nueva tabla
-                        </span>
-                        <label>
-                            AI ASK
-                        </label>
                     </div>
-                </div>
+                )}
 
                 
                 <div className={styles.menuSections}>

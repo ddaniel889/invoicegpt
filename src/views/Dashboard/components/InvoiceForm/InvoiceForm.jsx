@@ -15,7 +15,7 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { duplicateFiles, getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 import TalkWithAi from "./TalkWithAi/TalkWithAi";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
@@ -79,6 +79,17 @@ export default function InvoiceForm({
   const [showThead, setShowThead] = useState(false)
   const [showPaddingTop, setShowPaddingTop] = useState(false)
   const [showEditingBill,setShowEditingBill] = useState(false)
+
+  const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
+    (state) => ({
+      currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+      currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+      loadingUserInfo: state.workspace.loadingUserInfo,
+      errorUserInfo: state.workspace.errorUserInfo,
+      permissionsUserInWorkspace: state.workspace.permissionsUserInWorkspace,
+    }),
+    shallowEqual
+  );
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -302,7 +313,9 @@ export default function InvoiceForm({
 
         {showButtonFixed &&
           <div className={styles.rowApprove}>
-            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }}>
+            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }} disabledOption={ permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+                    ? false
+                    : !permissionsUserInWorkspace.approveDocuments}>
               <LockIcon /> {t("approveDocument")}
             </Button>
             <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }} action={() => setShowEditingBill(true)}>
@@ -496,7 +509,15 @@ export default function InvoiceForm({
 
           {!showButtonFixed &&
             <div className={styles.rowApprove}>
-              <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }}>
+              <Button 
+                action={() => setBeforeApproveDocument(true)} 
+                headerStyle={{ width: "100%", height: "40px" }} 
+                disabledOption={
+                  permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+                    ? false
+                    : !permissionsUserInWorkspace.approveDocuments
+                }
+              >
                 <LockIcon /> {t("approveDocument")}
               </Button>
               <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }} action={() => setShowEditingBill(true)}>
@@ -622,7 +643,9 @@ export default function InvoiceForm({
           <TalkWithAi stateDoc={stateDoc} />
         )}
       </div>
-      {beforeApproveDocument && (
+      {beforeApproveDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+                    ? false
+                    : !permissionsUserInWorkspace.approveDocuments) && (
         <BeforeApprovingPopup
           setBeforeApproveDocument={setBeforeApproveDocument}
           setApproveDocument={setShowStatesStripes}
@@ -638,19 +661,25 @@ export default function InvoiceForm({
         />
       )}
 
-      {approveDocument && (
+      {approveDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+                    ? false
+                    : !permissionsUserInWorkspace.approveDocuments) && (
         <ApproveDocument
           approveDocument={approveDocument}
           setApproveDocument={setApproveDocument}
           setWantCancelDocument={setWantCancelDocument}
         />
       )}
-      {wantCancelDocument && (
+      {wantCancelDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+                    ? false
+                    : !permissionsUserInWorkspace.approveDocuments) && (
         <WantCancelDocument
           setWantCancelDocument={setWantCancelDocument}
         />
       )}
-      {cancelDocument && (
+      {cancelDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+                    ? false
+                    : !permissionsUserInWorkspace.approveDocuments) && (
         <CancelDocument setCancelDocument={setCancelDocument} />
       )}
 

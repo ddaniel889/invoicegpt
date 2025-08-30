@@ -19,6 +19,7 @@ const {
   updateAccountPasswordController,
   deleteAccountController,
   createAccountController,
+  checkPinExists,
 
   loginToManagerController,
 
@@ -133,6 +134,7 @@ userManagerRouter
 
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
+  .post("/checkPinExists", authenticateToken, checkPinExists)
   .put("/updateAccount", authenticateToken, updateAccountController)
   .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
   .put("/updateTokens", authenticateToken, updateTokensController)

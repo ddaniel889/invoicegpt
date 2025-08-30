@@ -8,7 +8,8 @@ import Button from "../Button/Button";
 
 import { 
   updateAccount,
-  createAccount 
+  createAccount,
+  checkPinExists
 } from "../../../../actions/user";
 
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
@@ -16,7 +17,8 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const AddAdminModal = ({
   onClose,
-  account
+  account,
+  getAccounts
 }) => {
 
   const dispatch = useDispatch();
@@ -31,7 +33,8 @@ const AddAdminModal = ({
   const [discount, setDiscount] = useState("");
   const [role, setRole] = useState("admin");
 
-
+  // Estado para manejar errores
+  const [pinError, setPinError] = useState("");
 
   useEffect(() => {
     if (account) {
@@ -57,16 +60,47 @@ const AddAdminModal = ({
   const handlePINChange = (e) => {
     const newPIN = e.target.value;
     setPIN(newPIN);
+    // Limpiar error cuando el usuario cambie el PIN
+    if (pinError) {
+      setPinError("");
+    }
   };
 
   const handleAddAdmin = async () => {
     setIsLoading(true);
+    setPinError(""); // Limpiar errores previos
+    
+    // Variable local para rastrear si hubo un error
+    let hasError = false;
+    
     if (email.length === 0 || password.length === 0 || nombre.length === 0) {
       setIsLoading(false);
       return;
     }
-    try {
 
+    // Validar que el PIN tenga 4 dígitos
+    if (PIN.length !== 4) {
+      setPinError(t('pinMustBe4Digits') || "El PIN debe tener 4 dígitos");
+      hasError = true;
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      // Verificar si el PIN ya existe en otra cuenta
+      const pinCheckResult = await dispatch(checkPinExists({
+        pin: PIN,
+        excludeAccountId: isNew ? null : account.id
+      }));
+
+      if (pinCheckResult.payload && pinCheckResult.payload.exists) {
+        setPinError(t('pinAlreadyExists') || "Este PIN ya está en uso por otra cuenta");
+        hasError = true;
+        setIsLoading(false);
+        return;
+      }
+
+      // Si no hay PIN duplicado, proceder con la creación/actualización
       if(isNew) {
         await dispatch(createAccount({
           nombre,
@@ -90,9 +124,15 @@ const AddAdminModal = ({
       }
     } catch (error) {
       console.error("error", error);
+      setPinError(t('errorOccurred') || "Ocurrió un error");
+      hasError = true;
     } finally {
       setIsLoading(false);
-      handleClose();
+      // Solo cerrar si no hubo errores
+      if (!hasError) {
+        getAccounts();
+        handleClose();
+      }
     }
   };
 
@@ -193,6 +233,11 @@ const AddAdminModal = ({
             <span className={styles.passwordRequirements}>
               {t('4Characters')}
             </span>
+            {pinError && (
+              <span className={styles.errorMessage}>
+                {pinError}
+              </span>
+            )}
           </label>
           <label className={styles.label}>
             {t('discount')}
