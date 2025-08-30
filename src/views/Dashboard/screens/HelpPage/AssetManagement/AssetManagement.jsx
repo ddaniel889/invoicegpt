@@ -10,7 +10,6 @@ import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconB
 import { ReactComponent as AssetsGreenIcon } from "../../../assets/AssetsGreenIcon.svg";
 import styles from "../HelpCenter.module.css";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-
 import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
 import { ReactComponent as InvalidIcon } from "../../../assets/invalidIcon.svg";
@@ -25,21 +24,23 @@ import { ReactComponent as AddNote } from "../../../assets/addNote.svg";
 
 import { useTranslation } from "react-i18next";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
-const AssetManagement = ({setSelectedCategory, articles}) => {
+
+const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) => {
   const { t } = useTranslation("helpPage");
 
-const statusDocuments = [
-  { key: t('invalid'), description: t('invalid_description'), icon:  <InvalidIcon/>},
-  { key: t('error'), description: t('error_description'), icon:  <ErrorIcon/>},
-  { key: t('empty'), description: t('empty_description'), icon:  <EmptyIcon/>},
-  { key: t('draft'), description: t('draft_description'), icon:  <DraftIcon/>},
-  { key: t('in_progress'), description: t('in_progress_description'), icon:  <InProcess/>},
-  { key: t('registered'), description: t('registered_description'), icon:  <RegisterIcon/>},
-  { key: t('sent'), description: t('sent_description'), icon:  <SendedIcon/>},
-  { key: t('paid'), description: t('paid_description'), icon:  <PaidIcon/>},
-  { key: t('approved'), description: t('approved_description')},
-  { key: t('not_approved'), description: t('not_approved_description')},
-];
+  const statusDocuments = [
+    { key: t('invalid'), description: t('invalid_description'), icon: <InvalidIcon /> },
+    { key: t('error'), description: t('error_description'), icon: <ErrorIcon /> },
+    { key: t('empty'), description: t('empty_description'), icon: <EmptyIcon /> },
+    { key: t('draft'), description: t('draft_description'), icon: <DraftIcon /> },
+    { key: t('in_progress'), description: t('in_progress_description'), icon: <InProcess /> },
+    { key: t('registered'), description: t('registered_description'), icon: <RegisterIcon /> },
+    { key: t('sent'), description: t('sent_description'), icon: <SendedIcon /> },
+    { key: t('paid'), description: t('paid_description'), icon: <PaidIcon /> },
+    { key: t('approved'), description: t('approved_description') },
+    { key: t('not_approved'), description: t('not_approved_description') },
+  ];
+
   return (
     <div>
       <TemplateArticleHelp
@@ -47,17 +48,17 @@ const statusDocuments = [
         Icon={AssetsGreenIcon}
         setSelectedCategory={setSelectedCategory}
         validate={false}
-
       />
-        <div className={styles.SteepCategory}>
-        <section >
-        <div id="documents">
-          <h2>{t('documents')}</h2>
-          <p>{t('documents_description')}</p>
-          <p>{t('facturagpt_turns_files_into_knowledge')}</p>
-        </div>
-          
-          <h3 id="what_is_documents_section">{t('what_is_documents_section')}</h3>
+
+      <div className={styles.SteepCategory}>
+        <section>
+          <div {...(!removeIds && { id: "documents" })}>
+            <h2>{t('documents')}</h2>
+            <p>{t('documents_description')}</p>
+            <p>{t('facturagpt_turns_files_into_knowledge')}</p>
+          </div>
+
+          <h3 {...(!removeIds && { id: "what_is_documents_section" })}>{t('what_is_documents_section')}</h3>
           <p>{t('your_central_repository')}</p>
           <ul>
             <li>{t('save_files_different_formats')}</li>
@@ -65,7 +66,7 @@ const statusDocuments = [
             <li>{t('relate_docs_to_tables_agents_automations')}</li>
             <li>{t('maintain_history_states_traceability')}</li>
           </ul>
-           <div className={styles.card}>
+          <div className={styles.card}>
             <GreenExclamationIcon />
             <div className={styles.cardContent}>
               <p>{t('everything_you_upload_linked_to_workspace')}</p>
@@ -73,7 +74,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="ways_to_work_with_documents">
+        <section {...(!removeIds && { id: "ways_to_work_with_documents" })}>
           <h3>{t('ways_to_work_with_documents')}</h3>
           <p>Puedes añadir documentos de varias maneras:</p>
           <ul>
@@ -108,19 +109,18 @@ const statusDocuments = [
           <div className={styles.card}>
             <GreenExclamationIcon />
             <div className={styles.cardContent}>
-            <p>
-              {t('auto_upload_from_email_or_drive_avoids_manual_upload')}
+              <p>
+                {t('auto_upload_from_email_or_drive_avoids_manual_upload')}
                 {t('configure_your_flows_in')}{' '}
-                <a href="#" target="_blank" >
+                <a href="#" target="_blank">
                   {t('help_center_automations')}
                 </a>. {t('everything_will_be_linked_to_your_workspace')}
               </p>
             </div>
           </div>
-            
         </section>
 
-        <section id="documentActions">
+        <section {...(!removeIds && { id: "documentActions" })}>
           <h3 className={styles.textGray}>{t('document_actions')}</h3>
           <ul>
             <li>{t('share_document_with_users_workspaces')}</li>
@@ -137,10 +137,10 @@ const statusDocuments = [
           <div className={styles.card}>
             <GreenExclamationIcon />
             <div className={styles.cardContent}>
-            <p>
-              {t('auto_upload_from_email_or_drive_avoids_manual_upload')}
+              <p>
+                {t('auto_upload_from_email_or_drive_avoids_manual_upload')}
                 {t('configure_your_flows_in')}{' '}
-                <a href="#" target="_blank" >
+                <a href="#" target="_blank">
                   {t('help_center_automations')}
                 </a>. {t('everything_will_be_linked_to_your_workspace')}
               </p>
@@ -148,10 +148,10 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="supported_file_types">
+        <section {...(!removeIds && { id: "supported_file_types" })}>
           <h3>{t('supported_file_types')}</h3>
           <ul>
-          <span>{t('facturagpt_supports')}</span>
+            <span>{t('facturagpt_supports')}</span>
             <li><strong>{t('documents')}</strong>: PDF, DOCX, ODT</li>
             <li><strong>{t('spreadsheets')}</strong>: XLSX, CSV</li>
             <li><strong>{t('images')}</strong>: JPG, PNG, TIFF, SVG</li>
@@ -165,10 +165,9 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="folder_structure_navigation">
+        <section {...(!removeIds && { id: "folder_structure_navigation" })}>
           <h3>{t('folder_structure_navigation')}</h3>
           <ul>
-
             <li>{t('navigation_breadcrumbs')}</li>
             <li>{t('assign_colors_labels_for_quick_identification')}</li>
             <li>{t('combine_folders_with_filters')}</li>
@@ -181,7 +180,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="advanced_filters">
+        <section {...(!removeIds && { id: "advanced_filters" })}>
           <h3>{t('advanced_filters')}</h3>
           <ul>
             <span>{t('you_can_filter_by')}</span>
@@ -193,7 +192,7 @@ const statusDocuments = [
           </ul>
         </section>
 
-        <section id="document_overview">
+        <section {...(!removeIds && { id: "document_overview" })}>
           <h3>{t('document_overview')}</h3>
           <ul>
             <span>{t('each_document_has_enriched_preview')}</span>
@@ -204,18 +203,18 @@ const statusDocuments = [
           </ul>
         </section>
 
-        <section id="data_extraction">
+        <section {...(!removeIds && { id: "data_extraction" })}>
           <h3>{t('data_extraction')}</h3>
           <p>{t('data_extraction_triggers')}</p>
           <ol>
             <li>
-              <span className={styles.semibold}>{t('when_uploading_from_documents_section')}:</span> <p>{t('system_auto_recognizes_type_and_applies_model')}</p> 
+              <span className={styles.semibold}>{t('when_uploading_from_documents_section')}:</span> <p>{t('system_auto_recognizes_type_and_applies_model')}</p>
             </li>
             <li>
-              <span className={styles.semibold}>{t('sending_file_from_chat_scraping')}:</span><p>{t('agent_processes_with_ia_and_extracts_values')}</p> 
+              <span className={styles.semibold}>{t('sending_file_from_chat_scraping')}:</span><p>{t('agent_processes_with_ia_and_extracts_values')}</p>
             </li>
             <li>
-              <span className={styles.semibold}>{t('from_active_automation')}:</span> <p>{t('configure_flows_to_receive_and_extract_without_manual_input')}</p> 
+              <span className={styles.semibold}>{t('from_active_automation')}:</span> <p>{t('configure_flows_to_receive_and_extract_without_manual_input')}</p>
             </li>
           </ol>
           <div className={styles.card}>
@@ -223,8 +222,8 @@ const statusDocuments = [
             <div className={styles.cardContent}>
               <span>
                 {t('see_article_in')}{' '}
-                <a href="https://tudominio.com/ayuda/tablas" target="_blank">
-                  {t('help_center')} &gt; {t('help_center_tables')}
+                <a href="#" target="_blank">
+                  {t('help_center_tables')}
                 </a> {t('to_see_variable_types')}
               </span>
               <span>{t('custom_variables_configured_on_demand')}</span>
@@ -232,23 +231,23 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="document_states_and_approval">
+        <section {...(!removeIds && { id: "document_states_and_approval" })}>
           <h3>{t('document_states_and_approval')}</h3>
           <p>{t("documents_in_some_status")}</p>
           <div className={styles.tableWrapper}>
             <table className={styles.customTable}>
-                <colgroup>
-                  <col span="1" style={{ width: '120px' }} />
-                  <col span="1" style={{ width: 'auto' }} />
-                </colgroup>
+              <colgroup>
+                <col span="1" style={{ width: '120px' }} />
+                <col span="1" style={{ width: 'auto' }} />
+              </colgroup>
               <thead>
                 <tr>
-                  <th style={{color:"#6E6E80"}}>{t('state')}</th>
-                  <th nowrap style={{color:"#6E6E80"}}>{t('description')}</th>
+                  <th style={{ color: "#6E6E80" }}>{t('state')}</th>
+                  <th nowrap style={{ color: "#6E6E80" }}>{t('description')}</th>
                 </tr>
               </thead>
               <tbody>
-                 {statusDocuments.map((item, index) => (
+                {statusDocuments.map((item, index) => (
                   <tr key={index}>
                     <td className={styles.InLine}>{item?.icon}{item.key}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{item.description}</td>
@@ -259,7 +258,7 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="usageRecommendations">
+        <section {...(!removeIds && { id: "usageRecommendations" })}>
           <h3 className={styles.textGray}>{t('usage_recommendations')}</h3>
           <ul>
             <li>{t('upload_legible_or_digitized_text')}</li>
@@ -275,13 +274,13 @@ const statusDocuments = [
           </div>
         </section>
 
-        <section id="add_annotation">
+        <section {...(!removeIds && { id: "add_annotation" })}>
           <h3>{t('add_annotation')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.inColumn}>
               <div className={styles.InLine}>
-                 <span className={styles.semibold}>{t('click_add_note')}</span>
-                <AddNote/>
+                <span className={styles.semibold}>{t('click_add_note')}</span>
+                <AddNote />
               </div>
               <div className={styles.card}>
                 <GreenExclamationIcon />
@@ -303,16 +302,16 @@ const statusDocuments = [
           </ol>
         </section>
 
-        <section id="send_document_by_email">
+        <section {...(!removeIds && { id: "send_document_by_email" })}>
           <h3>{t('send_document_by_email')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.inColumn}>
               <span className={styles.semibold}>{t('open_document_you_want')}</span>
               <div className={styles.card}>
-                  <GreenExclamationIcon />
-                  <div className={styles.cardContent}>
-                    <p>{t('notes_available_in_tables_records')}</p>
-                  </div>
+                <GreenExclamationIcon />
+                <div className={styles.cardContent}>
+                  <p>{t('notes_available_in_tables_records')}</p>
+                </div>
               </div>
             </li>
             <li className={styles.semibold}>{t('click_send_email_in_actions_tab')}</li>
@@ -336,7 +335,7 @@ const statusDocuments = [
               </ul>
             </li>
             <li>
-              <p  className={styles.semibold}>{t('attach_more_files')}</p> 
+              <p className={styles.semibold}>{t('attach_more_files')}</p>
               <ul>
                 <li>{t('if_accessed_from_action_in_document_it_will_be_attached_automatically')}</li>
               </ul>
@@ -345,11 +344,11 @@ const statusDocuments = [
           </ol>
         </section>
 
-        <section id="create_billable_documents">
+        <section {...(!removeIds && { id: "create_billable_documents" })}>
           <h3>{t('create_billable_documents')}</h3>
           <p>{t('facturagpt_allows_generate_invoices')}</p>
 
-          <p  className={styles.semibold}>{t('click_plus_sidebar')}</p>
+          <p className={styles.semibold}>{t('click_plus_sidebar')}</p>
           <ol className={styles.olstyle}>
             <li>
               <p className={styles.semibold}>{t('select_new_billable_or_from_agent')}</p>
@@ -411,7 +410,8 @@ const statusDocuments = [
                 <li>{t('ensure_all_data_complete')}</li>
               </ul>
               <p>
-                <ul><li>{t('this_step_reduces_issues_claims')}</li></ul></p>
+                <ul><li>{t('this_step_reduces_issues_claims')}</li></ul>
+              </p>
             </li>
             <li>
               <p className={styles.semibold}>{t('save_define_next_step')}</p>
@@ -424,7 +424,7 @@ const statusDocuments = [
           </ol>
         </section>
 
-        <section id="document_security_traceability">
+        <section {...(!removeIds && { id: "document_security_traceability" })}>
           <h3>{t('document_security_traceability')}</h3>
           <ul>
             <span>{t('you_can_locate_each_document_via')}</span>
@@ -438,7 +438,7 @@ const statusDocuments = [
           </ul>
         </section>
 
-        <section id="activity">
+        <section {...(!removeIds && { id: "activity" })}>
           <h3>{t('activity')}</h3>
           <ul>
             <span>{t('shows_complete_interaction_history')}</span>
@@ -450,7 +450,7 @@ const statusDocuments = [
           </ul>
         </section>
 
-        <section id="documentManagementOptions">
+        <section {...(!removeIds && { id: "documentManagementOptions" })}>
           <h3 className={styles.textGray}>{t('document_management_options')}</h3>
           <ul>
             <span>{t('when_clicking_three_dots')}</span>
@@ -463,7 +463,7 @@ const statusDocuments = [
           <p>{t('these_actions_maintain_document_integrity')}</p>
         </section>
 
-        <section id="advancedSearch">
+        <section {...(!removeIds && { id: "advancedSearch" })}>
           <h3>{t('advanced_search')}</h3>
           <p>{t('once_documents_uploaded_organized')}</p>
           <ol className={styles.olstyle}>
@@ -475,19 +475,20 @@ const statusDocuments = [
             <li>{t('open_panel_where_could_custom_your_search')}</li>
           </ol>
           <div className={styles.card}>
-                  <GreenExclamationIcon />
-                  <div className={styles.cardContent}>
-                    <p>{t('complies_with_audit_requirements')}</p>
-                  </div>
-              </div>
+            <GreenExclamationIcon />
+            <div className={styles.cardContent}>
+              <p>{t('complies_with_audit_requirements')}</p>
+            </div>
+          </div>
         </section>
       </div>
+
       <div>
-    <RedirectionCategoryHelp
-      SelectedCategory={"docs"}
-      articles={articles}
-    />
-  </div>
+        <RedirectionCategoryHelp
+          SelectedCategory={"docs"}
+          articles={articles}
+        />
+      </div>
     </div>
   );
 };

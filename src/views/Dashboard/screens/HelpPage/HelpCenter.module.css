@@ -547,11 +547,6 @@
   }
 }
 
-* {
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-/* ===== Contenedores de iconos (AutomatizeIconContainer) - Versión completa y responsive ===== */
 
 .AutomatizeIconContainer {
   display: flex;

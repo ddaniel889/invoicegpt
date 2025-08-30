@@ -67,6 +67,7 @@ const HelpPage = () => {
     return false;
   })
 
+  
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
@@ -140,12 +141,13 @@ const HelpPage = () => {
   },
 ];
   const handleScrollTo = (id) => {
+   
     const element = document.getElementById(id);
     if (element) {
+      
       const offset = -100;
       const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset + offset;
-
+      const offsetPosition = elementPosition + window.pageYOffset + offset;      
       window.scrollTo({
         top: offsetPosition,
         behavior: "smooth",
@@ -337,6 +339,7 @@ const HelpPage = () => {
     setSelectedSubCategory(subcategory);
   }
 
+
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
@@ -410,7 +413,102 @@ const HelpPage = () => {
       console.error('Error while printing:', err);
     }
   };
+ const [activeSection, setActiveSection] = useState("");
 
+useEffect(() => {
+  const currentCategory = categories.find(cat => cat.id === selectedCategory);
+  const articleIds = currentCategory?.articles.map(a => a.id) || [];
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    },
+    { threshold: 0.2, rootMargin: "-100px 0px -50% 0px" }
+  );
+
+  // Observa cada sección
+  articleIds.forEach((id) => {
+    const element = document.getElementById(id);
+    if (element) observer.observe(element);
+  });
+
+  return () => observer.disconnect();
+}, [selectedCategory, categories]);
+
+
+const [progress, setProgress] = useState(0); // 0% a 100%
+const contentRef = useRef(null);
+
+
+useEffect(() => {
+  if (!selectedCategory || !contentRef.current) {
+    setProgress(0);
+    return;
+  }
+
+  const currentCategory = categories.find(cat => cat.id === selectedCategory);
+  if (!currentCategory) return;
+
+  const articleIds = currentCategory.articles.map(a => a.id);
+  const firstId = articleIds[0];
+  const lastId = articleIds[articleIds.length - 1];
+
+  let cleanupScroll = () => {};
+
+  const waitForElements = () => {
+    const firstElement = document.getElementById(firstId);
+    const lastElement = document.getElementById(lastId);
+
+    if (!firstElement || !lastElement) {
+      // Vuelve a intentar en el próximo frame
+      requestAnimationFrame(waitForElements);
+      return;
+    }
+
+    // ✅ Elementos encontrados → activa el seguimiento de scroll
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+
+      const firstRect = firstElement.getBoundingClientRect();
+      const lastRect = lastElement.getBoundingClientRect();
+
+      const firstTop = firstRect.top + scrollTop;
+      const lastTop = lastRect.top + scrollTop;
+      const totalHeight = lastTop - firstTop + lastRect.height;
+
+      let progress = 0;
+      if (totalHeight > 0) {
+        const userPosition = scrollTop + windowHeight / 2;
+        progress = (userPosition - firstTop) / totalHeight;
+        progress = Math.max(0, Math.min(1, progress));
+      }
+
+      setProgress(progress * 100);
+    };
+
+    // Ejecuta una vez y añade listener
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+
+    // Función de limpieza
+    cleanupScroll = () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  };
+
+  // Inicia la espera
+  requestAnimationFrame(waitForElements);
+
+  // Cleanup
+  return () => {
+    cleanupScroll();
+  };
+}, [selectedCategory, categories]);
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
@@ -454,6 +552,7 @@ const HelpPage = () => {
                         className={styles.articleItem}
                       >
                         <div>
+                        {article.id}
                           <p>
                             <strong>{category.name}</strong>
                           </p>
@@ -520,7 +619,7 @@ const HelpPage = () => {
         ) : (
           <div className={styles.selectedCategoryContainer}>
             <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
-            <div className={styles.categoryArticles}>
+            <div className={styles.categoryArticles} ref={contentRef}>
               {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
             </div>
             <SubcategoriesList
@@ -532,6 +631,8 @@ const HelpPage = () => {
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               handleScrollTo={handleScrollTo}
+              activeSubcategoryFromScroll={activeSection}
+              progress={progress}
             />
           </div>
         )}
