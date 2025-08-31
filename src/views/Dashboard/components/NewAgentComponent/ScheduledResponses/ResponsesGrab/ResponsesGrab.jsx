@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./ResponsesGrab.module.css";
 import { useSortable } from "@dnd-kit/sortable";
 import { DndContext, closestCenter } from "@dnd-kit/core";
@@ -55,6 +55,9 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
   // Migrar response si es necesario
   const migratedResp = migrateResponse(resp);
   const [showDetails, setShowDetails] = useState(false);
+  const [showActions, setShowActions] = useState(false);
+  const responseRef = useRef(null);
+  const actionsRef = useRef(null);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: migratedResp.id,
@@ -65,6 +68,59 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
       responseIndex: respIdx
     }
   });
+
+  // Efecto para actualizar la altura de la línea de conexión
+  useEffect(() => {
+    if (responseRef.current) {
+      const updateHeight = () => {
+        const responseHeight = responseRef.current.offsetHeight;
+        
+        // Actualizar la altura de la línea usando CSS custom properties
+        responseRef.current.style.setProperty('--response-height', `${responseHeight}px`);
+        
+        // Notificar al questionGroup padre que debe recalcular su altura
+        const questionGroup = responseRef.current.closest(`.${styles.questionGroup}`);
+        if (questionGroup) {
+          const totalHeight = questionGroup.offsetHeight;
+          questionGroup.style.setProperty('--entry-height', `${totalHeight}px`);
+        }
+        
+        // También notificar al ScheduledItem padre
+        const scheduledItem = responseRef.current.closest(`.${styles.scheduledItem}`);
+        if (scheduledItem) {
+          const totalHeight = scheduledItem.offsetHeight;
+          scheduledItem.style.setProperty('--scheduled-height', `${totalHeight}px`);
+        }
+      };
+
+      // Actualizar altura inicial
+      updateHeight();
+
+      // Usar ResizeObserver para detectar cambios de tamaño automáticamente
+      const resizeObserver = new ResizeObserver(updateHeight);
+      resizeObserver.observe(responseRef.current);
+
+      // También actualizar después de un pequeño delay para asegurar que las transiciones CSS hayan terminado
+      const timer = setTimeout(updateHeight, 350);
+
+      return () => {
+        resizeObserver.disconnect();
+        clearTimeout(timer);
+      };
+    }
+  }, [showActions, migratedResp.actions, showDetails]); // Agregar showDetails como dependencia
+
+  // Efecto adicional para recalcular cuando cambie el contenido
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (responseRef.current) {
+        const responseHeight = responseRef.current.offsetHeight;
+        responseRef.current.style.setProperty('--response-height', `${responseHeight}px`);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [migratedResp.text]);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -172,17 +228,19 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
   };
 console.log('migratedResp',migratedResp)
   return (
-    <>
-      <div 
-        key={migratedResp.id} 
-        className={styles.responseItem}
-        ref={setNodeRef}
-        style={style}
-        data-dragging={isDragging}
-      >
+    <div className={`${styles.responseContainer} ${migratedResp.actions && migratedResp.actions.length > 0 && showActions ? styles.hasActions : ''}`}>
+        <div className={styles.responseItemContainer} ref={responseRef}>
         <button {...attributes} {...listeners} className={styles.grabIcon}>
           <GrabIcon className={styles.icon} />
         </button>
+    <div 
+        key={migratedResp.id} 
+        className={styles.responseItem}
+        ref={setNodeRef}
+        style={{...style,background:!editing && 'transparent'}}
+        data-dragging={isDragging}
+        
+       >
         <input
           type="text"
           placeholder={t("botAnswerAbout")}
@@ -192,9 +250,10 @@ console.log('migratedResp',migratedResp)
             handleChangeResponse(item.id, entryIndex, respIdx, e.target.value, 'text')
           }
         />
-        <BlackDeleteButton
-          className={styles.deleteButtonBlack}
-          onClick={() => {
+      {editing && (
+          <DeleteButton
+          // className={styles.deleteButtonBlack}
+          action={() => {
             const updated = [...userData.scheduledResponses];
             const index = updated.findIndex((el) => el.id === item.id);
             if (index !== -1) {
@@ -203,24 +262,31 @@ console.log('migratedResp',migratedResp)
             }
           }}
         />
+      )}
+      </div>
         <Button
           action={handleAddAction}
-          headerStyle={{ borderRadius: '999px', padding: '4px' }}
+          headerStyle={{ borderRadius: '999px', padding: '12px' }}
         >
           <AddGreen style={{fill:"white",color:"white"}} />
         </Button>
-      </div>
-      
+        <ArrowDown 
+          onClick={() => setShowActions(!showActions)} 
+          className={`${showActions ? styles.rotatedArrow : ""} ${styles.ArrowDown}`}
+        />
+    </div >
       {/* Div expandible con textos */}
-      {migratedResp.actions && migratedResp.actions.length > 0 && (
-        <div>
+      {showActions && migratedResp.actions && migratedResp.actions.length > 0 && (
+        <div className={styles.actions}>
           {migratedResp.actions && migratedResp.actions.map((action, actionIndex) => (
             <div key={action.id} style={{ marginBottom: '16px', position: 'relative' }}>
               <Actions 
                 response={action}
                 onUpdateResponse={(newValue, field) => handleUpdateAction(action.id, newValue, field)}
+                handleRemoveAction={handleRemoveAction}
+                editing={editing}
               />
-              <Button
+              {/* <Button
                 action={() => handleRemoveAction(action.id)}
                 headerStyle={{ 
                   position: 'absolute', 
@@ -234,7 +300,7 @@ console.log('migratedResp',migratedResp)
                 }}
               >
                 ×
-              </Button>
+              </Button> */}
             </div>
           ))}
           
@@ -254,7 +320,7 @@ console.log('migratedResp',migratedResp)
           </Button> */}
         </div>
       )}
-    </>
+    </div>
   );
 };
 
@@ -262,6 +328,67 @@ console.log('migratedResp',migratedResp)
 const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editing, t, onDragEndResponses }) => {
   // Migrar entry si es necesario
   const migratedEntry = migrateEntry(entry);
+  const [showResponses, setShowResponses] = useState(true);
+  const entryRef = useRef(null);
+
+  // Efecto para actualizar la altura de la línea de conexión
+  useEffect(() => {
+    if (entryRef.current) {
+      const totalHeight = entryRef.current.offsetHeight;
+      entryRef.current.style.setProperty('--entry-height', `${totalHeight}px`);
+      
+      // También notificar al padre (ScheduledItem) que debe recalcular su altura
+      const scheduledItem = entryRef.current.closest(`.${styles.scheduledItem}`);
+      if (scheduledItem) {
+        const totalHeight = scheduledItem.offsetHeight;
+        scheduledItem.style.setProperty('--scheduled-height', `${totalHeight}px`);
+      }
+    }
+  }, [showResponses, migratedEntry.responses]);
+
+  // Efecto adicional para recalcular cuando cambie el contenido
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (entryRef.current) {
+        const totalHeight = entryRef.current.offsetHeight;
+        entryRef.current.style.setProperty('--entry-height', `${totalHeight}px`);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [migratedEntry.responses]);
+
+  // En DraggableEntry, modificar el useEffect existente (alrededor de la línea 300)
+  useEffect(() => {
+    if (entryRef.current) {
+      const updateHeight = () => {
+        const totalHeight = entryRef.current.offsetHeight;
+        entryRef.current.style.setProperty('--entry-height', `${totalHeight}px`);
+        
+        // También notificar al padre (ScheduledItem) que debe recalcular su altura
+        const scheduledItem = entryRef.current.closest(`.${styles.scheduledItem}`);
+        if (scheduledItem) {
+          const totalHeight = scheduledItem.offsetHeight;
+          scheduledItem.style.setProperty('--scheduled-height', `${totalHeight}px`);
+        }
+      };
+
+      // Actualizar altura inicial
+      updateHeight();
+
+      // Usar ResizeObserver para detectar cambios de tamaño automáticamente
+      const resizeObserver = new ResizeObserver(updateHeight);
+      resizeObserver.observe(entryRef.current);
+
+      // También actualizar después de un pequeño delay para asegurar que las transiciones CSS hayan terminado
+      const timer = setTimeout(updateHeight, 350); // 350ms = 300ms de transición + 50ms de margen
+
+      return () => {
+        resizeObserver.disconnect();
+        clearTimeout(timer);
+      };
+    }
+  }, [showResponses, migratedEntry.responses]); // Agregar showActions como dependencia
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: migratedEntry.id,
@@ -327,55 +454,69 @@ const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editin
     <div 
       key={migratedEntry.id} 
       className={styles.questionGroup}
-      ref={setNodeRef}
+      ref={(node) => {
+        setNodeRef(node);
+        entryRef.current = node;
+      }}
       style={style}
       data-dragging={isDragging}
     >
-      <div className={styles.EntryContainer}>
+     <div className={styles.questionContainer}>
         <button {...attributes} {...listeners} className={styles.grabIcon}>
           <GrabIcon className={styles.icon} />
         </button>
-        <textarea
+     <div className={styles.EntryContainer} style={{background:!editing && 'transparent'}}>
+        <input
           type="text"
           placeholder={t("whenUserAsks")}
           disabled={!editing}
           value={migratedEntry.question}
           onChange={(e) => handleChangeQuestion(item.id, entryIndex, e.target.value)}
         />
-        <DeleteButton
-          action={() => handleRemoveEntry(item.id, entryIndex)}
-        />
+        {editing && (
+          <DeleteButton
+            action={() => handleRemoveEntry(item.id, entryIndex)}
+          />
+        )}
+       
+      </div>
         <Button
           action={() => handleAddAnswer(item.id, entryIndex)}
+          headerStyle={{borderRadius:'999px',padding:'12px'}}
         >
           <AddGreen style={{fill:"white",color:"white"}} />
         </Button>
-      </div>
-      
+        <ArrowDown 
+          onClick={() => setShowResponses(!showResponses)} 
+          className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`}
+        />
+     </div>
       {/* Contexto de drag and drop para responses */}
-      <DndContext
-        collisionDetection={closestCenter}
-        onDragEnd={(event) => onDragEndResponses(event, entryIndex)}
-      >
-        <SortableContext
-          items={migratedEntry.responses.map((resp) => resp.id)}
-          strategy={verticalListSortingStrategy}
+      {showResponses && (
+        <DndContext
+          collisionDetection={closestCenter}
+          onDragEnd={(event) => onDragEndResponses(event, entryIndex)}
         >
-          {migratedEntry.responses.map((resp, respIdx) => (
-            <DraggableResponseItem
-              key={resp.id}
-              resp={resp}
-              respIdx={respIdx}
-              entryIndex={entryIndex}
-              item={item}
-              userData={userData}
-              setUserData={setUserData}
-              editing={editing}
-              t={t}
-            />
-          ))}
-        </SortableContext>
-      </DndContext>
+          <SortableContext
+            items={migratedEntry.responses.map((resp) => resp.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {migratedEntry.responses.map((resp, respIdx) => (
+              <DraggableResponseItem
+                key={resp.id}
+                resp={resp}
+                respIdx={respIdx}
+                entryIndex={entryIndex}
+                item={item}
+                userData={userData}
+                setUserData={setUserData}
+                editing={editing}
+                t={t}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+      )}
     </div>
   );
 };
@@ -384,6 +525,52 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
   const [t] = useTranslation("ChatView");
   const [showResponses, setShowResponses] = useState(true);
   const [editing, setEditing] = useState(false);
+  const scheduledRef = useRef(null);
+
+  // Efecto para actualizar la altura de la línea principal
+  useEffect(() => {
+    if (scheduledRef.current) {
+      const totalHeight = scheduledRef.current.offsetHeight;
+      scheduledRef.current.style.setProperty('--scheduled-height', `${totalHeight}px`);
+    }
+  }, [showResponses, item.entries, userData.scheduledResponses]);
+
+  // Efecto adicional para recalcular cuando cambie el contenido
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (scheduledRef.current) {
+        const totalHeight = scheduledRef.current.offsetHeight;
+        scheduledRef.current.style.setProperty('--scheduled-height', `${totalHeight}px`);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [userData.scheduledResponses]);
+
+  // Agregar este useEffect para actualizar la altura del scheduledItem
+  useEffect(() => {
+    if (scheduledRef.current) {
+      const updateHeight = () => {
+        const totalHeight = scheduledRef.current.offsetHeight;
+        scheduledRef.current.style.setProperty('--scheduled-height', `${totalHeight}px`);
+      };
+
+      // Actualizar altura inicial
+      updateHeight();
+
+      // Usar ResizeObserver para detectar cambios de tamaño automáticamente
+      const resizeObserver = new ResizeObserver(updateHeight);
+      resizeObserver.observe(scheduledRef.current);
+
+      // También actualizar después de un pequeño delay para asegurar que las transiciones CSS hayan terminado
+      const timer = setTimeout(updateHeight, 350); // 350ms = 300ms de transición + 50ms de margen
+
+      return () => {
+        resizeObserver.disconnect();
+        clearTimeout(timer);
+      };
+    }
+  }, [item.entries, editing]); // Dependencias que pueden afectar la altura
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({
@@ -436,17 +623,20 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
     <div
       key={item.id}
       className={styles.scheduledItem}
-      ref={setNodeRef}
+      ref={(node) => {
+        setNodeRef(node);
+        scheduledRef.current = node;
+      }}
       style={style}
       data-dragging={isDragging}
     >
       <div className={styles.responseheader}>
-        <div className={styles.responseInfo}>
+        <div className={styles.responseInfoContainer} style={{width:!editing ? "fit-content" : "100%"}}>
           <button {...attributes} {...listeners} className={styles.grabIcon}>
             <GrabIcon className={styles.icon} />
           </button>
-          <ArrowDown onClick={() => setShowResponses((prev) => !prev)} className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`} />
-          <input
+         <div className={styles.responseInfo} style={{background:!editing && 'transparent'}}>
+         <input
             type="text"
             placeholder={item.title || `${t("scheduledResponse")} ${index + 1}`}
             disabled={!editing}
@@ -464,7 +654,11 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
               }
             }}
           />
-          <PencilEdit onClick={() => setEditing((prev) => !prev)} style={{ cursor: "pointer" }} />
+          {editing && (
+            <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
+          )}
+
+         </div>
         </div>
 
         <div className={styles.optionsResponsesGrab}>
@@ -481,8 +675,8 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
                 }));
               }
             }}
-            headerStyle={{ padding: "4px" }}
-          > <GrayClock height={'15'} width={'15'} />
+            headerStyle={{ padding: "4px" ,border:"none"}}
+          >
             {item.selected && (
               <CustomDropdown
                 customStylesOptions={{
@@ -521,6 +715,8 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
                 }}
               />
             )}
+             <GrayClock height={'15'} width={'15'} style={{color:!item.selected ? "#4F5660" : "#10A37F",fill:!item.selected ? "#4F5660" : "#10A37F"}}/>
+
             <label
               className={styles.toggleSwitch}
             >
@@ -543,46 +739,53 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
               <span className={styles.slider}></span>
             </label>
           </Button>
-          <Button headerStyle={{borderRadius:'999px'}} action={() => handleAddNewEntry(item.id)}>
+          <Button type="border" action={() => setEditing((prev) => !prev)}>
+            <PencilEdit style={{ cursor: "pointer" }} />
+          </Button>
+
+          <Button headerStyle={{borderRadius:'999px',padding:'12px'}} action={() => handleAddNewEntry(item.id)}>
                 <AddGreen style={{fill:"white",color:"white"}}/>
               </Button>
-          <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
+          <ArrowDown onClick={() => setShowResponses((prev) => !prev)} className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`} />
+
         </div>
       </div>
 
-      <div className={styles.responsesBlock}>
-        {migratedEntries.length === 0 && (
-          <Button  action={() => handleAddNewEntry(item.id)}>
-            <AddGreen style={{fill:"white",color:"white"}}/>
-            a
-          </Button>
-        )}
-        
-        {/* Contexto de drag and drop para entries */}
-        <DndContext
-          collisionDetection={closestCenter}
-          onDragEnd={onDragEndEntries}
-        >
-          <SortableContext
-            items={migratedEntries.map((entry) => entry.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {migratedEntries.map((entry, entryIndex) => (
-              <DraggableEntry
-                key={entry.id}
-                entry={entry}
-                entryIndex={entryIndex}
-                item={item}
-                userData={userData}
-                setUserData={setUserData}
-                editing={editing}
-                t={t}
-                onDragEndResponses={onDragEndResponses}
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
-      </div>
+     {showResponses && (
+       <div className={styles.responsesBlock}>
+       {/* {migratedEntries.length === 0 && (
+         <Button  action={() => handleAddNewEntry(item.id)}>
+           <AddGreen style={{fill:"white",color:"white"}}/>
+           
+         </Button>
+       )} */}
+       
+       {/* Contexto de drag and drop para entries */}
+       <DndContext
+         collisionDetection={closestCenter}
+         onDragEnd={onDragEndEntries}
+       >
+         <SortableContext
+           items={migratedEntries.map((entry) => entry.id)}
+           strategy={verticalListSortingStrategy}
+         >
+           {migratedEntries.map((entry, entryIndex) => (
+             <DraggableEntry
+               key={entry.id}
+               entry={entry}
+               entryIndex={entryIndex}
+               item={item}
+               userData={userData}
+               setUserData={setUserData}
+               editing={editing}
+               t={t}
+               onDragEndResponses={onDragEndResponses}
+             />
+           ))}
+         </SortableContext>
+       </DndContext>
+     </div>
+     )}
     </div>
   );
 };

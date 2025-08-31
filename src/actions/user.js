@@ -215,6 +215,36 @@ export const getAllAccounts = createAsyncThunk(
     }
   }
 );
+
+export const checkPinExists = createAsyncThunk(
+  "user/checkPinExists",
+  async ({ pin, excludeAccountId = null }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/checkPinExists`,
+        {
+          pin,
+          excludeAccountId
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error checking PIN existence:", error);
+      throw new Error("Failed to check PIN existence");
+    }
+  }
+);
+
 export const getImageAccunt = createAsyncThunk(
   "user/getImageAccounts",
   async ({

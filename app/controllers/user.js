@@ -5008,6 +5008,53 @@ const deleteVariableTableDataController = async (req, res) => {
   }
 };
 
+const checkPinExists = async (req, res) => {
+  try {
+    const { pin, excludeAccountId } = req.body;
+    
+    if (!pin) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "PIN es requerido" 
+      });
+    }
+
+    const db = await connectDB("db_accounts");
+    
+    // Buscar cuentas con el mismo PIN
+    const accountsWithSamePin = await db.find({
+      selector: {
+        PIN: pin
+      }
+    });
+
+    let exists = false;
+    
+    // Si se está excluyendo una cuenta (para actualizaciones), verificar que no sea la misma
+    if (excludeAccountId) {
+      exists = accountsWithSamePin.docs.some(account => account._id !== excludeAccountId);
+    } else {
+      // Para nuevas cuentas, cualquier cuenta con el mismo PIN significa que ya existe
+      exists = accountsWithSamePin.docs.length > 0;
+    }
+
+    return res.status(200).json({
+      success: true,
+      exists,
+      message: exists ? "PIN ya existe en otra cuenta" : "PIN disponible"
+    });
+
+  } catch (error) {
+    console.error("Error checking PIN existence:", error);
+    return res.status(500).json({ 
+      success: false, 
+      message: "Error al verificar el PIN" 
+    });
+  }
+};
+
+
+
 module.exports = {
 
 
@@ -5033,6 +5080,7 @@ module.exports = {
 
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
+  checkPinExists: catchedAsync(checkPinExists),
   updateTokensController: catchedAsync(updateTokensController),
   getTokensController: catchedAsync(getTokensController),
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
