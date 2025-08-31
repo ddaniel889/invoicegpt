@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import styles from "./FirstSteeps.module.css";
+import styles from "../HelpCenter.module.css";
 import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
 import { ReactComponent as SettingGrayIcon } from "../../../assets/SettingGrayIcon.svg";
 import { ReactComponent as GrayDotsAppIcon } from "../../../assets/GrayDotsAppIcon.svg";
@@ -14,8 +14,9 @@ import { ReactComponent as DataPersonalFour } from "../../../assets/DataPersonal
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import { validate } from "uuid";
 
-const YourAccount = ({setSelectedCategory, setSelectedSubCategory, articles}) => {
+const YourAccount = ({setSelectedCategory, setSelectedSubCategory, articles, removeIds = false}) => {
   const { t } = useTranslation("helpPage");
   
 const shortcuts = [
@@ -69,7 +70,7 @@ const shortcuts = [
   },
 ];
 
-  
+
   const renderKey = (key) => {
   if (key === 'cmd') return '⌘';
   if (key === 'shift') return '⇧';
@@ -91,7 +92,7 @@ const shortcuts = [
 
     <div className={styles.SteepCategory}>
 
-        <section id="whatIsFacturaGPT">
+        <section id={removeIds ? "" : "whatIsFacturaGPT"}>
         <div>
           <h2>{t('firstSteeps')}</h2>
           <p>{t('first_steps_welcome')}</p>
@@ -121,7 +122,10 @@ const shortcuts = [
             </div>
           </div>
 
-          <h3 id="sessionsKeyNavbar">{t('navigation_menu_title')}</h3>
+        </section>
+
+        <section  id={removeIds ? "" : "sessionsKeyNavbar"}>
+          <h3 >{t('navigation_menu_title')}</h3>
           <ul>
             <li>{t('navigation_panel')}</li>
             <li>{t('navigation_conversations')}</li>
@@ -134,9 +138,6 @@ const shortcuts = [
             <li>{t('navigation_subscription')}</li>
             <li>{t('navigation_feedback')}</li>
           </ul>
-        </section>
-
-        <section id="sessionsKeyNavbar">
           <div className={styles.subtitle}>{t('chat_queries_title')}</div>
 
           <p>
@@ -174,7 +175,7 @@ const shortcuts = [
           </div>
         </section>
 
-        <section id="registerSteeptoSteep">
+        <section id={removeIds ? "" : "registerSteeptoSteep"} >
           <h3>{t('register_steps_title')}</h3>
 
           <ol className={styles.olstyle}>
@@ -226,7 +227,7 @@ const shortcuts = [
           </div>
         </section>
 
-        <section id="firstepsBeforeRegister">
+        <section id={removeIds ? "" : "firstepsBeforeRegister"}>
           <div className={styles.textGray}>{t('first_steps_before_register')}</div>
           <ol className={styles.olstyle}>
             <li>
@@ -260,7 +261,7 @@ const shortcuts = [
                     <li>{t('workspace_new_upload_icon')}</li>
                     <li>{t('workspace_new_configure_owner')}</li>
                   </ul>
-                  <div className={styles.card} style={{ height: '30px', margin: '29px 0 0 0' }}>
+                  <div className={styles.card} >
                     <GreenExclamationIcon />
                     <div className={styles.cardContent}>
                       <p>{t('workspace_new_must_create')}</p>
@@ -277,7 +278,7 @@ const shortcuts = [
                   <ul>
                     <li>{t('workspace_invitation_accept')}</li>
                   </ul>
-                  <div className={styles.card} style={{ height: '30px', margin: '45px 0 0 0' }}>
+                  <div className={styles.card} >
                     <GreenExclamationIcon />
                     <div className={styles.cardContent}>
                       <p>{t('workspace_invitation_revoked')}</p>
@@ -294,7 +295,6 @@ const shortcuts = [
                   <DataPersonalFour />
                 </div>
                 <div className={styles.containerVideo}>
-                  <div style={{ height: '500px' }}>VIDEO</div>
                   <p>{t('intro_video_recommendation')}</p>
                   <div className={styles.card}>
                     <GreenExclamationIcon />
@@ -308,7 +308,7 @@ const shortcuts = [
           </ol>
         </section>
 
-        <section id="first_token_activation">
+        <section id={removeIds ? "" : "first_token_activation"}>
           <h3>{t('first_token_activation')}</h3>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -379,7 +379,7 @@ const shortcuts = [
           <p>{t('token_third_party_description')}</p>
         </section>
 
-        <section id="workspace_creation_title">
+        <section id={removeIds ? "" : "workspace_creation_title"}>
           <h3>{t('workspace_creation_title')}</h3>
           <p>
             {t('workspace_description')}<br />
@@ -405,223 +405,222 @@ const shortcuts = [
           </div>
         </section>
 
-        <section id="upload_first_document_title">
-          <h3>{t('upload_first_document_title')}</h3>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span>{t('document_component_1')}</span>
-            <span><strong>{t('document_component_2')}</strong></span>
-            <span>{t('document_component_3')}</span>
-            <span>{t('document_component_4')}</span>
-          </div>
+       <section {...(!removeIds && { id: "upload_first_document_title" })}>
+  <h3>{t('upload_first_document_title')}</h3>
+  <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <span>{t('document_component_1')}</span>
+    <span><strong>{t('document_component_2')}</strong></span>
+    <span>{t('document_component_3')}</span>
+    <span>{t('document_component_4')}</span>
+  </div>
 
-          <ol className={styles.olstyle}>
-            <li>
-              <h3>{t('upload_document_step_1_title')}</h3>
-              <p>{t('upload_document_step_1_intro')}</p>
-              <ul>
-                <li>{t('upload_method_file')}</li>
-                <li>{t('upload_method_drag_drop')}</li>
-                <li>{t('upload_method_camera')}</li>
-              </ul>
-            </li>
-            <li>
-              <h3>{t('save_organize_title')}</h3>
-              <p>{t('save_organize_step_1')}</p>
-              <p>{t('save_organize_ai_recognition')}</p>
-            </li>
-            <li>
-              <h3>{t('advanced_options_title')}</h3>
-              <ul>
-                <li>{t('advanced_option_auto_upload')}</li>
-                <li>{t('advanced_option_generate_with_ia')}</li>
-              </ul>
-              <div className={styles.card}>
-                <GreenExclamationIcon />
-                <div className={styles.cardContent}>
-                  <p>
-                    {t('learn_more_about_ia_documents')}{' '}
-                    <a href="https://tudominio.com/ayuda/documentos" target="_blank">
-                      {t('help_center')} &gt; {t('help_center_documents')}
-                    </a>{' '}
-                    {t('or_ask_in_chat')}{' '}
-                    <a href="https://tudominio.com/ayuda/agentes" target="_blank">
-                      {t('help_center')} &gt; {t('help_center_agents')}
-                    </a>
-                  </p>
-                </div>
-              </div>
-            </li>
-          </ol>
-          <span>{t('supported_formats')}</span><br />
-          <span>{t('build_your_private_library')}</span>
-          <div className={styles.card}>
-            <GreenExclamationIcon />
-            <div className={styles.cardContent}>
-              <p>
-                {t('tip_convert_to_table')}{' '}
-                <a href="https://tudominio.com/ayuda/tablas" target="_blank">
-                  {t('help_center')} &gt; {t('help_center_tables')}
-                </a>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="automate_first_flow_title">
-          <h3>{t('automate_first_flow_title')}</h3>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span>{t('automation_component_1')}</span>
-            <span>{t('automation_component_2')}</span>
-            <span><strong>{t('automation_component_3')}</strong></span>
-            <span>{t('automation_component_4')}</span>
-          </div>
-          <p>{t('automation_intro')}</p>
-          <p>{t('three_ways_to_create_flow')}</p>
-          <p>{t('automation_method_chat')}</p>
-          <div className={styles.card}>
-            <GreenExclamationIcon />
-            <div className={styles.cardContent}>
-              <p>{t('automation_method_chat_reminder')}</p>
-            </div>
-          </div>
-          <p>{t('automation_method_menu')}</p>
-          <p>{t('automation_method_manual')}</p>
-          <h3>{t('automation_setup_steps')}</h3>
-          <ul>
-            <li>{t('automation_step_connect_source')}</li>
-            <li>{t('automation_step_define_conditions')}</li>
-            <li>{t('automation_step_choose_actions')}</li>
-            <li>{t('automation_step_connect_apis')}</li>
-          </ul>
-          <div className={styles.card}>
-            <GreenExclamationIcon />
-            <div className={styles.cardContent}>
-              <p>
-                {t('for_advanced_cases')}{' '}
-                <a href="#" target="_blank">
-                  {t('help_center')} &gt;  {t('help_center_automations')}
-                </a>{' '}
-                {t('or_contact_team')}
-              </p>
-            </div>
-          </div>
-          <p>{t('automation_benefits')}</p>
-        </section>
-
-        <section id="activate_first_agent_title">
-          <h3>{t('activate_first_agent_title')}</h3>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span>{t('automation_component_1')}</span>
-          <span>{t('automation_component_2')}</span>
-            <span>{t('automation_component_3')}</span>
-            <span><strong>{t('automation_component_4')}</strong></span>
-          </div>
-          <p>{t('agent_description')}</p>
-          <ol className={styles.olstyle}>
-            <li>{t('agent_step_1')}</li>
-            <li>
-              <h3>{t('agent_step_2_title')}</h3>
-              <p>{t('agent_step_2_description')}</p>
-            </li>
-            <li>
-              <h3>{t('agent_step_3_title')}</h3>
-              <p>{t('agent_step_3_intro')}</p>
-              <ul>
-                <li>{t('agent_prompt_instructions')}</li>
-                <li>{t('agent_temperature_adjust')}</li>
-              </ul>
-            </li>
-            <li>
-              <h3>{t('agent_step_4_title')}</h3>
-              <ul>
-                <li>{t('agent_capabilities_access')}</li>
-                <li>{t('agent_behavior_auto_responses')}</li>
-              </ul>
-            </li>
-            <li>
-              <h3>{t('agent_step_5_title')}</h3>
-              <p>{t('agent_visibility_options')}</p>
-            </li>
-            <li>
-              <h3>{t('agent_step_6_title')}</h3>
-              <p>{t('agent_test_before_use')}</p>
-            </li>
-          </ol>
-          <div className={styles.card}>
-            <GreenExclamationIcon />
-            <div className={styles.cardContent}>
-              <p>
-                {t('more_info_at')}{' '}
-                <a href="" target="_blank">
-                  {t('help_center')} &gt;  {t('help_center_agents')}
-                </a>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="useCases">
-          <h3>{t('useCases')}</h3>
-          <ul>
-            <li>{t('use_case_freelancers_title')}</li>
-            <li>{t('use_case_freelancers_ideal_for')}</li>
-            <li>{t('use_case_freelancers_benefits')}</li>
-            <li>{t('use_case_freelancers_scale_if')}</li>
-          </ul>
-          <ul>
-            <li>{t('use_case_sme_title')}</li>
-            <li>{t('use_case_sme_ideal_for')}</li>
-            <li>{t('use_case_sme_benefits')}</li>
-            <li>{t('use_case_sme_scale_if')}</li>
-          </ul>
-          <ul>
-            <li>{t('use_case_corporate_title')}</li>
-            <li>{t('use_case_corporate_ideal_for')}</li>
-            <li>{t('use_case_corporate_benefits')}</li>
-            <li>{t('use_case_corporate_scale_if')}</li>
-          </ul>
-          <ul>
-            <li>{t('use_case_partners_title')}</li>
-            <li>{t('use_case_partners_ideal_for')}</li>
-            <li>{t('use_case_partners_benefits')}</li>
-            <li>{t('use_case_partners_scale_if')}</li>
-          </ul>
-        </section>
-
-        <section id="quick_glossary_and_shortcuts">
-          <h3>{t('quick_glossary_and_shortcuts')}</h3>
-          <p className={styles.textGray}>{t('Glosario')}</p>
-          <ul>
-            <li>{t('glossary_workspace')}</li>
-            <li>{t('glossary_role')}</li>
-            <li>{t('glossary_tables')}</li>
-            <li>{t('glossary_automation')}</li>
-            <li>{t('glossary_agent')}</li>
-            <li>{t('glossary_token')}</li>
-            <li>{t('glossary_variables')}</li>
-            <li>{t('glossary_status')}</li>
-          </ul>
-          <div className={styles.subtitle}>
-            <h3>{t('shortcuts')}</h3>
-          </div>
-          <div className={styles.shortcutsContainer}>
-            {shortcuts.map((item, index) => (
-              <div key={index} className={styles.shortcutsCard}>
-                <div className={styles.shortcuts}>
-                  {item.hasIcon && <ShortCutIcon />}
-                  {item.keys.map((k, i) => (
-                    <React.Fragment key={i}>
-                      {renderKey(k)}
-                      {i < item.keys.length - 1 && ' + '}
-                    </React.Fragment>
-                  ))}
-                </div>
-                <p className={styles.action}>{t(item.action)}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+  <ol className={styles.olstyle}>
+    <li>
+      <h3>{t('upload_document_step_1_title')}</h3>
+      <p>{t('upload_document_step_1_intro')}</p>
+      <ul>
+        <li>{t('upload_method_file')}</li>
+        <li>{t('upload_method_drag_drop')}</li>
+        <li>{t('upload_method_camera')}</li>
+      </ul>
+    </li>
+    <li>
+      <h3>{t('save_organize_title')}</h3>
+      <p>{t('save_organize_step_1')}</p>
+      <p>{t('save_organize_ai_recognition')}</p>
+    </li>
+    <li>
+      <h3>{t('advanced_options_title')}</h3>
+      <ul>
+        <li>{t('advanced_option_auto_upload')}</li>
+        <li>{t('advanced_option_generate_with_ia')}</li>
+      </ul>
+      <div className={styles.card}>
+        <GreenExclamationIcon />
+        <div className={styles.cardContent}>
+          <p>
+            {t('learn_more_about_ia_documents')}{' '}
+            <a href="https://tudominio.com/ayuda/documentos" target="_blank">
+               {t('help_center_documents')}
+            </a>{' '}
+            {t('or_ask_in_chat')}{' '}
+            <a href="https://tudominio.com/ayuda/agentes" target="_blank">
+               {t('help_center_agents')}
+            </a>
+          </p>
+        </div>
       </div>
+    </li>
+  </ol>
+  <span>{t('supported_formats')}</span><br />
+  <span>{t('build_your_private_library')}</span>
+  <div className={styles.card}>
+    <GreenExclamationIcon />
+    <div className={styles.cardContent}>
+      <p>
+        {t('tip_convert_to_table')}{' '}
+        <a href="https://tudominio.com/ayuda/tablas" target="_blank">
+           {t('help_center_tables')}
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section {...(!removeIds && { id: "automate_first_flow_title" })}>
+  <h3>{t('automate_first_flow_title')}</h3>
+  <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <span>{t('automation_component_1')}</span>
+    <span>{t('automation_component_2')}</span>
+    <span><strong>{t('automation_component_3')}</strong></span>
+    <span>{t('automation_component_4')}</span>
+  </div>
+  <p>{t('automation_intro')}</p>
+  <p>{t('three_ways_to_create_flow')}</p>
+  <p>{t('automation_method_chat')}</p>
+  <div className={styles.card}>
+    <GreenExclamationIcon />
+    <div className={styles.cardContent}>
+      <p>{t('automation_method_chat_reminder')}</p>
+    </div>
+  </div>
+  <p>{t('automation_method_menu')}</p>
+  <p>{t('automation_method_manual')}</p>
+  <h3>{t('automation_setup_steps')}</h3>
+  <ul>
+    <li>{t('automation_step_connect_source')}</li>
+    <li>{t('automation_step_define_conditions')}</li>
+    <li>{t('automation_step_choose_actions')}</li>
+    <li>{t('automation_step_connect_apis')}</li>
+  </ul>
+  <div className={styles.card}>
+    <GreenExclamationIcon />
+    <div className={styles.cardContent}>
+      <p>
+        {t('for_advanced_cases')}{' '}
+        <a href="#" target="_blank">
+           {t('help_center_automations')}
+        </a>{' '}
+        {t('or_contact_team')}
+      </p>
+    </div>
+  </div>
+  <p>{t('automation_benefits')}</p>
+</section>
+
+<section {...(!removeIds && { id: "activate_first_agent_title" })}>
+  <h3>{t('activate_first_agent_title')}</h3>
+  <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <span>{t('automation_component_1')}</span>
+    <span>{t('automation_component_2')}</span>
+    <span>{t('automation_component_3')}</span>
+    <span><strong>{t('automation_component_4')}</strong></span>
+  </div>
+  <p>{t('agent_description')}</p>
+  <ol className={styles.olstyle}>
+    <li>{t('agent_step_1')}</li>
+    <li>
+      <h3>{t('agent_step_2_title')}</h3>
+      <p>{t('agent_step_2_description')}</p>
+    </li>
+    <li>
+      <h3>{t('agent_step_3_title')}</h3>
+      <p>{t('agent_step_3_intro')}</p>
+      <ul>
+        <li>{t('agent_prompt_instructions')}</li>
+        <li>{t('agent_temperature_adjust')}</li>
+      </ul>
+    </li>
+    <li>
+      <h3>{t('agent_step_4_title')}</h3>
+      <ul>
+        <li>{t('agent_capabilities_access')}</li>
+        <li>{t('agent_behavior_auto_responses')}</li>
+      </ul>
+    </li>
+    <li>
+      <h3>{t('agent_step_5_title')}</h3>
+      <p>{t('agent_visibility_options')}</p>
+    </li>
+    <li>
+      <h3>{t('agent_step_6_title')}</h3>
+      <p>{t('agent_test_before_use')}</p>
+    </li>
+  </ol>
+  <div className={styles.card}>
+    <GreenExclamationIcon />
+    <div className={styles.cardContent}>
+      <p>
+        {t('more_info_at')}{' '}
+        <a href="" target="_blank">
+           {t('help_center_agents')}
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section {...(!removeIds && { id: "useCases" })}>
+  <h3>{t('useCases')}</h3>
+  <ul>
+    <li>{t('use_case_freelancers_title')}</li>
+    <li>{t('use_case_freelancers_ideal_for')}</li>
+    <li>{t('use_case_freelancers_benefits')}</li>
+    <li>{t('use_case_freelancers_scale_if')}</li>
+  </ul>
+  <ul>
+    <li>{t('use_case_sme_title')}</li>
+    <li>{t('use_case_sme_ideal_for')}</li>
+    <li>{t('use_case_sme_benefits')}</li>
+    <li>{t('use_case_sme_scale_if')}</li>
+  </ul>
+  <ul>
+    <li>{t('use_case_corporate_title')}</li>
+    <li>{t('use_case_corporate_ideal_for')}</li>
+    <li>{t('use_case_corporate_benefits')}</li>
+    <li>{t('use_case_corporate_scale_if')}</li>
+  </ul>
+  <ul>
+    <li>{t('use_case_partners_title')}</li>
+    <li>{t('use_case_partners_ideal_for')}</li>
+    <li>{t('use_case_partners_benefits')}</li>
+    <li>{t('use_case_partners_scale_if')}</li>
+  </ul>
+</section>
+
+<section {...(!removeIds && { id: "quick_glossary_and_shortcuts" })}>
+  <h3>{t('quick_glossary_and_shortcuts')}</h3>
+  <p className={styles.textGray}>{t('Glosario')}</p>
+  <ul>
+    <li>{t('glossary_workspace')}</li>
+    <li>{t('glossary_role')}</li>
+    <li>{t('glossary_tables')}</li>
+    <li>{t('glossary_automation')}</li>
+    <li>{t('glossary_agent')}</li>
+    <li>{t('glossary_token')}</li>
+    <li>{t('glossary_variables')}</li>
+    <li>{t('glossary_status')}</li>
+  </ul>
+  <div className={styles.subtitle}>
+    <h3>{t('shortcuts')}</h3>
+  </div>
+  <div className={styles.shortcutsContainer}>
+    {shortcuts.map((item, index) => (
+      <div key={index} className={styles.shortcutsCard}>
+        <div className={styles.shortcuts}>
+          {item.hasIcon && <ShortCutIcon />}
+          {item.keys.map((k, i) => (
+            <React.Fragment key={i}>
+              {renderKey(k)}
+              {i < item.keys.length - 1 && ' + '}
+            </React.Fragment>
+          ))}
+        </div>
+        <p className={styles.action}>{t(item.action)}</p>
+      </div>
+    ))}
+  </div>
+</section>      </div>
       <div>
         <RedirectionCategoryHelp
           SelectedCategory={"firstSteeps"}

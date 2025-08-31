@@ -67,6 +67,7 @@ const HelpPage = () => {
     return false;
   })
 
+  
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
@@ -140,12 +141,13 @@ const HelpPage = () => {
   },
 ];
   const handleScrollTo = (id) => {
+   
     const element = document.getElementById(id);
     if (element) {
+      
       const offset = -100;
       const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset + offset;
-
+      const offsetPosition = elementPosition + window.pageYOffset + offset;      
       window.scrollTo({
         top: offsetPosition,
         behavior: "smooth",
@@ -282,18 +284,33 @@ const HelpPage = () => {
       id: "security",
       name: t("security"),
       articles: [
-        { title: t("documentCustody"), id: "documentCustody" },
-        { title: t("deleteAccount"), id: "deleteAccount" },
-        { title: t("passwordRecovery"), id: "passwordRecovery" },
+        { title: t("account_security"), id: "account_security" },
+        { title: t("reset_password"), id: "reset_password" },
+        { title: t("logout"), id: "logout" },
+        { title: t("workspace_and_table_security"), id: "workspace_and_table_security" },
+        { title: t("agent_security"), id: "agent_security" },
+        { title: t("document_custody"), id: "document_custody" },
+        { title: t("payment_methods_and_bank_data"), id: "payment_methods_and_bank_data" },
+        { title: t("delete_account"), id: "delete_account" },
+        { title: t("privacy_and_data_storage_policy"), id: "privacy_and_data_storage_policy" },
+        { title: t("security_recommendations"), id: "security_recommendations" },
       ],
     },
     {
       id: "subscription",
       name: t("subscription"),
       articles: [
-        { title: t("documentCustody"), id: "documentCustody" },
-        { title: t("deleteAccount"), id: "deleteAccount" },
-        { title: t("passwordRecovery"), id: "passwordRecovery" },
+        { title: t("manage_from_settings_subscription"), id: "manage_from_settings_subscription" },
+        { title: t("plan_types"), id: "plan_types" },
+        { title: t("ia_token_management"), id: "ia_token_management" },
+        { title: t("billing_and_payment_methods"), id: "billing_and_payment_methods" },
+        { title: t("plan_changes_and_cancellations"), id: "plan_changes_and_cancellations" },
+        { title: t("support_and_commercial_contact"), id: "support_and_commercial_contact" },
+        { title: t("current_plan"), id: "current_plan" },
+        { title: t("subscription_history"), id: "subscription_history" },
+        { title: t("spending_limit"), id: "spending_limit" },
+        { title: t("invitation_codes"), id: "invitation_codes" },
+        { title: t("usage_tips"), id: "usage_tips" },
       ],
     },
   ];
@@ -321,6 +338,7 @@ const HelpPage = () => {
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
+
 
   const categoryComponents = {
     firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
@@ -395,7 +413,102 @@ const HelpPage = () => {
       console.error('Error while printing:', err);
     }
   };
+ const [activeSection, setActiveSection] = useState("");
 
+useEffect(() => {
+  const currentCategory = categories.find(cat => cat.id === selectedCategory);
+  const articleIds = currentCategory?.articles.map(a => a.id) || [];
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    },
+    { threshold: 0.2, rootMargin: "-100px 0px -50% 0px" }
+  );
+
+  // Observa cada sección
+  articleIds.forEach((id) => {
+    const element = document.getElementById(id);
+    if (element) observer.observe(element);
+  });
+
+  return () => observer.disconnect();
+}, [selectedCategory, categories]);
+
+
+const [progress, setProgress] = useState(0); // 0% a 100%
+const contentRef = useRef(null);
+
+
+useEffect(() => {
+  if (!selectedCategory || !contentRef.current) {
+    setProgress(0);
+    return;
+  }
+
+  const currentCategory = categories.find(cat => cat.id === selectedCategory);
+  if (!currentCategory) return;
+
+  const articleIds = currentCategory.articles.map(a => a.id);
+  const firstId = articleIds[0];
+  const lastId = articleIds[articleIds.length - 1];
+
+  let cleanupScroll = () => {};
+
+  const waitForElements = () => {
+    const firstElement = document.getElementById(firstId);
+    const lastElement = document.getElementById(lastId);
+
+    if (!firstElement || !lastElement) {
+      // Vuelve a intentar en el próximo frame
+      requestAnimationFrame(waitForElements);
+      return;
+    }
+
+    // ✅ Elementos encontrados → activa el seguimiento de scroll
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+
+      const firstRect = firstElement.getBoundingClientRect();
+      const lastRect = lastElement.getBoundingClientRect();
+
+      const firstTop = firstRect.top + scrollTop;
+      const lastTop = lastRect.top + scrollTop;
+      const totalHeight = lastTop - firstTop + lastRect.height;
+
+      let progress = 0;
+      if (totalHeight > 0) {
+        const userPosition = scrollTop + windowHeight / 2;
+        progress = (userPosition - firstTop) / totalHeight;
+        progress = Math.max(0, Math.min(1, progress));
+      }
+
+      setProgress(progress * 100);
+    };
+
+    // Ejecuta una vez y añade listener
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+
+    // Función de limpieza
+    cleanupScroll = () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  };
+
+  // Inicia la espera
+  requestAnimationFrame(waitForElements);
+
+  // Cleanup
+  return () => {
+    cleanupScroll();
+  };
+}, [selectedCategory, categories]);
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
@@ -439,6 +552,7 @@ const HelpPage = () => {
                         className={styles.articleItem}
                       >
                         <div>
+                        {article.id}
                           <p>
                             <strong>{category.name}</strong>
                           </p>
@@ -505,7 +619,7 @@ const HelpPage = () => {
         ) : (
           <div className={styles.selectedCategoryContainer}>
             <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
-            <div className={styles.categoryArticles}>
+            <div className={styles.categoryArticles} ref={contentRef}>
               {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
             </div>
             <SubcategoriesList
@@ -517,6 +631,8 @@ const HelpPage = () => {
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               handleScrollTo={handleScrollTo}
+              activeSubcategoryFromScroll={activeSection}
+              progress={progress}
             />
           </div>
         )}
