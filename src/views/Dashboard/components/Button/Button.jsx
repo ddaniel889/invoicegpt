@@ -22,6 +22,7 @@ const Button = ({
     discard: styles.buttonTemplateDiscard,
     button: styles.buttonTemplateButton,
     border: styles.buttonTemplateBorder,
+    coorporative: styles.buttonTemplateCoorporative,
   };
 
   return (
@@ -54,9 +55,9 @@ export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeCont
     return () => window.removeEventListener("resize", handleResize);
   }, []);
   return (
-      <Button {...buttonProps} >
-        {screenWidth < threshold ? smallContent : largeContent}
-      </Button>
+    <Button {...buttonProps} >
+      {screenWidth < threshold ? smallContent : largeContent}
+    </Button>
 
   );
 };

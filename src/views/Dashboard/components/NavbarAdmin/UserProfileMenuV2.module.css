@@ -321,7 +321,7 @@
 }
 
 .menuItem.highlighted {
-  background: var(--gray-100);
+  background: var(--_16c0982e-background);
   /* #f0fdf4; */
   color: var(--_10a37f-background);
 }

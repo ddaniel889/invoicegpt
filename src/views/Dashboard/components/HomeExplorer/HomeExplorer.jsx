@@ -60,6 +60,7 @@ import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
+import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
 
 
 
@@ -323,7 +324,7 @@ const HomeExplorer = ({
     ]);
 
 
-    const timeoutRef = useRef(null)
+    
 
 
     const [isHoverPoint, setIsHoverPoint] = useState(null);
@@ -566,7 +567,7 @@ const HomeExplorer = ({
                     <div
                     className={styles.menuItem}
                         onMouseEnter={(e) => {
-                            clearTimeout(timeoutRef.current)
+                            dispatch(cancelHoverHideTimer());
                             dispatch(setShowModal({
                                 name: "add",
                                 x: 52,
@@ -574,9 +575,7 @@ const HomeExplorer = ({
                             }))
                         }}
                         onMouseLeave={() => {
-                            timeoutRef.current = setTimeout(() => {
-                                dispatch(setShowModal(null))
-                            }, 3000)
+                            dispatch(startHoverHideTimer(3000));
                         }}
                         onClick={async () => {
                                   await dispatch(

@@ -55,6 +55,7 @@ const userSlices = createSlice({
     category: {},
    
     showModal: false,
+    hoverHideTimerId: null,
     paramModal: {},
     invoices: [],
     tablesSidebar: [],
@@ -104,6 +105,9 @@ const userSlices = createSlice({
       } else {
         state.showModal = action.payload;
       }
+    },
+    setHoverHideTimerId: (state, action) => {
+      state.hoverHideTimerId = action.payload;
     },
     setuser: (state, action) => {
       state.user = action.payload;
@@ -423,6 +427,7 @@ export const {
   setFirstTimeDocs,
   
   setShowModal,
+  setHoverHideTimerId,
   setQuestion,
   setFatherNewBill,
   setFatherIdNewBill,
@@ -440,4 +445,25 @@ export const {
 } = userSlices.actions;
 
 export default userSlices.reducer;
+
+// Hover hide timer thunks (centralized here)
+export const startHoverHideTimer = (delay = 3000) => (dispatch, getState) => {
+  const currentId = getState()?.user?.hoverHideTimerId;
+  if (currentId) {
+    try { clearTimeout(currentId); } catch (e) {}
+  }
+  const newId = setTimeout(() => {
+    dispatch(setShowModal(false));
+    dispatch(setHoverHideTimerId(null));
+  }, delay);
+  dispatch(setHoverHideTimerId(newId));
+};
+
+export const cancelHoverHideTimer = () => (dispatch, getState) => {
+  const currentId = getState()?.user?.hoverHideTimerId;
+  if (currentId) {
+    try { clearTimeout(currentId); } catch (e) {}
+  }
+  dispatch(setHoverHideTimerId(null));
+};
 

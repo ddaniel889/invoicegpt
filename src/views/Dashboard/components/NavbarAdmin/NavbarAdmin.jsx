@@ -69,7 +69,7 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
-import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton2";
+import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer.jsx";
 import NewTable from "../NewTable/NewTable.jsx";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
 import NewDocument from "../NewDocument/NewDocument.jsx";
@@ -1322,84 +1322,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       )}
 
       {(isHoverMixedTable && isHoverMixedTable?.name == "add") && (
-        <div
-          ref={mixedTableRef}
-          className={`${styles.mixedTable} ${!document.querySelector('[class*="activeTab"]') ? styles.expanded : ""}`}
-          style={{
-            display: isHoverMixedTable?.name == "add" ? "flex" : "none",
-            top: isHoverMixedTable?.y || 100,
-            left: isHoverMixedTable?.x || 100,
-          }}
-        >
-          <div className={styles.mixedTableSkeleton}>
-            <TableSkeleton
-              skeletonConfig={''}
-              onCellClick={() => { }}
-              onFormulaApply={() => { }}
-              isAnimating={true}
-            />
-          </div>
-          <div className={styles.mixedTableContent}>
-            <div className={styles.mixedTableContentButtons}>
-              <button onClick={async () => {
-                await dispatch(
-                  createTable({
-                    headers: [
-                      {
-                        "title": "parameter 1",
-                        "key": "parameter 1",
-                        "label": "parameter 1",
-                        "type": "",
-                        "selected": false,
-                        "editing": false
-                      }
-                    ],
-                    name: "newTable",
-                    type: "blank",
-                    color: "black",
-                    selectedTags: [],
-                    userEmail: user.email,
-                    activateAlerts: false,
-                    accessPermitType: "public",
-                    selectedColumnOption: "none",
-                    tags: []
-                  })
-                );
-                let tables = [];
-
-                const res = await dispatch(getTables());
-                if (res.payload?.tables) {
-                  tables = res.payload.tables;
-                }
-
-                if (tables.length > 0) {
-                  for (let table of tables) {
-                    await dispatch(
-                      getTableDataFiltered({
-                        tableId: table._id,
-                      })
-                    );
-                  }
-                }
-                await dispatch(getTablesWithCounts())
-              }}>
-                Button Ai
-              </button>
-              <button
-                className={styles.mixedTableContentButtonAi}
-                onClick={() => dispatch(setShowModal(false))}
-              >
-                Cancelar
-              </button>
-            </div>
-            <p>
-              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
-            </p>
-            <small>
-              Creado el 22 de julio de 2025
-            </small>
-          </div>
-        </div>
+        <TableSkeletonContainer
+          mixedTableRef={mixedTableRef}
+          isHoverMixedTable={isHoverMixedTable}
+          user={user}
+        />
       )}
       <div className={`${styles.navbarAdmin}`}>
         <div
@@ -1531,7 +1458,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
                   {lastSentMessage.length > 0 ? (
                     lastSentMessage.toReversed().map((msg, index) => (
-                      <li className={styles.NavarSearchExpandItem} key="last-sent-message">
+                      <li 
+                      className={`${styles.NavarSearchExpandItem} ${styles.searchItem}`} 
+                      key="last-sent-message"
+                      >
                         <div
                           className={styles.NavarSearchExpandItemContent}
                           onClick={(e) => {
@@ -1540,15 +1470,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                             e.preventDefault();
                             handleSendMessage(msg.data);
                           }}
-                          style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
+                          // style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
                           role="button"
                           tabIndex={0}
                         >
                           <div className={styles.NavarSearchExpandItemIcon}>
                             <IconSearch />
                           </div>
-                          <div className={styles.NavarSearchExpandItemContentText} style={{ alignItems: 'baseline' }}>
-
+                          <div 
+                          className={styles.NavarSearchExpandItemContentText} 
+                          style={{ alignItems: 'baseline' }}
+                          >
                             <p className={styles.NavarSearchExpandItemContentTextDescription}>
                               {msg.data}
                             </p>
@@ -1570,11 +1502,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent} onClick={() => {
+                      <div className={styles.NavarSearchExpandItemContent} 
+                      onClick={() => {
                         dispatch(setFatherNewAsset(getCurrentSection()))
                         navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
                         dispatch(setGlobalSearch(""))
-                      }}>
+                      }}
+                      >
                         <div className={`${styles.NavarSearchExpandItemIcon}`} >
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
@@ -2319,5 +2253,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
 export default NavbarAdmin;
+
+
+
+
+
+
+
+
+
+
+
+
 
 

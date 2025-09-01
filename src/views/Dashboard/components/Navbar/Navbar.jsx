@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
 import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
-import menuIcon from "../../assets/menuIconBlack.svg"; 
+import menuIcon from "../../assets/menuIconBlack.svg";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { languageFlags } from "../../../../utils/flags";
@@ -13,19 +13,26 @@ import Solutions from "./Solutions/Solutions";
 import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
 import SaaS from "./SaaS/SaaS";
 import AboutUs from "./AboutUs/AboutUs";
-const Navbar = ({variant}) => {
+const Navbar = ({ variant }) => {
   const [t] = useTranslation("Landing");
 
   const [imageError, setImageError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showSolutions, setShowSolutions] = useState(false);
   const [showAboutUs, setShowAboutUs] = useState(false);
-  const [showSaas,setShowSaas] = useState(false)
+  const [showSaas, setShowSaas] = useState(false)
   const [isMobile, setIsMobile] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
+
   const { user } = useSelector((state) => state.user);
+
+  useEffect(() => {
+    console.log('user', user);
+  }, [user]); 
+
+
   useEffect(() => {
     const idTest = localStorage.getItem("translationId");
 
@@ -59,7 +66,7 @@ const Navbar = ({variant}) => {
   const handleProfileClick = () => {
     navigate("/admin/chat");
   };
-const [width, setWidth] = useState(window.innerWidth);
+  const [width, setWidth] = useState(window.innerWidth);
 
   useEffect(() => {
     const handleResize = () => {
@@ -78,18 +85,18 @@ const [width, setWidth] = useState(window.innerWidth);
 
 
   const [idVariant, setIdVariant] = useState(() => {
-    
+
     return localStorage.getItem("translationId") || "Factura";
   });
 
   useEffect(() => {
     const translationId = localStorage.getItem("translationId");
     if (translationId !== idVariant) {
-      if(translationId){
+      if (translationId) {
         setIdVariant(translationId);
       }
     }
-  }, [ localStorage.getItem("translationId")]);
+  }, [localStorage.getItem("translationId")]);
 
   return (
     <nav className={styles.navbar}>
@@ -109,16 +116,16 @@ const [width, setWidth] = useState(window.innerWidth);
           ></HeaderCard>
         </div>
       ) : (
-<div className={styles.name}>
-  <img
-    onClick={() => navigate("/home")}
-    src={facturaLogo}
-    alt="FacturaGPT"
-    className={styles.logo}
-  />
-  {idVariant == "Factura" ? idVariant : idVariant?.slice(0, -3) }
-  <span><strong>Gpt</strong></span>
-</div>
+        <div className={styles.name}>
+          <img
+            onClick={() => navigate("/home")}
+            src={facturaLogo}
+            alt="FacturaGPT"
+            className={styles.logo}
+          />
+          {idVariant == "Factura" ? idVariant : idVariant?.slice(0, -3)}
+          <span><strong>Gpt</strong></span>
+        </div>
 
 
       )}
@@ -133,12 +140,12 @@ const [width, setWidth] = useState(window.innerWidth);
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["home","product","solutions","aboutUs", "demo","rates"  ].map(
+            {["home", "product", "solutions", "aboutUs", "demo", "rates"].map(
               (link, index) => (
                 <div
                   key={index}
                   {...(link !== "solutions"
-                    ? { 
+                    ? {
                       onClick: () => {
                         if (link === 'demo') {
                           navigate('/contact');
@@ -151,23 +158,23 @@ const [width, setWidth] = useState(window.innerWidth);
                     }
                     : {})}
                   className={`${location.pathname.slice(1) !== link
-                      ? styles.disabledBtn
-                      : ""
+                    ? styles.disabledBtn
+                    : ""
                     }`}
                 >
                   {link === "solutions" ? (
                     <div
                       className={styles.solucionesWrapper}
-                    
+
                     >
                       <span
-                       className={styles.solucionesHover}
-                       onClick={(e) => {
-                        e.stopPropagation()
-                         isMobile && setShowSolutions(true)
-                        setMenuOpen(false)
-                       }}
-                       >
+                        className={styles.solucionesHover}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          isMobile && setShowSolutions(true)
+                          setMenuOpen(false)
+                        }}
+                      >
                         {t(`${link}`)}
                         <ArrowGray className={styles.icon} />
                       </span>
@@ -177,56 +184,56 @@ const [width, setWidth] = useState(window.innerWidth);
                         isMobile={isMobile}
                       />
                     </div>
-                  ) :link === "product" ? (
+                  ) : link === "product" ? (
                     <>
-                       <div
-                      className={styles.solucionesWrapper}
-               
-                    >
-                      <span
-                       className={styles.solucionesHover}
-                       onClick={(e) => {
-                        e.stopPropagation()
-                         isMobile && setShowSaas(true)
-                        setMenuOpen(false)
-                       }}
-                       >
-                        {t(`${link}`)}
-                        <ArrowGray className={styles.icon} />
-                      </span>
-                    <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile}/>
-                   
-                    </div></>
-                  ):link === 'aboutUs' ? (
+                      <div
+                        className={styles.solucionesWrapper}
+
+                      >
+                        <span
+                          className={styles.solucionesHover}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            isMobile && setShowSaas(true)
+                            setMenuOpen(false)
+                          }}
+                        >
+                          {t(`${link}`)}
+                          <ArrowGray className={styles.icon} />
+                        </span>
+                        <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile} />
+
+                      </div></>
+                  ) : link === 'aboutUs' ? (
                     <>
-                    <div
-                   className={styles.solucionesWrapper}
-            
-                 >
-                   <span
-                    className={styles.solucionesHover}
-                    onClick={(e) => {
-                     e.stopPropagation()
-                      isMobile && setShowAboutUs(true)
-                     setMenuOpen(false)
-                    }}
-                    >
-                     {t(`${link}`)}
-                     <ArrowGray className={styles.icon} />
-                   </span>
-                 <AboutUs setShowAboutUs={setShowAboutUs} showAboutUs={showAboutUs} isMobile={isMobile}/>
-                
-                 </div></>
-                  ): link === "language" ? (
+                      <div
+                        className={styles.solucionesWrapper}
+
+                      >
+                        <span
+                          className={styles.solucionesHover}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            isMobile && setShowAboutUs(true)
+                            setMenuOpen(false)
+                          }}
+                        >
+                          {t(`${link}`)}
+                          <ArrowGray className={styles.icon} />
+                        </span>
+                        <AboutUs setShowAboutUs={setShowAboutUs} showAboutUs={showAboutUs} isMobile={isMobile} />
+
+                      </div></>
+                  ) : link === "language" ? (
                     <div
                       className={`${styles.language} ${styles.languagecontainer}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (width >= 768) {
 
-                          setShowLanguageOptions(true); 
+                          setShowLanguageOptions(true);
                         } else {
-                          setShowlanguageMobile(true); 
+                          setShowlanguageMobile(true);
                         }
                       }}
                     >
@@ -237,9 +244,9 @@ const [width, setWidth] = useState(window.innerWidth);
                       <div
                         className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions}`}
                       >
-                          {languageFlags.map((item) => (
+                        {languageFlags.map((item) => (
                           <div
-                            key={item.code || item.value} 
+                            key={item.code || item.value}
                             className={styles.dropdownItem}
                             onClick={() => {
                               handleLanguage(item.text)
@@ -259,8 +266,6 @@ const [width, setWidth] = useState(window.innerWidth);
               )
             )}
           </div>
-
-
         </div>
 
         {!user ? (
@@ -281,9 +286,9 @@ const [width, setWidth] = useState(window.innerWidth);
         ) : (
           <div onClick={handleProfileClick} className={styles.profileContainer}>
             <div className={styles.profileText}>
-{user?.nombre?.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+              {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
 
-                {user?.nombre?.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
+              {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
 
               <span>{user?.role}</span>
             </div>
@@ -301,7 +306,7 @@ const [width, setWidth] = useState(window.innerWidth);
           </div>
         )}
       </div>
-      {showlanguageMobile && <LanguagesPopup setShowlanguageMobile={setShowlanguageMobile}/>}
+      {showlanguageMobile && <LanguagesPopup setShowlanguageMobile={setShowlanguageMobile} />}
     </nav>
   );
 };

@@ -1,4 +1,5 @@
 import DatabaseTableCard from './components/DatabaseTableCard';
+import styles from './App.module.css';
 
 export default function App({
   table,
@@ -46,8 +47,7 @@ export default function App({
   };
 
   return (
-    <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px'}}>
-      <div style={{width: '100%'}}>
+    <div className={styles.container}>
         <DatabaseTableCard
           tableName="Nombre de la Tabla"
           category="Público"
@@ -76,7 +76,6 @@ export default function App({
           setShowDeleteTableModal={setShowDeleteTableModal}
           setEditTable={setEditTable}
         />
-      </div>
     </div>
   );
 }
