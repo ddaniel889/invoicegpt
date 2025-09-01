@@ -7,6 +7,7 @@ import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 import { exportTable } from '../../../../../../../actions/user'
 import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
+import { usePermissions } from '../../../../../../../utils/usePermissions';
 
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
@@ -37,6 +38,7 @@ export default function DatabaseTableCard({
   setEditTable
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
+  const { canCreateTables,permissionsUserInWorkspace,canDeleteTables } = usePermissions();
 
   const handleRemoveTag = (index) => {
     const newTags = currentTags.filter((_, i) => i !== index);
@@ -122,7 +124,9 @@ export default function DatabaseTableCard({
                     <p>{table.createdAt ? formatAgoDate({ dateString: table.createdAt, t }) : t("just_now")}</p>
                   </div>
                 </div>
-                <button className={styles.actionButton} onClick={() => { setEditTable(index) }}>
+                {canCreateTables() && (
+
+                  <button className={styles.actionButton} onClick={() => { if(canCreateTables()){ setEditTable(index) } } }>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.editIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 13 13">
@@ -130,6 +134,7 @@ export default function DatabaseTableCard({
                     </svg>
                   </div>
                 </button>
+                )}
 
                 <button className={styles.addRelationButton} onClick={onAddRelation}>
                   <div className={styles.actionButtonBorder} />
@@ -236,12 +241,14 @@ export default function DatabaseTableCard({
 
                 {activeSelectIndex === index && (
                   <div className={styles.selectContainer} ref={selectRef}>
+                    {canDeleteTables() && (
                     <div
-                      onClick={() =>
-                        setShowDeleteTableModal(index)
-                      }>
+                      onClick={() => {
+                        if(canDeleteTables()){ setShowDeleteTableModal(index) }
+                      } }>
                       {t("delete")}
                     </div>
+                    )}
                     <div
 
                       onClick={() =>

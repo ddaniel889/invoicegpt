@@ -42,6 +42,7 @@ import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderCl
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
+import { usePermissions } from "../utils/usePermissions";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
@@ -91,22 +92,38 @@ export default function useTables({ id, styles }) {
   const [state, setState] = useState({
     parameters: [],
   })
-
+  const { canCreateTables,permissionsUserInWorkspace } = usePermissions();
   const createNewTable = async () => {
 
+    if(canCreateTables){
     dispatch(setShowModal('newTable'))
     const res = await dispatch(getTablesWithCounts());
     if (id) {
       navigate("/admin/tables");
     }
+    console.log('puedes crear tablas')
+    }else{
+      console.log('no puedes crear tablas')
+      alert(t('noPermissionToCreateTablesContactsAdmin'))
+    }
   };
-  const [stats, setStats] = useState([
-    { title: "docs", total: 0 },
-    { title: "contacts", total: 0 },
-    { title: "assets", total: 0 },
-    { title: "new Table", total: 0 },
-    { title: "newTable", action: createNewTable },
-  ]);
+  const [stats, setStats] = useState([]);
+
+// useEffect para actualizar stats cuando cambien los permisos
+useEffect(() => {
+    setStats([
+        { title: "docs", total: 0 },
+        { title: "contacts", total: 0 },
+        { title: "assets", total: 0 },
+        { title: "new Table", total: 0 },
+        { 
+            title: "newTable", 
+            action: createNewTable,
+            disabled: !canCreateTables() // Invocamos la función
+        },
+    ]);
+}, [permissionsUserInWorkspace, t]);
+ 
 
   const [selectedAgent, setSelectedAgent] = useState(false);
   const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] =
