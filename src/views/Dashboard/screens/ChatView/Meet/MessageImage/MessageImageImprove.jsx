@@ -5,7 +5,6 @@ import { ReactComponent as ReplicateIcon } from "./assets/replicateIcon.svg";
 import improvementOptions from "./improvementOptions.js";
 
 const MessageImageImprove = ({ imageContext, onOptionClick, sendMessage, imageId, prompt, model, isPanelOpen, isLoading }) => {
-  console.log("MessageImageImprove", imageId, prompt);
   const handleOptionClick = (improveOption) => {
     onOptionClick(improveOption);
   };
@@ -39,7 +38,6 @@ const MessageImageImprove = ({ imageContext, onOptionClick, sendMessage, imageId
 		serviceModel = "dall-e-2";
 	}
 
-  console.log("handleReplicateClick", serviceModel, imageId, prompt);
 	sendMessage(
 	  {
 		action: "regenerate-image",
@@ -53,7 +51,7 @@ const MessageImageImprove = ({ imageContext, onOptionClick, sendMessage, imageId
 
   return (
     <div className={styles.messageImproveMain}>
-      <div className={styles.ReplicateButtonsContainer}>
+      <div className={styles.replicateButtonsContainer}>
         <ReplicateButton label="Regenerar con DALL-E-2" onClick={() => handleReplicateClick("dall-e-2")} />
         <ReplicateButton label="Regenerar con Google" onClick={() => handleReplicateClick("google")} />
         <ReplicateButton label="Regenerar con Prunaai" onClick={() => handleReplicateClick("prunaai")} />
@@ -168,7 +166,7 @@ const Loading = () => {
 const ReplicateButton = ({ label, onClick }) => {
   return (
     <button onClick={onClick} type="button" className={styles.replicateButton}>
-      <ReplicateIcon />
+      <ReplicateIcon className={styles.replicateIcon}/>
       <span style={{ flex: 1 }}>{label}</span>
     </button>
   );

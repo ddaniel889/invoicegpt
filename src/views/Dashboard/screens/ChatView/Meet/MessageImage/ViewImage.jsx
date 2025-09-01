@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import styles from "./ViewImage.module.css";
 
-// Model options with their display names and costs
 const MODEL_OPTIONS = [
   { id: 'dall-e-2', name: 'DALL-E 2', cost: '0.01' },
   { id: 'google/imagen-4-fast', name: 'Google Imagen 4 Fast', cost: '0.02' },
@@ -26,7 +25,8 @@ const ViewImage = ({ url, isOpen, onClose, sendMessage, originPrompt, currentMod
         // imageUrl: url
       });
       // Reset state after a delay to show loading state
-      // setTimeout(() => setIsRegenerating(false), 2000);
+	  // TODO: indicar loadin real aqui
+      setTimeout(() => setIsRegenerating(false), 2000);
     }
   };
 	// Bloquear el scroll del body cuando el modal está abierto

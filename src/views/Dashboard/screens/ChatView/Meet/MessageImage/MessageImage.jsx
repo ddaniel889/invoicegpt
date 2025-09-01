@@ -56,8 +56,6 @@ const MessageImage = ({ message, insertMessage }) => {
 
 				setModel(model || "dall-e-2");
 				setPrompt(prompt || "");
-				setImageId(imageId || null);
-				console.log("image-improve", data);
 				const { context } = data;
 				setImageContext(context);
 				setMessageType("image-improve");
