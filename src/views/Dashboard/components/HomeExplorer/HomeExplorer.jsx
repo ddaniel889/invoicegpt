@@ -57,7 +57,7 @@ import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
-import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered} from "../../../../actions/user";
+import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
@@ -87,27 +87,27 @@ const HomeExplorer = ({
     const { workspaceSelected } = useSelector((state) => state.workspace);
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
         (state) => ({
-          currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
-          currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
-          loadingUserInfo: state.workspace.loadingUserInfo,
-          errorUserInfo: state.workspace.errorUserInfo,
+            currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+            currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+            loadingUserInfo: state.workspace.loadingUserInfo,
+            errorUserInfo: state.workspace.errorUserInfo,
         }),
         shallowEqual
-      );
-      
+    );
+
     // Usar el custom hook para los permisos
-    const { 
-        shouldShowWorkflows, 
-        shouldShowBots, 
-        shouldShowConversations, 
+    const {
+        shouldShowWorkflows,
+        shouldShowBots,
+        shouldShowConversations,
         shouldShowTables,
         canCreateWorkflows,
         canCreateBots,
         canCreateConversations,
         canCreateTables,
-        permissionsUserInWorkspace 
+        permissionsUserInWorkspace
     } = usePermissions();
-    
+
     const {
         user,
         tablesSidebar,
@@ -128,7 +128,7 @@ const HomeExplorer = ({
 
     // useEffect para actualizar menuSections, menuPoints y menuTables cuando cambien los permisos
     useEffect(() => {
-        setMenuSections(prevSections => 
+        setMenuSections(prevSections =>
             prevSections.map(section => {
                 if (section.name === t('Workflows')) {
                     return {
@@ -151,8 +151,8 @@ const HomeExplorer = ({
                 return section;
             })
         );
-        
-        setMenuPoints(prevPoints => 
+
+        setMenuPoints(prevPoints =>
             prevPoints.map(point => {
                 if (point.name === t('newWorkflow')) {
                     return {
@@ -176,7 +176,7 @@ const HomeExplorer = ({
             })
         );
 
-        setMenuTables(prevTables => 
+        setMenuTables(prevTables =>
             prevTables.map(table => {
                 if (table.name === t('tables')) {
                     return {
@@ -250,13 +250,13 @@ const HomeExplorer = ({
                         setIsOpen(true);
                         setActiveFileExplore(prev => !prev);
                         clickTimeout = null;
-                    }, 250); 
+                    }, 250);
                 }
             };
         })()
     }
-])
-const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
+    ])
+    const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
 
     const [menuPoints, setMenuPoints] = useState([{
         name: t('newDocument'),
@@ -320,7 +320,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
         },
         disabled: false // Se actualizará en el useEffect
     }
-])
+    ])
     const tablePagination = 5
     const [menuTable, setMenuTable] = useState(0)
     const [less, setLess] = useState([{
@@ -391,7 +391,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
     ]);
 
 
-    
+
 
 
     const [isHoverPoint, setIsHoverPoint] = useState(null);
@@ -437,21 +437,21 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
             setTables(reordered);
 
             const fn = async () => {
-                
-               await dispatch(reorderedTable(reordered))
-    
+
+                await dispatch(reorderedTable(reordered))
+
                 let res;
                 let tables = [];
-                  res = await dispatch(getTables());
-                  if (res.payload?.tables) {
+                res = await dispatch(getTables());
+                if (res.payload?.tables) {
                     tables = res.payload.tables;
-                  }
-                
-            
+                }
+
+
                 if (tables.length > 0) {
-                  for (let table of tables) {
-                    await dispatch(getTableDataFiltered({tableId: table._id}));
-                  }
+                    for (let table of tables) {
+                        await dispatch(getTableDataFiltered({ tableId: table._id }));
+                    }
                 }
             }
             fn()
@@ -506,7 +506,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                         </div>
                     ))}
                 </div>
-                                <div className={styles.menuSections}>
+                <div className={styles.menuSections}>
                     {menuPoints.filter(item => {
                         // Siempre mostrar los primeros 3 elementos (newDocument, uploadFile, more)
                         if (menuPoints.indexOf(item) < 3) {
@@ -542,7 +542,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                         </div>
                     ))}
                 </div>
-                                {shouldShowTables() && (
+                {shouldShowTables() && (
                     <div className={styles.menuSections}>
                         {menuTables.filter(item => !item.disabled).map((item) => (
                             <div
@@ -573,7 +573,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                                         <SortableItem
                                             key={table._id}
                                             parameter={table}
-                                            tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
+                                            tableData={tableDataMap[table._id]?.filter(tab => tab.main == true)[0] || {}}
                                             index={index}
                                             action={() => {
                                                 navigate(`/admin/tables/${table._id}`)
@@ -640,9 +640,9 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                                     )}
                                 </div>
                             )))}
-                                                {canCreateTables() && (
+                        {canCreateTables() && (
                             <div
-                            className={styles.menuItem}
+                                className={styles.menuItem}
                                 onMouseEnter={(e) => {
                                     clearTimeout(timeoutRef.current)
                                     dispatch(setShowModal({
@@ -657,44 +657,46 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                                     }, 3000)
                                 }}
                                 onClick={async () => {
-                                          await dispatch(
-                                            createTable({ headers:   [
+                                    await dispatch(
+                                        createTable({
+                                            headers: [
                                                 {
-                                                  "title": "parameter 1",
-                                                  "key": "parameter 1",
-                                                  "label": "parameter 1",
-                                                  "type": "",
-                                                  "selected": false,
-                                                  "editing": false
+                                                    "title": "parameter 1",
+                                                    "key": "parameter 1",
+                                                    "label": "parameter 1",
+                                                    "type": "",
+                                                    "selected": false,
+                                                    "editing": false
                                                 }
-                                              ],
-                                               name: "newTable",
-                                                type: "blank", 
-                                                color: "#black", 
-                                                selectedTags: [],
-                                                 userEmail: user.email, 
-                                                  activateAlerts: false,
-                                                  accessPermitType: "public",
-                                                  selectedColumnOption: "none",
-                                                  tags: [] })
-                                          );
-                                          let tables = [];
-                                         
-                                          const res = await dispatch(getTables());
-                                          if (res.payload?.tables) {
-                                            tables = res.payload.tables;
-                                          }
-                                         
-                                            if (tables.length > 0) {
-                                              for (let table of tables) {
-                                                await dispatch(
-                                                  getTableDataFiltered({
+                                            ],
+                                            name: "newTable",
+                                            type: "blank",
+                                            color: "#black",
+                                            selectedTags: [],
+                                            userEmail: user.email,
+                                            activateAlerts: false,
+                                            accessPermitType: "public",
+                                            selectedColumnOption: "none",
+                                            tags: []
+                                        })
+                                    );
+                                    let tables = [];
+
+                                    const res = await dispatch(getTables());
+                                    if (res.payload?.tables) {
+                                        tables = res.payload.tables;
+                                    }
+
+                                    if (tables.length > 0) {
+                                        for (let table of tables) {
+                                            await dispatch(
+                                                getTableDataFiltered({
                                                     tableId: table._id,
-                                                  })
-                                                );
-                                              }
-                                            }
-                                            await dispatch(getTablesWithCounts())
+                                                })
+                                            );
+                                        }
+                                    }
+                                    await dispatch(getTablesWithCounts())
                                 }}
                             >
                                 <div className={styles.menuItemIcon}>
@@ -709,75 +711,77 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                             </div>
 
                         )}
-                    <div
-                    className={styles.menuItem}
-                        onMouseEnter={(e) => {
-                            dispatch(cancelHoverHideTimer());
-                            dispatch(setShowModal({
-                                name: "add",
-                                x: 52,
-                                y: e.target.getBoundingClientRect().y - 360
-                            }))
-                        }}
-                        onMouseLeave={() => {
-                            dispatch(startHoverHideTimer(3000));
-                        }}
-                        onClick={async () => {
-                                  await dispatch(
-                                    createTable({ headers:   [
-                                        {
-                                          "title": "parameter 1",
-                                          "key": "parameter 1",
-                                          "label": "parameter 1",
-                                          "type": "",
-                                          "selected": false,
-                                          "editing": false
-                                        }
-                                      ],
-                                       name: "newTable",
-                                        type: "blank", 
-                                        color: "#black", 
+                        <div
+                            className={styles.menuItem}
+                            onMouseEnter={(e) => {
+                                dispatch(cancelHoverHideTimer());
+                                dispatch(setShowModal({
+                                    name: "add",
+                                    x: 52,
+                                    y: e.target.getBoundingClientRect().y - 360
+                                }))
+                            }}
+                            onMouseLeave={() => {
+                                dispatch(startHoverHideTimer(3000));
+                            }}
+                            onClick={async () => {
+                                await dispatch(
+                                    createTable({
+                                        headers: [
+                                            {
+                                                "title": "parameter 1",
+                                                "key": "parameter 1",
+                                                "label": "parameter 1",
+                                                "type": "",
+                                                "selected": false,
+                                                "editing": false
+                                            }
+                                        ],
+                                        name: "newTable",
+                                        type: "blank",
+                                        color: "#black",
                                         selectedTags: [],
-                                         userEmail: user.email, 
-                                         activateAlerts: false,
-                                         accessPermitType: "public",
-                                         selectedColumnOption: "none",
-                                         tags: [] })
-                                  );
-                                  let tables = [];
-                            
-                                  const res = await dispatch(getTables());
-                                  if (res.payload?.tables) {
+                                        userEmail: user.email,
+                                        activateAlerts: false,
+                                        accessPermitType: "public",
+                                        selectedColumnOption: "none",
+                                        tags: []
+                                    })
+                                );
+                                let tables = [];
+
+                                const res = await dispatch(getTables());
+                                if (res.payload?.tables) {
                                     tables = res.payload.tables;
-                                  }
-                            
+                                }
+
                                 if (tables.length > 0) {
-                                  for (let table of tables) {
-                                    await dispatch(
-                                      getTableDataFiltered({
-                                        tableId: table._id,
-                                      })
-                                    );
-                                  }
+                                    for (let table of tables) {
+                                        await dispatch(
+                                            getTableDataFiltered({
+                                                tableId: table._id,
+                                            })
+                                        );
+                                    }
                                 }
                                 await dispatch(getTablesWithCounts())
-                        }}
-                    >
-                        <div className={styles.menuItemIcon}>
-                            <TableIconAdd />
-                        </div>
-                        <span>
-                            Nueva tabla
-                        </span>
-                        <label>
-                            AI ASK
-                        </label>
+                            }}
+                        >
+                            <div className={styles.menuItemIcon}>
+                                <TableIconAdd />
+                            </div>
+                            <span>
+                                Nueva tabla
+                            </span>
+                            <label>
+                                AI ASK
+                            </label>
 
-                    </div>
+                        </div>
                     </div>
                 )}
 
-                
+
                 <div className={styles.menuSections}>
                     {menuMore.map((item) => (
                         <div
