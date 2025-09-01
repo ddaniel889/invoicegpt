@@ -2887,7 +2887,7 @@ export const ChatBody = ({
                             >
                               <div className={styles.message}>
                                 <img
-                                  src={facturaGPTBlack}
+                                  // src={facturaGPTBlack}
                                   className={styles.avatarBot}
                                 />
                                 {message.docId ? (

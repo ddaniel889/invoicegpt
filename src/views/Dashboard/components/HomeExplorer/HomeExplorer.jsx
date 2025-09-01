@@ -60,7 +60,11 @@ import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
+
+import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
+
 import { usePermissions } from "../../../../utils/usePermissions";
+
 
 
 
@@ -387,7 +391,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
     ]);
 
 
-    const timeoutRef = useRef(null)
+    
 
 
     const [isHoverPoint, setIsHoverPoint] = useState(null);
@@ -703,7 +707,72 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                                     AI ASK
                                 </label>
                             </div>
-                        )}
+
+                        )))}
+                    <div
+                    className={styles.menuItem}
+                        onMouseEnter={(e) => {
+                            dispatch(cancelHoverHideTimer());
+                            dispatch(setShowModal({
+                                name: "add",
+                                x: 52,
+                                y: e.target.getBoundingClientRect().y - 360
+                            }))
+                        }}
+                        onMouseLeave={() => {
+                            dispatch(startHoverHideTimer(3000));
+                        }}
+                        onClick={async () => {
+                                  await dispatch(
+                                    createTable({ headers:   [
+                                        {
+                                          "title": "parameter 1",
+                                          "key": "parameter 1",
+                                          "label": "parameter 1",
+                                          "type": "",
+                                          "selected": false,
+                                          "editing": false
+                                        }
+                                      ],
+                                       name: "newTable",
+                                        type: "blank", 
+                                        color: "#black", 
+                                        selectedTags: [],
+                                         userEmail: user.email, 
+                                         activateAlerts: false,
+                                         accessPermitType: "public",
+                                         selectedColumnOption: "none",
+                                         tags: [] })
+                                  );
+                                  let tables = [];
+                            
+                                  const res = await dispatch(getTables());
+                                  if (res.payload?.tables) {
+                                    tables = res.payload.tables;
+                                  }
+                            
+                                if (tables.length > 0) {
+                                  for (let table of tables) {
+                                    await dispatch(
+                                      getTableDataFiltered({
+                                        tableId: table._id,
+                                      })
+                                    );
+                                  }
+                                }
+                                await dispatch(getTablesWithCounts())
+                        }}
+                    >
+                        <div className={styles.menuItemIcon}>
+                            <TableIconAdd />
+                        </div>
+                        <span>
+                            Nueva tabla
+                        </span>
+                        <label>
+                            AI ASK
+                        </label>
+
                     </div>
                 )}
 

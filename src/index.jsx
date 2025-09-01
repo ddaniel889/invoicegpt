@@ -129,25 +129,23 @@ const Layout = () => {
     let component = <Loading />;
 
 
-    useEffect(() => {
-      const checkUser = async () => {
-        let user = await localStorage.getItem("user");
-        if (user) {
-          const userData = JSON.parse(user);
+    // useEffect(() => {
+    //   const checkUser = async () => {
+    //     let user = await localStorage.getItem("user");
+    //     if (user) {
+    //       const userData = JSON.parse(user);
 
-          if (userData?.accessToken) {
-            dispatch(
-              loginToManager({
-                accessToken: userData?.accessToken,
-              })
-            );
-
-
-          }
-        }
-      };
-      checkUser();
-    }, []);
+    //       if (userData?.accessToken) {
+    //         dispatch(
+    //           loginToManager({
+    //             accessToken: userData?.accessToken,
+    //           })
+    //         );
+    //       }
+    //     }
+    //   };
+    //   checkUser();
+    // }, []);
 
 
     const getNotificationsFnPending = async () => {
@@ -303,7 +301,6 @@ const Layout = () => {
               <BrowserRouter>
                 <Routes >
                   <Route path="/home" element={<LandingPage />} />
-
                   <Route path="/go/:id" element={<LandingPage />} />
                   <Route path="/contact" element={<ContactForm />} />
                   <Route path="/pricing" element={<Pricing />} />

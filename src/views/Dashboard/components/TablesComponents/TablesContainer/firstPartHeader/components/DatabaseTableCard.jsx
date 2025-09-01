@@ -56,7 +56,7 @@ export default function DatabaseTableCard({
       <div className={styles.contentWrapper}>
         <div className={styles.mainContent}>
           <div className={styles.flexContainer}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div className={styles.flexContainerHeader}>
               <div className={styles.iconContainer}>
                 <ManyCoinIcon />
               </div>

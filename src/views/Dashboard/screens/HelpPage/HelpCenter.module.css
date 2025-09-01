@@ -252,6 +252,19 @@
   gap: 10px;
 }
 
+
+.SteepCategory {
+  
+  p, span, li, td, th{
+    font-size: 13px;
+  }
+}
+.cardContent {
+  p, span, li{
+      color: #669C8D !important;
+      margin: 0;
+  }
+}
 .inColumn {
   display: flex;
   flex-direction: column;
@@ -264,6 +277,7 @@
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: var(--spacing-sm);
   margin-top: var(--spacing-md);
+
 }
 
 /* ===== Iconos y contenedores adicionales (del CSS original) ===== */

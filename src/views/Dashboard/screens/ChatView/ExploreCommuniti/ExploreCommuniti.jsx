@@ -230,13 +230,13 @@ const ExploreCommuniti = ({ close }) => {
               <CircleInternetIcon fill={"#030303"} /> {t("published")}
             </Button>
             <Button
-              type="white"
+              type="coorporative"
               headerStyle={{
                 borderRadius: "40px",
                 zIndex: "1",
                 fontWeight: "bold",
                 fontSize: "12px",
-                background: "#4F5660",
+                // background: "#4F5660",
                 padding: "5px",
               }}
               action={() => console.log()}
@@ -279,7 +279,6 @@ const ExploreCommuniti = ({ close }) => {
               <div className={styles.left}>
                 <CubeMarketplace />
               </div>
-
               <div className={styles.right}>00</div>
             </div>
           </div>
@@ -380,13 +379,13 @@ const ExploreCommuniti = ({ close }) => {
               {t("published")}
             </Button>
             <Button
-              type="white"
+              type="coorporative"
               headerStyle={{
                 borderRadius: "40px",
                 zIndex: "1",
                 fontWeight: "bold",
                 fontSize: "12px",
-                background: "#4F5660",
+                // backgrousnd: "#4F5660",
                 padding: "5px",
               }}
               action={() => console.log()}
@@ -437,12 +436,10 @@ const ExploreCommuniti = ({ close }) => {
           <div
             className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}
           >
-           
-              <CardExplore
-                review={4.5}
-              />
+            <CardExplore
+              review={4.5}
+            />
           </div>
-
           <div
             onClick={() => setBotsOpen(!botsOpen)}
             className={styles.showMoreContainer}
@@ -459,7 +456,6 @@ const ExploreCommuniti = ({ close }) => {
             </div>
             <div className={styles.linea}></div>
           </div>
-
           <div className={styles.subTitleContainer}>
             <div className={styles.subTitle}>
               <CubeMarketplace width={15} height={15} />{" "}
@@ -502,9 +498,8 @@ const ExploreCommuniti = ({ close }) => {
             className={`${styles.cardsContainer} ${workspacesOpen && styles.cardContainerOpen} ${animationWorkspaces && styles.animation}`}
           >
             <CardExplore father={"workspace"} review={4.5}
-             />
+            />
           </div>
-
           <div
             onClick={() => setWorkspacesOpen(!workspacesOpen)}
             className={styles.showMoreContainer}
@@ -521,137 +516,135 @@ const ExploreCommuniti = ({ close }) => {
             </div>
             <div className={styles.linea}></div>
           </div>
-
-          <div className={styles.subTitleContainer}>
-            <div className={styles.subTitle}>
-              <CubeMarketplace width={15} height={15} />{" "}
-              <h5>{t("documentsAndTemplates")}</h5>
-            </div>
-            <div>
-              <div className={styles.searchContainer}>
-                <div className={styles.searchInputWrapper}>
-                  <div className={styles.searchIcon}>
-                    <img src={searchMagnify} alt="searchMagnify" />
-                  </div>
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder={t("search")}
-                    className={styles.searchInput}
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                  />
-                  <div>
-                    <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
+          <div className={styles.desactiveContainer}>
+            <div className={styles.subTitleContainer}>
+              <div className={styles.subTitle}>
+                <CubeMarketplace width={15} height={15} />{" "}
+                <h5>{t("documentsAndTemplates")}</h5>
+              </div>
+              <div>
+                <div className={styles.searchContainer}>
+                  <div className={styles.searchInputWrapper}>
+                    <div className={styles.searchIcon}>
+                      <img src={searchMagnify} alt="searchMagnify" />
+                    </div>
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      placeholder={t("search")}
+                      className={styles.searchInput}
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
                     />
-                  </div>
-                  {isAppleOS && <FilterIcon1InExplore />}
-                  <div
-                    onClick={() => searchInputRef.current.focus()}
-                    style={{ marginLeft: "7px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <span className={styles.IconA}>A</span>
+                    <div>
+                      <FiltersDropdownContainer
+                        setSelectedFilters={setSelectedOption}
+                        selectedFilters={selectedOption}
+                        options={options}
+                      />
+                    </div>
+                    {isAppleOS && <FilterIcon1InExplore />}
+                    <div
+                      onClick={() => searchInputRef.current.focus()}
+                      style={{ marginLeft: "7px" }}
+                      className={styles.searchIconsWrappers}
+                    >
+                      <span className={styles.IconA}>A</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div
-            className={`${styles.cardsContainer} ${documentsOpen && styles.cardContainerOpen} ${styles.documentCardContainer} ${animationDocuments && styles.animation}`}
-          >
-            <DocumentCard />
-            <DocumentCard />
-            <DocumentCard />
-            <DocumentCard />
-          </div>
-          <div
-            onClick={() => setDocumentsOpen(!documentsOpen)}
-            className={styles.showMoreContainer}
-          >
-            <div className={styles.linea}></div>
-            <div className={styles.showMore}>
-              {t("showMore")}{" "}
-              <FaChevronDown
-                size={16}
-                fill={"var(--_10a37f-background)"}
-                className={`${styles.chevronIcon} ${documentsOpen && styles.rotated}`}
-                style={{ opacity: 1 }}
-              />
+            <div
+              className={`${styles.cardsContainer} ${documentsOpen && styles.cardContainerOpen} ${styles.documentCardContainer} ${animationDocuments && styles.animation}`}
+            >
+              <DocumentCard />
+              <DocumentCard />
+              <DocumentCard />
+              <DocumentCard />
             </div>
-            <div className={styles.linea}></div>
-          </div>
-
-          <div className={styles.subTitleContainer}>
-            <div className={styles.subTitle}>
-              <CubeMarketplace width={15} height={15} />{" "}
-              <h5>{t("apps")}</h5>
+            <div
+              onClick={() => setDocumentsOpen(!documentsOpen)}
+              className={styles.showMoreContainer}
+            >
+              <div className={styles.linea}></div>
+              <div className={styles.showMore}>
+                {t("showMore")}{" "}
+                <FaChevronDown
+                  size={16}
+                  fill={"var(--_10a37f-background)"}
+                  className={`${styles.chevronIcon} ${documentsOpen && styles.rotated}`}
+                  style={{ opacity: 1 }}
+                />
+              </div>
+              <div className={styles.linea}></div>
             </div>
-            <div>
-              <div className={styles.searchContainer}>
-                <div className={styles.searchInputWrapper}>
-                  <div className={styles.searchIcon}>
-                    <img src={searchMagnify} alt="searchMagnify" />
-                  </div>
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder={t("search")}
-                    className={styles.searchInput}
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                  />
-                  <div>
-                    <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
+          </div>
+          <div className={styles.desactiveContainer}>
+            <div className={styles.subTitleContainer}>
+              <div className={styles.subTitle}>
+                <CubeMarketplace width={15} height={15} />{" "}
+                <h5>{t("apps")}</h5>
+              </div>
+              <div>
+                <div className={styles.searchContainer}>
+                  <div className={styles.searchInputWrapper}>
+                    <div className={styles.searchIcon}>
+                      <img src={searchMagnify} alt="searchMagnify" />
+                    </div>
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      placeholder={t("search")}
+                      className={styles.searchInput}
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
                     />
-                  </div>
-                  {isAppleOS && <FilterIcon1InExplore />}
-                  <div
-                    onClick={() => searchInputRef.current.focus()}
-                    style={{ marginLeft: "7px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <span className={styles.IconA}>A</span>
+                    <div>
+                      <FiltersDropdownContainer
+                        setSelectedFilters={setSelectedOption}
+                        selectedFilters={selectedOption}
+                        options={options}
+                      />
+                    </div>
+                    {isAppleOS && <FilterIcon1InExplore />}
+                    <div
+                      onClick={() => searchInputRef.current.focus()}
+                      style={{ marginLeft: "7px" }}
+                      className={styles.searchIconsWrappers}
+                    >
+                      <span className={styles.IconA}>A</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div
-            className={`${styles.cardsContainer} ${appsOpen && styles.cardContainerOpen} ${styles.appsCardContainer} ${animationApps && styles.animation}`}
-          >
-            <AppsCard />
-            <AppsCard />
-            <AppsCard />
-            <AppsCard />
-          </div>
-          <div
-            onClick={() => setAppsOpen(!appsOpen)}
-            className={styles.showMoreContainer}
-          >
-            <div className={styles.linea}></div>
-            <div className={styles.showMore}>
-              {t("showMore")}{" "}
-              <FaChevronDown
-                size={16}
-                fill={"var(--_10a37f-background)"}
-                className={`${styles.chevronIcon} ${appsOpen && styles.rotated}`}
-                style={{ opacity: 1 }}
-              />
+            <div
+              className={`${styles.cardsContainer} ${appsOpen && styles.cardContainerOpen} ${styles.appsCardContainer} ${animationApps && styles.animation}`}
+            >
+              <AppsCard />
+              <AppsCard />
+              <AppsCard />
+              <AppsCard />
             </div>
-            <div className={styles.linea}></div>
+            <div
+              onClick={() => setAppsOpen(!appsOpen)}
+              className={styles.showMoreContainer}
+            >
+              <div className={styles.linea}></div>
+              <div className={styles.showMore}>
+                {t("showMore")}{" "}
+                <FaChevronDown
+                  size={16}
+                  fill={"var(--_10a37f-background)"}
+                  className={`${styles.chevronIcon} ${appsOpen && styles.rotated}`}
+                  style={{ opacity: 1 }}
+                />
+              </div>
+              <div className={styles.linea}></div>
+            </div>
           </div>
-
-
-
         </div>
       </div>
     </>
