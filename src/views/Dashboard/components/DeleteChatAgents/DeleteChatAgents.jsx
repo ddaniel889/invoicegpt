@@ -51,7 +51,8 @@ const DeleteChatAgents = ({
   parametersGlobals,
   deleteParameterDB,
   showDeleteTableModal,
-  action
+  action,
+  closeModal
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -175,6 +176,7 @@ const DeleteChatAgents = ({
   };
   const close = () => {
     dispatch(setShowModal(false));
+   closeModal && closeModal()
     if (type == "folder" || type == "fileS3") setDeleteChats(false);
 
   };

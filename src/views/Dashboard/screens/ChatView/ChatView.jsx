@@ -115,6 +115,8 @@ import {
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
 
 import { getAgents } from "../../../../actions/agents.js";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
+import { usePermissions } from "../../../../utils/usePermissions.js";
 
 
 
@@ -2450,7 +2452,13 @@ export const ChatBody = ({
     if (messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
   }, [messages, inputValue])
 
+  const { shouldShowConversations } = usePermissions();
 
+  if (!shouldShowConversations()) {
+    return (
+     <DontHavePermissions text={t("noConversationsPermissions")} description={t("contactAdminForAccess")} />
+    )
+  }
   return (
     <>
       <div

@@ -124,3 +124,16 @@
   align-items: center;
   justify-content: center;
 }
+
+.errorMessage {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+  font-weight: 500;
+}
+
+.loading {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

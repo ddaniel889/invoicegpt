@@ -31,3 +31,80 @@
     gap: 10px;
     width: 100%;
   }
+
+  .searchInputContainer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 200px;
+  }
+
+  .searchInput {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+    background-color: transparent;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .searchInput:focus {
+    /* border-color: #10a37f; */
+    /* box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1); */
+  }
+
+  .dropdownArrow {
+    position: absolute;
+    right: 12px;
+    color: #666;
+    transition: transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .dropdownArrow.rotated {
+    transform: rotate(180deg);
+  }
+
+  .dropdownOptions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    margin-top: 4px;
+  }
+
+  .optionItem {
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .optionItem:last-child {
+    border-bottom: none;
+  }
+
+  .optionItem:hover {
+    background-color: #f8f9fa;
+  }
+
+  .optionItem:active {
+    background-color: #e9ecef;
+  }
+
+  .noOptions {
+    padding: 12px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+  }

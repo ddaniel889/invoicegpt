@@ -127,7 +127,11 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
       {items.map(({ id, label, Icon, desc, ref }, index) => (
         <span>
           <button type="button">
-            <div className={styles.iconContainer}>
+            <div
+             style={{
+                backgroundColor: FunctionsValidation ? '#C5C5C5' : '#10A37F',
+              }}
+              className={styles.iconContainer}>
               <Icon/>
             </div>
             <div>

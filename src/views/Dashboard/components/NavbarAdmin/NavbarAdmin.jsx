@@ -74,7 +74,7 @@ import NewTable from "../NewTable/NewTable.jsx";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
 import NewDocument from "../NewDocument/NewDocument.jsx";
 
-import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
+import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction, getUserInfoInWorkspaceAction } from "../../../../actions/workspaces.js";
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
@@ -180,6 +180,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     shallowEqual
   );
 
+  // Selector para obtener la información del usuario en el workspace
+  const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
+    (state) => ({
+      currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+      currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+      loadingUserInfo: state.workspace.loadingUserInfo,
+      errorUserInfo: state.workspace.errorUserInfo,
+      permissionsUserInWorkspace: state.workspace.permissionsUserInWorkspace,
+    }),
+    shallowEqual
+  );
+  // console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
+  console.log('permissionsUserInWorkspace',permissionsUserInWorkspace)
+
+  // Obtener información del usuario cuando cambie el workspace seleccionado
+  useEffect(() => {
+    if (selectedWorkspaceId) {
+      // const user = localStorage.getItem("user");
+      if (user) {
+        // const userJson = JSON.parse(user);
+        // const userId = userJson._id;
+        dispatch(getUserInfoInWorkspaceAction({ userId:user?.id, workspaceId: selectedWorkspaceId }));
+      }
+    }
+  }, [selectedWorkspaceId, dispatch]);
 
 
   const getAllNotificationsFn = async () => {

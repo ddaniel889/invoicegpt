@@ -14,7 +14,7 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 
 import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
@@ -60,7 +60,11 @@ import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
+
 import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
+
+import { usePermissions } from "../../../../utils/usePermissions";
+
 
 
 
@@ -81,7 +85,29 @@ const HomeExplorer = ({
     const dispatch = useDispatch();
 
     const { workspaceSelected } = useSelector((state) => state.workspace);
-
+    const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
+        (state) => ({
+          currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+          currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+          loadingUserInfo: state.workspace.loadingUserInfo,
+          errorUserInfo: state.workspace.errorUserInfo,
+        }),
+        shallowEqual
+      );
+      
+    // Usar el custom hook para los permisos
+    const { 
+        shouldShowWorkflows, 
+        shouldShowBots, 
+        shouldShowConversations, 
+        shouldShowTables,
+        canCreateWorkflows,
+        canCreateBots,
+        canCreateConversations,
+        canCreateTables,
+        permissionsUserInWorkspace 
+    } = usePermissions();
+    
     const {
         user,
         tablesSidebar,
@@ -99,6 +125,69 @@ const HomeExplorer = ({
     useEffect(() => {
         setTables(ordered)
     }, [tablesSidebar])
+
+    // useEffect para actualizar menuSections, menuPoints y menuTables cuando cambien los permisos
+    useEffect(() => {
+        setMenuSections(prevSections => 
+            prevSections.map(section => {
+                if (section.name === t('Workflows')) {
+                    return {
+                        ...section,
+                        disabled: !shouldShowWorkflows()
+                    };
+                }
+                if (section.name === t('bots')) {
+                    return {
+                        ...section,
+                        disabled: !shouldShowBots()
+                    };
+                }
+                if (section.name === t('conversations')) {
+                    return {
+                        ...section,
+                        disabled: !shouldShowConversations()
+                    };
+                }
+                return section;
+            })
+        );
+        
+        setMenuPoints(prevPoints => 
+            prevPoints.map(point => {
+                if (point.name === t('newWorkflow')) {
+                    return {
+                        ...point,
+                        disabled: !canCreateWorkflows() // Necesita permisos de editar para crear
+                    };
+                }
+                if (point.name === t('newTable')) {
+                    return {
+                        ...point,
+                        disabled: !canCreateTables() // Necesita permisos de editar para crear
+                    };
+                }
+                if (point.name === t('newChat')) {
+                    return {
+                        ...point,
+                        disabled: !canCreateConversations() // Necesita permisos de editar para crear
+                    };
+                }
+                return point;
+            })
+        );
+
+        setMenuTables(prevTables => 
+            prevTables.map(table => {
+                if (table.name === t('tables')) {
+                    return {
+                        ...table,
+                        disabled: !shouldShowTables() // Solo necesita ver para mostrar la sección
+                    };
+                }
+                return table;
+            })
+        );
+    }, [permissionsUserInWorkspace, t]);
 
 
     let isExpanded = isOpen;
@@ -125,22 +214,23 @@ const HomeExplorer = ({
             setIsOpen(true);
             setActiveFileExplore(false);
             navigate("/admin/chats");
-        }
-    }
-
-    , {
+        },
+        disabled: false // Se actualizará en el useEffect
+    }, {
         name: t('Workflows'),
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
             navigate("/admin/accounts");
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('bots'),
         icon: <IconBots />,
         action: () => {
             dispatch(setShowModal('selectAgent'));
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('docs'),
         label: "Documentos",
@@ -166,6 +256,7 @@ const HomeExplorer = ({
         })()
     }
 ])
+const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
 
     const [menuPoints, setMenuPoints] = useState([{
         name: t('newDocument'),
@@ -184,75 +275,50 @@ const HomeExplorer = ({
         name: t('more'),
         icon: <IconMore />,
         action: () => {
-
-            setMenuPoints(prevMenuPoints => {
-                const arr = prevMenuPoints.filter(item => item.disabled == false);
-
-                if (arr.length == 0) {
-                    return [
-                        prevMenuPoints[0],
-                        prevMenuPoints[1],
-                        prevMenuPoints[2],
-                        ...prevMenuPoints.slice(3).map(item => ({
-                            ...item,
-                            disabled: false
-                        }))
-                    ];
-                } else {
-                    return [
-                        prevMenuPoints[0],
-                        prevMenuPoints[1],
-                        prevMenuPoints[2],
-                        ...prevMenuPoints.slice(3).map(item => ({
-                            ...item,
-                            disabled: true
-                        }))
-                    ];
-                }
-            });
+            setShowMoreMenuPoints(prev => !prev);
         }
     }, {
         name: t('newTable'),
         icon: <IconAddTable />,
-        disabled: true,
         action: () => {
             navigate("/admin/tables");
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('newFolder'),
         icon: <IconAddFolder />,
-        disabled: true,
+        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('createFolder'));
         }
     }, {
         name: t('newContact'),
         icon: <IconAddContact />,
-        disabled: true,
+        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('newContact'));
         }
     }, {
         name: t('newAsset'),
         icon: <IconAddAsset />,
-        disabled: true,
+        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('newAsset'));
         }
     }, {
         name: t('newChat'),
         icon: <IconAddChat />,
-        disabled: true,
         action: () => {
             navigate("/admin/chats");
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('newWorkflow'),
         icon: <IconAddWorkflow className={styles.noFill} />,
-        disabled: true,
         action: () => {
             dispatch(setShowModal('automate'));
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }
 ])
     const tablePagination = 5
@@ -278,10 +344,11 @@ const HomeExplorer = ({
         icon: <TableIconDefault className={styles.iconTable} />,
         action: () => {
             navigate("/admin/tables");
-        }
-    },
+        },
+        disabled: false // Se actualizará en el useEffect
+    }])
 
-    ])
+    // Estado para controlar qué elementos mostrar en menuPoints
 
     const [menuMore, setMenuMore] = useState([{
         name: t('explorerCommunity'),
@@ -439,17 +506,28 @@ const HomeExplorer = ({
                         </div>
                     ))}
                 </div>
-                <div className={styles.menuSections}>
-                    {menuPoints.map((item) => (
+                                <div className={styles.menuSections}>
+                    {menuPoints.filter(item => {
+                        // Siempre mostrar los primeros 3 elementos (newDocument, uploadFile, more)
+                        if (menuPoints.indexOf(item) < 3) {
+                            return !item.disabled;
+                        }
+                        // Para los elementos después del índice 2, verificar permisos solo para newTable, newChat y newWorkflow
+                        if (showMoreMenuPoints) {
+                            if (item.name === t('newTable') || item.name === t('newChat') || item.name === t('newWorkflow')) {
+                                return !item.disabled; // Solo mostrar si no está deshabilitado por permisos
+                            } else {
+                                return true; // Mostrar siempre los otros elementos (newFolder, newContact, newAsset)
+                            }
+                        }
+                        return false; // No mostrar nada si showMoreMenuPoints es false
+                    }).map((item) => (
                         <div
                             key={item.name}
                             className={styles.menuItem}
                             onClick={() => {
                                 item.action()
                                 handleSidebarClose && handleSidebarClose()
-                            }}
-                            style={{
-                                display: item.disabled ? "none" : "flex"
                             }}
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
@@ -464,60 +542,9 @@ const HomeExplorer = ({
                         </div>
                     ))}
                 </div>
-                <div className={styles.menuSections}>
-                    {menuTables.map((item) => (
-                        <div
-                            key={item.name}
-                            className={styles.menuItem}
-                            onClick={() => {
-                                item.action()
-                                handleSidebarClose && handleSidebarClose()
-                            }}
-                            style={{
-                                display: item.disabled ? "none" : "flex"
-                            }}
-                            onMouseEnter={(e) => isHover(e, item.name)}
-                            onMouseLeave={(e) => isHover(null)}
-                        >
-                            <div className={styles.menuItemIcon} style={{ color: item.color }} >
-                                {item.icon}
-                            </div>
-                            <span>{item.name}</span>
-                            {item.label && (
-                                <label>{item.label}</label>
-                            )}
-                        </div>
-                    ))}
-
-                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                        <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
-                            <ul>
-
-                                {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
-                                    <SortableItem
-                                        key={table._id}
-                                        parameter={table}
-                                        tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
-                                        index={index}
-                                        action={() => {
-                                            navigate(`/admin/tables/${table._id}`)
-                                            handleSidebarClose && handleSidebarClose()
-                                        }}
-                                        father={'homeExplorerTable'}
-                                        TruncatedText={TruncatedText}
-                                        typeIcons={typeIcons}
-                                        isOpen={isOpen}
-                                        isHover={isHover}
-                                    />
-                                ))}
-                            </ul>
-                        </SortableContext>
-                    </DndContext>
-
-
-
-                    {menuTable > 0 &&
-                        (less.map((item) => (
+                                {shouldShowTables() && (
+                    <div className={styles.menuSections}>
+                        {menuTables.filter(item => !item.disabled).map((item) => (
                             <div
                                 key={item.name}
                                 className={styles.menuItem}
@@ -525,37 +552,10 @@ const HomeExplorer = ({
                                     item.action()
                                     handleSidebarClose && handleSidebarClose()
                                 }}
-                                style={{
-                                    display: item.disabled ? "none" : "flex"
-                                }}
                                 onMouseEnter={(e) => isHover(e, item.name)}
                                 onMouseLeave={(e) => isHover(null)}
                             >
-                                <div className={styles.menuItemIcon}>
-                                    <p style={{ fontSize: "40px" }}>-</p>
-                                </div>
-                                <span>{item.name}</span>
-                                {item.label && (
-                                    <label>{item.label}</label>
-                                )}
-                            </div>
-                        )))}
-                    {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
-                        (more.map((item) => (
-                            <div
-                                key={item.name}
-                                className={styles.menuItem}
-                                onClick={() => {
-                                    item.action()
-                                    handleSidebarClose && handleSidebarClose()
-                                }}
-                                style={{
-                                    display: item.disabled ? "none" : "flex"
-                                }}
-                                onMouseEnter={(e) => isHover(e, item.name)}
-                                onMouseLeave={(e) => isHover(null)}
-                            >
-                                <div className={styles.menuItemIcon}>
+                                <div className={styles.menuItemIcon} style={{ color: item.color }} >
                                     {item.icon}
                                 </div>
                                 <span>{item.name}</span>
@@ -563,6 +563,151 @@ const HomeExplorer = ({
                                     <label>{item.label}</label>
                                 )}
                             </div>
+                        ))}
+
+                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                            <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+                                <ul>
+
+                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
+                                        <SortableItem
+                                            key={table._id}
+                                            parameter={table}
+                                            tableData={tableDataMap[table._id]?.filter(tab=> tab.main == true)[0] || {}}
+                                            index={index}
+                                            action={() => {
+                                                navigate(`/admin/tables/${table._id}`)
+                                                handleSidebarClose && handleSidebarClose()
+                                            }}
+                                            father={'homeExplorerTable'}
+                                            TruncatedText={TruncatedText}
+                                            typeIcons={typeIcons}
+                                            isOpen={isOpen}
+                                            isHover={isHover}
+                                        />
+                                    ))}
+                                </ul>
+                            </SortableContext>
+                        </DndContext>
+
+
+
+                        {menuTable > 0 &&
+                            (less.map((item) => (
+                                <div
+                                    key={item.name}
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }}
+                                    style={{
+                                        display: item.disabled ? "none" : "flex"
+                                    }}
+                                    onMouseEnter={(e) => isHover(e, item.name)}
+                                    onMouseLeave={(e) => isHover(null)}
+                                >
+                                    <div className={styles.menuItemIcon}>
+                                        <p style={{ fontSize: "40px" }}>-</p>
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </div>
+                            )))}
+                        {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
+                            (more.map((item) => (
+                                <div
+                                    key={item.name}
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }}
+                                    style={{
+                                        display: item.disabled ? "none" : "flex"
+                                    }}
+                                    onMouseEnter={(e) => isHover(e, item.name)}
+                                    onMouseLeave={(e) => isHover(null)}
+                                >
+                                    <div className={styles.menuItemIcon}>
+                                        {item.icon}
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </div>
+                            )))}
+                                                {canCreateTables() && (
+                            <div
+                            className={styles.menuItem}
+                                onMouseEnter={(e) => {
+                                    clearTimeout(timeoutRef.current)
+                                    dispatch(setShowModal({
+                                        name: "add",
+                                        x: 52,
+                                        y: e.target.getBoundingClientRect().y - 360
+                                    }))
+                                }}
+                                onMouseLeave={() => {
+                                    timeoutRef.current = setTimeout(() => {
+                                        dispatch(setShowModal(null))
+                                    }, 3000)
+                                }}
+                                onClick={async () => {
+                                          await dispatch(
+                                            createTable({ headers:   [
+                                                {
+                                                  "title": "parameter 1",
+                                                  "key": "parameter 1",
+                                                  "label": "parameter 1",
+                                                  "type": "",
+                                                  "selected": false,
+                                                  "editing": false
+                                                }
+                                              ],
+                                               name: "newTable",
+                                                type: "blank", 
+                                                color: "#black", 
+                                                selectedTags: [],
+                                                 userEmail: user.email, 
+                                                  activateAlerts: false,
+                                                  accessPermitType: "public",
+                                                  selectedColumnOption: "none",
+                                                  tags: [] })
+                                          );
+                                          let tables = [];
+                                         
+                                          const res = await dispatch(getTables());
+                                          if (res.payload?.tables) {
+                                            tables = res.payload.tables;
+                                          }
+                                         
+                                            if (tables.length > 0) {
+                                              for (let table of tables) {
+                                                await dispatch(
+                                                  getTableDataFiltered({
+                                                    tableId: table._id,
+                                                  })
+                                                );
+                                              }
+                                            }
+                                            await dispatch(getTablesWithCounts())
+                                }}
+                            >
+                                <div className={styles.menuItemIcon}>
+                                    <TableIconAdd />
+                                </div>
+                                <span>
+                                    Nueva tabla
+                                </span>
+                                <label>
+                                    AI ASK
+                                </label>
+                            </div>
+
                         )))}
                     <div
                     className={styles.menuItem}
@@ -627,8 +772,9 @@ const HomeExplorer = ({
                         <label>
                             AI ASK
                         </label>
+
                     </div>
-                </div>
+                )}
 
                 
                 <div className={styles.menuSections}>

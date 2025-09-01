@@ -42,6 +42,8 @@ import { setAutomateSelected } from "../../../../slices/automateSlices";
 import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { Background } from "reactflow";
+import { usePermissions } from "../../../../utils/usePermissions";
+import DontHavePermissions from "../DontHavePermissions/DontHavePermissions";
 
 const Automate = ({
   close,
@@ -300,6 +302,14 @@ const Automate = ({
   const handleIniAutomate = () => {
     setShowIniAutomate(false);
   };
+
+  const { shouldShowWorkflows } = usePermissions();
+
+  if (!shouldShowWorkflows()) {
+    return (
+     <DontHavePermissions text={t("noWorkflowPermissions")} description={t("contactAdminForAccess")} />
+    )
+  }
 
   return (
     <>
