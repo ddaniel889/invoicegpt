@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/contactsSlices";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
+import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
+import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
@@ -117,15 +119,16 @@ const ModalTemplate = ({
               }}
               headerStyle={{ padding: type === "popup" ?"4px 6px" : "8px 12px" }}
             >
-              <ArrowDown />
+              <ArrowDown /> 
             </Button>
             {type !== "popup" && 
+            <div className={styles.modalTemplateInfoTitle}>
             <h3>
             {newContact ? t('new') : t('update')} {text}
-            </h3>}
+            </h3> <PencilIcon className={styles.pencilIcon} /> </div>}
           </div>
           <div className={styles.buttonContainer} >
-            {(!newContact && assets) && (
+            {/* {(!newContact && assets) && (
              type !== "popup" &&  <>
                 <Button
                   type={"white"}
@@ -137,7 +140,7 @@ const ModalTemplate = ({
                 </Button>
 
               </>
-            )}
+            )} */}
 {type !== "popup" && bill ? (
 <>
 <Button type="white" action={saveDraft}>
@@ -156,16 +159,16 @@ type !== "popup" &&
               {t('cancel')}
             </Button>
             )}
-            {(!newContact && assets) && (
+            {/* {(!newContact && assets) && (
             type !== "popup" &&   <>
             
                 <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
               </>
-            )}
+            )} */}
          {!bill && (
          
            type !== "popup" &&  <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
-             { newContact ? t('save') : t('update')}
+             { newContact ? <div className={styles.saveIconContainer}> <SaveIcon /> {t('save')}</div> : <div className={styles.saveIconContainer}> <SaveIcon /> {t('update')}</div>}
            </Button>
          )}
  

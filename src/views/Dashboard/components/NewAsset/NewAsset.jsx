@@ -14,6 +14,11 @@ import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-docu
 import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
 import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
+import { ReactComponent as AcceptedIcon } from "../../assets/acceptedIcon.svg";
+import { ReactComponent as StripePaidIcon } from "../../assets/stripePaidIcon.svg";
+import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
+import optionDots from "../../assets/optionDots.svg";
+
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { getOneContact } from "../../../../actions/contacts";
 import { useDispatch, useSelector } from "react-redux";
@@ -216,12 +221,25 @@ const NewProduct = ({
   const { tableView } = useSelector(state => state.user)
   const assetRef = useRef(null)
   const financialRef = useRef(null)
+  const productsOrServicesRelatedRef = useRef(null)
+  const documentsAssociatedRef = useRef(null)
   const complementaryRef = useRef(null)
   const parameterAssetRef = useRef(null)
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
   const [parametersGlobals, setParametersGlobals] = useState([])
   const [dropdownTable, setDropdownTable] = useState(null)
   const [tableSelected, setTableSelected] = useState([])
+  const [searchTerm2, setSearchTerm2] = useState("")
+  const [searchTerm3, setSearchTerm3] = useState("")
+  const [searchTerm4, setSearchTerm4] = useState("")
+  const searchTermRef2 = useRef(null)
+  const searchTermRef3 = useRef(null)
+  const searchTermRef4 = useRef(null)
+  const searchTermRef = useRef(null)
+  const dynamicTableRef2 = useRef(null)
+  const inputCheckboxRef = useRef(null)
+  const popupButtonRef = useRef([]);
+
 
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
@@ -893,6 +911,339 @@ const NewProduct = ({
       </tr>
     );
   };
+
+
+  const renderRowproductsOrServicesRelated = (row, index) => {
+    const isEditing = selectedInsumo === row.id;
+
+
+
+    return (
+      <tr key={row.id} className={styles.productsOrServicesRelatedContainer}>
+        <td className={styles.productsOrServicesRelatedFirstRow}>
+          <div className={styles.infoInsumo}>
+            <img src={row.img || iconImageDefaultProdOrServ} alt="" />
+            <div>
+              {isEditing ? (
+                <>
+                  <input
+                    type="text"
+                    value={row.name}
+                    onChange={(e) => handleChangeInsumo(row.id, "name", e.target.value)}
+                    placeholder={t("article")}
+                  />
+                  <input
+                    type="text"
+                    value={row.description}
+                    onChange={(e) => handleChangeInsumo(row.id, "description", e.target.value)}
+                    placeholder={t("description")}
+                  />
+                </>
+              ) : (
+                <>
+                  <p>{row.name || t("article")}</p>
+                  <span>{row.description || t("description")}</span>
+                </>
+              )}
+            </div>
+          </div>
+        </td>
+        <td>
+          {isEditing ? (
+            <input
+              type="text"
+              value={row.type}
+              onChange={(e) => handleChangeInsumo(row.id, "type", e.target.value)}
+            />
+          ) : (
+            row.type
+          )}
+        </td>
+
+        <td>
+          {isEditing ? (
+            <input
+              type="number"
+              value={row.unitPrice}
+              onChange={(e) => handleChangeInsumo(row.id, "unitPrice", e.target.value)}
+            />
+          ) : (
+           ( row.unitPrice || "00,00") + " EUR"
+          )}
+        </td>
+
+        <td>
+          {isEditing ? (
+            <input
+              type="text"
+              value={row.sku}
+              onChange={(e) => handleChangeInsumo(row.id, "sku", e.target.value)}
+            />
+          ) : (
+            row.sku
+          )}
+        </td>
+
+        <td>
+          {isEditing ? (
+            <input
+              type="number"
+              value={row.tax}
+              onChange={(e) => handleChangeInsumo(row.id, "tax", e.target.value)}
+            />
+          ) : (
+            `${row.tax}%`
+          )}
+        </td>
+
+        <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
+          <div className={styles.btnInsumoinfo}>
+            <div className={styles.editBtn}>
+              <Button
+                type="button"
+                action={() =>
+                  setSelectedInsumo((prev) => (prev === row.id ? "" : row.id))
+                }
+              >
+                <Pencil />
+              </Button>
+            </div>
+            <DeleteButton action={() => handleDeleteInsumo(row.id)} />
+          </div>
+        </td>
+      </tr>
+    );
+  };
+
+
+  const renderRowdocumentsAssociated = (row, index, onSelect, orderedColumns, tableId, tableType, columns) => {
+    const isEditing = selectedInsumo === row.id;
+
+
+
+    return (
+      <tr key={row.id} >
+        <td className={styles.tdCheckBoxDocument}
+        style={{
+          position:
+            selectedRowIndex === index &&
+            currentTableId === tableId &&
+            "static",
+        }}
+      >
+        <div className={`${styles.optionsTd} ${styles.CheckBoxDocumentContent}`}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              ref={inputCheckboxRef}
+              type="checkbox"
+              name="contactSelected"
+              onChange={() => {}}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              // checked={contactSelected?.[tableId]?.includes(row._id)}
+            />
+            <div
+              className={styles.inputContainerCheckDocument}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectContact(index, row, tableId);
+                setAllAssetsInfo((prevState) => {
+                  const exists = prevState.some(
+                    (asset) => asset._id === row._id
+                  );
+
+                  if (exists) {
+                    return prevState.filter((asset) => asset._id !== row._id);
+                  } else {
+                    return [...prevState, row];
+                  }
+                });
+              }}
+            ></div>
+          </div>
+
+          <div className={styles.editCheckDocument}>
+            <div
+              ref={(el) => {
+                if (!popupButtonRef.current[tableId]) {
+                  popupButtonRef.current[tableId] = {};
+                }
+                return (popupButtonRef.current[tableId][index] = el);
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleActions(index, row, tableId);
+              }}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} alt="options" />
+            </div>
+          </div>
+        </div>
+        {selectedRowIndex === index && currentTableId === tableId && (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[tableId]?.[
+                    index
+                  ]?.getBoundingClientRect().bottom +
+                    200 >
+                  window.innerHeight
+                    ? popupButtonRef.current[tableId]?.[
+                        index
+                      ]?.getBoundingClientRect().top -
+                      180 -
+                      popupButtonRef.current[tableId]?.[index]?.offsetHeight
+                    : popupButtonRef.current[tableId]?.[
+                        index
+                      ]?.getBoundingClientRect().top +
+                      popupButtonRef.current[tableId]?.[index]?.offsetHeight,
+                left: popupButtonRef.current[tableId]?.[
+                  index
+                ]?.getBoundingClientRect().left,
+              }}
+              close={setSelectedRowIndex}
+              options={[
+                {
+                  label: t("edit"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    setSelectedRowIndex(null);
+                    dispatch(setAsset(row));
+                    dispatch(
+                      setPaginationSlice({ limitSlice: limit, pageSlice: page })
+                    );
+                    dispatch(setContactTableId(tableId));
+                    dispatch(setFatherNewAsset("tables"));
+                    navigate(`/admin/assets/${row._id}`, {
+                      state: { backgroundLocation: location },
+                    });
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDelete(tableId, row._id);
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: `${t("share")}`,
+                  onClick: (e) => onShareAssetLink(e, row._id),
+                },
+                {
+                  label: `${t("talkToAI")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    talkToAi();
+                    setSelectedRowIndex(null);
+                    setTalkToAIAssetInfo(row);
+                  },
+                },
+                {
+                  label: `${t("double")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDoubleAsset(tableId, columns, row, "assets");
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
+      </td>
+      {orderedColumns.map(({ key, createdAt }, index) => {
+        const value =
+          key === "document" ? (
+            <div className={styles.tdDocument}>
+              <div className={styles.firstRow}>
+              <IconDocument/>
+              <p> {row.document}</p>
+              </div>
+              <Button
+              headerStyle={{
+                color:"white",
+                padding:"4px",
+                fontSize:"10px",
+              }}
+                action={() => console.log(row)}
+              >
+                {t("approved")}
+              </Button>
+            </div>
+          ) : key === "createdAt" ? (
+            row.createdAt ? (
+              formatAgoDate({ dateString: row.createdAt, t })
+            ) : (
+              ""
+            )
+          ) : key === "contact" ? (
+           <div className={styles.tdContact}>
+            <img onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = ImageEmpty;
+            }} src={row?.contact?.img || ImageEmpty} alt="" />
+            <div className={styles.contactInfo}>
+            <p className={styles.contactName}>{row?.contact?.name}</p>
+            <p>{row?.contact?.email}</p>
+            <p>{row?.contact?.address}</p>
+            </div>
+           </div>
+          ) : key === "priceMax" || key === "priceMin" || key === "priceMedium" ? (
+            <>
+              {row[key] || "00,00"} {""} {user?.currency || "EUR"}
+            </>
+          ) : key === "tax" ? (
+            <>{row?.tax ? `Si, ${row?.tax} %` : "No"} </>
+          ) : key === "state" ? (
+            <div className={styles.tdStateContainer}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <div className={styles.pointStateIcon}> </div>
+          {row.state === "paid" ? <StripePaidIcon/> : <AcceptedIcon/>}
+          <p>{t(row.state)}</p>
+            </div>
+          ) : key === "items" ? (
+            <div className={styles.actions}>
+              {" "}
+              <div className={styles.transacciones}>
+                <a
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/admin/panel/${row._id}`);
+                  }}
+                  href="#"
+                >
+                  {t("seeArticles")}
+                </a>
+                <span>(2.345)</span>
+              </div>{" "}
+            </div>
+          ) : (
+            key.split(".").reduce((acc, part) => acc?.[part], row) || ""
+          );
+
+        return (
+          <td
+            key={key}
+          >
+            {value}
+          </td>
+        );
+      })}
+      </tr>
+    );
+  };
+
   const renderRowSubstitute = (row, index) => {
     const isEditing = selectedSubtitute === row.id;
 
@@ -1311,6 +1662,8 @@ const NewProduct = ({
                 father={'asset'}
                 assetRef={assetRef}
                 financialRef={financialRef}
+                productsOrServicesRelatedRef={productsOrServicesRelatedRef}
+                documentsAssociatedRef={documentsAssociatedRef}
                 complementaryRef={complementaryRef}
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
@@ -1962,7 +2315,7 @@ const NewProduct = ({
                   </div>
                 </div>
 
-                <div className={styles.sectionContact} style={customStyleSectionContact}>
+                <div ref={productsOrServicesRelatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <div className={styles.headerRow}>
                   <h5 id="productsOrServicesRelated">{t("productsOrServicesRelated")}</h5>
                   <div className={styles.headerContent}>
@@ -1971,13 +2324,60 @@ const NewProduct = ({
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
                     placeholder={t("searchForAssetsRelated")}
-
+                    ref={searchTermRef}
                   />
                             
                   <Button headerStyle={{
-                    borderRadius: "3.2px",
+                    borderRadius: "50px",
                   }} type="white" action={() => {}}>{t("addAssetRelated")}</Button>
                    </div>
+                  </div>
+                  <div className={styles.searchContainer}>
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm2}
+                    setSearchTerm={setSearchTerm2}
+                    slash={true}
+                    ref={searchTermRef2}
+                    
+                  />
+                  </div>
+
+                  <div className={styles.infoLabelIdentification}>
+
+                    <DynamicTable
+                      columns={[
+                        { label: t("nameOrDescription"), key: "nameOrDescription" },
+                        { label: t("type"), key: "type" },
+                        { label: t('price(PVP)'), key: "price(PVP)" },
+                        { label: t('codeUUiD/SKU'), key: "codeUUiD/SKU" },
+                        { label: t('tax'), key: "tax" },
+                        { label: t(' '), key: "actions" },
+                      ]}
+                      ref={dynamicTableRef}
+                      data={[
+                        {
+                            id: 1,
+                            name: "Artículo 1",
+                            description: "Descripcion",
+                            type: "Insumo",
+                            "unitPrice": 0.00,
+                            "sku": "0000000",
+                            tax: 21,
+                          },
+                          {
+                            id: 2,
+                            name: "Artículo 2",
+                            description: "Descripcion",
+                            type: "Suplente",
+                            "unitPrice": 0.00,
+                            "sku": "0000001",
+                            tax: 10,
+                          },
+                      ]}
+                      renderRow={renderRowproductsOrServicesRelated}
+                      hideCheckbox={true}
+                      hideBorder={true}
+                    />
                   </div>
                   {/* <div className={styles.infoLabelIdentification}>
                     <div className={styles.inputContainer}>
@@ -2026,6 +2426,102 @@ const NewProduct = ({
                       {t("addInsumo")}
                     </Button>
                   </div> */}
+                </div>
+
+                <div ref={documentsAssociatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                  <div className={styles.headerRow}>
+                  <h5 id="productsOrServicesRelated">{t("documentsAssociated")}</h5>
+                  <div className={styles.headerContent}>
+                  <input type="text" placeholder={t("productsOrServicesRelatedDescription")} />
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm3}
+                    setSearchTerm={setSearchTerm3}
+                    placeholder={t("searchForAssetsRelated")}
+                    ref={searchTermRef3}
+                  />
+                            
+                  <Button headerStyle={{
+                    borderRadius: "50px",
+                  }} type="white" action={() => {}}>{t("addAssetRelated")}</Button>
+                   </div>
+                  </div>
+                  <div className={styles.searchContainer}>
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm4}
+                    setSearchTerm={setSearchTerm4}
+                    slash={true}
+                    ref={searchTermRef4}
+                    
+                  />
+                  </div>
+
+                  <div className={styles.infoLabelIdentification}>
+
+                    <DynamicTable
+                      documentAssociated={true}                    
+                      columns={[
+
+                        { label: t("document"), key: "document" },
+                        { label: t("contact"), key: "contact" },
+                        { label: t('date'), key: "date" },
+                        { label: t('category'), key: "category" },
+                        { label: t('quantity'), key: "quantity" },
+                        { label: t('generated'), key: "generated" },
+                        { label: t('priceMax'), key: "priceMax" },
+                        { label: t('priceMin'), key: "priceMin" },
+                        { label: t('priceMedium'), key: "priceMedium" },
+                        { label: t('tax'), key: "tax" },
+                        { label: t('state'), key: "state" },
+
+
+                      ]}
+                      ref={dynamicTableRef2}
+                      data={[
+                        {
+                            id: 1,
+                            document: "T001",
+                            contact: {
+                              img: "img",
+                              name: "Aythen",
+                              email: "email",
+                              address: "address",
+                            },
+                            date: //dame el formate de un createdAt
+                            // "2025-01-01T00:00:00.000Z",
+                            // 01/01/2025
+                            new Date("2025-01-01T00:00:00.000Z").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                            category:"suplemento",
+                            quantity: 1,
+                            generated: "10%",
+                            priceMax: 0.00,
+                            priceMin: 0.00,
+                            priceMedium: 0.00,
+                            tax: 21,
+                            state: "paid",
+                          },
+                          {
+                            id: 2,
+                            document: "T001",
+                            contact: {
+                              img: "",
+                              name: "Aythen",
+                              email: "email",
+                              address: "address",
+                            },
+                            date: new Date("2025-01-01T00:00:00.000Z").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                            category: "suplemento",
+                            quantity: 1,
+                            generated: "10%",
+                            priceMax: 0.00,
+                            priceMin: 0.00,
+                            priceMedium: 0.00,
+                            tax: "",
+                            state: "accepted",
+                          },
+                      ]}
+                      renderRow={renderRowdocumentsAssociated}
+                    />
+                  </div>
                 </div>
 
                 {/* <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>

@@ -53,6 +53,8 @@ const ColumnHeader = ({ column,
   setWidthColumn,
 
   tableType,
+  hideBorder,
+  documentAssociated,
   recient }) => {
 
   const { attributes, listeners, setNodeRef, transform, transition } =
@@ -197,18 +199,18 @@ const ColumnHeader = ({ column,
       ref={setNodeRef}
       style={{
         ...style,
-        width: columnWidths[column.key] || "100px",
+        width:  columnWidths[column.key] || column.key == "nameOrDescription" ? "180px": documentAssociated ? "120px" : "100px",
         position: "relative", 
         background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" :  "transparent"
       }}
 
       onClick={() => onClick(column.key)}
     >
-      <div className={styles.columnTitle}>
+      <div className={`${styles.columnTitle} ${hideBorder && styles.littleFont} ${documentAssociated && styles.documentAssociated}`}>
         <span >
-          {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs" ||  tableId ) &&
+          {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs" ||  tableId || documentAssociated) &&
             <button style={{ padding: "0px" }} {...attributes} {...listeners}>
-              <GrabIcon width={8} height={12} className={styles.icon} {...attributes} {...listeners} />
+              <GrabIcon width={documentAssociated ? 10 : 8} height={documentAssociated ? 15 : 12} className={styles.icon} {...attributes} {...listeners} />
             </button>}
           {column.type && <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>}{t(label)}{" "}
         </span>

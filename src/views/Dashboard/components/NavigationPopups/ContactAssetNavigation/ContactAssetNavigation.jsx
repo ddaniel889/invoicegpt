@@ -27,12 +27,14 @@ import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg
 import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
+import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
+import { ReactComponent as AddAssetIcon } from "../../../assets/addAssetIcon.svg";
 import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import { ReactComponent as CharacterParamIcon } from "../../../assets/CharacterParamIcon.svg";
@@ -103,6 +105,8 @@ const ContactAssetNavigation = ({
   contactRef,
   assetRef,
   financialRef,
+  productsOrServicesRelatedRef,
+  documentsAssociatedRef,
   complementaryRef,
   parameterAssetRef,
   contactId,
@@ -115,7 +119,8 @@ const ContactAssetNavigation = ({
   setShowDeleteTableModalParameterPopup,
   setCurrentParameter,
   reloadVariable,
-  setReloadVariable
+  setReloadVariable,
+  setSelectedTags
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -261,8 +266,13 @@ const ContactAssetNavigation = ({
   const assetItems = [
     { id: "assetIdentification", label: t('assetIdentification'), Icon: ContactIdentification, ref: assetRef },
     { id: "financialInformation", label: t('financialInformation'), Icon: BillingDetailIcon, ref: financialRef },
-    { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute, ref: complementaryRef },
-    { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref: parameterAssetRef },
+    { id: "inputs", label: t('inputs'), Icon: AddAssetIcon, },
+    { id: "substitutes", label: t('substitutes'), Icon: AddAssetIcon,  },
+    { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
+    { id: "productsOrServicesRelated", label: t('productsOrServicesRelated'), Icon: BillingDetailIcon, ref: productsOrServicesRelatedRef },
+    { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
+    // { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute, ref: complementaryRef },
+    // { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref: parameterAssetRef },
   ];
 
   const addParameter = () => {
@@ -828,7 +838,9 @@ const ContactAssetNavigation = ({
         customStyle={{
           width: "150px",
           height: "150px",
-          borderRadius: typeContainer === "popup" && father === "asset" && "8px"
+          borderRadius: father === "asset" && "8px" ,
+
+          marginTop: typeContainer !== "popup" && "60px"
         }}
       />
       <div className={styles.dataInfo}>
@@ -851,7 +863,15 @@ const ContactAssetNavigation = ({
             {tag.name}
             <span
               style={{ color: tag.color }}
-              onClick={() => console.log("")}
+              onClick={() => {setParameters((prev) => ({
+                ...prev,
+                selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
+              }))
+            
+              setSelectedTags((prev) => prev.filter(t => t.id !== tag.id))
+            }
+            
+            }
               className={styles.x}
             >
               x
@@ -943,7 +963,7 @@ const ContactAssetNavigation = ({
 
         </div>
       )}
-      {typeContainer !== "popup" &&
+      {/* {typeContainer !== "popup" &&
 
         <SearchIconWithIcon>
           <>
@@ -957,7 +977,7 @@ const ContactAssetNavigation = ({
 
           </>
         </SearchIconWithIcon>
-      }
+      } */}
 
 
 
@@ -967,6 +987,12 @@ const ContactAssetNavigation = ({
           typeContainer={typeContainer}
           father={father}
         />
+      </div>
+
+      <div className={styles.deleteAssetContainer}>
+        <DeleteButton
+          action={() => handleDelete()}
+        /> {t('delete')}
       </div>
 
       {
@@ -1031,10 +1057,11 @@ const ContactAssetNavigation = ({
           onClickIconRight={() => setIsFilterOpen(true)}
           placeholder={t("searchAutomations")}
           stylesComponent={{ padding: "0" }}
+          slash={true}
         >
 
 
-          <>
+          {/* <>
             <FilterIcon1InExplore />
             <div onClick={() => searchInputRef.current.focus()}
               style={{ marginLeft: "7px" }}
@@ -1043,48 +1070,11 @@ const ContactAssetNavigation = ({
               <img src={k} alt="kIcon" />
             </div>
 
-          </>
+          </> */}
         </SearchIconWithIcon>
       </div>
 
-      <div style={{ pointerEvents: "auto", display: "flex", gap: "10px" }}>
-        <Button
-          action={addCategory}
-          type="white"
-          headerStyle={{
-            borderRadius: "999px",
-            padding: "4px 8px",
-            width: "100%",
-            fontSize: "10px"
-          }}
-        >
-          {t("addCategory")}
-        </Button>
-
-        <Button
-          action={addParameter}
-          type="white"
-          headerStyle={{
-            borderRadius: "999px",
-            padding: "4px 8px",
-            width: "100%",
-            fontSize: "10px"
-          }}
-        >
-          {t("newParameterLinkeram")}
-        </Button>
-        <Button
-          type="white"
-          headerStyle={{
-            borderRadius: "4px",
-            padding: "8px",
-            width: "50px",
-            fontSize: "10px"
-          }}
-        >
-          <PencilEditIcon style={{ width: "12px", height: "12px" }} />
-        </Button>
-      </div>
+     
 
       <div
         className={styles.parametersContainer}
@@ -1197,6 +1187,45 @@ const ContactAssetNavigation = ({
             </SortableContext>
           </DndContext>
         </div>
+      </div>
+
+      <div style={{ pointerEvents: "auto", display: "flex", gap: "10px" }}>
+        <Button
+          action={addCategory}
+          type="white"
+          headerStyle={{
+            borderRadius: "999px",
+            padding: "8px 8px",
+            width: "100%",
+            fontSize: "10px"
+          }}
+        >
+          {t("addCategory")}
+        </Button>
+
+        <Button
+          action={addParameter}
+          type="white"
+          headerStyle={{
+            borderRadius: "999px",
+            padding: "8px 8px",
+            width: "100%",
+            fontSize: "10px"
+          }}
+        >
+          {t("newParameterLinkeram")}
+        </Button>
+        {/* <Button
+          type="white"
+          headerStyle={{
+            borderRadius: "4px",
+            padding: "8px",
+            width: "50px",
+            fontSize: "10px"
+          }}
+        >
+          <PencilEditIcon style={{ width: "12px", height: "12px" }} />
+        </Button> */}
       </div>
 
 

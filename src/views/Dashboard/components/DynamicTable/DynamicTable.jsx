@@ -43,7 +43,9 @@ import { useParams } from "react-router-dom";
   tableType,
   saveTable,
   typeTable,
-  father
+  father,
+  hideBorder,
+  documentAssociated
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -373,7 +375,9 @@ let orderedColumns = columnOrder.map((key) => {
             width: 'max-content',
             minWidth: '100%',
             maxHeight:father == 'pricing' ? 'fit-content': father == 'tables' ? 'fit-content' : '',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            border: hideBorder && 'none'
+
 
           }}>
         <div className={styles.scrollWrapper} style={{overflow: 'auto'}}>
@@ -383,15 +387,17 @@ let orderedColumns = columnOrder.map((key) => {
            
           }}>
         <thead className={showThead ? styles.theadShowThead : styles.theadHideThead}>
-          <tr style={{
+          <tr style={{ background: hideBorder && '#fafafa'
             }}>
             {!hideCheckbox && (
               <th style={{ 
                 minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
                 minWidth: "40px",
-                padding: "4px 0px 4px 18px", 
+                padding: documentAssociated ? "4px 0px 4px 0px" : "4px 0px 4px 18px", 
                 width: orderedColumns.length <= 2 ? "30px" : "1px", 
-                width: "40px"
+                width: "40px",
+                
+
               }}>
                 <div className={styles.inputWrapperHover}>
                   <input
@@ -409,6 +415,7 @@ let orderedColumns = columnOrder.map((key) => {
             )}
         {orderedColumns.filter(col => !col.hidden).map((col, index) => (
           <ColumnHeader
+          documentAssociated={documentAssociated}
           recient={recient}
           columnWidths={columnWidths}
           setColumnWidths={setColumnWidths}
@@ -423,6 +430,7 @@ let orderedColumns = columnOrder.map((key) => {
             fatherOrder={fatherOrder}
             tableId={tableId}
             tableType={tableType}
+            hideBorder={hideBorder}
             onClick={() => {
               const sortKey =
                 col.key === "id" || col.key === "state"
