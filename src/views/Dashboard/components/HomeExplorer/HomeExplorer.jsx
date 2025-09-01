@@ -708,7 +708,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                                 </label>
                             </div>
 
-                        )))}
+                        )}
                     <div
                     className={styles.menuItem}
                         onMouseEnter={(e) => {
@@ -774,6 +774,7 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                         </label>
 
                     </div>
+                    </div>
                 )}
 
                 
@@ -815,7 +816,6 @@ const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
                     {isHoverPoint?.name || "test"}
                 </div>
             )}
-
 
         </>
     );
