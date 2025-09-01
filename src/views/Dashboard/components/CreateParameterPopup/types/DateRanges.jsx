@@ -22,7 +22,7 @@ const DateRanges = ({
       >
         <div className={styles.dateRanges}>
           <div className={styles.dateContainer}>
-            <CircleLock />
+            <CircleLock style={{color:"#4F5660",fill:"#4F5660"}} />
             <CustomDropdown
               editable={true}
               editing={true}
@@ -41,7 +41,7 @@ const DateRanges = ({
             />
           </div>
           <div className={styles.dateContainer}>
-            <CircleLock />
+            <CircleLock style={{color:"#4F5660",fill:"#4F5660"}} />
             <CustomDropdown
               editable={true}
               editing={true}

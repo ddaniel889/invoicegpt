@@ -430,7 +430,7 @@ const Dashboard = () => {
               <ChatGPTWhiteOutline /> {t('talkToFacturaGpt')}
             </div>
             <div className={styles.timerContainer}>
-              <GrayClock />
+              <GrayClock style={{color:"#4F5660",fill:"#4F5660"}}/>
               <DatePicker order={'first'} setDatePicker={setFirstDatePicker} firstDatePicker={firstDatePicker} secondDatePicker={secondDatePicker} />-
               <DatePicker order={'second'} firstDatePicker={firstDatePicker}
                 secondDatePicker={secondDatePicker} setDatePicker={setSecondDatePicker} />

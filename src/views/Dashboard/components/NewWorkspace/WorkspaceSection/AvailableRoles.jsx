@@ -66,15 +66,29 @@ const hasPermission = (currentValue, permission) => {
   return (currentValue & permissionValue) === permissionValue;
 };
 
-// Función para agregar/quitar un permiso
+// Función para agregar/quitar un permiso con lógica jerárquica
 const togglePermission = (currentValue, permission) => {
   const permissionValue = getPermissionValue(permission);
+  
   if (hasPermission(currentValue, permission)) {
-    // Si ya tiene el permiso, lo quitamos
+    // Si ya tiene el permiso, solo quitamos ese permiso específico
     return currentValue - permissionValue;
   } else {
-    // Si no lo tiene, lo agregamos
-    return currentValue + permissionValue;
+    // Si no lo tiene, aplicamos la lógica jerárquica
+    let newValue = currentValue;
+    
+    if (permission === "borrar") {
+      // Si seleccionamos borrar, agregamos borrar + editar + ver
+      newValue = newValue | getPermissionValue("borrar") | getPermissionValue("editar") | getPermissionValue("ver");
+    } else if (permission === "editar") {
+      // Si seleccionamos editar, agregamos editar + ver
+      newValue = newValue | getPermissionValue("editar") | getPermissionValue("ver");
+    } else if (permission === "ver") {
+      // Si seleccionamos ver, solo agregamos ver
+      newValue = newValue | getPermissionValue("ver");
+    }
+    
+    return newValue;
   }
 };
 
@@ -226,7 +240,8 @@ const AvailableRoles = ({
                 setErrorMessage(null);
 
                 // Los permisos ya están en formato numérico, solo necesitamos convertir los booleanos
-                const permissionCode = `${role.manageAutomations || 0}${role.manageTables || 0}${role.manageBots || 0}${role.manageConversations || 0}${role.restrictions ? 1 : 0}`;
+                const permissionCode = `${role.manageAutomations || 0}${role.manageTables || 0}${role.manageBots || 0}${role.manageConversations || 0}`;
+                // ${role.restrictions ? 1 : 0}
                 
                 const updatedRole = {
                   ...role,

@@ -334,11 +334,13 @@ const navigate= useNavigate()
                               {t("deleteWorkspace")}
                             </div>
                           )}
-                          <div onClick={(e) => {
+                         {(workspace.currentMember?.role.type === 'admin' || workspace.currentMember?.role.type === 'owner' || workspace.currentMember?.role.inviteUsers) && (
+                           <div onClick={(e) => {
                             e.stopPropagation()
                             setWorkspaceData(workspace);
                             setShowInviteToWorkspace(true)
                           }}>{t("inviteToTeam")}</div>
+                         )}
                           <div>{t("editRating")}</div>
                           <div>{t("leaveWorkspace")}</div>
                         </div>

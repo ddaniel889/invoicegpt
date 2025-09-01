@@ -61,7 +61,6 @@ const ColorPicker = ({
           className={styles.colorBox}
           style={{ backgroundColor: tempColor }}
         />
-        {selectedFileKey}
 
         <div className={styles.colorPickerContainer}>
           <SketchPicker

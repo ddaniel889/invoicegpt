@@ -462,11 +462,11 @@ const UsersDashboard = () => {
       </div></td>
 
       <td className={styles.referralCodeCell}>  
-        {row?.referralCode && (
+        {row?.PIN && (
           <Button type="border" action={(e) =>{
             e.stopPropagation()
-            setSearchQuery(row?.referralCode)
-          }}>{row?.referralCode || ''} <IconUpload/></Button>
+            setSearchQuery(row?.PIN)
+          }}>{row?.PIN || ''} <IconUpload/></Button>
         )}</td>
       <td>{row?.email || "-"}</td>
       <PasswordCell password={row?.password} />
@@ -693,6 +693,7 @@ const UsersDashboard = () => {
         <AddAdminModal
           onClose={() => setShowAddAdminModal(false)}
           account={account}
+          getAccounts={fn}
         />
       )}
     </>

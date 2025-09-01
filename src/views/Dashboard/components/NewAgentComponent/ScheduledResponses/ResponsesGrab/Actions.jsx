@@ -4,8 +4,9 @@ import Button from '../../../Button/Button'
 import ActionDropdown from '../../../ActionDropdown/ActionDropdown'
 import { useTranslation } from 'react-i18next'
 import CodeEditor from '../../../CodeEditor/CodeEditor'
+import DeleteButton from '../../../DeleteButton/DeleteButton'
 
-const Actions = ({ response, onUpdateResponse }) => {
+const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) => {
     const [t] = useTranslation("Contacts");
     
     const handleTypeChange = (newType) => {
@@ -177,7 +178,8 @@ const Actions = ({ response, onUpdateResponse }) => {
 
     return (
         <div className={styles.actionsContainer}>
-            <div className={styles.actionsButtonContainer}>
+          <div className={styles.headerActions}>
+          <div className={styles.actionsButtonContainer}>
                 <Button 
                     type={response?.type === 'newChat' ? 'primary' : 'white'}
                     action={() => handleTypeChange('newChat')}
@@ -208,7 +210,9 @@ const Actions = ({ response, onUpdateResponse }) => {
                 > 
                     {t('runWorkflow')}
                 </Button>
-            </div>
+            </div>  
+            
+          </div>
             {renderActionDropdown()}
               {/* <CodeEditor
                 value={response?.code || ""}
@@ -216,20 +220,32 @@ const Actions = ({ response, onUpdateResponse }) => {
                 language="javascript"
                 height="200px"
             /> */}
+          <div className={styles.codeContainer}>
+         <div className={styles.deleteButton}>
+         <DeleteButton
+          
+          action={() => handleRemoveAction(response.id)}
+        />
+         </div>
             <textarea 
                 value={response?.code || ""} 
                 onChange={(e) => handleCodeChange(e.target.value)}
                 // placeholder="Código personalizado..."
                 style={{
                     width: '100%',
-                    minHeight: '100px !important',
                     padding: '8px',
                     border: '1px solid #ccc',
                     borderRadius: '4px',
-                    fontFamily: 'monospace',
+                    fontFamily: 'Inter',
                     fontSize: '12px',
+                    minHeight: '100px',
+                    fieldSizing: 'content',
+                    maxHeight: '500px',
+                    
                 }}
+                disabled={!editing}
             />
+          </div>
             {renderConditonalsButtons()}
         </div>
     )
