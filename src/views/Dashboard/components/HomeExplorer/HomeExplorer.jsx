@@ -61,6 +61,11 @@ import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDa
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
 
+import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
+
+import { usePermissions } from "../../../../utils/usePermissions";
+
+
 
 
 
@@ -80,17 +85,29 @@ const HomeExplorer = ({
     const dispatch = useDispatch();
 
     const { workspaceSelected } = useSelector((state) => state.workspace);
-    const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
+    const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
         (state) => ({
           currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
           currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
           loadingUserInfo: state.workspace.loadingUserInfo,
           errorUserInfo: state.workspace.errorUserInfo,
-          permissionsUserInWorkspace: state.workspace.permissionsUserInWorkspace,
         }),
         shallowEqual
       );
-      console.log('permissionsUserInWorkspace?.manageAutomation',permissionsUserInWorkspace?.manageAutomation)
+      
+    // Usar el custom hook para los permisos
+    const { 
+        shouldShowWorkflows, 
+        shouldShowBots, 
+        shouldShowConversations, 
+        shouldShowTables,
+        canCreateWorkflows,
+        canCreateBots,
+        canCreateConversations,
+        canCreateTables,
+        permissionsUserInWorkspace 
+    } = usePermissions();
+    
     const {
         user,
         tablesSidebar,
@@ -140,7 +157,19 @@ const HomeExplorer = ({
                 if (point.name === t('newWorkflow')) {
                     return {
                         ...point,
-                        disabled: !shouldShowWorkflows()
+                        disabled: !canCreateWorkflows() // Necesita permisos de editar para crear
+                    };
+                }
+                if (point.name === t('newTable')) {
+                    return {
+                        ...point,
+                        disabled: !canCreateTables() // Necesita permisos de editar para crear
+                    };
+                }
+                if (point.name === t('newChat')) {
+                    return {
+                        ...point,
+                        disabled: !canCreateConversations() // Necesita permisos de editar para crear
                     };
                 }
                 return point;
@@ -152,7 +181,7 @@ const HomeExplorer = ({
                 if (table.name === t('tables')) {
                     return {
                         ...table,
-                        disabled: !shouldShowTables()
+                        disabled: !shouldShowTables() // Solo necesita ver para mostrar la sección
                     };
                 }
                 return table;
@@ -162,70 +191,6 @@ const HomeExplorer = ({
 
 
     let isExpanded = isOpen;
-
-    // Función para verificar si se debe mostrar workflows
-    const shouldShowWorkflows = () => {
-        // Si el usuario es admin u owner, mostrar workflows
-        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
-            return true;
-        }
-        
-        // Si no es admin/owner, verificar si tiene permisos de manageAutomation
-        const manageAutomation = permissionsUserInWorkspace?.manageAutomation;
-        if (manageAutomation === 1 || manageAutomation === 3 || manageAutomation === 5 || manageAutomation === 7) {
-            return true;
-        }
-        
-        return false;
-    };
-
-    // Función para verificar si se debe mostrar bots
-    const shouldShowBots = () => {
-        // Si el usuario es admin u owner, mostrar bots
-        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
-            return true;
-        }
-        
-        // Si no es admin/owner, verificar si tiene permisos de manageBots
-        const manageBots = permissionsUserInWorkspace?.manageBots;
-        if (manageBots === 1 || manageBots === 3 || manageBots === 5 || manageBots === 7) {
-            return true;
-        }
-        
-        return false;
-    };
-
-    // Función para verificar si se debe mostrar conversations
-    const shouldShowConversations = () => {
-        // Si el usuario es admin u owner, mostrar conversations
-        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
-            return true;
-        }
-        
-        // Si no es admin/owner, verificar si tiene permisos de manageConversations
-        const manageConversations = permissionsUserInWorkspace?.manageConversations;
-        if (manageConversations === 1 || manageConversations === 3 || manageConversations === 5 || manageConversations === 7) {
-            return true;
-        }
-        
-        return false;
-    };
-
-    // Función para verificar si se debe mostrar tables
-    const shouldShowTables = () => {
-        // Si el usuario es admin u owner, mostrar tables
-        if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
-            return true;
-        }
-        
-        // Si no es admin/owner, verificar si tiene permisos de manageTables
-        const manageTables = permissionsUserInWorkspace?.manageTables;
-        if (manageTables === 1 || manageTables === 3 || manageTables === 5 || manageTables === 7) {
-            return true;
-        }
-        
-        return false;
-    };
 
     const [menuSections, setMenuSections] = useState([{
         name: t('expand'),
@@ -250,7 +215,7 @@ const HomeExplorer = ({
             setActiveFileExplore(false);
             navigate("/admin/chats");
         },
-        disabled: !shouldShowConversations() // Ocultar si no tiene permisos
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('Workflows'),
         icon: <IconWorkflows />,
@@ -258,14 +223,14 @@ const HomeExplorer = ({
         action: () => {
             navigate("/admin/accounts");
         },
-        disabled: !shouldShowWorkflows() // Ocultar si no tiene permisos
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('bots'),
         icon: <IconBots />,
         action: () => {
             dispatch(setShowModal('selectAgent'));
         },
-        disabled: !shouldShowBots() // Ocultar si no tiene permisos
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('docs'),
         label: "Documentos",
@@ -291,6 +256,7 @@ const HomeExplorer = ({
         })()
     }
 ])
+const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
 
     const [menuPoints, setMenuPoints] = useState([{
         name: t('newDocument'),
@@ -309,75 +275,50 @@ const HomeExplorer = ({
         name: t('more'),
         icon: <IconMore />,
         action: () => {
-
-            setMenuPoints(prevMenuPoints => {
-                const arr = prevMenuPoints.filter(item => item.disabled == false);
-
-                if (arr.length == 0) {
-                    return [
-                        prevMenuPoints[0],
-                        prevMenuPoints[1],
-                        prevMenuPoints[2],
-                        ...prevMenuPoints.slice(3).map(item => ({
-                            ...item,
-                            disabled: false
-                        }))
-                    ];
-                } else {
-                    return [
-                        prevMenuPoints[0],
-                        prevMenuPoints[1],
-                        prevMenuPoints[2],
-                        ...prevMenuPoints.slice(3).map(item => ({
-                            ...item,
-                            disabled: true
-                        }))
-                    ];
-                }
-            });
+            setShowMoreMenuPoints(prev => !prev);
         }
     }, {
         name: t('newTable'),
         icon: <IconAddTable />,
-        disabled: true,
         action: () => {
             navigate("/admin/tables");
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('newFolder'),
         icon: <IconAddFolder />,
-        disabled: true,
+        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('createFolder'));
         }
     }, {
         name: t('newContact'),
         icon: <IconAddContact />,
-        disabled: true,
+        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('newContact'));
         }
     }, {
         name: t('newAsset'),
         icon: <IconAddAsset />,
-        disabled: true,
+        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('newAsset'));
         }
     }, {
         name: t('newChat'),
         icon: <IconAddChat />,
-        disabled: true,
         action: () => {
             navigate("/admin/chats");
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }, {
         name: t('newWorkflow'),
         icon: <IconAddWorkflow className={styles.noFill} />,
-        disabled: !shouldShowWorkflows(), // Ocultar si no tiene permisos
         action: () => {
             dispatch(setShowModal('automate'));
-        }
+        },
+        disabled: false // Se actualizará en el useEffect
     }
 ])
     const tablePagination = 5
@@ -404,10 +345,10 @@ const HomeExplorer = ({
         action: () => {
             navigate("/admin/tables");
         },
-        disabled: !shouldShowTables() // Ocultar si no tiene permisos
-    },
+        disabled: false // Se actualizará en el useEffect
+    }])
 
-    ])
+    // Estado para controlar qué elementos mostrar en menuPoints
 
     const [menuMore, setMenuMore] = useState([{
         name: t('explorerCommunity'),
@@ -450,7 +391,7 @@ const HomeExplorer = ({
     ]);
 
 
-    const timeoutRef = useRef(null)
+    
 
 
     const [isHoverPoint, setIsHoverPoint] = useState(null);
@@ -565,17 +506,28 @@ const HomeExplorer = ({
                         </div>
                     ))}
                 </div>
-                <div className={styles.menuSections}>
-                    {menuPoints.map((item) => (
+                                <div className={styles.menuSections}>
+                    {menuPoints.filter(item => {
+                        // Siempre mostrar los primeros 3 elementos (newDocument, uploadFile, more)
+                        if (menuPoints.indexOf(item) < 3) {
+                            return !item.disabled;
+                        }
+                        // Para los elementos después del índice 2, verificar permisos solo para newTable, newChat y newWorkflow
+                        if (showMoreMenuPoints) {
+                            if (item.name === t('newTable') || item.name === t('newChat') || item.name === t('newWorkflow')) {
+                                return !item.disabled; // Solo mostrar si no está deshabilitado por permisos
+                            } else {
+                                return true; // Mostrar siempre los otros elementos (newFolder, newContact, newAsset)
+                            }
+                        }
+                        return false; // No mostrar nada si showMoreMenuPoints es false
+                    }).map((item) => (
                         <div
                             key={item.name}
                             className={styles.menuItem}
                             onClick={() => {
                                 item.action()
                                 handleSidebarClose && handleSidebarClose()
-                            }}
-                            style={{
-                                display: item.disabled ? "none" : "flex"
                             }}
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
@@ -592,16 +544,13 @@ const HomeExplorer = ({
                 </div>
                                 {shouldShowTables() && (
                     <div className={styles.menuSections}>
-                        {menuTables.map((item) => (
+                        {menuTables.filter(item => !item.disabled).map((item) => (
                             <div
                                 key={item.name}
                                 className={styles.menuItem}
                                 onClick={() => {
                                     item.action()
                                     handleSidebarClose && handleSidebarClose()
-                                }}
-                                style={{
-                                    display: item.disabled ? "none" : "flex"
                                 }}
                                 onMouseEnter={(e) => isHover(e, item.name)}
                                 onMouseLeave={(e) => isHover(null)}
@@ -691,72 +640,140 @@ const HomeExplorer = ({
                                     )}
                                 </div>
                             )))}
-                        <div
-                        className={styles.menuItem}
-                            onMouseEnter={(e) => {
-                                clearTimeout(timeoutRef.current)
-                                dispatch(setShowModal({
-                                    name: "add",
-                                    x: 52,
-                                    y: e.target.getBoundingClientRect().y - 360
-                                }))
-                            }}
-                            onMouseLeave={() => {
-                                timeoutRef.current = setTimeout(() => {
-                                    dispatch(setShowModal(null))
-                                }, 3000)
-                            }}
-                            onClick={async () => {
-                                      await dispatch(
-                                        createTable({ headers:   [
-                                            {
-                                              "title": "parameter 1",
-                                              "key": "parameter 1",
-                                              "label": "parameter 1",
-                                              "type": "",
-                                              "selected": false,
-                                              "editing": false
-                                            }
-                                          ],
-                                           name: "newTable",
-                                            type: "blank", 
-                                            color: "#black", 
-                                            selectedTags: [],
-                                             userEmail: user.email, 
-                                             activateAlerts: false,
-                                             accessPermitType: "public",
-                                             selectedColumnOption: "none",
-                                             tags: [] })
-                                      );
-                                      let tables = [];
-                                 
-                                      const res = await dispatch(getTables());
-                                      if (res.payload?.tables) {
-                                        tables = res.payload.tables;
-                                      }
-                                 
-                                        if (tables.length > 0) {
-                                          for (let table of tables) {
-                                            await dispatch(
-                                              getTableDataFiltered({
-                                                tableId: table._id,
-                                              })
-                                            );
+                                                {canCreateTables() && (
+                            <div
+                            className={styles.menuItem}
+                                onMouseEnter={(e) => {
+                                    clearTimeout(timeoutRef.current)
+                                    dispatch(setShowModal({
+                                        name: "add",
+                                        x: 52,
+                                        y: e.target.getBoundingClientRect().y - 360
+                                    }))
+                                }}
+                                onMouseLeave={() => {
+                                    timeoutRef.current = setTimeout(() => {
+                                        dispatch(setShowModal(null))
+                                    }, 3000)
+                                }}
+                                onClick={async () => {
+                                          await dispatch(
+                                            createTable({ headers:   [
+                                                {
+                                                  "title": "parameter 1",
+                                                  "key": "parameter 1",
+                                                  "label": "parameter 1",
+                                                  "type": "",
+                                                  "selected": false,
+                                                  "editing": false
+                                                }
+                                              ],
+                                               name: "newTable",
+                                                type: "blank", 
+                                                color: "#black", 
+                                                selectedTags: [],
+                                                 userEmail: user.email, 
+                                                  activateAlerts: false,
+                                                  accessPermitType: "public",
+                                                  selectedColumnOption: "none",
+                                                  tags: [] })
+                                          );
+                                          let tables = [];
+                                         
+                                          const res = await dispatch(getTables());
+                                          if (res.payload?.tables) {
+                                            tables = res.payload.tables;
                                           }
-                                        }
-                                        await dispatch(getTablesWithCounts())
-                            }}
-                        >
-                            <div className={styles.menuItemIcon}>
-                                <TableIconAdd />
+                                         
+                                            if (tables.length > 0) {
+                                              for (let table of tables) {
+                                                await dispatch(
+                                                  getTableDataFiltered({
+                                                    tableId: table._id,
+                                                  })
+                                                );
+                                              }
+                                            }
+                                            await dispatch(getTablesWithCounts())
+                                }}
+                            >
+                                <div className={styles.menuItemIcon}>
+                                    <TableIconAdd />
+                                </div>
+                                <span>
+                                    Nueva tabla
+                                </span>
+                                <label>
+                                    AI ASK
+                                </label>
                             </div>
-                            <span>
-                                Nueva tabla
-                            </span>
-                            <label>
-                                AI ASK
-                            </label>
+
+                        )}
+                    <div
+                    className={styles.menuItem}
+                        onMouseEnter={(e) => {
+                            dispatch(cancelHoverHideTimer());
+                            dispatch(setShowModal({
+                                name: "add",
+                                x: 52,
+                                y: e.target.getBoundingClientRect().y - 360
+                            }))
+                        }}
+                        onMouseLeave={() => {
+                            dispatch(startHoverHideTimer(3000));
+                        }}
+                        onClick={async () => {
+                                  await dispatch(
+                                    createTable({ headers:   [
+                                        {
+                                          "title": "parameter 1",
+                                          "key": "parameter 1",
+                                          "label": "parameter 1",
+                                          "type": "",
+                                          "selected": false,
+                                          "editing": false
+                                        }
+                                      ],
+                                       name: "newTable",
+                                        type: "blank", 
+                                        color: "#black", 
+                                        selectedTags: [],
+                                         userEmail: user.email, 
+                                         activateAlerts: false,
+                                         accessPermitType: "public",
+                                         selectedColumnOption: "none",
+                                         tags: [] })
+                                  );
+                                  let tables = [];
+                            
+                                  const res = await dispatch(getTables());
+                                  if (res.payload?.tables) {
+                                    tables = res.payload.tables;
+                                  }
+                            
+                                if (tables.length > 0) {
+                                  for (let table of tables) {
+                                    await dispatch(
+                                      getTableDataFiltered({
+                                        tableId: table._id,
+                                      })
+                                    );
+                                  }
+                                }
+                                await dispatch(getTablesWithCounts())
+                        }}
+                    >
+                        <div className={styles.menuItemIcon}>
+                            <TableIconAdd />
                         </div>
+                        <span>
+                            Nueva tabla
+                        </span>
+                        <label>
+                            AI ASK
+                        </label>
+
+                    </div>
                     </div>
                 )}
 
@@ -799,7 +816,6 @@ const HomeExplorer = ({
                     {isHoverPoint?.name || "test"}
                 </div>
             )}
-
 
         </>
     );

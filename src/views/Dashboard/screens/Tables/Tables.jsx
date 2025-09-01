@@ -10,7 +10,7 @@ import CreateParameterPopup from "../../components/CreateParameterPopup/CreatePa
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-
+import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
 
 
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
@@ -27,6 +27,8 @@ import useTables from "../../../../hooks/useTables";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { useSelector } from "react-redux";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
+import { usePermissions } from "../../../../utils/usePermissions";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
 
 
 
@@ -119,6 +121,7 @@ const Tables = () => {
     isChecked2,
     setIsChecked2,
     createNewTable,
+    canCreateTables,
     stats,
     setStats,
     selectedAgent,
@@ -316,6 +319,15 @@ const Tables = () => {
     setTablesFiltered(tables);
   }, [tables]);
 
+  const { shouldShowTables } = usePermissions();
+
+  if (!shouldShowTables()) {
+    return (
+     <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
+    )
+  }
+  console.log(stats)
+
   return (
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
@@ -323,9 +335,14 @@ const Tables = () => {
       <div className={`${styles.tablesContainer}`}>
         {!id && (
           <div className={styles.headerInfoAccount}>
-            <TableStatsComponent stats={stats} styles={styles} typeIcons={typeIcons} tables={tables} 
+            <TableStatsComponent 
+              stats={stats} 
+              styles={styles} 
+              typeIcons={typeIcons} 
+              tables={tables} 
               setTablesFiltered={setTablesFiltered}
-             
+              
+              createNewTable={createNewTable}
              />
           </div>
         )}

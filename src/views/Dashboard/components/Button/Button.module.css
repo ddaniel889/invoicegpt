@@ -102,6 +102,16 @@
   padding: 8px;
 }
 
+.buttonTemplateCoorporative {
+  background-color: var(--_16c0982e-background);
+  border: 1px solid var(--_10a37f-background);
+  color: var(--_10a37f-background);
+
+  svg {
+    fill: var(--_10a37f-background);
+  }
+}
+
 
 .buttonTemplateLightGray{
   background-color: var(--db-background);

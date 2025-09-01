@@ -27,6 +27,7 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
         key={index}
         className={`${styles.infoAccount}`}
         onClick={isNewTable ? stat.action : undefined}
+        style={{display: stat.disabled ? 'none' : ''}}
       >
         {stat.title !== "newTable" ? (
           <div className={styles.tableStatsContainer}>
