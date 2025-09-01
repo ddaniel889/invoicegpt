@@ -636,3 +636,12 @@ input[type="checkbox"] {
   fill: var(--_374151-color);
   color: var(--_374151-color);
 }
+
+.littleFont{
+  font-size: 12px;
+}
+
+.documentAssociated{
+  gap:5px;
+  width: fit-content;
+}

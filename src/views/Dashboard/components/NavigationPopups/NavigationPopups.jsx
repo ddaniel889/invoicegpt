@@ -44,6 +44,8 @@ const NavigationPopups = ({
   contactRef,
   assetRef,
   financialRef,
+  productsOrServicesRelatedRef,
+  documentsAssociatedRef,
   complementaryRef,
   parameterAssetRef,
   contactId,
@@ -93,6 +95,8 @@ const NavigationPopups = ({
           contactRef={contactRef}
           assetRef={assetRef}
           financialRef={financialRef}
+          productsOrServicesRelatedRef={productsOrServicesRelatedRef}
+          documentsAssociatedRef={documentsAssociatedRef}
           complementaryRef={complementaryRef}
           parameterAssetRef={parameterAssetRef}
           contactId={contactId}

@@ -75,7 +75,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
       <li
         key={id}
         onClick={() => handleClick(id, index)}
-        className={activeId === id && father !== "asset" ? styles.active : ""}
+        className={`${activeId === id && father !== "asset" ? styles.active : ""} ${id === "documentsAssociated" ? styles.documentsAssociated : ""}`}
       >
         <button type="button" onClick={() => ref && handleScroll(ref)}>
           {Icon && (

@@ -173,13 +173,18 @@ const Tables = () => {
   const { user } = useSelector((state) => state.user);
 
   useEffect(() => {
+    console.log("useEffect is running")
     if(tableView?.title === "tableView" && (tableView?.assetVariablesDefault?.length == 0 || !(tableView?.assetVariablesDefault ))){
+      console.log("tableView is exists and assetVariablesDefault is empty")
          createAssetVariables()
 }
   }, [tableView])
 
   useEffect(() => {
+    console.log("useEffect is running")
+    console.log("tableView is undefined", tableView)
     if(tableView === undefined){
+      console.log("tableView is undefined")
          createAssetVariables()
 }
   }, [])

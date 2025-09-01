@@ -140,5 +140,14 @@
   "productsOrServicesRelated":"Productos o servicios relacionados",
   "productsOrServicesRelatedDescription":"Insumo, variante, suplente, etc.",
   "searchForAssetsRelated":"Busca entre tus activos ...",
-  "addAssetRelated":"Añadir activo"
+  "addAssetRelated":"Añadir activo",
+  "price(PVP)":"Precio (PVP)",
+  "codeUUiD/SKU":"Código UUiD/SKU",
+  "documentsAssociated":"Documentos asociados",
+  "accepted":"Aceptado",
+  "priceMin":"Precio mínimo",
+  "priceMax":"Precio máximo",
+  "priceMedium":"Precio medio",
+  "state":"Estado",
+  "document":"Documento"
 }

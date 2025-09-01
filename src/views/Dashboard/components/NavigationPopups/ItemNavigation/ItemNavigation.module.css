@@ -73,8 +73,7 @@
         height: 15px;
         width: 15px;
         color: var(--_67-color);
-        fill: var(--_67-color);
-
+        fill: var(--black);
       }
 
       .iconContainer {
@@ -169,7 +168,15 @@
   text-wrap: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--black);
   /* p{
     width: 100% !important;
   } */
+}
+
+.documentsAssociated{
+  svg{
+    height: 14px !important;
+    width: 14px !important;
+  }
 }

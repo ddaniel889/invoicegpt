@@ -501,5 +501,10 @@
   "retentionQuantity":"Retención",
   "costProduction":"Costo de producción/adquisición",
   "retail_price":"Precio de venta recomendado (RRP)",
-  "supplement":"Suplemento"
+  "supplement":"Suplemento",
+  "inputs":"Insumos",
+  "substitutes":"Suplentes",
+  "variants":"Variantes",
+  "productsOrServicesRelated":"Productos y servicios relacionados",
+  "documentsAssociated":"Documentos asociados"
 }
