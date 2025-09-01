@@ -13,7 +13,10 @@ import { downloadImage, formatSimpleDate } from "./util.js";
 import useImageChat from "./hooks/useImageChat.js";
 
 const MessageImage = ({ message, insertMessage }) => {
+	console.log("MessageImage render", message);
 	const [imageId, setImageId] = useState();
+	const [model, setModel] = useState("dall-e-2");
+	const [prompt, setPrompt] = useState("");
 	const { sendMessage, isLoading } = useImageChat(
 		insertMessage,
 		imageId,
@@ -34,7 +37,12 @@ const MessageImage = ({ message, insertMessage }) => {
 			const { type, data } = message.text;
 
 			if (type === "image") {
-				const { imageUrl, imageId, action } = data;
+				const { imageUrl, imageId, model, prompt } = data;
+
+				setModel(model || "dall-e-2");
+				setPrompt(prompt || "");
+				setImageId(imageId || null);
+
 				if (imageUrl.startsWith("http")) {
 					setUrl(imageUrl);
 				} else {
@@ -44,9 +52,13 @@ const MessageImage = ({ message, insertMessage }) => {
 				setMessageType("image");
 				setImageId(imageId);
 			} else if (type === "image-improve") {
+				const { imageId, model, prompt } = message.text;
+
+				setModel(model || "dall-e-2");
+				setPrompt(prompt || "");
+				setImageId(imageId || null);
 				console.log("image-improve", data);
 				const { context } = data;
-				const { imageId } = message.text;
 				setImageContext(context);
 				setMessageType("image-improve");
 				setImageId(imageId);
@@ -55,7 +67,7 @@ const MessageImage = ({ message, insertMessage }) => {
 	}, [message]);
 
 	const handleImproveClick = () => {
-		sendMessage({action:"improve-image"}, null);
+		sendMessage({action:"improve-image", prompt: prompt, model:model}, null);
 	};
 
 	const handleDownload = () => {
@@ -179,15 +191,24 @@ const MessageImage = ({ message, insertMessage }) => {
 				url={url}
 				isOpen={isOpenImageView}
 				onClose={() => setIsOpenImageView(false)}
+				sendMessage={sendMessage}
+				originPrompt={prompt}
+				currentModel={model}
 			/>
 		</div>
 	) : messageType === "image-improve" ? (
 		<MessageImageImprove
 			imageContext={imageContext}
 			onOptionClick={handleEdit}
+			sendMessage={sendMessage}
+			imageId={imageId}
+			prompt={prompt}
+			model={model}
+			isPanelOpen={isPanelOpen}
+			isLoading={isLoading}
 		/>
 	) : (
-		<>{/*No se reconoce el tipo de mensaje*/}</>
+		<div style={{ color: "green", fontSize: "14px" }}>Estamos procesando tu solicitud...</div>
 	);
 };
 
