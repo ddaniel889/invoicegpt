@@ -4,7 +4,7 @@ import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
 import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
-import KIcon from "../../assets/KIcon.svg";
+import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ControlPanelIcon } from "../../assets/ControlPanelIcon.svg";
 import { ReactComponent as WebNewsOportunityIcon } from "../../assets/WebNewsOportunityIcon.svg";
@@ -529,11 +529,10 @@ useEffect(() => {
               onFocusP={() => setIsFocused(true)}
               onBlurP={() => setIsFocused(false)}
             >
-              <img
-                src={KIcon}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
+           
+              <div className={styles.searchContainerIcon}>
+                <KIcon />
+              </div>
             </SearchIconWithIcon>
             {searchTerm && isFocused && filteredCategories.length > 0 && (
               <div className={styles.recomendQuestions}>

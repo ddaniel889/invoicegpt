@@ -4,7 +4,7 @@ import styles from "./DataToSync.module.css";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as GreenTable } from "../../../../assets/TableGreen.svg";
 import { ReactComponent as WhiteTable } from "../../../../assets/WhiteTable.svg";
-import lIcon from "../../../../assets/lIcon.svg";
+import { ReactComponent as LIcon } from "../../../../assets/lIcon.svg";
 
 import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg";
 import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
@@ -755,11 +755,10 @@ const DataToSync = ({
 
                                             classNameIconRight={styles.searchContainerL}
                                           >
-                                            <img
-                                              src={lIcon}
-                                              alt="filterIcon"
-                                              className={styles.searchContainerIcon}
-                                            />
+                                            
+                                            <div className={styles.searchContainerIcon}>
+                                              <LIcon />
+                                            </div>
                                           </SearchIconWithIcon>
                                         </div>
 

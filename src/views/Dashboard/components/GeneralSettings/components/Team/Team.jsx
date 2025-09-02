@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Button from "../../../Button/Button";
 import styles from "./Team.module.css";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import KIcon from "../../../../assets/KIcon.svg";
+import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
@@ -129,11 +129,9 @@ const Team = () => {
             stylesComponent={{ padding: "0" }}
             classNameIconRight={styles.searchContainerL}
           >
-            <img
-              src={KIcon}
-              alt="filterIcon"
-              className={styles.searchContainerIcon}
-            />
+            <div className={styles.searchContainerIcon}>  
+              <KIcon />
+            </div>
           </SearchIconWithIcon>
 
           <div className={styles.accounts}>
