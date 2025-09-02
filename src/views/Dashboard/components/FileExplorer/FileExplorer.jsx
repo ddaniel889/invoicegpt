@@ -48,6 +48,7 @@ import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import { getDocsBGColor, updateDocBGColorAction } from "../../../../actions/docs";
+import useColors from "../../../../hooks/NavbarAdmin/useColors";
 export default function FileExplorer({
   isOpen,
   swiped,
@@ -80,10 +81,17 @@ export default function FileExplorer({
   const [filtersCount,setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const [onChangeColorLabel, SetonChangeColorLabel] = useState(false);
-  const [presetColors, setPresetColors] = useState([]);
+  // const [presetColors, setPresetColors] = useState([]);
   const [showColorPicker,setShowColorPicker] = useState(false)
   const [colorPk, setColor] = useState("");
   const [selectedFileKey, setSelectedFileKey] = useState(null);
+  
+  const {
+     presetColors,
+     updatePresetColors: setPresetColors,
+     secondaryColor,
+   } = useColors();
+   console.log("presetColors", presetColors)
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;
@@ -201,11 +209,11 @@ export default function FileExplorer({
   useEffect(() => {
     if (path) {
 
-      setTempPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`);
+      setTempPath(`${user?.selectedWorkspace}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`));
     }else{
-      setTempPath(`${user.selectedWorkspace}/`);
-      dispatch(setCurrentPath(`${user.selectedWorkspace}/`));
+      setTempPath(`${user?.selectedWorkspace}/`);
+      dispatch(setCurrentPath(`${user?.selectedWorkspace}/`));
 
     }
   }, [dispatch, path]);
@@ -378,7 +386,7 @@ export default function FileExplorer({
 
   useEffect(() => {
     if (user && !currentPath) {
-      dispatch(setCurrentPath(user.selectedWorkspace + "/"));
+      dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
     }
   }, [user]);
 
@@ -471,7 +479,7 @@ export default function FileExplorer({
 
     const pathSegments = currentPath.split("/").filter(Boolean);
 
-    if (pathSegments.length && pathSegments[0] === user.selectedWorkspace) {
+    if (pathSegments.length && pathSegments[0] === user?.selectedWorkspace) {
       pathSegments.shift();
     }
 
@@ -487,7 +495,7 @@ export default function FileExplorer({
 
     pathSegments.forEach((segment, index) => {
       const partialSegments = pathSegments.slice(0, index + 1);
-      const partialPath = `${user.selectedWorkspace}/${partialSegments.join("/")}/`;
+      const partialPath = `${user?.selectedWorkspace}/${partialSegments.join("/")}/`;
 
       breadcrumbs.push(
         <span key={partialPath} className={styles.breadcrumb}>
@@ -1352,14 +1360,14 @@ useEffect(() => {
                 className={styles.houseContainer}
                 onClick={() => {
                   navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user.selectedWorkspace + "/"));
+                  dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
                   dispatch(setGlobalSearch("")) 
                 }}
               >
                 <HouseIcon
                   onClick={() => {
                     navigate("/admin/panel/");
-                    dispatch(setCurrentPath(user.selectedWorkspace + "/"));
+                    dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
                     dispatch(setGlobalSearch(""))
                   }}
                   className={`${styles.icon} ${styles.house}`}

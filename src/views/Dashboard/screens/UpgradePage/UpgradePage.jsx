@@ -7,7 +7,7 @@ import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 import MiniWordDocs from '../../components/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs';
 
-import KIcon from "../../assets/KIcon.svg";
+import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import Navbar from "../../components/Navbar/Navbar";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
@@ -404,11 +404,10 @@ const UpgradePage = () => {
                 onFocusP={() => setIsFocused(true)}
                 onBlurP={() => setIsFocused(false)}
               >
-                <img
-                  src={KIcon}
-                  alt="filterIcon"
-                  className={styles.searchContainerIcon}
-                />
+           
+                <div className={styles.searchContainerIcon}>
+                  <KIcon />
+                </div>
               </SearchIconWithIcon>
               {searchTerm && isFocused && filteredCategories.length > 0 && (
                 <div className={styles.recomendQuestions}>

@@ -303,9 +303,9 @@ const Automate = ({
     setShowIniAutomate(false);
   };
 
-  const { shouldShowWorkflows } = usePermissions();
+  const { shouldShowWorkflows,canCreateWorkflows } = usePermissions();
 
-  if (!shouldShowWorkflows()) {
+  if (!shouldShowWorkflows) {
     return (
      <DontHavePermissions text={t("noWorkflowPermissions")} description={t("contactAdminForAccess")} />
     )
@@ -533,6 +533,7 @@ const Automate = ({
             </div>
           </div>
           <div className={styles.rightButtonsContainer} >
+            {canCreateWorkflows && (
             <Button
               action={() => {
                 typeContent ? (
@@ -604,6 +605,7 @@ const Automate = ({
               {" "}
               {t("newWorkflow")}
             </Button>
+            )}
           </div>
         </div>
 
@@ -696,7 +698,8 @@ const Automate = ({
                       </span>
                     </div>
 
-                    <div style={{ marginBottom: "5%" }}>
+                    {canCreateWorkflows ? (
+                      <div style={{ marginBottom: "5%" }}>
                       <Button action={() => typeContent ? typeContent("Gmail") : handleShowContentAutomate("Gmail")}>
                         {" "}
                         <Automation
@@ -707,6 +710,10 @@ const Automate = ({
                         {t("newAutomate")}
                       </Button>
                     </div>
+                    ) :(
+                      <p>{t("noWorkflowCreatePermissions")}</p>
+
+                    )}
                   </div>
                 )}
                 {userAutomations?.length > 0 &&

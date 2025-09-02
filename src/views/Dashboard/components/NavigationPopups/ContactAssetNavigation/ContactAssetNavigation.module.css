@@ -429,9 +429,11 @@ display: flex;
                   border-radius: 6px;
   
                   svg {
-                      width: 21px;
-                      height: 21px;
-                      position: relative;
+                    width: 24px;
+                    height: 24px;
+                    position: relative;
+                    /* width: 21px; */
+                      /* height: 21px; */
                       /* fill: var(--black);
                       color: var(--black); */
                   }

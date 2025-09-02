@@ -11,7 +11,7 @@ import NewAsset from "../../NewAsset/NewAsset";
 import NewContact from "../../NewContact/NewContact";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import lIcon from "../../../assets/lIcon.svg";
+import { ReactComponent as LIcon } from "../../../assets/lIcon.svg";
 
 const InfoClientBill = ({
   setShowNewContact,
@@ -205,11 +205,9 @@ const InfoClientBill = ({
  
             classNameIconRight={styles.searchContainerL}
           >
-              <img
-                src={lIcon}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
+              <div className={styles.searchContainerIcon}>
+                <LIcon />
+              </div>
           </SearchIconWithIcon>
         </div>
 

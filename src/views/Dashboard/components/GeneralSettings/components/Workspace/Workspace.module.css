@@ -19,6 +19,10 @@
   .filterIconsWrappers{
     height: 32px;
     width: 32px;
+
+    svg{
+      fill: red;
+    }
   }
 
   

@@ -1,6 +1,6 @@
 // SubcategoriesList.js
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import styles from "./SubcategoriesList.module.css";
 import { useNavigate } from "react-router-dom";
 
@@ -36,12 +36,12 @@ const SubcategoriesList = ({
     SelectSubcategories[selectedCategory] || ""
   );
 
-  // Actualiza cuando viene del scroll
-  useEffect(() => {
-    if (activeSubcategoryFromScroll) {
-      setActiveSubcategory(activeSubcategoryFromScroll);
-    }
-  }, [activeSubcategoryFromScroll]);
+
+useLayoutEffect(() => {
+  if (activeSubcategoryFromScroll) {
+    setActiveSubcategory(activeSubcategoryFromScroll);
+  }
+}, [activeSubcategoryFromScroll]);;
 
   // Actualiza cuando cambia la categoría principal
   useEffect(() => {
@@ -53,30 +53,27 @@ const SubcategoriesList = ({
     setActiveSubcategory(id);
   };
 
-  // Calcula la posición del indicador según el ítem activo
   const activeIndex = subcategories.findIndex((sub) => sub.id === activeSubcategory);
   const isActiveValid = activeIndex !== -1;
 
-  // Ref del contenedor para calcular posiciones relativas
   const containerRef = useRef(null);
 
-  useEffect(() => {
-    if (!isActiveValid || !containerRef.current) return;
+  useLayoutEffect(() => {
+  if (!isActiveValid || !containerRef.current) return;
 
-    const activeElement = itemRefs.current[activeSubcategory];
-    if (!activeElement) return;
+  const activeElement = itemRefs.current[activeSubcategory];
+  if (!activeElement) return;
 
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const elementRect = activeElement.getBoundingClientRect();
+  const containerRect = containerRef.current.getBoundingClientRect();
+  const elementRect = activeElement.getBoundingClientRect();
 
-    const top = elementRect.top - containerRect.top + elementRect.height / 2;
+  const top = elementRect.top - containerRect.top + elementRect.height / 2;
 
-    const indicator = document.querySelector(`.${styles.indicator}`);
-    if (indicator) {
-      indicator.style.top = `${top}px`;
-    }
-  }, [activeSubcategory, subcategories, isActiveValid]);
-
+  if (indicatorRef.current) {
+    indicatorRef.current.style.top = `${top}px`;
+  }
+}, [activeSubcategory, isActiveValid]);
+const indicatorRef = useRef(null);
   return (
     <div className={styles.subcategoriesContainer}>
       <span className={styles.title}>
@@ -88,7 +85,7 @@ const SubcategoriesList = ({
         {/* Barra vertical fija (guía) */}
         <div className={styles.track}>
           {/* Indicador que se mueve */}
-          <div className={styles.indicator} />
+          <div className={styles.indicator} ref={indicatorRef}/>
         </div>
 
         {/* Lista de subcategorías */}
@@ -118,3 +115,4 @@ const SubcategoriesList = ({
 };
 
 export default SubcategoriesList;
+  

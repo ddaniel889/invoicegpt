@@ -11,6 +11,7 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
 import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice, setShowModal, setSelectedAutomateToDeleteSlice, setIsEditingAutomation } from "../../../../../../slices/userSlices";
 import OptionsPopup from "../../../OptionsPopup/OptionsPopup";
+import { usePermissions } from "../../../../../../utils/usePermissions";
 
 const CardAutomate = ({
   name,
@@ -50,12 +51,13 @@ const CardAutomate = ({
   showDeleteButton = true,
   editAutomate,
   allowDoubleClick = false,
-  canSetEditingAutomation = false
+  canSetEditingAutomation = false,
+ 
 }) => {
   const [t] = useTranslation("Preview");
 
   const dispatch = useDispatch();
-
+const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
@@ -530,23 +532,27 @@ const CardAutomate = ({
             <OptionsSwitchComponent blackBg={true}
               isChecked={isChecked} setIsChecked={setIsChecked} />
 
-            <div className={styles.edit} onClick={(e) => e.stopPropagation()}>
-              <div
-                ref={(el) => (popupButtonRef.current[index] = el)}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleActions(e, index)
-                }}
-                className={styles.dotsOptions}
-              >
-                <ThreeVerticalPoints />
+            {(canCreateWorkflows || canDeleteWorkflows) && (
+              <div className={styles.edit} onClick={(e) => e.stopPropagation()}>
+                <div
+                  ref={(el) => (popupButtonRef.current[index] = el)}
+                  onClick={(e) => {
+                    if((canCreateWorkflows || canDeleteWorkflows)){
+                      e.stopPropagation()
+                    handleActions(e, index)
+                    }
+                  }}
+                  className={styles.dotsOptions}
+                >
+                  <ThreeVerticalPoints />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
       </div>
-      {selectedRowIndex === index && (
+      {selectedRowIndex === index && (canCreateWorkflows || canDeleteWorkflows) && (
         <div className={styles.optionsPopupContainer} >
           <OptionsPopup
             style={{
@@ -561,7 +567,7 @@ const CardAutomate = ({
               setSelectedRowIndex(null);
             }}
             options={[
-              {
+              ...(canCreateWorkflows ? [{
                 label: t("edit"),
                 onClick: (e) => {
                   e.stopPropagation();
@@ -572,8 +578,8 @@ const CardAutomate = ({
                     handleShowContentAutomate(automationData.type, automationData, true)
                   setSelectedRowIndex(null);
                 },
-              },
-              {
+              }] : []),
+              ...(canDeleteWorkflows ? [{
                 label: t("delete"),
                 onClick: (e) => {
                   e.stopPropagation();
@@ -581,7 +587,7 @@ const CardAutomate = ({
                   dispatch(setShowModal("deleteAutomate"))
                   setSelectedRowIndex(null);
                 },
-              },
+              }] : []),
             ]}
           />
         </div>

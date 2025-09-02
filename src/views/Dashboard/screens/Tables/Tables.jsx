@@ -322,7 +322,7 @@ const Tables = () => {
 
   const { shouldShowTables } = usePermissions();
 
-  if (!shouldShowTables()) {
+  if (!shouldShowTables) {
     return (
      <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
     )

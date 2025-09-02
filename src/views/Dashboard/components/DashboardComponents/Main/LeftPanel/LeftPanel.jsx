@@ -999,7 +999,10 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
         </div>
         {!isFolder &&
 
-          <div className={style.secondPart} style={{ display: "flex", alignItems: "center", gap: "5px", marginRight: "20px" }}>
+          <div 
+          className={style.secondPart} 
+          // style={{ display: "flex", alignItems: "center", gap: "5px", marginRight: "20px" }}
+          >
             {currentIcon == null ? (document?.statusColor == "paid" ? <Paid /> : document?.statusColor == "fail" ? <Fail /> : document?.statusColor == "canceled" ? <Canceled /> :
               document?.statusColor == "draft" ? <Draft /> : document?.statusColor == "defeated" ? <Defeated /> : document?.statusColor == "pending" ? <IconPending /> : <></>) :
               (currentIcon == t('Paid') ? <Paid /> : currentIcon == t('defaulted') ? <Fail /> : currentIcon == t('voided') ? <Canceled /> :

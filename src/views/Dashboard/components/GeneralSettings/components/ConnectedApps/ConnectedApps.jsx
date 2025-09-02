@@ -21,12 +21,14 @@ import { ReactComponent as ClaudeAnthropic } from "../../../../assets/claudeAnth
 import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
 
 import TokenModal from "./tokenModal/tokenModal.jsx";
+import { usePermissions } from "../../../../../../utils/usePermissions.js";
 
 const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   const [t] = useTranslation('accountSetting')
   const data = AutomateDataComponent()
   const { userAutomations } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
+  const { canDeleteWorkflows } = usePermissions();
 
 
 
@@ -360,7 +362,9 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                     color: "#666666",
                     border: "none"
                   }}
-                  action={() => handleDelete(card)}
+                    action={() => {
+                        handleDelete(card)
+                    }}
                 >
                   {t('diconnect')} <CheckCircleToken />
                 </Button>

@@ -93,7 +93,7 @@ export default function useTables({ id, styles }) {
   const [state, setState] = useState({
     parameters: [],
   })
-  const { canCreateTables,permissionsUserInWorkspace } = usePermissions();
+  const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
   const createNewTable = async () => {
 
     if(canCreateTables){
@@ -108,22 +108,33 @@ export default function useTables({ id, styles }) {
       alert(t('noPermissionToCreateTablesContactsAdmin'))
     }
   };
-  const [stats, setStats] = useState([]);
+  const [stats, setStats] = useState([
+    { title: "docs", total: 0 },
+    { title: "contacts", total: 0 },
+    { title: "assets", total: 0 },
+    { 
+        title: "newTable", 
+        action: createNewTable,
+        disabled: true // Inicialmente deshabilitado hasta que se carguen los permisos
+    }
+  ]);
 
 // useEffect para actualizar stats cuando cambien los permisos
 useEffect(() => {
-    setStats([
-        { title: "docs", total: 0 },
-        { title: "contacts", total: 0 },
-        { title: "assets", total: 0 },
-        { title: "new Table", total: 0 },
-        { 
-            title: "newTable", 
-            action: createNewTable,
-            disabled: !canCreateTables() // Invocamos la función
-        },
-    ]);
-}, [permissionsUserInWorkspace, t]);
+    setStats(prevStats => {
+        const newStats = [...prevStats];
+        const newTableIndex = newStats.findIndex(item => item.title === "newTable");
+        
+        if (newTableIndex !== -1) {
+            newStats[newTableIndex] = {
+                ...newStats[newTableIndex],
+                disabled: isLoadingPermissions || !canCreateTables
+            };
+        }
+        
+        return newStats;
+    });
+}, [canCreateTables, isLoadingPermissions]);
  
 
   const [selectedAgent, setSelectedAgent] = useState(false);

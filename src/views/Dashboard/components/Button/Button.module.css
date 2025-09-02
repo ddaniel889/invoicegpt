@@ -47,7 +47,7 @@
 
 .buttonTemplateDiscard {
   background-color: var(--red-color);
-  color: var(--dark-color);
+  color: var(--white-color);
   cursor: pointer;
 }
 .buttonTemplateWhite {

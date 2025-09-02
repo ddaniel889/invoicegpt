@@ -2454,7 +2454,7 @@ export const ChatBody = ({
 
   const { shouldShowConversations } = usePermissions();
 
-  if (!shouldShowConversations()) {
+  if (!shouldShowConversations) {
     return (
      <DontHavePermissions text={t("noConversationsPermissions")} description={t("contactAdminForAccess")} />
     )

@@ -16,7 +16,7 @@ import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExc
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 import { validate } from "uuid";
 
-const YourAccount = ({setSelectedCategory, setSelectedSubCategory, articles, removeIds = false}) => {
+const YourAccount = ({setSelectedCategory, setSelectedSubCategory, articles, removeIds = false, registerSectionRef}) => {
   const { t } = useTranslation("helpPage");
   
 const shortcuts = [
@@ -79,7 +79,9 @@ const shortcuts = [
   if (key === 'space') return '␣';
   return key;
 };
-
+useEffect(() => {
+  console.log('%c[YourAccount] Renderizado completado', 'color: green; font-weight: bold');
+}, []);
   return (
     <div>
       <TemplateArticleHelp
@@ -92,7 +94,7 @@ const shortcuts = [
 
     <div className={styles.SteepCategory}>
 
-        <section id={removeIds ? "" : "whatIsFacturaGPT"}>
+        <section id={removeIds ? "" : "whatIsFacturaGPT"} ref={(el) => registerSectionRef && registerSectionRef("whatIsFacturaGPT")(el)}>
         <div>
           <h2>{t('firstSteeps')}</h2>
           <p>{t('first_steps_welcome')}</p>
@@ -115,7 +117,7 @@ const shortcuts = [
             <div className={styles.cardContent}>
               <p>
                 {t('more_details')}{' '}
-                <a href="https://tudominio.com/ayuda/tu-cuenta" target="_blank">
+                <a href="#" target="_blank">
                   {t('help_center_account')} &gt; {t('help_center_account')}
                 </a>
               </p>
@@ -124,7 +126,7 @@ const shortcuts = [
 
         </section>
 
-        <section  id={removeIds ? "" : "sessionsKeyNavbar"}>
+        <section  id={removeIds ? "" : "sessionsKeyNavbar"} ref={(el) => registerSectionRef && registerSectionRef("sessionsKeyNavbar")(el)}>
           <h3 >{t('navigation_menu_title')}</h3>
           <ul>
             <li>{t('navigation_panel')}</li>
@@ -167,7 +169,7 @@ const shortcuts = [
             <div className={styles.cardContent}>
               <p>
                 {t('at_feature_text_only')}{' '}
-                <a href="https://tudominio.com/ayuda/agentes" target="_blank">
+                <a href="#" target="_blank">
                   {t('help_center')} &gt; {t('help_center_agents')}
                 </a>
               </p>
@@ -175,7 +177,7 @@ const shortcuts = [
           </div>
         </section>
 
-        <section id={removeIds ? "" : "registerSteeptoSteep"} >
+        <section id={removeIds ? "" : "registerSteeptoSteep"} ref={(el) => registerSectionRef && registerSectionRef("registerSteeptoSteep")(el)}>
           <h3>{t('register_steps_title')}</h3>
 
           <ol className={styles.olstyle}>
@@ -183,7 +185,7 @@ const shortcuts = [
               <h4>{t('register_step_1_title')}</h4>
               <p>
                 {t('register_step_1_description')}{' '}
-                <a href="https://facturagpt.com" target="_blank">facturagpt.com</a> {t('and_click')} "{t('try_free')}".
+                <a href="#" target="_blank">facturagpt.com</a> {t('and_click')} "{t('try_free')}".
               </p>
             </li>
 
@@ -227,7 +229,7 @@ const shortcuts = [
           </div>
         </section>
 
-        <section id={removeIds ? "" : "firstepsBeforeRegister"}>
+        <section id={removeIds ? "" : "firstepsBeforeRegister"} ref={(el) => registerSectionRef && registerSectionRef("firstepsBeforeRegister")(el)}>
           <div className={styles.textGray}>{t('first_steps_before_register')}</div>
           <ol className={styles.olstyle}>
             <li>
@@ -308,7 +310,7 @@ const shortcuts = [
           </ol>
         </section>
 
-        <section id={removeIds ? "" : "first_token_activation"}>
+        <section id={removeIds ? "" : "first_token_activation"} ref={(el) => registerSectionRef && registerSectionRef("first_token_activation")(el)}>
           <h3>{t('first_token_activation')}</h3>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -347,7 +349,7 @@ const shortcuts = [
             <div className={styles.cardContent}>
               <p>
                 {t('token_important_consumption')}{' '}
-                <a href="https://tudominio.com/ayuda/suscripcion" target="_blank">
+                <a href="#" target="_blank">
                   {t('help_center')} &gt; {t('help_center_subscription')}
                 </a>
               </p>
@@ -359,12 +361,12 @@ const shortcuts = [
           <h4>{t('token_openai_title')}</h4>
           <ul>
             <li>
-              <a href="https://platform.openai.com/account/api-keys" target="_blank" rel="noopener">
+              <a href="#" target="_blank" rel="noopener">
                 {t('token_openai_api_key_link')}
               </a>
             </li>
             <li>
-              <a href="https://platform.openai.com/account/org-settings" target="_blank" rel="noopener">
+              <a href="#" target="_blank" rel="noopener">
                 {t('token_openai_org_id_link')}
               </a>
             </li>
@@ -379,7 +381,7 @@ const shortcuts = [
           <p>{t('token_third_party_description')}</p>
         </section>
 
-        <section id={removeIds ? "" : "workspace_creation_title"}>
+        <section id={removeIds ? "" : "workspace_creation_title"} ref={(el) => registerSectionRef && registerSectionRef("workspace_creation_title")(el)}>
           <h3>{t('workspace_creation_title')}</h3>
           <p>
             {t('workspace_description')}<br />
@@ -405,7 +407,7 @@ const shortcuts = [
           </div>
         </section>
 
-       <section {...(!removeIds && { id: "upload_first_document_title" })}>
+       <section {...(!removeIds && { id: "upload_first_document_title" })}  ref={(el) => registerSectionRef && registerSectionRef("upload_first_document_title")(el)}>
   <h3>{t('upload_first_document_title')}</h3>
   <div style={{ display: 'flex', flexDirection: 'column' }}>
     <span>{t('document_component_1')}</span>
@@ -440,11 +442,11 @@ const shortcuts = [
         <div className={styles.cardContent}>
           <p>
             {t('learn_more_about_ia_documents')}{' '}
-            <a href="https://tudominio.com/ayuda/documentos" target="_blank">
+            <a href="#" target="_blank">
                {t('help_center_documents')}
             </a>{' '}
             {t('or_ask_in_chat')}{' '}
-            <a href="https://tudominio.com/ayuda/agentes" target="_blank">
+            <a href="#" target="_blank">
                {t('help_center_agents')}
             </a>
           </p>
@@ -459,7 +461,7 @@ const shortcuts = [
     <div className={styles.cardContent}>
       <p>
         {t('tip_convert_to_table')}{' '}
-        <a href="https://tudominio.com/ayuda/tablas" target="_blank">
+        <a href="#" target="_blank">
            {t('help_center_tables')}
         </a>
       </p>
@@ -467,7 +469,7 @@ const shortcuts = [
   </div>
 </section>
 
-<section {...(!removeIds && { id: "automate_first_flow_title" })}>
+<section {...(!removeIds && { id: "automate_first_flow_title" })}  ref={(el) => registerSectionRef && registerSectionRef("automate_first_flow_title")(el)}>
   <h3>{t('automate_first_flow_title')}</h3>
   <div style={{ display: 'flex', flexDirection: 'column' }}>
     <span>{t('automation_component_1')}</span>
@@ -508,7 +510,7 @@ const shortcuts = [
   <p>{t('automation_benefits')}</p>
 </section>
 
-<section {...(!removeIds && { id: "activate_first_agent_title" })}>
+<section {...(!removeIds && { id: "activate_first_agent_title" })} ref={(el) => registerSectionRef && registerSectionRef("activate_first_agent_title")(el)}>
   <h3>{t('activate_first_agent_title')}</h3>
   <div style={{ display: 'flex', flexDirection: 'column' }}>
     <span>{t('automation_component_1')}</span>
@@ -560,7 +562,7 @@ const shortcuts = [
   </div>
 </section>
 
-<section {...(!removeIds && { id: "useCases" })}>
+<section {...(!removeIds && { id: "useCases" })} ref={(el) => registerSectionRef && registerSectionRef("useCases")(el)}>
   <h3>{t('useCases')}</h3>
   <ul>
     <li>{t('use_case_freelancers_title')}</li>
@@ -588,7 +590,7 @@ const shortcuts = [
   </ul>
 </section>
 
-<section {...(!removeIds && { id: "quick_glossary_and_shortcuts" })}>
+<section {...(!removeIds && { id: "quick_glossary_and_shortcuts" })} ref={(el) => registerSectionRef && registerSectionRef("quick_glossary_and_shortcuts")(el)}>
   <h3>{t('quick_glossary_and_shortcuts')}</h3>
   <p className={styles.textGray}>{t('Glosario')}</p>
   <ul>

@@ -449,6 +449,7 @@ const PanelAutomate = ({
                     isGlobalCopy: true,
                     isAutomateDefault: true,
                     recommended: true,
+                    systemAgent: true,
                     Capabilities: [
                       {
                         webSearch: false,

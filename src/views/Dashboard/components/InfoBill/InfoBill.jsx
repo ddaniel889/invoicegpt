@@ -20,7 +20,7 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import lIcon from "../../assets/lIcon.svg";
+import { ReactComponent as LIcon } from "../../assets/lIcon.svg";
 
 const InfoBill = ({
   stateAsset,
@@ -292,11 +292,10 @@ const toggleExpanded = (id, index) => {
 
             classNameIconRight={styles.searchContainerL}
           >
-              <img
-                src={lIcon}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
+         
+              <div className={styles.searchContainerIcon}>
+                <LIcon />
+              </div>
           </SearchIconWithIcon>
         </div>
          
