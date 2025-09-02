@@ -706,7 +706,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     updatePresetColors: setPresetColors,
     secondaryColor,
   } = useColors();
-
+console.log('secondaryColor',presetColors)
 
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");

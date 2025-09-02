@@ -47,8 +47,7 @@ import FirstSteeps from "./FirstSteeps/FirstSteeps";
 import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
 import Subscription from "./Subscription/Subscription";
 import AllCategoryList from "./AllCategoryList/AllCategoryList";
-
-
+import { useIntersectionObserver } from "../../../../hooks/useIntersectionObserver";
 const HelpPage = () => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -59,6 +58,7 @@ const HelpPage = () => {
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
   const pdfRef = useRef(null);
+ const [activeSection, setActiveSection] = useState("");
 
   const pageAdmin = useMemo(() => {
     if (location.pathname.includes('/admin')) {
@@ -66,8 +66,7 @@ const HelpPage = () => {
     }
     return false;
   })
-
-  
+ 
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
@@ -339,20 +338,128 @@ const HelpPage = () => {
     setSelectedSubCategory(subcategory);
   }
 
+ const currentCategory = categories.find(cat => cat.id === selectedCategory);
+  
+const getCategoryComponent = () => {
+  if (!selectedCategory) {
+    return <p>{t("categoryNotFound")}</p>;
+  }
+  switch (selectedCategory) {
+    case 'firstSteeps':
+      return (
+        <FirstSteeps
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
 
-  const categoryComponents = {
-    firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    automatize: <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    agents: <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    docs: <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} articles={articles} />,
-  };
+    case 'yourAccount':
+      return (
+        <YourAccount
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
 
+    case 'tables':
+      return (
+        <Table
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'automatize':
+      return (
+        <DocumentManagement
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'agents':
+      return (
+        <ContactManagement
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'docs':
+      return (
+        <AssetManagement
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'activity':
+      return (
+        <Transactions
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'comunity':
+      return (
+        <ControlPanel
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'security':
+      return (
+        <Security
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    case 'subscription':
+      return (
+        <Subscription
+          setSelectedCategory={setSelectedCategory}
+          setSelectedSubCategory={selectedSubCategory}
+          articles={articles}
+          registerSectionRef={registerRef}
+        />
+      );
+
+    default:
+      return <p>{t("categoryNotFound")}</p>;
+  }
+};
+useEffect(() => {
+  console.log('[HelpPage] activeSection actualizado:', activeSection);
+}, [activeSection]);
+const articleIds = useMemo(() => {
+    return currentCategory?.articles.map(a => a.id) || [];
+  }, [currentCategory]);
+
+  const { registerRef } = useIntersectionObserver({
+    articleIds,
+    onIntersect: setActiveSection,
+  });
   useEffect(() => {
     if (!categoryId) return;
 
@@ -413,32 +520,6 @@ const HelpPage = () => {
       console.error('Error while printing:', err);
     }
   };
- const [activeSection, setActiveSection] = useState("");
-
-useEffect(() => {
-  const currentCategory = categories.find(cat => cat.id === selectedCategory);
-  const articleIds = currentCategory?.articles.map(a => a.id) || [];
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    },
-    { threshold: 0.2, rootMargin: "-100px 0px -50% 0px" }
-  );
-
-  // Observa cada sección
-  articleIds.forEach((id) => {
-    const element = document.getElementById(id);
-    if (element) observer.observe(element);
-  });
-
-  return () => observer.disconnect();
-}, [selectedCategory, categories]);
-
 
 const [progress, setProgress] = useState(0); // 0% a 100%
 const contentRef = useRef(null);
@@ -469,7 +550,7 @@ useEffect(() => {
       return;
     }
 
-    // ✅ Elementos encontrados → activa el seguimiento de scroll
+ 
     const handleScroll = () => {
       const scrollTop = window.scrollY;
       const windowHeight = window.innerHeight;
@@ -509,6 +590,7 @@ useEffect(() => {
     cleanupScroll();
   };
 }, [selectedCategory, categories]);
+
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
@@ -620,7 +702,7 @@ useEffect(() => {
           <div className={styles.selectedCategoryContainer}>
             <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
             <div className={styles.categoryArticles} ref={contentRef}>
-              {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
+                {getCategoryComponent()}
             </div>
             <SubcategoriesList
               subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
