@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
+import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent';
 
-const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true }) => {
+const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true, financialInformation, setFinancialInformation }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
     const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
@@ -108,7 +109,23 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
             )
           )}
         <div className={styles.labelContainer}>
-        {label}
+          <div className={styles.labelContainerWithSwitch}>
+        {label} 
+        <div className={styles.switchContainer}>
+        {id === "financialInformation" && <OptionsSwitchComponent 
+                blackBg={true}
+                marginLeft={"40px"}
+                smallSize={true}
+                isChecked={financialInformation}
+                setIsChecked={() => {
+                  if (financialInformation) {
+                    setFinancialInformation(false)
+                  } else {
+                    setFinancialInformation(true)
+                  }
+                }}/>}
+        </div>
+        </div>
         {desc && <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C"}}>{desc}</p>}
         </div>
         </button>

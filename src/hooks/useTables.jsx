@@ -46,7 +46,8 @@ import { usePermissions } from "../utils/usePermissions";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
-  const { user, tableView } = useSelector((state) => state.user);
+  const { user, tableView, typeOfAsset } = useSelector((state) => state.user);
+  const { variables } = useSelector((state) => state.variables);
   const { t } = useTranslation(["Contacts", "Assets"]);
   const [searchTerm, setSearchTerm] = useState("");
   const [limit, setLimit] = useState(20);
@@ -159,7 +160,6 @@ useEffect(() => {
   const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
     useSelector((state) => state.user);
   const navigate = useNavigate();
-
   const [selectedElements, setSelectedElements] = useState({
  
   });
@@ -1474,9 +1474,11 @@ useEffect(() => {
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
       dispatch(setFatherNewAsset("tables"));
       dispatch(setContactTableId(tableId));
-      navigate(`/admin/assets/${row._id}`, {
+      navigate(`/admin/assets/${row._id}`
+        , {
         state: { backgroundLocation: location },
-      });
+      }
+    );
     } else if (tableType === "docs") {
       setShowPopupNewTransaction(false);
       dispatch(setFatherNewBill("tables"));
@@ -1660,6 +1662,20 @@ useEffect(() => {
       })
     );
     }
+    const createTypeOfAssetVariables = async () => {
+      await dispatch( 
+        createVariable({
+          variableData: {
+            category: "typeOfAsset",
+            title: "typeOfAsset",
+            type: "typeOfAsset",
+            typesOfAssets: [{"title": "insumo", "id": "inputType"}, {"title": "substitute", "id": "substituteType"}, {"title": "variant", "id": "variantType"}],
+
+          },
+        })
+      );
+      await dispatch(getVariable({ type: "typeOfAsset" }));
+      }
 
   const handleChangeColor = async (options, table) => {
     if(typeof options == "string"){
@@ -2123,6 +2139,7 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     t,
     dispatch,
     tableView,
+    typeOfAsset,
     allTransactionsInfo,
     setAllTransactionsInfo,
     allAssetsInfo,
@@ -2144,6 +2161,7 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     setCurrentParameter,
     updateParameter,
     reloadVariable,
-    setReloadVariable
+    setReloadVariable,
+    createTypeOfAssetVariables,
   };
 }

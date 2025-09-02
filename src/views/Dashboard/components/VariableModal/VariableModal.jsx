@@ -31,7 +31,7 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
 
   const allVariables = [...showVariables, ...localVariables];
 
-
+console.log('selectedVariables', selectedVariables)
 
   const handleAddTax = () => {
     if (title.trim() === "") return;
@@ -53,6 +53,7 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
     setTypeInput('')
     setRequired(false)
   };
+
 
   const toggleSelected = (id, variable) => {
     if (uniqueVariable) {
@@ -89,11 +90,20 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
   };
 
   const handleSave = async () => {
+
+    if(type === 'typeOfAsset') {
+      setConfiguration(selectedVariables)
+      
+      setShowVariableModal(false);
+      return;
+    }
     if (configuration) {
+      
       setConfiguration((prev) => ({
         ...prev,
         selectedVariables: selectedVariables
       }));
+
       setShowVariableModal(false);
       return;
     }
@@ -165,7 +175,7 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
               ? t("selectConcept")
               : type === "category"
                 ? t("selectCategory")
-                : t("selectVariable_generic", { type })
+                : t("selectVariable_generic", { type: t(type) })
           }
           setState={setShowVariableModal}
         >
@@ -182,7 +192,7 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
                 ? t("selectConcept")
                 : type === "category"
                   ? t("selectCategory")
-                  : t("selectVariable_generic", { type })}
+                  : t("selectVariable_generic", { type: t(type) })}
             </p>
             <div className={styles.titleTypeContainer}>
               <input
@@ -243,7 +253,7 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
                 ? t("newConcept")
                 : type === "category"
                   ? t("newCategory")
-                  : t("newVariable_generic", { type })}
+                  : t("newVariable_generic", { type: t(type) })}
             </Button>
 
             {type === "concept" && (
@@ -265,7 +275,7 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
                         />
                       )}
                       <div className={styles.infoVariable}>
-                        <p>{variable.title}</p>
+                        <p>{t(variable.title) || variable.title}</p>
                         <span>{variable?.description}</span>
                       </div>
                     </div>

@@ -192,7 +192,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     shallowEqual
   );
   // console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
-  console.log('permissionsUserInWorkspace',permissionsUserInWorkspace)
+  // console.log('permissionsUserInWorkspace',permissionsUserInWorkspace)
 
   // Obtener información del usuario cuando cambie el workspace seleccionado
   useEffect(() => {

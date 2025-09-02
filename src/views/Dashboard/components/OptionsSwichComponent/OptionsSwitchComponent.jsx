@@ -10,7 +10,8 @@ const OptionsSwitchComponent = ({
   marginLeft,
   subtitle,
   blackBg,
-  customSlider
+  customSlider,
+  smallSize
 }) => {
   const handleToggle = () => {
     setIsChecked(!isChecked);
@@ -24,7 +25,7 @@ const OptionsSwitchComponent = ({
         justifyContent: "space-between",
         height: "46px",
         borderRadius: "8px",
-        paddingRight: "10px",
+        paddingRight: smallSize ? "0px" : "10px",
         marginLeft,
       }}
     >
@@ -65,12 +66,12 @@ const OptionsSwitchComponent = ({
         </div>
       </div>
       {!notSwitch && (
-        <label className={styles.switch}>
+        <label className={`${smallSize && styles.smallSwitch} ${styles.switch}`}>
           <input type="checkbox" checked={isChecked}  onClick={(e) => e.stopPropagation()}
            onChange={(e) => {
             e.stopPropagation()
             handleToggle()}} />
-          <span className={`${styles.slider} ${blackBg && styles.bgBlack}`} style={customSlider}></span>
+          <span className={`${smallSize && styles.smallSlider} ${styles.slider} ${blackBg && styles.bgBlack}`} style={customSlider}></span>
         </label>
       )}
     </div>

@@ -3673,7 +3673,7 @@ const deleteRowTableController = async (req, res) => {
     }
 
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 

@@ -743,7 +743,7 @@ margin: 0 !important;
     align-items:center;
     gap:10px;
     width:67%;
-    justify-content:space-between;
+    justify-content:end;
   }
 
   input{
@@ -935,4 +935,18 @@ margin:0px !important;
 
 .CheckBoxDocumentContent{
   padding:14px 0px;
+}
+
+.searchAndPopupContainer{
+position: relative;
+width: 100%;
+}
+
+.inputAndVariableListContainer{
+position: relative;
+width: 100%;
+
+input{
+  width: 100%;
+}
 }

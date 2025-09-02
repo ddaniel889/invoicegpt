@@ -45,9 +45,16 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo, updateTableData, createVariableTableData } from "../../../../actions/user";
+import { createTable, createTableData, createVariable,
+   getTableDataById, getTableDataFiltered, getTables,
+    getVariable, refreshTableInfo, updateTableData,
+     createVariableTableData, deleteRowTable } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import { setContactTableId } from "../../../../slices/contactsSlices";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import NewAsset from "../NewAsset/NewAsset";
+
 
 const LabelCommponent = ({ textHeader, children }) => {
   return (
@@ -188,7 +195,8 @@ const NewProduct = ({
   setShowDeleteTableModalParameterPopup,
   setCurrentParameter,
   reloadVariable,
-  setReloadVariable
+  setReloadVariable,
+  father
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -218,7 +226,7 @@ const NewProduct = ({
   const contactsRef = useRef(null);
   const contactsRef2 = useRef(null);
   const [deleteCategory, setDeleteCategory] = useState(false)
-  const { tableView } = useSelector(state => state.user)
+  const { tableView, typeOfAsset } = useSelector(state => state.user)
   const assetRef = useRef(null)
   const financialRef = useRef(null)
   const productsOrServicesRelatedRef = useRef(null)
@@ -232,6 +240,7 @@ const NewProduct = ({
   const [searchTerm2, setSearchTerm2] = useState("")
   const [searchTerm3, setSearchTerm3] = useState("")
   const [searchTerm4, setSearchTerm4] = useState("")
+  const [productsOrServicesRelatedHeaderShow, setProductsOrServicesRelatedHeaderShow] = useState(false)
   const searchTermRef2 = useRef(null)
   const searchTermRef3 = useRef(null)
   const searchTermRef4 = useRef(null)
@@ -239,8 +248,15 @@ const NewProduct = ({
   const dynamicTableRef2 = useRef(null)
   const inputCheckboxRef = useRef(null)
   const popupButtonRef = useRef([]);
-
-
+  const contactsOfProductsOrServicesRelatedRef = useRef(null)
+  const [showContactPopupProductsOrServicesRelated, setShowContactPopupProductsOrServicesRelated] = useState(false)
+  const [productsOrServicesRelatedTable, setProductsOrServicesRelatedTable] = useState([])
+  const [showVariableListModal, setShowVariableListModal] = useState(false)
+  const [showVariableModal2, setShowVariableModal2] = useState(false)
+  const [selectedVariable, setSelectedVariable] = useState(null)
+  const [searchTerm1, setSearchTerm1] = useState("")
+  const searchTermRef1 = useRef(null)
+  const [showNewAssetProductsOrServicesRelated, setShowNewAssetProductsOrServicesRelated] = useState(false)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
    return {
@@ -249,6 +265,60 @@ const NewProduct = ({
     type: tableFiltered[0]?.type
   }
   })
+
+
+  useEffect(() => {
+   setSearchTerm1(t(selectedVariable?.typeOfAsset?.title))
+  }, [selectedVariable])
+
+  console.log('typeOfAsset', typeOfAsset)
+
+  const updateTypeOfAssetVariables = async (newTypeOfAsset) => {
+    console.log('newTypeOfAsset', newTypeOfAsset)
+
+    await dispatch( 
+      createVariable({
+        variableData: {
+          category: "typeOfAsset",
+          title: "typeOfAsset",
+          type: "typeOfAsset",
+          typesOfAssets:[ ...(typeOfAsset?.typesOfAssets || []), ...newTypeOfAsset],
+
+        },
+      })
+    );
+    await dispatch(getVariable({ type: "typeOfAsset" }));
+    }
+
+  const handleContactPopupClickProductsOrServicesRelated = (asset) => {
+    const isAssetAlreadyInTable = productsOrServicesRelatedTable.find(arrayAsset => arrayAsset._id === asset._id)
+    if(isAssetAlreadyInTable){
+      return
+    }else{
+      let newAsset = asset
+      if(selectedVariable?.typeOfAsset?.title){
+        newAsset = {
+          ...newAsset,
+          typeOfAsset: selectedVariable?.typeOfAsset?.title
+        }
+      }
+      setProductsOrServicesRelatedTable([...productsOrServicesRelatedTable, newAsset])
+    }
+  }
+
+  const handleDeleteProductsOrServicesRelated = (id) => {
+    setProductsOrServicesRelatedTable(productsOrServicesRelatedTable.filter(asset => asset._id !== id))
+  }
+
+  const handleEditProductsOrServicesRelated = (row) => {
+    dispatch(setAsset(row));
+    dispatch(setFatherNewAsset("tables"));
+    dispatch(setContactTableId(row.tableId));
+    navigate(`/admin/assets/${row._id}`, {
+      state: { backgroundLocation: location },
+    });
+  }
+
 
 
 
@@ -394,7 +464,7 @@ const NewProduct = ({
   ];
 
   useEffect(() => {
-    if (!asset && assetId) {
+    if (!asset && assetId && father !== "productsOrServicesRelated") {
 
       const fn = async () => {
         let response
@@ -482,6 +552,11 @@ const NewProduct = ({
   });
 
   useEffect(() => {
+    if(!fatherNewAsset) dispatch(setFatherNewAsset('tables'))
+  }, [showNewAssetProductsOrServicesRelated])
+
+
+  useEffect(() => {
     const handleEditAll = (value) => {
       setInputsEditing((prevState) => {
         const updatedState = {};
@@ -522,13 +597,15 @@ const NewProduct = ({
                       : `/admin/tables`;
 
   const handleCloseNewClient = () => {
-
+    console.log('handleCloseNewClient', setNewAsset, setShowNewClient, setShowNewAsset, showNewAssetProductsOrServicesRelated)
     if (setNewAsset || setShowNewClient || setShowNewAsset) {
+      console.log('entra en el primer if')
       setIsAnimating(true);
       setTimeout(() => {
         setNewAsset && setNewAsset(false);
         setShowNewClient && setShowNewClient(false);
         setShowNewAsset && setShowNewAsset(false)
+        setShowNewAssetProductsOrServicesRelated && setShowNewAssetProductsOrServicesRelated(false)
         dispatch(setFatherNewAsset(""));
         dispatch(setAsset(""));
         setIsAnimating(false);
@@ -536,6 +613,9 @@ const NewProduct = ({
     }
 
     else if (goTo) {
+      console.log('entra en el segundo if')
+      console.log('fatherNewAsset', fatherNewAsset)
+      setShowNewAssetProductsOrServicesRelated && setShowNewAssetProductsOrServicesRelated(false)
       setIsAnimating(true);
       setTimeout(() => {
         navigate(goTo);
@@ -550,6 +630,7 @@ const NewProduct = ({
   };
 
   useEffect(() => {
+    console.log('useEffect')
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         if (goTo) {
@@ -620,6 +701,7 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, [key]: value }));
   };
 
+
   const headerTable = [
     {
       label: "Código",
@@ -674,16 +756,12 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-    console.log('en el handleCreateAsset')
     if (isGlobalTables) {
-      console.log('en el isGlobalTables')
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
     } else {
-      console.log('en el else de isGlobalTables')
       let action;
       if (asset && Object.keys(asset).length > 0) {
-        console.log('en el asset')
         action = updateAsset({
           id: userData?._id,
           assetData: userData,
@@ -693,7 +771,6 @@ const NewProduct = ({
 
 
       } else {
-        console.log('en el else de asset')
         const fn = async () => {
           let filteredTable
           const res = await dispatch(getTables())
@@ -737,8 +814,6 @@ const NewProduct = ({
               }
             }
           }
-          console.log('en el create asset')
-          console.log('userData', userData)
           await dispatch(
             createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type: 'assets' })
           ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
@@ -756,8 +831,10 @@ const NewProduct = ({
   };
   const handleDelete = async () => {
     try {
-      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap();
-      fn();
+      await dispatch(deleteRowTable({ tableId: userData.tableId, rowId: userData._id }))
+         await dispatch(getTableDataFiltered({
+          tableId: userData.tableId,
+        }));
       handleCloseNewClient();
     } catch (error) {
       console.error("Error eliminando assets:", error);
@@ -952,11 +1029,11 @@ const NewProduct = ({
           {isEditing ? (
             <input
               type="text"
-              value={row.type}
-              onChange={(e) => handleChangeInsumo(row.id, "type", e.target.value)}
+              value={row.typeOfAsset}
+              onChange={(e) => handleChangeInsumo(row.id, "typeOfAsset", e.target.value)}
             />
           ) : (
-            row.type
+            t(row.typeOfAsset) || t("asset")
           )}
         </td>
 
@@ -964,11 +1041,11 @@ const NewProduct = ({
           {isEditing ? (
             <input
               type="number"
-              value={row.unitPrice}
-              onChange={(e) => handleChangeInsumo(row.id, "unitPrice", e.target.value)}
+              value={row.baseImport}
+              onChange={(e) => handleChangeInsumo(row.id, "baseImport", e.target.value)}
             />
           ) : (
-           ( row.unitPrice || "00,00") + " EUR"
+           ( row.baseImport || "00,00") + " EUR"
           )}
         </td>
 
@@ -976,11 +1053,11 @@ const NewProduct = ({
           {isEditing ? (
             <input
               type="text"
-              value={row.sku}
-              onChange={(e) => handleChangeInsumo(row.id, "sku", e.target.value)}
+              value={row.referenceCode}
+              onChange={(e) => handleChangeInsumo(row.id, "referenceCode", e.target.value)}
             />
           ) : (
-            row.sku
+            row.referenceCode
           )}
         </td>
 
@@ -992,7 +1069,7 @@ const NewProduct = ({
               onChange={(e) => handleChangeInsumo(row.id, "tax", e.target.value)}
             />
           ) : (
-            `${row.tax}%`
+            `${row?.taxQuantity?.quantity || "0.00"} %`
           )}
         </td>
 
@@ -1001,14 +1078,14 @@ const NewProduct = ({
             <div className={styles.editBtn}>
               <Button
                 type="button"
-                action={() =>
-                  setSelectedInsumo((prev) => (prev === row.id ? "" : row.id))
+                action={() =>handleEditProductsOrServicesRelated(row)
+                  
                 }
               >
                 <Pencil />
               </Button>
             </div>
-            <DeleteButton action={() => handleDeleteInsumo(row.id)} />
+            <DeleteButton action={() => handleDeleteProductsOrServicesRelated(row._id)} />
           </div>
         </td>
       </tr>
@@ -1676,6 +1753,7 @@ const NewProduct = ({
                 setCurrentParameter={setCurrentParameter}
                 reloadVariable={reloadVariable}
                 setReloadVariable={setReloadVariable}
+                assetId={assetId}
 
               />
             </div>
@@ -2085,8 +2163,8 @@ const NewProduct = ({
                     </div>
                   </div>
                 </div>
-
-                <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
+{/* {userData?.financialInformation && */}
+ <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h5 id="financialInformation">{t("financialInformation")}</h5>
                   <div className={`${styles.infoLabelFinancial} ${styles.infoLabelIdentification}`}>
                     <div className={styles.row}>
@@ -2314,22 +2392,81 @@ const NewProduct = ({
                     </div>
                   </div>
                 </div>
-
+{/* } */}
                 <div ref={productsOrServicesRelatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <div className={styles.headerRow}>
                   <h5 id="productsOrServicesRelated">{t("productsOrServicesRelated")}</h5>
                   <div className={styles.headerContent}>
-                  <input type="text" placeholder={t("productsOrServicesRelatedDescription")} />
+                    {productsOrServicesRelatedHeaderShow && (
+                  <>
+                  <div className={styles.inputAndVariableListContainer}>
                   <SearchIconWithIcon
+                    onFocusP={() => setShowVariableListModal(true)}
+                    onBlurP={() => setShowVariableListModal(false)}
+                    searchTerm={searchTerm1}
+                    setSearchTerm={setSearchTerm1}
+                    placeholder={t("productsOrServicesRelatedDescription")}
+                    ref={searchTermRef1}
+                  />
+                  {/* <input type="text" placeholder={t("productsOrServicesRelatedDescription")}
+                   onFocus={() => setShowVariableListModal(true)} 
+                   onBlur={() => setShowVariableListModal(false)} /> */}
+                  {showVariableListModal && (
+                  <VariableListModal
+                    type="typeOfAsset"
+                    searchTerm={searchTerm1}
+                    setShowVariableListModal={setShowVariableListModal}
+                    setShowVariableModal={setShowVariableModal2}
+                    fromAutomateOut={false}
+                    setSelectedVariable={setSelectedVariable}
+                    customStyles={{
+                      left: "0",top: "inherit", minWidth: "200px", width: "100%",
+                    }}
+                  />
+                  )}
+                  </div>
+
+
+                  <div className={styles.searchAndPopupContainer}>
+                  
+                  <SearchIconWithIcon
+                    onFocusP={() => setShowContactPopupProductsOrServicesRelated(true)}
+                    onBlurP={() => setShowContactPopupProductsOrServicesRelated(false)}
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
                     placeholder={t("searchForAssetsRelated")}
                     ref={searchTermRef}
                   />
-                            
+                  {showContactPopupProductsOrServicesRelated && (
+                  <ContactsPopup
+          ref={contactsOfProductsOrServicesRelatedRef}
+          handleSelectItem={handleContactPopupClickProductsOrServicesRelated}
+          setShowNewContact={setShowContactPopupProductsOrServicesRelated}
+          type="asset"
+          father={"productsOrServicesRelated"}
+          currentAsset={userData?._id}
+          inputValue={searchTerm}
+          customStyle={{
+            bottom: "inherit",
+          }}
+          setNewAsset={setShowNewAssetProductsOrServicesRelated}
+        />
+      )}
+                  </div>
+                  </>
+)}
+                     {!productsOrServicesRelatedHeaderShow && (
                   <Button headerStyle={{
                     borderRadius: "50px",
-                  }} type="white" action={() => {}}>{t("addAssetRelated")}</Button>
+                  }} type="white" action={() => setProductsOrServicesRelatedHeaderShow(true)}>{t("addAssetRelated")}</Button>
+)}
+                  {productsOrServicesRelatedHeaderShow && 
+                  <Button headerStyle={{
+                    borderRadius: "50px",
+                    color: "white",
+                  }} action={() => {setUserData({...userData, productsOrServicesRelated: productsOrServicesRelatedTable})
+                  setProductsOrServicesRelatedHeaderShow(false)
+                  }}>{t("save")}</Button>}
                    </div>
                   </div>
                   <div className={styles.searchContainer}>
@@ -2347,33 +2484,16 @@ const NewProduct = ({
                     <DynamicTable
                       columns={[
                         { label: t("nameOrDescription"), key: "nameOrDescription" },
-                        { label: t("type"), key: "type" },
-                        { label: t('price(PVP)'), key: "price(PVP)" },
-                        { label: t('codeUUiD/SKU'), key: "codeUUiD/SKU" },
+                        { label: t("type"), key: "typeOfAsset" },
+                        { label: t('baseImport'), key: "baseImport" },
+                        { label: t('referenceCode'), key: "referenceCode" },
                         { label: t('tax'), key: "tax" },
                         { label: t(' '), key: "actions" },
                       ]}
                       ref={dynamicTableRef}
-                      data={[
-                        {
-                            id: 1,
-                            name: "Artículo 1",
-                            description: "Descripcion",
-                            type: "Insumo",
-                            "unitPrice": 0.00,
-                            "sku": "0000000",
-                            tax: 21,
-                          },
-                          {
-                            id: 2,
-                            name: "Artículo 2",
-                            description: "Descripcion",
-                            type: "Suplente",
-                            "unitPrice": 0.00,
-                            "sku": "0000001",
-                            tax: 10,
-                          },
-                      ]}
+                      data={
+                        productsOrServicesRelatedTable
+                    }
                       renderRow={renderRowproductsOrServicesRelated}
                       hideCheckbox={true}
                       hideBorder={true}
@@ -2772,6 +2892,16 @@ const NewProduct = ({
           configuration={userData}
         />
       )}
+        {showVariableModal2 && (
+        <VariableModal
+          VariableModal={showVariableModal2}
+          setShowVariableModal={setShowVariableModal2}
+          type={"typeOfAsset"}
+          uniqueVariable={true}
+          setConfiguration={(newTypeOfAsset) => updateTypeOfAssetVariables(newTypeOfAsset)}
+          configuration={userData}
+        />
+      )}
 
       {showCreateParameter && (
         <CreateParameterPopup
@@ -2794,6 +2924,12 @@ const NewProduct = ({
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
+        />
+      )}
+      {showNewAssetProductsOrServicesRelated && (
+          <NewAsset
+          setShowNewAsset={() => setShowNewAssetProductsOrServicesRelated(false)}
+          father={"productsOrServicesRelated"}
         />
       )}
     </div>

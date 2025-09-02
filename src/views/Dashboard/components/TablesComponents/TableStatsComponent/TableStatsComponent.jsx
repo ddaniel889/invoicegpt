@@ -8,6 +8,7 @@ import { ReactComponent as AddTableIcon } from "../../../assets/addTableIcon.svg
 import { ReactComponent as TableDefaultIcon } from "../../../assets/tableDefaultIcon.svg";
 export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTablesFiltered}) => {
   const { t } = useTranslation(["Contacts", "Assets"]);
+  const [selectedByTitle, setSelectedByTitle] = useState({});
   if (!stats || stats.length === 0) return null;
   
   return stats.map((stat, index) => {
@@ -20,11 +21,11 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
       options = tables?.map((table) => table.name)
     }
     
-    const [optionSelected, setOptionSelected] = useState("");
+    const optionSelected = selectedByTitle[stat.title] || "";
     
     return (
       <div
-        key={index}
+        key={stat.title || index}
         className={`${styles.infoAccount}`}
         onClick={isNewTable ? stat.action : undefined}
         style={{display: stat.disabled ? 'none' : ''}}
@@ -42,7 +43,7 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
             options={options}
             selectedOption={optionSelected}
             setSelectedOption={(option) => {
-              setOptionSelected(option)
+              setSelectedByTitle((prev) => ({ ...prev, [stat.title]: option }))
               setTablesFiltered(tables?.filter((table) => table.name === option))
             }}
             father={"tableStats"}

@@ -46,6 +46,7 @@ const userSlices = createSlice({
     initials: '',
     selectedDocument: null,
     tableView: [],
+    typeOfAsset: [],
     contactsTableLength: 0,
     firstTimeContact: false,
     assetsTableLength: 0,
@@ -369,6 +370,7 @@ const userSlices = createSlice({
         if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
 
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+        else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
       })
 
       .addCase(upgradeNote.fulfilled, (state, action) => {
