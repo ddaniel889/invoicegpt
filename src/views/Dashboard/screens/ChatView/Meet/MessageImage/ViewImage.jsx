@@ -2,33 +2,41 @@ import { useEffect, useState } from "react";
 import styles from "./ViewImage.module.css";
 
 const MODEL_OPTIONS = [
-  { id: 'dall-e-2', name: 'DALL-E 2', cost: '0.01' },
-  { id: 'google/imagen-4-fast', name: 'Google Imagen 4 Fast', cost: '0.02' },
-  { id: 'prunaai/wan-2.2-image', name: 'Prunaai Wan 2.2', cost: '0.02' },
-  { id: 'gpt-image-1', name: 'GPT Image 1', cost: '0.0001' },
+	{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
+	{ id: "google/imagen-4-fast", name: "Google Imagen 4 Fast", cost: "0.02" },
+	{ id: "prunaai/wan-2.2-image", name: "Prunaai Wan 2.2", cost: "0.02" },
+	{ id: "gpt-image-1", name: "GPT Image 1", cost: "0.0001" },
 ];
 
-const ViewImage = ({ url, isOpen, onClose, sendMessage, originPrompt, currentModel = 'dall-e-2' }) => {
-  const [selectedModel, setSelectedModel] = useState(currentModel);
-  const [isRegenerating, setIsRegenerating] = useState(false);
-  const [prompt, setPrompt] = useState(originPrompt);
-  
-  const selectedModelData = MODEL_OPTIONS.find(m => m.id === selectedModel) || MODEL_OPTIONS[0];
-  
-  const handleRegenerate = () => {
-    if (!isRegenerating && sendMessage) {
-      setIsRegenerating(true);
-      sendMessage({
-        action: "regenerate-image",
-        model: selectedModel,
-		prompt: prompt,
-        // imageUrl: url
-      });
-      // Reset state after a delay to show loading state
-	  // TODO: indicar loadin real aqui
-      setTimeout(() => setIsRegenerating(false), 2000);
-    }
-  };
+const ViewImage = ({
+	url,
+	isOpen,
+	onClose,
+	sendMessage,
+	originPrompt,
+	currentModel = "dall-e-2",
+}) => {
+	const [selectedModel, setSelectedModel] = useState(currentModel);
+	const [isRegenerating, setIsRegenerating] = useState(false);
+	const [prompt, setPrompt] = useState(originPrompt);
+
+	const selectedModelData =
+		MODEL_OPTIONS.find((m) => m.id === selectedModel) || MODEL_OPTIONS[0];
+
+	const handleRegenerate = () => {
+		if (!isRegenerating && sendMessage) {
+			setIsRegenerating(true);
+			sendMessage({
+				action: "regenerate-image",
+				model: selectedModel,
+				prompt: prompt,
+				// imageUrl: url
+			});
+			// Reset state after a delay to show loading state
+			// TODO: indicar loadin real aqui
+			setTimeout(() => setIsRegenerating(false), 2000);
+		}
+	};
 	// Bloquear el scroll del body cuando el modal está abierto
 	useEffect(() => {
 		if (isOpen) {
@@ -71,7 +79,6 @@ const ViewImage = ({ url, isOpen, onClose, sendMessage, originPrompt, currentMod
 				</div>
 
 				<div className={styles.viewImageToolbar}>
-
 					<div>
 						<textarea
 							value={prompt}
@@ -79,7 +86,9 @@ const ViewImage = ({ url, isOpen, onClose, sendMessage, originPrompt, currentMod
 							className={styles.promptTextarea}
 						/>
 						<div className={styles.modelSelectorContainer}>
-							<label className={styles.modelLabel} htmlFor="model">Modelo:</label>
+							<label className={styles.modelLabel} htmlFor="model">
+								Modelo:
+							</label>
 							<select
 								id="model"
 								value={selectedModel}
@@ -94,14 +103,14 @@ const ViewImage = ({ url, isOpen, onClose, sendMessage, originPrompt, currentMod
 							</select>
 						</div>
 						<button
-							className={`${styles.regenerateButton} ${isRegenerating ? styles.regenerating : ''}`}
+							className={`${styles.regenerateButton} ${isRegenerating ? styles.regenerating : ""}`}
 							onClick={(e) => {
 								e.stopPropagation();
 								handleRegenerate();
 							}}
 							disabled={isRegenerating}
 						>
-							{isRegenerating ? 'Regenerando...' : 'Regenerar'}
+							{isRegenerating ? "Regenerando..." : "Regenerar"}
 						</button>
 					</div>
 					<div className={styles.toolbarActions}>

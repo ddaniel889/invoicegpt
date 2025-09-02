@@ -17,10 +17,7 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [imageId, setImageId] = useState();
 	const [model, setModel] = useState("dall-e-2");
 	const [prompt, setPrompt] = useState("");
-	const { sendMessage, isLoading } = useImageChat(
-		insertMessage,
-		imageId,
-	);
+	const { sendMessage, isLoading } = useImageChat(insertMessage, imageId);
 
 	const [isOpenImageView, setIsOpenImageView] = useState(false);
 	const [messageType, setMessageType] = useState("");
@@ -65,7 +62,10 @@ const MessageImage = ({ message, insertMessage }) => {
 	}, [message]);
 
 	const handleImproveClick = () => {
-		sendMessage({action:"improve-image", prompt: prompt, model:model}, null);
+		sendMessage(
+			{ action: "improve-image", prompt: prompt, model: model },
+			null,
+		);
 	};
 
 	const handleDownload = () => {
@@ -73,16 +73,15 @@ const MessageImage = ({ message, insertMessage }) => {
 	};
 
 	const handleEdit = (improveOption) => {
-		setIsPanelOpen(!isPanelOpen)
+		setIsPanelOpen(!isPanelOpen);
 		sendMessage(
 			{
-			action: "edit-image",
-			mask: improveOption.mask,
-			option: improveOption.option,
-			prompt: improveOption.prompt,
-			model: improveOption.model,
-			}
-			,
+				action: "edit-image",
+				mask: improveOption.mask,
+				option: improveOption.option,
+				prompt: improveOption.prompt,
+				model: improveOption.model,
+			},
 			null,
 		);
 	};
@@ -206,7 +205,9 @@ const MessageImage = ({ message, insertMessage }) => {
 			isLoading={isLoading}
 		/>
 	) : (
-		<div style={{ color: "green", fontSize: "14px" }}>Estamos procesando tu solicitud...</div>
+		<div style={{ color: "green", fontSize: "14px" }}>
+			Estamos procesando tu solicitud...
+		</div>
 	);
 };
 
