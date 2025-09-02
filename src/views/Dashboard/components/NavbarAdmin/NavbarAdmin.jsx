@@ -1386,7 +1386,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         </div>
 
         <div ref={menuRef} className={styles.NavarSearchExpand}>
-          <HelpPopup helpId="1-4">
+          <HelpPopup helpId="2-1">
             <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
               <IconSearch />
               <input ref={globalSearchRef}

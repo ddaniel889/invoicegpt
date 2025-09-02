@@ -3,7 +3,7 @@ import styles from "./CustomSearchbar.module.css";
 import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
 import k from "../../assets/k.svg";
 import searchMagnify from "../../assets/searchMagnify.svg";
-import filterIcon from "../../assets/S3/filterIconBars.svg";
+import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const CustomSearchbar = ({
@@ -50,12 +50,14 @@ const CustomSearchbar = ({
       )}
       </div>
       {filter && (
-        <img
-          style={{ cursor: "pointer" }}
-          onClick={() => setIsFilterOpen(true)}
-          src={filterIcon}
-          alt="filterIcon"
-        />
+        <div 
+        style={{ cursor: "pointer"}}
+        onClick={() => setIsFilterOpen(true)}
+        >
+          <FilterIcon />
+
+        
+        </div>
       )}
       {isFilterOpen && (
         <FilesFilterModal

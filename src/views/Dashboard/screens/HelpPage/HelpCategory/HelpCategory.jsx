@@ -11,7 +11,7 @@ import { ReactComponent as Vector } from "../../../assets/Vector.svg";
 import { ReactComponent as Security } from "../../../assets/Security.svg";
 import { ReactComponent as Star } from "../../../assets/star-alt.svg";
 import SearchIconWithIcon from '../../../components/SearchIconWithIcon/SearchIconWithIcon';
-import lIcon from "../../../assets/lIcon.svg";
+import { ReactComponent as LIcon } from "../../../assets/lIcon.svg";
 import { useTranslation } from 'react-i18next';
 import Category from './Category';
 import useFocusShortcut from '../../../../../utils/useFocusShortcut';
@@ -148,11 +148,10 @@ export default function HelpCategory({ category, updateCategory }) {
 
         classNameIconRight={styles.searchContainerL}
       >
-        <img
-          src={lIcon}
-          alt="filterIcon"
-          className={styles.searchContainerIcon}
-        />
+        
+        <div className={styles.searchContainerIcon}>
+          <LIcon />
+        </div>
       </SearchIconWithIcon>
 
       {categories.filter((cat) => cat.name.toLowerCase().includes(searchTerm.toLowerCase())).map((cat) => (

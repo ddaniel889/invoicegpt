@@ -14,6 +14,7 @@
 
 @media (max-width: 1024px) {
     .mainGrid {
+        display: flex;
         grid-template-columns: 1fr;
         grid-template-rows: auto auto;
     }

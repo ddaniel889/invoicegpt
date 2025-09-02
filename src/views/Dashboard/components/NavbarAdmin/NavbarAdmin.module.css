@@ -490,10 +490,10 @@
 }
 
 .sidebar {
-  position: fixed;
+  /* position: fixed;
   top: 50%;
   left: 50%;
-  width: 100vw;
+  width: 100vw; */
   max-width: 700px;
   height: 62vh;
   overflow: hidden;
@@ -505,15 +505,15 @@
   color: var(--black);
   scrollbar-width: none;
   /* box-shadow: 6px 0px 44px -24px var(--black); */
-  transform: translate(-50%, -50%);
+  /* transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
-  -o-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%); */
 
-  @media (width<=950px) {
+  /* @media (width<=950px) {
     height: 100vh;
-  }
+  } */
 }
 
 .options {

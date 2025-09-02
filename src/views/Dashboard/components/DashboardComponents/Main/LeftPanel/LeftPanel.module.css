@@ -27,6 +27,14 @@
     gap: 5px;
 }
 
+.secondPart {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 20px;
+}
+
+
 @media (width<=500px) {
     .navTabs {
         flex-direction: column;
@@ -34,7 +42,7 @@
 
     .firstPart {
         display: flex;
-        flex-direction: column;
+        /* flex-direction: column; */
     }
 
     .contactStats {
@@ -511,8 +519,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 15px;
+    padding: 12px 0px;
     gap:10px;
+
+   
 
     .left {
         display: flex;
@@ -607,6 +617,27 @@
             width: 10px;
         }
     }
+
+
+    @media (max-width: 768px) {
+        position: relative;
+        flex-direction: column;
+        .left {
+            width: 100%;
+        }
+        .right {
+            flex-direction: column;
+            width: 100%;
+            align-items: flex-end;
+            gap: 10px;
+
+            .thirdPart {
+                position: absolute;
+                right: 0;
+                top: 0;
+            }
+        }
+     }
 }
 
 .incomeItemContainer {
