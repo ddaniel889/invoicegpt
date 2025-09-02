@@ -102,10 +102,10 @@
                 color: var(--white-color);
                 margin: 0px;
                 margin-left: auto;
-                padding: 2px 4px;
+                padding: 3px 4px 2px;
                 font-size: 8px;
                 border-radius: 10px;
-                font-size: 8px;
+                font-size: 7px;
             }
 
             .menuItemIcon {
@@ -120,8 +120,8 @@
                 border-radius: 6px;
 
                 svg {
-                    width: 21px;
-                    height: 21px;
+                    width: 24px;
+                    height: 24px;
                     position: relative;
                     fill: var(--black);
                     color: var(--black);

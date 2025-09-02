@@ -11,7 +11,12 @@ const ModalBlackBgTemplate = ({
 }) => {
   const cssFrom = cssToPanelAutomate ? styles.cssToPanelAutomate : styles.modalBlackContent;
   return (
-    <div className={styles.ModalBlackBgTemplate} style={{zIndex:father == "newContact" || father == "newAsset" ? "5": customZIndex || "4"}}>
+    <div
+      className={styles.ModalBlackBgTemplate}
+      style={{ 
+        zIndex: father == "newContact" || father == "newAsset" ? "11" : customZIndex || "9" 
+      }}
+    >
       <div className={styles.bgModalBlackBgTemplate} onClick={close}></div>
       <div
         style={customStyle}

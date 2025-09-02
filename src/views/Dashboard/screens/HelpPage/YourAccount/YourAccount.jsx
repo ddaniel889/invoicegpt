@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
+const YourAccount = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   const coins = [
@@ -193,7 +193,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
       />
 
       <div className={styles.SteepCategory}>
-        <section {...(!removeIds && { id: "controlPanel" })}>
+        <section {...(!removeIds && { id: "controlPanel" })} ref={(el) => registerSectionRef && registerSectionRef("controlPanel")(el)}>
           <h2>{t('yourAccount')}</h2>
           <p>
             {t('your_account_description')}
@@ -253,7 +253,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "news_and_opportunities" })}>
+        <section {...(!removeIds && { id: "news_and_opportunities" })} ref={(el) => registerSectionRef && registerSectionRef("news_and_opportunities")(el)}>
           <h3>{t('news_and_opportunities')}</h3>
           <p>{t('news_and_opportunities_description')}</p>
 
@@ -317,7 +317,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "access_to_settings" })}>
+        <section {...(!removeIds && { id: "access_to_settings" })} ref={(el) => registerSectionRef && registerSectionRef("access_to_settings")(el)}>
           <h3>{t('access_to_settings')}</h3>
           <div>{t('where_to_find_it')}</div>
 
@@ -336,7 +336,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "general_settings" })}>
+        <section {...(!removeIds && { id: "general_settings" })} ref={(el) => registerSectionRef && registerSectionRef("general_settings")(el)}>
           <h3>{t('general_settings')}</h3>
           <p>{t('general_settings_description')} <br />
             {t('where_to_find_it')} {t('settings_general')}
@@ -424,7 +424,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "qrCodes" })}>
+        <section {...(!removeIds && { id: "qrCodes" })} ref={(el) => registerSectionRef && registerSectionRef("qrCodes")(el)}>
           <h3>{t('qr_codes')}</h3>
           <p>{t('customize_qr_for_brand')}</p>
 
@@ -491,7 +491,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "account_profile" })}>
+        <section {...(!removeIds && { id: "account_profile" })} ref={(el) => registerSectionRef && registerSectionRef("account_profile")(el)}>
           <h3>{t('account_profile')}</h3>
           <span>{t('account_profile_description')}</span>
           <div><span className={styles.semibold}>{t('where_to_find_it')}</span> {t('settings_account')}</div>
@@ -551,7 +551,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "device_session_management" })}>
+        <section {...(!removeIds && { id: "device_session_management" })} ref={(el) => registerSectionRef && registerSectionRef("device_session_management")(el)}>
           <h3>{t('device_session_management')}</h3>
           <span>{t('manage_active_sessions')}</span>
 
@@ -589,7 +589,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "speech_and_accessibility" })}>
+        <section {...(!removeIds && { id: "speech_and_accessibility" })} ref={(el) => registerSectionRef && registerSectionRef("speech_and_accessibility")(el)}>
           <h3>{t('speech_and_accessibility')}</h3>
           <span>{t('voice_input_output_functions')}</span>
 
@@ -626,7 +626,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "workspaces" })}>
+        <section {...(!removeIds && { id: "workspaces" })} ref={(el) => registerSectionRef && registerSectionRef("workspaces")(el)}>
           <h3>{t('workspaces')}</h3>
           <span>{t('workspace_description')}</span>
 
@@ -755,7 +755,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "invite_team_roles_access" })}>
+        <section {...(!removeIds && { id: "invite_team_roles_access" })} ref={(el) => registerSectionRef && registerSectionRef("invite_team_roles_access")(el)}>
           <h3>{t('invite_team_roles_access')}</h3>
           <span>{t('manage_team_members')}</span>
 
@@ -886,7 +886,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "connected_apps_llms" })}>
+        <section {...(!removeIds && { id: "connected_apps_llms" })} ref={(el) => registerSectionRef && registerSectionRef("connected_apps_llms")(el)}>
           <h3>{t('connected_apps_llms')}</h3>
           <span>{t('connect_manage_models_apps')}</span>
 
@@ -924,7 +924,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "llmTokens" })}>
+        <section {...(!removeIds && { id: "llmTokens" })} ref={(el) => registerSectionRef && registerSectionRef("llmTokens")(el)}>
           <h3 className={styles.textGray}>{t('llm_tokens')}</h3>
           <p>{t('activate_valid_token')}</p>
 
@@ -1020,7 +1020,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "data_control" })}>
+        <section {...(!removeIds && { id: "data_control" })} ref={(el) => registerSectionRef && registerSectionRef("data_control")(el)}>
           <h3>{t('data_control')}</h3>
           <p>{t('centralized_data_management')}</p>
 

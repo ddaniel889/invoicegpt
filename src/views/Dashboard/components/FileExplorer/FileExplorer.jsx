@@ -48,6 +48,7 @@ import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import ColorPicker from "../ColorPicker/ColorPicker";
 import { getDocsBGColor, updateDocBGColorAction } from "../../../../actions/docs";
+import useColors from "../../../../hooks/NavbarAdmin/useColors";
 export default function FileExplorer({
   isOpen,
   swiped,
@@ -80,10 +81,17 @@ export default function FileExplorer({
   const [filtersCount,setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const [onChangeColorLabel, SetonChangeColorLabel] = useState(false);
-  const [presetColors, setPresetColors] = useState([]);
+  // const [presetColors, setPresetColors] = useState([]);
   const [showColorPicker,setShowColorPicker] = useState(false)
   const [colorPk, setColor] = useState("");
   const [selectedFileKey, setSelectedFileKey] = useState(null);
+  
+  const {
+     presetColors,
+     updatePresetColors: setPresetColors,
+     secondaryColor,
+   } = useColors();
+   console.log("presetColors", presetColors)
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;

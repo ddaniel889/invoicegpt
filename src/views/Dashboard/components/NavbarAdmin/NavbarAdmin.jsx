@@ -709,7 +709,7 @@ console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
     updatePresetColors: setPresetColors,
     secondaryColor,
   } = useColors();
-
+console.log('secondaryColor',presetColors)
 
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
@@ -1389,7 +1389,7 @@ console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
         </div>
 
         <div ref={menuRef} className={styles.NavarSearchExpand}>
-          <HelpPopup helpId="1-4">
+          <HelpPopup helpId="2-1">
             <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
               <IconSearch />
               <input ref={globalSearchRef}
