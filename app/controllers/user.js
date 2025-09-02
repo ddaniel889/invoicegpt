@@ -29,6 +29,7 @@ const { sendRecoveryCode } = require("../services/email");
 const { catchedAsync } = require("../utils/err");
 const { sendEmail, getTemplate } = require("../services/email");
 const { log } = require("console");
+const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
 
 
 const { languageToLan } = require("../services/gpt-meet");
@@ -3510,7 +3511,28 @@ const createTableController = async (req, res) => {
 
   try {
     const { headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede crear tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para crear tablas",
+          canCreateTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canCreateTables: false 
+      });
+    }
+
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
@@ -3601,7 +3623,28 @@ const createTableController = async (req, res) => {
 const reorderedTableController = async (req, res) => {
   try {
     const { table } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para editar tablas",
+          canEditTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canEditTables: false 
+      });
+    }
+
     if (!Array.isArray(table) || table.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos' });
     }
@@ -3636,7 +3679,26 @@ const updateTableNameController = async (req, res) => {
   try {
     const { user } = req
     const { tableId, newName } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para editar tablas",
+          canEditTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canEditTables: false 
+      });
+    }
 
     if (!tableId || typeof newName !== 'string' || newName.trim() === "") {
       return res.status(400).json({ error: 'Se requiere un tableId y un nuevo nombre válido' });
@@ -3666,12 +3728,31 @@ const updateTableNameController = async (req, res) => {
 const deleteRowTableController = async (req, res) => {
   try {
     const { tableId, rowId } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede eliminar datos de tablas (DELETE permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para eliminar datos de tablas",
+          canDeleteTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canDeleteTableData: false 
+      });
+    }
 
     if (!tableId || !rowId) {
       return res.status(400).json({ error: 'Se requiere un tableId y un rowId válido' });
     }
-
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3698,9 +3779,29 @@ const deleteRowTableController = async (req, res) => {
 const getTablesController = async (req, res) => {
   try {
     const { search } = req.query || {};
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
 
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver tablas",
+          canViewTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTables: false 
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
@@ -3725,7 +3826,27 @@ const getTablesController = async (req, res) => {
 const getTableByIdController = async (req, res) => {
   try {
     const { tableId } = req.params;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver tablas",
+          canViewTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTables: false 
+      });
+    }
 
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
@@ -3755,7 +3876,27 @@ const getTableByIdController = async (req, res) => {
 const createTableDataController = async (req, res) => {
   try {
     const { tableId, headers, data, type } = req.body;
-    const idFormated = req.user._id.split('_').pop();
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede crear datos de tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para crear datos de tablas",
+          canCreateTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canCreateTableData: false 
+      });
+    }
 
     if (
       !tableId) {
@@ -3792,7 +3933,7 @@ const createTableDataController = async (req, res) => {
     };
   }
 
-    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
@@ -3812,12 +3953,33 @@ const createTableDataController = async (req, res) => {
 const updateTableDataController = async (req, res) => {
   try {
     const { tableId, data } = req.body;
-    const idFormated = req.user._id.split('_').pop();
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar datos de tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para editar datos de tablas",
+          canEditTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canEditTableData: false 
+      });
+    }
+
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
 
-    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
@@ -3844,7 +4006,27 @@ const updateTableDataController = async (req, res) => {
 const getTableData = async (req, res) => {
   try {
     const { tableId } = req.params;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver datos de tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver datos de tablas",
+          canViewTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTableData: false 
+      });
+    }
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3863,8 +4045,29 @@ const getTableData = async (req, res) => {
 const getTableDataById = async (req, res) => {  
   try {
     const { tableId, rowId } = req.params;
-    const idFormated = req.user._id.split("_").pop();
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver datos de tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver datos de tablas",
+          canViewTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTableData: false 
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
     const result = await db.find({
@@ -3884,9 +4087,29 @@ const getTableDataFiltered = async (req, res) => {
   try {
     const { limit, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
 
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver datos de tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver datos de tablas",
+          canViewTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTableData: false 
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
@@ -4088,7 +4311,27 @@ const getTableDataFiltered = async (req, res) => {
 const createTableWithInitialDataController = async (req, res) => {
   try {
     const { headers, name, type, initialData } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede crear tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para crear tablas",
+          canCreateTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canCreateTables: false 
+      });
+    }
 
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
@@ -4178,6 +4421,25 @@ const updateTableTypeController = async (req, res) => {
     const idFormated = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para editar tablas",
+          canEditTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canEditTables: false 
+      });
+    }
+
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const table = await db.get(tableId);
@@ -4207,8 +4469,29 @@ const updateTableTypeController = async (req, res) => {
 
 const getTablesWithCountsController = async (req, res) => {
   try {
-    const idFormated = req.user._id.split("_").pop();
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver tablas",
+          canViewTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTables: false 
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
 
@@ -4250,12 +4533,32 @@ const getTablesWithCountsController = async (req, res) => {
 const refreshTableInfoController = async (req, res) => {
   try {
     const { tableId } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver información de tablas",
+          canViewTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewTables: false 
+      });
+    }
 
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
 
@@ -4285,8 +4588,27 @@ const refreshTableInfoController = async (req, res) => {
 const deleteTableController = async (req, res) => {
   try {
     const { tableId } = req.body;
-    const idFormated = req.user._id.split("_").pop();
-    
+    const user = req.user;
+    const idFormated = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede eliminar tablas (DELETE permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para eliminar tablas",
+          canDeleteTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canDeleteTables: false 
+      });
+    }
 
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
@@ -4345,6 +4667,25 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
   try {
     const id = user._id.split("_").pop();
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede eliminar tablas (DELETE permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para eliminar tablas",
+          canDeleteTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canDeleteTables: false 
+      });
+    }
+
     const deleteAllDocs = async (db) => {
       const { rows } = await db.list({ include_docs: true });
       if (!rows.length) return;
@@ -4388,6 +4729,25 @@ const exportTableController = async (req, res) => {
   const { id } = req.body; 
 
   try {
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver tablas (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para exportar tablas",
+          canExportTables: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canExportTables: false 
+      });
+    }
+
     if (!id) {
       return res.status(400).json({ success: false, message: "Se requiere el ID de la tabla" });
     }
@@ -4529,7 +4889,27 @@ const updateVariableTableDataController = async (req, res) => {
 
   try {
     const { tableId, mainId, data } = req.body;
-    const idFormated = req.user._id.split('_').pop();
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar datos de tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para editar datos de tablas",
+          canEditTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canEditTableData: false 
+      });
+    }
 
 
     if (!tableId) {
@@ -4809,7 +5189,27 @@ const createVariableTableDataController = async (req, res) => {
   try {
 
     const { tableId, mainId, parameter } = req.body;
-    const idFormated = req.user._id.split('_').pop();
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar datos de tablas (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para crear datos de tablas",
+          canCreateTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canCreateTableData: false 
+      });
+    }
 
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
@@ -4973,7 +5373,27 @@ const SearchHistoryInput = async (req, res) => {
 const deleteVariableTableDataController = async (req, res) => {
   try {
     const { tableId, mainId, data } = req.body;
-    const idFormated = req.user._id.split('_').pop();
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede eliminar datos de tablas (DELETE permission)
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para eliminar datos de tablas",
+          canDeleteTableData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canDeleteTableData: false 
+      });
+    }
 
     if (!tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });

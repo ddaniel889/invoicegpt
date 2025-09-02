@@ -201,11 +201,11 @@ export default function FileExplorer({
   useEffect(() => {
     if (path) {
 
-      setTempPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`);
+      setTempPath(`${user?.selectedWorkspace}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`));
     }else{
-      setTempPath(`${user.selectedWorkspace}/`);
-      dispatch(setCurrentPath(`${user.selectedWorkspace}/`));
+      setTempPath(`${user?.selectedWorkspace}/`);
+      dispatch(setCurrentPath(`${user?.selectedWorkspace}/`));
 
     }
   }, [dispatch, path]);
@@ -378,7 +378,7 @@ export default function FileExplorer({
 
   useEffect(() => {
     if (user && !currentPath) {
-      dispatch(setCurrentPath(user.selectedWorkspace + "/"));
+      dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
     }
   }, [user]);
 
@@ -471,7 +471,7 @@ export default function FileExplorer({
 
     const pathSegments = currentPath.split("/").filter(Boolean);
 
-    if (pathSegments.length && pathSegments[0] === user.selectedWorkspace) {
+    if (pathSegments.length && pathSegments[0] === user?.selectedWorkspace) {
       pathSegments.shift();
     }
 
@@ -487,7 +487,7 @@ export default function FileExplorer({
 
     pathSegments.forEach((segment, index) => {
       const partialSegments = pathSegments.slice(0, index + 1);
-      const partialPath = `${user.selectedWorkspace}/${partialSegments.join("/")}/`;
+      const partialPath = `${user?.selectedWorkspace}/${partialSegments.join("/")}/`;
 
       breadcrumbs.push(
         <span key={partialPath} className={styles.breadcrumb}>
@@ -1352,14 +1352,14 @@ useEffect(() => {
                 className={styles.houseContainer}
                 onClick={() => {
                   navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user.selectedWorkspace + "/"));
+                  dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
                   dispatch(setGlobalSearch("")) 
                 }}
               >
                 <HouseIcon
                   onClick={() => {
                     navigate("/admin/panel/");
-                    dispatch(setCurrentPath(user.selectedWorkspace + "/"));
+                    dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
                     dispatch(setGlobalSearch(""))
                   }}
                   className={`${styles.icon} ${styles.house}`}
