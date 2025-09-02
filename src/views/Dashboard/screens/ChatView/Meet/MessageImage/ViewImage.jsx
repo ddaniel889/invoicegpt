@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./ViewImage.module.css";
+import { IoClose, IoSend, IoDownload } from "react-icons/io5";
 
 const MODEL_OPTIONS = [
 	{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
@@ -66,7 +67,7 @@ const ViewImage = ({
 					onClick={onClose}
 					aria-label="Cerrar visor de imagen"
 				>
-					&times;
+					<IoClose />
 				</button>
 
 				<div className={styles.viewImageContent}>
@@ -79,49 +80,53 @@ const ViewImage = ({
 				</div>
 
 				<div className={styles.viewImageToolbar}>
-					<div>
-						<textarea
-							value={prompt}
-							onChange={(e) => setPrompt(e.target.value)}
-							className={styles.promptTextarea}
-						/>
-						<div className={styles.modelSelectorContainer}>
-							<label className={styles.modelLabel} htmlFor="model">
-								Modelo:
-							</label>
-							<select
-								id="model"
-								value={selectedModel}
-								onChange={(e) => setSelectedModel(e.target.value)}
-								className={styles.modelSelect}
-							>
-								{MODEL_OPTIONS.map((option) => (
-									<option key={option.id} value={option.id}>
-										{option.name} (${option.cost})
-									</option>
-								))}
-							</select>
-						</div>
+					<div className={styles.modelSelectorContainer}>
+						<select
+							className={styles.modelSelect}
+							value={selectedModel}
+							onChange={(e) => setSelectedModel(e.target.value)}
+						>
+							{MODEL_OPTIONS.map((option) => (
+								<option key={option.id} value={option.id}>
+									{option.name} (${option.cost})
+								</option>
+							))}
+						</select>
+					</div>
+
+					<textarea
+						className={styles.promptTextarea}
+						value={prompt}
+						onChange={(e) => setPrompt(e.target.value)}
+						placeholder="Describe los cambios que deseas realizar..."
+						rows={1}
+					/>
+
+					<div className={styles.toolbarActions}>
 						<button
-							className={`${styles.regenerateButton} ${isRegenerating ? styles.regenerating : ""}`}
+							className={`${styles.actionButton} ${styles.downloadButton}`}
+							onClick={(e) => {
+								e.stopPropagation();
+								// Lógica para descargar la imagen
+							}}
+							title="Descargar imagen"
+						>
+							<IoDownload />
+						</button>
+
+						<button
+							className={`${styles.actionButton} ${styles.regenerateButton} ${
+								isRegenerating ? styles.regenerating : ""
+							}`}
 							onClick={(e) => {
 								e.stopPropagation();
 								handleRegenerate();
 							}}
 							disabled={isRegenerating}
+							title="Regenerar imagen"
 						>
-							{isRegenerating ? "Regenerando..." : "Regenerar"}
+							{!isRegenerating && <IoSend />}
 						</button>
-					</div>
-					<div className={styles.toolbarActions}>
-						<a
-							href={url}
-							download
-							className={styles.viewImageDownloadButton}
-							onClick={(e) => e.stopPropagation()}
-						>
-							Descargar
-						</a>
 					</div>
 				</div>
 			</div>
