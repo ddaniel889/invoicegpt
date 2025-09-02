@@ -149,5 +149,8 @@
   "priceMax":"Precio máximo",
   "priceMedium":"Precio medio",
   "state":"Estado",
-  "document":"Documento"
+  "document":"Documento",
+  "input": "Insumo",
+  "substitute": "Suplente",
+  "variant": "Variante"
 }

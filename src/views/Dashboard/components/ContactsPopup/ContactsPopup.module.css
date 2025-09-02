@@ -68,3 +68,36 @@
 .chatCard:hover{
  background-color: var(--f5-background);
 }
+
+.baseImport{
+  padding-right: 10px;
+}
+
+.assetContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  span {
+    color: #666666;
+    font-size: 13px;
+  }
+}
+
+.assetContainer:hover{
+  background-color: var(--f5-background);
+ }
+
+.littleAndGrey{
+  font-size: 13px;
+
+  svg {
+    stroke: black;
+    font-size: 13px;
+    font-weight: 200;
+  }
+}
+
+.transparent{
+  background-color: transparent !important;
+}

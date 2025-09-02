@@ -80,6 +80,7 @@ import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplat
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
+import { deleteRowTable } from "../../../../../actions/user";
 
 const ContactAssetNavigation = ({
   type,
@@ -120,7 +121,8 @@ const ContactAssetNavigation = ({
   setCurrentParameter,
   reloadVariable,
   setReloadVariable,
-  setSelectedTags
+  setSelectedTags,
+  assetId
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -986,14 +988,22 @@ const ContactAssetNavigation = ({
         <ItemNavigation items={type === "contact" ? contactItems : assetItems}
           typeContainer={typeContainer}
           father={father}
+          financialInformation={data.financialInformation}
+          setFinancialInformation={(value) => {
+            setParameters({
+              ...data,
+              financialInformation: value,
+            });
+          }}
         />
       </div>
 
-      <div className={styles.deleteAssetContainer}>
+     {assetId && <div className={styles.deleteAssetContainer} onClick={() => {
+        handleDelete()
+      }}>
         <DeleteButton
-          action={() => handleDelete()}
         /> {t('delete')}
-      </div>
+      </div> }
 
       {
         typeContainer === "popup" &&

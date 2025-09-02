@@ -37,6 +37,19 @@
   border-radius: 50%;
 }
 
+.smallSlider {
+  height: 16px !important;
+  width: 24px;
+}
+
+
+.smallSlider:before {
+  height: 12px;
+  width: 12px;
+  left: 2px;
+  transition: 0.4s;
+}
+
 input:checked + .slider {
   background-color: var(--_10a37f-background);
 }
@@ -46,4 +59,8 @@ input:checked + .bgBlack {
 
 input:checked + .slider:before {
   transform: translateX(16px);
+}
+
+input:checked + .smallSlider:before {
+  transform: translateX(8px);
 }

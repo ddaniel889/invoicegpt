@@ -3754,7 +3754,8 @@ const deleteRowTableController = async (req, res) => {
       return res.status(400).json({ error: 'Se requiere un tableId y un rowId válido' });
     }
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
