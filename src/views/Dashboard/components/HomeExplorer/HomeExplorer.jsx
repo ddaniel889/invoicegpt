@@ -83,6 +83,9 @@ const HomeExplorer = ({
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
+    
+    // Ref para manejar timeouts
+    const timeoutRef = useRef(null);
 
     const { workspaceSelected } = useSelector((state) => state.workspace);
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
@@ -133,19 +136,19 @@ const HomeExplorer = ({
                 if (section.name === t('Workflows')) {
                     return {
                         ...section,
-                        disabled: !shouldShowWorkflows()
+                        disabled: !shouldShowWorkflows
                     };
                 }
                 if (section.name === t('bots')) {
                     return {
                         ...section,
-                        disabled: !shouldShowBots()
+                        disabled: !shouldShowBots
                     };
                 }
                 if (section.name === t('conversations')) {
                     return {
                         ...section,
-                        disabled: !shouldShowConversations()
+                        disabled: !shouldShowConversations
                     };
                 }
                 return section;
@@ -157,19 +160,19 @@ const HomeExplorer = ({
                 if (point.name === t('newWorkflow')) {
                     return {
                         ...point,
-                        disabled: !canCreateWorkflows() // Necesita permisos de editar para crear
+                        disabled: !canCreateWorkflows // Necesita permisos de editar para crear
                     };
                 }
                 if (point.name === t('newTable')) {
                     return {
                         ...point,
-                        disabled: !canCreateTables() // Necesita permisos de editar para crear
+                        disabled: !canCreateTables // Necesita permisos de editar para crear
                     };
                 }
                 if (point.name === t('newChat')) {
                     return {
                         ...point,
-                        disabled: !canCreateConversations() // Necesita permisos de editar para crear
+                        disabled: !canCreateConversations // Necesita permisos de editar para crear
                     };
                 }
                 return point;
@@ -181,7 +184,7 @@ const HomeExplorer = ({
                 if (table.name === t('tables')) {
                     return {
                         ...table,
-                        disabled: !shouldShowTables() // Solo necesita ver para mostrar la sección
+                        disabled: !shouldShowTables // Solo necesita ver para mostrar la sección
                     };
                 }
                 return table;
@@ -221,7 +224,7 @@ const HomeExplorer = ({
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
-            navigate("/admin/accounts");
+            navigate("/admin/workflow");
         },
         disabled: false // Se actualizará en el useEffect
     }, {
@@ -542,7 +545,9 @@ const HomeExplorer = ({
                         </div>
                     ))}
                 </div>
-                {shouldShowTables() && (
+
+                                {shouldShowTables && (
+
                     <div className={styles.menuSections}>
                         {menuTables.filter(item => !item.disabled).map((item) => (
                             <div
@@ -640,7 +645,9 @@ const HomeExplorer = ({
                                     )}
                                 </div>
                             )))}
-                        {canCreateTables() && (
+
+                                                {canCreateTables && (
+
                             <div
                                 className={styles.menuItem}
                                 onMouseEnter={(e) => {
@@ -657,9 +664,11 @@ const HomeExplorer = ({
                                     }, 3000)
                                 }}
                                 onClick={async () => {
-                                    await dispatch(
-                                        createTable({
-                                            headers: [
+
+                                    if(canCreateTables){
+                                        await dispatch(
+                                            createTable({ headers:   [
+
                                                 {
                                                     "title": "parameter 1",
                                                     "key": "parameter 1",
@@ -692,11 +701,15 @@ const HomeExplorer = ({
                                             await dispatch(
                                                 getTableDataFiltered({
                                                     tableId: table._id,
-                                                })
-                                            );
-                                        }
+
+                                                  })
+                                                );
+                                              }
+                                            }
+                                            await dispatch(getTablesWithCounts())
                                     }
-                                    await dispatch(getTablesWithCounts())
+                                         
+
                                 }}
                             >
                                 <div className={styles.menuItemIcon}>
@@ -711,35 +724,36 @@ const HomeExplorer = ({
                             </div>
 
                         )}
-                        <div
-                            className={styles.menuItem}
-                            onMouseEnter={(e) => {
-                                dispatch(cancelHoverHideTimer());
-                                dispatch(setShowModal({
-                                    name: "add",
-                                    x: 52,
-                                    y: e.target.getBoundingClientRect().y - 360
-                                }))
-                            }}
-                            onMouseLeave={() => {
-                                dispatch(startHoverHideTimer(3000));
-                            }}
-                            onClick={async () => {
-                                await dispatch(
-                                    createTable({
-                                        headers: [
-                                            {
-                                                "title": "parameter 1",
-                                                "key": "parameter 1",
-                                                "label": "parameter 1",
-                                                "type": "",
-                                                "selected": false,
-                                                "editing": false
-                                            }
-                                        ],
-                                        name: "newTable",
-                                        type: "blank",
-                                        color: "#black",
+
+                    {/* <div
+                    className={styles.menuItem}
+                        onMouseEnter={(e) => {
+                            dispatch(cancelHoverHideTimer());
+                            dispatch(setShowModal({
+                                name: "add",
+                                x: 52,
+                                y: e.target.getBoundingClientRect().y - 360
+                            }))
+                        }}
+                        onMouseLeave={() => {
+                            dispatch(startHoverHideTimer(3000));
+                        }}
+                        onClick={async () => {
+                                  await dispatch(
+                                    createTable({ headers:   [
+                                        {
+                                          "title": "parameter 1",
+                                          "key": "parameter 1",
+                                          "label": "parameter 1",
+                                          "type": "",
+                                          "selected": false,
+                                          "editing": false
+                                        }
+                                      ],
+                                       name: "newTable",
+                                        type: "blank", 
+                                        color: "#black", 
+
                                         selectedTags: [],
                                         userEmail: user.email,
                                         activateAlerts: false,
@@ -777,7 +791,9 @@ const HomeExplorer = ({
                                 AI ASK
                             </label>
 
-                        </div>
+
+                    </div> */}
+
                     </div>
                 )}
 

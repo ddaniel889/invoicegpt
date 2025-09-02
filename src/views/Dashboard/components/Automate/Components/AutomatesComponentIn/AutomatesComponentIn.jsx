@@ -18,6 +18,7 @@ import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentIn.module.css";
 import { useTranslation } from "react-i18next";
 import VariableModal from "../../../VariableModal/VariableModal";
+import { usePermissions } from "../../../../../../utils/usePermissions";
 
 const AutomatesComponentIn = ({
   type,
@@ -42,7 +43,7 @@ const AutomatesComponentIn = ({
 
   const { user } = useSelector((state) => state.user);
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
-
+  const { canCreateWorkflows } = usePermissions();
 
 
   const [showCategory, setShowCategory] = useState(false);
@@ -137,6 +138,7 @@ const AutomatesComponentIn = ({
                 automationId: selectedAutomationData?._id,
                 toUpdate: { ...cardSelected, ...selectedAutomationData },
                 userId: user?.id,
+              
               })
             );
           } else if (user) {
@@ -145,6 +147,7 @@ const AutomatesComponentIn = ({
                 userId: user?.id,
                 email: user?.email,
                 automationData: { ...cardSelected, ...selectedAutomationData },
+              
               })
             );
           }

@@ -108,6 +108,7 @@ import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
+import { usePermissions } from "../../../../utils/usePermissions.js";
 
 
 
@@ -167,7 +168,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
-
+  const { shouldShowWorkflows,canCreateWorkflows, isLoadingPermissions } = usePermissions();
+  const { canDeleteWorkflows } = usePermissions();
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -192,7 +194,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     shallowEqual
   );
   // console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
-  console.log('permissionsUserInWorkspace',permissionsUserInWorkspace)
 
   // Obtener información del usuario cuando cambie el workspace seleccionado
   useEffect(() => {
@@ -322,7 +323,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       { replace: true }
     );
   };
-
   useEffect(() => {
     if (location.search) {
       if (location.search.includes("automation")) {
@@ -333,11 +333,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
-          dispatch(setShowModal('automate'))
+          if(canCreateWorkflows && !isLoadingPermissions){
+            dispatch(setShowModal('automate'))
+          }
         }, 0);
       }
     }
-  }, [location.search]);
+  }, [location.search,canCreateWorkflows,isLoadingPermissions]);
 
   useEffect(() => {
     let path = location.pathname.split("/");
@@ -481,7 +483,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [showOptions, setShowOptions] = useState(false);
   const [showTokenModal, setShowTokenModal] = useState(false);
 
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  const [typeContentAutomate, setTypeContentAutomate] = useState(null);
 
 
 
@@ -490,14 +492,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
   const mixedTableRef = useRef(null);
 
-
-
+// console.log('canCreateWorkflows desde panelautomate',canCreateWorkflows)
+console.log('isLoadingPermissions desde panelautomate',isLoadingPermissions)
   useEffect(() => {
     if (showAutomation) {
       openModalAutomate(true)
     }
   }, [showAutomation])
-
+console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
@@ -514,6 +516,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   useLayoutEffect(() => {
 
     if (showModal == 'automate') {
+      console.log('showModal desde panelautomate',showModal)
       setTypeContentAutomate('workflow')
     }
 
@@ -2174,7 +2177,7 @@ console.log('secondaryColor',presetColors)
 
 
 
-      {typeContentAutomate && (
+      {typeContentAutomate && canCreateWorkflows && (
         <PanelAutomate
           automationData={selectedAutomationData}
           typeContent={handleShowContentAutomate}

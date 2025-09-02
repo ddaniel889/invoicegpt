@@ -124,9 +124,9 @@ export default function DatabaseTableCard({
                     <p>{table.createdAt ? formatAgoDate({ dateString: table.createdAt, t }) : t("just_now")}</p>
                   </div>
                 </div>
-                {canCreateTables() && (
+                {canCreateTables && (
 
-                  <button className={styles.actionButton} onClick={() => { if(canCreateTables()){ setEditTable(index) } } }>
+                  <button className={styles.actionButton} onClick={() => { if(canCreateTables){ setEditTable(index) } } }>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.editIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 13 13">
@@ -241,10 +241,10 @@ export default function DatabaseTableCard({
 
                 {activeSelectIndex === index && (
                   <div className={styles.selectContainer} ref={selectRef}>
-                    {canDeleteTables() && (
+                    {canDeleteTables && (
                     <div
                       onClick={() => {
-                        if(canDeleteTables()){ setShowDeleteTableModal(index) }
+                        if(canDeleteTables){ setShowDeleteTableModal(index) }
                       } }>
                       {t("delete")}
                     </div>

@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { shallowEqual } from 'react-redux';
 
@@ -10,9 +10,17 @@ export const usePermissions = () => {
         shallowEqual
     );
 
+    // Estado de carga de permisos
+    const isLoadingPermissions = useMemo(() => {
+        return permissionsUserInWorkspace === undefined || 
+               permissionsUserInWorkspace === null || 
+               permissionsUserInWorkspace.type === null;
+    }, [permissionsUserInWorkspace]);
+
     // console.log('=== PERMISSIONS DEBUG ===');
     // console.log('permissionsUserInWorkspace:', permissionsUserInWorkspace);
     // console.log('User type:', permissionsUserInWorkspace?.type);
+    // console.log('isLoadingPermissions:', isLoadingPermissions);
     // console.log('========================');
 
     // Constantes para los tipos de permisos
@@ -24,7 +32,10 @@ export const usePermissions = () => {
     };
 
     // Función helper para verificar si tiene un permiso específico
-    const hasPermission = (permissionValue, requiredPermission) => {
+    const checkPermission = (permissionValue, requiredPermission) => {
+        // Si los permisos aún están cargando, devolver false para evitar mostrar UI incorrecta
+        if (isLoadingPermissions) return false;
+        
         if (!permissionValue) return false;
         
         // Si el valor es un booleano, devolver el valor directamente
@@ -71,8 +82,11 @@ export const usePermissions = () => {
         return false;
     };
 
-    // Función para verificar si se debe mostrar workflows (solo ver)
-    const shouldShowWorkflows = () => {
+    // Estados calculados usando useMemo para evitar recálculos innecesarios
+    const shouldShowWorkflows = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         // Si el usuario es admin u owner, mostrar workflows
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
@@ -81,117 +95,135 @@ export const usePermissions = () => {
         // Si no es admin/owner, verificar si tiene permisos de manageAutomation (al menos ver)
         const manageAutomation = permissionsUserInWorkspace?.manageAutomation;
         // console.log('manageAutomation value:', manageAutomation, 'type:', typeof manageAutomation);
-        const result = hasPermission(manageAutomation, PERMISSIONS.VIEW);
+        const result = checkPermission(manageAutomation, PERMISSIONS.VIEW);
         // console.log('Show workflows:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede crear workflows (necesita editar)
-    const canCreateWorkflows = () => {
+    const canCreateWorkflows = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageAutomation = permissionsUserInWorkspace?.manageAutomation;
         // console.log('manageAutomation value:', manageAutomation, 'type:', typeof manageAutomation);
-        const result = hasPermission(manageAutomation, PERMISSIONS.EDIT);
+        const result = checkPermission(manageAutomation, PERMISSIONS.EDIT);
         // console.log('Create workflows:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede borrar workflows (necesita borrar)
-    const canDeleteWorkflows = () => {
+    const canDeleteWorkflows = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageAutomation = permissionsUserInWorkspace?.manageAutomation;
         // console.log('manageAutomation value:', manageAutomation, 'type:', typeof manageAutomation);
-        const result = hasPermission(manageAutomation, PERMISSIONS.DELETE);
+        const result = checkPermission(manageAutomation, PERMISSIONS.DELETE);
         // console.log('Delete workflows:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si se debe mostrar bots (solo ver)
-    const shouldShowBots = () => {
+    const shouldShowBots = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageBots = permissionsUserInWorkspace?.manageBots;
         // console.log('manageBots value:', manageBots, 'type:', typeof manageBots);
-        const result = hasPermission(manageBots, PERMISSIONS.VIEW);
+        const result = checkPermission(manageBots, PERMISSIONS.VIEW);
         // console.log('Show bots:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede crear bots (necesita editar)
-    const canCreateBots = () => {
+    const canCreateBots = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageBots = permissionsUserInWorkspace?.manageBots;
         // console.log('manageBots value:', manageBots, 'type:', typeof manageBots);
-        const result = hasPermission(manageBots, PERMISSIONS.EDIT);
+        const result = checkPermission(manageBots, PERMISSIONS.EDIT);
         // console.log('Create bots:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede borrar bots (necesita borrar)
-    const canDeleteBots = () => {
+    const canDeleteBots = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageBots = permissionsUserInWorkspace?.manageBots;
         // console.log('manageBots value:', manageBots, 'type:', typeof manageBots);
-        const result = hasPermission(manageBots, PERMISSIONS.DELETE);
+        const result = checkPermission(manageBots, PERMISSIONS.DELETE);
         // console.log('Delete bots:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si se debe mostrar conversations (solo ver)
-    const shouldShowConversations = () => {
+    const shouldShowConversations = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageConversations = permissionsUserInWorkspace?.manageConversations;
         // console.log('manageConversations value:', manageConversations, 'type:', typeof manageConversations);
-        const result = hasPermission(manageConversations, PERMISSIONS.VIEW);
+        const result = checkPermission(manageConversations, PERMISSIONS.VIEW);
         // console.log('Show conversations:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede crear conversations (necesita editar)
-    const canCreateConversations = () => {
+    const canCreateConversations = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageConversations = permissionsUserInWorkspace?.manageConversations;
         // console.log('manageConversations value:', manageConversations, 'type:', typeof manageConversations);
-        const result = hasPermission(manageConversations, PERMISSIONS.EDIT);
+        const result = checkPermission(manageConversations, PERMISSIONS.EDIT);
         // console.log('Create conversations:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede borrar conversations (necesita borrar)
-    const canDeleteConversations = () => {
+    const canDeleteConversations = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageConversations = permissionsUserInWorkspace?.manageConversations;
         // console.log('manageConversations value:', manageConversations, 'type:', typeof manageConversations);
-        const result = hasPermission(manageConversations, PERMISSIONS.DELETE);
+        const result = checkPermission(manageConversations, PERMISSIONS.DELETE);
         // console.log('Delete conversations:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si se debe mostrar tables (solo ver)
-    const shouldShowTables = () => {
+    const shouldShowTables = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             // console.log('si mostrar tables')
             return true;
@@ -199,7 +231,7 @@ export const usePermissions = () => {
         
         const manageTables = permissionsUserInWorkspace?.manageTables;
         // console.log('manageTables value:', manageTables, 'type:', typeof manageTables);
-        const result = hasPermission(manageTables, PERMISSIONS.VIEW);
+        const result = checkPermission(manageTables, PERMISSIONS.VIEW);
         // console.log('Show tables:', result)
         // return result
         
@@ -210,58 +242,65 @@ export const usePermissions = () => {
         }
         
         return result;
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede crear tables (necesita editar)
-    const canCreateTables = useCallback(() => {
+    const canCreateTables = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
           return true;
         }
         
 
         const manageTables = permissionsUserInWorkspace?.manageTables;
-        const result = hasPermission(manageTables, PERMISSIONS.EDIT);
+        const result = checkPermission(manageTables, PERMISSIONS.EDIT);
         console.log('Create tables:', result)
         return result;
-      }, [permissionsUserInWorkspace]); // ← clave: depende de este objeto
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
-    // Función para verificar si puede borrar tables (necesita borrar)
-    const canDeleteTables = () => {
+    const canDeleteTables = useMemo(() => {
+        // Si los permisos están cargando, devolver false
+        if (isLoadingPermissions) return false;
+        
         if (permissionsUserInWorkspace?.type === 'admin' || permissionsUserInWorkspace?.type === 'owner') {
             return true;
         }
         
         const manageTables = permissionsUserInWorkspace?.manageTables;
         // console.log('manageTables value:', manageTables, 'type:', typeof manageTables);
-        const result = hasPermission(manageTables, PERMISSIONS.DELETE);
+        const result = checkPermission(manageTables, PERMISSIONS.DELETE);
         // console.log('Delete tables:', result)
         return result
-    };
+    }, [permissionsUserInWorkspace, isLoadingPermissions]);
 
     return {
         // Constantes de permisos
         PERMISSIONS,
         
-        // Funciones de visualización (ver)
+        // Estado de carga
+        isLoadingPermissions,
+        
+        // Estados de visualización (ver)
         shouldShowWorkflows,
         shouldShowBots,
         shouldShowConversations,
         shouldShowTables,
         
-        // Funciones de creación (editar)
+        // Estados de creación (editar)
         canCreateWorkflows,
         canCreateBots,
         canCreateConversations,
         canCreateTables,
         
-        // Funciones de eliminación (borrar)
+        // Estados de eliminación (borrar)
         canDeleteWorkflows,
         canDeleteBots,
         canDeleteConversations,
         canDeleteTables,
         
         // Función helper
-        hasPermission,
+        hasPermission: checkPermission,
         
         // Estado de permisos
         permissionsUserInWorkspace

@@ -52,6 +52,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { createAutomation, updateAutomation } from '../../../../../../actions/automate';
 import DataToSync from '../DataToSync/DataToSync';
 import CustomNotify from '../SectionsAutomate/CustomNotify/CustomNotify';
+import { usePermissions } from '../../../../../../utils/usePermissions';
 const WorkflowComponent = ({
   type,
   typeContent,
@@ -84,7 +85,7 @@ const WorkflowComponent = ({
   });
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
-
+  const { canCreateWorkflows } = usePermissions();
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [selectedAutomates, setSelectedAutomates] = useState([])
@@ -174,6 +175,7 @@ const WorkflowComponent = ({
               automationId: selectedAutomationData?._id,
               toUpdate: { ...cardSelected, ...selectedAutomationData },
               userId: user?.id,
+              
             })
           );
         } else if (user) {
@@ -182,6 +184,7 @@ const WorkflowComponent = ({
               userId: user?.id,
               email: user?.email,
               automationData: { ...cardSelected, ...selectedAutomationData },
+              
             })
           );
         }

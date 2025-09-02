@@ -56,6 +56,7 @@ import Instructions from "./Instructions/Instructions";
 import { languageFlags } from "../../../../utils/flags";
 import { getVariable } from "../../../../actions/user";
 import AddDiscount from "../AddDiscount/AddDiscount";
+import { usePermissions } from "../../../../utils/usePermissions";
 
 
 const NewAgentComponent = ({
@@ -264,7 +265,7 @@ const NewAgentComponent = ({
   const [showInfoMessage, setShowInfoMessage] = useState(false);
 
   const readerMessageRef = useRef(null);
-
+ 
   const handleSendMessage = async ({
     text = false,
     type,
@@ -813,6 +814,15 @@ const NewAgentComponent = ({
   };
 
   const navigate = useNavigate();
+  const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
+  useEffect(() => {
+    console.log('agentId desde el nuevo agente',id)
+    if (!canCreateTables && id) {
+      console.log('no puedes crear bots',id)
+      navigate('/admin/chat');
+      localStorage.setItem("lastPath", `/admin/chat`);
+    }
+  }, [canCreateTables,id]);
 
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
@@ -877,7 +887,7 @@ const NewAgentComponent = ({
           getImagesAgents({ agentIds: localAgentId })
         );
 
-        const agentImage = responseImage.payload.images[0].image;
+        const agentImage = responseImage?.payload?.images?.[0]?.image;
 
         if (agentImage) {
           setLocalAgent((prevData) => ({

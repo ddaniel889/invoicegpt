@@ -20,6 +20,7 @@ import Deletebutton from "../DeleteButton/DeleteButton";
 import styles from "./CustomDropdown.module.css";
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 import { setShowModal } from "../../../../slices/userSlices";
+import { usePermissions } from "../../../../utils/usePermissions";
 
 const CustomDropdown = ({
   editable = true,
@@ -101,7 +102,7 @@ const CustomDropdown = ({
     }, { replace: true });
   }
   }
-
+  const { canDeleteWorkflows } = usePermissions();
   if(father != "tables"){
   useEffect(() => {
     if (location.search) {
@@ -575,13 +576,15 @@ const CustomDropdown = ({
                       {option}
                       {emailsDropdown && (
                         <Deletebutton
-                          action={() =>
-                            dispatch(
-                              deleteAutomation({
-                                automationId: options[index].id,
-                                userId: userId,
-                              })
-                            )
+                          action={() =>{
+                              dispatch(
+                                deleteAutomation({
+                                  automationId: options[index].id,
+                                  userId: userId,
+                                })
+                              )
+                          }
+                         
                           }
                         />
                       )}

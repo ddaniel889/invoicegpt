@@ -1,6 +1,7 @@
 const { connectDB, validateToken} = require("../services/automate/utils");
 const { meetGPT } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
+const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
 const { getGPTData } = require("../services/automate/gpt");
 const { getGPTDataTelematel } = require("../services/automate/pdf");
 const { filterGoogleSheet } = require("../services/automate/api/googlesheet")
@@ -17,6 +18,25 @@ const getChatListController = async (req, res) => {
   const user = req.user;
   const search = req.query.search || "";
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver chats (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver chats",
+        canViewChats: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewChats: false 
+    });
+  }
 
   try {
     const dbName = `db_${selectedWorkspace}_chat`;
@@ -90,8 +110,27 @@ const getChatMessagesController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
+  // Verificar permisos del usuario
   try {
-  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver mensajes de chat (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver mensajes de chat",
+        canViewChatMessages: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewChatMessages: false 
+    });
+  }
+
+  try {
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
@@ -131,6 +170,26 @@ const getChatAgentsController = async (req, res) => {
   const user = req.user;
   const { agentName, type = "agentConfiguration" } = req.params;
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver agentes de chat (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver agentes de chat",
+        canViewChatAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewChatAgents: false 
+    });
+  }
+
   try {
     const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
@@ -161,6 +220,25 @@ const getChatAgentsController = async (req, res) => {
 const deleteChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede eliminar chats (DELETE permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para eliminar chats",
+        canDeleteChats: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canDeleteChats: false 
+    });
+  }
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -200,6 +278,25 @@ const deleteChatController = async (req, res) => {
 const emptyChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede vaciar chats (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para vaciar chats",
+        canEmptyChats: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canEmptyChats: false 
+    });
+  }
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -242,6 +339,25 @@ const emptyChatController = async (req, res) => {
 const restartLastMessageController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede reiniciar mensajes (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para reiniciar mensajes",
+        canRestartMessages: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canRestartMessages: false 
+    });
+  }
 
   const id = user._id.split("_").pop();
 
@@ -288,6 +404,25 @@ const restartLastMessageController = async (req, res) => {
 const searchInWebController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede configurar búsqueda web (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para configurar búsqueda web",
+        canConfigureWebSearch: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canConfigureWebSearch: false 
+    });
+  }
 
   const id = user._id.split("_").pop();
 
@@ -357,6 +492,25 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede enviar mensajes (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para enviar mensajes",
+        canSendMessages: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canSendMessages: false 
+    });
+  }
 
   console.log(req.body)
 
@@ -648,6 +802,25 @@ const updateChatsAgentsController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { automationId, userId, agents } = req.body;
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede actualizar chats y agentes (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT) ) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para actualizar chats y agentes",
+        canUpdateChatsAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canUpdateChatsAgents: false 
+    });
+  }
+
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -706,6 +879,25 @@ const createAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agent } = req.body;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede crear agentes (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para crear agentes",
+        canCreateAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canCreateAgents: false 
+    });
+  }
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -798,6 +990,25 @@ const createAgentController = async (req, res) => {
 const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver agentes (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver agentes",
+        canViewAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewAgents: false 
+    });
+  }
 
   const { limit = 999999, skip, search, sortDate,dateOrder,orderByType,sortAlpha } = req.query;
 
@@ -925,6 +1136,25 @@ const getAgentsByIdsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver agentes (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver agentes",
+        canViewAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewAgents: false 
+    });
+  }
+
   const { ids } = req.body;
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -957,6 +1187,26 @@ const getPublicAgentsController = async (req, res) => {
   const { searchTerm } = req.body; 
   const user = req.user;
   const id = user._id.split("_").pop();
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver agentes públicos (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver agentes públicos",
+        canViewPublicAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewPublicAgents: false 
+    });
+  }
+
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAgent = await connectDB("db_agents");
@@ -1019,7 +1269,26 @@ const getPublicAgentsController = async (req, res) => {
 const getAgentByIdController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-  const { agentId } = req.params; 
+  const { agentId } = req.params;
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver agentes (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver agentes",
+        canViewAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewAgents: false 
+    });
+  }
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -1060,6 +1329,25 @@ const updateAgentPinnedController = async (req, res) => {
   const { agentId } = req.params; 
   const { pinned } = req.body; 
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede actualizar estado de agente (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para actualizar estado de agente",
+        canUpdateAgentState: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canUpdateAgentState: false 
+    });
+  }
+
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
@@ -1098,6 +1386,25 @@ const updateAgentPinnedController = async (req, res) => {
 const updateAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede editar agentes (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para editar agentes",
+        canEditAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canEditAgents: false 
+    });
+  }
 
   const { agentId } = req.params; 
   const { agent: updatedFields } = req.body;
@@ -1209,6 +1516,26 @@ const updateChatPinnedController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params; 
   const { pinned } = req.body; 
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede actualizar estado de chat (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para actualizar estado de chat",
+        canUpdateChatState: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canUpdateChatState: false 
+    });
+  }
+
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const id = user._id.split("_").pop();
@@ -1255,6 +1582,25 @@ const updateMessagePinLikeController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
   const { timestamp, field } = req.body; 
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede actualizar mensajes (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para actualizar mensajes",
+        canUpdateMessages: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canUpdateMessages: false 
+    });
+  }
 
   if (!['pinned', 'liked'].includes(field)) {
     return res.status(400).json({
@@ -1316,6 +1662,25 @@ const updateChatNameController = async (req, res) => {
   const { chatId } = req.params; 
   const { name } = req.body; 
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede editar nombres de chat (EDIT permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para editar nombres de chat",
+        canEditChatNames: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canEditChatNames: false 
+    });
+  }
+
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const id = user._id.split("_").pop();
@@ -1364,6 +1729,24 @@ const deleteAgentController = async (req, res) => {
   const { agentId } = req.params;
   const { agentName } = req.body;
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede eliminar agentes (DELETE permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.DELETE)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para eliminar agentes",
+        canDeleteAgents: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canDeleteAgents: false 
+    });
+  }
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -1460,7 +1843,26 @@ const deleteChatAgentController = async (req, res) => {
 const deleteMessageController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
-  const { timestamp } = req.body;
+  const { timestamp } = req.body; 
+
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede eliminar mensajes (DELETE permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para eliminar mensajes",
+        canDeleteMessages: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canDeleteMessages: false 
+    });
+  }
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -1516,6 +1918,25 @@ const deleteAllChatsAgentsController = async (req, res) => {
   const user = req.user;
   const { type } = req.params;
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede eliminar todos los chats y agentes (DELETE permission)
+    if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE) || 
+        !hasPermission(userPermissions, 'manageBots', PERMISSIONS.DELETE)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para eliminar todos los chats y agentes",
+        canDeleteAll: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canDeleteAll: false 
+    });
+  }
 
   if (!["all", "chats", "agents"].includes(type)) {
     return res.status(400).json({
@@ -1566,6 +1987,24 @@ const getAgentImagesController = async (req, res) => {
   const id = user._id.split("_").pop();
   let { agentIds } = req.body;
 
+  // Verificar permisos del usuario
+  try {
+    const userPermissions = await checkUserPermissions(user);
+    
+    // Verificar si puede ver imágenes de agentes (VIEW permission)
+    if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+      return res.status(403).json({ 
+        error: "No tienes permisos para ver imágenes de agentes",
+        canViewAgentImages: false 
+      });
+    }
+  } catch (permissionError) {
+    console.error("Error verificando permisos:", permissionError);
+    return res.status(403).json({ 
+      error: "Error verificando permisos del usuario",
+      canViewAgentImages: false 
+    });
+  }
 
   if (!Array.isArray(agentIds)) {
     agentIds = [agentIds];
@@ -1642,6 +2081,26 @@ const getAllAgentsWithCreatorController = async (req, res) => {
     const { search } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver agentes con creador (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver agentes con creador",
+          canViewAgentsWithCreator: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewAgentsWithCreator: false 
+      });
+    }
+
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbAgents = await connectDB(`db_${selectedWorkspace}_agents`);
