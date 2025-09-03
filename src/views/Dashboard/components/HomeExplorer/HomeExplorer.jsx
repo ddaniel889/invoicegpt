@@ -64,6 +64,7 @@ import { setCurrentPath } from "../../../../slices/scalewaySlices";
 import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
 
 import { usePermissions } from "../../../../utils/usePermissions";
+import { getUserFiles } from "../../../../actions/scaleway";
 
 
 
@@ -124,7 +125,25 @@ const HomeExplorer = ({
     }
     const ordered = sortByOrder(tablesSidebar)
     const [tables, setTables] = useState(ordered)
-
+    const { chatCount } = useSelector((state) => state.chat);
+    const { userAutomations } = useSelector((state) => state.automate);
+    const {  userFiles,currentPath } = useSelector((state) => state.scaleway);
+    const { chatList, searchTerm: searchTermState } = useSelector(
+        (state) => state.chat
+      );
+    console.log('chatList',chatList)
+    useEffect(() => {
+        const getFilesS3 = async () => {
+            const userLocalStorage = localStorage.getItem("user");
+            const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+           await dispatch(
+              getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,currentPath })
+            );
+          }
+      
+          getFilesS3()
+    }, [])
+console.log('userFiles',userFiles.length)
     useEffect(() => {
         setTables(ordered)
     }, [tablesSidebar])
@@ -136,7 +155,8 @@ const HomeExplorer = ({
                 if (section.name === t('Workflows')) {
                     return {
                         ...section,
-                        disabled: !shouldShowWorkflows
+                        disabled: !shouldShowWorkflows,
+                        label: userAutomations.length
                     };
                 }
                 if (section.name === t('bots')) {
@@ -148,7 +168,14 @@ const HomeExplorer = ({
                 if (section.name === t('conversations')) {
                     return {
                         ...section,
-                        disabled: !shouldShowConversations
+                        disabled: !shouldShowConversations,
+                        label: chatList.length
+                    };
+                }
+                if (section.name === t('docs')) {
+                    return {
+                        ...section,
+                        label: userFiles.length
                     };
                 }
                 return section;
@@ -190,7 +217,8 @@ const HomeExplorer = ({
                 return table;
             })
         );
-    }, [permissionsUserInWorkspace, t]);
+
+    }, [permissionsUserInWorkspace, t, chatList, userAutomations, userFiles]);
 
 
     let isExpanded = isOpen;
@@ -210,9 +238,8 @@ const HomeExplorer = ({
         }
     }, {
         name: t('conversations'),
-        label: "Conversations",
         icon: <IconChats />,
-        label: 200,
+        label: chatList.length,
         action: () => {
             setIsOpen(true);
             setActiveFileExplore(false);
@@ -222,7 +249,7 @@ const HomeExplorer = ({
     }, {
         name: t('Workflows'),
         icon: <IconWorkflows />,
-        label: 200,
+        label: userAutomations.length,
         action: () => {
             navigate("/admin/workflow");
         },
@@ -236,9 +263,8 @@ const HomeExplorer = ({
         disabled: false // Se actualizará en el useEffect
     }, {
         name: t('docs'),
-        label: "Documentos",
         icon: <IconDoc />,
-        label: 10,
+        label: userFiles.length,
         action: (() => {
             let clickTimeout = null;
             return () => {
@@ -498,12 +524,12 @@ const HomeExplorer = ({
                         >
                             <div className={styles.menuItemIcon}>
                                 {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
-                                {item.label && isOpen && (
+                                { item.label > 0 && isOpen && (
                                     <label>{item.label}</label>
                                 )}
                             </div>
                             <span>{item.name}</span>
-                            {item.label && (
+                            {item.label && item.label > 0 && (
                                 <label>{item.label}</label>
                             )}
                         </div>

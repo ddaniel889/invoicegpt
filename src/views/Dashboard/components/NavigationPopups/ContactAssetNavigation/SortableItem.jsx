@@ -68,7 +68,9 @@ const SortableItem = ({ parameter,
   tableData = null,
   addParameter = null,
   setCurrentParameter = null,
-  data = null
+  data = null,
+  canEdit ,
+  canDelete
 }) => {
   const {
     attributes,
@@ -237,7 +239,7 @@ const SortableItem = ({ parameter,
           <div
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
           >
-            {parameter.code && (
+            {parameter.code && canEdit && (
               <GrabIcon
                 ref={(showSubtitlesOnly && parameter.code) ? setActivatorNodeRef : parameter.hasOwnProperty("category") ? setActivatorNodeRef : null}
                 {...((showSubtitlesOnly && parameter.code) ? listeners : parameter.hasOwnProperty("category") ? listeners : {})}
@@ -314,6 +316,8 @@ const SortableItem = ({ parameter,
             </div>
           </div>
           <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+          {canEdit && (
+
             <PencilForPopup
               style={{ cursor: "pointer" }}
               onMouseDown={(e) => { e.preventDefault(); }}
@@ -332,6 +336,7 @@ const SortableItem = ({ parameter,
                   }
                 }
               }} />
+          )}
             {parameter.hasOwnProperty("hidden") && <span
               className={`${styles.icon} ${showEyes === index ? styles.visible : ""
                 }`}
@@ -351,25 +356,28 @@ const SortableItem = ({ parameter,
                 ))}
             </span>}
 
-            {parameter.id !== "cat1" &&
-              parameter.hasOwnProperty("type") &&
-              !parameter.hasOwnProperty("hidden") && (
-                <div
-                  className={styles.addParameterColumn}
-                  onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
-                >
-                  +
-                </div>
-              )}
-            <DeleteButton
-              action={(e) => {
-                e.stopPropagation()
-                deleteParameter(parameter.id)
-              }}
+            {(canEdit ||
+  (parameter.id !== "cat1" &&
+   parameter.hasOwnProperty("type") &&
+   !parameter.hasOwnProperty("hidden"))) && (
+  <div
+    className={styles.addParameterColumn}
+    onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
+  >
+    +
+  </div>
+)}
+         {canDelete  && (
+             <DeleteButton
+             action={(e) => {
+               e.stopPropagation()
+               deleteParameter(parameter.id)
+             }}
 
-            />
-            {parameter.code && <button className={styles.plusCategory}>
-              +
+           />
+         )}
+            {parameter.code && canEdit && <button className={styles.plusCategory}>
+              + 
             </button>}
           </div>
         </div>
@@ -390,12 +398,14 @@ const SortableItem = ({ parameter,
         }}
       >
         <div className={styles.menuSections} >
-          <GrabIcon
-            ref={setActivatorNodeRef}
-            {...listeners}
-            {...attributes}
-            style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
-          />
+       {canEdit && (
+           <GrabIcon
+           ref={setActivatorNodeRef}
+           {...listeners}
+           {...attributes}
+           style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
+         />
+       )}
 
           <div
             key={parameter._id}

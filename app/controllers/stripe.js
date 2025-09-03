@@ -135,7 +135,7 @@ const createSetupIntentController = async (req, res) => {
 
               if (lastYear === currentYear.toString() && lastMonth === currentMonth) {
                 console.log(`⏭️  [STRIPE] Saltando - Ya se cobró este mes`);
-                // continue;
+                continue;
               }
             }
           } catch (retrieveError) {

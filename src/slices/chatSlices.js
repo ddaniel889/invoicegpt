@@ -4,7 +4,7 @@ import {
   fetchByChat,
   deleteChat,
   getPublicAgents,
-  getAllAgentsWithCreator
+  getAllAgentsWithCreator,
 } from "../actions/chat";
 
 const chatSlice = createSlice({
@@ -22,7 +22,7 @@ const chatSlice = createSlice({
     searchTerm: "",
     chatAgentId: null,
     publicAgents:[],
-    emptyChat:false
+    emptyChat: false
   },
   reducers: {
     setSelectedAgent: (state, action) => {
@@ -146,7 +146,8 @@ const chatSlice = createSlice({
       .addCase(deleteChat.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      });
+      })
+
   },
 });
 
