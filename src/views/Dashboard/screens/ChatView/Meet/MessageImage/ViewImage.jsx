@@ -94,27 +94,17 @@ const ViewImage = ({
 						</select>
 					</div>
 
-					<textarea
+					<div className={styles.imageChatContainer}>
+						<textarea
 						className={styles.promptTextarea}
 						value={prompt}
 						onChange={(e) => setPrompt(e.target.value)}
 						placeholder="Describe los cambios que deseas realizar..."
 						rows={1}
 					/>
-
 					<div className={styles.toolbarActions}>
 						<button
-							className={`${styles.actionButton} ${styles.downloadButton}`}
-							onClick={(e) => {
-								e.stopPropagation();
-								// Lógica para descargar la imagen
-							}}
-							title="Descargar imagen"
-						>
-							<IoDownload />
-						</button>
-
-						<button
+						type="button"
 							className={`${styles.actionButton} ${styles.regenerateButton} ${
 								isRegenerating ? styles.regenerating : ""
 							}`}
@@ -127,6 +117,7 @@ const ViewImage = ({
 						>
 							{!isRegenerating && <IoSend />}
 						</button>
+					</div>
 					</div>
 				</div>
 			</div>

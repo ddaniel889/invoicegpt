@@ -10,7 +10,6 @@
 	justify-content: center;
 	align-items: center;
 	z-index: 1000;
-	padding: 20px;
 	opacity: 0;
 	animation: fadeIn 0.3s ease-out forwards;
   }
@@ -39,7 +38,6 @@
 	justify-content: center;
 	align-items: center;
 	overflow: auto;
-	padding: 20px;
   }
   
   .viewImage {
@@ -78,11 +76,10 @@
   
   .viewImageToolbar {
   padding: 12px;
-  background: #ffffff;
-  border-top: 1px solid #e5e7eb;
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -91,6 +88,7 @@
 .modelSelectorContainer {
   display: flex;
   align-items: center;
+  justify-content: end;
   gap: 8px;
   min-width: 120px;
 }
@@ -102,20 +100,20 @@
 }
 
 .modelSelect {
-  background: #f3f4f6;
-  color: #374151;
-  border: 1px solid #e5e7eb;
+  background: #2e2e2e;
+  color: #fafafa;
+  border: 1px solid #3e3e3e;
   border-radius: 6px;
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: x-small;
   cursor: pointer;
   min-width: 100px;
   transition: all 0.2s;
 }
 
 .modelSelect:hover {
-  border-color: #d1d5db;
-  background: #ffffff;
+  border-color: #4e4e4e;
+  background: #3e3e3e;
 }
 
 .modelSelect:focus {
@@ -126,10 +124,10 @@
 
 .promptTextarea {
   flex: 1;
-  background: #ffffff;
-  color: #374151;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
+  background: #1e1e1e;
+  color: #fafafa;
+  border: 1px solid #2e2e2e;
+  border-radius: 12px;
   padding: 8px 12px;
   font-size: 14px;
   line-height: 1.5;
@@ -239,4 +237,12 @@
   
   .viewImageContainer {
 	animation: slideIn 0.3s ease-out forwards;
+  }
+
+
+  .imageChatContainer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
   }
