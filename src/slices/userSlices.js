@@ -18,6 +18,7 @@ import {
   getTableById,
   getLastPayment,
   getUpgradeNotes,
+  deleteUpgradeNote,
   upgradeNote,
   deleteCategoryNote,
   checkBillingStatus
@@ -397,6 +398,14 @@ const userSlices = createSlice({
         state.notes = action.payload.notes
       })
       .addCase(getUpgradeNotes.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(deleteUpgradeNote.fulfilled, (state, action) => {
+       
+       console.log('state.notes', state.notes);
+        state.notes = state.notes.filter(note => note._id !== action.payload.data.id)
+      })
+      .addCase(deleteUpgradeNote.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al actualizar notas";
       })
       .addCase(deleteCategoryNote.fulfilled, (state, action) => {

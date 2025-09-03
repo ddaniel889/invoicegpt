@@ -9,6 +9,8 @@ import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLock
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
 
+import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
   category = "Público",
@@ -125,7 +127,7 @@ export default function DatabaseTableCard({
                   </div>
                 </div>
                 {canCreateTables && (
-
+                  <HelpPopup helpId="2-37">
                   <button className={styles.actionButton} onClick={() => { if(canCreateTables){ setEditTable(index) } } }>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.editIcon}>
@@ -134,8 +136,10 @@ export default function DatabaseTableCard({
                     </svg>
                   </div>
                 </button>
+                  </HelpPopup>
                 )}
 
+                <HelpPopup helpId="2-26">
                 <button className={styles.addRelationButton} onClick={onAddRelation}>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.addRelationIcon}>
@@ -170,6 +174,7 @@ export default function DatabaseTableCard({
                     <p>Añadir relación</p>
                   </div>
                 </button>
+                </HelpPopup>
 
                 <button onClick={() => processTableSelection(
                   table,

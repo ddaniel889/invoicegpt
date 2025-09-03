@@ -1388,7 +1388,7 @@ console.log('secondaryColor',presetColors)
         </div>
 
         <div ref={menuRef} className={styles.NavarSearchExpand}>
-          <HelpPopup helpId="2-1">
+          <HelpPopup helpId="2-1-1-1">
             <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
               <IconSearch />
               <input ref={globalSearchRef}
@@ -1701,7 +1701,10 @@ console.log('secondaryColor',presetColors)
         {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
           <div className={styles.hiddenTablet}>
             <button
-              onClick={() => setShowPlusModal(true)}
+              // onClick={() => setShowPlusModal(true)}
+              onClick={() => {
+                dispatch(setShowModal('plus'))
+              }}
               className={styles.plus}
             >
               {t("buttonGetPlus")} <Star />
@@ -1713,8 +1716,6 @@ console.log('secondaryColor',presetColors)
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
-
-            <HelpPopup helpId="1-5">
               <a
                 ref={buttonRef}
                 data-tooltip={t("deployOptions")}
@@ -1724,10 +1725,7 @@ console.log('secondaryColor',presetColors)
               >
                 <AddPlus />
               </a>
-            </HelpPopup>
-
-
-            <HelpPopup helpId="1-1">
+              <HelpPopup helpId="2-2"> 
               <a
                 onClick={() => {
                   setFromPath("chat");
@@ -1741,9 +1739,8 @@ console.log('secondaryColor',presetColors)
               >
                 <ChatIcon />
               </a>
-            </HelpPopup>
+              </HelpPopup>
             {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
-              <HelpPopup helpId="1-7">
                 <a
                   href="#!"
                   onClick={handleClick}
@@ -1759,9 +1756,8 @@ console.log('secondaryColor',presetColors)
                   <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
                   {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
                 </a>
-              </HelpPopup>
             )}
-            <HelpPopup helpId="1-6">
+              <HelpPopup helpId="2-22">
               <a
                 onClick={() => {
                   setFromPath("news");
@@ -1772,9 +1768,9 @@ console.log('secondaryColor',presetColors)
               >
                 <IconNews />
               </a>
-            </HelpPopup>
+              </HelpPopup>
 
-            <HelpPopup helpId="1-2">
+              <HelpPopup helpId="2-23">
               <a
                 data-tooltip={t("notifications")}
                 className={`${styles.number} 
@@ -1792,9 +1788,8 @@ console.log('secondaryColor',presetColors)
                 {numNotification !== 0 && <span>{numNotification}</span>}
                 {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
               </a>
-            </HelpPopup>
-
-            <HelpPopup helpId="1-8">
+              </HelpPopup>
+              
               <div
                 ref={profileIconRef}
                 onClick={handleProfileClick}
@@ -1851,7 +1846,6 @@ console.log('secondaryColor',presetColors)
                   )}
                 </div>
               </div>
-            </HelpPopup>
           </div>
 
 
