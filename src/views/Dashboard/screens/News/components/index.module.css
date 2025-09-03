@@ -386,7 +386,7 @@
                 font-size: 12px;
                 font-weight: 500;
                 margin: 0px;
-                background: var(--_10a37e6a-background);
+                background: var(--_16c0982e-background);
                 color: var(--_10a37f-background);
                 padding: 2px 6px 3px;
                 border-radius: 6px;
@@ -479,7 +479,7 @@
                 align-items: center;
                 gap: 10px;
                 padding: 10px;
-                background: var(--_10a37e6a-background);
+                background: var(--_16c0982e-background);
                 border-bottom: 1px solid var(--_10a37f-background);
 
                 &:last-child {
@@ -696,7 +696,7 @@
                         font-size: 14px;
                         font-weight: 500;
                         margin: 0px;
-                        background: var(--_10a37e6a-background);
+                        background: var(--_16c0982e-background);
                         color: var(--_10a37f-background);
                         padding: 2px 6px 3px;
                         border-radius: 6px;
@@ -793,7 +793,7 @@
                 font-size: 12px;
                 font-weight: 500;
                 margin: 0px;
-                background: var(--_10a37e6a-background);
+                background: var(--_16c0982e-background);
                 color: var(--_10a37f-background);
                 padding: 2px 6px 3px;
                 border-radius: 6px;

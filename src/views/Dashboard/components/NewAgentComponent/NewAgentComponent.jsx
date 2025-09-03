@@ -92,6 +92,7 @@ const NewAgentComponent = ({
           workspaces: [],
           type: "private",
           typePay: "singlePayment",
+          temperature: [],
         }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
@@ -215,6 +216,59 @@ const NewAgentComponent = ({
       const updatedData = { ...localAgent, [name]: newValue };
       setLocalAgent(updatedData);
     }
+  };
+console.log('localAgent',localAgent)
+  const handleAddTemperature = () => {
+    const newTemperature = {
+      id: uuidv4(),
+      name: ``,
+      value: 1,
+      min: -100,
+      max: 100,
+      leftButtonText: "Menor",
+      rightButtonText: "Mayor",
+      subtitle: ``,
+      desc: ""
+    };
+    
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: [...(prev.temperature || []), newTemperature]
+    }));
+  };
+
+  const handleTemperatureChange = (temperatureId, newValue) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp => 
+        temp.id === temperatureId ? { ...temp, value: newValue } : temp
+      ) || []
+    }));
+  };
+
+  const handleTemperatureSubtitleChange = (temperatureId, newSubtitle) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp => 
+        temp.id === temperatureId ? { ...temp, subtitle: newSubtitle } : temp
+      ) || []
+    }));
+  };
+
+  const handleTemperatureDescChange = (temperatureId, newDesc) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp => 
+        temp.id === temperatureId ? { ...temp, desc: newDesc } : temp
+      ) || []
+    }));
+  };
+
+  const handleDeleteTemperature = (temperatureId) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.filter(temp => temp.id !== temperatureId) || []
+    }));
   };
 
   const handleSelectLanguage = (selectedLanguage) => {
@@ -1651,118 +1705,46 @@ const NewAgentComponent = ({
             />
             <Title value={t("temperature")} id={"temperature"} />
             <div className={styles.newAgentSection}>
-              <SliderRangeControlWithoutButtons
-                subtitle={t("tone")}
-                desc={t("toneDesc")}
-                fieldName="tone"
-                value={localAgent.tone}
-                onChange={handleChange}
-                leftButtonText={t("moreCasual")}
-                rightButtonText={t("moreFormal")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("answer")}
-                desc={t("answerDesc")}
-                fieldName="answer"
-                value={localAgent.answer}
-                onChange={handleChange}
-                leftButtonText={t("resume")}
-                rightButtonText={t("detail")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("ageOfInterlocutor")}
-                desc={t("ageOfInterlocutorDesc")}
-                fieldName="ageOfInterlocutor"
-                value={localAgent.ageOfInterlocutor}
-                onChange={handleChange}
-                leftButtonText={t("younger")}
-                rightButtonText={t("moreAdult")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("availability")}
-                desc={t("availabilityDesc")}
-                fieldName="availability"
-                value={localAgent.availability}
-                onChange={handleChange}
-                leftButtonText={t("lessAvailable")}
-                rightButtonText={t("moreAvailable")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("useOfEmojis")}
-                desc={t("useOfEmojisDesc")}
-                fieldName="useOfEmojis"
-                value={localAgent.useOfEmojis}
-                onChange={handleChange}
-                leftButtonText={t("noEmojis")}
-                rightButtonText={t("withEmojis")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("inclusiveLanguage")}
-                desc={t("inclusiveLanguageDesc")}
-                fieldName="inclusiveLanguage"
-                value={localAgent.inclusiveLanguage}
-                onChange={handleChange}
-                leftButtonText={t("lessInclusive")}
-                rightButtonText={t("moreInclusive")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("formality")}
-                desc={t("formalityDesc")}
-                fieldName="formality"
-                value={localAgent.formality}
-                onChange={handleChange}
-                leftButtonText={t("informal")}
-                rightButtonText={t("formal")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("presicion")}
-                desc={t("presicionDesc")}
-                fieldName="presicion"
-                value={localAgent.presicion}
-                onChange={handleChange}
-                leftButtonText={t("General")}
-                rightButtonText={t("accurate")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("coherence")}
-                desc={t("coherenceDesc")}
-                fieldName="coherence"
-                value={localAgent.coherence}
-                onChange={handleChange}
-                leftButtonText={t("relaxed")}
-                rightButtonText={t("veryCoherent")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("emotionalLanguage")}
-                desc={t("emotionalLanguageDesc")}
-                fieldName="emotionalLanguage"
-                value={localAgent.emotionalLanguage}
-                onChange={handleChange}
-                leftButtonText={t("Neutral")}
-                rightButtonText={t("emotional")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
+              {/* Temperaturas dinámicas */}
+              {localAgent.temperature?.map((temp, index) => (
+                <div key={temp.id} className={styles.temperatureItem}>
+                                         <SliderRangeControlWithoutButtons
+                       subtitle={temp.subtitle}
+                       desc={temp.desc}
+                       fieldName={temp.name}
+                       value={temp.value}
+                       onChange={(changeData) => handleTemperatureChange(temp.id, changeData.newValue)}
+                       leftButtonText={temp.leftButtonText}
+                       rightButtonText={temp.rightButtonText}
+                       LeftIcon={MoreCasualGreenIcon}
+                       RightIcon={MoreFormalGreenIcon}
+                       min={temp.min}
+                       max={temp.max}
+                       index={index}
+                       deleteTemperature={() => handleDeleteTemperature(temp.id)}
+                       onSubtitleChange={(newSubtitle) => handleTemperatureSubtitleChange(temp.id, newSubtitle)}
+                       onDescChange={(newDesc) => handleTemperatureDescChange(temp.id, newDesc)}
+                     />
+                    {/* <Button 
+                      type="danger" 
+                      action={() => handleDeleteTemperature(temp.id)}
+                      headerStyle={{marginLeft: "10px", padding: "5px 10px"}}
+                      rounded={true}
+                    >
+                      ×
+                    </Button> */}
+                  </div>
+              ))}
+              
+              <Button 
+                type="white" 
+                action={handleAddTemperature}
+                headerStyle={{marginRight:"auto",width:"fit-content"}} 
+                rounded={true}
+              >
+                {t('addTemperature')}
+              </Button>
             </div>
-
             <ScheduledResponses
               setUserData={setLocalAgent}
               userData={localAgent}

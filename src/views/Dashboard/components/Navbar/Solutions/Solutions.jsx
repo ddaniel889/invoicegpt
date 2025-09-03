@@ -228,6 +228,7 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = tr
                     e.stopPropagation();
                     if (setShowSolutions) {  // ✅ Verifica el valor del estado, no la función
                       setShowSolutions(false);
+                      localStorage.setItem('translationId', solution.name);
                       navigate(solution.url);
                     }
                   }}

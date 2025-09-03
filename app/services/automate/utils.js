@@ -1355,7 +1355,8 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
   try {
     let systemPrompt = []
 
-    if (text.name && text.description) {
+    console.log('text', text);
+    if (text?.name && text?.description) {
       systemPrompt = [{
         role: 'user',
         content: `

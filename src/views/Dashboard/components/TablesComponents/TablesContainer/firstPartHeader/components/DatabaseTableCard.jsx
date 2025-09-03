@@ -9,6 +9,8 @@ import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLock
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
 
+import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
   category = "Público",
@@ -125,7 +127,7 @@ export default function DatabaseTableCard({
                   </div>
                 </div>
                 {canCreateTables && (
-
+                  <HelpPopup helpId="2-37">
                   <button className={styles.actionButton} onClick={() => { if(canCreateTables){ setEditTable(index) } } }>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.editIcon}>
@@ -134,44 +136,50 @@ export default function DatabaseTableCard({
                     </svg>
                   </div>
                 </button>
+                  </HelpPopup>
                 )}
 
-                <button className={styles.addRelationButton} onClick={onAddRelation}>
-                  <div className={styles.actionButtonBorder} />
-                  <div className={styles.addRelationIcon}>
-                    <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
-                      <path
-                        d="M5.25 9.91667H4.08333C3.30979 9.91667 2.56792 9.60938 2.02094 9.0624C1.47396 8.51541 1.16667 7.77355 1.16667 7C1.16667 6.22645 1.47396 5.48459 2.02094 4.93761C2.56792 4.39062 3.30979 4.08333 4.08333 4.08333H5.25"
-                        stroke="black"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                      <path
-                        d="M8.75 4.08333H9.91667C10.6902 4.08333 11.4321 4.39062 11.9791 4.93761C12.526 5.48459 12.8333 6.22645 12.8333 7C12.8333 7.77355 12.526 8.51541 11.9791 9.0624C11.4321 9.60938 10.6902 9.91667 9.91667 9.91667H8.75"
-                        stroke="black"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                      <path
-                        d="M4.66667 7H9.33333"
-                        stroke="black"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                    </svg>
-                  </div>
-                  <div className={styles.addRelationText}>
-                    <p>Añadir relación</p>
-                  </div>
-                </button>
+            {canCreateTables && (
+              <HelpPopup helpId="2-26">
+                 <button className={styles.addRelationButton} onClick={onAddRelation}>
+                 <div className={styles.actionButtonBorder} />
+                 <div className={styles.addRelationIcon}>
+                   <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
+                     <path
+                       d="M5.25 9.91667H4.08333C3.30979 9.91667 2.56792 9.60938 2.02094 9.0624C1.47396 8.51541 1.16667 7.77355 1.16667 7C1.16667 6.22645 1.47396 5.48459 2.02094 4.93761C2.56792 4.39062 3.30979 4.08333 4.08333 4.08333H5.25"
+                       stroke="black"
+                       strokeLinecap="round"
+                       strokeLinejoin="round"
+                       strokeWidth="1.16667"
+                       fill="none"
+                     />
+                     <path
+                       d="M8.75 4.08333H9.91667C10.6902 4.08333 11.4321 4.39062 11.9791 4.93761C12.526 5.48459 12.8333 6.22645 12.8333 7C12.8333 7.77355 12.526 8.51541 11.9791 9.0624C11.4321 9.60938 10.6902 9.91667 9.91667 9.91667H8.75"
+                       stroke="black"
+                       strokeLinecap="round"
+                       strokeLinejoin="round"
+                       strokeWidth="1.16667"
+                       fill="none"
+                     />
+                     <path
+                       d="M4.66667 7H9.33333"
+                       stroke="black"
+                       strokeLinecap="round"
+                       strokeLinejoin="round"
+                       strokeWidth="1.16667"
+                       fill="none"
+                     />
+                   </svg>
+                 </div>
+                 <div className={styles.addRelationText}>
+                   <p>Añadir relación</p>
+                 </div>
+               </button>
+            </HelpPopup>
 
-                <button onClick={() => processTableSelection(
+            )}
+               {canCreateTables && (
+                 <button onClick={() => processTableSelection(
                   table,
                   dispatch,
                   processTableSelectionProps.setShowPopupNewContact,
@@ -206,6 +214,7 @@ export default function DatabaseTableCard({
                     <p> {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}</p>
                   </div>
                 </button>
+               )}
 
                 <button onClick={() => { setActiveSelectIndex(index === activeSelectIndex ? null : index) }} className={styles.moreOptionsButton} >
                   <div className={styles.actionButtonBorder} />

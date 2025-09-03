@@ -94,18 +94,15 @@ export default function useTables({ id, styles }) {
     parameters: [],
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
-  const createNewTable = async () => {
-
-    if(canCreateTables){
+  const createNewTable = async (permission) => {
+console.log('canCreateTables', canCreateTables)
+    if(permission){
     dispatch(setShowModal('newTable'))
     const res = await dispatch(getTablesWithCounts());
     if (id) {
       navigate("/admin/tables");
     }
     console.log('puedes crear tablas')
-    }else{
-      console.log('no puedes crear tablas')
-      alert(t('noPermissionToCreateTablesContactsAdmin'))
     }
   };
   const [stats, setStats] = useState([
@@ -114,7 +111,7 @@ export default function useTables({ id, styles }) {
     { title: "assets", total: 0 },
     { 
         title: "newTable", 
-        action: createNewTable,
+        action: () => createNewTable(canCreateTables),
         disabled: true // Inicialmente deshabilitado hasta que se carguen los permisos
     }
   ]);

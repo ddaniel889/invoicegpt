@@ -121,7 +121,6 @@ const Tables = () => {
     isChecked2,
     setIsChecked2,
     createNewTable,
-    canCreateTables,
     stats,
     setStats,
     selectedAgent,
@@ -195,6 +194,7 @@ const Tables = () => {
     getAllTables();
   }, [id,workspaceSelected]);
 
+  const {canCreateTables,canDeleteTables} = usePermissions();
   
 
   useEffect(() => {
@@ -458,6 +458,8 @@ const Tables = () => {
               tableType={activeTable.type}
               tableId={activeTable.tableId}
               headers={activeTable.headers}
+              canCreateTables={canCreateTables}
+              canDeleteTables={canDeleteTables}
             />
           </>
         )}
@@ -480,6 +482,8 @@ const Tables = () => {
             tableId={activeTable.tableId}
             headers={activeTable.headers}
             fn={() => {}}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         )}
         {showNewBill && (
@@ -491,6 +495,8 @@ const Tables = () => {
             tableType={activeTable.type}
             tableId={activeTable.tableId}
             headers={activeTable.headers}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         )}
 
@@ -556,6 +562,8 @@ const Tables = () => {
             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
             tableId={currentTableId}
             tableType={currentTableType}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         </div>
 
@@ -614,6 +622,8 @@ const Tables = () => {
             setCurrentParameter={setCurrentParameter}
             reloadVariable={reloadVariable}
             setReloadVariable={setReloadVariable}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         </div>
         <div
@@ -660,6 +670,8 @@ const Tables = () => {
             }}
             tableId={currentTableId}
             tableType={currentTableType}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         </div>
       </div> 

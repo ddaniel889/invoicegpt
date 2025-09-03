@@ -3,7 +3,7 @@ import styles from "./Faqs.module.css";
 import showMoreIcon from "../../assets/showMoreIcon.svg";
 import arrowDown from "../../assets/arrowRightContact.png";
 import { useTranslation } from "react-i18next";
-const FAQ = ({father,showContactButton}) => {
+const FAQ = ({father,showContactButton, primaryColor}) => {
   const { t } = useTranslation("Landing");
 
   const faqsDefault  = [
@@ -131,7 +131,8 @@ const FAQ = ({father,showContactButton}) => {
                 <img src={showMoreIcon} alt="" />
               </span>
             </button>
-            <div
+            <div 
+            style={{color:primaryColor}}
               className={`${styles.faqAnswer} ${
                 activeIndexes.includes(index) ? styles.show : ""
               }`}
@@ -140,6 +141,7 @@ const FAQ = ({father,showContactButton}) => {
                 {faq.answer.split("\n").map((line, index) => (
                   <span key={index}>
                     {line}
+                    
                     <br />
                   </span>
                 ))}

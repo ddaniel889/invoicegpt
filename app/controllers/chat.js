@@ -1768,7 +1768,7 @@ const deleteAgentController = async (req, res) => {
 
 
     const { docs } = await dbChat.find({
-      selector: { agent: agentName }
+      selector: { agent: agentId }
     });
 
     if (docs.length > 0) {
@@ -2398,7 +2398,7 @@ module.exports = {
   graphController,
   templateSaveController,
   getDefaultAutomateAgentController,
-  getRecommendedAgentsController
+  getRecommendedAgentsController,
 };
 
 

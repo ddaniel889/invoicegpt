@@ -3142,8 +3142,9 @@ const upgradeNote = async (req, res) => {
     let dataOriginal = "";
 
     for (const language of languages) {
+      console.log('language!!', category, 'data', data);
       const lanCategory = await languageToLan({ text: category, language: language, token: token });
-      const lanData = await languageToLan({ text: data.data, language: language, token: token });
+      const lanData = await languageToLan({ text: { name: data.name, description: data.description }, language: language, token: token });
 
       if (language === lan) {
         dataOriginal = data.data;
@@ -3165,13 +3166,13 @@ const upgradeNote = async (req, res) => {
       });
 
       if (categoryToInsert.docs.length === 0) {
+        console.log('category!!', lanCategory);
         const jsonLanCategory = JSON.parse(lanCategory);
         await db.insert({
           ref: category.ref,
           type: "category",
           lan: language,
           name: jsonLanCategory.name,
-          description: jsonLanCategory.description,
         });
       }
 
@@ -3183,7 +3184,6 @@ const upgradeNote = async (req, res) => {
 
     categoryToInsert.lan = lan;
     categoryToInsert.name = categoryOriginal.name;
-    categoryToInsert.description = categoryOriginal.description;
 
     return res.status(200).json({
       success: true,
@@ -3261,6 +3261,7 @@ const deleteUpgradeNote = async (req, res) => {
   try {
     const { id, lan = null } = req.body;
 
+    console.log('id deletentoe', id);
     const db = await connectDB(`db_upgrade_notes`);
 
     if (id === 'all') {
@@ -3297,6 +3298,7 @@ const deleteUpgradeNote = async (req, res) => {
         });
       }
 
+      console.log('doc.docs[0]._id', doc.docs[0]._id);
       const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
       return res.status(200).json({

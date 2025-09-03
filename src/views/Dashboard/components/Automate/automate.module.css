@@ -378,7 +378,7 @@
 
 .typeContact {
   display: flex;
-  background-color: var(--_c2f2d33b-background);
+  background-color: var(--_16c09821-background);
   border: 1px solid var(--db-background);
   border-radius: 12px;
   padding:  16px 10px ;
@@ -501,8 +501,10 @@
   .selected {
     /* background-color: var(Green) !important; */
     /* color: var(--black); */
-    border-bottom: #10A37F solid 3px !important;
+    border-bottom: 3px solid var(--_10a37f-background) !important;
     border-radius: 0px;
     /* border:none !important; */
   }
 }
+
+

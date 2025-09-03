@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./CircleProgressBar.module.css";
 import { useTranslation } from "react-i18next";
 
-const CircleProgressBar = () => {
+const CircleProgressBar = ({primaryColor}) => {
   const { t } = useTranslation("Landing");
 
   const skills = [
@@ -16,7 +16,7 @@ const CircleProgressBar = () => {
 
   return (
     <section className={`${styles.CircleProgressSection} section`}>
-      <div className={styles.CircleProgress}>
+      <div className={styles.CircleProgress} style={{color:primaryColor}}>
         {skills.map((skill, index) => (
           <div
             style={{
@@ -48,6 +48,7 @@ const CircleProgressBar = () => {
                   </linearGradient>
                 </defs>
                 <circle
+                style={{stroke: primaryColor}}
                   cx="80"
                   cy="80"
                   r="70"

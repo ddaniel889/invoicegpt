@@ -69,7 +69,9 @@ const NewBIll = ({ setShowNewBill,
   isGlobalTables,
   createData, tableId, headers,
   tableType,
-  idDOcument
+  idDOcument,
+  canCreateTables,
+  canDeleteTables
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
@@ -777,6 +779,8 @@ const NewBIll = ({ setShowNewBill,
                 setSeeBill={setSeeBill}
                 seeBill={seeBill}
                 tableType={tableType}
+                canCreateTables={canCreateTables}
+                canDeleteTables={canDeleteTables}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
@@ -795,6 +799,7 @@ const NewBIll = ({ setShowNewBill,
                         placeholderInput={infoBill?.documentTitle || t("documentTitle")}
                         isEditing={inputsEditing.documentTitle}
                         value={infoBill?.documentTitle}
+                        canEdit={canCreateTables}
                         onChange={(e) => {
                           setInfoBill({
                             ...infoBill,
@@ -819,8 +824,10 @@ const NewBIll = ({ setShowNewBill,
                           <div
                             className={styles.dropdown}
                             onClick={() => {
+                              if(canCreateTables){
                               setTypeVariableModal("category");
                               setShowVariableListModal(true);
+                              }
                             }}
                           >
                             {infoBill?.category ? (
@@ -843,8 +850,10 @@ const NewBIll = ({ setShowNewBill,
                           <div
                             className={styles.dropdown}
                             onClick={() => {
+                              if(canCreateTables){
                               setTypeVariableModal("concept");
                               setShowVariableListModal(true);
+                              }
                             }}
                           >
                             {infoBill?.concept ? (
@@ -905,6 +914,7 @@ const NewBIll = ({ setShowNewBill,
                         icon={<SearchSVG />}
                         action={() => setShowLocationModal(true)}
                         graySelectLocationBtn={true}
+
                       />
                       <span className={styles.infoSpan}>
                         {t("selectSaveDocument")}
@@ -1111,11 +1121,14 @@ const NewBIll = ({ setShowNewBill,
                                   isChecked={
                                     infoBill?.renameFilesAutomatically || false
                                   }
-                                  setIsChecked={(value) =>
+                                  setIsChecked={(value) =>{
+                                    if(canCreateTables){
                                     handleConfigurationChange(
                                       "renameFilesAutomatically",
                                       value
-                                    )
+                                      )
+                                    }
+                                    }
                                   }
                                   blackBg={true}
                                 />

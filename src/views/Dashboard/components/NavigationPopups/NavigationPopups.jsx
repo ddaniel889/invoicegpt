@@ -64,8 +64,9 @@ const NavigationPopups = ({
   reloadVariable,
   setReloadVariable,
   assetId,
-  setCurrentLocalParameter
-  
+  setCurrentLocalParameter,
+  canEdit = true,
+  canDelete = false,
 }) => {
   const components = [
     {
@@ -115,6 +116,8 @@ const NavigationPopups = ({
           setReloadVariable={setReloadVariable}
           assetId={assetId}
           setCurrentLocalParameter={setCurrentLocalParameter}
+          canEdit={canEdit}
+          canDelete={canDelete}
         />
       ),
     },
