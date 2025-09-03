@@ -2,7 +2,51 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    >div{
+    .subtitleContainer{
         flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        box-sizing: border-box;
+    }
+    p{
+        font-size: 16px;
+        color: #0D0D0D;
+    }
+    .quantitySlider{
+        color: #666666;
+        font-size: 15px;
+        width: fit-content;
+        text-wrap: nowrap;
+    }
+    .editInput{
+        border: none;
+        outline: none;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--_67-color);
+        min-height: 21px !important;
+        background-color: var(--f5-background);
+        border-radius: 5px;
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+        width: 100%;
+        field-sizing: content;
+        min-height: 21px !important;
+        padding: 8px 4px;
+        box-sizing: border-box;
+    }
+
+    .quantitySliderContainer{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        >div{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
     }
 }

@@ -64,6 +64,7 @@ import { setCurrentPath } from "../../../../slices/scalewaySlices";
 import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
 
 import { usePermissions } from "../../../../utils/usePermissions";
+import { getUserFiles } from "../../../../actions/scaleway";
 
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
@@ -125,7 +126,25 @@ const HomeExplorer = ({
     }
     const ordered = sortByOrder(tablesSidebar)
     const [tables, setTables] = useState(ordered)
-
+    const { chatCount } = useSelector((state) => state.chat);
+    const { userAutomations } = useSelector((state) => state.automate);
+    const {  userFiles,currentPath } = useSelector((state) => state.scaleway);
+    const { chatList, searchTerm: searchTermState } = useSelector(
+        (state) => state.chat
+      );
+    console.log('chatList',chatList)
+    useEffect(() => {
+        const getFilesS3 = async () => {
+            const userLocalStorage = localStorage.getItem("user");
+            const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+           await dispatch(
+              getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,currentPath })
+            );
+          }
+      
+          getFilesS3()
+    }, [])
+console.log('userFiles',userFiles.length)
     useEffect(() => {
         setTables(ordered)
     }, [tablesSidebar])
@@ -137,7 +156,8 @@ const HomeExplorer = ({
                 if (section.name === t('Workflows')) {
                     return {
                         ...section,
-                        disabled: !shouldShowWorkflows
+                        disabled: !shouldShowWorkflows,
+                        label: userAutomations.length
                     };
                 }
                 if (section.name === t('bots')) {
@@ -149,7 +169,14 @@ const HomeExplorer = ({
                 if (section.name === t('conversations')) {
                     return {
                         ...section,
-                        disabled: !shouldShowConversations
+                        disabled: !shouldShowConversations,
+                        label: chatList.length
+                    };
+                }
+                if (section.name === t('docs')) {
+                    return {
+                        ...section,
+                        label: userFiles.length
                     };
                 }
                 return section;
@@ -191,7 +218,8 @@ const HomeExplorer = ({
                 return table;
             })
         );
-    }, [permissionsUserInWorkspace, t]);
+
+    }, [permissionsUserInWorkspace, t, chatList, userAutomations, userFiles]);
 
 
     let isExpanded = isOpen;
@@ -211,9 +239,8 @@ const HomeExplorer = ({
         }
     }, {
         name: t('conversations'),
-        label: "Conversations",
         icon: <IconChats />,
-        label: 200,
+        label: chatList.length,
         action: () => {
             setIsOpen(true);
             setActiveFileExplore(false);
@@ -223,8 +250,8 @@ const HomeExplorer = ({
     }, {
         name: t('Workflows'),
         icon: <IconWorkflows />,
+        label: userAutomations.length,
         helpId: '2-31',
-        label: 200,
         action: () => {
             navigate("/admin/workflow");
         },
@@ -238,9 +265,8 @@ const HomeExplorer = ({
         disabled: false // Se actualizará en el useEffect
     }, {
         name: t('docs'),
-        label: "Documentos",
         icon: <IconDoc />,
-        label: 10,
+        label: userFiles.length,
         helpId: '2-30',
         action: (() => {
             let clickTimeout = null;
@@ -510,6 +536,7 @@ const HomeExplorer = ({
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
+
                             {item.helpId ? (
                                 <HelpPopup helpId={item.helpId}>
                                     <>
@@ -520,7 +547,7 @@ const HomeExplorer = ({
                                             )}
                                         </div>
                                         <span>{item.name}</span>
-                                        {item.label && (
+                                        {item.label && item.label > 0 && (
                                             <label>{item.label}</label>
                                         )}
                                     </>
@@ -534,10 +561,11 @@ const HomeExplorer = ({
                                         )}
                                     </div>
                                     <span>{item.name}</span>
-                                    {item.label && (
+                                    {item.label && item.label > 0 && (
                                         <label>{item.label}</label>
                                     )}
                                 </>
+
                             )}
                         </div>
                     ))}

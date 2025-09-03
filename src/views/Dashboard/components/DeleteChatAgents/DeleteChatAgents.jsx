@@ -76,6 +76,11 @@ const DeleteChatAgents = ({
             })
           ).unwrap();
           dispatch(getAgents({}));
+          dispatch(
+            setChatList(
+              chatList.filter((chat) => chat.agent !== selectedOption._id)
+            )
+          );
         } catch (error) {
           console.error("Error eliminando el agente:", error);
           return;

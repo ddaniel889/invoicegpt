@@ -122,7 +122,10 @@ const ContactAssetNavigation = ({
   reloadVariable,
   setReloadVariable,
   setSelectedTags,
-  assetId
+  assetId,
+  canEdit = true,
+  canDelete = false,
+  
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -894,36 +897,53 @@ const ContactAssetNavigation = ({
               className={copyClipboard && styles.activeBtn}
             />
           </Button>
-          <Button
+          {canEdit && (
 
+            <Button
+            
             action={() => {
-              setShowAddTags(true);
+              if(canEdit){
+                setShowAddTags(true);
+              }
             }}
-          >
+            >
             <GrayTagIcon
               className={showAddTags && styles.activeBtn}
-            />
+              />
           </Button>
-          {data?.companyPhoneNumber?.length > 0 && (
+            )}
+          {data?.companyPhoneNumber?.length > 0 && canEdit && (
             <Button
               type="border"
-              action={() => handleBtnsActions("callPhoneNumber")}
+              action={() => {
+                if(canEdit){
+                  handleBtnsActions("callPhoneNumber")
+                }
+              }}
             >
               <GreenPhoneIcon />
             </Button>
           )}
-          {data?.webSite && (
+          {data?.webSite && canEdit && (
             <Button
               type="border"
-              action={() => handleBtnsActions("website")}
+              action={() => {
+                if(canEdit){
+                  handleBtnsActions("website")
+                }
+              }}
             >
               <GreenWebIcon />
             </Button>
           )}
-          {data?.companyEmail && (
+          {data?.companyEmail && canEdit && (
             <Button
               type="border"
-              action={() => handleBtnsActions("email")}
+              action={() => {
+                if(canEdit){
+                  handleBtnsActions("email")
+                }
+              }}
             >
               <GreenMailIcon />
             </Button>
@@ -933,35 +953,49 @@ const ContactAssetNavigation = ({
 
         <div className={styles.btnContactInfoContainer}>
 
-          <Button
+        {canEdit && (
+           <Button
 
-            action={() => handleBtnsActions("clipboard")}
-          >
-            <GreenCopyIcon
-              className={copyClipboard && styles.activeBtn}
-            />
-          </Button>
-          <Button
+           action={() => {
+             if(canEdit){
+               handleBtnsActions("clipboard")
+             }
+           }}
+         >
+           <GreenCopyIcon
+             className={copyClipboard && styles.activeBtn}
+           />
+         </Button> 
+        )}
+          {canEdit && (
+           <Button
 
-            action={() => {
-              setShowAddTags(true);
-            }}
-          >
-            <GrayTagIcon
-              className={showAddTags && styles.activeBtn}
-            />
-          </Button>
-          <Button
+           action={() => {
+             if(canEdit){
+               setShowAddTags(true);
+             }
+           }}
+         >
+           <GrayTagIcon
+             className={showAddTags && styles.activeBtn}
+           />
+         </Button> 
+          )}
+         {canEdit && (
+           <Button
 
-            action={() => {
-              setTypeLocation('location')
-              setLocationState(true)
-            }}
-          >
-            <LocationParamIcon
-              className={showAddTags && styles.activeBtn}
-            />
-          </Button>
+           action={() => {
+             if(canEdit){
+               setTypeLocation('location')
+               setLocationState(true)
+             }
+           }}
+         >
+           <LocationParamIcon
+             className={showAddTags && styles.activeBtn}
+           />
+         </Button>
+         )}
 
         </div>
       )}
@@ -998,7 +1032,7 @@ const ContactAssetNavigation = ({
         />
       </div>
 
-     {assetId && <div className={styles.deleteAssetContainer} onClick={() => {
+     {assetId && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
         handleDelete()
       }}>
         <DeleteButton
@@ -1127,7 +1161,6 @@ const ContactAssetNavigation = ({
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <SortableContext items={parameters?.filter(item => item.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
             <ul>
-
               {parameters?.filter((item) =>
                 item.delete == false
               ).map((parameter, index) => (
@@ -1155,6 +1188,8 @@ const ContactAssetNavigation = ({
                   addParameter={addParameter}
                   setCurrentParameter={setCurrentParameter}
                   data={data}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
                 />
               ))}
             </ul>
@@ -1165,7 +1200,6 @@ const ContactAssetNavigation = ({
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
             <SortableContext items={parameters?.filter(item => item.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
               <ul>
-
                 {parameters?.filter((item) =>
                   item.delete == false
                 ).map((parameter, index) => (
@@ -1191,6 +1225,8 @@ const ContactAssetNavigation = ({
                     searchTerm={""}
                     handleEditParameter={handleEditParameter}
                     data={data}
+                    canEdit={canEdit}
+                    canDelete={canDelete}
                   />
                 ))}
               </ul>

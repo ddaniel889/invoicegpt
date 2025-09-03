@@ -492,13 +492,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const mixedTableRef = useRef(null);
 
 // console.log('canCreateWorkflows desde panelautomate',canCreateWorkflows)
-console.log('isLoadingPermissions desde panelautomate',isLoadingPermissions)
   useEffect(() => {
     if (showAutomation) {
       openModalAutomate(true)
     }
   }, [showAutomation])
-console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
+
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)

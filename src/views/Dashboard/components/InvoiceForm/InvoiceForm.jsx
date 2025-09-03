@@ -80,6 +80,12 @@ export default function InvoiceForm({
   const [showPaddingTop, setShowPaddingTop] = useState(false)
   const [showEditingBill,setShowEditingBill] = useState(false)
 
+  // Estados para controlar la visibilidad del botón SaveDoc
+  const [hasChanges, setHasChanges] = useState(false);
+  const [initialDocState, setInitialDocState] = useState(null);
+  const [currentDocId, setCurrentDocId] = useState(null);
+  const [isInitialized, setIsInitialized] = useState(false);
+
   const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
     (state) => ({
       currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -303,7 +309,48 @@ export default function InvoiceForm({
         updates: stateDoc,
       })
     );
+    // Después de guardar, actualizar el estado inicial y ocultar el botón
+    setInitialDocState(JSON.stringify(stateDoc));
+    setHasChanges(false);
   }
+
+  // useEffect para detectar cambios en stateDoc y controlar la visibilidad del botón
+  useEffect(() => {
+    // Si cambió el documento, resetear el estado
+    if (currentDocId && currentDocId !== id) {
+      setCurrentDocId(id);
+      setInitialDocState(null);
+      setHasChanges(false);
+      setIsInitialized(false);
+      return;
+    }
+
+    // Si es la primera vez que se carga el documento
+    if (stateDoc && !initialDocState && !isInitialized) {
+      setInitialDocState(JSON.stringify(stateDoc));
+      setIsInitialized(true);
+      setHasChanges(false);
+      return;
+    }
+
+    // Si ya está inicializado, comparar cambios
+    if (isInitialized && initialDocState && stateDoc) {
+      const currentState = JSON.stringify(stateDoc);
+      const hasRealChanges = currentState !== initialDocState;
+      setHasChanges(hasRealChanges);
+    }
+  }, [stateDoc, id, currentDocId, initialDocState, isInitialized]);
+
+  // useEffect adicional para resetear el estado cuando cambie el ID del documento
+  useEffect(() => {
+    if (id && id !== currentDocId) {
+      setCurrentDocId(id);
+      setInitialDocState(null);
+      setHasChanges(false);
+      setIsInitialized(false);
+    }
+  }, [id, currentDocId]);
+
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -585,13 +632,15 @@ export default function InvoiceForm({
           >
             <NewChatWithAgent className={styles.WindMagic} /> {t('talkWithAi')}
           </Button>
+        {hasChanges && (
           <Button
-            type="white"
+            // type="white"
             action={saveDoc}
             headerStyle={{ color: "#8E8E93", width: "100%", height: "40px" }}
           >
             {t("saveDoc")}
           </Button>
+        )}
         </header>
         <div className={styles.btnSectionsSelector}>
           <button

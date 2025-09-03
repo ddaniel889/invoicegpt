@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./SliderRangeControl.module.css";
 import VolumeSlider, { MinimalistVolumeSlider } from "../../VolumeSlider/VolumeSlider";
 import Button from "../../Button/Button";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import {ReactComponent as PencilEdit} from '../../../assets/pencilEdit.svg'
+import { useTranslation } from "react-i18next";
 
 const valueToPercentage = (value, min, max) =>
   ((value - min) / (max - min)) * 100;
@@ -14,31 +17,118 @@ export const SliderRangeControlWithoutButtons = ({
   subtitle = "Subtítulo",
   desc,
   fieldName = "tone",
-  value = 50,
+  value = 0,
   onChange,
   leftButtonText = "Menor",
   rightButtonText = "Mayor",
   LeftIcon = null,
   RightIcon = null,
-  min = 1,
-  max = 5,
+  min = -100,
+  max = 100,
+  deleteTemperature,
+  onSubtitleChange,
+  onDescChange,
+  index
 }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editSubtitle, setEditSubtitle] = useState(subtitle);
+  const [editDesc, setEditDesc] = useState(desc);
+  const [editValue, setEditValue] = useState(value || min);
+  const [t] = useTranslation("ChatView");
   const currentValue = value || min;
+  
   const handleChange = (newValue) => {
     onChange({ name: fieldName, newValue });
   };
 
+  const handleEditToggle = () => {
+    if (isEditing) {
+      // Guardar cambios
+      if (onSubtitleChange) onSubtitleChange(editSubtitle);
+      if (onDescChange) onDescChange(editDesc);
+      handleChange(editValue);
+    }
+    setIsEditing(!isEditing);
+  };
+  const handleSubtitleChange = (e) => {
+    setEditSubtitle(e.target.value);
+  };
+
+  const handleDescChange = (e) => {
+    setEditDesc(e.target.value);
+  };
+
+  const handleSliderChange = (percentage) => {
+    if (isEditing) {
+      setEditValue(percentage);
+    } else {
+      handleChange(percentage);
+    }
+  };
+
+  // Actualizar editValue cuando cambie el value externo
+  useEffect(() => {
+    if (!isEditing) {
+      setEditValue(value || min);
+    }
+  }, [value, min, isEditing]);
+
+  // Actualizar editSubtitle y editDesc cuando cambien las props externas
+  useEffect(() => {
+    setEditSubtitle(subtitle);
+    setEditDesc(desc);
+  }, [subtitle, desc]);
+
   return (
     <div className={styles.MinimalistVolumeSliderContainer}>
       
-      <div>
-        <p>{subtitle}</p>
-        <span>{desc}</span>
+      <div className={styles.subtitleContainer}>
+        {isEditing ? (
+          <>
+            <input
+              type="text"
+              value={editSubtitle}
+              onChange={handleSubtitleChange}
+              className={styles.editInput}
+              placeholder={t('titleTemperature')}
+            />
+            <input
+              type="text"
+              value={editDesc}
+              onChange={handleDescChange}
+              className={styles.editInput}
+              placeholder={t('descTemperature')}
+            />
+          </>
+        ) : (
+          <>
+            <p>{subtitle || t('titleTemperature') }</p>
+            <span>{desc || t('descTemperature') }</span>
+          </>
+        )}
       </div>
-      <MinimalistVolumeSlider  value={currentValue}
-            onChange={(percentage) =>
-              handleChange(percentage)
-            }/>
+  <div className={styles.quantitySliderContainer}>
+  <div>
+  <p className={styles.quantitySlider}>- 100</p>
+      <MinimalistVolumeSlider 
+        value={isEditing ? editValue : currentValue}
+        onChange={handleSliderChange}
+        disabled={!isEditing}
+      />
+      <p className={styles.quantitySlider}>+ 100</p>
+  </div>
+      <Button 
+        action={handleEditToggle}
+        type={ "white"}
+        headerStyle={{padding: "5px"}}
+      >
+         <PencilEdit />
+      </Button>
+      
+      <DeleteButton
+        action={() => deleteTemperature()}
+      />
+  </div>
     </div>
   )
 }
@@ -47,14 +137,14 @@ export const SliderRangeControlWithoutButtons = ({
 const SliderRangeControl = ({
   subtitle = "Subtítulo",
   fieldName = "tone",
-  value = 1,
+  value = 0,
   onChange,
   leftButtonText = "Menor",
   rightButtonText = "Mayor",
   LeftIcon = null,
   RightIcon = null,
-  min = 1,
-  max = 5,
+  min = -100,
+  max = 100,
 }) => {
   const currentValue = value || min;
 
