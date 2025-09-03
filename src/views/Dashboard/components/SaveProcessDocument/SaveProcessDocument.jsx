@@ -22,6 +22,9 @@ import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndCo
 import CreateNote from "../Automate/Components/CreateNote/CreateNote";
 import ColorPicker from "../ColorPicker/ColorPicker";
 
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+
+
 const SaveProcessDocument = ({
   configuration,
   handleConfigurationChange,
@@ -100,6 +103,7 @@ const SaveProcessDocument = ({
   }, [configuration?.categoryConcept]);
 
   return (
+    <HelpPopup helpId="2-28">
     <CustomAutomationsWrapper
       Icon={<FileDir />}
       showContent={showContent.info1}
@@ -287,6 +291,7 @@ const SaveProcessDocument = ({
         />
       )}
     </CustomAutomationsWrapper>
+    </HelpPopup>
   );
 };
 
