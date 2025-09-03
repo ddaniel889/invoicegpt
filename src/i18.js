@@ -9,19 +9,24 @@ import Italiano from "./languages/Italiano";
 import Português from "./languages/Português";
 
 import AutoGpt from "./languages/CustomPages/AutoGpt/Español/index";
-import ClinicGpt from "./languages/CustomPages/ClinicGpt/Español/index";
-import ContaGpt from "./languages/CustomPages/ContaGpt/Español/index";
-import DeliverGpt from "./languages/CustomPages/DeliverGpt/Español/index";
-import DocGpt from "./languages/CustomPages/DocGpt/Español/index";
+import IndustriaGpt from "./languages/CustomPages/ClinicGpt/Español/index";
+import FinanzasGpt from "./languages/CustomPages/ContaGpt/Español/index";
+import TalentoGpt from "./languages/CustomPages/DeliverGpt/Español/index";
+import LogisticaGpt from "./languages/CustomPages/DocGpt/Español/index";
 import EduGpt from "./languages/CustomPages/EduGptIndex/Español/index";
-import IndustryGpt from "./languages/CustomPages/IndustryGpt/Español/index";
+import ImmoGpt from "./languages/CustomPages/IndustryGpt/Español/index";
 import LegalGpt from "./languages/CustomPages/LegalGpt/Español/index";
 import ObraGpt from "./languages/CustomPages/ObraGpt/Español/index";
-import RepoGpt from "./languages/CustomPages/RepoGpt/Español/index";
-import StateGpt from "./languages/CustomPages/StateGpt/Español/index";
-import TalkGpt from "./languages/CustomPages/TalkGpt/Español/index";
-import TicketGpt from "./languages/CustomPages/TicketGpt/Español/index";
-import VitaeGpt from "./languages/CustomPages/VitaeGpt/Español/index";
+import TiendaGpt from "./languages/CustomPages/TiendaGpt/Español/index";
+import HorecaGpt from "./languages/CustomPages/HorecaGpt/Español/index";
+import SaludGpt from "./languages/CustomPages/SaludGpt/Español/index";
+import TurismoGpt from "./languages/CustomPages/TurismoGpt/Español/index";
+import DeporteGpt from "./languages/CustomPages/DeporteGpt/Español/index";
+import HogarGpt from "./languages/CustomPages/RepoGpt/Español/index";
+import EventosGpt from "./languages/CustomPages/TalkGpt/Español/index";
+import AgroGpt from "./languages/CustomPages/TicketGpt/Español/index";
+import ReciboGpt from "./languages/CustomPages/VitaeGpt/Español/index";
+import InnovaGpt from "./languages/CustomPages/InnovaGpt/Español/index";
 
   
 const getLanguageResources = (id) => {
@@ -38,19 +43,24 @@ const getLanguageResources = (id) => {
 
   const customVariants = {
     autogpt: AutoGpt,
-    clinicgpt: ClinicGpt,
-    contagpt: ContaGpt,
-    delivergpt: DeliverGpt,
-    docgpt: DocGpt,
-    edugpt: EduGpt,
-    industrygpt: IndustryGpt,
+    industriagpt: IndustriaGpt,
+    finanzasgpt: FinanzasGpt,
+    talentogpt: TalentoGpt,
     legalgpt: LegalGpt,
+    edugpt: EduGpt,
+    immogpt: ImmoGpt,
+    logisticagpt: LogisticaGpt,
     obragpt: ObraGpt,
-    repogpt: RepoGpt,
-    stategpt: StateGpt,
-    talkgpt: TalkGpt,
-    ticketgpt: TicketGpt,
-    vitaegpt: VitaeGpt,
+    hogargpt: HogarGpt,
+    eventosgpt: EventosGpt,
+    agrogpt: AgroGpt,
+    recibogpt: ReciboGpt,
+    tiendagpt: TiendaGpt,
+    horecagpt: HorecaGpt,
+    saludgpt: SaludGpt,
+    turismogpt: TurismoGpt,
+    deportegpt: DeporteGpt,
+    innovagpt: InnovaGpt,
   };
 
   if (id && customVariants[id]) {

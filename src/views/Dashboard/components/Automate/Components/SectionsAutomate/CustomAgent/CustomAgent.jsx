@@ -23,6 +23,8 @@ import { ReactComponent as IconSearch } from "../../../../../assets/searchGray.s
 import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 
+import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+
 const CustomAgent = ({
   configuration = {  },
   handleConfigurationChange,
@@ -191,6 +193,7 @@ const CustomAgent = ({
   };
 
   return (
+    <HelpPopup helpId="2-35"> 
     <CustomAutomationsWrapper
       Icon={<IconAgent />}
       showContent={showContent.info1}
@@ -276,6 +279,7 @@ const CustomAgent = ({
         </div>
       )}
     </CustomAutomationsWrapper>
+    </HelpPopup>
   );
 };
 

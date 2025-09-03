@@ -10,7 +10,7 @@
   background-color: var(--_00000033-background);
   justify-content: center;
   align-items: center;
-  z-index: 5;
+  z-index: 9;
   transition: opacity 300ms ease-in-out;
   -webkit-transition: opacity 300ms ease-in-out;
   -moz-transition: opacity 300ms ease-in-out;

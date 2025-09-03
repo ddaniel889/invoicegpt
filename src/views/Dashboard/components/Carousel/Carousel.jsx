@@ -8,7 +8,7 @@ import icon2 from "../../assets/reviewIcon2.svg";
 import icon3 from "../../assets/reviewIcon3.svg";
 import icon4 from "../../assets/reviewIcon4.svg";
 import { useTranslation } from "react-i18next";
-const Carousel = () => {
+const Carousel = ({primaryColor}) => {
   const [currentIndex, setCurrentIndex] = useState(1);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
@@ -149,7 +149,7 @@ const selectedImages = imageVariants[specificId] || imageVariants["facturagpt"];
         <button className={styles.controlButton} onClick={handlePrev}>
           <FaArrowLeft />
         </button>
-        <button className={styles.controlButton} onClick={handleNext}>
+        <button className={styles.controlButton} style={{ '--hover-color': primaryColor || '#4DA387' }} onClick={handleNext}>
           <FaArrowRight />
         </button>
       </div>

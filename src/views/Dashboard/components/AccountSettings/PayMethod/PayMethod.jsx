@@ -14,6 +14,8 @@ import creditCard from "../../../assets/creditCardIcon.png";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 
+import HelpPopup from "../../../../../components/HelpPopup/HelpPopup";
+
 
 const defaultPaymentMethods = [
   {
@@ -117,6 +119,7 @@ const PayMethod = ({
       <div className={styles.row}>
         <p>{t("payMethods")}</p>
         <div className={styles.btnContainerPayMethod}>
+          <HelpPopup helpId="2-7">  
           <Button
             type="white"
             headerStyle={{ borderRadius: "999px" }}
@@ -127,6 +130,7 @@ const PayMethod = ({
           >
             {t("add")}
           </Button>
+          </HelpPopup>
           <Button action={handleSavePayMethods}>{t("save")}</Button>
         </div>
       </div>

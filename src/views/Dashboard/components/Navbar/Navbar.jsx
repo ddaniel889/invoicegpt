@@ -118,7 +118,9 @@ const Navbar = ({ variant }) => {
       ) : (
         <div className={styles.name}>
           <img
-            onClick={() => navigate("/home")}
+            onClick={() => {
+              navigate("/home")
+            }}
             src={facturaLogo}
             alt="FacturaGPT"
             className={styles.logo}

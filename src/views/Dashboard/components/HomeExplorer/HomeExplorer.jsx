@@ -66,6 +66,7 @@ import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/us
 import { usePermissions } from "../../../../utils/usePermissions";
 import { getUserFiles } from "../../../../actions/scaleway";
 
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
 
 
@@ -84,7 +85,7 @@ const HomeExplorer = ({
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    
+
     // Ref para manejar timeouts
     const timeoutRef = useRef(null);
 
@@ -250,6 +251,7 @@ console.log('userFiles',userFiles.length)
         name: t('Workflows'),
         icon: <IconWorkflows />,
         label: userAutomations.length,
+        helpId: '2-31',
         action: () => {
             navigate("/admin/workflow");
         },
@@ -265,6 +267,7 @@ console.log('userFiles',userFiles.length)
         name: t('docs'),
         icon: <IconDoc />,
         label: userFiles.length,
+        helpId: '2-30',
         action: (() => {
             let clickTimeout = null;
             return () => {
@@ -290,12 +293,14 @@ console.log('userFiles',userFiles.length)
     const [menuPoints, setMenuPoints] = useState([{
         name: t('newDocument'),
         icon: <IconAddTransaction />,
+        helpId: '2-16',
         action: () => {
             dispatch(setShowModal('newDocument'));
         }
     }, {
         name: t('uploadFile'),
         icon: <IconUpload />,
+        helpId: '2-13',
         action: () => {
             dispatch(setShowModal('location'));
 
@@ -303,12 +308,14 @@ console.log('userFiles',userFiles.length)
     }, {
         name: t('more'),
         icon: <IconMore />,
+        helpId: '2-15',
         action: () => {
             setShowMoreMenuPoints(prev => !prev);
         }
     }, {
         name: t('newTable'),
         icon: <IconAddTable />,
+        helpId: '2-21',
         action: () => {
             navigate("/admin/tables");
         },
@@ -316,6 +323,7 @@ console.log('userFiles',userFiles.length)
     }, {
         name: t('newFolder'),
         icon: <IconAddFolder />,
+        helpId: '2-14',
         disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('createFolder'));
@@ -323,12 +331,14 @@ console.log('userFiles',userFiles.length)
     }, {
         name: t('newContact'),
         icon: <IconAddContact />,
+        helpId: '2-17',
         disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
             dispatch(setShowModal('newContact'));
         }
     }, {
         name: t('newAsset'),
+        helpId: '2-18',
         icon: <IconAddAsset />,
         disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
         action: () => {
@@ -336,6 +346,7 @@ console.log('userFiles',userFiles.length)
         }
     }, {
         name: t('newChat'),
+        helpId: '2-19',
         icon: <IconAddChat />,
         action: () => {
             navigate("/admin/chats");
@@ -343,6 +354,7 @@ console.log('userFiles',userFiles.length)
         disabled: false // Se actualizará en el useEffect
     }, {
         name: t('newWorkflow'),
+        helpId: '2-20',
         icon: <IconAddWorkflow className={styles.noFill} />,
         action: () => {
             dispatch(setShowModal('automate'));
@@ -382,12 +394,14 @@ console.log('userFiles',userFiles.length)
     const [menuMore, setMenuMore] = useState([{
         name: t('explorerCommunity'),
         icon: <IconExploreCommunity />,
+        helpId: '2-25',
         action: () => {
             navigate('/admin/marketplace')
         }
     }, {
         name: t('getPlus'),
         icon: <IconStar />,
+        helpId: '2-10',
         action: () => {
             dispatch(setShowModal('plus'));
         }
@@ -522,15 +536,36 @@ console.log('userFiles',userFiles.length)
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={styles.menuItemIcon}>
-                                {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
-                                { item.label > 0 && isOpen && (
-                                    <label>{item.label}</label>
-                                )}
-                            </div>
-                            <span>{item.name}</span>
-                            {item.label && item.label > 0 && (
-                                <label>{item.label}</label>
+
+                            {item.helpId ? (
+                                <HelpPopup helpId={item.helpId}>
+                                    <>
+                                        <div className={styles.menuItemIcon}>
+                                            {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
+                                            {item.label && isOpen && (
+                                                <label>{item.label}</label>
+                                            )}
+                                        </div>
+                                        <span>{item.name}</span>
+                                        {item.label && item.label > 0 && (
+                                            <label>{item.label}</label>
+                                        )}
+                                    </>
+                                </HelpPopup>
+                            ) : (
+                                <>
+                                    <div className={styles.menuItemIcon}>
+                                        {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
+                                        {item.label && isOpen && (
+                                            <label>{item.label}</label>
+                                        )}
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && item.label > 0 && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </>
+
                             )}
                         </div>
                     ))}
@@ -561,18 +596,34 @@ console.log('userFiles',userFiles.length)
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={styles.menuItemIcon}>
-                                {item.icon}
-                            </div>
-                            <span>{item.name}</span>
-                            {item.label && (
-                                <label>{item.label}</label>
+                            {item.helpId ? (
+                                <HelpPopup helpId={item.helpId}>
+                                    <>
+                                        <div className={styles.menuItemIcon}>
+                                            {item.icon}
+                                        </div>
+                                        <span>{item.name}</span>
+                                        {item.label && (
+                                            <label>{item.label}</label>
+                                        )}
+                                    </>
+                                </HelpPopup>
+                            ) : (
+                                <>
+                                    <div className={styles.menuItemIcon}>
+                                        {item.icon}
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </>
                             )}
                         </div>
                     ))}
                 </div>
 
-                                {shouldShowTables && (
+                {shouldShowTables && (
 
                     <div className={styles.menuSections}>
                         {menuTables.filter(item => !item.disabled).map((item) => (
@@ -672,7 +723,7 @@ console.log('userFiles',userFiles.length)
                                 </div>
                             )))}
 
-                                                {canCreateTables && (
+                        {canCreateTables && (
 
                             <div
                                 className={styles.menuItem}
@@ -691,50 +742,51 @@ console.log('userFiles',userFiles.length)
                                 }}
                                 onClick={async () => {
 
-                                    if(canCreateTables){
+                                    if (canCreateTables) {
                                         await dispatch(
-                                            createTable({ headers:   [
+                                            createTable({
+                                                headers: [
 
-                                                {
-                                                    "title": "parameter 1",
-                                                    "key": "parameter 1",
-                                                    "label": "parameter 1",
-                                                    "type": "",
-                                                    "selected": false,
-                                                    "editing": false
-                                                }
-                                            ],
-                                            name: "newTable",
-                                            type: "blank",
-                                            color: "#black",
-                                            selectedTags: [],
-                                            userEmail: user.email,
-                                            activateAlerts: false,
-                                            accessPermitType: "public",
-                                            selectedColumnOption: "none",
-                                            tags: []
-                                        })
-                                    );
-                                    let tables = [];
+                                                    {
+                                                        "title": "parameter 1",
+                                                        "key": "parameter 1",
+                                                        "label": "parameter 1",
+                                                        "type": "",
+                                                        "selected": false,
+                                                        "editing": false
+                                                    }
+                                                ],
+                                                name: "newTable",
+                                                type: "blank",
+                                                color: "#black",
+                                                selectedTags: [],
+                                                userEmail: user.email,
+                                                activateAlerts: false,
+                                                accessPermitType: "public",
+                                                selectedColumnOption: "none",
+                                                tags: []
+                                            })
+                                        );
+                                        let tables = [];
 
-                                    const res = await dispatch(getTables());
-                                    if (res.payload?.tables) {
-                                        tables = res.payload.tables;
-                                    }
+                                        const res = await dispatch(getTables());
+                                        if (res.payload?.tables) {
+                                            tables = res.payload.tables;
+                                        }
 
-                                    if (tables.length > 0) {
-                                        for (let table of tables) {
-                                            await dispatch(
-                                                getTableDataFiltered({
-                                                    tableId: table._id,
+                                        if (tables.length > 0) {
+                                            for (let table of tables) {
+                                                await dispatch(
+                                                    getTableDataFiltered({
+                                                        tableId: table._id,
 
-                                                  })
+                                                    })
                                                 );
-                                              }
                                             }
-                                            await dispatch(getTablesWithCounts())
+                                        }
+                                        await dispatch(getTablesWithCounts())
                                     }
-                                         
+
 
                                 }}
                             >
@@ -751,74 +803,7 @@ console.log('userFiles',userFiles.length)
 
                         )}
 
-                    {/* <div
-                    className={styles.menuItem}
-                        onMouseEnter={(e) => {
-                            dispatch(cancelHoverHideTimer());
-                            dispatch(setShowModal({
-                                name: "add",
-                                x: 52,
-                                y: e.target.getBoundingClientRect().y - 360
-                            }))
-                        }}
-                        onMouseLeave={() => {
-                            dispatch(startHoverHideTimer(3000));
-                        }}
-                        onClick={async () => {
-                                  await dispatch(
-                                    createTable({ headers:   [
-                                        {
-                                          "title": "parameter 1",
-                                          "key": "parameter 1",
-                                          "label": "parameter 1",
-                                          "type": "",
-                                          "selected": false,
-                                          "editing": false
-                                        }
-                                      ],
-                                       name: "newTable",
-                                        type: "blank", 
-                                        color: "#black", 
 
-                                        selectedTags: [],
-                                        userEmail: user.email,
-                                        activateAlerts: false,
-                                        accessPermitType: "public",
-                                        selectedColumnOption: "none",
-                                        tags: []
-                                    })
-                                );
-                                let tables = [];
-
-                                const res = await dispatch(getTables());
-                                if (res.payload?.tables) {
-                                    tables = res.payload.tables;
-                                }
-
-                                if (tables.length > 0) {
-                                    for (let table of tables) {
-                                        await dispatch(
-                                            getTableDataFiltered({
-                                                tableId: table._id,
-                                            })
-                                        );
-                                    }
-                                }
-                                await dispatch(getTablesWithCounts())
-                            }}
-                        >
-                            <div className={styles.menuItemIcon}>
-                                <TableIconAdd />
-                            </div>
-                            <span>
-                                Nueva tabla
-                            </span>
-                            <label>
-                                AI ASK
-                            </label>
-
-
-                    </div> */}
 
                     </div>
                 )}
@@ -839,12 +824,28 @@ console.log('userFiles',userFiles.length)
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={styles.menuItemIcon}>
-                                {item.icon}
-                            </div>
-                            <span>{item.name}</span>
-                            {item.label && (
-                                <label>{item.label}</label>
+                            {item.helpId ? (
+                                <HelpPopup helpId={item.helpId}>
+                                    <>
+                                        <div className={styles.menuItemIcon}>
+                                            {item.icon}
+                                        </div>
+                                        <span>{item.name}</span>
+                                        {item.label && (
+                                            <label>{item.label}</label>
+                                        )}
+                                    </>
+                                </HelpPopup>
+                            ) : (
+                                <>
+                                    <div className={styles.menuItemIcon}>
+                                        {item.icon}
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </>
                             )}
                         </div>
                     ))}

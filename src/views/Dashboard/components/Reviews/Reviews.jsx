@@ -8,14 +8,14 @@ import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import TagsLanding from "../TagsLanding/TagsLanding";
 import CircleProgressBar from "../CircleProgressBar/CircleProgressBar";
 
-const Reviews = () => {
+const Reviews = ({primaryColor}) => {
   const { t } = useTranslation("Landing");
   return (
     <div className={styles.reviewsContainer}>
       <section className={`${styles.reviewsSection} section`}>
         <h2 className={styles.reviewsTitle}><strong>{t('pay')}</strong> {' '} {t('forWhat')} {' '} <strong>{t('youUse')}</strong> {' '} {t('withOur')} {' '} <strong>{t('packs')}</strong> {' '} {t('flexibles')} </h2>
  
-        <div className={styles.startsFrom}>
+        <div className={styles.startsFrom} style={{color:primaryColor}}>
           <div>
             <span>{t("plan")}</span>
             <span>{t("basic")}</span>
@@ -37,11 +37,11 @@ const Reviews = () => {
           text={t("subTitle")}
           stylesProp={{ padding: "0 20px", maxWidth: "100%" }}
         />
-        <Carousel />
+        <Carousel primaryColor={primaryColor}/>
       </section>
 
-      <FAQ />
-      <CircleProgressBar />
+      <FAQ primaryColor={primaryColor}/>
+      <CircleProgressBar primaryColor={primaryColor}/>
 
       <section className={`${styles.startNowSection} section`}>
         <h2 className={styles.reviewsTitle} style={{width:"100%"}}>{t("joinUsTitle")}</h2>
@@ -50,7 +50,7 @@ const Reviews = () => {
           stylesProp={{ padding: "0 20px" }}
         />
 
-        <a href="/freetrial" className={styles.startButton}>
+        <a href="/freetrial" className={styles.startButton} style={{backgroundColor:primaryColor}}>
           {t("joinUsButton")} <img src={diagonalArrow} />
         </a>
       </section>

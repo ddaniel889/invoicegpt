@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 const helpData = {
-  "2-1": {
+  "2-1-1-1": {
     title: "Buscador",
     description: "Encuentra cualquier elemento de tu espacio de trabajo. Pulsa Enter para usar el chat como buscador inteligente."
   },
@@ -54,8 +54,8 @@ const helpData = {
     description: "Elige una ubicación y sube documentos o archivos desde tu dispositivo."
   },
   "2-14": {
-    title: "Seleccionar ubicación",
-    description: "Define la carpeta o destino donde guardar los datos."
+    title: "Nueva carpeta",
+    description: "Define la carpeta y destino donde guardar los datos."
   },
   "2-15": {
     title: "Más",
@@ -106,8 +106,8 @@ const helpData = {
     description: "Conecta tablas entre sí para vincular registros."
   },
   "2-27": {
-    title: "Seleccionar salida",
-    description: "Elige las acciones que se ejecutarán con los datos procesados."
+    title: "Seleccionar conexiones",
+    description: "Elige las conexiones que se ejecutarán con los datos procesados."
   },
   "2-28": {
     title: "Configurar destino",
@@ -124,10 +124,6 @@ const helpData = {
   "2-31": {
     title: "Automatizaciones",
     description: "Diseña, ejecuta y gestiona flujos automatizados."
-  },
-  "2-32": {
-    title: "Seleccionar entrada",
-    description: "Define la fuente de datos que FacturaGPT procesará."
   },
   "2-33": {
     title: "Configurar filtros y reglas",
@@ -147,7 +143,7 @@ const helpData = {
   },
   "2-37": {
     title: "Editar Tabla",
-    description: "Modifica la estructura y los campos de una tabla existente."
+    description: "Modifica la estructura base y la información de una tabla existente."
   },
   "2-38": {
     title: "Equipo",

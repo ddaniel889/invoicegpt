@@ -43,6 +43,8 @@ import Button from "../../../../Button/Button";
 import Alert from "../../Alert/Alert";
 import SimpleAutomateCard from "../../SimpleAutomateCard/SimpleAutomateCard";
 
+import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+
 const ConfigDataKey = ({
   configuration,
   handleConfigurationChange,
@@ -173,7 +175,7 @@ const ConfigDataKey = ({
       [infoNumber]: !showContent[infoNumber],
     });
   };
- 
+
 
 
   useEffect(() => {
@@ -356,71 +358,72 @@ const ConfigDataKey = ({
   useEffect(() => {
 
     getSelectedAutomation()
-    if(configuration?.automateSelected?.length > 0){
+    if (configuration?.automateSelected?.length > 0) {
       setShowSelectInputOutput(true)
-      
+
       // Si hay múltiples automatizaciones seleccionadas y no hay una activa, establecer la primera como activa
-      if(configuration?.automateSelected?.length > 1 && !configuration?.activeInputAutomation) {
+      if (configuration?.automateSelected?.length > 1 && !configuration?.activeInputAutomation) {
         const firstAutomateId = configuration.automateSelected[0];
         handleConfigurationChange("activeInputAutomation", firstAutomateId);
       }
-    }else{
+    } else {
       setShowSelectInputOutput(false)
       // Limpiar la automatización activa si no hay automatizaciones seleccionadas
-      if(configuration?.activeInputAutomation) {
+      if (configuration?.activeInputAutomation) {
         handleConfigurationChange("activeInputAutomation", null);
       }
     }
 
   }, [configuration?.automateSelected])
-console.log('selectedAutomates',selectedAutomates)
+  console.log('selectedAutomates', selectedAutomates)
   return (
     <div>
-      <CustomAutomationsWrapper
-        Icon={<SearchWhite />}
-        showContent={showContent.info1}
-      >
-        <div
-          className={styles.infoContainerWrapper}
-          onClick={() => handleSetShowContent("info1")}
+      <HelpPopup helpId="2-27">
+        <CustomAutomationsWrapper
+          Icon={<SearchWhite />}
+          showContent={showContent.info1}
         >
           <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-            }}
+            className={styles.infoContainerWrapper}
+            onClick={() => handleSetShowContent("info1")}
           >
-            {showContent.info1 && <SearchGreen />}
-            <div className={styles.infoContainer}>
-              <div>{t("configureKeyData")}</div>
-              <span>{t("configureFiltersToExtractKey")}</span>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              {showContent.info1 && <SearchGreen />}
+              <div className={styles.infoContainer}>
+                <div>{t("configureKeyData")}</div>
+                <span>{t("configureFiltersToExtractKey")}</span>
+              </div>
             </div>
+            <GrayChevron
+              style={{
+                transform: showContent.info1 ? "rotate(180deg)" : "",
+                transition: "transform 0.3s ease-in-out",
+                fill: '#71717A'
+              }}
+            />
           </div>
-          <GrayChevron
+          <div
+            className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
             style={{
-              transform: showContent.info1 ? "rotate(180deg)" : "",
-              transition: "transform 0.3s ease-in-out",
-              fill: '#71717A'
+              display: showContent.info1 ? "flex" : "none",
+              flexDirection: "column",
             }}
-          />
-        </div>
-        <div
-          className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
-          style={{
-            display: showContent.info1 ? "flex" : "none",
-            flexDirection: "column",
-          }}
           >
-              <label className={styles.formLabel}>{t("title")}</label>
-          <EditableInput
-            label={t("automationName")}
-            name="automatization"
-            placeholder={`${t("titleAutomate")}`}
-            options={true}
-            readOnly={false}
-            configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
-          />
+            <label className={styles.formLabel}>{t("title")}</label>
+            <EditableInput
+              label={t("automationName")}
+              name="automatization"
+              placeholder={`${t("titleAutomate")}`}
+              options={true}
+              readOnly={false}
+              configuration={configuration}
+              handleConfigurationChange={handleConfigurationChange}
+            />
             {
               !showSelectInputOutput && (
                 <Alert text="lorem ipsum">
@@ -429,133 +432,133 @@ console.log('selectedAutomates',selectedAutomates)
               )
             }
 
-        
-        {showSelectInputOutput && (
-            <div style={{display: 'flex', flexDirection: 'column'}}>
-         <div>
-         <label className={styles.formLabel} style={{margin: '10px'}}>{t("selectInput")}</label>
-            {automateSelected?.length > 0 ? (
-              <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
-                <div className={styles.searchContainer} onClick={handleDivClick}>
-                  <SearchIconWithIcon
-                    ref={searchInputRef}
-                    searchTerm={searchInputValue}
-                    setSearchTerm={setSearchInputValue}
-                    classNameIconRight={styles.searchContainerL}
-                    onFocusP={() =>{
-                     setIsInputFocused(true)
-                     setIsOutputFocused(false)
-                    }}
-                  >
-                      <div
-                    style={{ marginLeft: "5px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <img src={lIcon} alt="kIcon" />
-                  </div>
-                  </SearchIconWithIcon>
-                </div>
 
-                <div className={styles.automates}>
-                  {isInputFocused &&
-                    automateSelected
-                      .filter((automate) =>
-                        (automate.inputValue || "")
-                          .toLowerCase()
-                          .includes(searchInputValue.toLowerCase())
-                      )
-                      .flatMap((automate) =>
-                        data
-                          .filter((ele) => ele.type === automate.type)
-                          .map((ele, index, arr) => (
-                            <CardAutomate
-                              fullContent={true}
-                              type={type}
-                              typeContent={typeContent}
-                              key={`${automate.id}-${ele.id}`}
-                              name={ele?.automateName}
-                              nameTitle={
-                                automate.inputValue || t("automationName")
-                              }
-                              image={ele.image}
-                              automationData={automate}
-                              isBorders={true}
-                              last={ele.id === arr[arr.length - 1]?.id}
-                              contentTelematel={"contentTelematel"}
-                              id={ele.id}
-                              role={ele.role}
-                              fromPanel={true}
-                              available={true}
-                              rol={ele.role}
-                              setRoleAutomate={setRoleAutomate}
-                              prueba="elementoPrueba"
-                              pencilUniqueClickeable={true}
-                              selectAutomate={(automate) => {
-                                console.log('automate',automate)
-                                const automateId = automate._id;
+            {showSelectInputOutput && (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div>
+                  <label className={styles.formLabel} style={{ margin: '10px' }}>{t("selectInput")}</label>
+                  {automateSelected?.length > 0 ? (
+                    <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
+                      <div className={styles.searchContainer} onClick={handleDivClick}>
+                        <SearchIconWithIcon
+                          ref={searchInputRef}
+                          searchTerm={searchInputValue}
+                          setSearchTerm={setSearchInputValue}
+                          classNameIconRight={styles.searchContainerL}
+                          onFocusP={() => {
+                            setIsInputFocused(true)
+                            setIsOutputFocused(false)
+                          }}
+                        >
+                          <div
+                            style={{ marginLeft: "5px" }}
+                            className={styles.searchIconsWrappers}
+                          >
+                            <img src={lIcon} alt="kIcon" />
+                          </div>
+                        </SearchIconWithIcon>
+                      </div>
 
-                                const current = Array.isArray(configuration.automateSelected)
-                                  ? configuration.automateSelected
-                                  : [];
+                      <div className={styles.automates}>
+                        {isInputFocused &&
+                          automateSelected
+                            .filter((automate) =>
+                              (automate.inputValue || "")
+                                .toLowerCase()
+                                .includes(searchInputValue.toLowerCase())
+                            )
+                            .flatMap((automate) =>
+                              data
+                                .filter((ele) => ele.type === automate.type)
+                                .map((ele, index, arr) => (
+                                  <CardAutomate
+                                    fullContent={true}
+                                    type={type}
+                                    typeContent={typeContent}
+                                    key={`${automate.id}-${ele.id}`}
+                                    name={ele?.automateName}
+                                    nameTitle={
+                                      automate.inputValue || t("automationName")
+                                    }
+                                    image={ele.image}
+                                    automationData={automate}
+                                    isBorders={true}
+                                    last={ele.id === arr[arr.length - 1]?.id}
+                                    contentTelematel={"contentTelematel"}
+                                    id={ele.id}
+                                    role={ele.role}
+                                    fromPanel={true}
+                                    available={true}
+                                    rol={ele.role}
+                                    setRoleAutomate={setRoleAutomate}
+                                    prueba="elementoPrueba"
+                                    pencilUniqueClickeable={true}
+                                    selectAutomate={(automate) => {
+                                      console.log('automate', automate)
+                                      const automateId = automate._id;
 
-                                const alreadyExists = current.includes(automateId);
-                                const updatedArray = alreadyExists
-                                  ? current
-                                  : [...current, automateId];
+                                      const current = Array.isArray(configuration.automateSelected)
+                                        ? configuration.automateSelected
+                                        : [];
+
+                                      const alreadyExists = current.includes(automateId);
+                                      const updatedArray = alreadyExists
+                                        ? current
+                                        : [...current, automateId];
 
 
-                                handleConfigurationChange("automateSelected", updatedArray);
-                                setIsInputFocused(false);
-                              }}
-                              showDeleteButton={false}
-                            />
-                          ))
-                      )}
-                </div>
-              </div>
-            ) : (
-              <WrongAlert
-                message="No hay entradas, crea uno"
-                close={close}
-                setIsModalAutomate={setIsModalAutomate}
-                setHideAutomate={setHideAutomate}
-              />
-            )}
-            
-                     {selectedAutomates?.length > 0 && (
-             <div className={styles.outputContainer}>
-               {/* <label className={styles.formLabel}>{t("selectedInputs")}</label> */}
-            
-               <div className={styles.outputContent}>
-                 {selectedAutomates?.map((automate, index) => {
-                   const filteredAutomates = data.filter(
-                     (ele) => automate.type === ele.type && ele.role === "input"
-                   );
+                                      handleConfigurationChange("automateSelected", updatedArray);
+                                      setIsInputFocused(false);
+                                    }}
+                                    showDeleteButton={false}
+                                  />
+                                ))
+                            )}
+                      </div>
+                    </div>
+                  ) : (
+                    <WrongAlert
+                      message="No hay entradas, crea uno"
+                      close={close}
+                      setIsModalAutomate={setIsModalAutomate}
+                      setHideAutomate={setHideAutomate}
+                    />
+                  )}
 
-                   return filteredAutomates.map((ele, indexData) => {
-                     const isActive = configuration?.activeInputAutomation === automate._id;
-                     
-                     return (
-                       <div key={`${ele.id}-${index}`} style={{ position: "relative" }}>
-                         <SimpleAutomateCard
-                           name={ele.automateName}
-                           description={ele.description}
-                           automateData={automate}
-                           image={ele.image}
-                           inputValue={automate.inputValue}
-                           automateId={automate._id}
-                           isActive={isActive}
-                           onToggleActive={handleToggleActiveInput}
-                           showSwitch={true}
-                          //  customStyles={{
-                          //    border: isActive ? "2px solid #00d4aa" : "1px solid #e2f4f0",
-                          //    position: "relative",
-                          //    backgroundColor: isActive ? "#f0fffd" : "#ffffff"
-                          //  }}
-                         />
-                         
-                         {/* Botón de eliminar superpuesto */}
-                         {/* <button
+                  {selectedAutomates?.length > 0 && (
+                    <div className={styles.outputContainer}>
+                      {/* <label className={styles.formLabel}>{t("selectedInputs")}</label> */}
+
+                      <div className={styles.outputContent}>
+                        {selectedAutomates?.map((automate, index) => {
+                          const filteredAutomates = data.filter(
+                            (ele) => automate.type === ele.type && ele.role === "input"
+                          );
+
+                          return filteredAutomates.map((ele, indexData) => {
+                            const isActive = configuration?.activeInputAutomation === automate._id;
+
+                            return (
+                              <div key={`${ele.id}-${index}`} style={{ position: "relative" }}>
+                                <SimpleAutomateCard
+                                  name={ele.automateName}
+                                  description={ele.description}
+                                  automateData={automate}
+                                  image={ele.image}
+                                  inputValue={automate.inputValue}
+                                  automateId={automate._id}
+                                  isActive={isActive}
+                                  onToggleActive={handleToggleActiveInput}
+                                  showSwitch={true}
+                                //  customStyles={{
+                                //    border: isActive ? "2px solid #00d4aa" : "1px solid #e2f4f0",
+                                //    position: "relative",
+                                //    backgroundColor: isActive ? "#f0fffd" : "#ffffff"
+                                //  }}
+                                />
+
+                                {/* Botón de eliminar superpuesto */}
+                                {/* <button
                            className={styles.removeButton}
                            onClick={() => {
                              const automateFilter =
@@ -578,196 +581,196 @@ console.log('selectedAutomates',selectedAutomates)
                          >
                            ×
                          </button> */}
-                       </div>
-                     );
-                   });
-                 })}
-               </div>
-             </div>
-           )}
-         </div>
-
-            {/* Sección para automatizaciones de salida */}
-          <div>
-            <label className={styles.formLabel} style={{margin: '10px'}}>{t("selectOutput")}</label>
-          {automateOutputSelected?.length > 0 ? (
-              <div  ref={wrapperRefOutput}  className={styles.wrapperSearchAutomate}>
-                <div className={styles.searchContainer} onClick={() => setIsOutputFocused(true)}>
-                  <SearchIconWithIcon
-                    searchTerm={searchOutputValue}
-                    setSearchTerm={setSearchOutputValue}
-                    classNameIconRight={styles.searchContainerL}
-                    onFocusP={() => {
-                      setIsOutputFocused(true)
-                      setIsInputFocused(false)
-                    }}
-                  >
-                     <div
-                    style={{ marginLeft: "5px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <img src={lIcon} alt="kIcon" />
-                  </div>
-                  </SearchIconWithIcon>
-                </div>
-
-                <div className={styles.automates}>
-                  {isOutputFocused && (
-                    <>
-                      {console.log('isOutputFocused:', isOutputFocused)}
-                      {console.log('automateOutputSelected:', automateOutputSelected)}
-                      {console.log('searchOutputValue:', searchOutputValue)}
-                      {automateOutputSelected
-                        .filter((automate) => {
-                          const matches = (automate.inputValue || "")
-                            .toLowerCase()
-                            .includes(searchOutputValue.toLowerCase());
-                          console.log('Filtro para:', automate.inputValue, 'matches:', matches);
-                          return matches;
-                        })
-                        .flatMap((automate) => {
-                          console.log('Procesando automate:', automate);
-                          const filteredData = data.filter((ele) => ele.type === automate.type && ele.role === "output");
-                          console.log('Data filtrada:', filteredData);
-                          return filteredData.map((ele, index, arr) => (
-                            <CardAutomate
-                              fullContent={true}
-                              type={type}
-                              typeContent={typeContent}
-                              key={`${automate.id}-${ele.id}`}
-                              name={ele?.automateName}
-                              nameTitle={ele.automateName || t("automationName")}
-                              image={ele.image}
-                              automationData={automate}
-                              isBorders={true}
-                              last={ele.id === arr[arr.length - 1]?.id}
-                              contentTelematel={"contentTelematel"}
-                              id={ele.id}
-                              role={ele.role}
-                              fromPanel={true}
-                              available={true}
-                              rol={ele.role}
-                         
-                              setRoleAutomate={setRoleAutomate}
-                              prueba="elementoPrueba"
-                              pencilUniqueClickeable={true}
-                              selectAutomate={(selectedAutomate) => {
-                                console.log('automate seleccionado:', selectedAutomate);
-                                console.log('automate original:', automate);
-                                
-                                // Usar el automate original que viene del filtro
-                                const automateId = automate._id;
-
-                                const current = Array.isArray(configuration.automateSelected)
-                                  ? configuration.automateSelected
-                                  : [];
-
-                                const alreadyExists = current.includes(automateId);
-
-                                const updatedArray = alreadyExists
-                                  ? current
-                                  : [...current, automateId];
-
-                                console.log('ID a agregar:', automateId);
-                                console.log('Array actualizado:', updatedArray);
-
-                                handleConfigurationChange("automateSelected", updatedArray);
-                                setIsOutputFocused(false);
-                              }}
-                              showDeleteButton={false}
-                            />
-                          ));
+                              </div>
+                            );
+                          });
                         })}
-                    </>
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
-            ) : (
-              <WrongAlert
-                message="No hay salidas, crea uno"
-                close={close}
-                setIsModalAutomate={setIsModalAutomate}
-                setHideAutomate={setHideAutomate}
-              />
-            )}
-          {/* Mostrar automatizaciones de salida seleccionadas */}
-          {configuration?.automateSelected?.length > 0 && (
-            <div className={styles.outputContainer}>
-              {/* <label className={styles.formLabel}>{t("selectedOutputs")}</label> */}
-              <div className={styles.outputContent}>
-                {configuration.automateSelected.map((automateId, index) => {
-                  // Buscar la automatización en automateOutputSelected
-                  const automate = automateOutputSelected.find(
-                    (auto) => auto._id === automateId
-                  );
 
-                  if (!automate) return null;
-
-                  const filteredAutomates = data.filter(
-                    (ele) => automate.type === ele.type && ele.role === "output"
-                  );
-
-                  return filteredAutomates.map((ele, indexData) => (
-                    <div
-                      key={ele.id}
-                      style={{
-                        display: "flex",
-                        position: "relative",
-                        flexDirection: "column"
-                      }}
-                    >
-                      <div className={styles.headerSelectedAutomate}>
-                        <div>
-                          <input
-                            type="checkbox"
-                            checked={true}
-                            onChange={() => {
-                              const automateFilter = configuration?.automateSelected?.filter(
-                                (id) => id !== automateId
-                              );
-                              handleConfigurationChange("automateSelected", automateFilter);
-                            }}
-                          />
-                          <img
-                            className={styles.image}
-                            src={ele.image}
-                            alt="logo"
-                            style={true && { width: "34px", height: "34px" }}
-                          />
+                {/* Sección para automatizaciones de salida */}
+                <div>
+                  <label className={styles.formLabel} style={{ margin: '10px' }}>{t("selectOutput")}</label>
+                  {automateOutputSelected?.length > 0 ? (
+                    <div ref={wrapperRefOutput} className={styles.wrapperSearchAutomate}>
+                      <div className={styles.searchContainer} onClick={() => setIsOutputFocused(true)}>
+                        <SearchIconWithIcon
+                          searchTerm={searchOutputValue}
+                          setSearchTerm={setSearchOutputValue}
+                          classNameIconRight={styles.searchContainerL}
+                          onFocusP={() => {
+                            setIsOutputFocused(true)
+                            setIsInputFocused(false)
+                          }}
+                        >
                           <div
-                           className={styles.automateOutputInfo}
+                            style={{ marginLeft: "5px" }}
+                            className={styles.searchIconsWrappers}
                           >
-                            {automate.inputValue || t("automationName")}
-                            <span className={styles.dateAutomate}>
-                              {" "}
-                              {(automate?.updatedAt || automate?.createdAt) &&
-                                formatAgoDate({
-                                  dateString:
-                                    automate?.updatedAt || automate?.createdAt,
-                                  t,
-                                })}
-                            </span>
+                            <img src={lIcon} alt="kIcon" />
                           </div>
-                        </div>
-                        <div className={styles.deleteButtonContainer}>
-                          <ConectarTablas
-                            style={{ width: "18px", height: "18px" }}
-                          />
-                          <DeleteButton
-                            action={() => {
-                              const automateFilter = configuration?.automateSelected?.filter(
-                                (id) => id !== automateId
-                              );
-                              handleConfigurationChange(
-                                "automateSelected",
-                                automateFilter
-                              );
-                            }}
-                          />
-                        </div>
+                        </SearchIconWithIcon>
                       </div>
-                      <div>
-                        {/* {Array.isArray(automate?.labels) && automate.labels.length > 0 ? (
+
+                      <div className={styles.automates}>
+                        {isOutputFocused && (
+                          <>
+                            {console.log('isOutputFocused:', isOutputFocused)}
+                            {console.log('automateOutputSelected:', automateOutputSelected)}
+                            {console.log('searchOutputValue:', searchOutputValue)}
+                            {automateOutputSelected
+                              .filter((automate) => {
+                                const matches = (automate.inputValue || "")
+                                  .toLowerCase()
+                                  .includes(searchOutputValue.toLowerCase());
+                                console.log('Filtro para:', automate.inputValue, 'matches:', matches);
+                                return matches;
+                              })
+                              .flatMap((automate) => {
+                                console.log('Procesando automate:', automate);
+                                const filteredData = data.filter((ele) => ele.type === automate.type && ele.role === "output");
+                                console.log('Data filtrada:', filteredData);
+                                return filteredData.map((ele, index, arr) => (
+                                  <CardAutomate
+                                    fullContent={true}
+                                    type={type}
+                                    typeContent={typeContent}
+                                    key={`${automate.id}-${ele.id}`}
+                                    name={ele?.automateName}
+                                    nameTitle={ele.automateName || t("automationName")}
+                                    image={ele.image}
+                                    automationData={automate}
+                                    isBorders={true}
+                                    last={ele.id === arr[arr.length - 1]?.id}
+                                    contentTelematel={"contentTelematel"}
+                                    id={ele.id}
+                                    role={ele.role}
+                                    fromPanel={true}
+                                    available={true}
+                                    rol={ele.role}
+
+                                    setRoleAutomate={setRoleAutomate}
+                                    prueba="elementoPrueba"
+                                    pencilUniqueClickeable={true}
+                                    selectAutomate={(selectedAutomate) => {
+                                      console.log('automate seleccionado:', selectedAutomate);
+                                      console.log('automate original:', automate);
+
+                                      // Usar el automate original que viene del filtro
+                                      const automateId = automate._id;
+
+                                      const current = Array.isArray(configuration.automateSelected)
+                                        ? configuration.automateSelected
+                                        : [];
+
+                                      const alreadyExists = current.includes(automateId);
+
+                                      const updatedArray = alreadyExists
+                                        ? current
+                                        : [...current, automateId];
+
+                                      console.log('ID a agregar:', automateId);
+                                      console.log('Array actualizado:', updatedArray);
+
+                                      handleConfigurationChange("automateSelected", updatedArray);
+                                      setIsOutputFocused(false);
+                                    }}
+                                    showDeleteButton={false}
+                                  />
+                                ));
+                              })}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <WrongAlert
+                      message="No hay salidas, crea uno"
+                      close={close}
+                      setIsModalAutomate={setIsModalAutomate}
+                      setHideAutomate={setHideAutomate}
+                    />
+                  )}
+                  {/* Mostrar automatizaciones de salida seleccionadas */}
+                  {configuration?.automateSelected?.length > 0 && (
+                    <div className={styles.outputContainer}>
+                      {/* <label className={styles.formLabel}>{t("selectedOutputs")}</label> */}
+                      <div className={styles.outputContent}>
+                        {configuration.automateSelected.map((automateId, index) => {
+                          // Buscar la automatización en automateOutputSelected
+                          const automate = automateOutputSelected.find(
+                            (auto) => auto._id === automateId
+                          );
+
+                          if (!automate) return null;
+
+                          const filteredAutomates = data.filter(
+                            (ele) => automate.type === ele.type && ele.role === "output"
+                          );
+
+                          return filteredAutomates.map((ele, indexData) => (
+                            <div
+                              key={ele.id}
+                              style={{
+                                display: "flex",
+                                position: "relative",
+                                flexDirection: "column"
+                              }}
+                            >
+                              <div className={styles.headerSelectedAutomate}>
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    checked={true}
+                                    onChange={() => {
+                                      const automateFilter = configuration?.automateSelected?.filter(
+                                        (id) => id !== automateId
+                                      );
+                                      handleConfigurationChange("automateSelected", automateFilter);
+                                    }}
+                                  />
+                                  <img
+                                    className={styles.image}
+                                    src={ele.image}
+                                    alt="logo"
+                                    style={true && { width: "34px", height: "34px" }}
+                                  />
+                                  <div
+                                    className={styles.automateOutputInfo}
+                                  >
+                                    {automate.inputValue || t("automationName")}
+                                    <span className={styles.dateAutomate}>
+                                      {" "}
+                                      {(automate?.updatedAt || automate?.createdAt) &&
+                                        formatAgoDate({
+                                          dateString:
+                                            automate?.updatedAt || automate?.createdAt,
+                                          t,
+                                        })}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className={styles.deleteButtonContainer}>
+                                  <ConectarTablas
+                                    style={{ width: "18px", height: "18px" }}
+                                  />
+                                  <DeleteButton
+                                    action={() => {
+                                      const automateFilter = configuration?.automateSelected?.filter(
+                                        (id) => id !== automateId
+                                      );
+                                      handleConfigurationChange(
+                                        "automateSelected",
+                                        automateFilter
+                                      );
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                              <div>
+                                {/* {Array.isArray(automate?.labels) && automate.labels.length > 0 ? (
                           automate.labels.map((label, labelIndex) => (
                             <div key={labelIndex}>
                               <strong>{label.title}</strong>
@@ -787,72 +790,74 @@ console.log('selectedAutomates',selectedAutomates)
                         ) : (
                           null
                         )} */}
+                              </div>
+                            </div>
+                          ));
+                        })}
                       </div>
                     </div>
-                  ));
-                })}
-              </div>
-            </div>
-          )}
-          </div>
-            </div>
-          )}
-
-
-
-          <CustomAutomationsWrapper
-            Icon={<WhiteClock />}
-            showContent={showContent.info8}
-          >
-            <div
-              className={styles.infoContainerWrapper}
-              onClick={() => handleSetShowContent("info8")}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                {showContent.info8 && <GreenClock />}
-                <div className={styles.infoContainer}>
-                  <div>{t("selectOffset")}</div>
-                  <span>{t("ifOptionNotChecked")}</span>
+                  )}
                 </div>
               </div>
-            </div>
-            <div
-              className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
+            )}
+
+
+
+            <CustomAutomationsWrapper
+              Icon={<WhiteClock />}
+              showContent={showContent.info8}
             >
-              <CustomDropdown
-                options={[
-                  t("default"),
-                  t("30Minutes"),
-                  t("1Hour"),
-                  t("6Hour"),
-                  t("12Hour"),
-                ]}
-                selectedOption={aplicationOffsetTime}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) => {
-                  setAplicationOffsetTime(selected);
-                  handleConfigurationChange("aplicationOffsetTime", selected);
-                }}
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
-            </div>
-          </CustomAutomationsWrapper>
-        </div>
-      </CustomAutomationsWrapper>
+              <div
+                className={styles.infoContainerWrapper}
+                onClick={() => handleSetShowContent("info8")}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
+                >
+                  {showContent.info8 && <GreenClock />}
+                  <div className={styles.infoContainer}>
+                    <div>{t("selectOffset")}</div>
+                    <span>{t("ifOptionNotChecked")}</span>
+                  </div>
+                </div>
+              </div>
+              <div
+                className={`${styles.contentContainer} ${showContent.info8 ? styles.active : styles.disabled}`}
+              >
+                <CustomDropdown
+                  options={[
+                    t("default"),
+                    t("30Minutes"),
+                    t("1Hour"),
+                    t("6Hour"),
+                    t("12Hour"),
+                  ]}
+                  selectedOption={aplicationOffsetTime}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(selected) => {
+                    setAplicationOffsetTime(selected);
+                    handleConfigurationChange("aplicationOffsetTime", selected);
+                  }}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                />
+              </div>
+            </CustomAutomationsWrapper>
+          </div>
+        </CustomAutomationsWrapper>
+      </HelpPopup>
       {!onlyShowConfigDataKey && (
+        <HelpPopup helpId="2-33">
         <CustomAutomationsWrapper
           Icon={<CircuitryIcon />}
           showContent={showContent.info9}
@@ -898,6 +903,7 @@ console.log('selectedAutomates',selectedAutomates)
             />
           </div>
         </CustomAutomationsWrapper>
+        </HelpPopup>
       )}
       {showSelectCurrencyPopup && (
         <SelectCurrencyPopup
@@ -911,6 +917,7 @@ console.log('selectedAutomates',selectedAutomates)
         />
       )}
     </div>
+
   );
 };
 

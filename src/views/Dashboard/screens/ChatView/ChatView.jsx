@@ -7,6 +7,7 @@ import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18.js";
 import { v4 as uuidv4 } from "uuid";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
 
 import ChatMenu from "./ChatMenu.jsx";
 
@@ -95,22 +96,22 @@ import { setAppFiles } from "../../../../slices/docsSlices";
 
 import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
-import { 
-  setShowAutomation, 
-  setShowModal, 
-  setFatherNewBill, 
-  setFatherIdNewBill 
+import {
+  setShowAutomation,
+  setShowModal,
+  setFatherNewBill,
+  setFatherIdNewBill
 } from "../../../../slices/userSlices";
 
 // import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
 import { setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices";
-import { 
-  setMessageDocsShow, 
-  setMessageDocsData, 
-  setMessageDocsDocId, 
-  setMessageDocsSelectedSection, 
-  createAppFile 
+import {
+  setMessageDocsShow,
+  setMessageDocsData,
+  setMessageDocsDocId,
+  setMessageDocsSelectedSection,
+  createAppFile
 } from "../../../../slices/docsSlices";
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
 
@@ -2456,7 +2457,7 @@ export const ChatBody = ({
 
   if (!shouldShowConversations) {
     return (
-     <DontHavePermissions text={t("noConversationsPermissions")} description={t("contactAdminForAccess")} />
+      <DontHavePermissions text={t("noConversationsPermissions")} description={t("contactAdminForAccess")} />
     )
   }
   return (
@@ -3492,10 +3493,6 @@ typingUsers.length > 0
                             className={searchInWeb && styles.activeIcon}
                           />
                         </button>
-
-
-
-
                       </>
                     )}
                     <input
@@ -3532,22 +3529,27 @@ typingUsers.length > 0
                         </span>
                       )}
                     </button>
-                    <button
-                      data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
-                      onClick={handleToggleSound}
-                    >
-                      {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
-                    </button>
 
-                    <button
-                      onClick={() => {
+                    <HelpPopup helpId="2-4">
+                      <button
+                        data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
+                        onClick={handleToggleSound}
+                      >
+                        {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
+                      </button>
+                    </HelpPopup>
 
-                        setShowVoiceRecorder((v) => !v)
-                      }}
-                      data-tooltip={t('voiceWave')}
-                    >
-                      <BlackMicrophone />
-                    </button>
+                    <HelpPopup helpId="2-4">
+                      <button
+                        onClick={() => {
+
+                          setShowVoiceRecorder((v) => !v)
+                        }}
+                        data-tooltip={t('voiceWave')}
+                      >
+                        <BlackMicrophone />
+                      </button>
+                    </HelpPopup>
 
                     {showVoiceRecorder && (
                       <>
@@ -3591,12 +3593,6 @@ typingUsers.length > 0
                         )}
                       </>
                     )}
-
-
-
-
-
-
                   </div>
                   <div>
                     {messages?.length >= 1 && (
