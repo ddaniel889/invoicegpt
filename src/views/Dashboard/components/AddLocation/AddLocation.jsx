@@ -8,6 +8,8 @@ import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
+import { updateVariableTableData } from "../../../../actions/user";
+import { getTableDataFiltered } from "../../../../actions/user";
 const AddLocation = ({
   setShowLocationModal,
   isAnimating,
@@ -17,7 +19,8 @@ const AddLocation = ({
   setBillingDetails,
   showButtonsOptions,
   setUserData,
-  userData
+  userData,
+  tableDataMap
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -32,11 +35,14 @@ const AddLocation = ({
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
 
+  console.log("selectedBill", selectedBill)
+
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
   
   const handleAddLocation = async (billingDetailsUpdated) => {
+    console.log("billingDetailsUpdated", billingDetailsUpdated)
     if (billingDetailsUpdated.length > 0) {
       // await Promise.all(
       //   billingDetailsUpdated.map((detail) =>
@@ -71,11 +77,31 @@ const AddLocation = ({
     }))
   
     await dispatch(getVariable({ type: "location" }));
+
+    let tableMain = tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+    let parameter = tableMain.variables.find(param => param.name === "locations")
+    let newbillingDetailsUpdated = []
+    if(billingDetailsUpdated.length > 0){
+      newbillingDetailsUpdated = billingDetailsUpdated.map(detail => ({ ...detail, id: detail._id }))
+    }
+    parameter = {
+      ...parameter,
+      infoBill: newbillingDetailsUpdated
+    }
+    console.log("parameter", parameter)
+
+
+    await dispatch(updateVariableTableData({tableId: userData.tableId,
+      mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+       data: {editParameter: {name: parameter.name, id: parameter.id, parameter: parameter}}}))
+     await dispatch(getTableDataFiltered({tableId: userData.tableId}))
+
+
+    
   };
   
 
   useEffect(() => {
-
     if (variables?.data?.[0]?.locations?.length && billingDetails.length === 0) {
       const clonedData = variables.data[0].locations.map(detail => ({ ...detail }));
       setBillingDetails(clonedData);
@@ -87,6 +113,7 @@ const AddLocation = ({
     // if(userData?.locations?.length > 0 && billingDetails?.length === 0){
     //   setBillingDetails(userData.locations)
     // } 
+    console.log("userData", userData)
     if(userData?.selectedLocation && selectedBill === null){
       setSelectedBill(userData.selectedLocation)
     }

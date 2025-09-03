@@ -492,13 +492,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const mixedTableRef = useRef(null);
 
 // console.log('canCreateWorkflows desde panelautomate',canCreateWorkflows)
-console.log('isLoadingPermissions desde panelautomate',isLoadingPermissions)
+// console.log('isLoadingPermissions desde panelautomate',isLoadingPermissions)
   useEffect(() => {
     if (showAutomation) {
       openModalAutomate(true)
     }
   }, [showAutomation])
-console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
+// console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
@@ -708,7 +708,7 @@ console.log('typeContentAutomate desde panelautomate',typeContentAutomate)
     updatePresetColors: setPresetColors,
     secondaryColor,
   } = useColors();
-console.log('secondaryColor',presetColors)
+// console.log('secondaryColor',presetColors)
 
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");

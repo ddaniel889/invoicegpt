@@ -2,6 +2,8 @@ import React from 'react';
 import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import phoneStyles from './PhoneTooltip.module.css';
+import { ReactComponent as PhoneIcon } from "../../views/Dashboard/assets/phoneIcon.svg";
+
 
 
 const PhoneField = ({ title, number }) => {
@@ -17,10 +19,10 @@ const PhoneField = ({ title, number }) => {
             </div>
             <span className={styles.infoText}>{number}</span>
           </div>
-          <div className={styles.icon}>
-            icon svg
-          </div>
         </div>
+          <div className={styles.icon}>
+           <PhoneIcon/>
+          </div>
       </div>
     </div>
   );
@@ -28,11 +30,16 @@ const PhoneField = ({ title, number }) => {
 
 
 
-const PhoneTooltip= ({ className }) => {
+const PhoneTooltip= ({ className, data, array }) => {
   return (
     <BaseTooltip className={className}>
+      {array ? (
+      data?.length > 0 && data.map((phone, index) => (
+      <PhoneField title="Teléfono" number={`${phone.code} ${phone.number}`} />
+    )) ) : (
       <PhoneField title="Teléfono" number="999999" />
-      <PhoneField title="phonetitle" number="999999" />
+      // <PhoneField title="phonetitle" number="999999" /> 
+      )}
     </BaseTooltip>
   );
 };

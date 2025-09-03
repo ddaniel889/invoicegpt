@@ -48,7 +48,7 @@ import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import { createTable, createTableData, createVariable,
    getTableDataById, getTableDataFiltered, getTables,
     getVariable, refreshTableInfo, updateTableData,
-     createVariableTableData, deleteRowTable } from "../../../../actions/user";
+     createVariableTableData, deleteRowTable, updateVariableTableData } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import { setContactTableId } from "../../../../slices/contactsSlices";
@@ -251,12 +251,16 @@ const NewProduct = ({
   const contactsOfProductsOrServicesRelatedRef = useRef(null)
   const [showContactPopupProductsOrServicesRelated, setShowContactPopupProductsOrServicesRelated] = useState(false)
   const [productsOrServicesRelatedTable, setProductsOrServicesRelatedTable] = useState([])
+  const [productsOrServicesRelatedTableBackup, setProductsOrServicesRelatedTableBackup] = useState([])
   const [showVariableListModal, setShowVariableListModal] = useState(false)
   const [showVariableModal2, setShowVariableModal2] = useState(false)
   const [selectedVariable, setSelectedVariable] = useState(null)
   const [searchTerm1, setSearchTerm1] = useState("")
   const searchTermRef1 = useRef(null)
   const [showNewAssetProductsOrServicesRelated, setShowNewAssetProductsOrServicesRelated] = useState(false)
+  const [showDeleteAsset, setShowDeleteAsset] = useState(false)
+  const [currentLocalParameter, setCurrentLocalParameter] = useState(null)
+  const [initialParameterType, setInitialParameterType] = useState(null)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
    return {
@@ -266,15 +270,61 @@ const NewProduct = ({
   }
   })
 
+  const updateParameter = async (parameter, tableId) => {
+
+
+    await dispatch(updateVariableTableData({tableId: userData.tableId,
+      mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+       data: {editParameter: {name: parameter.name, id: parameter.id, parameter: parameter}}}))
+     await dispatch(getTableDataFiltered({tableId: userData.tableId}))
+    //  setReloadVariable(true)
+      if(parameter.name === "locations"){
+
+        let newInfoBill = parameter.infoBill.map(detail => ({ ...detail, id_: detail.id }))
+        await dispatch(createVariable({
+          variableData: {
+            locations: newInfoBill,
+            type: "location",
+            category: "location",
+            title: "location",
+          },
+        }))
+        await dispatch(getVariable({ type: "location" }));
+      }
+
+  }
+
+  useEffect(() => {
+    if(currentLocalParameter){
+      setInitialParameterType(currentLocalParameter?.type)
+    }
+  }, [currentLocalParameter])
+
+  useEffect(() => {
+
+    if(productsOrServicesRelatedTableBackup?.length < productsOrServicesRelatedTable?.length){
+      setProductsOrServicesRelatedTableBackup(productsOrServicesRelatedTable)
+    }
+    if(productsOrServicesRelatedTableBackup.length > 0){
+        setProductsOrServicesRelatedTable(productsOrServicesRelatedTableBackup.filter(asset => asset.name.toLowerCase().includes(searchTerm2.toLowerCase())))
+      }
+  }, [searchTerm2])
+
 
   useEffect(() => {
    setSearchTerm1(t(selectedVariable?.typeOfAsset?.title))
   }, [selectedVariable])
 
-  console.log('typeOfAsset', typeOfAsset)
 
-  const updateTypeOfAssetVariables = async (newTypeOfAsset) => {
-    console.log('newTypeOfAsset', newTypeOfAsset)
+  const updateTypeOfAssetVariables = async (allVariables) => {
+  
+    const newVariables = allVariables.map(variable => ({
+      title: variable.title,
+      _id: variable._id,
+      type: variable.type,
+      category: variable.category,
+      description: variable.description
+    }))
 
     await dispatch( 
       createVariable({
@@ -282,7 +332,7 @@ const NewProduct = ({
           category: "typeOfAsset",
           title: "typeOfAsset",
           type: "typeOfAsset",
-          typesOfAssets:[ ...(typeOfAsset?.typesOfAssets || []), ...newTypeOfAsset],
+          typesOfAssets: newVariables,
 
         },
       })
@@ -307,7 +357,14 @@ const NewProduct = ({
   }
 
   const handleDeleteProductsOrServicesRelated = (id) => {
-    setProductsOrServicesRelatedTable(productsOrServicesRelatedTable.filter(asset => asset._id !== id))
+    const newProductsOrServicesRelatedTable = productsOrServicesRelatedTable.filter(asset => asset._id !== id)
+    setProductsOrServicesRelatedTable(newProductsOrServicesRelatedTable)
+    setUserData((prev) => ({
+      ...prev,
+      productsOrServicesRelated: newProductsOrServicesRelatedTable
+    }))
+
+
   }
 
   const handleEditProductsOrServicesRelated = (row) => {
@@ -318,7 +375,6 @@ const NewProduct = ({
       state: { backgroundLocation: location },
     });
   }
-
 
 
 
@@ -597,9 +653,7 @@ const NewProduct = ({
                       : `/admin/tables`;
 
   const handleCloseNewClient = () => {
-    console.log('handleCloseNewClient', setNewAsset, setShowNewClient, setShowNewAsset, showNewAssetProductsOrServicesRelated)
     if (setNewAsset || setShowNewClient || setShowNewAsset) {
-      console.log('entra en el primer if')
       setIsAnimating(true);
       setTimeout(() => {
         setNewAsset && setNewAsset(false);
@@ -613,8 +667,6 @@ const NewProduct = ({
     }
 
     else if (goTo) {
-      console.log('entra en el segundo if')
-      console.log('fatherNewAsset', fatherNewAsset)
       setShowNewAssetProductsOrServicesRelated && setShowNewAssetProductsOrServicesRelated(false)
       setIsAnimating(true);
       setTimeout(() => {
@@ -630,7 +682,6 @@ const NewProduct = ({
   };
 
   useEffect(() => {
-    console.log('useEffect')
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         if (goTo) {
@@ -701,6 +752,12 @@ const NewProduct = ({
     setUserData((prev) => ({ ...prev, [key]: value }));
   };
 
+
+  useEffect(() => {
+    if(userData?.productsOrServicesRelated?.length > 0 && productsOrServicesRelatedTable?.length == 0){
+      setProductsOrServicesRelatedTable(userData.productsOrServicesRelated)
+    } 
+  }, [userData.productsOrServicesRelated])
 
   const headerTable = [
     {
@@ -830,6 +887,15 @@ const NewProduct = ({
     handleCloseNewClient();
   };
   const handleDelete = async () => {
+    setShowDeleteAsset(true)
+  };
+  const [mockDocs, setMockDocs] = useState([
+
+  ]);
+
+  const handleDeleteAsset = async () => {
+
+    setShowDeleteAsset(false)
     try {
       await dispatch(deleteRowTable({ tableId: userData.tableId, rowId: userData._id }))
          await dispatch(getTableDataFiltered({
@@ -839,10 +905,7 @@ const NewProduct = ({
     } catch (error) {
       console.error("Error eliminando assets:", error);
     }
-  };
-  const [mockDocs, setMockDocs] = useState([
-
-  ]);
+  }
 
   useCloseOnEsc(handleCloseNewClient);
   const searchDocsByAsset = async () => {
@@ -1754,7 +1817,7 @@ const NewProduct = ({
                 reloadVariable={reloadVariable}
                 setReloadVariable={setReloadVariable}
                 assetId={assetId}
-
+                setCurrentLocalParameter={setCurrentLocalParameter}
               />
             </div>
             <div style={{ pointerEvents: "auto" }}
@@ -2851,6 +2914,7 @@ const NewProduct = ({
           billingDetails={billingDetails}
           showButtonsOptions={false}
           setlocationParameters={setLocationParameter}
+          tableDataMap={tableDataMap}
         />
       )}
 
@@ -2861,6 +2925,16 @@ const NewProduct = ({
           handleDeleteCategory={handleDeleteCategory}
           deleteCategory={deleteCategory}
           type={'newAsset'}
+        />}
+        {showDeleteAsset &&
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setShowDeleteAsset}
+          handleDeleteCategory={handleDeleteAsset}
+          deleteCategory={showDeleteAsset}
+          setShowDeleteTableModal={setShowDeleteAsset}
+          type={'asset'}
+          variant={'simple'}
         />}
 
       {showAddTags && (
@@ -2906,12 +2980,17 @@ const NewProduct = ({
       {showCreateParameter && (
         <CreateParameterPopup
           saveParameter={saveParameter}
+          updateParameter={updateParameter}
           setShowCreateParameter={setShowCreateParameter}
           setState={setUserData}
           setLocationState={setLocationState}
           setTypeLocation={setTypeLocation}
           locationParameter={locationParameter}
           setLocationParameter={setLocationParameter}
+          initialParameterType={currentLocalParameter?.type || null}
+          setInitialParameterType={setInitialParameterType}
+          setCurrentParameter={setCurrentLocalParameter}
+          currentParameter={currentLocalParameter}
         />
       )}
 

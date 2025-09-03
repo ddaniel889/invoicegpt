@@ -261,7 +261,7 @@ export default function DatabaseTableCard({
               </div>
 
               <div className={styles.tagsSection}>
-                {table.selectedTags.map((tag, index) => (
+                {table?.selectedTags?.map((tag, index) => (
                   <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
                     <div className={styles.tagText}>
                       <p style={{ color: tag.color }}>{tag.name}</p>

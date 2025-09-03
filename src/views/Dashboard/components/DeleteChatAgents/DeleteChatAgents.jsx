@@ -126,6 +126,8 @@ const DeleteChatAgents = ({
         handleDeleteCategory(deleteCategory);
       } else if (type == "newAsset") {
         handleDeleteCategory(deleteCategory);
+      } else if (type == "asset") {
+        handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
         handleDeleteCategory();
       } else if (type == "folder") {
@@ -177,7 +179,7 @@ const DeleteChatAgents = ({
   const close = () => {
     dispatch(setShowModal(false));
    closeModal && closeModal()
-    if (type == "folder" || type == "fileS3") setDeleteChats(false);
+    if (type == "folder" || type == "fileS3" || type == "asset") setDeleteChats(false);
 
   };
 
@@ -258,7 +260,10 @@ const DeleteChatAgents = ({
     automation: {
       title: t("deleteAutomationTitle"),
       description: t("deleteAutomationDescription"),
-
+    },
+    asset: {
+      title: t("deleteAssetTitle"),
+      description: t("deleteOneAssetDescription"),
     },
   };
   const texts = textsByType[type];
@@ -298,7 +303,8 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal") setShowDeleteTableModal(null)
+          if (type == "table" || type == "parameterGlobal" || type == "asset") setShowDeleteTableModal(null)
+
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
