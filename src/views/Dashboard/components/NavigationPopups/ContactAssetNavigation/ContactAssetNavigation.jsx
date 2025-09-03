@@ -82,6 +82,7 @@ import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
 import { deleteRowTable } from "../../../../../actions/user";
 
+
 const ContactAssetNavigation = ({
   type,
   setParameters,
@@ -123,9 +124,9 @@ const ContactAssetNavigation = ({
   setReloadVariable,
   setSelectedTags,
   assetId,
+  setCurrentLocalParameter,
   canEdit = true,
   canDelete = false,
-  
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -1188,6 +1189,7 @@ const ContactAssetNavigation = ({
                   addParameter={addParameter}
                   setCurrentParameter={setCurrentParameter}
                   data={data}
+                  setCurrentLocalParameter={setCurrentLocalParameter}
                   canEdit={canEdit}
                   canDelete={canDelete}
                 />
@@ -1299,6 +1301,8 @@ const ContactAssetNavigation = ({
           setShowDeleteTableModal={setShowDeleteTableModal}
         />
       )}
+
+    
     </div >
 
   );

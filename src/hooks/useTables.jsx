@@ -1677,7 +1677,7 @@ useEffect(() => {
             category: "typeOfAsset",
             title: "typeOfAsset",
             type: "typeOfAsset",
-            typesOfAssets: [{"title": "insumo", "id": "inputType"}, {"title": "substitute", "id": "substituteType"}, {"title": "variant", "id": "variantType"}],
+            typesOfAssets: [{"title": "insumo", "_id": "inputType"}, {"title": "substitute", "_id": "substituteType"}, {"title": "variant", "_id": "variantType"}],
 
           },
         })

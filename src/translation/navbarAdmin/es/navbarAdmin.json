@@ -276,5 +276,7 @@
   },
   "common": {
     "errorProcessingRequest": "Hubo un error al procesar la solicitud"
-  }
+  },
+  "deleteAssetTitle": "¿Estás seguro de que deseas eliminar este activo?",
+  "deleteOneAssetDescription": "Si eliminas este activo, se perderán todos los datos vinculados, como información financiera, proveedor e insumo."
 }

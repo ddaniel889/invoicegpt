@@ -2,7 +2,7 @@ import React from 'react';
 import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import emailStyles from './EmailTooltip.module.css';
-
+import { ReactComponent as EmailIcon } from "../../views/Dashboard/assets/emailIconCurrent.svg";
 
 
 const EmailField = ({ title, email }) => {
@@ -18,10 +18,10 @@ const EmailField = ({ title, email }) => {
             </div>
             <span className={`${styles.infoText} ${styles.infoTextUnderline}`}>{email}</span>
           </div>
-          <div className={styles.icon}>
-   
-          </div>
         </div>
+          <div className={styles.icon}>
+            <EmailIcon/>
+          </div>
       </div>
     </div>
   );
@@ -29,11 +29,16 @@ const EmailField = ({ title, email }) => {
 
 
 
-const EmailTooltip = ({ className }) => {
+const EmailTooltip = ({ className, data, array }) => {
   return (
     <BaseTooltip className={className}>
-      <EmailField title="Email" email="example@email.com" />
-      <EmailField title="emailtitle" email="example@email.com" />
+      {array ? (
+        data?.length > 0 && data.map((email, index) => (
+          <EmailField title="Email" email={email.email} />
+        ))
+      ) : (
+        <EmailField title="Email" email="example@email.com" />
+      )}
     </BaseTooltip>
   );
 };
