@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import './HelpPopup.css';
+
+
+import styles from './HelpPopup.module.css';
 import useHelpData from '../../hooks/useHelpData';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateAccount } from '../../actions/user';
@@ -13,12 +15,14 @@ const HelpPopup = ({ children, helpId, title, description }) => {
   const [isFlying, setIsFlying] = useState(false);
   const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 });
   const [arrowDirection, setArrowDirection] = useState('top');
+  const [arrowOffset, setArrowOffset] = useState(0);
   const elementRef = useRef(null);
   const popupRef = useRef(null);
   const instanceIdRef = useRef(Math.random().toString(36).slice(2));
   const hideTimeoutRef = useRef(null);
   const isOverTriggerRef = useRef(false);
   const isOverPopupRef = useRef(false);
+  const tooltipElementsRef = useRef([]);
 
   const dispatch = useDispatch();
   const user = useSelector((state) => state.user?.user);
@@ -37,7 +41,34 @@ const HelpPopup = ({ children, helpId, title, description }) => {
       setShowPopup(false);
       setIsFlying(false);
       setIsVisible(true);
+      // Ensure any suppressed tooltips are restored when the popup fully hides
+      restoreTooltips();
     }, 2000);
+  };
+
+  const suppressTooltips = () => {
+    const wrapper = elementRef.current;
+    if (!wrapper) return;
+    const elementsWithTooltip = wrapper.querySelectorAll('[data-tooltip]');
+    tooltipElementsRef.current = Array.from(elementsWithTooltip);
+    tooltipElementsRef.current.forEach((el) => {
+      const value = el.getAttribute('data-tooltip');
+      if (value !== null) {
+        el.dataset.tooltipBackup = value;
+        el.removeAttribute('data-tooltip');
+      }
+    });
+  };
+
+  const restoreTooltips = () => {
+    tooltipElementsRef.current.forEach((el) => {
+      const backup = el?.dataset?.tooltipBackup;
+      if (backup !== undefined) {
+        el.setAttribute('data-tooltip', backup);
+        delete el.dataset.tooltipBackup;
+      }
+    });
+    tooltipElementsRef.current = [];
   };
 
   useEffect(() => {
@@ -47,6 +78,8 @@ const HelpPopup = ({ children, helpId, title, description }) => {
     const handleMouseEnter = () => {
       isOverTriggerRef.current = true;
       clearHideTimer();
+      // Prevent default data-tooltip from showing while HelpPopup is active
+      suppressTooltips();
       window.dispatchEvent(
         new CustomEvent('help-popup-open', {
           detail: { instanceId: instanceIdRef.current },
@@ -56,24 +89,33 @@ const HelpPopup = ({ children, helpId, title, description }) => {
       setTimeout(() => {
         setIsVisible(false);
         setShowPopup(true);
-        
-        const rect = element.getBoundingClientRect();
-        const popupWidth = 300; 
-        const popupHeight = 120; 
-        
+
+        const rect = elementRef.current.getBoundingClientRect();
+        const popupWidth = 300;
+        const popupHeight = 120;
+
         let x = rect.left + rect.width / 2 - popupWidth / 2;
         let y = rect.top - popupHeight - 10;
         let direction = 'top';
-        
+
         if (x < 20) x = 20;
         if (x + popupWidth > window.innerWidth - 20) x = window.innerWidth - popupWidth - 20 - 25;
         if (y < 20) {
-          y = rect.bottom + 10; 
+          y = rect.bottom + 10;
           direction = 'bottom';
         }
-        
+
+        // Posicionar la flecha para que apunte al centro del trigger
+        const targetCenterX = rect.left + rect.width / 2;
+        let arrowLeft = targetCenterX - x; // posición dentro del popup
+        const minPad = 16; // evitar bordes redondeados
+        const maxPad = popupWidth - 16;
+        if (arrowLeft < minPad) arrowLeft = minPad;
+        if (arrowLeft > maxPad) arrowLeft = maxPad;
+
         setPopupPosition({ x, y });
         setArrowDirection(direction);
+        setArrowOffset(arrowLeft);
       }, 300);
     };
 
@@ -81,6 +123,8 @@ const HelpPopup = ({ children, helpId, title, description }) => {
       isOverTriggerRef.current = false;
       if (!isOverPopupRef.current) {
         startHideTimer();
+        // Restore tooltips when pointer leaves trigger and not over the popup
+        restoreTooltips();
       }
     };
 
@@ -90,6 +134,7 @@ const HelpPopup = ({ children, helpId, title, description }) => {
         setIsVisible(false);
         setShowPopup(false);
         setIsFlying(false);
+        restoreTooltips();
       }, 300);
     };
 
@@ -101,6 +146,7 @@ const HelpPopup = ({ children, helpId, title, description }) => {
       element.removeEventListener('mouseenter', handleMouseEnter);
       element.removeEventListener('mouseleave', handleMouseLeave);
       element.removeEventListener('click', handleClick);
+      restoreTooltips();
     };
   }, [isDismissed]);
 
@@ -140,7 +186,20 @@ const HelpPopup = ({ children, helpId, title, description }) => {
       await dispatch(updateAccount({ data: { id: user.id, helpers: newHelpers } }));
     } catch (e) {   
     }
+    restoreTooltips();
   };
+
+  // Sin desplazamiento suave: solo situar la flecha al abrir
+  useEffect(() => {
+    if (!showPopup) return;
+    if (!elementRef.current || !popupRef.current) return;
+    const targetRect = elementRef.current.getBoundingClientRect();
+    const popupRect = popupRef.current.getBoundingClientRect();
+    let offset = targetRect.left + targetRect.width / 2 - popupRect.left;
+    const padding = 16;
+    offset = Math.max(padding, Math.min(popupRect.width - padding, offset));
+    setArrowOffset(offset);
+  }, [showPopup, arrowDirection]);
 
   if (isDismissed) return <>{children}</>;
 
@@ -148,7 +207,7 @@ const HelpPopup = ({ children, helpId, title, description }) => {
     <>
       <div 
         ref={elementRef}
-        className={`help-indicator ${isVisible ? 'visible' : ''} ${isFlying ? 'flying' : ''}`}
+        className={`${styles['help-indicator']} ${isVisible ? styles['visible'] : ''} ${isFlying ? styles['flying'] : ''} ${(isFlying || showPopup) ? styles['suppress-tooltips'] : ''}`}
         data-help={helpId}
       >
         {children}
@@ -157,7 +216,7 @@ const HelpPopup = ({ children, helpId, title, description }) => {
       {showPopup && (
         <div 
           ref={popupRef}
-          className={`help-popup arrow-${arrowDirection}`}
+          className={`${styles['help-popup']} ${styles[`arrow-${arrowDirection}`]}`}
           style={{
             left: `${popupPosition.x}px`,
             top: `${popupPosition.y}px`
@@ -179,7 +238,10 @@ const HelpPopup = ({ children, helpId, title, description }) => {
               <p>{finalDescription}</p>
             </div>
           </div>
-          <div className="help-popup-arrow"></div>
+          <div 
+            className={styles['help-popup-arrow']}
+            style={{ left: `${arrowOffset}px`, transform: 'translateX(-50%)' }}
+          ></div>
         </div>
       )}
     </>

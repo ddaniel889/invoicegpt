@@ -430,7 +430,7 @@ svg{
 }
 
 .addRecordButton {
-  background-color: #10a37f;
+  background-color: var(--10b981-background);
   display: flex;
   flex-direction: row;
   gap: 14px;

@@ -1165,11 +1165,7 @@
           }
         }
 
-        &.searchItem {
-          .avarSearchExpandItemIcon {
-            background: red;
-          }
-        }
+     
 
         .darkColor {
           border-radius: 100%;
@@ -1212,6 +1208,24 @@
             font-weight: 400;
             color: var(--_67-color);
             margin: 0px;
+          }
+        }
+      }
+
+      &.searchItem {
+        .avarSearchExpandItemIcon {
+          background: red;
+        }
+        .NavarSearchExpandItemIcon {
+          width: 24px;
+          height: 24px;
+          min-width: 24px;
+          min-height: 24px;
+          svg{
+            width: 12px;
+            height: 12px;
+            fill: red;
+            
           }
         }
       }
@@ -1259,7 +1273,7 @@
 
     span {
       background-color: var(--_18181b-color);
-      color: var(--_67-color);
+      color: var(--white-color);
       font-size: 10px;
       height: 20px;
       width: 20px;
@@ -1273,7 +1287,7 @@
 
   .selected {
     background-color: #656565;
-    color: var(--black);
+    color: var(--white-color);
     border-radius: 8px;
     border: none !important;
     box-shadow:
