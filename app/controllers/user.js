@@ -3630,6 +3630,8 @@ const reorderedTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
+    console.log('table', table)
+
     // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3670,6 +3672,24 @@ const reorderedTableController = async (req, res) => {
 
     await db.bulk({ docs: reorderedDocs });
 
+
+    // Además, actualizar el documento principal (main: true) de cada base de datos específica de tabla
+    // Formato: db_{selectedWorkspace}_table_{tableId}
+    await Promise.all(ids.map(async (tableId, index) => {
+      try {
+        const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+        const mainDocQuery = await dbTableData.find({
+          selector: { main: true },
+          limit: 1,
+        });
+        const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
+        if (mainDoc) {
+          await dbTableData.insert({ ...mainDoc, order: index });
+        }
+      } catch (innerErr) {
+        console.error(`Error actualizando order en main de tabla ${tableId}:`, innerErr?.message || innerErr);
+      }
+    }));
 
     return res.status(201).json({ message: 'Tabla reordenada con exito' });
 

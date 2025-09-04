@@ -18,7 +18,18 @@ export default function App({
   setShowAddRelationModal,
   setShowCreateParameterFromPopup,
   setCurrentTableId,
-  setInitialParameterType
+  setInitialParameterType,
+  rowCount,
+  userName,
+  selectedTags,
+  setSelectedTags,
+  tags = [],
+  setTags,
+  setShowAddTags,
+  tagsChanges,
+  setTagsChanges,
+  setWaitingForTags,
+  setFeedBackIsOpen,
 }) {
   const handleEdit = () => {
     console.log('Editar tabla');
@@ -53,9 +64,8 @@ export default function App({
           category="Público"
           isPrivate={true}
           storageSize="1 GB"
-          authorName="Aythen"
+          authorName={userName}
           timeAgo="Hace un año"
-          tags={["Etiqueta 1", "Etiqueta 2"]}
           onEdit={handleEdit}
           onAddRelation={handleAddRelation}
           onAddRecord={handleAddRecord}
@@ -75,6 +85,16 @@ export default function App({
           t={t}
           setShowDeleteTableModal={setShowDeleteTableModal}
           setEditTable={setEditTable}
+          rowCount={rowCount}
+          selectedTags={selectedTags}
+          setSelectedTags={setSelectedTags}
+          tags={tags}
+          setTags={setTags}
+          setShowAddTags={setShowAddTags}
+          tagsChanges={tagsChanges}
+          setTagsChanges={setTagsChanges}
+          setWaitingForTags={setWaitingForTags}
+          setFeedBackIsOpen={setFeedBackIsOpen}
         />
     </div>
   );

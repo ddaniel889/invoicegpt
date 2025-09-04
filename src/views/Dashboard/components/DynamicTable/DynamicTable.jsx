@@ -45,7 +45,8 @@ import { useParams } from "react-router-dom";
   typeTable,
   father,
   hideBorder,
-  documentAssociated
+  documentAssociated,
+  feedBackIsOpen
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -386,8 +387,8 @@ let orderedColumns = columnOrder.map((key) => {
       <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0, tableLayout: father == "pricing" && "auto"
            
           }}>
-        <thead className={showThead ? styles.theadShowThead : styles.theadHideThead}>
-          <tr style={{ background: hideBorder && '#fafafa'
+        <thead className={showThead ? styles.theadShowThead : styles.theadHideThead} style={{position: feedBackIsOpen && "initial", }}>
+          <tr style={{ background: hideBorder && '#fafafa',
             }}>
             {!hideCheckbox && (
               <th style={{ 
@@ -396,10 +397,10 @@ let orderedColumns = columnOrder.map((key) => {
                 padding: documentAssociated ? "4px 0px 4px 0px" : "4px 0px 4px 18px", 
                 width: orderedColumns.length <= 2 ? "30px" : "1px", 
                 width: "40px",
-                
+                position: feedBackIsOpen && "initial", 
 
               }}>
-                <div className={styles.inputWrapperHover}>
+                <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen && "initial", }}>
                   <input
                     ref={inputRef}
                     type="checkbox"
@@ -431,6 +432,7 @@ let orderedColumns = columnOrder.map((key) => {
             tableId={tableId}
             tableType={tableType}
             hideBorder={hideBorder}
+            feedBackIsOpen={feedBackIsOpen}
             onClick={() => {
               const sortKey =
                 col.key === "id" || col.key === "state"
@@ -447,8 +449,8 @@ let orderedColumns = columnOrder.map((key) => {
           </tr>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType,columns)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType,columns))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType,columns, feedBackIsOpen)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType,columns, feedBackIsOpen))}
         </tbody>
       </table>
           </SortableContext>
