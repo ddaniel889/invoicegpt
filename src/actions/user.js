@@ -156,11 +156,11 @@ export const validateSecondFactorAuth = createAsyncThunk(
 
 export const checkBillingStatus = createAsyncThunk(
   "user/checkBillingStatus",
-  async ({ email }) => {
+  async ({ email, sendEmail = true }) => {
     try {
       const res = await apiBackend.post(
         `/user/checkBillingStatus`,
-        { email },
+        { email, sendEmail },
         {
           headers: {
           },

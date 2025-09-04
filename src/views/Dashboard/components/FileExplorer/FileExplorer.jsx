@@ -90,11 +90,10 @@ export default function FileExplorer({
   const [selectedFileKey, setSelectedFileKey] = useState(null);
 
   const {
-    presetColors,
-    updatePresetColors: setPresetColors,
-    secondaryColor,
-  } = useColors();
-  console.log("presetColors", presetColors)
+     presetColors,
+     updatePresetColors: setPresetColors,
+     secondaryColor,
+   } = useColors();
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;
@@ -107,6 +106,8 @@ export default function FileExplorer({
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
   );
+  const [couchDocs, setCouchDocs] = useState([])
+
   const [isLoading, setIsLoading] = useState(false);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
   const [contextMenu, setContextMenu] = useState({
@@ -249,6 +250,44 @@ export default function FileExplorer({
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
     e.dataTransfer.effectAllowed = "move";
+    console.log('item', item)
+    
+          // Pasar datos del archivo S3 y documento de CouchDB para que ChatView pueda procesarlo
+      const fileData = {
+        type: 's3-file',
+        key: item.Key,
+        ETag: item.ETag,
+        lastModified: item.LastModified,
+        size: item.Size,
+        isFolder: item.Key.endsWith("/"),
+        // Información del archivo S3
+        s3Data: {
+          Key: item.Key,
+          ETag: item.ETag,
+          LastModified: item.LastModified,
+          Size: item.Size
+        },
+        // Información completa del documento de CouchDB
+        couchDoc: item.couchDoc ? {
+          _id: item.couchDoc._id,
+          _rev: item.couchDoc._rev,
+          type: item.couchDoc.type,
+          stateStripe: item.couchDoc.stateStripe,
+          documentTitle: item.couchDoc.documentTitle,
+          content_type: item.couchDoc.content_type,
+          ETag: item.couchDoc.ETag,
+          bgColor: item.couchDoc.bgColor,
+          createdAt: item.couchDoc.createdAt,
+          path: item.couchDoc.path,
+          _attachments: item.couchDoc._attachments
+        } : null,
+        // Campos adicionales para compatibilidad
+        name: item.couchDoc?.documentTitle || item.Key.split('/').pop(),
+        fileName: item.couchDoc?.documentTitle || item.Key.split('/').pop()
+      };
+    
+    e.dataTransfer.setData('application/json', JSON.stringify(fileData));
+    e.dataTransfer.setData('text/plain', item.Key);
   };
 
   const handleDragOver = (e, item) => {
@@ -559,14 +598,44 @@ export default function FileExplorer({
     }
 
     getFilesS3()
-  }, [userFilters, currentPath])
+  }, [userFilters,currentPath])
+
+  // Función para limpiar ETag de archivos S3
+  const cleanETag = (etag) => {
+    if (!etag) return null;
+    return etag.replace(/^"|"$/g, '');
+  };
+
+
+  const linkS3WithCouchDB = (s3Files, couchDocs) => {
+    return s3Files.map(s3File => {
+      if (s3File.Key.endsWith("/")) {
+        // Es una carpeta, no necesita enlace con CouchDB
+        return { ...s3File, couchDoc: null };
+      }
+
+      const cleanS3ETag = cleanETag(s3File.ETag);
+      if (!cleanS3ETag) {
+        return { ...s3File, couchDoc: null };
+      }
+
+      // Buscar el documento de CouchDB que coincida con el ETag
+      const matchingDoc = couchDocs.find(doc => doc.ETag === cleanS3ETag);
+      
+      return {
+        ...s3File,
+        couchDoc: matchingDoc || null
+      };
+    });
+  };
 
 
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 
-    let processedFiles = userFiles;
-
+    // Enlazar archivos S3 con documentos de CouchDB
+    let processedFiles = linkS3WithCouchDB(userFiles, couchDocs); 
+    
 
 
     const {
@@ -727,7 +796,7 @@ export default function FileExplorer({
       return finalFiltered;
     }
 
-  }, [userFiles, currentPath, searchTerm, userFilters, filteredAssetIds]);
+  }, [userFiles, currentPath, searchTerm, userFilters, filteredAssetIds, couchDocs]);
 
 
 
@@ -960,16 +1029,57 @@ export default function FileExplorer({
     }
   }, [renameFolder]);
 
-  const [bgDocuments, setBgDocuments] = useState([])
+  const [bgDocuments,setBgDocuments] = useState([])
+
+  // Función optimizada para obtener documentos de CouchDB solo para los ETags necesarios
+  const getCouchDocsForFiles = async (files) => {
+    if (!files || files.length === 0) return [];
+    
+    // Extraer ETags únicos y limpios de los archivos S3
+    const cleanETags = files
+      .filter(file => !file.Key.endsWith("/") && file.ETag) // Solo archivos, no carpetas
+      .map(file => cleanETag(file.ETag))
+      .filter(etag => etag); // Remover nulls/undefined
+    
+    if (cleanETags.length === 0) return [];
+    
+    try {
+      // Aquí deberías llamar a tu API para obtener docs por ETags
+      // Por ahora uso fetchMetadataPDF como ejemplo, pero necesitarás una función que acepte múltiples ETags
+      const docsPromises = cleanETags.map(etag => fetchMetadataPDF(etag));
+      const docs = await Promise.all(docsPromises);
+      
+      return docs.filter(doc => doc); // Remover docs nulos
+    } catch (error) {
+      console.error('Error obteniendo documentos de CouchDB:', error);
+      return [];
+    }
+  };
+
+  // Función para enlazar archivos S3 con documentos de CouchDB
 
   const getBGDocs = async () => {
     const res = await dispatch(getDocsBGColor())
     setBgDocuments(res?.payload?.docs)
   }
 
-  useEffect(() => {
-    getBGDocs()
-  }, [currentPath, userFilters,])
+useEffect(() => {
+  getBGDocs()
+}, [currentPath,userFilters,])
+
+// useEffect para obtener documentos de CouchDB cuando cambien los userFiles
+useEffect(() => {
+  const fetchCouchDocs = async () => {
+    if (userFiles && userFiles.length > 0) {
+      const docs = await getCouchDocsForFiles(userFiles);
+      setCouchDocs(docs);
+    } else {
+      setCouchDocs([]);
+    }
+  };
+
+  fetchCouchDocs();
+}, [userFiles]);
 
   const iconToUserFiles = (key, ETag, isFolder) => {
     let matchedDoc = null;

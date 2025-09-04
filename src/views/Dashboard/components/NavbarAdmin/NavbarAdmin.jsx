@@ -79,7 +79,7 @@ import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
+import { setBillingStatus, setFatherNewBill, setGlobalSearch, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
 
 import {
   createVariable,
@@ -92,7 +92,8 @@ import {
   saveSearchHistory,
   getSearchHistory,
   SearchHistoryInput,
-  getTablesWithCounts
+  getTablesWithCounts,
+  checkBillingStatus
 } from "../../../../actions/user";
 
 import {
@@ -307,7 +308,26 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
 
-
+  const handleShowContentAutomate = (
+    type,
+    automationData,
+    fromSelectedAutomation
+  ) => {
+    if (fromSelectedAutomation) {
+      dispatch(setTypeContentAutomateSlice(""))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    } else {
+      dispatch(setTypeContentAutomateSlice(""))
+      dispatch(setSelectedAutomationDataSlice(''))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    }
+  };
 
 
   const addFilterPath = (nuevoFiltro) => {
@@ -334,6 +354,39 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         setTimeout(() => {
           if(canCreateWorkflows && !isLoadingPermissions){
             dispatch(setShowModal('automate'))
+            handleShowContentAutomate("workflow", {
+              labels: [
+                {
+                  name: "",
+                  conditions: [
+                    {
+                      title: "",
+                      description: "",
+                    },
+                  ],
+                  newCondition: {
+                    title: "",
+                    description: "",
+                  },
+                  filters: [
+                    {
+                      id: Date.now(),
+                      conditionCurrency: {
+                        title: "",
+                        description: "",
+                      },
+                      conditionOperator: "CONTAINS",
+                      conditionValue: "",
+                      type: "Condition",
+                    },
+                  ],
+                },
+              ],
+              
+            })
+            console.log('hola')
+            // setRoleAutomate && setRoleAutomate("workflow")
+            dispatch(setRoleAutomateSlice("workflow"))
           }
         }, 0);
       }
@@ -383,7 +436,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     assetsTable,
     contactsTable,
     docsTable,
-    tablesFiltered
+    tablesFiltered,
+    billingStatus
   } = useSelector((state) => state.user, shallowEqual);
 
 
@@ -578,11 +632,51 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       navigate("/admin/home");
     }
   };
-
+useEffect(() => {
+  const checkBillingStatusFn = async () => {
+    const billingResponse = await dispatch(checkBillingStatus({ email:user.email,sendEmail:false }));
+    console.log('billingResponse',billingResponse)
+    dispatch(setBillingStatus(billingResponse.payload.billingStatus))
+ 
+  }
+  checkBillingStatusFn();
+}, [])
 
   const openModalAutomate = () => {
     navigate('/admin/workflow')
     dispatch(setShowModal('automate'))
+    handleShowContentAutomate("workflow", {
+      labels: [
+        {
+          name: "",
+          conditions: [
+            {
+              title: "",
+              description: "",
+            },
+          ],
+          newCondition: {
+            title: "",
+            description: "",
+          },
+          filters: [
+            {
+              id: Date.now(),
+              conditionCurrency: {
+                title: "",
+                description: "",
+              },
+              conditionOperator: "CONTAINS",
+              conditionValue: "",
+              type: "Condition",
+            },
+          ],
+        },
+      ],
+      
+    })
+    // setRoleAutomate && setRoleAutomate("workflow")
+    dispatch(setRoleAutomateSlice("workflow"))
   };
 
   const closeModalAutomate = () => {
@@ -675,22 +769,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   }, [typeContentAutomate])
 
-  const handleShowContentAutomate = (
-    type,
-    automationData,
-    fromSelectedAutomation
-  ) => {
-    if (fromSelectedAutomation) {
-      setTypeContentAutomate("");
-      setTimeout(() => {
-        setTypeContentAutomate(type);
-        setSelectedAutomationData(automationData);
-      }, 300);
-    } else {
-      setTypeContentAutomate(type);
-      setSelectedAutomationData(automationData);
-    }
-  };
+ 
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
@@ -706,7 +785,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     updatePresetColors: setPresetColors,
     secondaryColor,
   } = useColors();
-// console.log('secondaryColor',presetColors)
+
 
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
@@ -1359,10 +1438,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         />
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
-            {user?.methodPlan ? (
+            {user?.methodPlan || billingStatus === 'failed' ? (
               <div className={styles.name}>
                 <FacturaGPTSVG />
-                {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
+                {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
                 <span><strong>Gpt</strong></span>
               </div>
             ) : (

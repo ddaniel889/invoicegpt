@@ -64,7 +64,9 @@ const EditableInput = ({
   inputVisible,
   placeholderSpan,
   pencilPetit,
-  showEditButton = true
+  showEditButton = true,
+  onBlur,
+  onKeyDown,
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
@@ -313,6 +315,8 @@ const EditableInput = ({
                 name={nameInput}
                 onChange={onChange}
                 className={newFormat && styles.newFormatInputTextarea}
+                onBlur={onBlur}
+                onKeyDown={onKeyDown}
               />
             )))}
 

@@ -5,6 +5,7 @@ import styles from '../CreateParameterPopup.module.css'
 import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent'
 import { useTranslation } from 'react-i18next'
 import Button from '../../Button/Button'
+import SelectHourMinuteDropdown from '../../SelectHourMinuteDropdown/SelectHourMinuteDropdown'
 
 const Hour = ({parameterData, handleChange}) => {
     const [t] = useTranslation("Contacts");
@@ -22,21 +23,10 @@ const Hour = ({parameterData, handleChange}) => {
         {!parameterData?.hourRange && (
           <>
             <p className={styles.textContent}>{t("hour")}</p>
-            <CustomDropdown
-              editable={true}
-              editing={true}
-              options={[
-                t("hour"),
-                t("minute"),
-                t("second"),
-              ]}
-              selectedOption={parameterData?.hour}
-              setSelectedOption={(option) =>
-                handleChange({ name: "hour", newValue: option })
-              }
-              father={"automate"}
-              placeholder={t("selectAnHour")}
-            />
+           <div className={styles.hourMinuteContainer}>
+           <SelectHourMinuteDropdown type='hour' value={parameterData?.fromHour} onChange={(value) => handleChange({ name: "fromHour", newValue: value })}/>
+           <SelectHourMinuteDropdown type='minute' value={parameterData?.fromMinute} onChange={(value) => handleChange({ name: "fromMinute", newValue: value })}/>
+           </div>
           </>
         )}
 

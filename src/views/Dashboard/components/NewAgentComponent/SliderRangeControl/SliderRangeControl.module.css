@@ -1,7 +1,7 @@
 .MinimalistVolumeSliderContainer{
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 10px;
     .subtitleContainer{
         flex: 1;
         display: flex;
@@ -49,4 +49,12 @@
             width: 100%;
         }
     }
+}
+
+.grabIconContainer {
+    cursor: grab;
+}
+
+.grabIconContainer:active {
+    cursor: grabbing;
 }

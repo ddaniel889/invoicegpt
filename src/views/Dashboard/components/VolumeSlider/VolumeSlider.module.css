@@ -94,7 +94,7 @@
   .sliderActiveLineMinimal {
     position: absolute;
     top: 50%;
-    height: 2px;
+    height: 1px;
     background-color: var(--_292d32-color);
     transform: translateY(-50%);
     z-index: 2;

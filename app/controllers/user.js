@@ -1079,7 +1079,7 @@ const validateSecondFactorAuthController = async (req, res) => {
 
 const checkBillingStatusController = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email , sendEmail = true } = req.body;
     
     if (!email) {
       return res.status(400).json({ 
@@ -1112,7 +1112,9 @@ const checkBillingStatusController = async (req, res) => {
         const nombre = account.nombre || account.name || "Usuario";
         
         // Enviar correo de facturación fallida
-        await sendBillingFailedEmail(nombre, email, language);
+        if (sendEmail) {
+          await sendBillingFailedEmail(nombre, email, language);
+        }
         console.log(`📧 Correo de facturación fallida enviado a ${email}`);
       } catch (emailError) {
         console.error(`❌ Error al enviar correo de facturación fallida a ${email}:`, emailError);

@@ -93,7 +93,6 @@ const PanelAutomate = ({
     [t("orderByType")]: t('all'),
 
   });
-
   const options = [
     {
       name: "Orden Alfabético",

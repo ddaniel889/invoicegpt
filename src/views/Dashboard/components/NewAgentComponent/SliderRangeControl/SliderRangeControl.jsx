@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import styles from "./SliderRangeControl.module.css";
 import VolumeSlider, { MinimalistVolumeSlider } from "../../VolumeSlider/VolumeSlider";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import {ReactComponent as PencilEdit} from '../../../assets/pencilEdit.svg'
+import {ReactComponent as GrabIcon} from '../../../assets/grabIcon.svg'
 import { useTranslation } from "react-i18next";
 
 const valueToPercentage = (value, min, max) =>
@@ -28,7 +31,8 @@ export const SliderRangeControlWithoutButtons = ({
   deleteTemperature,
   onSubtitleChange,
   onDescChange,
-  index
+  index,
+  id
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editSubtitle, setEditSubtitle] = useState(subtitle);
@@ -36,6 +40,21 @@ export const SliderRangeControlWithoutButtons = ({
   const [editValue, setEditValue] = useState(value || min);
   const [t] = useTranslation("ChatView");
   const currentValue = value || min;
+
+  // Lógica de drag and drop con @dnd-kit
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: id || index });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
   
   const handleChange = (newValue) => {
     onChange({ name: fieldName, newValue });
@@ -80,8 +99,18 @@ export const SliderRangeControlWithoutButtons = ({
   }, [subtitle, desc]);
 
   return (
-    <div className={styles.MinimalistVolumeSliderContainer}>
-      
+    <div 
+      ref={setNodeRef}
+      style={style}
+      className={`${styles.MinimalistVolumeSliderContainer} ${isDragging ? styles.dragging : ''}`}
+    >
+      <div 
+        className={styles.grabIconContainer}
+        {...attributes}
+        {...listeners}
+      >
+        <GrabIcon />
+      </div>
       <div className={styles.subtitleContainer}>
         {isEditing ? (
           <>

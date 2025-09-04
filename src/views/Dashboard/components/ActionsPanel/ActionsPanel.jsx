@@ -3,13 +3,13 @@ import styles from "./ActionsPanel.module.css";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../utils/pdfUtils";
 import KIcon from "../../assets/KIcon.svg";
-import { ReactComponent as SendMail } from "../../assets/sendMail.svg";
-import { ReactComponent as MoveToFolder } from "../../assets/moveToFolderIcon.svg";
-import { ReactComponent as PrintIcon } from "../../assets/printIcon.svg";
-import { ReactComponent as AddNoteGray } from "../../assets/addNoteBlack.svg";
+import { ReactComponent as SendMail } from "../../assets/SendEmailIcon.svg";
+import { ReactComponent as MoveToFolder } from "../../assets/MoveToFolder.svg";
+import { ReactComponent as PrintIcon } from "../../assets/Print.svg";
+import { ReactComponent as AddNoteGray } from "../../assets/addNote.svg";
 import { ReactComponent as DownloadIconUpdated } from "../../assets/downloadIconUpdated.svg";
 import { ReactComponent as DoubleIcon } from "../../assets/doubleIcon.svg";
-import { ReactComponent as ShareDiagonalIcon } from "../../assets/shareDiagonalIcon.svg";
+import { ReactComponent as ShareDiagonalIcon } from "../../assets/ShareIcon.svg";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import AutomateDataComponent from "../Automate/utils/automatesJson";
@@ -170,50 +170,11 @@ const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
   };
   const actions = [
     {
-      text: t("share"),
-      icon: ShareDiagonalIcon,
-      click: () => {
-        handleShare();
-      },
-    },
-    {
-      text: t("duplicate"),
-      icon: DoubleIcon,
-      click: async () => {
-        setShowSelectLocation(true);
-      },
-    },
-    {
-      text: t("sendMail"),
-      icon: SendMail,
-      click: () => {
-        setMailModal(true);
-      },
-    },
-    {
-      text: t("download"),
-      icon: DownloadIconUpdated,
-      click: () => {
-        const link = document.createElement("a");
-        link.href = documentoPDF;
-        link.download = "archivo.pdf";
-        link.click();
-      },
-    },
-    {
       text: t("addNote"),
       icon: AddNoteGray,
       click: () => {
         handleAddNote();
         setEditingNote(false);
-      },
-    },
-    {
-      text: t("moveFolder"),
-      icon: MoveToFolder,
-      type: "default",
-      click: () => {
-        setShowMovetoFolder(true);
       },
     },
     {
@@ -226,6 +187,49 @@ const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
         printWindow.onload = () => {
           printWindow.print();
         };
+      },
+    },
+    {
+      text: t("duplicate"),
+      icon: DoubleIcon,
+      click: async () => {
+        setShowSelectLocation(true);
+      },
+    },
+    {
+      text: t("download"),
+      icon: DownloadIconUpdated,
+      click: () => {
+        const link = document.createElement("a");
+        link.href = documentoPDF;
+        link.download = "archivo.pdf";
+        link.click();
+      },
+    },
+  
+    
+  
+    {
+      text: t("sendMail"),
+      icon: SendMail,
+      click: () => {
+        setMailModal(true);
+      },
+    },
+   
+    {
+      text: t("share"),
+      icon: ShareDiagonalIcon,
+      click: () => {
+        handleShare();
+      },
+    },
+    {
+      text: t("moveFolder"),
+      icon: MoveToFolder,
+      type: "default",
+      click: () => {
+        setShowMovetoFolder(true);
       },
     },
     {

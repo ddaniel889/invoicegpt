@@ -38,6 +38,14 @@ import DynamicTable from "../DynamicTable/DynamicTable";
 import { createVariable, getVariable } from "../../../../actions/user";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import NewBIll from "../NewBIll/NewBIll";
+import folderIcon from "../../assets/folderClosed.svg";
+import codeIcon from "../../assets/S3/codeIcon.svg";
+import fileIcon from "../../assets/S3/fileIcon.svg";
+
+import pdfIcon2 from "../../assets/pdfIcon2.svg";
+import imageIcon2 from "../../assets/imageIcon2.svg";
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+
 export default function InvoiceForm({
   handleAddNote,
   customStyles = {},
@@ -148,6 +156,47 @@ export default function InvoiceForm({
 
   const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]]);
 
+  const getFileIcon = (key) => {
+    if (key?.endsWith("/")) {
+      return folderIcon;
+    }
+
+    const extension = key?.split(".").pop().toLowerCase();
+
+    if (["svg", "gif"].includes(extension)) {
+      return imageIcon2;
+    }
+
+    if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
+      return imageIcon2;
+    }
+
+    if (["js", "css", "java"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["pdf", "PDF"].includes(extension)) {
+      return pdfIcon2;
+    }
+
+    if (["xml", "XML"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["html", "HTML"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["json", "JSON"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["png", "PNG"].includes(extension)) {
+      return imageIcon2;
+    }
+
+    return fileIcon;
+  };
 
   const [localIcon, setIcon] = useState(0);
 
@@ -373,8 +422,8 @@ export default function InvoiceForm({
         <header className={styles.header}>
           <div className={styles.titleWrapper}>
             <div className={styles.titleContent}>
-              <img src={imageIcon} alt="icon" />
-              <input
+              <img src={getFileIcon(selectedFile?.Key)} alt="icon" />
+              {/* <input
                 type="text"
                 ref={inputRef}
                 disabled={!editingName}
@@ -470,9 +519,111 @@ export default function InvoiceForm({
                     setEditingName(false);
                   }
                 }}
-              />
+              /> */}
+                <EditableInput
+                        nameInput={"title"}
+                        placeholderInput={
+                          selectedFile?.title || t("enterAName")
+                        }
+                        isEditing={editingName}
+                        value={selectedFile?.title}
+                        onBlur={async () => {
+                          const fullKey = selectedFile?.Key;
+        
+                          if (fullKey) {
+                            const lastSlashIndex = fullKey.lastIndexOf("/");
+        
+                            const basePath = fullKey.substring(0, lastSlashIndex + 1);
+                            const path = selectedFile?.Key;
+        
+                            let prefix;
+        
+                            const matchWithFile = path?.match(/^(.*?\/FILE-[^_]+_)/);
+                            if (matchWithFile) {
+                              prefix = matchWithFile[1];
+                            } else {
+                              prefix = path.substring(0, path.lastIndexOf("/"));
+                            }
+        
+        
+        
+        
+                            const userLocalStorage = localStorage.getItem("user");
+                            const parsedUser = userLocalStorage
+                              ? JSON.parse(userLocalStorage)
+                              : null;
+                            await dispatch(
+                              updateNameFileS3({
+                                newName: selectedFile?.title,
+                                path: prefix,
+                                oldKey: selectedFile?.Key,
+                              })
+                            );
+        
+                            await dispatch(
+                              getUserFiles({
+                                userId: user.id,
+                                token: parsedUser.accessToken,
+                              })
+                            ).unwrap();
+                          }
+                          setEditingName(false);
+                        }}
+                        onChange={(e) => {
+                          setSelectedFile((prev) => ({
+                            ...prev,
+                            title: e.target.value
+                          }))
+                        }}
+                        onClick={() =>
+                          setEditingName(!editingName)
+                        }
+                        onKeyDown={async (e) => {
+                          if (e.key === "Enter") {
+                            const fullKey = selectedFile?.Key;
+        
+                            if (fullKey) {
+                              const lastSlashIndex = fullKey.lastIndexOf("/");
+        
+                              const basePath = fullKey.substring(0, lastSlashIndex + 1);
+                              const path = selectedFile?.Key;
+        
+                              let prefix;
+        
+                              const matchWithFile = path?.match(/^(.*?\/FILE-[^_]+_)/);
+                              if (matchWithFile) {
+                                prefix = matchWithFile[1];
+                              } else {
+                                prefix = path.substring(0, path.lastIndexOf("/"));
+                              }
+        
+        
+                              const userLocalStorage = localStorage.getItem("user");
+                              const parsedUser = userLocalStorage
+                                ? JSON.parse(userLocalStorage)
+                                : null;
+                              await dispatch(
+                                updateNameFileS3({
+                                  newName: selectedFile.title,
+                                  path: prefix,
+                                  oldKey: selectedFile?.Key,
+                                })
+                              );
+                              await dispatch(
+                                getUserFiles({
+                                  userId: user.id,
+                                  token: parsedUser.accessToken,
+                                })
+                              ).unwrap();
+                            }
+                            setEditingName(false);
+                          }
+                        }}
+                        newFormat={true}
+                        showEditButton={true}
+                      ></EditableInput>
             </div>
-            <div className={styles.headerBillMobile}>
+            {/* <div className={styles.headerBillMobile}>
               <div className={styles.notesHeaderBillMobile}>
                 <button onClick={() => setEditingName((prev) => !prev)}>
                   {" "}
@@ -487,7 +638,7 @@ export default function InvoiceForm({
                   {t("addNote")}
                 </button>
               </div>
-            </div>
+            </div> */}
           </div>
           <div className={styles.dropdownContainer}>
             <div className={styles.dropdownsLeft}>
@@ -514,9 +665,9 @@ export default function InvoiceForm({
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
             </div>
-            <div>
+            {/* <div>
               <span>{formatAgoDate({ dateString: selectedDocument?.item?.Key, t })}</span>
-            </div>
+            </div> */}
           </div>
           {showVariableListModal && (
             <VariableListModal
@@ -533,7 +684,7 @@ export default function InvoiceForm({
               type={typeVariableModal}
             />
           )}
-          <div className={styles.addNote}>
+          {/* <div className={styles.addNote}>
             {createdNote && (
               <div className={`${styles.note} ${styles[noteColor]}`}>
                 <div className={styles.text}>
@@ -552,9 +703,9 @@ export default function InvoiceForm({
                 </div>
               </div>
             )}
-          </div>
+          </div> */}
 
-          {!showButtonFixed &&
+          {/* {!showButtonFixed &&
             <div className={styles.rowApprove}>
               <Button 
                 action={() => setBeforeApproveDocument(true)} 
@@ -570,10 +721,10 @@ export default function InvoiceForm({
               <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }} action={() => setShowEditingBill(true)}>
                 <Pencil />
               </Button>
-            </div>}
+            </div>} */}
 
 
-          <div className={styles.state}>
+          {/* <div className={styles.state}>
 
 
             <div>
@@ -615,7 +766,7 @@ export default function InvoiceForm({
               showThead={showThead}
               setWidthColumn={setWidthColumn}
               fatherWidth={'panelWidth'}
-            />}
+            />} */}
 
           {showStatesStripes && <ModalStatesDoc
             tableHeaders={tableHeaders}
@@ -625,13 +776,15 @@ export default function InvoiceForm({
             setShowStatesStripes={setShowStatesStripes}
             optionsName={optionsName} />}
 
-          <Button
+        {sectionSelected == 'details' && (
+            <Button
             type="white"
             headerStyle={{ color: "#8E8E93", width: "100%", height: "40px" }}
-            action={() => setSectionSelected(3)}
+            action={() => setSectionSelected('comments')}
           >
             <NewChatWithAgent className={styles.WindMagic} /> {t('talkWithAi')}
           </Button>
+        )}
         {hasChanges && (
           <Button
             // type="white"
@@ -644,22 +797,28 @@ export default function InvoiceForm({
         </header>
         <div className={styles.btnSectionsSelector}>
           <button
-            className={`${sectionSelected == 0 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(0)}
+            className={`${sectionSelected == 'details' ? styles.sectionSelect : ""}`}
+            onClick={() => setSectionSelected('details')}
           >
-            {t("infoBill")}
+            {t("details")}
           </button>
           <button
-            className={`${sectionSelected == 1 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(1)}
+            className={`${sectionSelected == 'infoActivity' ? styles.sectionSelect : ""}`}
+            onClick={() => setSectionSelected('infoActivity')}
           >
             {t("infoActivity")}
           </button>
           <button
-            className={`${sectionSelected == 2 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(2)}
+            className={`${sectionSelected == 'actions' ? styles.sectionSelect : ""}`}
+            onClick={() => setSectionSelected('actions')}
           >
             {t('actions')}
+          </button>
+          <button
+            className={`${sectionSelected == 'comments' ? styles.sectionSelect : ""}`}
+            onClick={() => setSectionSelected('comments')}
+          >
+            {t("comments")}
           </button>
         </div>
         {showSelectCurrencyPopup && (
@@ -674,7 +833,7 @@ export default function InvoiceForm({
             styleFixed={styleFixed}
           />
         )}
-        {sectionSelected == 0 ? (
+        {sectionSelected == 'details' ? (
           <InfoBill
             stateAsset={stateAsset}
             setStateAsset={setStateAsset}
@@ -684,12 +843,14 @@ export default function InvoiceForm({
             isNewBill={isNewBill}
             setStateDoc={setStateDoc}
           />
-        ) : sectionSelected == 1 ? (
+        ) : sectionSelected == 'infoActivity' ? (
           <InfoActivity />
-        ) : sectionSelected == 2 ? (
+        ) : sectionSelected == 'actions' ? (
           <ActionsPanel selectedFile={selectedFile} setShowSelectLocation={setShowSelectLocation}/>
-        ) : (
+        ) : sectionSelected == 'comments' ? (
           <TalkWithAi stateDoc={stateDoc} />
+        ) : (
+          <></>
         )}
       </div>
       {beforeApproveDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'

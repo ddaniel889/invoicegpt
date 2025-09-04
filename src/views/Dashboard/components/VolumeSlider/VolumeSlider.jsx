@@ -11,7 +11,6 @@ export const MinimalistVolumeSlider = ({ value = 0, onChange, disabled = false }
   }, [value]);
 
   const handleChange = (val) => {
-    if (disabled) return;
     setInternalValue(val);
     onChange?.(val);
   };
@@ -24,7 +23,7 @@ export const MinimalistVolumeSlider = ({ value = 0, onChange, disabled = false }
 
   return (
     <div className={styles.volumeSliderContainerMinimal}>
-      <div className={`${styles.sliderContainerMinimal} ${disabled ? styles.disabled : ''}`}>
+      <div className={`${styles.sliderContainerMinimal} `}>
         <div className={styles.sliderLineMinimal} />
         <div
           className={styles.sliderActiveLineMinimal}
@@ -44,7 +43,6 @@ export const MinimalistVolumeSlider = ({ value = 0, onChange, disabled = false }
           value={internalValue}
           onChange={(e) => handleChange(Number(e.target.value))}
           className={styles.nativeSliderMinimal}
-          disabled={disabled}
         />
       </div>
     </div>
