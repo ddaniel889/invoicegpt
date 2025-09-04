@@ -3,12 +3,12 @@
 <rect x="-0.5" y="0.5" width="16" height="15" rx="7.5" transform="matrix(-1 0 0 1 183.443 20.918)" fill="var(--_10a37f-background)" stroke="var(--f0-border)"/>
 <rect x="-0.5" y="0.5" width="16" height="15" rx="7.5" transform="matrix(-1 0 0 1 174.443 20.918)" fill="var(--_10a37f-background)" stroke="var(--f0-border)"/>
 <rect x="-0.5" y="0.5" width="16" height="15" rx="7.5" transform="matrix(-1 0 0 1 162.443 20.918)" fill="var(--_10a37f-background)" stroke="var(--f0-border)"/>
-<rect width="31.5375" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 43.1055 16.8926)" fill="#16C098" fill-opacity="0.51"/>
-<rect width="92.4121" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 103.98 32.877)" fill="#16C098" fill-opacity="0.51"/>
+<rect width="31.5375" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 43.1055 16.8926)" fill="var(--_16c09821-background)" fill-opacity="0.51"/>
+<rect width="92.4121" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 103.98 32.877)" fill="var(--_16c09821-background)" fill-opacity="0.51"/>
 <rect width="198.759" height="61.6081" rx="5.86743" transform="matrix(-1 0 0 1 202.4 82.6084)" fill="var(--f0-border)"/>
 <rect x="-0.5" y="0.5" width="16" height="15" rx="7.5" transform="matrix(-1 0 0 1 187.084 103.526)" fill="var(--_10a37f-background)" stroke="var(--f0-border)"/>
 <rect x="-0.5" y="0.5" width="16" height="15" rx="7.5" transform="matrix(-1 0 0 1 178.084 103.526)" fill="var(--_10a37f-background)" stroke="var(--f0-border)"/>
 <rect x="-0.5" y="0.5" width="16" height="15" rx="7.5" transform="matrix(-1 0 0 1 166.084 103.526)" fill="var(--_10a37f-background)" stroke="var(--f0-border)"/>
-<rect width="31.5375" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 46.3711 99.501)" fill="#16C098" fill-opacity="0.51"/>
-<rect width="92.4121" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 107.246 115.485)" fill="#16C098" fill-opacity="0.51"/>
+<rect width="31.5375" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 46.3711 99.501)" fill="var(--_16c09821-background)" fill-opacity="0.51"/>
+<rect width="92.4121" height="8.98451" rx="4.49226" transform="matrix(-1 0 0 1 107.246 115.485)" fill="var(--_16c09821-background)" fill-opacity="0.51"/>
 </svg>

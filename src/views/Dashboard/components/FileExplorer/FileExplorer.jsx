@@ -6,8 +6,11 @@ import codeIcon from "../../assets/S3/codeIcon.svg";
 import fileIcon from "../../assets/S3/fileIcon.svg";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
-import filterIcon from "../../assets/S3/filterIconBars.svg";
-import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
+import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
+import { ReactComponent as FilterIconGreen } from "../../assets/filtersIconBarGreen.svg";
+// import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
+
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
 import { MutatingDots } from "react-loader-spinner";
 import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
@@ -42,7 +45,7 @@ import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { deleteManyPDF, deletePDF, fetchMetadataPDF, handleFileUpdate, handleFileUpload, moveManyFileLocally } from "../../../../utils/pdfUtils";
 
 import { useTranslation } from "react-i18next";
-import { selectDocument,setGlobalSearch} from "../../../../slices/userSlices";
+import { selectDocument, setGlobalSearch } from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
 import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
@@ -57,10 +60,10 @@ export default function FileExplorer({
   setFileNameS3,
 }) {
   const { t } = useTranslation("PanelTemplate");
-  const { user,globalSearch } = useSelector((state) => state.user);
+  const { user, globalSearch } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading,fromHome } = useSelector((state) => state.scaleway);
+  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading, fromHome } = useSelector((state) => state.scaleway);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
@@ -78,14 +81,14 @@ export default function FileExplorer({
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
-  const [filtersCount,setFiltersCount] = useState(0)
+  const [filtersCount, setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const [onChangeColorLabel, SetonChangeColorLabel] = useState(false);
   // const [presetColors, setPresetColors] = useState([]);
-  const [showColorPicker,setShowColorPicker] = useState(false)
+  const [showColorPicker, setShowColorPicker] = useState(false)
   const [colorPk, setColor] = useState("");
   const [selectedFileKey, setSelectedFileKey] = useState(null);
-  
+
   const {
      presetColors,
      updatePresetColors: setPresetColors,
@@ -132,21 +135,21 @@ export default function FileExplorer({
 
   const handleContextMenuContainer = (e) => {
     e.preventDefault();
-      let x = e.clientX;
-      let y = e.clientY;
-      if (x + 200 > window.innerWidth) {
-        x = window.innerWidth - 200;
-      }
-      
-      if (y + 150 > window.innerHeight) {
-        y = window.innerHeight - 150;
-      }
-      
-      setContextMenu({
-        visible: true,
-        x: x,
-        y: y
-      });
+    let x = e.clientX;
+    let y = e.clientY;
+    if (x + 200 > window.innerWidth) {
+      x = window.innerWidth - 200;
+    }
+
+    if (y + 150 > window.innerHeight) {
+      y = window.innerHeight - 150;
+    }
+
+    setContextMenu({
+      visible: true,
+      x: x,
+      y: y
+    });
   };
   const [selectedColor, setSelectedColor] = useState("");
 
@@ -159,15 +162,15 @@ export default function FileExplorer({
   }, [colorPk]);
 
   const handleColorSelect = useCallback((color) => {
-      setSelectedColor(color);
-    }, []);
+    setSelectedColor(color);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (contextMenu.visible) {
-        if (event.target.closest('.context-menu') || 
-            event.target.closest(`.${styles.optionsPopup}`) ||
-            activePopup !== null) {
+        if (event.target.closest('.context-menu') ||
+          event.target.closest(`.${styles.optionsPopup}`) ||
+          activePopup !== null) {
           return;
         }
         closeContextMenu();
@@ -182,7 +185,7 @@ export default function FileExplorer({
 
     document.addEventListener('click', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
-    
+
     return () => {
       document.removeEventListener('click', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
@@ -199,7 +202,7 @@ export default function FileExplorer({
     if (currentPath) {
       const encodedPath = encodeURIComponent(currentPath);
       const trimmed = encodedPath.split("%2F").slice(1).join("%2F");
-      if(fromHome){
+      if (fromHome) {
         dispatch(setFromHome(false))
       }
       else if (trimmed && path !== trimmed) {
@@ -212,7 +215,7 @@ export default function FileExplorer({
 
       setTempPath(`${user?.selectedWorkspace}/${decodeURIComponent(path)}`);
       dispatch(setCurrentPath(`${user.selectedWorkspace}/${decodeURIComponent(path)}`));
-    }else{
+    } else {
       setTempPath(`${user?.selectedWorkspace}/`);
       dispatch(setCurrentPath(`${user?.selectedWorkspace}/`));
 
@@ -240,9 +243,9 @@ export default function FileExplorer({
   const [dropTarget, setDropTarget] = useState(null);
 
   const userLocalStorage = localStorage.getItem("user");
-    const parsedUser = userLocalStorage
-      ? JSON.parse(userLocalStorage)
-      : null;
+  const parsedUser = userLocalStorage
+    ? JSON.parse(userLocalStorage)
+    : null;
 
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
@@ -317,7 +320,7 @@ export default function FileExplorer({
     const folderName = folderSegments[folderSegments.length - 1];
     const targetFolderKey = `${destinationKey}${folderName}/`;
 
-    moveManyFileLocally({initialPath: sourceKey,destinationPath: destinationKey})
+    moveManyFileLocally({ initialPath: sourceKey, destinationPath: destinationKey })
 
     const updated = userFiles.map((item) => {
       if (item.Key.startsWith(sourceKey)) {
@@ -370,7 +373,7 @@ export default function FileExplorer({
 
     dispatchLocalMove(sourceKey, destinationKey, isFolder);
 
-   await  dispatch(
+    await dispatch(
       moveObject({
         sourceKey,
         destinationKey,
@@ -378,12 +381,12 @@ export default function FileExplorer({
       })
     );
 
-    if(!isFolder) handleFileUpdate({destinationKey, eTag:draggedItem.ETag.replace(/^"|"$/g, '')})
+    if (!isFolder) handleFileUpdate({ destinationKey, eTag: draggedItem.ETag.replace(/^"|"$/g, '') })
 
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                              dispatch(setFromHome(true))
-                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-                              dispatch(setFromHome(false))
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
 
     setDraggedItem(null);
     setDropTarget(null);
@@ -473,44 +476,44 @@ export default function FileExplorer({
 
   const getBackground = (key) => {
     if (key.endsWith("/")) {
-      return "#ADD8E6"; 
+      return "#ADD8E6";
     }
 
     const extension = key.split(".").pop().toLowerCase();
 
     if (["svg", "gif"].includes(extension)) {
-      return "#7FFFD4"; 
+      return "#7FFFD4";
     }
 
     if (["jpg", "jpeg"].includes(extension)) {
-      return "#90EE90"; 
+      return "#90EE90";
     }
 
     if (["js", "css", "java"].includes(extension)) {
-      return "#B0C4DE"; 
+      return "#B0C4DE";
     }
 
     if (["pdf"].includes(extension)) {
-      return "#FFB6C1"; 
+      return "#FFB6C1";
     }
 
     if (["xml"].includes(extension)) {
-      return "#DAA520"; 
+      return "#DAA520";
     }
 
     if (["html"].includes(extension)) {
-      return "#FFA07A"; 
+      return "#FFA07A";
     }
 
     if (["json"].includes(extension)) {
-      return "#D8BFD8"; 
+      return "#D8BFD8";
     }
 
     if (["png"].includes(extension)) {
-      return "#ADFF2F"; 
+      return "#ADFF2F";
     }
 
-    return "#D3D3D3"; 
+    return "#D3D3D3";
   };
 
   const renderBreadcrumbs = () => {
@@ -584,13 +587,13 @@ export default function FileExplorer({
   }, [selectedTags]);
 
 
-  
+
   useEffect(() => {
     const getFilesS3 = async () => {
       const userLocalStorage = localStorage.getItem("user");
       const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-     await dispatch(
-        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,filters: userFilters,currentPath })
+      await dispatch(
+        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, filters: userFilters, currentPath })
       );
     }
 
@@ -684,9 +687,9 @@ export default function FileExplorer({
       if (Array.isArray(filteredAssetIds)) {
         if (filteredAssetIds.length === 0) {
           if (userFilters && (userFilters?.selectedTags?.length > 0)) {
-            return false; 
+            return false;
           } else {
-            return true; 
+            return true;
           }
         }
         const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
@@ -752,8 +755,8 @@ export default function FileExplorer({
         const isFolderA = a.fileName;
         const isFolderB = b.fileName;
         return selectedOption["Orden Alfabético"] === "A-Z"
-        ?isFolderB.localeCompare(isFolderA)
-        :isFolderA.localeCompare(isFolderB)
+          ? isFolderB.localeCompare(isFolderA)
+          : isFolderA.localeCompare(isFolderB)
       });
     }
     let definitiveFiltered
@@ -811,15 +814,15 @@ export default function FileExplorer({
       if (pdfFiles.length > 0) {
         try {
           for (const file of pdfFiles) {
-            await handleFileUpload(file, ETag,"","","","",currentPath);
+            await handleFileUpload(file, ETag, "", "", "", "", currentPath);
           }
           const userLocalStorage = localStorage.getItem("user");
           const parsedUser = userLocalStorage
             ? JSON.parse(userLocalStorage)
             : null;
-      
+
           dispatch(setFromHome(true))
-          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
           dispatch(setFromHome(false))
 
         } catch (error) {
@@ -864,13 +867,13 @@ export default function FileExplorer({
       });
 
 
-      const fn = async () => {
-        const metadata = await fetchMetadataPDF(item?.ETag?.replace(/^"|"$/g, ''));
+    const fn = async () => {
+      const metadata = await fetchMetadataPDF(item?.ETag?.replace(/^"|"$/g, ''));
 
-        if(item.Key.endsWith("/"))  deleteManyPDF(item.Key)
-          else deletePDF(metadata?._id)
-      }
-      fn()
+      if (item.Key.endsWith("/")) deleteManyPDF(item.Key)
+      else deletePDF(metadata?._id)
+    }
+    fn()
 
 
 
@@ -920,7 +923,7 @@ export default function FileExplorer({
         userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
-        newText:t('new')
+        newText: t('new')
       })
     );
 
@@ -929,9 +932,9 @@ export default function FileExplorer({
       ? JSON.parse(userLocalStorage)
       : null;
 
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
     dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
     dispatch(setFromHome(false))
   };
   function removeItemLocally(userFiles, item) {
@@ -1011,13 +1014,13 @@ export default function FileExplorer({
       (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
       (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
 
-const getDocumentsBackground = () => {
+  const getDocumentsBackground = () => {
 
-}
+  }
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
-const [customColors, setCustomColors] = useState({}); // key: color
+  const [customColors, setCustomColors] = useState({}); // key: color
   const inputRefs = useRef({});
 
   useEffect(() => {
@@ -1078,39 +1081,39 @@ useEffect(() => {
   fetchCouchDocs();
 }, [userFiles]);
 
-  const iconToUserFiles = (key,ETag,isFolder) => {
+  const iconToUserFiles = (key, ETag, isFolder) => {
     let matchedDoc = null;
 
-  if (isFolder) {
-    matchedDoc = bgDocuments.find(doc => doc.path === key);
-  } else {
-    matchedDoc = bgDocuments.find(doc => doc.ETag === ETag);
-  }
+    if (isFolder) {
+      matchedDoc = bgDocuments.find(doc => doc.path === key);
+    } else {
+      matchedDoc = bgDocuments.find(doc => doc.ETag === ETag);
+    }
 
-  const customBgColor = matchedDoc?.bgColor;
+    const customBgColor = matchedDoc?.bgColor;
 
-  const color = customBgColor || getBackground(key); // Usa el color personalizado o el por defecto
+    const color = customBgColor || getBackground(key); // Usa el color personalizado o el por defecto
 
-  return (
-    <>
-      <div
-        style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
-        className={styles.loadingImage}
-      />
-      <div 
-        style={{ background: color }} 
-        className={styles.backGroundImg}
-      >
-        <img
-          src={getFileIcon(key)}
-          className={`${styles.iconImages} ${key.split('/').pop() === "" ? styles.iconClosed : ""}`}
-          onLoad={() => setIconSkeleton(true)}
-          alt="file-icon"
+    return (
+      <>
+        <div
+          style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
+          className={styles.loadingImage}
         />
-      </div>
-    </>
-  );
-};
+        <div
+          style={{ background: color }}
+          className={styles.backGroundImg}
+        >
+          <img
+            src={getFileIcon(key)}
+            className={`${styles.iconImages} ${key.split('/').pop() === "" ? styles.iconClosed : ""}`}
+            onLoad={() => setIconSkeleton(true)}
+            alt="file-icon"
+          />
+        </div>
+      </>
+    );
+  };
 
   return (
     <>
@@ -1150,32 +1153,40 @@ useEffect(() => {
                   <div className={styles.noFilesContainerMessage}>
                     <h4>{t("noResultsFound")}</h4>
                     <h4>{t("toAddDocumentDragHere")}</h4>
-                    <div className={styles.searchContainer} style={{ 
-                        position: 'absolute', 
-                        bottom: '10px', 
-                        right: '10px', 
-                        justifyContent: "end" 
-                      }}>
-                    <div onClick={() => setIsFilterOpen(true)}>
-                      {userFilters &&
-                      Object.keys(userFilters).length > 0 &&
-                      hasActiveFilters ? (
-                        <img
-                          src={filterIconGreen}
-                          alt="filterIcon"
-                          className={styles.searchContainerIcon}
-                          style={{ width: "auto", height: "auto" }}
-                        />
-                      ) : (
-                        <img
-                          src={filterIcon}
-                          alt="filterIcon"
-                          className={styles.searchContainerIcon}
-                          style={{ width: "auto", height: "auto" }}
-                        />
-                      )}
+                    <div className={styles.searchContainer} style={{
+                      position: 'absolute',
+                      bottom: '20px',
+                      right: '20px',
+                      justifyContent: "end"
+                    }}>
+                      <HelpPopup helpId="2-3">
+                      <div onClick={() => setIsFilterOpen(true)}>
+                        {userFilters &&
+                          Object.keys(userFilters).length > 0 &&
+                          hasActiveFilters ? (
+                            <div className={styles.searchContainerIcon}>
+                              <FilterIconGreen />
+                              {/* <img
+                                src={filterIconGreen}
+                                alt="filterIcon"
+                                className={styles.searchContainerIcon}
+                                style={{ width: "auto", height: "auto" }}
+                              /> */}
+                            </div>
+                        ) : (
+                          <div className={styles.searchContainerIcon}>
+                            <FilterIcon />
+                            {/* <img
+                            src={filterIcon}
+                            alt="filterIcon"
+                            className={styles.searchContainerIcon}
+                            style={{ width: "auto", height: "auto" }}
+                          /> */}
+                          </div>
+                        )}
+                      </div>
+                      </HelpPopup>
                     </div>
-                  </div>
                   </div>
                 )) ||
               (userFiles?.length === 0 && (
@@ -1247,7 +1258,7 @@ useEffect(() => {
                           }
                         }}
                       >
-                        {iconToUserFiles(item.Key,item?.ETag?.replace(/"/g, ""), item?.isFolder)}
+                        {iconToUserFiles(item.Key, item?.ETag?.replace(/"/g, ""), item?.isFolder)}
                         {renameFolder == item.Key ? (
                           <input
                             ref={(el) => {
@@ -1276,11 +1287,11 @@ useEffect(() => {
                                     newFolder,
                                   })
                                 );
-                                
-                      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-    dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-    dispatch(setFromHome(false))
+
+                                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                                dispatch(setFromHome(true))
+                                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                                dispatch(setFromHome(false))
 
 
                               }
@@ -1296,7 +1307,7 @@ useEffect(() => {
 
                               setRenameFolder(null);
 
-                             await  dispatch(
+                              await dispatch(
                                 updateNameFolderS3({
                                   userId,
                                   oldFolder,
@@ -1304,22 +1315,23 @@ useEffect(() => {
                                 })
                               );
 
-                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-    dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
-    dispatch(setFromHome(false))
+                              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
                             }}
                           />
                         ) : (
-                          <span  className={styles.itemText}>
-                            {truncateActive === index ? <TruncatedText style={{ width: "100%" }} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
+                          <span className={styles.itemText}>
+                            {truncateActive === index ? <TruncatedText style={{ width: "s0%" }} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
                           </span>
                         )}
                         <button
                           ref={(el) => (optionsButtonRefs.current[index] = el)}
                           className={styles.moreButton}
                           aria-label="More options"
-                          onClick={(e) => {handleOptionsClick(index, e)
+                          onClick={(e) => {
+                            handleOptionsClick(index, e)
                             dispatch(setGlobalSearch(""))
                           }}
                         >
@@ -1327,7 +1339,7 @@ useEffect(() => {
                             <div
                               className={styles.shadowContainerHorizontal}
                             ></div>
-                            <img className={styles.rotate}  src={horizontalDots} alt="horizontalDots" />{" "}
+                            <img className={styles.rotate} src={horizontalDots} alt="horizontalDots" />{" "}
                           </div>
                         </button>
                       </div>
@@ -1336,10 +1348,10 @@ useEffect(() => {
                           <FolderOptionsPopup
                             parentRef={optionsButtonRefs.current[index]}
                             onClose={() => setActivePopup(null)}
-                              onChangeColor={() => {
-                                    SetonChangeColorLabel(true);
-                                    setSelectedFileKey(item); 
-                                  }}
+                            onChangeColor={() => {
+                              SetonChangeColorLabel(true);
+                              setSelectedFileKey(item);
+                            }}
                             onRename={() => {
                               setRenameFolder(item.Key);
                               setTempFileNames((prev) => ({
@@ -1382,9 +1394,9 @@ useEffect(() => {
                             }}
                             onClose={() => setActivePopup(null)}
                             onChangeColor={() => {
-                                    SetonChangeColorLabel(true);
-                                    setSelectedFileKey(item); 
-                                  }}
+                              SetonChangeColorLabel(true);
+                              setSelectedFileKey(item);
+                            }}
                             style={{
                               position: "fixed",
                               top: `${popupPosition.top}px`,
@@ -1393,20 +1405,20 @@ useEffect(() => {
                             }}
                           />
                         ))}
-                        {onChangeColorLabel && selectedFileKey && (
-                            <ColorPicker
-                            selectedFileKey={selectedFileKey.Key}
-                              setShowColorPicker={() => SetonChangeColorLabel(null)}
-                              color={customColors[selectedFileKey?.Key] || getBackground(selectedFileKey?.Key)}
-                              setColor={ async (newColor) => {
-                              await dispatch(updateDocBGColorAction({bgColor:newColor,etag:selectedFileKey?.ETag?.replace(/^"|"$/g, '') || selectedFileKey?.Key}))
-                              getBGDocs()
-                                SetonChangeColorLabel(null);
-                              }}
-                              presetColors={presetColors}
-                              setPresetColors={setPresetColors}
-                            />
-                          )}
+                      {onChangeColorLabel && selectedFileKey && (
+                        <ColorPicker
+                          selectedFileKey={selectedFileKey.Key}
+                          setShowColorPicker={() => SetonChangeColorLabel(null)}
+                          color={customColors[selectedFileKey?.Key] || getBackground(selectedFileKey?.Key)}
+                          setColor={async (newColor) => {
+                            await dispatch(updateDocBGColorAction({ bgColor: newColor, etag: selectedFileKey?.ETag?.replace(/^"|"$/g, '') || selectedFileKey?.Key }))
+                            getBGDocs()
+                            SetonChangeColorLabel(null);
+                          }}
+                          presetColors={presetColors}
+                          setPresetColors={setPresetColors}
+                        />
+                      )}
                     </div>
                   );
 
@@ -1426,66 +1438,74 @@ useEffect(() => {
                 />
               </div>
             )}
-          <div className={styles.searchContainer} style={{ 
-                        position: 'absolute', 
-                        bottom: '10px', 
-                        right: '10px', 
-                        justifyContent: "end" 
-                      }}>
-                    <div onClick={() => setIsFilterOpen(true)}>
-                      {userFilters &&
-                      Object.keys(userFilters).length > 0 &&
-                      hasActiveFilters ? (
-                        <img
-                          src={filterIconGreen}
-                          alt="filterIcon"
-                          className={styles.searchContainerIcon}
-                          style={{ width: "auto", height: "auto" }}
-                        />
-                      ) : (
-                        <img
-                          src={filterIcon}
-                          alt="filterIcon"
-                          className={styles.searchContainerIcon}
-                          style={{ width: "auto", height: "auto" }}
-                        />
-                      )}
-                    </div>
+            <div className={styles.searchContainer} style={{
+              position: 'absolute',
+              bottom: '20px',
+              right: '20px',
+              justifyContent: "end"
+            }}>
+              <HelpPopup helpId="2-3">
+              <div onClick={() => setIsFilterOpen(true)}>
+                {userFilters &&
+                  Object.keys(userFilters).length > 0 &&
+                  hasActiveFilters ? (
+                  <div className={styles.searchContainerIcon}>
+                    <FilterIconGreen />
+                    {/* <img
+                            src={filterIconGreen}
+                            alt="filterIcon"
+                            className={styles.searchContainerIcon}
+                            style={{ width: "auto", height: "auto" }}
+                          /> */}
                   </div>
+                ) : (
+                  <div className={styles.searchContainerIcon}>
+                    <FilterIcon />
+                    {/* <img
+                            src={filterIcon}
+                            alt="filterIcon"
+                            className={styles.searchContainerIcon}
+                            style={{ width: "auto", height: "auto" }}
+                          /> */}
+                  </div>
+                )}
+              </div>
+              </HelpPopup>
+            </div>
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
-            <div className={styles.bottomMenuContainer}  style={{
+            <div className={styles.bottomMenuContainer} style={{
               width: `${leftWidth}px`,
               display: isOpen ? "block" : "none",
             }}>
-            <div
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseUpOrLeave}
-              onMouseUp={handleMouseUpOrLeave}
-              ref={breadCrumbsRef}
-              className={styles.bottomMenu}
-            >
               <div
-                className={styles.houseContainer}
-                onClick={() => {
-                  navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
-                  dispatch(setGlobalSearch("")) 
-                }}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseUpOrLeave}
+                onMouseUp={handleMouseUpOrLeave}
+                ref={breadCrumbsRef}
+                className={styles.bottomMenu}
               >
-                <HouseIcon
+                <div
+                  className={styles.houseContainer}
                   onClick={() => {
                     navigate("/admin/panel/");
                     dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
                     dispatch(setGlobalSearch(""))
                   }}
-                  className={`${styles.icon} ${styles.house}`}
-                />
-              </div>
+                >
+                  <HouseIcon
+                    onClick={() => {
+                      navigate("/admin/panel/");
+                      dispatch(setCurrentPath(user?.selectedWorkspace + "/"));
+                      dispatch(setGlobalSearch(""))
+                    }}
+                    className={`${styles.icon} ${styles.house}`}
+                  />
+                </div>
 
-              {renderBreadcrumbs()}
-            </div>
+                {renderBreadcrumbs()}
+              </div>
             </div>
           )}
         </div>
@@ -1520,7 +1540,7 @@ useEffect(() => {
             father={'fileExplorer'}
           />
         )}
-        
+
 
         {showDeleteChatsAgents && (
           <DeleteChatAgents
@@ -1533,7 +1553,7 @@ useEffect(() => {
 
               if (match && match[1]) {
                 const cleanId = match[1];
-                deletePDF(cleanId); 
+                deletePDF(cleanId);
               } else {
                 console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
               }
@@ -1562,15 +1582,15 @@ useEffect(() => {
               onClick={async () => {
                 closeContextMenu();
                 await dispatch(emptyFolder({ key: currentPath }));
-                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,userFilters,currentPath })).unwrap();
+                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, userFilters, currentPath })).unwrap();
               }}
             >
               {t('emptyFolder')}
             </button>
-        
+
           </div>
         )}
-        
+
       </div>
     </>
   );

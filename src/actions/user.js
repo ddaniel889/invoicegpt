@@ -1018,6 +1018,7 @@ export const deleteUpgradeNote = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
+      console.log('id-delete-upgrade note', id);
       const response = await apiBackend.post(`/user/deleteUpgradeNote`, {
         id,
         lan
@@ -1026,6 +1027,7 @@ export const deleteUpgradeNote = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
+      console.log('response-delete-upgrade note', response);
       return response.data;
 
     } catch (error) {

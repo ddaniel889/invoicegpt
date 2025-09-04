@@ -19,7 +19,7 @@ const wrapFirstWordInSpan = (text) => {
     </>
   );
 };
-const Packs = () => {
+const Packs = ({primaryColor}) => {
   const { t } = useTranslation("Landing");
 
   const steps = [
@@ -44,7 +44,7 @@ const Packs = () => {
       step: t("step3"),
       title:t('saves80Times'),
       description: <>
-      {t('your100AutomatedProccess')} {' '}<span className={styles.greenWordDescription}>{t('talkToHim')}</span>
+      {t('your100AutomatedProccess')} {' '}<span style={{color:primaryColor}} className={styles.greenWordDescription}>{t('talkToHim')}</span>
       </>,
     },
   ];
@@ -59,12 +59,12 @@ const Packs = () => {
               <h2>{t("packsTitle")}</h2>
               <h3>{t("helpYou")}</h3>
             </div>
-            <div className={styles.stepsContent}>
+            <div className={styles.stepsContent} >
               {steps.map((step, index) => (
                 <div key={index} className={styles.card}>
-          <div className={styles.iconContainer}>{step.icon}</div>
+          <div className={styles.iconContainer} style={{backgroundColor:primaryColor}}>{step.icon}</div>
 
-                  <p className={styles.step}>{step.step}</p>
+                  <p className={styles.step} style={{color:primaryColor}}>{step.step}</p>
                   <h4 className={styles.title}>{wrapFirstWordInSpan(step.title)}</h4>
                   <SubtitleTemplate text={step.description} />
                 </div>
@@ -89,13 +89,13 @@ const Packs = () => {
               text={<>
               {t('we')} {' '} <span>{t('adapt')}</span>{' '} {t('toAnySituation')} {' '} <span>{t('sector')}</span> <br /> {' '} {t('thanksToOur')} {' '} <span>{t('synchronization')}</span> {' '} {t('withThirdPartyPlatforms')}, {' '} <span>{t('weComplement')}</span> {' '} {t('yourCurrentInfrastructure')} {' '} <span>{t('efficient')}</span> {' '} {t('creatingA')} {' '} <span>{t('privateEnviroment')}</span> {' '} {t('forYourBusiness')}
               </>}
-              stylesProp={{ padding: "0 20px" }}
+              stylesProp={{ padding: "0 20px"}}
             />
         </div>
-          <FlowSection />
+          <FlowSection primaryColor={primaryColor}/>
         </div>
       </section>
-      <Reviews />
+      <Reviews primaryColor={primaryColor}/>
     </div>
   );
 };

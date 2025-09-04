@@ -18,6 +18,8 @@ import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 const Device = ({
 
 }) => {
+    const [lastSignIn, setLastSignIn] = useState('');
+    const [sesiones, setSesiones] = useState([]); 
 
     const dispatch = useDispatch();
 
@@ -122,11 +124,11 @@ const Device = ({
                         return 'Unknown';
                     })(),
                     browser: (() => {
-                        if (/Chrome/i.test(userAgent)) return 'Chrome';
                         if (/Firefox/i.test(userAgent)) return 'Firefox';
                         if (/Safari/i.test(userAgent)) return 'Safari';
                         if (/Edge/i.test(userAgent)) return 'Edge';
                         if (/Opera|OPR/i.test(userAgent)) return 'Opera';
+                        if (/Chrome/i.test(userAgent)) return 'Chrome';
                         return 'Unknown';
                     })()
                 };
@@ -178,7 +180,23 @@ const Device = ({
         }
     }
 
-    return (
+  useEffect(() => {
+        const fecha = new Date();
+        const fechaFormateada = fecha.toLocaleDateString('es-ES', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        const horaFormateada = fecha.toLocaleTimeString('es-ES', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        const fechaCompleta = `${fechaFormateada}, ${horaFormateada}`;
+        setLastSignIn(fechaCompleta);
+    }, []); 
+
+    return (  
         <div className={styles.container}>
 
             <div className={styles.panel}>
@@ -187,14 +205,15 @@ const Device = ({
                         Last sign in
                     </b>
                     <p>
-                        today at 18:34, Safary 198.123.23.23
+                        {lastSignIn}, Safary 198.123.23.23
                     </p>
                 </div>
                 <div className={styles.totalActiveSessions}>
                     <div className={styles.totalActiveSessionsTitle}>
                         Total active sessions
                         <div className={styles.totalActiveSessionsCount}>
-                            (2)
+                            { 
+                            loading ? 'Cargando...' : `(${sesiones.length.toString()})` }
                             <IconArrowDown />
                         </div>
                     </div>
@@ -252,13 +271,6 @@ const Device = ({
                 </div>
             </div>
 
-
-
-            <button onClick={() => handleAddSubscription()}>
-                Add suscription
-            </button>
-
-            &&&&&&&&&&&&&&&&&&
             {devices.map((device, index) => (
                 <div key={index}>
                     <h2>{device?.deviceInfo?.type}</h2>
@@ -305,6 +317,5 @@ const Device = ({
         </div>
     );
 }
-
 
 export default Device;

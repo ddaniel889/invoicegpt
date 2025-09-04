@@ -9,6 +9,7 @@ import { ReactComponent as NewChatIconGreen } from "../../assets/newChatIconGree
 import { v4 as uuidv4 } from "uuid";
 import apiBackend from "@src/apiBackend.js";
 
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
 import {
   fetchByMenu,
@@ -653,7 +654,7 @@ const ChatExplorer = ({
                           alt="horizontalDots"
                           className={`${styles.verticalDots}`}
                         />
-                        <div className={styles.shadowContainer} ></div>
+                        {/* <div className={styles.shadowContainer} ></div> */}
                       </div>
                     </button>
                   </div>
@@ -774,7 +775,7 @@ const ChatExplorer = ({
 
                                     <div className={styles.dotsWrapperHoverHorizontal}>
                                       <img src={horizontalDots} alt="horizontalDots" />
-                                      <div className={styles.shadowContainerHorizontal} ></div>
+                                      {/* <div className={styles.shadowContainerHorizontal} ></div> */}
                                     </div>
 
                                     {" "}
@@ -845,7 +846,7 @@ const ChatExplorer = ({
                           >
                             <div className={styles.dotsWrapperHoverHorizontal}>
                               <img src={horizontalDots} alt="options" />
-                              <div className={styles.shadowContainerHorizontal} ></div>
+                              {/* <div className={styles.shadowContainerHorizontal} ></div> */}
                             </div>
                           </button>
                         </div>
@@ -923,7 +924,7 @@ const ChatExplorer = ({
                           >
                             <div className={styles.dotsWrapperHoverHorizontal}>
                               <img src={horizontalDots} alt="options" />
-                              <div className={styles.shadowContainerHorizontal} ></div>
+                              {/* <div className={styles.shadowContainerHorizontal} ></div> */}
                             </div>
                           </button>
                         </div>
@@ -1217,6 +1218,7 @@ const ChatExplorer = ({
           }}
         >
 
+          <HelpPopup helpId="2-24">
           <button
             className={styles.communiti}
             onClick={(e) => {
@@ -1232,6 +1234,7 @@ const ChatExplorer = ({
             }
             <div>{selectedAgent ? t('newChat') : t('newAgent')}</div>
           </button>
+          </HelpPopup>
           <button
             onClick={(e) => {
               e.stopPropagation()

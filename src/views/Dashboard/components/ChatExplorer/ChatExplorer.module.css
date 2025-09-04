@@ -308,19 +308,19 @@
 
 .chatMenuSettings {
     display: none;
-    position: absolute;
-    top: 20px;
-    right: 0px;
+    /* position: absolute; */
+    /* top: 20px; */
+    /* right: 0px; */
 
     button {
         background-color: transparent;
         outline: none;
         border: none;
         cursor: pointer;
-        position: absolute;
-        top: 50%;
-        right: 5px;
-        transform: translateY(-50%);
+        /* position: absolute; */
+        /* top: 50%; */
+        /* right: 5px; */
+        /* transform: translateY(-50%); */
     }
 
     .verticalDots {
@@ -336,7 +336,7 @@
 
 
 
-.shadowContainer {
+/* .shadowContainer {
     background-color: var(--_00000033-background);
     transition: all 300ms;
     margin-left: 6px;
@@ -350,10 +350,9 @@
     border-radius: 4px;
     top: 50%;
     left: 50%;
-    /* border-radius: 4px; */
     transform: translate(-50%, -50%);
     opacity: 0;
-}
+} */
 
 
 
@@ -563,13 +562,13 @@
 
 .dotsWrapperHoverHorizontal {}
 
-.dotsWrapperHoverHorizontal:hover {
+/* .dotsWrapperHoverHorizontal:hover {
     .shadowContainerHorizontal {
         opacity: 1;
     }
-}
+} */
 
-
+/* 
 .shadowContainerHorizontal {
     background-color: var(--_00000033-background);
     transition: all 300ms;
@@ -586,7 +585,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     opacity: 0;
-}
+} */
 
 
 

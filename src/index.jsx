@@ -304,8 +304,8 @@ const Layout = () => {
                   <Route path="/go/:id" element={<LandingPage />} />
                   <Route path="/contact" element={<ContactForm />} />
                   <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
                   <Route path="/upgrade" element={<UpgradePage />} />
+                  <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
                   <Route path="/help/:categoryId" element={<HelpPage />} />
                   <Route path="/help" element={<HelpPage />} />
                   <Route path="/terms" element={<Terms />} />
