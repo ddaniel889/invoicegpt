@@ -26,12 +26,12 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
   const [showVariables, setShowVariables] = useState([]);
   const [selectedVariables, setSelectedVariables] = useState([]);
 
+
   const [localVariables, setLocalVariables] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
   const allVariables = [...showVariables, ...localVariables];
 
-console.log('selectedVariables', selectedVariables)
 
   const handleAddTax = () => {
     if (title.trim() === "") return;
@@ -84,15 +84,21 @@ console.log('selectedVariables', selectedVariables)
         return newSet;
       });
     } else {
+      if(type === 'typeOfAsset') {
+        const updatedVariables = allVariables.filter((v) => v._id !== variable._id);
+        setConfiguration(updatedVariables)
+      }else{
       await dispatch(deleteVariable({ variableId: variable._id }));
       dispatch(getVariable({ type }));
+      }
     }
   };
 
   const handleSave = async () => {
 
     if(type === 'typeOfAsset') {
-      setConfiguration(selectedVariables)
+
+      setConfiguration(allVariables)
       
       setShowVariableModal(false);
       return;
@@ -148,11 +154,16 @@ console.log('selectedVariables', selectedVariables)
   }, [dispatch, type]);
 
   useEffect(() => {
+
+    if(type === 'typeOfAsset' && variables?.data[0]?.typesOfAssets) {
+      setShowVariables(variables?.data[0]?.typesOfAssets)
+    }else{
     const backendVars = Array.isArray(variables.data) ? variables.data : [];
     setShowVariables(backendVars);
 
     const preSelected = backendVars.filter((v) => v.selected).map((v) => v._id);
     setSelectedIds(new Set(preSelected));
+  }
   }, [variables]);
 
 
@@ -280,7 +291,9 @@ console.log('selectedVariables', selectedVariables)
                       </div>
                     </div>
                     <DeleteButton
-                      action={() => handleDeleteVariable(variable)}
+                      action={() => {
+                        console.log('entra en el action de deleteButton')
+                        handleDeleteVariable(variable)}}
                     />
                   </label>
                 ))}

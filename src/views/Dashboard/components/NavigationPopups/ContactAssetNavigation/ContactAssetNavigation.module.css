@@ -514,6 +514,7 @@ display: flex;
 }
 
 .contentParameterItemContainer{
+  position: relative;
   background-color: #f5f5f5;
   display: flex;
   justify-content: space-between;
@@ -565,4 +566,15 @@ display: flex;
   color: #E7000B;
   font-size: 12px;
   padding: 0px 10px;
+}
+
+.tooltipContainer{
+  position: relative !important;
+}
+
+.tooltip{
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
 }

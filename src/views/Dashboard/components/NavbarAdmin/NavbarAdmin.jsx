@@ -551,7 +551,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       openModalAutomate(true)
     }
   }, [showAutomation])
-
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
@@ -786,6 +785,7 @@ useEffect(() => {
     updatePresetColors: setPresetColors,
     secondaryColor,
   } = useColors();
+
 
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");

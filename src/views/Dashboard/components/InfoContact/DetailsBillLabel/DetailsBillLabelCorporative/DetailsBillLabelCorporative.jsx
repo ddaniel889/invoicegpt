@@ -133,7 +133,7 @@ const DetailsBillLabelCorporative = ({
                       {bill?._id == selectedBill?._id && (
                         <BlackCheckboxIcon/>
                       )}
-                        <span> {bill.email || t("address")},</span>
+                        <span> {bill.address || t("address")},</span>
                         <span> {bill.population || t("population")},</span>
                         <span> {bill.province || t("province")},</span>
                         <span>{bill.zipCode || t("zipCode")},</span>

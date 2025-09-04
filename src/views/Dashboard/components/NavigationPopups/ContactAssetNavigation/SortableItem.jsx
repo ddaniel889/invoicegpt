@@ -40,6 +40,10 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
+import LocationTooltip from "../../../../../components/type/LocationTooltip";
+import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
+import WebTooltip from "../../../../../components/type/WebTooltip";
+import EmailTooltip from "../../../../../components/type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 const SortableItem = ({ parameter,
@@ -69,6 +73,7 @@ const SortableItem = ({ parameter,
   addParameter = null,
   setCurrentParameter = null,
   data = null,
+  setCurrentLocalParameter = null,
   canEdit ,
   canDelete
 }) => {
@@ -81,11 +86,12 @@ const SortableItem = ({ parameter,
     transition,
 
   } = useSortable({ id: parameter.id || parameter._id });
-
+  
   const [t] = useTranslation("Contacts");
   const [isEditing, setIsEditing] = useState(false);
   const [parameterName, setParameterName] = useState(parameter.name);
   const [parameterSubName, setParameterSubName] = useState(parameter.subName);
+  const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const firstInputRef = useRef(null);
   useEffect(() => {
     if (isEditing && firstInputRef.current) {
@@ -222,7 +228,7 @@ const SortableItem = ({ parameter,
     return (
 
       <li
-        className={type === "popup" && styles.displayList}
+        className={`${type === "popup" && styles.displayList} ${styles.tooltipContainer}`}
         ref={setNodeRef}
         style={style}
         onClick={handleClick}
@@ -238,6 +244,17 @@ const SortableItem = ({ parameter,
         <div className={styles.contentParameterItemContainer}>
           <div
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
+            // onMouseMove={(e) => {
+            //   e.stopPropagation()
+            //   console.log("parameter", parameter.type)
+            //   setShowVariableTooltip(parameter.type)
+            // }}
+            onMouseEnter={() => {
+              setShowVariableTooltip(parameter.type)
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}
           >
             {parameter.code && canEdit && (
               <GrabIcon
@@ -325,7 +342,7 @@ const SortableItem = ({ parameter,
                 e.stopPropagation();
                 if (parameter.hasOwnProperty("category")) {
                   addParameter();
-                  setCurrentParameter({ ...parameter, rowId: data._id });
+                 setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
                 }
                 else {
                   if (!isEditing) {
@@ -381,6 +398,33 @@ const SortableItem = ({ parameter,
             </button>}
           </div>
         </div>
+        { showVariableTooltip &&
+         showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip 
+        data={parameter.infoBill} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
+
+        {showVariableTooltip &&
+         showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip 
+        data={parameter.phone} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
+
+        {showVariableTooltip &&
+         showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip 
+        data={parameter.url} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
+
+        {showVariableTooltip &&
+         showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip 
+        data={parameter.email} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
       </li>
     );
   }
