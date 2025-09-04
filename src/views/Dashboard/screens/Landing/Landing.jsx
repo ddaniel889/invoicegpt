@@ -28,7 +28,6 @@ import { ReactComponent as ReciboGptIcon } from "../../assets/ReciboGPT.svg";
 import { ReactComponent as HogarGptIcon } from "../../assets/HogarGPT.svg";
 import { ReactComponent as FinanzasGptIcon } from "../../assets/FinanzasGPT.svg";
 import { ReactComponent as ConfigurationIcon } from "../../assets/ConfigurationSolutionsIcon.svg";
-import { ReactComponent as StarPlusIcon } from "../../assets/starPlus.svg";
 
 const Landing = () => {
   const params = useParams();

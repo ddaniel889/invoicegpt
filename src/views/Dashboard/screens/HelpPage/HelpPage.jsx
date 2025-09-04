@@ -70,8 +70,6 @@ const HelpPage = () => {
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
-    console.log("CATEGORY", category);
-
     setSelectedCategory(category);
     navigate(`/help/${category}`);
   }
@@ -152,6 +150,9 @@ const HelpPage = () => {
         behavior: "smooth",
       });
     }
+    setTimeout(() => {
+      setActiveScroll(true);
+    }, 1000)
   };
   const categories = [
     {
@@ -334,124 +335,13 @@ const HelpPage = () => {
     })
     .filter(Boolean);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
+  const [activeScroll, setActiveScroll] = useState(true);
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
 
  const currentCategory = categories.find(cat => cat.id === selectedCategory);
   
-const getCategoryComponent = () => {
-  if (!selectedCategory) {
-    return <p>{t("categoryNotFound")}</p>;
-  }
-  switch (selectedCategory) {
-    case 'firstSteeps':
-      return (
-        <FirstSteeps
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'yourAccount':
-      return (
-        <YourAccount
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'tables':
-      return (
-        <Table
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'automatize':
-      return (
-        <DocumentManagement
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'agents':
-      return (
-        <ContactManagement
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'docs':
-      return (
-        <AssetManagement
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'activity':
-      return (
-        <Transactions
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'comunity':
-      return (
-        <ControlPanel
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'security':
-      return (
-        <Security
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    case 'subscription':
-      return (
-        <Subscription
-          setSelectedCategory={setSelectedCategory}
-          setSelectedSubCategory={selectedSubCategory}
-          articles={articles}
-          registerSectionRef={registerRef}
-        />
-      );
-
-    default:
-      return <p>{t("categoryNotFound")}</p>;
-  }
-};
-useEffect(() => {
-  console.log('[HelpPage] activeSection actualizado:', activeSection);
-}, [activeSection]);
 const articleIds = useMemo(() => {
     return currentCategory?.articles.map(a => a.id) || [];
   }, [currentCategory]);
@@ -459,6 +349,7 @@ const articleIds = useMemo(() => {
   const { registerRef } = useIntersectionObserver({
     articleIds,
     onIntersect: setActiveSection,
+    setScroll: activeScroll,
   });
   useEffect(() => {
     if (!categoryId) return;
@@ -521,76 +412,20 @@ const articleIds = useMemo(() => {
     }
   };
 
-const [progress, setProgress] = useState(0); // 0% a 100%
 const contentRef = useRef(null);
-
-
-useEffect(() => {
-  if (!selectedCategory || !contentRef.current) {
-    setProgress(0);
-    return;
-  }
-
-  const currentCategory = categories.find(cat => cat.id === selectedCategory);
-  if (!currentCategory) return;
-
-  const articleIds = currentCategory.articles.map(a => a.id);
-  const firstId = articleIds[0];
-  const lastId = articleIds[articleIds.length - 1];
-
-  let cleanupScroll = () => {};
-
-  const waitForElements = () => {
-    const firstElement = document.getElementById(firstId);
-    const lastElement = document.getElementById(lastId);
-
-    if (!firstElement || !lastElement) {
-      // Vuelve a intentar en el próximo frame
-      requestAnimationFrame(waitForElements);
-      return;
-    }
-
- 
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const windowHeight = window.innerHeight;
-
-      const firstRect = firstElement.getBoundingClientRect();
-      const lastRect = lastElement.getBoundingClientRect();
-
-      const firstTop = firstRect.top + scrollTop;
-      const lastTop = lastRect.top + scrollTop;
-      const totalHeight = lastTop - firstTop + lastRect.height;
-
-      let progress = 0;
-      if (totalHeight > 0) {
-        const userPosition = scrollTop + windowHeight / 2;
-        progress = (userPosition - firstTop) / totalHeight;
-        progress = Math.max(0, Math.min(1, progress));
-      }
-
-      setProgress(progress * 100);
-    };
-
-    // Ejecuta una vez y añade listener
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-
-    // Función de limpieza
-    cleanupScroll = () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  };
-
-  // Inicia la espera
-  requestAnimationFrame(waitForElements);
-
-  // Cleanup
-  return () => {
-    cleanupScroll();
-  };
-}, [selectedCategory, categories]);
-
+const componentMap = {
+  firstSteeps: FirstSteeps,
+  yourAccount: YourAccount,
+  tables: Table,
+  automatize: DocumentManagement,
+  agents: ContactManagement,
+  docs: AssetManagement,
+  activity: Transactions,
+  comunity: ControlPanel,
+  security: Security,
+  subscription: Subscription,
+};
+const RenderedComponent = componentMap[selectedCategory];
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
@@ -701,7 +536,14 @@ useEffect(() => {
           <div className={styles.selectedCategoryContainer}>
             <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
             <div className={styles.categoryArticles} ref={contentRef}>
-                {getCategoryComponent()}
+                {RenderedComponent && (
+                    <RenderedComponent
+                      setSelectedCategory={setSelectedCategory}
+                      setSelectedSubCategory={setSelectedSubCategory}
+                      articles={articles}
+                      registerSectionRef={registerRef}
+                    />
+                )}                  
             </div>
             <SubcategoriesList
               subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
@@ -713,7 +555,7 @@ useEffect(() => {
               setSelectedCategory={setSelectedCategory}
               handleScrollTo={handleScrollTo}
               activeSubcategoryFromScroll={activeSection}
-              progress={progress}
+              setActiveScroll={setActiveScroll}
             />
           </div>
         )}

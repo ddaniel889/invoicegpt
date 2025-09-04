@@ -13,6 +13,7 @@ const SubcategoriesList = ({
   selectedCategory,
   handleScrollTo,
   activeSubcategoryFromScroll,
+  setActiveScroll
 }) => {
   const navigate = useNavigate();
 
@@ -99,6 +100,7 @@ const indicatorRef = useRef(null);
                 setSelectedCategory(selectedCategory);
                 setSelectedSubCategory(sub.id);
                 handleScrollTo(sub.id);
+                setActiveScroll(false);
               }}
               className={`${styles.subcategoryItem} ${
                 activeSubcategory === sub.id ? styles.active : ""
