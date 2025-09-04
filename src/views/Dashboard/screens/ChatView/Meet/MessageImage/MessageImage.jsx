@@ -85,19 +85,19 @@ const MessageImage = ({ message, insertMessage }) => {
 		downloadImage(url, imageFileName);
 	};
 
-	const handleEdit = (improveOption) => {
-		setIsPanelOpen(!isPanelOpen);
-		sendMessage(
-			{
-				action: "edit-image",
-				mask: improveOption.mask,
-				option: improveOption.option,
-				prompt: improveOption.prompt,
-				model: improveOption.model,
-			},
-			null,
-		);
-	};
+	// const handleEdit = (improveOption) => {
+	// 	setIsPanelOpen(!isPanelOpen);
+	// 	sendMessage(
+	// 		{
+	// 			action: "edit-image",
+	// 			mask: improveOption.mask,
+	// 			option: improveOption.option,
+	// 			prompt: improveOption.prompt,
+	// 			model: improveOption.model,
+	// 		},
+	// 		null,
+	// 	);
+	// };
 
 	const handleSave = () => {
 		sendMessage(
@@ -209,7 +209,6 @@ const MessageImage = ({ message, insertMessage }) => {
 	) : messageType === "image-improve" ? (
 		<MessageImageImprove
 			imageContext={imageContext}
-			onOptionClick={handleEdit}
 			sendMessage={sendMessage}
 			imageId={imageId}
 			prompt={prompt}

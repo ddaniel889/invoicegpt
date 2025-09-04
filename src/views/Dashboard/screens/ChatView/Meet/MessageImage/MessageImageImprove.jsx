@@ -3,10 +3,10 @@ import styles from "./MessageImageImprove.module.css";
 import { ReactComponent as ExitIcon } from "./assets/exit.svg";
 import { ReactComponent as ReplicateIcon } from "./assets/replicateIcon.svg";
 import improvementOptions from "./improvementOptions.js";
+import SelectModel from "./components/SelectModel.jsx";
 
 const MessageImageImprove = ({
 	imageContext,
-	onOptionClick,
 	sendMessage,
 	imageId,
 	prompt,
@@ -14,8 +14,7 @@ const MessageImageImprove = ({
 	isPanelOpen,
 	isLoading,
 }) => {
-
-const [selectedModel, setSelectedModel] = useState(currentModel);
+	const [selectedModel, setSelectedModel] = useState(model);
 
 	const handleOptionClick = (improveOption) => {
 		// onOptionClick(improveOption);
@@ -31,7 +30,6 @@ const [selectedModel, setSelectedModel] = useState(currentModel);
 		);
 	};
 
-
 	if (!imageContext) {
 		return (
 			<div style={{ color: "red" }}>
@@ -41,12 +39,10 @@ const [selectedModel, setSelectedModel] = useState(currentModel);
 		);
 	}
 
-
 	const MODEL_OPTIONS = [
-	{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
-	{ id: "google/nano-banana", name: "Nano Banana", cost: "0.39" },
-	
-];
+		{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
+		{ id: "google/nano-banana", name: "Nano Banana", cost: "0.39" },
+	];
 
 	const handleReplicateClick = (service) => {
 		let serviceModel = "";
@@ -87,29 +83,40 @@ const [selectedModel, setSelectedModel] = useState(currentModel);
 				<ReplicateButton
 					label="Regenerar con DALL-E-2"
 					onClick={() => handleReplicateClick("dall-e-2")}
-          precie="0.00"
+					precie="0.00"
 				/>
 				<ReplicateButton
 					label="Regenerar con Google"
 					onClick={() => handleReplicateClick("google")}
-          precie="0.02"
+					precie="0.02"
 				/>
 				<ReplicateButton
 					label="Regenerar con Prunaai"
 					onClick={() => handleReplicateClick("prunaai")}
-          precie="0.02"
+					precie="0.02"
 				/>
-				
+
 				<ReplicateButton
 					label="Regenerar con GPT Image 1"
 					onClick={() => handleReplicateClick("gpt-image-1")}
-          precie="-.--"
+					precie="-.--"
 				/>
 				<ReplicateButton
 					label="Generar video 5s con Seedance"
 					onClick={() => handleReplicateClick("seedance")}
-          precie="0.09"
+					precie="0.09"
 				/>
+			</div>
+
+			<div class={styles.improveTitlecontainer}>
+				<span class={styles.improveTitle}>
+					Hemos reunido algunas opciones de mejora para ti
+				</span>{" "}
+				<SelectModel
+				isDark={false}
+				onChange={(e)=>{setSelectedModel(e.target.value)}}
+				options={MODEL_OPTIONS}
+				value={selectedModel} />
 			</div>
 
 			<ImprovePanel context={imageContext} onOptionClick={handleOptionClick} />

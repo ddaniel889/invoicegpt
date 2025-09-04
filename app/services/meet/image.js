@@ -122,14 +122,32 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "edit-image":
 					{
-						const imageData = await editImage({
-							token,
-							image: imageDoc.data,
-							mask: imageDoc.mask,
-							systemPrompt,
-							prompt,
-						});
-						await sendNewImage(imageData);
+						const { model, prompt: sysPrompt } = prompt;
+
+						switch (model) {
+							case "dall-e-2": {
+								const imageData = await editImage({
+									token,
+									image: imageDoc.data,
+									mask: imageDoc.mask,
+									systemPrompt,
+									prompt,
+								});
+								await sendNewImage(imageData);
+
+								break;
+							}
+
+							case "google/nano-banana": {
+								const imageData = await editImageWithGoogleNanoBanana(
+									[imageDoc.data],
+									sysPrompt,
+								);
+								await sendNewImage(imageData);
+
+								break;
+							}
+						}
 					}
 
 					break;
@@ -176,10 +194,10 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "bytedance/seedance-1-lite": {
-								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(systemPrompt)
+								const videoUrl =
+									await generateVideoWithBytedanceSeedance1Lite(systemPrompt);
 								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
 								break;
-
 							}
 						}
 					}
@@ -191,7 +209,8 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			switch (type) {
 				case "image":
-				case "image-generate": { // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
+				case "image-generate": {
+					// Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 					return await generateNewImage({
 						token,
 						prompt,
@@ -863,8 +882,6 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 	};
 
 	const sendVideo = (videoUrl, model) => {
-
-
 		const newImageId = `vid_${uuidv4()}`;
 
 		return sendTextData({
@@ -888,7 +905,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 			},
 			imageId: newImageId,
 		});
-	}
+	};
 
 	return {
 		sendText,
@@ -1091,7 +1108,7 @@ const getImageFromPrunaaiWanImage = async (prompt) => {
 	return output.url().href;
 };
 
-const generateVideoWithBytedanceSeedance1Lite = async (prompt) => {
+const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 	const replicate_token = process.env.REPLICATE_API_KEY;
 
 	if (!replicate_token) {
@@ -1123,6 +1140,36 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt) => {
 		return output.url().href;
 	} catch (error) {
 		console.error("Error obteniendo video de Replicate:", error);
+		throw error;
+	}
+};
+
+const editImageWithGoogleNanoBanana = async (image, prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		image_input: image,
+	};
+
+	try {
+		const output = await replicate.run("google/nano-banana", {
+			input: input,
+		});
+
+		console.log("Done!!!", output, output.url());
+
+		return output.url().href;
+	} catch (error) {
+		console.error("Error:", error);
 		throw error;
 	}
 };
