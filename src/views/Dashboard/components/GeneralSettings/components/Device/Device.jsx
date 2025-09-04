@@ -4,6 +4,7 @@ import styles from './Device.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/notifications';
 
+import i18n from "../../../../../../i18";
 
 import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
 import { ReactComponent as IconDesktop } from './assets/icon-desktop.svg';
@@ -14,12 +15,13 @@ import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 
 
 
-
 const Device = ({
 
 }) => {
     const [lastSignIn, setLastSignIn] = useState('');
-    const [sesiones, setSesiones] = useState([]); 
+    const [sessions, setSessions] = useState([]); 
+
+    const [browserName, setBrowserName] = useState('');
 
     const dispatch = useDispatch();
 
@@ -94,7 +96,7 @@ const Device = ({
                 const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
 
 
-                const subscription = await registration.pushManager.getSubscription();
+                let subscription = await registration.pushManager.getSubscription();
                 const isVapidKeyMatch = (sub, currentKey) => {
                     if (!sub?.options?.applicationServerKey) return false;
                     const existingKey = new Uint8Array(sub.options.applicationServerKey);
@@ -102,35 +104,39 @@ const Device = ({
                 };
 
 
-
-
                 if (!subscription || !isVapidKeyMatch(subscription, convertedVapidKey)) {
                     if (subscription) await subscription.unsubscribe(); // Cancelar vieja
-                    subscription = await registration.pushManager.subscribe({
+                    const newSubscription = await registration.pushManager.subscribe({
                         userVisibleOnly: true,
                         applicationServerKey: convertedVapidKey
                     });
+                    // Assign new subscription to variable
+                    subscription = newSubscription;
                 }
 
+                // Get browser info
+                const getBrowser = () => {    
+                    const userAgent = navigator.userAgent;
+                    if (/Firefox/i.test(userAgent)) return 'Firefox';
+                    if (/Safari/i.test(userAgent) && !/Chrome/i.test(userAgent)) return 'Safari';
+                    if (/Edge/i.test(userAgent)) return 'Edge';
+                    if (/Opera|OPR/i.test(userAgent)) return 'Opera';
+                    if (/Chrome/i.test(userAgent)) return 'Chrome';
+                    return 'Unknown';
+                };
+                const browser = getBrowser();
+                setBrowserName(browser);
 
-                const userAgent = navigator.userAgent;
                 const deviceInfo = {
-                    type: /Mobi|Android|iPhone|iPad/i.test(userAgent) ? 'Mobile' : 'Desktop',
+                    type: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
                     brand: (() => {
-                        if (/iPhone|iPad/i.test(userAgent)) return 'Apple';
-                        if (/Android/i.test(userAgent)) return 'Android';
-                        if (/Windows/i.test(userAgent)) return 'Windows';
-                        if (/Macintosh/i.test(userAgent)) return 'Mac';
+                        if (/iPhone|iPad/i.test(navigator.userAgent)) return 'Apple';
+                        if (/Android/i.test(navigator.userAgent)) return 'Android';
+                        if (/Windows/i.test(navigator.userAgent)) return 'Windows';
+                        if (/Macintosh/i.test(navigator.userAgent)) return 'Mac';
                         return 'Unknown';
                     })(),
-                    browser: (() => {
-                        if (/Firefox/i.test(userAgent)) return 'Firefox';
-                        if (/Safari/i.test(userAgent)) return 'Safari';
-                        if (/Edge/i.test(userAgent)) return 'Edge';
-                        if (/Opera|OPR/i.test(userAgent)) return 'Opera';
-                        if (/Chrome/i.test(userAgent)) return 'Chrome';
-                        return 'Unknown';
-                    })()
+                    browser: browser
                 };
 
                 const response = await dispatch(updateSubscription({
@@ -141,12 +147,38 @@ const Device = ({
                 if (response.payload?.success) {
                     setDevices([...devices, { keys: subscription, deviceInfo }]);
                 }
-
             }
         } catch (error) {
             console.error('Error registrando SW:', error);
         }
     };
+
+    useEffect(() => {
+        const getBrowser = () => {    
+            const userAgent = navigator.userAgent;
+            if (/Firefox/i.test(userAgent)) return 'Firefox';
+            if (/Safari/i.test(userAgent) && !/Chrome/i.test(userAgent)) return 'Safari';
+            if (/Edge/i.test(userAgent)) return 'Edge';
+            if (/Opera|OPR/i.test(userAgent)) return 'Opera';
+            if (/Chrome/i.test(userAgent)) return 'Chrome';
+            if (/Brave/i.test(userAgent)) return 'Brave';
+            return 'Unknown';
+        };
+        const browser = getBrowser();
+        setBrowserName(browser);
+    
+        const deviceInfo = {
+            type: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+            brand: (() => {
+                if (/iPhone|iPad/i.test(navigator.userAgent)) return 'Apple';
+                if (/Android/i.test(navigator.userAgent)) return 'Android';
+                if (/Windows/i.test(navigator.userAgent)) return 'Windows';
+                if (/Macintosh/i.test(navigator.userAgent)) return 'Mac';
+                return 'Unknown';
+            })(),
+            browser: browser
+        };
+    }, []);
 
 
 
@@ -180,21 +212,36 @@ const Device = ({
         }
     }
 
-  useEffect(() => {
-        const fecha = new Date();
-        const fechaFormateada = fecha.toLocaleDateString('es-ES', {
+      const languageMap = {
+    Español: "es",
+    English: "en",
+    日本語: "ja",
+    普通话: "zh",
+    Deutsch: "de",
+    Français: "fr",
+    Italiano: "it",
+    Português: "pt",
+  };
+  
+  const langCode = languageMap[i18n.language] || "es";
+
+        const currentLang = i18n.language; 
+        const date = new Date();
+        const formattedDate = date.toLocaleDateString(langCode, {
             year: 'numeric',
             month: 'long',
             day: 'numeric'
         });
-        const horaFormateada = fecha.toLocaleTimeString('es-ES', {
+        const formattedTime = date.toLocaleTimeString(langCode, {
             hour: '2-digit',
             minute: '2-digit'
         });
-
-        const fechaCompleta = `${fechaFormateada}, ${horaFormateada}`;
-        setLastSignIn(fechaCompleta);
-    }, []); 
+    useEffect(() => {
+      
+       const completeDate = `${formattedDate}, ${formattedTime}`;
+        setLastSignIn(completeDate);
+      
+    }, [formattedDate, formattedTime]);
 
     return (  
         <div className={styles.container}>
@@ -213,7 +260,7 @@ const Device = ({
                         Total active sessions
                         <div className={styles.totalActiveSessionsCount}>
                             { 
-                            loading ? 'Cargando...' : `(${sesiones.length.toString()})` }
+                            loading ? 'Cargando...' : `(${sessions.length.toString()})` }
                             <IconArrowDown />
                         </div>
                     </div>
@@ -245,7 +292,7 @@ const Device = ({
                                 </div>
                                 <div className={styles.totalActiveSessionsItemInfoBrowser}>
                                     <b>
-                                        Chrome
+                                        {browserName}
                                     </b>
                                     <label />
                                     <p>
@@ -290,10 +337,10 @@ const Device = ({
             ))}
 
 
-            <h2>Demo de Notificaciones</h2>
+           
+            {/* 
+             <h2>Demo de Notificaciones</h2>
             {permission} ||| permission?·?$
-            
-
             {true && (
                 <div className={styles.demoSection}>
                     <p>!!Haz clic en cualquier ejemplo para ver la notificación:</p>
@@ -313,7 +360,8 @@ const Device = ({
                     </div>
                 </div>
             )}
-
+             
+:)*/}
         </div>
     );
 }
