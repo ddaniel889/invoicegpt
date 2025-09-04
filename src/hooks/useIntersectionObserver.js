@@ -1,81 +1,84 @@
 // hooks/useIntersectionObserver.js
 import { useRef, useLayoutEffect, useCallback } from 'react';
 
-export const useIntersectionObserver = ({ articleIds, onIntersect }) => {
-  const observerRef = useRef(null);
+export const useIntersectionObserver = ({ articleIds, onIntersect, setScroll }) => {
   const refs = useRef({});
   const lastEmittedRef = useRef(null);
 
   const registerRef = useCallback((id) => (node) => {
-    const prevNode = refs.current[id];
-    const observer = observerRef.current;
-
-    if (prevNode && observer) {
-      observer.unobserve(prevNode);
+    if (!setScroll) {
+      return;
     }
 
     if (node) {
       refs.current[id] = node;
-      if (observer) {
-        observer.observe(node);
-      }
     } else {
       delete refs.current[id];
     }
-  }, []);
+  }, [setScroll]);
 
-  useLayoutEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries.filter((entry) => entry.isIntersecting);
+ 
+  const handleScroll = useCallback(() => {
+    if (!setScroll) {
+      console.log('handleScroll bloqueado por setScroll = false');
+      return;
+    }
 
-        if (visibleEntries.length === 0) return;
-        const topEntry = visibleEntries.reduce((a, b) =>
-          a.intersectionRatio > b.intersectionRatio ? a : b
-        );
+    const viewportHeight = window.innerHeight;
+    const threshold = 0.3;
+    const rootMarginTop = -50;
+    const rootMarginBottom = -viewportHeight * 0.4;
 
-        const id = topEntry.target.id;
-
-        // Emitir solo si cambió
-        if (lastEmittedRef.current !== id) {
-          lastEmittedRef.current = id;
-          onIntersect(id);
-        }
-      },
-      { threshold: 0.3, rootMargin: "-50px 0px -40% 0px" }
-    );
-
-    observerRef.current = observer;
-
-    const observeAll = () => {
-      Object.values(refs.current).forEach((el) => {
-        if (el) observer.observe(el);
-      });
-    };
-
-    observeAll();
-    const frameId1 = requestAnimationFrame(observeAll);
-    const frameId2 = requestAnimationFrame(() => requestAnimationFrame(observeAll));
-
-    return () => {
-      cancelAnimationFrame(frameId1);
-      cancelAnimationFrame(frameId2);
-      observer.disconnect();
-    };
-  }, [onIntersect]);
-
-  // Re-observar si cambian los articleIds
-  useLayoutEffect(() => {
-    const observer = observerRef.current;
-    if (!observer) return;
+    let topEntry = null;
+    let maxIntersection = -1;
 
     articleIds.forEach((id) => {
       const el = refs.current[id];
-      if (el) {
-        observer.observe(el);
+      if (!el) return;
+
+      const rect = el.getBoundingClientRect();
+      const elementHeight = rect.height;
+
+      const inRange =
+        rect.top + rootMarginTop <= viewportHeight &&
+        rect.bottom + rootMarginBottom >= 0;
+
+      if (!inRange) return;
+
+      const visibleHeight = Math.max(
+        0,
+        Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0)
+      );
+      const intersectionRatio = visibleHeight / elementHeight;
+
+      if (intersectionRatio > threshold && intersectionRatio > maxIntersection) {
+        maxIntersection = intersectionRatio;
+        topEntry = { id, intersectionRatio };
       }
     });
-  }, [articleIds]);
+
+    if (topEntry && lastEmittedRef.current !== topEntry.id) {
+      lastEmittedRef.current = topEntry.id;
+      onIntersect(topEntry.id);
+    }
+  }, [articleIds, onIntersect, setScroll]);
+
+  useLayoutEffect(() => {
+    if (!setScroll) {
+      console.log('Efecto de scroll no se activa: setScroll = false');
+      return;
+    }
+
+    handleScroll(); // Ejecutar inmediatamente
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [handleScroll, setScroll]); 
 
   return { registerRef };
 };

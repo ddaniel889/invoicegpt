@@ -6,6 +6,7 @@ import starIcon from "../../assets/starGroup.svg";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import styles from "./NavHeader.module.css";
+import StartIcon from "./StartIcon"; // Ruta correcta al nuevo componente
 
 
 const NavHeader = ({logo, primaryColor}) => {
@@ -125,10 +126,13 @@ function darken(color, factor) {
           </span>
         </div>
       </div>
-      <img
+     <div className={`${styles.iconfloat} ${styles.starIconR}`}>
+        <StartIcon primaryColor={primaryColor} />
+      </div>
+      {/* <img
         src={starIcon}
         className={`${styles.iconfloat} ${styles.starIconR} `}
-      />
+      /> */}
       <div
         style={{
           display: "flex",

@@ -83,7 +83,9 @@ const Navbar = ({ variant }) => {
   const [showlanguageMobile, setShowlanguageMobile] = useState(false);
 
 
-
+const [primaryColor, setPrimaryColor] = useState(() => {
+    return localStorage.getItem("primaryColor") || "#4DA387";
+  });
   const [idVariant, setIdVariant] = useState(() => {
 
     return localStorage.getItem("translationId") || "Factura";
@@ -94,10 +96,14 @@ const Navbar = ({ variant }) => {
     if (translationId !== idVariant) {
       if (translationId) {
         setIdVariant(translationId);
+        const primaryColor = localStorage.getItem("primaryColor");
+        setPrimaryColor(primaryColor);
+      }else{
+        setPrimaryColor("#10a37f");
       }
     }
   }, [localStorage.getItem("translationId")]);
-
+ 
   return (
     <nav className={styles.navbar}>
       {showSolutions && isMobile ? (
@@ -281,6 +287,7 @@ const Navbar = ({ variant }) => {
             <button
               className={styles.button}
               onClick={() => navigate("/freetrial")}
+              style={{ backgroundColor:primaryColor}}
             >
               {t("button")}
             </button>
