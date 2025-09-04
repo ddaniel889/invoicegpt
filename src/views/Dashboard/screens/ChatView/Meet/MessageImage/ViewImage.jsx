@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import styles from "./ViewImage.module.css";
 import { IoClose, IoSend, IoDownload } from "react-icons/io5";
+import SelectModel from "./components/SelectModel";
 
 const MODEL_OPTIONS = [
 	{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
-	{ id: "google/imagen-4-fast", name: "Google Imagen 4 Fast", cost: "0.02" },
-	{ id: "prunaai/wan-2.2-image", name: "Prunaai Wan 2.2", cost: "0.02" },
+	{ id: "google/imagen-4-fast", name: "Imagen 4 Fast", cost: "0.02" },
+	{ id: "prunaai/wan-2.2-image", name: "Wan 2.2", cost: "0.02" },
 	{ id: "gpt-image-1", name: "GPT Image 1", cost: "0.0001" },
+	{ id: "bytedance/seedance-1-lite", name: "Seedance", cost: "0.09" },
 ];
 
 const ViewImage = ({
@@ -63,6 +65,7 @@ const ViewImage = ({
 		<div className={styles.viewImageBackdrop} onClick={handleBackdropClick}>
 			<div className={styles.viewImageContainer}>
 				<button
+					type="button"
 					className={styles.viewImageCloseButton}
 					onClick={onClose}
 					aria-label="Cerrar visor de imagen"
@@ -81,7 +84,7 @@ const ViewImage = ({
 
 				<div className={styles.viewImageToolbar}>
 					<div className={styles.modelSelectorContainer}>
-						<select
+						{/* <select
 							className={styles.modelSelect}
 							value={selectedModel}
 							onChange={(e) => setSelectedModel(e.target.value)}
@@ -91,33 +94,40 @@ const ViewImage = ({
 									{option.name} (${option.cost})
 								</option>
 							))}
-						</select>
+						</select> */}
+
+						<SelectModel
+							onChange={(e) => setSelectedModel(e.target.value)}
+							value={selectedModel}
+							options={MODEL_OPTIONS}
+							isDark={true}
+						/>
 					</div>
 
 					<div className={styles.imageChatContainer}>
 						<textarea
-						className={styles.promptTextarea}
-						value={prompt}
-						onChange={(e) => setPrompt(e.target.value)}
-						placeholder="Describe los cambios que deseas realizar..."
-						rows={1}
-					/>
-					<div className={styles.toolbarActions}>
-						<button
-						type="button"
-							className={`${styles.actionButton} ${styles.regenerateButton} ${
-								isRegenerating ? styles.regenerating : ""
-							}`}
-							onClick={(e) => {
-								e.stopPropagation();
-								handleRegenerate();
-							}}
-							disabled={isRegenerating}
-							title="Regenerar imagen"
-						>
-							{!isRegenerating && <IoSend />}
-						</button>
-					</div>
+							className={styles.promptTextarea}
+							value={prompt}
+							onChange={(e) => setPrompt(e.target.value)}
+							placeholder="Describe los cambios que deseas realizar..."
+							rows={1}
+						/>
+						<div className={styles.toolbarActions}>
+							<button
+								type="button"
+								className={`${styles.actionButton} ${styles.regenerateButton} ${
+									isRegenerating ? styles.regenerating : ""
+								}`}
+								onClick={(e) => {
+									e.stopPropagation();
+									handleRegenerate();
+								}}
+								disabled={isRegenerating}
+								title="Regenerar imagen"
+							>
+								{!isRegenerating && <IoSend />}
+							</button>
+						</div>
 					</div>
 				</div>
 			</div>

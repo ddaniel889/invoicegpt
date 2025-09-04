@@ -209,3 +209,40 @@
 	align-items: center;
 	justify-content: center;
 }
+
+.modelSelectorContainer {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  width: 100%;
+}
+
+.modelLabel {
+  color: #374151;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.modelSelect {
+  background: #2e2e2e;
+  color: #fafafa;
+  border: 1px solid #3e3e3e;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: xx-small;
+  cursor: pointer;
+  min-width: 100px;
+  transition: all 0.2s;
+}
+
+.modelSelect:hover {
+  border-color: #4e4e4e;
+  background: #3e3e3e;
+}
+
+.modelSelect:focus {
+  outline: none;
+  border-color: #10A37F;
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+}

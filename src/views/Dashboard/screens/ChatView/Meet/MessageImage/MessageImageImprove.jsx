@@ -14,9 +14,23 @@ const MessageImageImprove = ({
 	isPanelOpen,
 	isLoading,
 }) => {
+
+const [selectedModel, setSelectedModel] = useState(currentModel);
+
 	const handleOptionClick = (improveOption) => {
-		onOptionClick(improveOption);
+		// onOptionClick(improveOption);
+		sendMessage(
+			{
+				action: "edit-image",
+				mask: improveOption.mask,
+				option: improveOption.option,
+				prompt: improveOption.prompt,
+				model: selectedModel,
+			},
+			null,
+		);
 	};
+
 
 	if (!imageContext) {
 		return (
@@ -26,6 +40,13 @@ const MessageImageImprove = ({
 			</div>
 		);
 	}
+
+
+	const MODEL_OPTIONS = [
+	{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
+	{ id: "google/nano-banana", name: "Nano Banana", cost: "0.39" },
+	
+];
 
 	const handleReplicateClick = (service) => {
 		let serviceModel = "";
@@ -41,6 +62,9 @@ const MessageImageImprove = ({
 				break;
 			case "gpt-image-1":
 				serviceModel = "gpt-image-1";
+				break;
+			case "seedance":
+				serviceModel = "bytedance/seedance-1-lite";
 				break;
 			default:
 				serviceModel = "dall-e-2";
@@ -75,10 +99,16 @@ const MessageImageImprove = ({
 					onClick={() => handleReplicateClick("prunaai")}
           precie="0.02"
 				/>
+				
 				<ReplicateButton
 					label="Regenerar con GPT Image 1"
 					onClick={() => handleReplicateClick("gpt-image-1")}
           precie="-.--"
+				/>
+				<ReplicateButton
+					label="Generar video 5s con Seedance"
+					onClick={() => handleReplicateClick("seedance")}
+          precie="0.09"
 				/>
 			</div>
 

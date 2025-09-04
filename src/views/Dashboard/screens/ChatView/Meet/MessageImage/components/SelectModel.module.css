@@ -1,0 +1,45 @@
+.select {
+  background:#fafafa ;
+  color: #2e2e2e;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: xx-small;
+  cursor: pointer;
+  min-width: 100px;
+  transition: all 0.2s;
+}
+
+.select:hover {
+  border-color: #e0e0e0;
+  background: #eaeaea;
+}
+
+.select:focus {
+  outline: none;
+  border-color: #10A37F;
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+}
+
+.selectDark {
+  background: #2e2e2e;
+  color: #fafafa;
+  border: 1px solid #3e3e3e;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: xx-small;
+  cursor: pointer;
+  min-width: 100px;
+  transition: all 0.2s;
+}
+
+.selectDark:hover {
+  border-color: #4e4e4e;
+  background: #3e3e3e;
+}
+
+.selectDark:focus {
+  outline: none;
+  border-color: #10A37F;
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+}

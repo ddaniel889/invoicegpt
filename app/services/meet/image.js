@@ -33,7 +33,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
 		}
 
-		const { sendText, sendNewImage } = utilSendMessages(
+		const { sendText, sendNewImage, sendVideo } = utilSendMessages(
 			res,
 			token,
 			userId,
@@ -173,6 +173,13 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 								const imageData = await getImageFromGPTImage1(token, sysPrompt);
 								await sendNewImage(imageData, model);
 								break;
+							}
+
+							case "bytedance/seedance-1-lite": {
+								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(systemPrompt)
+								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
+								break;
+
 							}
 						}
 					}
@@ -855,9 +862,38 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 		});
 	};
 
+	const sendVideo = (videoUrl, model) => {
+
+
+		const newImageId = `vid_${uuidv4()}`;
+
+		return sendTextData({
+			res,
+			data: {
+				type: "video",
+				data: {
+					videoUrl: videoUrl,
+					imageId: newImageId,
+					action: "video",
+					prompt: prompt,
+					model: model,
+				},
+			},
+			type: "image",
+			conf: {
+				userId,
+				agentId,
+				chatId,
+				imageId: newImageId,
+			},
+			imageId: newImageId,
+		});
+	}
+
 	return {
 		sendText,
 		sendNewImage,
+		sendVideo,
 	};
 };
 
@@ -1053,6 +1089,42 @@ const getImageFromPrunaaiWanImage = async (prompt) => {
 
 	console.log(output.url()); //=> "https://replicate.delivery/.../output.jpeg"
 	return output.url().href;
+};
+
+const generateVideoWithBytedanceSeedance1Lite = async (prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		duration: 5, // Duración en segundos
+		resolution: "480p", // Opciones: "480p", "720p", "1080p"
+		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
+		//"negative_prompt": "lowres, bad anatomy, error body, error arm, error hands, error fingers, error legs, error feet, multiple limbs, cloned face, disfigured, gross proportions, malformed limbs, missing arms, missing legs, extra arms, extra legs, fused fingers, too many fingers, long neck",
+		//"seed": 1234,
+		//"num_inference_steps": 20,
+		//"guidance_scale": 7.5,
+	};
+
+	try {
+		const output = await replicate.run("bytedance/seedance-1-lite", {
+			input: input,
+		});
+
+		console.log("Video generate Done!!!", output, output.url());
+
+		return output.url().href;
+	} catch (error) {
+		console.error("Error obteniendo video de Replicate:", error);
+		throw error;
+	}
 };
 
 module.exports = {

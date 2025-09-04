@@ -11,6 +11,7 @@ import MessageImageImprove from "./MessageImageImprove.jsx";
 import ViewImage from "./ViewImage.jsx";
 import { downloadImage, formatSimpleDate } from "./util.js";
 import useImageChat from "./hooks/useImageChat.js";
+import MessageVideo from "./MessageVideo.jsx";
 
 const MessageImage = ({ message, insertMessage }) => {
 	console.log("MessageImage render", message);
@@ -57,6 +58,18 @@ const MessageImage = ({ message, insertMessage }) => {
 				setImageContext(context);
 				setMessageType("image-improve");
 				setImageId(imageId);
+			} else if (type === "video") {
+				const { videoUrl } = data;
+
+				
+
+				if (videoUrl.startsWith("http")) {
+					setUrl(videoUrl);
+				} else {
+					setUrl(videoUrl);
+				}
+				setMessageType("video");
+				setImageId(null);
 			}
 		}
 	}, [message]);
@@ -203,6 +216,10 @@ const MessageImage = ({ message, insertMessage }) => {
 			model={model}
 			isPanelOpen={isPanelOpen}
 			isLoading={isLoading}
+		/>
+	) : messageType === "video" ? (
+		<MessageVideo
+			videoUrl={url}
 		/>
 	) : (
 		<div style={{ color: "green", fontSize: "14px" }}>
