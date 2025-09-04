@@ -138,6 +138,7 @@ const Tables = () => {
     inputRefs,
     tables,
     tableDataMap,
+    tablesSidebar,
     totalPaginationTables,
     currentTableNew,
     navigate,
@@ -442,6 +443,7 @@ const Tables = () => {
              setCurrentTableId={setCurrentTableId}
              setInitialParameterType={setInitialParameterType}
             tableDataMap={tableDataMap}
+            tablesSidebar={tablesSidebar}
           />
 
 

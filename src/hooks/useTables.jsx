@@ -165,7 +165,7 @@ useEffect(() => {
   const inputRefs = useRef({});
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)  
 
-  const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
+  const { tables, tableDataMap, totalPaginationTables, currentTableNew, tablesSidebar } =
     useSelector((state) => state.user);
   const navigate = useNavigate();
   const [selectedElements, setSelectedElements] = useState({
@@ -544,7 +544,8 @@ useEffect(() => {
     orderedColumns,
     tableId,
     tableType,
-    columns
+    columns,
+    feedBackIsOpen
   ) => (
     <tr
       key={index}
@@ -556,14 +557,14 @@ useEffect(() => {
     >
       <td
         style={{
-          position:
+          position: feedBackIsOpen ? "initial" : 
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
         }}
       >
         <div className={styles.optionsTd}>
-          <div className={styles.inputWrapperHover}>
+          <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen ? "initial" : "relative", }}>
             <input
               ref={inputRef}
               type="checkbox"
@@ -742,6 +743,7 @@ useEffect(() => {
             <td
               key={key}
               style={{
+                position: feedBackIsOpen && "initial",
                 background:
                   recient(createdAt) &&
                   currentTableNew.find((id) => id == tableId)
@@ -764,7 +766,8 @@ useEffect(() => {
     orderedColumns,
     tableId,
     tableType,
-    columns
+    columns,
+    feedBackIsOpen
   ) => (
     <tr
       key={index}
@@ -776,14 +779,14 @@ useEffect(() => {
     >
       <td
         style={{
-          position:
+          position: feedBackIsOpen ? "initial" : 
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
         }}
       >
         <div className={styles.optionsTd}>
-          <div className={styles.inputWrapperHover}>
+          <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen ? "initial" : "relative", }}>
             <input
               ref={inputRef}
               type="checkbox"
@@ -987,6 +990,7 @@ useEffect(() => {
             <td
               key={key}
               style={{
+                position: feedBackIsOpen && "initial",
                 background:
                   recient(createdAt) &&
                   currentTableNew.find((id) => id == tableId)
@@ -1009,7 +1013,8 @@ useEffect(() => {
     orderedColumns,
     tableId,
     tableType,
-    columns
+    columns,
+    feedBackIsOpen
   ) => (
     <tr
       key={index}
@@ -1021,14 +1026,14 @@ useEffect(() => {
     >
       <td
         style={{
-          position:
+          position: feedBackIsOpen ? "initial" : 
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
         }}
       >
         <div className={styles.optionsTd}>
-          <div className={styles.inputWrapperHover}>
+          <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen ? "initial" : "relative", }}>
             <input
               ref={inputRef}
               type="checkbox"
@@ -1254,6 +1259,7 @@ useEffect(() => {
           <td
             key={key}
             style={{
+              position: feedBackIsOpen && "initial",
               background:
                 recient(createdAt) &&
                 currentTableNew.find((id) => id == tableId)
@@ -2141,6 +2147,7 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     inputRefs,
     tables,
     tableDataMap,
+    tablesSidebar,
     totalPaginationTables,
     currentTableNew,
     navigate,

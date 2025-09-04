@@ -55,7 +55,9 @@ const ColumnHeader = ({ column,
   tableType,
   hideBorder,
   documentAssociated,
-  recient }) => {
+  recient,
+  feedBackIsOpen
+ }) => {
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
@@ -200,7 +202,7 @@ const ColumnHeader = ({ column,
       style={{
         ...style,
         width:  columnWidths[column.key] || column.key == "nameOrDescription" ? "180px": documentAssociated ? "120px" : "100px",
-        position: "relative", 
+        position: feedBackIsOpen ? "initial" : "relative", 
         background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" :  "transparent"
       }}
 

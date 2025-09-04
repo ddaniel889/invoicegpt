@@ -21,6 +21,46 @@ import styles from "./CustomDropdown.module.css";
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 import { setShowModal } from "../../../../slices/userSlices";
 import { usePermissions } from "../../../../utils/usePermissions";
+import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
+import { ReactComponent as NumberIcon } from "../../assets/NumberIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../assets/DiscountIcon.svg";
+import { ReactComponent as PercentageIcon } from "../../assets/PercentageIcon.svg";
+import { ReactComponent as DateIcon } from "../../assets/DateIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../assets/DateRangesIcon.svg";
+import { ReactComponent as LocationIcon } from "../../assets/LocationIcon.svg";
+import { ReactComponent as FilesMediaIcon } from "../../assets/FilesMediaIcon.svg";
+import { ReactComponent as listIcon } from "../../assets/ListIconNew.svg";
+import { ReactComponent as CategoryIcon } from "../../assets/CategoryIcon.svg";
+import { ReactComponent as TagIcon } from "../../assets/TagIconNew.svg";
+import { ReactComponent as StatusIcon } from "../../assets/StatusIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../assets/ChecklistIcon.svg";
+import { ReactComponent as EmailIcon } from "../../assets/EmailIconNew.svg";
+import { ReactComponent as PhoneIcon } from "../../assets/phoneIcon.svg";
+import { ReactComponent as ContactIcon } from "../../assets/ContactIcon.svg";
+import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
+import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../assets/ChronometerIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as LessEqualIcon } from "../../assets/lessEqualIcon.svg";
+import { ReactComponent as IsTrueIcon } from "../../assets/isTrueIcon.svg";
+import { ReactComponent as IsFalseIcon } from "../../assets/isFalseIcon.svg";
+import { ReactComponent as IsNotNullIcon } from "../../assets/isNotNullIcon.svg";
+import { ReactComponent as GreaterEqualIcon } from "../../assets/greaterEqualIcon.svg";
+import { ReactComponent as GreaterThanIcon } from "../../assets/greaterThanIcon.svg";
+import { ReactComponent as LessThanIcon } from "../../assets/lessThanIcon.svg";
+import { ReactComponent as IsNullIcon } from "../../assets/isNullIcon.svg";
+import { ReactComponent as EqualIcon } from "../../assets/equalIcon.svg";
+import { ReactComponent as DifferentToIcon } from "../../assets/differentToIcon.svg";
+import { ReactComponent as ContainIcon } from "../../assets/containIcon.svg";
+import { ReactComponent as NotContainIcon } from "../../assets/notContainIcon.svg";
+
+
 
 const CustomDropdown = ({
   editable = true,
@@ -74,7 +114,9 @@ const CustomDropdown = ({
   setCurrentColor,
   initialTablesColorMapArray,
   handleOptionClickTable,
-  customSelectedOption
+  customSelectedOption,
+  setFeedBackIsOpen,
+  customdropdownContainerStyles
 }) => {
   const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -87,9 +129,61 @@ const CustomDropdown = ({
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
   const [pagination, setPagination] = useState(false)
-
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user?.user?.id);
+
+
+  console.log('selectedOption', selectedOption)
+
+  useEffect(() => {
+    setFeedBackIsOpen && setFeedBackIsOpen(isOpen)
+  }, [isOpen])
+
+  const agentItems = {
+    "textBox": { label: t('textBox'), Icon: TextBoxIcon },
+    "number": { label: t('number'), Icon: NumberIcon },
+    "unitOfMeasurement": { label: t('unitOfMeasurement'), Icon: UnitOfMeasurementIcon },
+    "amount": { label: t('amount'), Icon: AmountIcon },
+    "discount": { label: t('discount'), Icon: DiscountIcon },
+    "percentage": { label: t('percentage'), Icon: PercentageIcon },
+    "date": { label: t('date'), Icon: DateIcon },
+    "hour": { label: t('hour'), Icon: DateIcon },
+    "dateAndHour": { label: t('dateAndHour'), Icon: DateIcon },
+    "dateRanges": { label: t('dateRanges'), Icon: DateRangesIcon },
+    "location": { label: t('location'), Icon: LocationIcon },
+    "filesMedia": { label: t('filesMedia'), Icon: FilesMediaIcon },
+    "list": { label: t('list'), Icon: listIcon },
+    "category": { label: t('category'), Icon: CategoryIcon },
+    "colorList": { label: t('colorList'), Icon: ContactIdentification },
+    "tag": { label: t('tag'), Icon: TagIcon },
+    "status": { label: t('status'), Icon: StatusIcon },
+    "checklist": { label: t('checklist'), Icon: ChecklistIcon },
+    "email": { label: t('email'), Icon: EmailIcon },
+    "phone": { label: t('phone'), Icon: PhoneIcon },
+    "contact": { label: t('contact'), Icon: ContactIcon },
+    "asset": { label: t('asset'), Icon: AssetIcon },
+    "url": { label: t('Url'), Icon: UrlIcon },
+    "chronometer": { label: t('chronometer'), Icon: ChronometerIcon },
+    "voiceRecorder": { label: t('voiceRecorder'), Icon: VoiceRecorderIcon },
+    "language": { label: t('language'), Icon: LanguageIcon },
+    "formula": { label: t('formula'), Icon: FormulaIcon },
+    "assessment": { label: t('assessment'), Icon: AssessmentIcon },
+  }
+
+  const iconMap = {
+    "EqualIcon": EqualIcon,
+    "DifferentToIcon": DifferentToIcon,
+    "ContainIcon": ContainIcon,
+    "NotContainIcon": NotContainIcon,
+    "GreaterThanIcon": GreaterThanIcon,
+    "LessThanIcon": LessThanIcon,
+    "GreaterEqualIcon": GreaterEqualIcon,
+    "LessEqualIcon": LessEqualIcon,
+    "IsTrueIcon": IsTrueIcon,
+    "IsFalseIcon": IsFalseIcon,
+    "IsNullIcon": IsNullIcon,
+    "IsNotNullIcon": IsNotNullIcon
+  };
 
   const addFilterPath = (nuevoFiltro) => {
     if(father != "tables"){
@@ -308,7 +402,9 @@ const CustomDropdown = ({
     <div
       onClick={(e) => e.stopPropagation()}
       className={pagination ? `${styles.dropdownContainer} ` : `${styles.dropdownContainer}`}
-      style={father === 'automate' && pagination ? { width: "auto", flex: "none" } : father === 'automate' ? { width: "auto", flex: "none" } : father == "ChatToken" ? { width: "auto", flex: "none", margin: "5px" } : {}}
+      style={father === 'automate' && pagination ? { width: "auto", flex: "none" } :
+      father === 'automate' ? { width: "auto", flex: "none" } : father == "ChatToken" ?
+       { width: "auto", flex: "none", margin: "5px" } : customdropdownContainerStyles}
       ref={dropdownRef}
     >
       <div
@@ -374,7 +470,16 @@ const CustomDropdown = ({
               father == 'tablesType'? <div className={styles.iconContainerWhite} style={{backgroundColor:currentColor}} > 
               {typeIcons[selectedOption]}
                </div>
-               : father == "nameAndId" ? <span style={customSelectedOption} > 
+               :
+               father == "columns" ? <span style={customSelectedOption} > 
+              {selectedOption?.type ? t(selectedOption.type) : placeholder}
+                </span>
+               :
+               father == "operators" ? <span style={customSelectedOption} > 
+              {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                </span>
+               :
+               father == "nameAndId" ? <span style={customSelectedOption} > 
               {selectedOption}
                 </span>
               
@@ -718,7 +823,21 @@ const CustomDropdown = ({
        {currentColor == tablesColorMapArray[index] &&  <CheckDropdown style={{width:"12px", height:"12px"}} />}
         </div> 
      
-
+      : father == "columns" ? <div className={styles.columnOption}> 
+      <div className={styles.columnOptionIcon}>
+      {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}
+      </div> 
+      <span> {t(option.type)}</span>  
+      </div> 
+       : father == "operators" ? <div className={styles.operatorOption}> 
+       <div className={styles.operatorOptionIcon}>
+       {option.icon && iconMap[option.icon] ? React.createElement(iconMap[option.icon]) : null}
+        {/* <option.icon /> */}
+        </div>
+       <div className={styles.operatorOptionText}> <p>{option.title}</p>
+       <span> {t(option.description)}</span> 
+       </div>  
+       </div> 
      : tableSelectedColor ? <div style={{display:"flex", gap:"5px"}}> 
      <div style={{background: tablesColorMap[option],
       padding: '5px',

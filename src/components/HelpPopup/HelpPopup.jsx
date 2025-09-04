@@ -90,12 +90,12 @@ const HelpPopup = ({ children, helpId, title, description }) => {
         setIsVisible(false);
         setShowPopup(true);
 
-        const rect = elementRef.current.getBoundingClientRect();
+        const rect = elementRef?.current?.getBoundingClientRect();
         const popupWidth = 300;
         const popupHeight = 120;
 
-        let x = rect.left + rect.width / 2 - popupWidth / 2;
-        let y = rect.top - popupHeight - 10;
+        let x = rect?.left + rect?.width / 2 - popupWidth / 2;
+        let y = rect?.top - popupHeight - 10;
         let direction = 'top';
 
         if (x < 20) x = 20;
