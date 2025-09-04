@@ -681,9 +681,110 @@ export const ChatBody = ({
     }
   };
 
+  // Función auxiliar para obtener el MIME type basado en la extensión
+  const getMimeTypeFromExtension = (extension) => {
+    const mimeTypes = {
+      'pdf': 'application/pdf',
+      'doc': 'application/msword',
+      'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'gif': 'image/gif',
+      'svg': 'image/svg+xml',
+      'txt': 'text/plain',
+      'json': 'application/json',
+      'xml': 'application/xml',
+      'html': 'text/html',
+      'css': 'text/css',
+      'js': 'application/javascript'
+    };
+    return mimeTypes[extension] || 'application/octet-stream';
+  };
+
   const handleDrop = async (e, auto) => {
     e.preventDefault();
     e.stopPropagation();
+    console.log('handleDrop', e)
+    console.log('auto', auto)
+    console.log('e.dataTransfer.files', e.dataTransfer.files)
+
+    // NUEVA FUNCIONALIDAD: Verificar si es un archivo S3 arrastrado desde FileExplorer
+    const s3FileData = e.dataTransfer.getData('application/json');
+    if (s3FileData) {
+      try {
+        const fileData = JSON.parse(s3FileData);
+        if (fileData.type === 's3-file') {
+          console.log('Archivo S3 detectado:', fileData);
+          
+          const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
+          const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
+          
+          // Crear un objeto fileInfo con toda la información del archivo S3 y documento de CouchDB
+          const fileName = fileData.couchDoc?.documentTitle || fileData.key.split('/').pop();
+          const fileExtension = fileName.split('.').pop()?.toLowerCase() || '';
+          const fileInfo = {
+            name: fileName,
+            size: fileData.size ? (fileData.size / 1024).toFixed(2) + " KB" : "0 KB",
+            type: fileData.couchDoc?.content_type || getMimeTypeFromExtension(fileExtension),
+            extension: fileExtension,
+            // Información del archivo S3
+            s3Data: fileData.s3Data,
+            // Información completa del documento de CouchDB
+            couchDoc: fileData.couchDoc,
+            // Campos adicionales para compatibilidad
+            fileName: fileName,
+            isS3File: true,
+            // Información adicional del documento
+            documentId: fileData.couchDoc?._id,
+            documentTitle: fileData.couchDoc?.documentTitle,
+            documentType: fileData.couchDoc?.type,
+            documentPath: fileData.couchDoc?.path,
+            documentCreatedAt: fileData.couchDoc?.createdAt,
+            documentBgColor: fileData.couchDoc?.bgColor,
+            documentAttachments: fileData.couchDoc?._attachments
+          };
+
+          if (isAutomateArea) {
+            setFilePayload(fileInfo);
+            setIsDropping({ success: true, ...auto });
+          } else if (isAttachmentArea) {
+            // Para el área de adjuntos, crear un objeto similar a File con toda la información
+            const mockFile = {
+              name: fileName,
+              size: fileData.size || 0,
+              type: fileInfo.type,
+              // Incluir toda la información del archivo S3 y documento de CouchDB
+              s3Data: fileData.s3Data,
+              couchDoc: fileData.couchDoc,
+              documentId: fileData.couchDoc?._id,
+              documentTitle: fileData.couchDoc?.documentTitle,
+              documentType: fileData.couchDoc?.type,
+              documentPath: fileData.couchDoc?.path,
+              documentCreatedAt: fileData.couchDoc?.createdAt,
+              documentBgColor: fileData.couchDoc?.bgColor,
+              documentAttachments: fileData.couchDoc?._attachments,
+              isS3File: true
+            };
+            
+            const event = {
+              target: { files: [mockFile] },
+              preventDefault: () => { },
+              stopPropagation: () => { }
+            };
+            await handleFileChange(event);
+            setIsDropping(false);
+            setIsDragging(false);
+          }
+          return; // Salir temprano si se procesó un archivo S3
+        }
+      } catch (error) {
+        console.error('Error procesando archivo S3:', error);
+      }
+    }
+
+    // CÓDIGO ORIGINAL: Procesar archivos nativos del navegador
     if (dragTimeoutRef.current) {
       clearTimeout(dragTimeoutRef.current);
     }
@@ -1616,6 +1717,36 @@ export const ChatBody = ({
     const file = e.target.files[0];
     if (!file) return;
 
+    // Verificar si es un archivo S3 (mockFile)
+    if (file.isS3File) {
+      console.log('Procesando archivo S3:', file);
+      
+      // Para archivos S3, usar la información ya disponible
+      let fileInfo = {
+        name: file.name,
+        size: (file.size / 1024).toFixed(2) + " KB",
+        type: file.type,
+        extension: file.name.split(".").pop().toLowerCase(),
+        // Incluir información del archivo S3 y documento de CouchDB
+        s3Data: file.s3Data,
+        couchDoc: file.couchDoc,
+        documentId: file.documentId,
+        documentTitle: file.documentTitle,
+        documentType: file.documentType,
+        documentPath: file.documentPath,
+        documentCreatedAt: file.documentCreatedAt,
+        documentBgColor: file.documentBgColor,
+        documentAttachments: file.documentAttachments,
+        isS3File: true,
+        message: "Archivo S3 - No se puede procesar contenido localmente"
+      };
+
+      setFileInfo(fileInfo);
+      setFilePayload(buildChatGptPayload(fileInfo));
+      return;
+    }
+
+    // Procesar archivos nativos del navegador
     const fileType = file.type;
     const fileExtension = file.name.split(".").pop().toLowerCase();
 

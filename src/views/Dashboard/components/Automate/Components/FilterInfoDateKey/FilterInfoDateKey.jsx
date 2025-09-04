@@ -229,6 +229,7 @@ const FilterInfoDateKeyComponent = ({
     }
   }, [configuration.bodyArrayKeyWords]);
 
+  console.log('configuration.selectedTable',configuration.selectedTable)
   return (
     <CustomAutomationsWrapper
       Icon={<SearchWhite />}

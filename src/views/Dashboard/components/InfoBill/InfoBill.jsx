@@ -21,6 +21,8 @@ import { CalendarContextProvider } from "../../screens/CalendarView/CalendarCont
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { ReactComponent as LIcon } from "../../assets/lIcon.svg";
+import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
+import Button from "../Button/Button";
 
 const InfoBill = ({
   stateAsset,
@@ -243,28 +245,35 @@ const toggleExpanded = (id, index) => {
           onClick={() => setSelectedSection(0)}
           className={selectedSection === 0 ? styles.sectionSelect : ''}
         >
-          <DocSectionIcon />
+          {t('variables')}
         </button>
         <button
           onClick={() => setSelectedSection(1)}
           className={selectedSection === 1 ? styles.sectionSelect : ''}
         >
-          <ContactSectionIcon />
+          {t('contact')}
         </button>
         <button
           onClick={() => setSelectedSection(2)}
           className={selectedSection === 2 ? styles.sectionSelect : ''}
         >
-          <AssettSectionIcon />
+          {t('assets')}
         </button>
       </div>
       {selectedSection === 0 ? (
-  <CalendarContextProvider>
-        <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc} />
-  </CalendarContextProvider>
+  // <CalendarContextProvider>
+  //       <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc} />
+  // </CalendarContextProvider>
+  <div>
+  </div>
       ) : selectedSection === 1 ? (
-        <div>
-          <InfoClientBill
+        <div className={styles.contactAssetContainer}>
+          <Button headerStyle={{width: '100%'}}>{t('saveInContact')}</Button>
+          <div className={styles.contactAssetButtons}>
+            <Button headerStyle={{flex:2, color:"#6E6E80"}} type="white">{t('update')} <UpdateIcon /></Button>
+            <Button headerStyle={{flex:1, background:"#D7D7D7",color:"#6E6E80"}} type="border">{t('seeTable')}</Button>
+          </div>
+          {/* <InfoClientBill
             textareaPlaceHolder={t("textareaPlaceHolderContact")}
             urlImg={profileImage}
             placeholderInput={t("placeholderInputContact")}
@@ -275,11 +284,16 @@ const toggleExpanded = (id, index) => {
             textHeader={t("textHeader")}
             type="contact"
             setNewAssetFather={setNewAsset}
-          />
+          /> */}
         </div>
       ) : selectedSection === 2 ? (
-        <>
-          <div
+             <div className={styles.contactAssetContainer}>
+          <Button headerStyle={{width: '100%'}}>{t('saveAssets')}</Button>
+          <div className={styles.contactAssetButtons}>
+            <Button headerStyle={{flex:2, color:"#6E6E80"}} type="white">{t('update')} <UpdateIcon /></Button>
+            <Button headerStyle={{flex:1, background:"#D7D7D7",color:"#6E6E80"}} type="border">{t('seeTable')}</Button>
+          </div>
+          {/* <div
             className={styles.inputContainerNew}
           >
                  <div className={styles.searchContainer}>
@@ -368,8 +382,8 @@ const toggleExpanded = (id, index) => {
                 enableLabelClick={false}
               />
             </div>
-          )}
-        </>
+          )} */}
+          </div>
       ) : (
         ""
       )}

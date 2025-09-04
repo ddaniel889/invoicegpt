@@ -131,7 +131,6 @@ const HomeExplorer = ({
     const { chatList, searchTerm: searchTermState } = useSelector(
         (state) => state.chat
       );
-    console.log('chatList',chatList)
     useEffect(() => {
         const getFilesS3 = async () => {
             const userLocalStorage = localStorage.getItem("user");
@@ -143,7 +142,6 @@ const HomeExplorer = ({
       
           getFilesS3()
     }, [])
-console.log('userFiles',userFiles.length)
     useEffect(() => {
         setTables(ordered)
     }, [tablesSidebar])
@@ -525,11 +523,11 @@ console.log('userFiles',userFiles.length)
                             <div className={styles.menuItemIcon}>
                                 {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
                                 { item.label > 0 && isOpen && (
-                                    <label>{item.label}</label>
+                                    <label>{item.label}j</label>
                                 )}
                             </div>
                             <span>{item.name}</span>
-                            {item.label && item.label > 0 && (
+                            { item.label > 0 && (
                                 <label>{item.label}</label>
                             )}
                         </div>
@@ -565,7 +563,7 @@ console.log('userFiles',userFiles.length)
                                 {item.icon}
                             </div>
                             <span>{item.name}</span>
-                            {item.label && (
+                            {item.label && item.label > 0 && (
                                 <label>{item.label}</label>
                             )}
                         </div>
@@ -590,7 +588,7 @@ console.log('userFiles',userFiles.length)
                                     {item.icon}
                                 </div>
                                 <span>{item.name}</span>
-                                {item.label && (
+                                {item.label && item.label > 0 && (
                                     <label>{item.label}</label>
                                 )}
                             </div>
@@ -642,7 +640,7 @@ console.log('userFiles',userFiles.length)
                                         <p style={{ fontSize: "40px" }}>-</p>
                                     </div>
                                     <span>{item.name}</span>
-                                    {item.label && (
+                                    {item.label && item.label > 0 && (
                                         <label>{item.label}</label>
                                     )}
                                 </div>
@@ -666,7 +664,7 @@ console.log('userFiles',userFiles.length)
                                         {item.icon}
                                     </div>
                                     <span>{item.name}</span>
-                                    {item.label && (
+                                    {item.label && item.label > 0 && (
                                         <label>{item.label}</label>
                                     )}
                                 </div>

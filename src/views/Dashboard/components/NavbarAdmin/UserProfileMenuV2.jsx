@@ -29,7 +29,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const dispatch = useDispatch()
-  const { user } = useSelector((state) => state.user)
+  const { user, billingStatus } = useSelector((state) => state.user)
   const theme = useSelector((state) => state.theme.theme) || 'light'
 
   const menuRef = useRef(null)
@@ -329,11 +329,13 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                   enableLabelClick={false}
                 />
               </div>)}
-            <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+              {billingStatus !== 'failed' && (
+                <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
 
               <div className={styles.workspaceIcon}>+</div>
-              <span className={styles.workspaceName}>New Workspace</span>
+              <span className={styles.workspaceName}>{t('newWorkspace')}</span>
             </div>
+            )}
           </div>
         </div>
 

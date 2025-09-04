@@ -86,7 +86,8 @@ const userSlices = createSlice({
       ref: "editNote",
       name: "Editar nota",
       description: "Añadir una nota",
-    }]
+    }],
+    billingStatus: null,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -183,7 +184,9 @@ const userSlices = createSlice({
     setIsAppleOS: (state, action) => {
       state.isAppleOS = action.payload;
     },
-
+    setBillingStatus: (state, action) => {
+      state.billingStatus = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -443,7 +446,8 @@ export const {
   setGlobalSearch,
   setIsAppleOS,
   setNotes,
-  setCategories
+  setCategories,
+  setBillingStatus
 } = userSlices.actions;
 
 export default userSlices.reducer;

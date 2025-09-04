@@ -70,7 +70,7 @@ const GeneralSettings = ({
   const [selectedOption, setSelectedOption] = useState("general");
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useSelector((state) => state.user);
+  const { user, billingStatus } = useSelector((state) => state.user);
   const [defaultPayMethod, setDefaultPayMethod] = useState(null)
   const [deletePayMethods, setDeletePayMethods] = useState([])
   const [errorMessage,setErrorMessage] = useState(null)
@@ -301,10 +301,12 @@ const GeneralSettings = ({
         navigate(cleanedPath);
       }}>
         {currentSetting === 'workspace' ? (
+          billingStatus !== 'failed' && (
           <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
             setNewWorkspace(true)
             handleClick('newWorkspace')
           }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
+          )
         ) : currentSetting == 'newWorkspace' ? (
             <Button type="green" action={handleCreateUpdateWorkspaces}>
               {newWorkspace ? t("save") : t('update')}

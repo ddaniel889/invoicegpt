@@ -9,6 +9,7 @@ import CalendarPopup from "../../../screens/CalendarView/Calendar/components/Cal
 import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
 import { FaChevronDown } from "react-icons/fa";
 import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
+import SelectHourMinuteDropdown from "../../SelectHourMinuteDropdown/SelectHourMinuteDropdown";
 
 
 const DateAndHour = ({
@@ -145,23 +146,10 @@ const DateAndHour = ({
             <>
               <p className={styles.textContent}>{t("dateAndHour")}</p>
               <div className={styles.dateAndHourContainer}>
-                <CustomDropdown
-                  editable={true}
-                  editing={true}
-                  options={[
-                    t("length"),
-                    t("weight"),
-                    t("volumen"),
-                    t("time"),
-                    t("speed"),
-                  ]}
-                  selectedOption={parameterData?.hour}
-                  setSelectedOption={(option) =>
-                    handleChange({ name: "hour", newValue: option })
-                  }
-                  father={"automate"}
-                  placeholder={t("selectADate")}
-                />
+              <div className={styles.hourMinuteContainer}>
+           <SelectHourMinuteDropdown type='hour' value={parameterData?.dateHour} onChange={(value) => handleChange({ name: "dateHour", newValue: value })}/>
+           <SelectHourMinuteDropdown type='minute' value={parameterData?.dateMinute} onChange={(value) => handleChange({ name: "dateMinute", newValue: value })}/>
+           </div>
                <div className={styles.dateContainerCalendar}>
             <p className={styles.textContent}>{t("date")}</p>
             <div 
@@ -212,41 +200,14 @@ const DateAndHour = ({
           {parameterData?.dateAndHourRange && (
             <>
               <div className={styles.dateAndHourRangeContainer}>
-                <CustomDropdown
-                  editable={true}
-                  editing={true}
-                  options={[
-                    t("length"),
-                    t("weight"),
-                    t("volumen"),
-                    t("time"),
-                    t("speed"),
-                  ]}
-                  selectedOption={parameterData?.typeFrom}
-                  setSelectedOption={(option) =>
-                    handleChange({ name: "typeFrom", newValue: option })
-                  }
-                  father={"automate"}
-                  placeholder={t("from")}
-                />
-
-                <CustomDropdown
-                  editable={true}
-                  editing={true}
-                  options={[
-                    t("length"),
-                    t("weight"),
-                    t("volumen"),
-                    t("time"),
-                    t("speed"),
-                  ]}
-                  selectedOption={parameterData?.typeTo}
-                  setSelectedOption={(option) =>
-                    handleChange({ name: "typeTo", newValue: option })
-                  }
-                  father={"automate"}
-                  placeholder={t("to")}
-                />
+              <div className={styles.hourMinuteContainer}>
+           <SelectHourMinuteDropdown type='hour' value={parameterData?.fromDateHour} onChange={(value) => handleChange({ name: "fromDateHour", newValue: value })}/>
+           <SelectHourMinuteDropdown type='minute' value={parameterData?.fromDateMinute} onChange={(value) => handleChange({ name: "fromDateMinute", newValue: value })}/>
+           </div>
+           <div className={styles.hourMinuteContainer}>
+           <SelectHourMinuteDropdown type='hour' value={parameterData?.toDateHour} onChange={(value) => handleChange({ name: "toDateHour", newValue: value })}/>
+           <SelectHourMinuteDropdown type='minute' value={parameterData?.toDateMinute} onChange={(value) => handleChange({ name: "toDateMinute", newValue: value })}/>
+           </div>
               </div>
               <div className={styles.dateRangeContainer}>
            <div className={styles.dateContainerCalendar}>
