@@ -33,7 +33,7 @@ const ViewImage = ({
 				action: "regenerate-image",
 				model: selectedModel,
 				prompt: prompt,
-				// imageUrl: url
+				imageUrl: url
 			});
 			// Reset state after a delay to show loading state
 			// TODO: indicar loadin real aqui
@@ -84,17 +84,6 @@ const ViewImage = ({
 
 				<div className={styles.viewImageToolbar}>
 					<div className={styles.modelSelectorContainer}>
-						{/* <select
-							className={styles.modelSelect}
-							value={selectedModel}
-							onChange={(e) => setSelectedModel(e.target.value)}
-						>
-							{MODEL_OPTIONS.map((option) => (
-								<option key={option.id} value={option.id}>
-									{option.name} (${option.cost})
-								</option>
-							))}
-						</select> */}
 
 						<SelectModel
 							onChange={(e) => setSelectedModel(e.target.value)}

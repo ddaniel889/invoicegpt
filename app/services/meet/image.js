@@ -194,8 +194,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "bytedance/seedance-1-lite": {
+								const {imageUrl: image} = prompt
 								const videoUrl =
-									await generateVideoWithBytedanceSeedance1Lite(systemPrompt);
+									await generateVideoWithBytedanceSeedance1Lite(systemPrompt,  image);
 								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
 								break;
 							}
@@ -1119,15 +1120,15 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 		auth: replicate_token,
 	});
 
+	console.log({image:image})
+
 	const input = {
 		prompt: prompt,
+		image: image,
 		duration: 5, // Duración en segundos
 		resolution: "480p", // Opciones: "480p", "720p", "1080p"
 		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
-		//"negative_prompt": "lowres, bad anatomy, error body, error arm, error hands, error fingers, error legs, error feet, multiple limbs, cloned face, disfigured, gross proportions, malformed limbs, missing arms, missing legs, extra arms, extra legs, fused fingers, too many fingers, long neck",
-		//"seed": 1234,
-		//"num_inference_steps": 20,
-		//"guidance_scale": 7.5,
+		
 	};
 
 	try {
