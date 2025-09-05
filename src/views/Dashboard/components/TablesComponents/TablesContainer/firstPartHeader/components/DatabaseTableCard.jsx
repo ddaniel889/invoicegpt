@@ -279,7 +279,7 @@ export default function DatabaseTableCard({
                 )}
       
 
-                <button onClick={() => { setActiveSelectIndex(index === activeSelectIndex ? null : index) }} className={styles.moreOptionsButton} >
+                <button onClick={() => { setActiveSelectIndex(index === activeSelectIndex ? null : index) , setFeedBackIsOpen(true)}} className={styles.moreOptionsButton} >
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.moreOptionsIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
@@ -316,17 +316,28 @@ export default function DatabaseTableCard({
                     {canDeleteTables && (
                     <div
                       onClick={() => {
-                        if(canDeleteTables){ setShowDeleteTableModal(index) }
+                        if(canDeleteTables){ setShowDeleteTableModal(index) , setFeedBackIsOpen(false)}
                       } }>
                       {t("delete")}
                     </div>
                     )}
                     <div
 
-                      onClick={() =>
+                      onClick={() =>{
+                        setFeedBackIsOpen(false)
                         handleExportTable()
+                      }
                       }>
                       {t("exportar")}
+                    </div>
+                    <div
+
+                      onClick={() =>{
+                       
+                        setFeedBackIsOpen(false)
+                        setActiveSelectIndex(null)}
+                      }>
+                      {t("importar")}
                     </div>
                   </div>
                 )}

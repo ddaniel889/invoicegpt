@@ -771,7 +771,7 @@ svg{
   align-items: center;
   gap: 10px;
   max-height: 0;
-  overflow: hidden;
+  /* overflow: hidden; */
   opacity: 0;
   transform: translateY(-10px);
   transition: all 0.3s ease-in-out;

@@ -1202,14 +1202,14 @@ export const createTable = createAsyncThunk(
 );
 export const createTableData = createAsyncThunk(
   "user/create-table-data",
-  async ({ tableId, headers, data, type }, { rejectWithValue }) => {
+    async ({ tableId, headers, data, type, changeHeaders }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table-data`, {
-        tableId, headers, data, type
+        tableId, headers, data, type, changeHeaders
       }, {
         headers: {
           Authorization: `Bearer ${token}`,

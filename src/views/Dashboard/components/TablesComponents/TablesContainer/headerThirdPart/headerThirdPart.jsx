@@ -22,7 +22,8 @@ export default function HeaderThirdPart({options, table,
     skeletonConfig = null,
     onSkeletonCellClick = null,
     onSkeletonFormulaApply = null,
-    readOnly = false
+    readOnly = false,
+    feedBackIsOpen = false
 }) {
     const dispatch = useDispatch();
     const [searchTerm, setSearchTerm] = useState("");
@@ -58,8 +59,6 @@ export default function HeaderThirdPart({options, table,
       }, [limit, page, searchTerm, selectedOption]);
 
       
-
-    
   return (
     <div className={styles.headerThirdPartContainer}>
          <SearchIconWithIcon 
@@ -93,6 +92,8 @@ export default function HeaderThirdPart({options, table,
           selectedFilters={selectedOption}
           options={options}
           father={"tables"}
+          feedBackIsOpen={feedBackIsOpen}
+          customDropdownContainer={{position: feedBackIsOpen && "initial"}}
           />
       </>
         </SearchIconWithIcon>

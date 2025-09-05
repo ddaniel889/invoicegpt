@@ -1,0 +1,312 @@
+.excelProcessor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  overflow-y: auto;
+}
+
+.processorContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.processingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--gray-200);
+  border-top: 4px solid var(--_10a37f-background);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.progressBar {
+  width: 100%;
+  height: 8px;
+  background: var(--gray-200);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--_10a37f-background);
+  transition: width 0.3s ease;
+}
+
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.errorIcon {
+  font-size: 48px;
+}
+
+.errorList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--red-600);
+}
+
+.errorList li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.errorList li:last-child {
+  border-bottom: none;
+}
+
+.errorActions {
+  display: flex;
+  gap: 12px;
+}
+
+.processorHeader {
+  text-align: center;
+}
+
+.processorHeader h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--black);
+  margin: 0 0 8px 0;
+}
+
+.processorHeader p {
+  font-size: 16px;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+.dataPreview {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.dataPreview h4 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--black);
+  margin: 0 0 16px 0;
+}
+
+.previewTable {
+  overflow-x: auto;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.previewTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.previewTable th,
+.previewTable td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.previewTable th {
+  background: var(--gray-50);
+  font-weight: 600;
+  color: var(--black);
+  position: sticky;
+  top: 0;
+}
+
+.previewTable td {
+  color: var(--gray-700);
+}
+
+.columnMapping {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.columnMapping h4 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--black);
+  margin: 0 0 16px 0;
+}
+
+.mappingList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mappingItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--gray-50);
+  border-radius: 6px;
+  border: 1px solid var(--gray-200);
+}
+
+.excelColumn {
+  font-weight: 600;
+  color: var(--black);
+  min-width: 120px;
+  flex-shrink: 0;
+}
+
+.mappingArrow {
+  color: var(--gray-500);
+  font-weight: bold;
+}
+
+.columnSelect {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: 4px;
+  background: var(--white);
+  font-size: 14px;
+  color: var(--black);
+}
+
+.columnSelect:focus {
+  outline: none;
+  border-color: var(--_10a37f-background);
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+}
+
+.processorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gray-200);
+}
+
+.cancelButton {
+  padding: 12px 24px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelButton:hover {
+  background: var(--gray-200);
+  border-color: var(--gray-400);
+}
+
+.retryButton {
+  padding: 12px 24px;
+  background: var(--blue-600);
+  color: white;
+  border: 1px solid var(--blue-600);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.retryButton:hover {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+}
+
+.confirmButton {
+  padding: 12px 24px;
+  background: var(--_10a37f-background);
+  color: white;
+  border: 1px solid var(--_10a37f-background);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: var(--_10a37f-dark);
+  border-color: var(--_10a37f-dark);
+}
+
+.confirmButton:disabled {
+  background: var(--gray-300);
+  border-color: var(--gray-300);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .processorContainer {
+    padding: 20px;
+    gap: 16px;
+  }
+  
+  .mappingItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .excelColumn {
+    min-width: auto;
+  }
+  
+  .mappingArrow {
+    display: none;
+  }
+  
+  .processorActions {
+    flex-direction: column;
+  }
+  
+  .processorActions button {
+    width: 100%;
+  }
+}

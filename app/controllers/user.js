@@ -2624,7 +2624,6 @@ const sendEmailUser = async (req, res) => {
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-    console.log('variableData', variableData)
     const user = req.user;
 
     if (!variableData?.title || !variableData?.category) {
@@ -2652,7 +2651,6 @@ const createVariable = async (req, res) => {
 
     if (existing.docs.length > 0) {
 
-      console.log('existing.docs', existing.docs)
 
       const existingDoc = existing.docs[0];
 
@@ -2661,13 +2659,11 @@ const createVariable = async (req, res) => {
         ...variableData,
       };
 
-      console.log('updatedVariable', updatedVariable)
 
       result = await dbVariables.insert(updatedVariable);
 
       return res.status(200).json({ message: "Variable actualizada exitosamente", data: result });
     } else {
-      console.log('else')
 
       const newVariable = {
         _id: uuidv4(),
@@ -3630,8 +3626,6 @@ const reorderedTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    console.log('table', table)
-
     // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3900,10 +3894,9 @@ const getTableByIdController = async (req, res) => {
 
 const createTableDataController = async (req, res) => {
   try {
-    const { tableId, headers, data, type } = req.body;
+    const { tableId, headers, data, type, changeHeaders } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-
     // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3939,6 +3932,7 @@ const createTableDataController = async (req, res) => {
       return acc;
     }, {});
 
+  
 
     newData = {
       _id: uuidv4(),
@@ -3961,9 +3955,76 @@ const createTableDataController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
-
-
     const db = await connectDB(dbName);
+          if(changeHeaders === "create"){
+        // Solo actualizar headers si es el primer elemento o si no se han actualizado antes
+        const result = await db.find({ selector: { main: true } });
+        const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+      
+        if (mainDocument) {
+          // Verificar si los headers ya están actualizados
+          const existingHeaders = mainDocument.headers || [];
+          const newHeaders = headers || [];
+          const existingKeys = existingHeaders.map(header => header.key);
+          const headersToAdd = newHeaders.filter(header => !existingKeys.includes(header.key));
+          const updatedHeaders = newHeaders;
+
+          // Lógica para manejar variables
+          const existingVariables = mainDocument.variables || [];
+          const headerKeys = newHeaders.map(header => header.key);
+          const updatedVariables = [...existingVariables];
+          
+          // Obtener el code de la primera posición para nuevas variables
+          const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+          
+          // Recorrer variables existentes y actualizar hidden según coincidencia
+          existingVariables.forEach((variable, index) => {
+            if (headerKeys.includes(variable.name)) {
+              // Si existe en headers, poner hidden: false
+              updatedVariables[index] = {
+                ...variable,
+                hidden: false
+              };
+            } else if (variable.hidden === false) {
+              // Si no existe en headers y hidden es false, poner hidden: true
+              updatedVariables[index] = {
+                ...variable,
+                hidden: true
+              };
+            }
+          });
+          
+          // Agregar nuevas variables para headers que no tienen match
+          const existingVariableNames = existingVariables.filter(v => v.hasOwnProperty("category")).map(v => v.name);
+
+          const newVariables = newHeaders
+            .filter(header => !existingVariableNames.includes(header.key))
+            .map((header, index) => ({
+              name: header.key,
+              subName: header.key,
+              category: firstPositionCode,
+              hidden: false,
+              delete: false,
+              noDelete: false,
+              value: "",
+              title:"",
+              type: "textBox",
+              id: Date.now().toString(36) + Math.random().toString(36).substr(2)
+            }));
+          //aca newvaraible tiene que entrar en el index 1 de updatedVariables
+          updatedVariables.splice(1, 0, ...newVariables);
+          //updatedVariables.push(...newVariables);
+          
+          if (headersToAdd.length > 0 || JSON.stringify(updatedVariables) !== JSON.stringify(existingVariables)) {
+            const updatedDocument = {
+              ...mainDocument,
+              headers: updatedHeaders,
+              variables: updatedVariables
+            };
+            await db.insert(updatedDocument);
+          }
+        } 
+      }
 
     await db.insert(newData);
 

@@ -66,6 +66,8 @@ export default function TablesContainer({
   tableDataMap,
   id,
   tablesSidebar,
+  feedBackIsOpen,
+  setFeedBackIsOpen,
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -87,7 +89,6 @@ export default function TablesContainer({
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
-  const [feedBackIsOpen, setFeedBackIsOpen] = useState(false);
 
 
 
@@ -210,10 +211,12 @@ export default function TablesContainer({
             setSelectedTags={setSelectedTags}
             tags={tags}
             setTags={setTags}
+            setFeedBackIsOpen={setFeedBackIsOpen}
           />
         }
         <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
           readOnly={showDeleteTableModal !== null}
+          feedBackIsOpen={feedBackIsOpen}
           {...typedTableProps} />
 
 
