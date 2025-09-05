@@ -207,7 +207,12 @@ const SortableRelationship = React.memo(({
   isFirstLevel = false,
   onMoveRelationship,
   maxLevels = 2,
-  customContent 
+  customContent,
+  isFirstSibling = false,
+  isLastSibling = false,
+  hasSiblings = false,
+  totalSiblingsInLevel = 1,
+  lastSiblingHasChildren = false
 }) => {
   const [isOver, setIsOver] = useState(false);
   const { t } = useTranslation();
@@ -245,7 +250,7 @@ const SortableRelationship = React.memo(({
   }, [showButtonsOptions, closeButtonsOptions]);
   
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
-    
+    console.log('selectedValue', selectedValue)
     if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
@@ -361,6 +366,21 @@ const SortableRelationship = React.memo(({
     }
   }, [id, isFirstLevel, onMoveRelationship]);
 
+  // Lógica para determinar el estado de los opencloseoperation
+  const isFirstInLevel = isFirstSibling;
+  const isLastInLevel = isLastSibling;
+  const hasMultipleSiblings = totalSiblingsInLevel > 1;
+  const hasChildren = localData.children && localData.children.length > 0;
+  
+  // firstOpenCloseOperation: activo si es el primero del nivel Y no tiene children, disabled si no
+  const firstOpenCloseOperationActive = isFirstInLevel && !hasChildren;
+  
+  // secondOpenCloseOperation: activo si (hay 1 relationship en el nivel o si es el último) Y no tiene children
+  const secondOpenCloseOperationActive = (totalSiblingsInLevel === 1 || isLastInLevel) && !hasChildren;
+  
+  // thirdOpenCloseOperation: visible si hay más de 1 relationship en el nivel y si el último tiene children
+  const thirdOpenCloseOperationVisible = hasMultipleSiblings && lastSiblingHasChildren;
+
   return (
     <div 
       ref={setNodeRef} 
@@ -384,13 +404,9 @@ const SortableRelationship = React.memo(({
                 <IconGrab />
               </div>
             )}
-            {!isFirstLevel && level < maxLevels && (
-              <>
-                <div className={styles.openCloseOperation}>
-                 (
+                <div className={`${styles.openCloseOperation} ${styles.firstOpenCloseOperation} ${!firstOpenCloseOperationActive ? styles.disabled : ''}`}>
+                 ( 1
                 </div>
-              </>
-            )}
             {!isFirstLevel  && (
               <div className={styles.operationDropdownContainer}>
               <CustomDropdown
@@ -444,11 +460,9 @@ const SortableRelationship = React.memo(({
                   />
                 </div>
 
-                {!isFirstLevel && level < maxLevels && (
-            <div className={styles.openCloseOperation}>
-             )
+            <div className={`${styles.openCloseOperation} ${styles.secondOpenCloseOperation} ${!secondOpenCloseOperationActive ? styles.disabled : ''}`}>
+             )2
             </div>
-          )}
           
           {!isFirstLevel && (
             <DeleteButton
@@ -506,18 +520,28 @@ const SortableRelationship = React.memo(({
       
       {localData.children && localData.children.length > 0 && (
         <div className={styles.relationshipChildren}>
-          {localData.children.map((child, index) => (
-            <SortableRelationship
-              key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
-              id={child.id || `child-${level}-${index}`}
-              level={level + 1}
-              data={child}
-              onDataChange={(change) => handleChildDataChange(change, index)}
-              onMoveRelationship={onMoveRelationship}
-              maxLevels={maxLevels}
-              customContent={customContent}
-            />
-          ))}
+          {localData.children.map((child, index) => {
+            const isLastChild = index === localData.children.length - 1;
+            const lastChildHasChildren = isLastChild && child.children && child.children.length > 0;
+            
+            return (
+              <SortableRelationship
+                key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
+                id={child.id || `child-${level}-${index}`}
+                level={level + 1}
+                data={child}
+                onDataChange={(change) => handleChildDataChange(change, index)}
+                onMoveRelationship={onMoveRelationship}
+                maxLevels={maxLevels}
+                customContent={customContent}
+                isFirstSibling={index === 0}
+                isLastSibling={isLastChild}
+                hasSiblings={localData.children.length > 1}
+                totalSiblingsInLevel={localData.children.length}
+                lastSiblingHasChildren={lastChildHasChildren}
+              />
+            );
+          })}
         </div>
       )}
       
@@ -527,11 +551,12 @@ const SortableRelationship = React.memo(({
         </div>
       )}
       
-      {localData.children && localData.children.length > 0 && (
-        <div className={`${styles.openCloseOperation} ${styles.openCloseOperationChildren}`}>
-          )
-        </div>
-      )}
+      
+        {thirdOpenCloseOperationVisible && (
+          <div className={`${styles.openCloseOperation} ${styles.thirdOpenCloseOperation}`}>
+            ) 3
+          </div>
+        )}
     </div>
   );
 });
@@ -545,7 +570,12 @@ const Relationship = React.memo(({
   isFirstLevel = false,
   onMoveRelationship,
   maxLevels = 2,
-  customContent 
+  customContent,
+  isFirstSibling = false,
+  isLastSibling = false,
+  hasSiblings = false,
+  totalSiblingsInLevel = 1,
+  lastSiblingHasChildren = false
 }) => {
   const { t } = useTranslation();
     const {
@@ -563,7 +593,7 @@ const Relationship = React.memo(({
   const [localData, setLocalData] = useState(data);
   
   const headerRef = useRef(null);
-  
+  console.log('localData', localData)
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
@@ -586,7 +616,7 @@ const Relationship = React.memo(({
 
 
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
-    
+    console.log('selectedValue', selectedValue)
     if ((optionType === 'operator' || optionType === 'action') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
@@ -674,31 +704,44 @@ const Relationship = React.memo(({
     }
   }, [localData, onDataChange]);
 
+  // Lógica para determinar el estado de los opencloseoperation
+  const isFirstInLevel = isFirstSibling;
+  const isLastInLevel = isLastSibling;
+  const hasMultipleSiblings = totalSiblingsInLevel > 1;
+  const hasChildren = localData.children && localData.children.length > 0;
+  
+  // firstOpenCloseOperation: activo si es el primero del nivel Y no tiene children, disabled si no
+  const firstOpenCloseOperationActive = isFirstInLevel && !hasChildren;
+  
+  // secondOpenCloseOperation: activo si (hay 1 relationship en el nivel o si es el último) Y no tiene children
+  const secondOpenCloseOperationActive = (totalSiblingsInLevel === 1 || isLastInLevel) && !hasChildren;
+  
+  // thirdOpenCloseOperation: visible si hay más de 1 relationship en el nivel y si el último tiene children
+  const thirdOpenCloseOperationVisible = hasMultipleSiblings && lastSiblingHasChildren;
+
   return (
     <div className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}>
 
       <div className={styles.relationshipHeader} ref={headerRef}>
         {!showButtonsOptions && (
           <>
-            {isFirstLevel && localData.children && localData.children.length > 0 && maxLevels !== 2 && (
-              <div className={styles.openCloseOperation}>
+              <div className={`${styles.openCloseOperation} ${styles.firstOpenCloseOperation} ${!firstOpenCloseOperationActive ? styles.disabled : ''}`}>
                (
               </div>
-            )}
             {!isFirstLevel && (
               <div className={styles.grabHandle}>
                 <IconGrab />
               </div>
             )}
-            {!isFirstLevel &&  (
-              <div className={styles.openCloseOperation}>
+            {!isFirstLevel && (
+              <div className={`${styles.openCloseOperation} ${styles.secondOpenCloseOperation} ${!secondOpenCloseOperationActive ? styles.disabled : ''}`}>
                (
               </div>
             )}
             
             {!isFirstLevel && (
               <div className={styles.operationDropdownContainer}>
-              <CustomDropdown
+              {/* <CustomDropdown
                    editable={true}
                    editing={true}
                    placeholder={localData?.operatorData ? (
@@ -725,7 +768,7 @@ const Relationship = React.memo(({
                    } : null}
                    hasObject={true}
                    generalStyleFilterSort={{width: "fit-content",minWidth: "fit-content"}}
-                 />
+                 /> */}
               </div>
             )}
             
@@ -804,23 +847,33 @@ const Relationship = React.memo(({
       
       {localData.children && localData.children.length > 0 && (
         <div className={styles.relationshipChildren}>
-          {localData.children.map((child, index) => (
-            <SortableRelationship
-              key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
-              id={child.id || `child-${index}-${child.selectedOption || 'empty'}`}
-              level={level + 1}
-              data={child}
-              onDataChange={(change) => handleChildDataChange(change, index)}
-              onMoveRelationship={onMoveRelationship}
-              maxLevels={maxLevels}
-              customContent={customContent}
-            />
-          ))}
+          {localData.children.map((child, index) => {
+            const isLastChild = index === localData.children.length - 1;
+            const lastChildHasChildren = isLastChild && child.children && child.children.length > 0;
+            
+            return (
+              <SortableRelationship
+                key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
+                id={child.id || `child-${index}-${child.selectedOption || 'empty'}`}
+                level={level + 1}
+                data={child}
+                onDataChange={(change) => handleChildDataChange(change, index)}
+                onMoveRelationship={onMoveRelationship}
+                maxLevels={maxLevels}
+                customContent={customContent}
+                isFirstSibling={index === 0}
+                isLastSibling={isLastChild}
+                hasSiblings={localData.children.length > 1}
+                totalSiblingsInLevel={localData.children.length}
+                lastSiblingHasChildren={lastChildHasChildren}
+              />
+            );
+          })}
         </div>
       )}
       
-      {localData.children && localData.children.length > 0 && maxLevels !== 2 && (
-        <div className={styles.openCloseOperation}>
+      {thirdOpenCloseOperationVisible && (
+        <div className={`${styles.openCloseOperation} ${styles.thirdOpenCloseOperation}`}>
           )
         </div>
       )}
@@ -1027,6 +1080,11 @@ const RelationshipsFormulas = ({
             onMoveRelationship={moveRelationship}
             maxLevels={maxLevels}
             customContent={customContent}
+            isFirstSibling={true}
+            isLastSibling={true}
+            hasSiblings={false}
+            totalSiblingsInLevel={1}
+            lastSiblingHasChildren={relationships.children && relationships.children.length > 0}
           />
           
           {mainSelectedOption && (

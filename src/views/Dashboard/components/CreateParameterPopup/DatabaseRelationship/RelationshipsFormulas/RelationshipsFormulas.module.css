@@ -343,6 +343,10 @@
   margin-left: 25px;
 }
 
+.openCloseOperation.disabled{
+  opacity: 0.3;
+  cursor: default;
+}
 .operationDropdownContainer{
   width: fit-content;
 }

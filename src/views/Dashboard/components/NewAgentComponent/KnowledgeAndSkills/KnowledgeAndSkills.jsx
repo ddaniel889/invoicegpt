@@ -8,8 +8,10 @@ import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchCom
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 import AutomateDataComponent from "../../Automate/utils/automatesJson";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector,shallowEqual } from "react-redux";
 import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
+import useTables from "../../../../../hooks/useTables";
+import { useParams } from "react-router-dom";
 
 
 const initialSwitchStates = {
@@ -38,7 +40,21 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const [searchAutomation, setSearchAutomation] = useState("");
   const [showAutomationDropdown, setShowAutomationDropdown] = useState(false);
 
+  const { workspaces } = useSelector(
+    (state) => ({
+      workspaces: state.workspace.workspaces,
+    }),
+    shallowEqual
+  );
+  console.log(workspaces)
 
+  const { id } = useParams();
+
+  const {
+    tables,
+ 
+  
+  } = useTables({ id, styles });
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
       card.automateName.toLowerCase().includes(searchTerm.toLowerCase())
@@ -82,8 +98,8 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   };
 
   const selectedWorkspace = useMemo(() => {
-    return localAgent?.workspaces?.find((ws) => ws.id === selectedWorkspaceId);
-  }, [localAgent.workspaces, selectedWorkspaceId]);
+    return workspaces?.find((ws) => ws._id === selectedWorkspaceId);
+  }, [workspaces, selectedWorkspaceId]);
 
   const agentLevelSwitchKeys = Object.keys(initialSwitchStates2);
 
@@ -201,7 +217,7 @@ getTotalContactsAssetsDocumentsFn()
            <div className={styles.workspaceHeader}>
         <p>Workspaces</p>
 
-        <div className={styles.addContainer}>
+        {/* <div className={styles.addContainer}>
           <img src={ImageEmpty} alt="" />
           <Button
             type="white"
@@ -210,15 +226,14 @@ getTotalContactsAssetsDocumentsFn()
           >
             {t("add")}
           </Button>
-        </div>
+        </div> */}
       </div>
-      {(localAgent.workspaces || []).length > 0 && (
         <>
           <div className={styles.workspacesSearch}>
             <SearchGray />
             <input
               type="text"
-              placeholder={selectedWorkspace?.name || t("selectWorkspace")}
+              placeholder={selectedWorkspace?.title || t("selectWorkspace")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onFocus={() => setShowDropdown(true)}
@@ -227,14 +242,14 @@ getTotalContactsAssetsDocumentsFn()
             <ArrowDown />
             {showDropdown && (
               <div className={styles.dropdown}>
-                {filteredWorkspaces.length > 0 ? (
-                  filteredWorkspaces.map((ws) => (
+                {workspaces.length > 0 ? (
+                  workspaces.map((ws) => (
                     <div
-                      key={ws.id}
+                      key={ws._id}
                       className={styles.dropdownItem}
-                      onMouseDown={() => handleSelectWorkspace(ws.id)}
+                      onMouseDown={() => handleSelectWorkspace(ws._id)}
                     >
-                      {ws.name}
+                      {ws.title}
                     </div>
                   ))
                 ) : (
@@ -251,39 +266,23 @@ getTotalContactsAssetsDocumentsFn()
                   <img src={ImageEmpty} alt="" />
                   <div className={styles.infoWorkspace}>
                     <div>
-                      <p>{selectedWorkspace.name}</p>
+                      <p>{selectedWorkspace.title}</p>
                       <div className={styles.quantityContactsAssets}>
-                          {selectedWorkspace.switches.contacts && typeof totalContacts !== "undefined" && (
-                            <span>{totalContacts} contactos</span>
-                          )}
-                          {selectedWorkspace.switches.assets && typeof totalAssets !== "undefined" && (
-                            <span>{totalAssets} activos</span>
-                          )}
-                          {selectedWorkspace.switches.documents && typeof totalDocuments !== "undefined" && (
-                            <span>{totalDocuments} accesos</span>
-                          )}
+                        <span>Workspace ID: {selectedWorkspace._id}</span>
+                        {selectedWorkspace.description && (
+                          <span>Descripción: {selectedWorkspace.description}</span>
+                        )}
+                        {selectedWorkspace.createdAt && (
+                          <span>Creado: {new Date(selectedWorkspace.createdAt).toLocaleDateString()}</span>
+                        )}
+                        {tables.length || 999}
                       </div>
-
                     </div>
                     <div className={styles.optionsSwitchInfoWorkspace}>
-                      {Object.keys(initialSwitchStates).map((key) => (
-                        <div
-                          key={key}
-                        >
-                          <span className={styles.labelOptionsSwitch}>{t(key)}</span>
-                          <OptionsSwitchComponent
-                            border="none"
-                            marginLeft="auto"
-                            isChecked={selectedWorkspace.switches[key]}
-                            blackBg={true}
-                            setIsChecked={(val) => handleToggleSwitch(key, val)}
-                          />
-                        </div>
-                      ))}
+                      <p>Información básica del workspace seleccionado</p>
                     </div>
                   </div>
                 </div>
-                <DeleteButton action={handleDeleteWorkspace} />
               </div>
 
               <div
@@ -384,7 +383,6 @@ getTotalContactsAssetsDocumentsFn()
             </>
           )}
         </>
-      )}
     </div>
   );
 };
