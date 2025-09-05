@@ -39,6 +39,7 @@ import { ReactComponent as IconTables } from "../views/Dashboard/components/Home
 import { ReactComponent as IconAsset } from "../views/Dashboard/components/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
 import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderClosed.svg";
+import { ReactComponent as TableIconColor } from "../views/Dashboard/assets/tableIconColor.svg";
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
@@ -90,6 +91,7 @@ export default function useTables({ id, styles }) {
   const searchInputRef = useRef(null);
   const [isChecked, setIsChecked] = useState(false);
   const [isChecked2, setIsChecked2] = useState(true);
+  const [feedBackIsOpen, setFeedBackIsOpen] = useState(false);
   const [state, setState] = useState({
     parameters: [],
   })
@@ -2041,6 +2043,7 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     assets: <IconAsset />,
     contacts: <IconContact />,
     blank: <IconTables />,
+    // blank: <TableIconColor />,
     folder:<IconFolder />,
   };
 
@@ -2178,5 +2181,7 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     reloadVariable,
     setReloadVariable,
     createTypeOfAssetVariables,
+    feedBackIsOpen,
+    setFeedBackIsOpen,
   };
 }

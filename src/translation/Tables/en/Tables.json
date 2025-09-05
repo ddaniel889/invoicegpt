@@ -1,0 +1,23 @@
+{
+  "DropExcelFileHere": "Drop Excel file here",
+  "ProcessingExcelFile": "Processing Excel file...",
+  "PleaseWaitWhileWeProcessYourFile": "Please wait while we process your file",
+  "DragAndDropExcelFileToImportData": "Drag and drop an Excel file to import data",
+  "Cancel": "Cancel",
+  "SupportedFormats": "Supported formats",
+  "FirstRowShouldContainHeaders": "First row should contain headers",
+  "ErrorReadingExcelFile": "Error reading Excel file",
+  "ErrorReadingFile": "Error reading file",
+  "EmptyExcelFile": "Excel file is empty",
+  "NoHeadersFound": "No headers found",
+  "NoDataRowsFound": "No data rows found",
+  "Complete": "Complete",
+  "ErrorProcessingFile": "Error processing file",
+  "TryAgain": "Try again",
+  "ExcelFileProcessed": "Excel file processed",
+  "ReviewDataAndMapping": "Review data and column mapping",
+  "DataPreview": "Data preview",
+  "ColumnMapping": "Column mapping",
+  "SelectColumn": "Select column",
+  "ImportData": "Import data"
+}
