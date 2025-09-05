@@ -5497,7 +5497,75 @@ const checkPinExists = async (req, res) => {
     });
   }
 };
+const getGeoInfoController = async (req, res) => {
+    try {
+        const userIp = req.ip; 
 
+        // Si la IP es localhost, usa una IP de prueba para desarrollo
+        const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
+
+        // Llamada a un servicio de geolocalización
+           // Llamada a un servicio de geolocalización usando fetch
+        const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
+
+        // 1. Manejo de errores: verifica si la respuesta es exitosa
+        if (!geoResponse.ok) {
+            throw new Error(`Error HTTP: ${geoResponse.status}`);
+        }
+        
+        // 2. Convierte la respuesta a JSON
+        const geoData = await geoResponse.json();
+
+        // Envía los datos de ubicación al frontend
+        res.json({
+            ip: geoData.query,
+            country: geoData.country,
+            region: geoData.regionName,
+            city: geoData.city
+        });
+
+    } catch (error) {
+        console.error("Error al obtener la información de geolocalización:", error);
+        res.status(500).json({ error: 'No se pudo obtener la información de geolocalización.' });
+    }
+}
+const getDeviceConnectionController = async (req, res) => {
+     try {
+        const userAgent = req.headers['user-agent'];
+
+        let deviceInfo = {
+            type: 'Unknown',
+            browser: 'Unknown'
+        };
+
+        if (/Mobi/i.test(userAgent)) {
+            deviceInfo.type = 'Mobile';
+        } else if (/Tablet/i.test(userAgent) || /iPad/i.test(userAgent)) {
+            deviceInfo.type = 'Tablet';
+        } else if (/Windows|Macintosh|Linux/i.test(userAgent)) {
+            deviceInfo.type = 'Desktop';
+        } else if (/Laptop/i.test(userAgent)) {
+            deviceInfo.type = 'Laptop';
+        };
+
+        if (/Chrome/i.test(userAgent)) {
+            deviceInfo.browser = 'Chrome';
+        } else if (/Firefox/i.test(userAgent)) {
+            deviceInfo.browser = 'Firefox';
+        } else if (/Safari/i.test(userAgent)) {
+            deviceInfo.browser = 'Safari';
+        } else if (/Edg/i.test(userAgent)) {
+            deviceInfo.browser = 'Edge';
+        } else if (/OPR|Opera/i.test(userAgent)) {
+            deviceInfo.browser = 'Opera';
+        }
+        res.json(deviceInfo);
+
+    } catch (error) {
+        console.error("Error al obtener la información del dispositivo:", error);
+        res.status(500).json({ error: 'No se pudo obtener la información del dispositivo.' });
+    }
+};
 
 
 module.exports = {
@@ -5603,4 +5671,6 @@ module.exports = {
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
+  getGeoInfoController:getGeoInfoController,
+  getDeviceConnectionController: getDeviceConnectionController,
 };

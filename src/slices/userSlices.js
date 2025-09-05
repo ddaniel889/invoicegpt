@@ -21,7 +21,9 @@ import {
   deleteUpgradeNote,
   upgradeNote,
   deleteCategoryNote,
-  checkBillingStatus
+  checkBillingStatus,
+  geoInfo,
+  deviceConnection,
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -89,6 +91,7 @@ const userSlices = createSlice({
       description: "Añadir una nota",
     }],
     billingStatus: null,
+    devices:[]
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -424,6 +427,30 @@ const userSlices = createSlice({
       })
       .addCase(deleteCategoryNote.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al actualizar notas";
+      })
+
+
+
+      
+      .addCase(geoInfo.pending, (state, action) => {
+        state.error = action.payload;
+      })
+      .addCase(geoInfo.fulfilled, (state, action) => {
+        state.devices = action?.payload
+      })
+      .addCase(geoInfo.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+
+
+       .addCase(deviceConnection.pending, (state, action) => {
+        state.error = action.payload;
+      })
+      .addCase(deviceConnection.fulfilled, (state, action) => {
+        state.devices = action?.payload
+      })
+      .addCase(deviceConnection.rejected, (state, action) => {
+        state.error = action.payload;
       })
   },
 });

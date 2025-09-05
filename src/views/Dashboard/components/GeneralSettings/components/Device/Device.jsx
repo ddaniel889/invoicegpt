@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './Device.module.css';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/notifications';
+import { updateSubscription, deleteSubscription, addSubscription, geoInfo } from '../../../../../../actions/notifications';
 
 import i18n from "../../../../../../i18";
 
@@ -25,18 +25,19 @@ const Device = ({
 
     const dispatch = useDispatch();
 
-    const { user } = useSelector((state) => state.user);
+    const { user, devices } = useSelector((state) => state.user);
 
     const [permission, setPermission] = useState(Notification.permission);
     const [loading, setLoading] = useState(false);
     const [subscription, setSubscription] = useState(null);
 
-    const [devices, setDevices] = useState([]);
+    console.log('estos son los dispositivos desde el backend:',devices)
 
 
-    useEffect(() => {
-        setDevices(user?.subscription || []);
-    }, []);
+
+    // useEffect(() => {
+    //     setDevices(user?.subscription || []);
+    // }, []);
 
 
     const demoNotifications = [
@@ -48,7 +49,7 @@ const Device = ({
         {
             title: "Recordatorio de Pago",
             body: "Tienes un pago pendiente que vence mañana",
-            icon: "https://cdn-icons-png.flaticon.com/512/2489/2489756.png"
+                icon: "https://cdn-icons-png.flaticon.com/512/2489/2489756.png"
         },
         {
             title: "Documento Procesado",
@@ -114,7 +115,7 @@ const Device = ({
                     subscription = newSubscription;
                 }
 
-                // Get browser info
+                
                 const getBrowser = () => {    
                     const userAgent = navigator.userAgent;
                     if (/Firefox/i.test(userAgent)) return 'Firefox';
@@ -243,6 +244,7 @@ const Device = ({
       
     }, [formattedDate, formattedTime]);
 
+    
     return (  
         <div className={styles.container}>
 
@@ -265,20 +267,29 @@ const Device = ({
                         </div>
                     </div>
                     <ul className={styles.totalActiveSessionsList}>
+                        
+                        {devices.map((device, index) => {
+                            let deviceIcon;
+                            const deviceType = device?.deviceInfo?.type;
+   
+                            if (deviceType === 'Desktop') {
+                                deviceIcon = <IconDesktop />;
+                            } 
+                            else if (deviceType === 'Laptop') {
+                                deviceIcon = <IconLaptop />;
+                            }
+                            else if (deviceType === 'Tablet') {
+                                deviceIcon = <IconTablet />;
+                            }
+                            else if (deviceType === 'Mobile') {
+                                deviceIcon = <IconMobile />;
+                            }else{
+                                 deviceIcon = <IconMobile />;
+                            }
+                return (
                         <li className={styles.totalActiveSessionsItem}>
                             <div className={styles.totalActiveSessionsItemIcon}>
-                                {true ? (
-                                    <IconDesktop />
-
-                                ) : false ? (
-                                    <IconLaptop />
-
-                                ) : false ? (
-
-                                    <IconTablet />
-                                ) : false ? (
-                                    <IconMobile />
-                                ) : 'null'}
+                                {deviceIcon}
                             </div>
                             <div className={styles.totalActiveSessionsItemInfo}>
                                 <div className={styles.totalActiveSessionsItemInfoTitle}>
@@ -287,7 +298,7 @@ const Device = ({
                                     </b>
                                     <label />
                                     <p className={styles.totalActiveSessionsItemInfoLocation}>
-                                        kyvi, Ukranie
+                                        {device.city}-{device.country}
                                     </p>
                                 </div>
                                 <div className={styles.totalActiveSessionsItemInfoBrowser}>
@@ -304,6 +315,9 @@ const Device = ({
                                 <IconVerify />
                             </div>
                         </li>
+                )
+})}
+                        
                     </ul>
                 </div>
                 <div className={styles.totalActiveSessionsButtons}>
@@ -318,7 +332,7 @@ const Device = ({
                 </div>
             </div>
 
-            {devices.map((device, index) => (
+            {/*{devices.map((device, index) => (
                 <div key={index}>
                     <h2>{device?.deviceInfo?.type}</h2>
                     <p>{device?.deviceInfo?.brand}</p>
@@ -335,7 +349,7 @@ const Device = ({
                     </button>
                 </div>
             ))}
-
+*/}
 
            
             {/* 

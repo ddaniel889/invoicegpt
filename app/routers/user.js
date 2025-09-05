@@ -103,7 +103,9 @@ getTokensController,
   updateVariableTableDataController,
   createVariableTableDataController,
   deleteVariableTableDataController,
-
+  getGeoInfoController,
+  getDeviceConnectionController,
+  
 } = require("../controllers/user");
 
 
@@ -231,6 +233,7 @@ userManagerRouter
   .post("/saveSearchHistory", authenticateToken, saveSearchHistory )
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
-
+  .get('/geo-info', authenticateToken, getGeoInfoController)
+  .get('/device-connection', authenticateToken, getDeviceConnectionController);
  
 module.exports = userManagerRouter;

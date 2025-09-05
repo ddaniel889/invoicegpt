@@ -1705,3 +1705,51 @@ export const deleteVariableTableData = createAsyncThunk(
     }
   }
 );
+  export const geoInfo = createAsyncThunk(
+    "user/ geoInfo",
+    async (_, { rejectWithValue }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+  
+        const res = await apiBackend.get(
+          `/user/geo-info`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+  
+        return res.data;
+      } catch (error) {
+        console.error("Error adding notification:", error);
+  
+      }
+    }
+  );
+  export const deviceConnection = createAsyncThunk(
+    "user/ deviceConnetion  ",
+    async (_, { rejectWithValue }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+  
+        const res = await apiBackend.get(
+          `/user/device-connetion`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+  
+        return res.data;
+      } catch (error) {
+        console.error("Error adding notification:", error);
+  
+      }
+    }
+  );
