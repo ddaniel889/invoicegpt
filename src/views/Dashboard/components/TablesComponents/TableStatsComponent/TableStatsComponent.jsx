@@ -58,7 +58,7 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
           />
           </div>
 
-        <div style={{display: 'flex', flexDirection: 'row', gap: '5px', alignItems: 'center'}}>
+        <div className={styles.tableStatsButtonsContainer}>
         <button style={{borderRadius:"10px", border:"none", backgroundColor:"#ECEEF2"}}>
           {stat.title !== "new Table" ? (
             <span>{tables?.filter((table) => table.type === stat.title)?.length || 0} registros</span>

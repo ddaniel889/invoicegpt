@@ -42,7 +42,8 @@ export default function HeaderSecondPart({ table,
   selectedTags,
   setSelectedTags,
   tags,
-  setTags
+  setTags,
+  setFeedBackIsOpen
 }) {
 
   const { t } = useTranslation(["Contacts", "Assets"]);
@@ -71,18 +72,38 @@ export default function HeaderSecondPart({ table,
 
   const typeIndex = typesArray.indexOf(table.type)
 
+  const secondOptions = [
+    "#0000ff",
+    "#10a37f",
+    "#F6851b",
+    "#000000",
+    "#d4af37",
+  ]
+
   const [initialTablesColorMapArray, setInitialTablesColorMapArray] = useState([
     "#0000ff",
     "#10a37f",
     "#F6851b",
     "#000000",
     "#d4af37",
-  ].map((color, index) => {
-    if (index == typeIndex) {
-      return table.color || color
-    }
-    return color
-  }))
+    "#FF6B6B", // Rojo coral vibrante
+    "#4ECDC4", // Turquesa brillante
+    "#45B7D1", // Azul cielo
+    "#96CEB4", // Verde menta
+    "#FFEAA7", // Amarillo suave
+    "#DDA0DD", // Ciruela claro
+    "#98D8C8", // Verde agua
+    "#F7DC6F", // Amarillo dorado
+    "#BB8FCE", // Lavanda
+    "#85C1E9"  // Azul claro
+  ]
+  // .map((color, index) => {
+  //   if (index == typeIndex) {
+  //     return table.color || color
+  //   }
+  //   return color
+  // })
+)
 
 
   return (
@@ -96,10 +117,11 @@ export default function HeaderSecondPart({ table,
               typeIcons={typeIcons}
               height="25px"
               options={optionsDropdown}
+              secondOptions={secondOptions}
               selectedOption={currentType || "cargando..."}
               setSelectedOption={(options) => {
                 setColorAndType(options)
-                setCurrentType(options.type)
+                setCurrentType(options.type || table?.type)
               }}
               father={"tablesType"}
               placeholder={"Seleccione color"}
@@ -112,7 +134,10 @@ export default function HeaderSecondPart({ table,
               stateStripe={false}
               tableSelectedColor={tableSelectedColor}
               setTableSelectedColor={setTableSelectedColor}
+              setFeedBackIsOpen={setFeedBackIsOpen}
+              doubleScroll={true}
               initialTablesColorMapArray={initialTablesColorMapArray} />
+              
           </div>
 
           <div className={styles.tableNameEditContainer}>
