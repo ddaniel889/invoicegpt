@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import styles from "./UpgradePage.module.css";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 import MiniWordDocs from '../../components/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs';
 
-import KIcon from "../../assets/KIcon.svg";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import Navbar from "../../components/Navbar/Navbar";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
@@ -15,10 +14,11 @@ import { deleteCategoryNote, deleteUpgradeNote, getUpgradeNotes, upgradeNote } f
 import { setNotes } from "../../../../slices/userSlices";
 import { v4 as uuidv4 } from 'uuid';
 
+// import { useParams } from "react-router-dom";
+import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
+
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
-
-
 import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
 import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
@@ -32,6 +32,8 @@ import { ReactComponent as IconRefresh } from "./assets/icon-refresh.svg";
 import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
 
 const UpgradePage = () => {
+
+  const { categoryId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -39,89 +41,18 @@ const UpgradePage = () => {
 
   const { user, notes, categories } = useSelector((state) => state.user);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(null);
+
+  const { edit } = useSearchParams();
+
   const searchInputRef = useRef();
-  const { categoryId } = useParams();
 
   useFocusShortcut(searchInputRef, "k");
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [isFocused, setIsFocused] = useState(false);
-
-  const [editNote, setEditNote] = useState(null);
-
   const [ref, setRef] = useState("");
-  const [note, setNote] = useState("");
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
-
-
   const [filteredCategories, setFilteredCategories] = useState([]);
-
-
-  const [isLoading, setIsLoading] = useState(false);
-
-
-
-  React.useEffect(
-    () => {
-      const translationId = localStorage.getItem("translationId");
-      document.title = `${translationId?.replace(translationId
-        ?.slice(translationId?.length - 3, translationId?.length), 'GPT')
-        ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t('helpCenter')}`;
-    }, []
-  )
-
-
-  const handleSaveNote = async () => {
-
-    let language = "español";
-    if (localStorage.getItem("language")) {
-      language = localStorage.getItem("language").toLowerCase() || "español";
-    }
-
-    setIsLoading(true);
-
-
-    await dispatch(upgradeNote({
-      lan: language,
-      category: {
-        ref: categoryId,
-        name: category,
-        description: description,
-      },
-      data: note,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }));
-
-
-    setIsLoading(false);
-  }
-
-  const handleDeleteCategory = async (id) => {
-    await dispatch(deleteCategoryNote({
-      id: id,
-      lan: localStorage.getItem("language").toLowerCase() || "español"
-    }));
-  }
-
-
-  const handleDeleteNote = async (id) => {
-    if (id === 'all') {
-      dispatch(deleteUpgradeNote({ id: 'all' }));
-      dispatch(setNotes([]));
-    } else {
-      dispatch(deleteUpgradeNote({
-        id: id,
-        lan: localStorage.getItem("language").toLowerCase() || "español"
-      }));
-      const newNotes = notes.filter((note) => (note._id !== id));
-      dispatch(setNotes(newNotes));
-    }
-
-  }
-
   const [isSearching, setIsSearching] = useState(false);
 
 
@@ -131,7 +62,7 @@ const UpgradePage = () => {
     let language = "español";
 
     if (localLanguage) {
-      const language = localLanguage.toLowerCase() || "español";
+      language = localLanguage.toLowerCase() || "español";
     }
 
     const response = await dispatch(getUpgradeNotes({
@@ -150,14 +81,112 @@ const UpgradePage = () => {
     } else if (isSearching && !searchTerm.trim()) {
       setIsSearching(false);
       setRef(null);
-      setCategory(null);
-      setDescription(null);
-      setNote(null);
-      setTitle(null);
       setSelectedCategory(null);
     }
 
   }
+
+  const handleOpenNote = (id) => {
+    navigate(`/upgrade/${id}`);
+  }
+
+
+  const handleShareNote = async (id) => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Upgrade Note',
+          text: 'Check out this upgrade note',
+          url: `${window.location.origin}/upgrade/${id}`
+        });
+      } catch (error) {
+        console.error('Error sharing:', error);
+      }
+    } else {
+      // Fallback for browsers that don't support native sharing
+      const url = `${window.location.origin}/upgrade/${id}`;
+      navigator.clipboard.writeText(url);
+      // Could add a toast/notification here that URL was copied
+    }
+  }
+
+
+
+
+  const [openReactionIndex, setOpenReactionIndex] = useState(null);
+
+  const [isAllowedEditing, setIsAllowedEditing] = useState(false);
+
+  const [openMenuIndex, setOpenMenuIndex] = useState(null);
+
+  const [info, setInfo] = useState({
+    total: 0,
+    pending: 0,
+    publishedThisMonth: 0,
+    publishedThisYear: 0,
+  });
+
+  // const [notesList, setNotesList] = useState([]);
+
+  const handleEditNote = (id) => {
+    // setIsEditUpgradeNote(true);
+    setSelectedCategory('editNote');
+    setRef(id);
+    navigate(`/upgrade/${id}?edit=true`);
+  }
+
+
+
+  const handleAddNote = () => {
+    const id = uuidv4();
+    navigate(`/upgrade/${id}?edit=true`);
+  }
+
+  const handleReaction = (reactionKey, id) => {
+    const current = parseInt((notes || []).find((n) => n._id === id)?.info?.[reactionKey]) || 0;
+    const updatedNotes = (notes || []).map((n) =>
+      n._id === id
+        ? { ...n, info: { ...(n.info || {}), [reactionKey]: current + 1 } }
+        : n
+    );
+    dispatch(setNotes(updatedNotes));
+    setOpenReactionIndex(null);
+  }
+
+
+
+  useEffect(() => {
+    if (categoryId) {
+      setSelectedCategory(categoryId);
+    } else {
+      setSelectedCategory(null);
+    }
+  }, [categoryId]);
+
+
+  useEffect(() => {
+    if (user?.role === 'superadmin' || user?.role === 'admin') {
+      setIsAllowedEditing(true);
+    } else {
+      setIsAllowedEditing(false);
+    }
+  }, [user]);
+
+
+  useEffect(() => {
+    const translationId = localStorage.getItem("translationId");
+    document.title = `${translationId?.replace(translationId
+      ?.slice(translationId?.length - 3, translationId?.length), 'GPT')
+      ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t('helpCenter')}`;
+  }, [])
+
+
+  useEffect(() => {
+    if (categoryId) {
+      setSelectedCategory(categoryId);
+    }
+  }, [categoryId]);
+
 
   useEffect(() => {
     if (selectedCategory !== 'editNote') {
@@ -165,233 +194,332 @@ const UpgradePage = () => {
     }
   }, [localStorage.getItem("language"), selectedCategory, categoryId, searchTerm]);
 
-  const renderComponent = () => {
-    if (selectedCategory === 'editNote') {
-      return (<EditUpgradeNote
-        handleDeleteNote={handleDeleteNote}
-        handleSaveNote={handleSaveNote}
-        note={note}
-        setNote={setNote}
-        title={title}
-        setTitle={setTitle}
-        category={category}
-        categories={categories}
-        setCategory={setCategory}
-        description={description}
-        setDescription={setDescription}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-        isLoading={isLoading}
-      />);
-    } else {
 
-      return (
-        <div className={styles.upgradeNotesContainerList} >
-          {notes?.map((note, index) => (
-            <div key={index} className={styles.upgradeNotesItem}>
-              <label>
-                {new Date(note.createdAt).getDate()} de {new Date(note.createdAt).toLocaleString('es-ES', { month: 'long' })}
-              </label>
-              {(user?.role === 'superadmin' && selectedCategory && selectedCategory !== 'editNote') && (
-                <div className={styles.upgradeNotesItemButtons}>
-                  <button onClick={() => {
-                    setSelectedCategory('editNote');
-                    setCategory(category);
-                    setDescription(description);
-                    setNote(note.data);
-                    setRef(note.ref);
-                  }}>
-                    Editar
-                  </button>
-                  <button
-                    className={styles.deleteButton}
-                    onClick={() => {
-                      handleDeleteNote(note._id);
-                    }}>
-                    Eliminar
-                  </button>
-                </div>
-              )}
-              <h3>{note.name}</h3>
-              <div
-                className={styles.noteContent}
-                dangerouslySetInnerHTML={{ __html: note.data }}
-              />
-            </div>
-          ))}
-        </div>
-      )
-
+  const handleDeleteNote = async (id) => {
+    console.log('id delete note', id);
+    let language = 'español';
+    if (localStorage.getItem("language")) {
+      language = localStorage.getItem("language").toLowerCase() || "español";
     }
+
+    if (id === 'all') {
+      dispatch(deleteUpgradeNote({ id: 'all' }));
+      dispatch(setNotes([]));
+    } else {
+      dispatch(deleteUpgradeNote({
+        id: id,
+        lan: language
+      }));
+      const newNotes = notes.filter((note) => (note._id !== id));
+      dispatch(setNotes(newNotes));
+    }
+
   }
 
 
-
- 
   return (
     <div className={styles.HelpPage}>
       <Navbar />
-      {true && (
-        <EditUpgradeNote />
-      )}
-     
-      <div className={styles.upgradePageHeader}>
-        <div className={styles.upgradePageHeaderItem}>
+      {/* {isEditUpgradeNote && ( */}
+      {(selectedCategory && edit) ? (
+        <EditUpgradeNote
+          handleDeleteNote={handleDeleteNote}
+        />
+      ) : (selectedCategory && !edit) ? (
+        <>
           <b>
-            Total Updates
-          </b>
-          <span>
-            4
-          </span>
-        </div>
-        <div className={styles.upgradePageHeaderItem}>
-          <b>
-            Pendientes
-          </b>
-          <span>
-            3
-          </span>
-        </div>
-        <div className={styles.upgradePageHeaderItem}>
-          <b>
-            Publicados este mes
-          </b>
-          <span>
-            3
-          </span>
-        </div>
-        <div className={styles.upgradePageHeaderItem}>
-          <b>
-            Publicados este año
-          </b>
-          <span>
-            0
-          </span>
-        </div>
-        <div className={styles.upgradePageHeaderItem}>
-          <button>
-            Vista visitante
-          </button>
-          <button>
-            <IconPlus />
-            Nuevo update
-          </button>
-        </div>
-      </div>
-      <div className={styles.upgradePageHeaderInfo}>
-        <div className={styles.upgradePageHeaderInfoIcon}>
-          <IconRefresh />
-        </div>
-        <div className={styles.upgradePageHeaderInfoText}>
-          <b>
-            Actualizaciones y mejoras
+            aqui el titulo
           </b>
           <p>
-            {t("detailedInfo")}
+            descripcion
           </p>
-        </div>
-      </div>
-      <ul className={styles.upgradeItems}>
-        {[1, 2, 3].map((item, index) => (
-          <li 
-          key={index} 
-          className={`${styles.upgradeItem} ${index === 0 ? styles.active : ''}`}
-          >
-            <div className={styles.upgradeItemHeader}>
-              <div className={styles.upgradeItemHeaderLeft}>
-                <b>
-                  Nueva API de notificación en tiempo real
-                </b>
-                <div className={styles.upgradeItemHeaderLeftTags}>
-                  <label>
-                    Nueva funcionalidad
-                  </label>
-                  <label>
-                    Mejora
-                  </label>
-                </div>
-                <p>
-                  Implementamos un sistema completo de notificaciones push con soporte para  múltiples canales y personalización avanzada.
-                </p>
-                <div className={styles.upgradeItemHeaderLeftInfo}>
-                  <button>
-                    <IconLock />
-                    Pendiente de aprobar
+          <ul>
+            <li>
+              tag
+            </li>
+            <li>
+              tag
+            </li>
+          </ul>
+          <div>
+            categoria -
+            <button>
+              ver más
+            </button>
+          </div>
+          <p>
+            pr----
+          </p>
+          <p>
+            commir---
+          </p>
+          <p>
+            note---
+          </p>
+        </>
+      ) : (
+        <>
+          <div className={styles.upgradePageHeader}>
+            <div className={styles.upgradePageHeaderItem}>
+              <b>
+                Total Updates
+              </b>
+              <span>
+                {info?.total || '-'}
+              </span>
+            </div>
+            <div className={styles.upgradePageHeaderItem}>
+              <b>
+                Pendientes
+              </b>
+              <span>
+                {info?.pending || '-'}
+              </span>
+            </div>
+            <div className={styles.upgradePageHeaderItem}>
+              <b>
+                Publicados este mes
+              </b>
+              <span>
+                {info?.publishedThisMonth || '-'}
+              </span>
+            </div>
+            <div className={styles.upgradePageHeaderItem}>
+              <b>
+                Publicados este año
+              </b>
+              <span>
+                {info?.publishedThisYear || '-'}
+              </span>
+            </div>
+            {isAllowedEditing && (
+              <>
+                <div className={styles.upgradePageHeaderItem}>
+                  <button onClick={() => setIsAllowedEditing(false)}>
+                    Vista visitante
                   </button>
-                  <span>
-                    John Doe
-                  </span>
-                  <span>
-                    15 ene 2024
-                  </span>
-                  <span>
-                    10:30
-                  </span>
+                  <button onClick={() => handleAddNote()}>
+                    <IconPlus />
+                    Nuevo update
+                  </button>
                 </div>
+              </>
+            )}
+          </div>
+          <div className={styles.upgradePageHeaderInfo}>
+            <div className={styles.upgradePageHeaderInfoIcon}>
+              <IconRefresh />
+            </div>
+            <div className={styles.upgradePageHeaderInfoText}>
+              <b>
+                Actualizaciones y mejoras
+              </b>
+              <p>
+                {t("detailedInfo")}
+              </p>
+            </div>
+          </div>
+          <div>
+            <SearchIconWithIcon
+              ref={searchInputRef}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              classNameIconRight={styles.searchContainerL}
+              placeholder={"Buscar upgrade por título o fecha"}
+              onFocusP={() => setIsFocused(true)}
+              onBlurP={() => setIsFocused(false)}
+            >
+
+              <div className={styles.searchContainerIcon}>
+                <KIcon />
               </div>
-              <div className={styles.upgradeItemHeaderRight}>
-                <button>
-                  <IconCog />
-                </button>
+            </SearchIconWithIcon>
+            {searchTerm && isFocused && filteredCategories.length > 0 && (
+              <div className={styles.recomendQuestions}>
+                {filteredCategories.map((category, index) => (
+                  <div key={index} className={styles.recommendationItem}>
+                    {category.map((article, articleIndex) => (
+                      <div
+                        key={articleIndex}
+                        onMouseDown={() => {
+                          navigate(`/help/${category.id}`);
+                          setSelectedCategory(category.id);
+                        }}
+                        className={styles.articleItem}
+                      >
+                        <div>
+                          <p>
+                            <strong>{category.name}</strong>
+                          </p>
+                          <span>{article.title}</span>
+                        </div>
+                        <Arrow />
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </div>
+            )}
+          </div>
+          <ul className={styles.upgradeItems}>
+            {notes?.map((item, index) => (
+              <li
+                key={index}
+                className={`${styles.upgradeItem} ${index === 0 ? styles.active : ''}`}
+              >
+                <div className={styles.upgradeItemHeader}>
+                  <div className={styles.upgradeItemHeaderLeft}>
+                    <b>
+                      {item?.title || 'Not found title'}
+                    </b>
+                    <div className={styles.upgradeItemHeaderLeftTags}>
+                      {[1, 2, 3].map((tag, index) => (
+                        <label key={index}>
+                          {tag || 'Not found tag'}
+                        </label>
+                      ))}
+                    </div>
+                    <p>
+                      {item?.description || 'Not found description'}
+                    </p>
+                    <div className={styles.upgradeItemHeaderLeftInfo}>
+                      {item?.status == 200 ? (
+                        <button>
+                          ok
+                        </button>
+                      ) : item?.status == 201 ? (
+                        <button>
+                          ok
+                        </button>
+                      ) : item?.status == 202 ? (
+                        <button>
+                          <IconLock />
+                          Pendiente de aprobar
+                        </button>
+                      ) : (
+                        <button>
+                          <IconLock />
+                          Pendiente de aprobar
+                        </button>
+                      )}
+                      <span>
+                        {item?.user || 'Not found user'}
+                      </span>
+                      <span>
+                        {new Date(item?.createdAt).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }) || 'Not found date'}
+                      </span>
+                      <span>
+                        {new Date(item?.createdAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) || 'Not found time'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className={styles.upgradeItemHeaderRight}>
+                    <button onClick={() => setOpenMenuIndex((prev) => (prev === index ? null : index))}>
+                      <IconCog />
+                    </button>
+                    {openMenuIndex === index && (
+                      <ul>
+                        <li onClick={() => {
+                          setOpenMenuIndex(null);
+                          handleOpenNote(item._id);
+                          handleDeleteNote(item._id);
+                        }}>
+                          Abrir
+                        </li>
+                        <li onClick={() => {
+                          setOpenMenuIndex(null);
+                          handleShareNote(item._id);
+                          handleDeleteNote(item._id);
+                        }}>
+                          Compartir
+                        </li>
+                        <li onClick={() => {
+                          setOpenMenuIndex(null);
+                          handleEditNote(item._id);
+                        }}>
+                          Editar
+                        </li>
+                        <li onClick={() => {
+                          setOpenMenuIndex(null);
+                          handleDeleteNote(item._id);
+                        }}>
+                          Eliminar
+                        </li>
+                      </ul>
+                    )}
+                  </div>
 
+                </div>
+                <ul className={styles.upgradeItemContent}>
+                  <li>
+                    Github metadatos internos
+                  </li>
+                  <li>
+                    PR: {item?.pr || 'Not found pr'}
+                  </li>
+                  <li>
+                    Commit: {item?.commit || 'Not found commit'}
+                  </li>
+                  <li>
+                    Notas: {item?.notes || 'Not found notes'}
+                  </li>
+                </ul>
+                <div className={styles.upgradeItemButton}>
+                  <button>
+                    <IconEdit />
+                  </button>
+                  <button>
+                    <IconGithub />
+                  </button>
+                  <button>
+                    <IconFixed />
+                  </button>
+                </div>
+                <div className={styles.upgradeItemReactions}>
+                  <button onClick={() => setOpenReactionIndex((prev) => (prev === index ? null : index))}>
+                    <IconHappy />
+                    Reacionar
+                    {openReactionIndex === index && (
+                      <div className={styles.reactionSelector}>
+                        <button onClick={(e) => { e.stopPropagation(); handleReaction('like', item._id); }}>👍</button>
+                        <button onClick={(e) => { e.stopPropagation(); handleReaction('fire', item._id); }}>🔥</button>
+                        <button onClick={(e) => { e.stopPropagation(); handleReaction('idea', item._id); }}>💡</button>
+                      </div>
+                    )}
+                  </button>
+                  <ul>
+                    <li>
+                      👍
+                      {item?.info?.like || 'Not found like'}
+                    </li>
+                    <li>
+                      🔥
+                      {item?.info?.fire || 'Not found fire'}
+                    </li>
+                    <li>
+                      💡
+                      {item?.info?.idea || 'Not found idea'}
+                    </li>
+                  </ul>
+                </div>
+
+              </li>
+            ))}
+          </ul>
+          {notes.length == 0 && (
+            <div className={styles.upgradeNotesContainerListEmpty}>
+              <b>
+                No hay actualizaciones
+              </b>
+              <p>
+                No se han encontrado actualizaciones disponibles. Vuelve a consultar más tarde para mantenerte informado de los cambios.
+              </p>
             </div>
-            <ul className={styles.upgradeItemContent}>
-              <li>
-                Github metadatos internos
-              </li>
-              <li>
-                PR: https://github.com/company/repo/pull/123
-              </li>
-              <li>
-                Commit: abc123
-              </li>
-              <li>
-                Notas: Requiere migración de datos existentes
-              </li>
-            </ul>
-            <div className={styles.upgradeItemButton}>
-              <button>
-                <IconEdit />
-              </button>
-              <button>
-                <IconGithub />
-              </button>
-              <button>
-                <IconFixed />
-              </button>
-              <button>
-                <IconGithub />
-              </button>
-            </div>
-            <div className={styles.upgradeItemReactions}>
-              <button>
-                <IconHappy />
-                Reacionar
-              </button>
-              <ul>
-                <li>
-                  👍
-                  12
-                </li>
-                <li>
-                  🔥
-                  8
-                </li>
-                <li>
-                  💡
-                  3
-                </li>
-              </ul>
-            </div>
+          )}
+        </>
+      )}
 
-          </li>
-        ))}
-      </ul>
-
-
-
-      <div className={styles.HelpPageBody}>
+      {/* <div className={styles.HelpPageBody}>
         <div className={styles.HelpPageBodyLeft}>
           <div className={styles.searchArticleContainer}>
             <div className={styles.inputContainer}>
@@ -404,11 +532,10 @@ const UpgradePage = () => {
                 onFocusP={() => setIsFocused(true)}
                 onBlurP={() => setIsFocused(false)}
               >
-                <img
-                  src={KIcon}
-                  alt="filterIcon"
-                  className={styles.searchContainerIcon}
-                />
+
+                <div className={styles.searchContainerIcon}>
+                  <KIcon />
+                </div>
               </SearchIconWithIcon>
               {searchTerm && isFocused && filteredCategories.length > 0 && (
                 <div className={styles.recomendQuestions}>
@@ -482,8 +609,7 @@ const UpgradePage = () => {
             setDescription={setDescription}
           />
         </div>
-      </div>
-
+      </div> */}
 
       <FooterLanding />
     </div>
@@ -548,327 +674,34 @@ const MenuCategories = ({
   )
 }
 
-// const EditUpgradeNote = ({
-//   handleDeleteNote,
-//   handleSaveNote,
-//   note,
-//   setNote,
-//   ref,
-//   setRef,
-//   title,
-//   setTitle,
-//   category,
-//   setCategory,
-//   description,
-//   setDescription,
-//   categories,
-//   selectedCategory,
-//   setSelectedCategory,
-//   isLoading,
-// }) => {
-
-//   const navigate = useNavigate();
-
-//   const [isUserTyping, setIsUserTyping] = useState(false);
-//   const editorRef = useRef(null);
-//   const descriptionRef = useRef(null);
-
-
-//   const autoResize = () => {
-//     if (editorRef.current) {
-//       const editor = editorRef.current;
-//       editor.style.height = 'auto';
-//       const scrollHeight = editor.scrollHeight;
-//       const maxHeight = 400;
-//       const newHeight = Math.min(scrollHeight, maxHeight);
-//       editor.style.height = `${newHeight}px`;
-
-//       if (scrollHeight > maxHeight) {
-//         editor.style.overflowY = 'auto';
-//       } else {
-//         editor.style.overflowY = 'hidden';
-//       }
-//     }
-//   };
-
-//   const autoResizeDescription = () => {
-//     if (descriptionRef.current) {
-//       const textarea = descriptionRef.current;
-//       textarea.style.height = 'auto';
-//       const scrollHeight = textarea.scrollHeight;
-//       const maxHeight = 200;
-//       const newHeight = Math.min(scrollHeight, maxHeight);
-//       textarea.style.height = `${newHeight}px`;
-
-//       if (scrollHeight > maxHeight) {
-//         textarea.style.overflowY = 'auto';
-//       } else {
-//         textarea.style.overflowY = 'hidden';
-//       }
-//     }
-//   };
-
-//   const handleEditorInput = (e) => {
-//     setIsUserTyping(true);
-//     const content = e.currentTarget.innerHTML;
-//     setNote(content);
-//     autoResize();
-//   };
-
-//   const handleEditorFocus = () => {
-//     autoResize();
-//   };
-
-//   const handleDescriptionChange = (e) => {
-//     setDescription(e.target.value);
-//     autoResizeDescription();
-//   };
-
-//   const handleDescriptionFocus = () => {
-//     autoResizeDescription();
-//   };
-
-
-//   const handleSave = async () => {
-//     await handleSaveNote();
-
-//   }
-
-//   useEffect(() => {
-//     if (editorRef.current && note && !isUserTyping && editorRef.current.innerHTML !== note) {
-//       editorRef.current.innerHTML = note;
-//       autoResize();
-//     }
-//     setIsUserTyping(false);
-//   }, [note, isUserTyping]);
-
-//   useEffect(() => {
-//     if (descriptionRef.current && description) {
-//       autoResizeDescription();
-//     }
-//   }, [description]);
-
-
-//   const [editCategory, setEditCategory] = useState(false);
-
-//   return (
-//     <>
-//       {isLoading ? (
-//         <div className={styles.loadingContainer}>
-//           <div className={styles.loadingSpinner}></div>
-//         </div>
-//       ) : (
-//         <div className={styles.upgradeNotesContainer}>
-//           <div className={styles.formActions}>
-//             <button
-//               onClick={() => {
-//                 if (categories.length > 1) {
-//                   setSelectedCategory(null);
-//                   navigate(`/upgrade`);
-
-//                 } else {
-//                   setSelectedCategory('editNote');
-//                 }
-//               }}
-//             >
-//               Cancelar
-//             </button>
-//             <button onClick={() => { setEditCategory(prev => !prev); }} >
-//               Editar Categoria
-//             </button>
-//             <button
-//               className={styles.saveButton}
-//               onClick={handleSave}
-//               disabled={!(category?.trim() && description?.trim())}
-
-//             >
-//               Guardar Nota
-//             </button>
-//             <button
-//               className={styles.deleteAllButton}
-//               onClick={() => {
-//                 if (window.confirm('¿Estás seguro de que quieres eliminar todas las notas?')) {
-//                   handleDeleteNote('all');
-//                 }
-//               }}
-//             >
-//               Eliminar Todo
-//             </button>
-//           </div>
-//           <div className={styles.formGroup}>
-//             <div className={styles.editorToolbar}>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('bold', false, null)}
-//                 className={styles.toolbarButton}
-//                 title="Negrita"
-//               >
-//                 <strong>B</strong>
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('italic', false, null)}
-//                 className={styles.toolbarButton}
-//                 title="Cursiva"
-//               >
-//                 <em>I</em>
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('underline', false, null)}
-//                 className={styles.toolbarButton}
-//                 title="Subrayado"
-//               >
-//                 <u>U</u>
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('insertUnorderedList', false, null)}
-//                 className={styles.toolbarButton}
-//                 title="Lista"
-//               >
-//                 • Lista
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('insertOrderedList', false, null)}
-//                 className={styles.toolbarButton}
-//                 title="Lista numerada"
-//               >
-//                 1. Lista
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => {
-//                   const url = prompt('Introduce la URL de la imagen:');
-//                   if (url) {
-//                     document.execCommand('insertImage', false, url);
-//                   }
-//                 }}
-//                 className={styles.toolbarButton}
-//                 title="Insertar imagen"
-//               >
-//                 🖼️
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => {
-//                   const url = prompt('Introduce la URL del enlace:');
-//                   if (url) {
-//                     document.execCommand('createLink', false, url);
-//                   }
-//                 }}
-//                 className={styles.toolbarButton}
-//                 title="Insertar enlace"
-//               >
-//                 🔗
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('formatBlock', false, 'h1')}
-//                 className={styles.toolbarButton}
-//                 title="Título 1"
-//               >
-//                 H1
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('formatBlock', false, 'h2')}
-//                 className={styles.toolbarButton}
-//                 title="Título 2"
-//               >
-//                 H2
-//               </button>
-//               <button
-//                 type="button"
-//                 onClick={() => document.execCommand('formatBlock', false, 'h3')}
-//                 className={styles.toolbarButton}
-//                 title="Título 3"
-//               >
-//                 H3
-//               </button>
-//             </div>
-//             <div className={styles.formGroup}>
-//               <label>Título</label>
-//               <input
-//                 type="text"
-//                 placeholder="Título"
-//                 value={title}
-//                 onChange={(e) => setTitle(e.target.value)}
-//               />
-//             </div>
-//             <div className={styles.formGroup}>
-//               <label>Contenido</label>
-//               <div
-//                 ref={editorRef}
-//                 className={styles.editorContent}
-//                 contentEditable={true}
-//                 onInput={handleEditorInput}
-//                 onFocus={handleEditorFocus}
-//                 data-placeholder="Escribe tu nota aquí..."
-//                 suppressContentEditableWarning={true}
-//               />
-//             </div>
-//           </div>
-//           <div className={styles.upgradeNotesForm}>
-//             {(editCategory && (category.trim() && description.trim())) ? (
-//               <div>
-//                 <b>
-//                   {category}
-//                 </b>
-//                 <p>
-//                   {description}
-//                 </p>
-//               </div>
-//             ) : (
-//               <>
-
-//                 <div className={styles.formGroup}>
-//                   <label>Categoría</label>
-//                   <input
-//                     type="text"
-//                     placeholder="Categoría"
-//                     value={category}
-//                     onChange={(e) => setCategory(e.target.value)}
-//                   />
-//                 </div>
-//                 <div className={styles.formGroup}>
-//                   <label>Descripción</label>
-//                   <textarea
-//                     ref={descriptionRef}
-//                     placeholder="Descripción de la categoría"
-//                     value={description}
-//                     onChange={handleDescriptionChange}
-//                     onFocus={handleDescriptionFocus}
-//                     style={{
-//                       minHeight: '60px',
-//                       resize: 'none',
-//                       overflow: 'hidden'
-//                     }}
-//                   />
-//                 </div>
-//               </>
-//             )}
-
-
-//           </div>
-//         </div>
-//       )}
-//     </>
-//   );
-// };
 
 
 
 
 
-const EditUpgradeNote = () => {
+const EditUpgradeNote = ({
+  handleDeleteNote,
+}) => {
+
+  const { categoryId } = useParams();
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const [configuration, setConfiguration] = useState({
-    noteEnabled: true,
-    noteColor: "tagGreen",
-    noteText: "",
+    id: null,
+    title: "",
+    description: "",
+    note: "",
+    pr: "",
+    commit: "",
+    status: 200
   });
+
+
+  const [tags, setTags] = useState(["mejora", "actualizacion", "integracion"]);
 
 
 
@@ -880,11 +713,11 @@ const EditUpgradeNote = () => {
     message: "",
   });
 
-  const whatsappConfiguration = {
-    whatsappEnabled: true,
-    whatsappColor: "tagGreen",
-    whatsappText: "",
-  }
+  // const whatsappConfiguration = {
+  //   whatsappEnabled: true,
+  //   whatsappColor: "tagGreen",
+  //   whatsappText: "",
+  // }
 
 
   const icon = "WhatsApp";
@@ -892,50 +725,343 @@ const EditUpgradeNote = () => {
 
 
 
+  const handleSaveNote = async () => {
+
+    let language = "español";
+    if (localStorage.getItem("language")) {
+      language = localStorage.getItem("language").toLowerCase() || "español";
+    }
+
+    console.log('configuration', configuration);
+
+
+    if (configuration.category.name == '' || configuration.name == '' || configuration.description == '') {
+      alert('Todos los campos son requeridos');
+      return;
+    }
+
+    setIsLoading(true);
+
+
+
+
+    const response = await dispatch(upgradeNote({
+      lan: language,
+      category: {
+        ref: categoryId,
+        name: configuration.category.name,
+      },
+      info: {
+        fire: configuration.info.fire,
+        like: configuration.info.like,
+        idea: configuration.info.idea,
+      },
+      name: configuration.name,
+      description: configuration.description,
+      note: configuration.note,
+      tags: configuration.tags,
+      pr: configuration.pr,
+      commit: configuration.commit,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }));
+
+    console.log('response save note', response);
+
+
+    setIsLoading(false);
+  }
+
+  const handleDeleteCategory = async (id) => {
+    await dispatch(deleteCategoryNote({
+      id: id,
+      lan: localStorage.getItem("language").toLowerCase() || "español"
+    }));
+  }
+
+
+
+
+
+
   return (
-    <div>
+    <div className={styles.upgradePageContainer}>
+      <div className={styles.grid3}>
+        <div className={styles.inputAvatar}>
+          <div>
+            J
+          </div>
+          <span>
+            John Doe
+          </span>
+        </div>
+        <div className={styles.inputDate}>
+          15 de enero 2024
+        </div>
+        <div className={styles.inputTime}>
+          10:30
+        </div>
+      </div>
 
-       titulooo
-       descripcion corta
 
-       idioma 
+      <div className={styles.upgradeItemButton}>
+        {configuration.status == 200 ? (
+          <button onClick={() => setConfiguration({ ...configuration, status: 201 })}>
+            Aprobado
+          </button>
+        ) : configuration.status == 201 ? (
+          <button onClick={() => setConfiguration({ ...configuration, status: 202 })}>
+            Pendiente
+          </button>
+        ) : (
+          <button onClick={() => setConfiguration({ ...configuration, status: 200 })}>
+            Cancelado
+          </button>
+        )}
+        <button
+          onClick={() => navigate(`/upgrade`)}
+        >
+          Cancelar
+        </button>
+        {configuration.id && (
+          <button
+            onClick={() => handleDeleteNote(configuration.id)}
+          >
+            Borrar
+          </button>
+        )}
+        {isLoading ? (
+          <button disabled>
+            Guardando...
+          </button>
+        ) : (
+          <button
+            onClick={() => handleSaveNote()}
+          >
+            Guardar
+          </button>
+        )}
+      </div>
+
+      <TagsEditor
+        tags={configuration.tags}
+        setTags={() => {
+          setConfiguration({ ...configuration, tags: tags });
+        }}
+      />
 
 
-       categorias:
-       nueva funcionalidad 
-       mejora
-       actualizacion
-       integracion
 
-       pendiente de aprobar
-       aprobado
-
-
-       John Doe
-       15 de enero 2024
-       10:30
-
-       PR
-       commit
-       
-       fixed
-       not fix
-
-       Notas
-
-       me gustas 
-       fire
-       ideas
-
-       <MiniWordDocs
+      <MiniWordDocs
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
         message={forToMessage.message}
         setMessage={setForToMessage}
-        whatsappConfiguration={whatsappConfiguration}
-        icon={icon}
+        // whatsappConfiguration={whatsappConfiguration}
+        // icon={icon}
         autoResize={true}
       />
+
+
+
+      <div className={styles.upgradeItemReactions}>
+        <div>
+          {/* <b>
+            {configuration?.info?.like || 0}
+          </b> */}
+          <input
+            type="number"
+            value={configuration?.info?.like || 0}
+            onChange={(e) => setConfiguration({ ...configuration, info: { ...configuration.info, like: e.target.value } })}
+          />
+          <span>
+            👍
+          </span>
+        </div>
+        <div>
+          {/* <b>
+            {configuration?.info?.fire || 0}
+          </b> */}
+          <input
+            type="number"
+            value={configuration?.info?.fire || 0}
+            onChange={(e) => setConfiguration({ ...configuration, info: { ...configuration.info, fire: e.target.value } })}
+          />
+          <span>
+            🔥
+          </span>
+        </div >
+        <div>
+          {/* <b>
+            {configuration?.info?.idea || 0}
+          </b> */}
+          <input
+            type="number"
+            value={configuration?.info?.idea || 0}
+            onChange={(e) => setConfiguration({ ...configuration, info: { ...configuration.info, idea: e.target.value } })}
+          />
+
+          <span>
+            💡
+          </span>
+        </div>
+      </div>
+
+      <div className={styles.grid2}>
+
+        <div className={styles.input}>
+          <label>
+            Titulo:
+          </label>
+          <input
+            type="text"
+            value={configuration.name}
+            onChange={(e) => setConfiguration({ ...configuration, name: e.target.value })}
+          />
+        </div>
+        <div className={styles.input}>
+          <label>
+            Categoria:
+          </label>
+          <input
+            type="text"
+            value={configuration.category?.name}
+            onChange={(e) => setConfiguration({ ...configuration, category: { ...configuration.category, name: e.target.value } })}
+          />
+        </div>
+      </div>
+
+      <div className={styles.input}>
+        <label>
+          Descripcion corta:
+        </label>
+        <textarea
+          placeholder="descripcion corta"
+          value={configuration.description}
+          onChange={(e) => setConfiguration({ ...configuration, description: e.target.value })}
+        />
+      </div>
+
+
+      <div className={styles.grid2}>
+        <div className={styles.input}>
+          <label>
+            idioma
+          </label>
+          <select>
+            <option value="español">Español</option>
+          </select>
+        </div>
+
+        <div className={styles.input}>
+          <label>
+            categorias:
+          </label>
+          <select>
+            <option value="español">nueva funcionalidad</option>
+          </select>
+        </div>
+      </div>
+
+
+      <div className={styles.upgradeItemGithub}>
+        <div className={styles.input}>
+          <label>
+            PR
+          </label>
+          <input
+            type="text"
+            value={configuration.pr}
+            onChange={(e) => setConfiguration({ ...configuration, pr: e.target.value })}
+          />
+        </div>
+
+        <div className={styles.input}>
+          <label>
+            commit
+          </label>
+          <input
+            type="text"
+            value={configuration.commit}
+            onChange={(e) => setConfiguration({ ...configuration, commit: e.target.value })}
+          />
+        </div>
+
+        <div className={styles.input}>
+          <label>
+            Notas
+          </label>
+          <textarea
+            placeholder="not found notes"
+            value={configuration.note}
+            onChange={(e) => setConfiguration({ ...configuration, note: e.target.value })}
+          />
+        </div>
+      </div>
+
     </div>
   )
 }
+
+
+
+
+
+const TagsEditor = ({
+  tags = [],
+  setTags = () => { },
+}) => {
+  const [inputValue, setInputValue] = useState("");
+
+  const addTag = (rawTag) => {
+    const tag = (rawTag || "").trim();
+    if (!tag) return;
+    const exists = tags.some((t) => t.toLowerCase() === tag.toLowerCase());
+    if (exists) {
+      setInputValue("");
+      return;
+    }
+    setTags((prev) => [...prev, tag]);
+    setInputValue("");
+  };
+
+  const removeTag = (tagToRemove) => {
+    setTags((prev) => prev.filter((t) => t !== tagToRemove));
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addTag(inputValue);
+    }
+  };
+
+  return (
+    <div className={styles.upgradeItemTags}>
+      <div className={styles.upgradeItemTagsList}>
+        {tags?.map((tag) => (
+          <span key={tag} className={styles.tagItem}>
+            {tag}
+            <button
+              type="button"
+              aria-label={`Eliminar ${tag}`}
+              className={styles.tagClose}
+              onClick={() => removeTag(tag)}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+      <input
+        type="text"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder="Añade un tag y pulsa Enter"
+        className={styles.tagsInput}
+      />
+    </div>
+  );
+};
+

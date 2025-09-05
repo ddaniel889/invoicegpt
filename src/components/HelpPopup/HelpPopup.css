@@ -1,16 +1,60 @@
+/* Only hide tooltip ::after while HelpPopup is active */
+.help-indicator.suppress-tooltips [data-tooltip]::after, .help-indicator.suppress-tooltips [data-tooltip]::before {
+  display: none !important;
+  /* content: "111" !important; */
+
+}
+
+/* Fallback: hide any ::after pseudo-elements inside the wrapper to prevent stray arrows */
+.help-indicator.suppress-tooltips *::after, .help-indicator.suppress-tooltips *::before {
+  display: none !important;
+  /* content: "----" !important; */
+}
+
+/* Fallback: hide any ::after pseudo-elements inside the wrapper to prevent stray arrows */
+.help-indicator.suppress-tooltips::after, .help-indicator.suppress-tooltips::before {
+  display: none !important;
+  /* content: "----" !important; */
+}
+
 /* Indicador de ayuda */
 .help-indicator {
   position: relative;
   display: inline-block;
 }
 
+/* Runner container hugs the trigger's border box */
+.help-runner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1001;
+}
+
+/* Arrow dot that travels along the border */
+.help-runner-arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px; /* center on the border path */
+  margin-top: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #ff6666 60%, #ff3333 100%);
+  box-shadow: 0 0 10px rgba(255, 80, 80, 0.7), 0 0 18px rgba(255, 80, 80, 0.5);
+  transform: translate(0px, 0px) rotate(0deg);
+  transition: transform 0.016s linear;
+}
+
 .help-indicator::after {
   content: "";
   position: absolute;
-  top: 0px;
-  right: 0px;
-  width: 6px;
-  height: 6px;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
   background: linear-gradient(45deg, #ff4444, #ff6666);
   border-radius: 50%;
   border: 2px solid #fff;
@@ -95,7 +139,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 2px 8px 10px;
+  padding: 5px 2px 4px 8px;
   border-bottom: 1px solid #333;
   background: linear-gradient(135deg, #333 0%, #2a2a2a 100%);
 }
@@ -103,7 +147,7 @@
 .help-popup-header h3 {
   margin: 0;
   color: #fff;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
@@ -131,7 +175,7 @@
 }
 
 .help-popup-body {
-  padding: 10px 10px 12px;
+  padding: 8px ;
 }
 
 .help-popup-body p {
@@ -164,7 +208,7 @@
 
 .help-popup.arrow-bottom .help-popup-arrow {
   top: -8px;
-  border-bottom: 8px solid var(--F5F5F538-background);
+  border-bottom: 8px solid #2a2a2a;
   border-top: none;
 }
 /* 
@@ -227,7 +271,8 @@
 
 /* Tema claro */
 [data-theme="light"] .help-popup-content {
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  /* background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); */
+  background: linear-gradient(135deg, var(--black) 0%, var(--1e293b-color) 100%);
   border: 1px solid #e0e0e0;
   box-shadow: 
     0 20px 40px rgba(0, 0, 0, 0.1),
@@ -236,17 +281,17 @@
 }
 
 [data-theme="light"] .help-popup-header {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  background: linear-gradient(135deg, var(--black) 0%, var(--1e293b-color) 100%);
   border-bottom: 1px solid #dee2e6;
 }
 
 [data-theme="light"] .help-popup-header h3 {
-  color: #212529;
+  color: var(--white-color);
   text-shadow: none;
 }
 
 [data-theme="light"] .help-popup-body p {
-  color: #495057;
+  color: var(--ed-background);
   text-shadow: none;
 }
 
@@ -257,3 +302,8 @@
 [data-theme="light"] .help-popup-arrow::before {
   border-top-color: #e0e0e0;
 } 
+
+/* Ensure correct color when the arrow is at the top of the popup (popup below target) */
+[data-theme="light"] .help-popup.arrow-bottom .help-popup-arrow {
+  border-bottom-color: #ffffff;
+}

@@ -346,7 +346,7 @@ const AccountsDashboard = () => {
 
   const tableHeaders = [
     { label: t("tableCol1"), key: "tableCol1" },
-    { label: t("pin"), key: "pin" },
+    { label: t("referralCode"), key: "referralCode" },
     { label: t("paymethod"), key: "paymethod" },
     { label: t("statusLastInvoice"), key: "statusLastInvoice" },
     { label: t("monthly"), key: "monthly" },
@@ -673,7 +673,7 @@ const AccountsDashboard = () => {
                   className={styles.addClientButton}
                   action={() => setShowPopupCharge(true)}
                 >
-                  Cobrar
+                  {t('charge')}
                 </Button>
               )}
 
@@ -866,6 +866,7 @@ const AccountsDashboard = () => {
           handleDeleteCategory={handlePay}
           deleteCategory={""}
           type={'accounts'}
+          closeModal={() => setShowPopupCharge(false)}
           setVariant={() => { }}
         />}
 

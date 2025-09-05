@@ -22,13 +22,13 @@ import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
 import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
 
 import { menuOptions } from "./menuOptions.js";
-import UserProfileMenuV2 from "./UserProfileMenuV2";
-
-import { setNotification } from "@src/slices/notificationsSlices";
 import { MdLightMode } from "react-icons/md";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
+
+import UserProfileMenuV2 from "./UserProfileMenuV2";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
@@ -49,13 +49,11 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 
-import { deleteAutomation } from "../../../../actions/automate";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import VariableModal from "../VariableModal/VariableModal";
-
 
 import NavbarNews from "./NavbarNews";
 
@@ -64,9 +62,25 @@ import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/t
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
-import { getAssetsStatusViewed } from "../../../../actions/assets";
-import { getAgentById } from "../../../../actions/chat";
-import { getContactsStatusViewed } from "../../../../actions/contacts";
+
+import AudioWaves from "../AudioWaves/AudioWaves";
+
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import MessageDoc from "../MessageDoc/MessageDoc";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
+import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer.jsx";
+import NewTable from "../NewTable/NewTable.jsx";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
+import NewDocument from "../NewDocument/NewDocument.jsx";
+
+import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction, getUserInfoInWorkspaceAction } from "../../../../actions/workspaces.js";
+import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
+
+import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
+
+import { setBillingStatus, setFatherNewBill, setGlobalSearch, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+
 import {
   createVariable,
   getTableDataFiltered,
@@ -78,35 +92,24 @@ import {
   saveSearchHistory,
   getSearchHistory,
   SearchHistoryInput,
-  getTablesWithCounts
+  getTablesWithCounts,
+  checkBillingStatus
 } from "../../../../actions/user";
 
 import {
   getAllNotifications,
 } from "../../../../actions/notifications";
 
-import AudioWaves from "../AudioWaves/AudioWaves";
 
-import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
-
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-import MessageDoc from "../MessageDoc/MessageDoc";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
-import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
-import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
-import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
-
-
+import { setNotification } from "../../../../slices/notificationsSlices";
+import { deleteAutomation } from "../../../../actions/automate";
+import { getAssetsStatusViewed } from "../../../../actions/assets";
+import { getAgentById } from "../../../../actions/chat";
+import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
-
-
-import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton2";
-import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
-import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
-import NewDocument from "../NewDocument/NewDocument.jsx";
+import { usePermissions } from "../../../../utils/usePermissions.js";
 
 
 
@@ -166,7 +169,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
-
+  const { shouldShowWorkflows,canCreateWorkflows, isLoadingPermissions } = usePermissions();
+  const { canDeleteWorkflows } = usePermissions();
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -179,6 +183,29 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     shallowEqual
   );
 
+  // Selector para obtener la información del usuario en el workspace
+  const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
+    (state) => ({
+      currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+      currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+      loadingUserInfo: state.workspace.loadingUserInfo,
+      errorUserInfo: state.workspace.errorUserInfo,
+      permissionsUserInWorkspace: state.workspace.permissionsUserInWorkspace,
+    }),
+    shallowEqual
+  );
+  // console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
+  // Obtener información del usuario cuando cambie el workspace seleccionado
+  useEffect(() => {
+    if (selectedWorkspaceId) {
+      // const user = localStorage.getItem("user");
+      if (user) {
+        // const userJson = JSON.parse(user);
+        // const userId = userJson._id;
+        dispatch(getUserInfoInWorkspaceAction({ userId:user?.id, workspaceId: selectedWorkspaceId }));
+      }
+    }
+  }, [selectedWorkspaceId, dispatch]);
 
 
   const getAllNotificationsFn = async () => {
@@ -281,7 +308,26 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
 
-
+  const handleShowContentAutomate = (
+    type,
+    automationData,
+    fromSelectedAutomation
+  ) => {
+    if (fromSelectedAutomation) {
+      dispatch(setTypeContentAutomateSlice(""))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    } else {
+      dispatch(setTypeContentAutomateSlice(""))
+      dispatch(setSelectedAutomationDataSlice(''))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    }
+  };
 
 
   const addFilterPath = (nuevoFiltro) => {
@@ -296,7 +342,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       { replace: true }
     );
   };
-
   useEffect(() => {
     if (location.search) {
       if (location.search.includes("automation")) {
@@ -307,11 +352,46 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
-          dispatch(setShowModal('automate'))
+          if(canCreateWorkflows && !isLoadingPermissions){
+            dispatch(setShowModal('automate'))
+            handleShowContentAutomate("workflow", {
+              labels: [
+                {
+                  name: "",
+                  conditions: [
+                    {
+                      title: "",
+                      description: "",
+                    },
+                  ],
+                  newCondition: {
+                    title: "",
+                    description: "",
+                  },
+                  filters: [
+                    {
+                      id: Date.now(),
+                      conditionCurrency: {
+                        title: "",
+                        description: "",
+                      },
+                      conditionOperator: "CONTAINS",
+                      conditionValue: "",
+                      type: "Condition",
+                    },
+                  ],
+                },
+              ],
+              
+            })
+            console.log('hola')
+            // setRoleAutomate && setRoleAutomate("workflow")
+            dispatch(setRoleAutomateSlice("workflow"))
+          }
         }, 0);
       }
     }
-  }, [location.search]);
+  }, [location.search,canCreateWorkflows,isLoadingPermissions]);
 
   useEffect(() => {
     let path = location.pathname.split("/");
@@ -356,7 +436,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     assetsTable,
     contactsTable,
     docsTable,
-    tablesFiltered
+    tablesFiltered,
+    billingStatus
   } = useSelector((state) => state.user, shallowEqual);
 
 
@@ -380,6 +461,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   }, [showModal])
 
+  useEffect(() => {
+    const handleClickOutsideMixedTable = (event) => {
+      if (
+        isHoverMixedTable &&
+        mixedTableRef.current &&
+        !mixedTableRef.current.contains(event.target)
+      ) {
+        dispatch(setShowModal(false));
+      }
+    };
+
+    const handleEscKey = (event) => {
+      if (event.key === 'Escape' && isHoverMixedTable) {
+        dispatch(setShowModal(false));
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutsideMixedTable);
+    document.addEventListener('keydown', handleEscKey);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutsideMixedTable);
+      document.removeEventListener('keydown', handleEscKey);
+    };
+  }, [isHoverMixedTable, dispatch]);
 
 
   const { theme } = useSelector((state) => state.theme);
@@ -430,20 +536,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [showOptions, setShowOptions] = useState(false);
   const [showTokenModal, setShowTokenModal] = useState(false);
 
-  const [typeContentAutomate, setTypeContentAutomate] = useState("");
+  const [typeContentAutomate, setTypeContentAutomate] = useState(null);
+
+
 
   const buttonRef = useRef(null);
   const popupRef = useRef(null);
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
+  const mixedTableRef = useRef(null);
 
-
-
+// console.log('canCreateWorkflows desde panelautomate',canCreateWorkflows)
   useEffect(() => {
     if (showAutomation) {
       openModalAutomate(true)
     }
   }, [showAutomation])
-
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
@@ -458,6 +565,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   }, [selectedAutomateToDeleteSlice])
 
   useLayoutEffect(() => {
+
+    if (showModal == 'automate') {
+      console.log('showModal desde panelautomate',showModal)
+      setTypeContentAutomate('workflow')
+    }
+
     if (showModal == 'floatingMenu' && buttonRef.current) {
 
       const rect = buttonRef.current.getBoundingClientRect();
@@ -519,11 +632,51 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       navigate("/admin/home");
     }
   };
-
+useEffect(() => {
+  const checkBillingStatusFn = async () => {
+    const billingResponse = await dispatch(checkBillingStatus({ email:user.email,sendEmail:false }));
+    console.log('billingResponse',billingResponse)
+    dispatch(setBillingStatus(billingResponse.payload.billingStatus))
+ 
+  }
+  checkBillingStatusFn();
+}, [])
 
   const openModalAutomate = () => {
     navigate('/admin/workflow')
     dispatch(setShowModal('automate'))
+    handleShowContentAutomate("workflow", {
+      labels: [
+        {
+          name: "",
+          conditions: [
+            {
+              title: "",
+              description: "",
+            },
+          ],
+          newCondition: {
+            title: "",
+            description: "",
+          },
+          filters: [
+            {
+              id: Date.now(),
+              conditionCurrency: {
+                title: "",
+                description: "",
+              },
+              conditionOperator: "CONTAINS",
+              conditionValue: "",
+              type: "Condition",
+            },
+          ],
+        },
+      ],
+      
+    })
+    // setRoleAutomate && setRoleAutomate("workflow")
+    dispatch(setRoleAutomateSlice("workflow"))
   };
 
   const closeModalAutomate = () => {
@@ -616,22 +769,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   }, [typeContentAutomate])
 
-  const handleShowContentAutomate = (
-    type,
-    automationData,
-    fromSelectedAutomation
-  ) => {
-    if (fromSelectedAutomation) {
-      setTypeContentAutomate("");
-      setTimeout(() => {
-        setTypeContentAutomate(type);
-        setSelectedAutomationData(automationData);
-      }, 300);
-    } else {
-      setTypeContentAutomate(type);
-      setSelectedAutomationData(automationData);
-    }
-  };
+ 
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
@@ -1019,7 +1157,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
 
-        e.preventDefault(); 
+        e.preventDefault();
         dispatch(setShowModal('profileSetting'));
 
         return;
@@ -1027,8 +1165,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
       if (e.shiftKey) {
         if (e.key.toLowerCase() == "/") {
-          e.preventDefault(); 
-          e.stopPropagation(); 
+          e.preventDefault();
+          e.stopPropagation();
           globalSearchRef.current.focus()
           setIsFocus(true)
 
@@ -1143,7 +1281,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     const resp = await dispatch(SearchHistoryInput())
     setLastSentMessage(resp?.payload);
   }
-  useEffect(()=>{
+  useEffect(() => {
     handleSearchHistorial()
   }, [])
   useEffect(() => {
@@ -1265,7 +1403,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       return pathSegments[adminIndex + 1];
     }
 
-    return null; 
+    return null;
   };
 
   useEffect(() => {
@@ -1288,93 +1426,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       )}
 
       {(isHoverMixedTable && isHoverMixedTable?.name == "add") && (
-        <div
-          className={`${styles.mixedTable} ${!document.querySelector('[class*="activeTab"]') ? styles.expanded : ""}`}
-          style={{
-            display: isHoverMixedTable?.name == "add" ? "flex" : "none",
-            top: isHoverMixedTable?.y || 100,
-            left: isHoverMixedTable?.x || 100,
-          }}
-        >
-          <div className={styles.mixedTableSkeleton}>
-            <TableSkeleton
-              skeletonConfig={''}
-              onCellClick={() => { }}
-              onFormulaApply={() => { }}
-              isAnimating={true}
-            />
-          </div>
-          <div className={styles.mixedTableContent}>
-            <div className={styles.mixedTableContentButtons}>
-              <button onClick={async () => {
-                await dispatch(
-                  createTable({
-                    headers: [
-                      {
-                        "title": "parameter 1",
-                        "key": "parameter 1",
-                        "label": "parameter 1",
-                        "type": "",
-                        "selected": false,
-                        "editing": false
-                      }
-                    ],
-                    name: "newTable",
-                    type: "blank",
-                    color: "black",
-                    selectedTags: [],
-                    userEmail: user.email,
-                    activateAlerts: false,
-                    accessPermitType: "public",
-                    selectedColumnOption: "none",
-                    tags: []
-                  })
-                );
-                let tables = [];
-
-                const res = await dispatch(getTables());
-                if (res.payload?.tables) {
-                  tables = res.payload.tables;
-                }
-
-                if (tables.length > 0) {
-                  for (let table of tables) {
-                    await dispatch(
-                      getTableDataFiltered({
-                        tableId: table._id,
-                      })
-                    );
-                  }
-                }
-                await dispatch(getTablesWithCounts())
-              }}>
-                Button Ai
-              </button>
-              <button className={styles.mixedTableContentButtonAi}>
-                Cancelar
-              </button>
-            </div>
-            <p>
-              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
-            </p>
-            <small>
-              Creado el 22 de julio de 2025
-            </small>
-          </div>
-        </div>
+        <TableSkeletonContainer
+          mixedTableRef={mixedTableRef}
+          isHoverMixedTable={isHoverMixedTable}
+          user={user}
+        />
       )}
-
       <div className={`${styles.navbarAdmin}`}>
         <div
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
         />
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
-
-            {user?.methodPlan ? (
+            {user?.methodPlan || billingStatus === 'failed' ? (
               <div className={styles.name}>
                 <FacturaGPTSVG />
-                {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
+                {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
                 <span><strong>Gpt</strong></span>
               </div>
             ) : (
@@ -1388,9 +1455,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                 <IconStar />
               </div>
             )}
-
           </a>
-          {selectedLocationNew}
           <div
             onClick={() => setMenuOpen(true)}
             className={styles.MenuMobileIcon}
@@ -1400,7 +1465,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         </div>
 
         <div ref={menuRef} className={styles.NavarSearchExpand}>
-          <HelpPopup helpId="1-4">
+          <HelpPopup helpId="2-1-1-1">
             <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
               <IconSearch />
               <input ref={globalSearchRef}
@@ -1497,7 +1562,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
                   {lastSentMessage.length > 0 ? (
                     lastSentMessage.toReversed().map((msg, index) => (
-                      <li className={styles.NavarSearchExpandItem} key="last-sent-message">
+                      <li 
+                      className={`${styles.NavarSearchExpandItem} ${styles.searchItem}`} 
+                      key="last-sent-message"
+                      >
                         <div
                           className={styles.NavarSearchExpandItemContent}
                           onClick={(e) => {
@@ -1506,15 +1574,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                             e.preventDefault();
                             handleSendMessage(msg.data);
                           }}
-                          style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
+                          // style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
                           role="button"
                           tabIndex={0}
                         >
                           <div className={styles.NavarSearchExpandItemIcon}>
                             <IconSearch />
                           </div>
-                          <div className={styles.NavarSearchExpandItemContentText} style={{ alignItems: 'baseline' }}>
-
+                          <div 
+                          className={styles.NavarSearchExpandItemContentText} 
+                          style={{ alignItems: 'baseline' }}
+                          >
                             <p className={styles.NavarSearchExpandItemContentTextDescription}>
                               {msg.data}
                             </p>
@@ -1536,11 +1606,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent} onClick={() => {
+                      <div className={styles.NavarSearchExpandItemContent} 
+                      onClick={() => {
                         dispatch(setFatherNewAsset(getCurrentSection()))
                         navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
                         dispatch(setGlobalSearch(""))
-                      }}>
+                      }}
+                      >
                         <div className={`${styles.NavarSearchExpandItemIcon}`} >
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
@@ -1703,10 +1775,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           )}
         </div>
 
-        {user?.payMethod?.length == 0 ? (
+        {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
           <div className={styles.hiddenTablet}>
             <button
-              onClick={() => setShowPlusModal(true)}
+              // onClick={() => setShowPlusModal(true)}
+              onClick={() => {
+                dispatch(setShowModal('plus'))
+              }}
               className={styles.plus}
             >
               {t("buttonGetPlus")} <Star />
@@ -1718,8 +1793,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
-
-            <HelpPopup helpId="1-5">
               <a
                 ref={buttonRef}
                 data-tooltip={t("deployOptions")}
@@ -1729,10 +1802,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               >
                 <AddPlus />
               </a>
-            </HelpPopup>
-
-
-            <HelpPopup helpId="1-1">
+              <HelpPopup helpId="2-2"> 
               <a
                 onClick={() => {
                   setFromPath("chat");
@@ -1746,9 +1816,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               >
                 <ChatIcon />
               </a>
-            </HelpPopup>
+              </HelpPopup>
             {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
-              <HelpPopup helpId="1-7">
                 <a
                   href="#!"
                   onClick={handleClick}
@@ -1764,9 +1833,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                   <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
                   {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
                 </a>
-              </HelpPopup>
             )}
-            <HelpPopup helpId="1-6">
+              <HelpPopup helpId="2-22">
               <a
                 onClick={() => {
                   setFromPath("news");
@@ -1777,9 +1845,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               >
                 <IconNews />
               </a>
-            </HelpPopup>
+              </HelpPopup>
 
-            <HelpPopup helpId="1-2">
+              <HelpPopup helpId="2-23">
               <a
                 data-tooltip={t("notifications")}
                 className={`${styles.number} 
@@ -1797,9 +1865,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                 {numNotification !== 0 && <span>{numNotification}</span>}
                 {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
               </a>
-            </HelpPopup>
-
-            <HelpPopup helpId="1-8">
+              </HelpPopup>
+              
               <div
                 ref={profileIconRef}
                 onClick={handleProfileClick}
@@ -1807,24 +1874,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               >
                 <div className={styles.profileText}>
                   {user?.nombre?.length >= 23 && (
-                    <a style={{ width: "auto", fontSize: "15px" }}
+                    <p style={{ width: "auto", fontSize: "15px" }}
                       className={styles.pWithTooltip}
                       data-tooltip={user?.nombre}
                       onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
-                    </a>)}
+                    </p>)}
                   {user?.nombre?.length <= 22 && (
-                    <a
+                    <p
                       className={styles.pWithTooltip}
                       data-tooltip={user?.nombre}
                       onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
-                    </a>
+                    </p>
                   )}
-                  <div onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation()
-                    handleClickRole(e)
-                  }}
-                    style={{ marginTop: "-8px", marginBottom: "8px", fontSize: "12px" }}
+                  <span
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation()
+                      handleClickRole(e)
+                    }}
                   >
                     {(user?.role === "superadmin" && isWorkBackend) && (
                       <>
@@ -1833,7 +1900,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                     )}
 
                     {user?.role || t("noFound")}
-                  </div>
+                  </span>
                 </div>
 
                 <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
@@ -1856,7 +1923,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                   )}
                 </div>
               </div>
-            </HelpPopup>
           </div>
 
 
@@ -1881,8 +1947,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           customStyle={{
             maxWidth: "700px",
             width: "100vw",
-            height: "80vh",
-            minHeight: "80vh",
+            height: "62vh",
+            minHeight: "62vh",
           }}
         >
           <div className={`${styles.sidebar}`}>
@@ -2181,7 +2247,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
 
-      {typeContentAutomate && (
+      {typeContentAutomate && canCreateWorkflows && (
         <PanelAutomate
           automationData={selectedAutomationData}
           typeContent={handleShowContentAutomate}
@@ -2285,5 +2351,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
 export default NavbarAdmin;
+
+
+
+
+
+
+
+
+
+
+
+
 
 

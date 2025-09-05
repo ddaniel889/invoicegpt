@@ -14,6 +14,11 @@
     gap: 10px;
     cursor: pointer;
 }
+@media screen and (max-width: 768px) {
+  .categoryClass .buttonClass {
+    font-size: 10px;
+  }
+}
 .activeButton {
   background-color: #ECECEC !important;
   border-radius: 8px;

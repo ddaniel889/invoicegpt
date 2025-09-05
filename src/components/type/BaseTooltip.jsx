@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import styles from './Tooltip.module.css';
 
-
-
-const BaseTooltip = ({ children, className, wide = false }) => {
+const BaseTooltip = forwardRef(({ children, className, wide = false, style }, ref) => {
+  console.log("className", className)
   return (
-    <div className={`${styles.tooltipContainer} ${className || ''}`}>
+    <div 
+      ref={ref}
+      className={`${styles.tooltipContainer} ${styles[className] || ''}`}
+      style={style}
+    >
       <div className={styles.arrow}>
         <div className={styles.arrowShape}>
           <div className={styles.arrowBox} />
@@ -16,6 +19,6 @@ const BaseTooltip = ({ children, className, wide = false }) => {
       </div>
     </div>
   );
-};
+});
 
 export default BaseTooltip;

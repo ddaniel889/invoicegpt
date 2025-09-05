@@ -19,6 +19,7 @@ const {
   updateAccountPasswordController,
   deleteAccountController,
   createAccountController,
+  checkPinExists,
 
   loginToManagerController,
 
@@ -61,6 +62,7 @@ getTokensController,
   updateSecondFactorAuth,
   generateAndSend2FaController,
   validateSecondFactorAuthController,
+  checkBillingStatusController,
   logicalDeletedAccount,
 
   generateAndSendRecoveryCodeController,
@@ -132,6 +134,7 @@ userManagerRouter
 
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
+  .post("/checkPinExists", authenticateToken, checkPinExists)
   .put("/updateAccount", authenticateToken, updateAccountController)
   .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
   .put("/updateTokens", authenticateToken, updateTokensController)
@@ -145,6 +148,7 @@ userManagerRouter
   .post("/updateAccountPassword", updateAccountPasswordController)
   .post("/loginToManager", loginToManagerController)
   .post("/validateSecondFactorAuth", validateSecondFactorAuthController)
+  .post("/checkBillingStatus", checkBillingStatusController)
 
 
   .post("/createAccount", createAccountController)

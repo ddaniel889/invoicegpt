@@ -245,3 +245,26 @@ export const getMembersSelectedWorkspacesAction = createAsyncThunk(
         }
       }
     );
+
+export const getUserInfoInWorkspaceAction = createAsyncThunk(
+  "workspace/get-user-info-in-workspace",
+  async ({ userId, workspaceId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        `/workspace/get-user-info-in-workspace/${userId}/${workspaceId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error obteniendo información del usuario en el workspace:", error);
+      return rejectWithValue(error.response?.data?.message || "Error obteniendo información del usuario en el workspace");
+    }
+  }
+);

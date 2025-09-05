@@ -64,7 +64,8 @@ export default function TablesContainer({
   setCurrentTableId,
   setInitialParameterType,
   tableDataMap,
-  id
+  id,
+  tablesSidebar,
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -81,8 +82,12 @@ export default function TablesContainer({
   const [editTable, setEditTable] = useState(null);
   const [showAddRelationModal, setShowAddRelationModal] = useState(null);
   const [showAddTags, setShowAddTags] = useState(null);
+  const [waitingForTags, setWaitingForTags] = useState(false);
+  const [backupShowAddTags, setBackupShowAddTags] = useState(null);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
+  const [tagsChanges, setTagsChanges] = useState(false);
+  const [feedBackIsOpen, setFeedBackIsOpen] = useState(false);
 
 
 
@@ -91,9 +96,46 @@ export default function TablesContainer({
     return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
   }).filter(table => table?.main === true);
 
+  
+
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
   }
+  // Ordenar: primero sin order, luego por order ascendente
+  tableDataMapArray = tableDataMapArray.slice().sort((a, b) => {
+    const aMissing = a?.order === undefined || a?.order === null || a?.order === '';
+    const bMissing = b?.order === undefined || b?.order === null || b?.order === '';
+    if (aMissing && bMissing) return 0;
+    if (aMissing) return -1;
+    if (bMissing) return 1;
+    const ao = Number(a.order);
+    const bo = Number(b.order);
+    if (Number.isNaN(ao) && Number.isNaN(bo)) return 0;
+    if (Number.isNaN(ao)) return -1;
+    if (Number.isNaN(bo)) return 1;
+    return ao - bo;
+  })
+  
+  useEffect(() => {
+    if(showAddTags !== null){
+      setBackupShowAddTags(showAddTags)
+    setSelectedTags(tableDataMapArray[showAddTags]?.selectedTags?.length > 0 ? tableDataMapArray[showAddTags].selectedTags : []);
+    setTags(tableDataMapArray[showAddTags]?.tags?.length > 0 ? tableDataMapArray[showAddTags].tags : []);
+    setWaitingForTags(false)
+    }
+  }, [showAddTags])
+
+  useEffect(() => {
+    if(!waitingForTags){
+      if(showAddTags !== null){
+        setTagsChanges(showAddTags)
+      } else {
+        setTagsChanges(backupShowAddTags)
+        setBackupShowAddTags(null)
+      }
+    }
+  }, [selectedTags, tags])
+  
 
   useEffect(() => {
     if (editTable !== null) {
@@ -103,13 +145,13 @@ export default function TablesContainer({
   }, [editTable])
 
 
-
   return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
       <div className={styles.tableHeader}>
         {editTable != index &&
           <div className={styles.fadeInUp} style={{ width: '100%' }}>
             <App table={table}
+              rowCount={tablesSidebar?.find(tableSidebar => tableSidebar._id === table.tableId)?.rowCount}
               processTableSelection={processTableSelection}
               processTableSelectionProps={processTableSelectionProps}
               dispatch={dispatch}
@@ -125,6 +167,16 @@ export default function TablesContainer({
               setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
               setCurrentTableId={setCurrentTableId}
               setInitialParameterType={setInitialParameterType}
+              userName={user.nombre}
+              selectedTags={selectedTags}
+            setSelectedTags={setSelectedTags}
+            tags={tags}
+            setTags={setTags}
+            setShowAddTags={setShowAddTags}
+            setTagsChanges={setTagsChanges}
+            tagsChanges={tagsChanges}
+            setWaitingForTags={setWaitingForTags}
+            setFeedBackIsOpen={setFeedBackIsOpen}
             />
           </div>}
         {editTable == index &&
@@ -168,7 +220,7 @@ export default function TablesContainer({
       </div>
 
 
-      <TypedTable table={table} {...typedTableProps} styles={styles} tablesFiltered={tablesFiltered} index={index} />
+      <TypedTable table={table} {...typedTableProps} styles={styles} tablesFiltered={tablesFiltered} index={index} feedBackIsOpen={feedBackIsOpen} />
 
       {showDeleteTableModal == index && (
         <DeleteChatAgents
@@ -187,9 +239,9 @@ export default function TablesContainer({
         <NewTag
           setShowNewTagModal={() => setShowAddTags(null)}
           setSelectedTags={setSelectedTags}
-          selectedTags={selectedTags}
+          selectedTags={ waitingForTags ? table.selectedTags : selectedTags || []}
           setTags={setTags}
-          tags={tags}
+          tags={waitingForTags ? table.tags : tags || []}
         />
       )}
 

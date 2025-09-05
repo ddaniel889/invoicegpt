@@ -154,6 +154,29 @@ export const validateSecondFactorAuth = createAsyncThunk(
   }
 );
 
+export const checkBillingStatus = createAsyncThunk(
+  "user/checkBillingStatus",
+  async ({ email, sendEmail = true }) => {
+    try {
+      const res = await apiBackend.post(
+        `/user/checkBillingStatus`,
+        { email, sendEmail },
+        {
+          headers: {
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error checking billing status:", error.response?.data || error.message);
+      return {
+        success: false,
+        message: "Error al verificar el estado de facturación"
+      };
+    }
+  }
+);
+
 export const getAllAccounts = createAsyncThunk(
   "user/getAllAccounts",
   async ({
@@ -192,6 +215,36 @@ export const getAllAccounts = createAsyncThunk(
     }
   }
 );
+
+export const checkPinExists = createAsyncThunk(
+  "user/checkPinExists",
+  async ({ pin, excludeAccountId = null }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/checkPinExists`,
+        {
+          pin,
+          excludeAccountId
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error checking PIN existence:", error);
+      throw new Error("Failed to check PIN existence");
+    }
+  }
+);
+
 export const getImageAccunt = createAsyncThunk(
   "user/getImageAccounts",
   async ({
@@ -965,6 +1018,7 @@ export const deleteUpgradeNote = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
+      console.log('id-delete-upgrade note', id);
       const response = await apiBackend.post(`/user/deleteUpgradeNote`, {
         id,
         lan
@@ -973,6 +1027,7 @@ export const deleteUpgradeNote = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
+      console.log('response-delete-upgrade note', response);
       return response.data;
 
     } catch (error) {

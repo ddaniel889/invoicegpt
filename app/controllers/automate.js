@@ -1,6 +1,7 @@
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require("uuid");
+const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
 const Imap = require("imap");
 const { google } = require("googleapis");
 const nodemailer = require("nodemailer");
@@ -42,6 +43,25 @@ const importDataController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede importar datos (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para importar datos",
+          canImportData: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canImportData: false 
+      });
+    }
+
     const { data } = req.body;
 
     const resp1 = await saveNotificationData({ selectedWorkspace: selectedWorkspace, data })
@@ -67,6 +87,26 @@ const addAuthController = async (req, res) => {
   try {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede crear conexiones de autenticación (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para crear conexiones de autenticación",
+          canCreateAuth: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canCreateAuth: false 
+      });
+    }
+
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const auth = req.body;
@@ -195,6 +235,25 @@ const getAuthController = async (req, res) => {
     const user = req.user;
     const { type } = req.params;
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver conexiones de autenticación (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver conexiones de autenticación",
+          canViewAuth: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewAuth: false 
+      });
+    }
+
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
@@ -231,6 +290,25 @@ const deleteAuthController = async (req, res) => {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede eliminar conexiones de autenticación (DELETE permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.DELETE)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para eliminar conexiones de autenticación",
+          canDeleteAuth: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canDeleteAuth: false 
+      });
+    }
+
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
 
@@ -254,7 +332,28 @@ const deleteAuthController = async (req, res) => {
 const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
+    const user = req.user;
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede crear automatizaciones (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
+        console.log("No tienes permisos para crear workflows");
+        return res.status(403).json({ 
+          error: "No tienes permisos para crear workflows",
+          canCreateWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      console.log("Error verificando permisos del usuario");
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canCreateWorkflows: false 
+      });
+    }
 
     const dbAutomations = await connectDB("db_automations");
     const dbAccounts = await connectDB("db_accounts");
@@ -295,8 +394,26 @@ const createAutomationController = async (req, res) => {
 const getAllUserAutomationsController = async (req, res) => {
   try {
     const { userId } = req.params;
+    const user = req.user;
 
-
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver automatizaciones (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver workflows",
+          canViewWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewWorkflows: false 
+      });
+    }
 
     try {
       const dbAutomations = await connectDB("db_automations");
@@ -322,7 +439,24 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
 
-
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver automatizaciones (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver workflows",
+          canViewWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewWorkflows: false 
+      });
+    }
 
     const dbAutomations = await connectDB("db_automations");
 
@@ -383,9 +517,29 @@ const updateAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
     const { userId, ...toUpdate } = req.body;
+    const user = req.user;
 
-
-
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede editar automatizaciones (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
+        console.log("No tienes permisos para editar workflows");
+        return res.status(403).json({ 
+          error: "No tienes permisos para editar workflows",
+          canEditWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      console.log("Error verificando permisos del usuario");
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canEditWorkflows: false 
+      });
+    }
+console.log("si tiene permisos para editar workflows");
     try {
       const dbAutomations = await connectDB("db_automations");
 
@@ -420,6 +574,26 @@ const deleteAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
     const { userId } = req.body;
+    const user = req.user;
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede eliminar automatizaciones (DELETE permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.DELETE)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para eliminar workflows",
+          canDeleteWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canDeleteWorkflows: false 
+      });
+    }
 
     try {
       const dbAutomations = await connectDB("db_automations");
@@ -459,6 +633,25 @@ const getAutomatesByIdsController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { ids } = req.body;
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver automatizaciones (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver workflows",
+          canViewWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewWorkflows: false 
+      });
+    }
+
     const dbAutomations = await connectDB(`db_automations`);
 
     const automations = await dbAutomations.find({
@@ -481,6 +674,26 @@ const getAutomatesByIdsController = async (req, res) => {
 const getAllUserAutomationsByInputSeachController = async (req, res) => {
   try {
     const { userId, inputValue } = req.body;
+    const user = req.user;
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver automatizaciones (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver workflows",
+          canViewWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewWorkflows: false 
+      });
+    }
 
     const dbAutomations = await connectDB("db_automations");
 
@@ -512,11 +725,36 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
 };
 
 const filterGptController = async (req, res) => {
-  const { prompt, token } = req.body;
+  try {
+    const { prompt, token } = req.body;
+    const user = req.user;
 
-  const reponseGPT = await filterGpt(prompt, token);
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede usar filtros GPT (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para usar filtros GPT",
+          canUseGptFilters: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canUseGptFilters: false 
+      });
+    }
 
-  return res.status(200).send(reponseGPT);
+    const reponseGPT = await filterGpt(prompt, token);
+
+    return res.status(200).send(reponseGPT);
+  } catch (error) {
+    console.error("Error en filterGptController:", error);
+    return res.status(500).send("Error interno del servidor");
+  }
 };
 
 
@@ -525,6 +763,25 @@ const filterImageGptController = async (req, res) => {
 
     const file = req.file;
     const user = req.user;
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede usar filtros de imagen GPT (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para usar filtros de imagen GPT",
+          canUseImageGptFilters: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canUseImageGptFilters: false 
+      });
+    }
 
     const attachmentData = await filetImageGPT({
       attach: file,
@@ -547,6 +804,25 @@ const importConnectionAttachmentController = async (req, res) => {
     const { attachmentId, automationId, emailId, name } = req.body;
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede importar archivos adjuntos (EDIT permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para importar archivos adjuntos",
+          canImportAttachments: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canImportAttachments: false 
+      });
+    }
 
     const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
     const dbAutomations = await connectDB("db_automations");
@@ -635,8 +911,25 @@ const promptAutomateController = async (req, res) => {
     const { prompt } = req.body;
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede usar prompts de automatización (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para usar prompts de automatización",
+          canUsePrompts: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canUsePrompts: false 
+      });
+    }
 
     const response = await automateGPT({
       prompt,
@@ -663,6 +956,25 @@ const imageToHtmlController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede convertir imágenes a HTML (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para convertir imágenes a HTML",
+          canConvertImages: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canConvertImages: false 
+      });
+    }
+
     const response = await imageToHtmlGPT({
       base64,
       token: user.tokenGPT,
@@ -686,6 +998,26 @@ const imageToHtmlController = async (req, res) => {
 const getSelectedAutomationsController = async (req, res) => {
   try {
     const { ids } = req.body;
+    const user = req.user;
+
+    // Verificar permisos del usuario
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      // Verificar si puede ver automatizaciones (VIEW permission)
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para ver workflows",
+          canViewWorkflows: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canViewWorkflows: false 
+      });
+    }
 
     if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(200).json({

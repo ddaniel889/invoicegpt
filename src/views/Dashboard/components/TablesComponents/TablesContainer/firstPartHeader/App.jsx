@@ -1,4 +1,5 @@
 import DatabaseTableCard from './components/DatabaseTableCard';
+import styles from './App.module.css';
 
 export default function App({
   table,
@@ -17,7 +18,18 @@ export default function App({
   setShowAddRelationModal,
   setShowCreateParameterFromPopup,
   setCurrentTableId,
-  setInitialParameterType
+  setInitialParameterType,
+  rowCount,
+  userName,
+  selectedTags,
+  setSelectedTags,
+  tags = [],
+  setTags,
+  setShowAddTags,
+  tagsChanges,
+  setTagsChanges,
+  setWaitingForTags,
+  setFeedBackIsOpen,
 }) {
   const handleEdit = () => {
     console.log('Editar tabla');
@@ -46,16 +58,14 @@ export default function App({
   };
 
   return (
-    <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px'}}>
-      <div style={{width: '100%'}}>
+    <div className={styles.container}>
         <DatabaseTableCard
           tableName="Nombre de la Tabla"
           category="Público"
           isPrivate={true}
           storageSize="1 GB"
-          authorName="Aythen"
+          authorName={userName}
           timeAgo="Hace un año"
-          tags={["Etiqueta 1", "Etiqueta 2"]}
           onEdit={handleEdit}
           onAddRelation={handleAddRelation}
           onAddRecord={handleAddRecord}
@@ -75,8 +85,17 @@ export default function App({
           t={t}
           setShowDeleteTableModal={setShowDeleteTableModal}
           setEditTable={setEditTable}
+          rowCount={rowCount}
+          selectedTags={selectedTags}
+          setSelectedTags={setSelectedTags}
+          tags={tags}
+          setTags={setTags}
+          setShowAddTags={setShowAddTags}
+          tagsChanges={tagsChanges}
+          setTagsChanges={setTagsChanges}
+          setWaitingForTags={setWaitingForTags}
+          setFeedBackIsOpen={setFeedBackIsOpen}
         />
-      </div>
     </div>
   );
 }

@@ -23,12 +23,14 @@ import {
   oneDriveIsAuthenticated,
   outlookIsAuthenticated,
 } from "../../../../../actions/automate";
+import { usePermissions } from "../../../../../utils/usePermissions";
 
 const PanelIniAutomate = ({ typeContent,handleShowContentAutomate, type,setShowIniAutomate }) => {
   const [t] = useTranslation("Automate");
 
   const dispatch = useDispatch();
 
+  const { shouldShowWorkflows,canCreateWorkflows } = usePermissions();
 
   const [authData, setAuthData] = useState([]);
   const [authOutlook, setAuthOutlook] = useState([]);
@@ -168,16 +170,18 @@ const PanelIniAutomate = ({ typeContent,handleShowContentAutomate, type,setShowI
               </div>
               <div className={styles.bottom}>
                 <div className={styles.buttons}>
-                  <Button
-                    action={() => {
-                      typeContent ?typeContent(automate.key) :handleShowContentAutomate(automate.key)
-                      setShowIniAutomate(false)
-                    }}
-                    headerStyle={{ borderRadius: "999px" }}
-                  >
-                    {t("connect")}
-                    <IconArrowConnect />
-                  </Button>
+                {canCreateWorkflows && (
+                   <Button
+                   action={() => {
+                     typeContent ?typeContent(automate.key) :handleShowContentAutomate(automate.key)
+                     setShowIniAutomate(false)
+                   }}
+                   headerStyle={{ borderRadius: "999px" }}
+                 >
+                   {t("connect")}
+                   <IconArrowConnect />
+                 </Button> 
+                )}
         
                   {(automate.key === "Gmail" && authData.length > 0) ||
                   (automate.key === "Outlook" && authOutlook.length > 0) ||

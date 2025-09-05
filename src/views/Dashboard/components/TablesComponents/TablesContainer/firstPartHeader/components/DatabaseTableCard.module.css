@@ -16,7 +16,7 @@
   gap: 10px;
   align-items: flex-start;
   justify-content: flex-start;
-  padding: 10px 11px;
+  padding: 10px 0px;
   width: 100%;
   height: 100%;
   box-sizing: border-box;
@@ -35,11 +35,24 @@
   position: relative;
 }
 
+
+.flexContainerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .iconContainer {
   display: flex;
   flex-direction: row;
   align-items: center;
   align-self: stretch;
+
+  svg{
+    width: 41px;
+    height: 41px;
+  }
 }
 
 .databaseIcon {
@@ -166,7 +179,6 @@
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 12px;
-  line-height: 1.4;
   letter-spacing: 0.2px;
   color: #a9a8a9;
   text-align: left;
@@ -204,15 +216,15 @@
   margin-top: -14px; */
 
 svg{
-    width: 15px;
-    height: 15px;
+    width: 20px;
+    height: 20px;
     margin-top: 5px;
     padding-right: 5px;
   }
 }
 .privateSection svg{
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   margin-top: 5px;
   padding-right: 5px;
 }
@@ -244,9 +256,9 @@ svg{
   position: relative;
   flex-shrink: 0;
   font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 14px;
+  /* font-weight: 700; */
+  font-size: 12px;
+  line-height: 13px;
   color: #99a1af;
   text-align: left;
   white-space: nowrap;
@@ -422,7 +434,7 @@ svg{
 }
 
 .addRecordButton {
-  background-color: #10a37f;
+  background-color: var(--10b981-background);
   display: flex;
   flex-direction: row;
   gap: 14px;
@@ -620,3 +632,203 @@ svg{
     }
   }
 }
+
+.leftSide {
+  display: flex;
+  gap: 10px;
+
+  .row {
+    /* background: var(--f0-border, #f7f7f7);
+    border: 1px solid var(--f0-border, #e6e6e6); */
+    border-radius: 4px;
+    /* padding: 8px 12px; */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  button{
+    background-color: transparent !important;
+    border: none;
+    cursor: pointer;
+  }
+
+  .tagsSection {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    position: relative;
+    flex-shrink: 0;
+    p{
+      margin: 0px;
+    }
+  }
+  
+  .tag {
+    background-color: rgba(16, 163, 127, 0.1);
+    display: flex;
+    flex-direction: row;
+    gap: 7px;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 3px 11px;
+    position: relative;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  
+  .tagText {
+    position: relative;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 12.25px;
+    line-height: 17.5px;
+    color: #10a37f;
+    text-align: left;
+    white-space: nowrap;
+  }
+  
+  .tagCloseButton {
+    display: flex;
+    flex-direction: row;
+    gap: 5.25px;
+    height: 12.5px;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px 0;
+    position: relative;
+    border-radius: 6.75px;
+    flex-shrink: 0;
+    width: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+  }
+  
+  .tagCloseButton:hover {
+    background-color: rgba(16, 163, 127, 0.2);
+  }
+  
+  .tagCloseText {
+    position: relative;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 12.25px;
+    line-height: 17.5px;
+    color: #10a37f;
+    text-align: left;
+    white-space: nowrap;
+  }
+  
+  .addTagButton {
+    background-color: #f8f8f8;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    width: auto;
+    height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    flex-shrink: 0;
+
+    svg{
+      stroke: black;
+      padding-left: 5px;
+    }
+  }
+  
+  .addTagButton:hover {
+    background-color: #f0f0f0;
+    border-color: #d0d0d0;
+  }
+  
+  .addTagIcon {
+    width: 14px;
+    height: 14px;
+    color: #71717a;
+  }
+
+}
+
+.rightSide {
+  display: flex;
+  gap: 10px;
+}
+
+.expandableContainer {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  align-items: center;
+  gap: 10px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s ease-in-out;
+}
+
+.expandableContainer.show {
+  max-height: 100px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.inputValue {
+  width: 120px;
+  border: none;
+  background: #f3f3f5;
+  height: 25px;
+}
+
+.inputValueContainer {
+  background: rgba(16, 163, 127, 0.14);
+  border-radius: 4px;
+  padding: 4px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 20%;
+  box-sizing: border-box;
+  display: flex;
+  p{
+    color: rgba(0, 0, 0, 0.55);
+    margin: 0;
+    font-size: 12px;
+    overflow: auto;
+    text-overflow: unset;
+    white-space: nowrap;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+    user-select: text;
+    cursor: text;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+  
+  p::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+
+  .closeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(0, 0, 0, 0.55);
+  }
+}
+
+

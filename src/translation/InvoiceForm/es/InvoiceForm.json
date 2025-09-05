@@ -48,5 +48,9 @@
   "delete": "Eliminar",
   "type": "Tipo" ,
   "required": "Requerido" ,
-  "title": "Título"
+  "title": "Título",
+  "input": "Insumo",
+  "substitute": "Suplente",
+  "variant": "Variante",
+  "typeOfAsset": "Tipo de Activo"
 }

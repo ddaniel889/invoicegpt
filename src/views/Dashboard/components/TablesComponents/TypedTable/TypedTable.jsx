@@ -21,7 +21,8 @@ export default function TypedTable ({
   onSkeletonFormulaApply = null,
   styles,
   tablesFiltered,
-  index
+  index,
+  feedBackIsOpen
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
 
@@ -81,6 +82,7 @@ export default function TypedTable ({
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}
+      feedBackIsOpen={feedBackIsOpen}
     />
   ) : (
 

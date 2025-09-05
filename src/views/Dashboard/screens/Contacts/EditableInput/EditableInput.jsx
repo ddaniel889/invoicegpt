@@ -63,7 +63,10 @@ const EditableInput = ({
   containerType,
   inputVisible,
   placeholderSpan,
-  pencilPetit
+  pencilPetit,
+  showEditButton = true,
+  onBlur,
+  onKeyDown,
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
@@ -92,9 +95,9 @@ const EditableInput = ({
   return (
     <label className={styles.labelEditableInput}>
       <div className={styles.row}>
-        <p style={{ fontSize: containerType === 'popup' &&  "12px",}}>
+        <p style={{ fontSize: containerType === 'popup' &&  "12px" }}>
           <strong>{label} </strong>
-          {rigthText && rigthText}
+          {rigthText && <span className={styles.rigthText}>{rigthText}</span>}
         </p>
         <div style={{ display: "flex", gap: "10px" }}>
           {options && !newFormat && (
@@ -134,6 +137,40 @@ const EditableInput = ({
             />
           </>
         ) : type == "dropdown" ? (
+          inputVisible && containerType !== 'popup' ? (
+            <div className={styles.spanAndInput}>
+              <div className={styles.spanAndPencil}>
+            <span>{value || placeholderInput}</span>
+            {newFormat && showEditButton && (
+            <div className={styles.buttonEdit} onClick={toggleEditing}>
+              <Pencil />
+            </div>
+          )}
+          </div>
+            {isEditing && (
+            <CustomDropdown
+             height="25px"
+             customSelectedOption={{
+              color:"#676767",
+            }}
+            textStyles={{
+              fontSize:"12px",
+              color:"#676767",
+              colorHeader:"#676767",
+            }}
+            arrowSizeCustom={12}
+              arrowColorCustom={"#676767"}
+            options={optionsDropdown}
+            customStyles={styles.noPadding}
+            selectedOption={value }
+            setSelectedOption={(option) =>
+              onChange(option)
+            }
+          />
+          )}
+       
+        </div>
+        ) : (
           <>
           {!isEditing ? (
             <span>{value || placeholderInput}</span>
@@ -147,38 +184,42 @@ const EditableInput = ({
             }
           />
           )}
-          {newFormat && (
+          {newFormat && showEditButton && (
             <div className={styles.buttonEdit} onClick={toggleEditing}>
               <Pencil />
             </div>
           )}
         </>
+        )
         ) : type == "textarea" ? (
 
           inputVisible && containerType !== 'popup' ? (
+
             <div className={styles.spanAndInput}>
-           
-              
            <div className={styles.spanAndPencil}>
   <span>{value || placeholderSpan}</span>
+  {showEditButton && (
   <div className={styles.buttonEdit} onClick={toggleEditing}>
                 <Pencil />
               </div>
+              )}
               </div>
 
-
-
+              {  isEditing && (
               <textarea
                 type={type}
                 placeholder={placeholderInput}
+                // disabled={!isEditing}
                 value={value}
                 name={nameInput}
                 onChange={onChange}
-                className={newFormat && styles.newFormatInputTextarea}
+                className={`${newFormat && styles.newFormatInputTextarea} ${styles.textarea}`}
               ></textarea>
+        ) }
           
            
           </div>
+            
           ) : (
             <>
             {!isEditing ? (
@@ -194,7 +235,7 @@ const EditableInput = ({
                 className={newFormat && styles.newFormatInputTextarea}
               ></textarea>
             )}
-            {newFormat && (
+            {newFormat && showEditButton && (
               <div className={styles.buttonEdit} onClick={toggleEditing}>
                 <Pencil />
               </div>
@@ -212,18 +253,22 @@ const EditableInput = ({
            { containerType === 'popup' && (!isEditing ? (
             <div className={styles.textPopupContainer}>
               <span>{value || placeholderInput}</span>
+            {showEditButton && (
             <div className={styles.buttonEdit} onClick={toggleEditing}>
                 <Pencil />
               </div>
+            )}
             </div>
             ) : (
         
               <div className={styles.inputPopupContainer} >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'start' }}>
                <span style={{width:"auto"}}>{value || placeholderInput}</span>
+               {showEditButton && (
                <div className={styles.buttonEdit} onClick={toggleEditing}>
                 <Pencil />
               </div>
+              )}
                   </div>
               <input
                 type={type}
@@ -239,19 +284,24 @@ const EditableInput = ({
             { containerType !== 'popup' && inputVisible ? (
               <div className={styles.spanAndInput}>
                <div className={styles.spanAndPencil}>
-  <span>{value || placeholderSpan}</span>
+  <span>{value || placeholderSpan}{nameInput === "baseImport" && " EUR"}</span>
+  {showEditButton && (
   <div className={styles.buttonEdit} onClick={toggleEditing}>
                 <Pencil />
               </div>
+              )}
               </div>
+              {isEditing && (
                 <input
                 type={type}
                 placeholder={placeholderInput}
                 value={value}
+                // disabled={!isEditing}
                 name={nameInput}
                 onChange={onChange}
-                className={newFormat && styles.newFormatInputTextarea}
+                className={`${newFormat && styles.newFormatInputTextarea} ${type === "number" && styles.numberInput}`}
               />
+              )}
               </div>
 
             ):  (containerType !== 'popup' && (!isEditing ? (
@@ -265,6 +315,8 @@ const EditableInput = ({
                 name={nameInput}
                 onChange={onChange}
                 className={newFormat && styles.newFormatInputTextarea}
+                onBlur={onBlur}
+                onKeyDown={onKeyDown}
               />
             )))}
 
@@ -282,7 +334,7 @@ const EditableInput = ({
               />
             ))} */}
             
-            {newFormat && !inputVisible && (
+            {newFormat && !inputVisible && showEditButton && (
               containerType !== 'popup' &&(
               <div className={`${styles.buttonEdit} ${pencilPetit && styles.pencilPetit}`} onClick={toggleEditing}>
                 <Pencil />

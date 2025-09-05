@@ -757,6 +757,8 @@ const fnPrompt = async ({
 
 const languageToLan = async ({ text, language = 'español', token }) => {
   try {
+
+    console.log('text', text);
     if (!token) {
       throw new Error('Missing OpenAI token')
     }
@@ -819,7 +821,6 @@ Estructura JSON exacta a devolver (array de columnas tipo Trello):
     "tasks": [
       {
         "title": "string",
-        "description": "string",
         "status": 200 | 201 | 202 | 203 | 204,
         "priority": 200 | 201 | 202 | 203 | 204,
         "startAt": "ISO8601 | ''",

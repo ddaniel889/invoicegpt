@@ -93,7 +93,6 @@ const PanelAutomate = ({
     [t("orderByType")]: t('all'),
 
   });
-
   const options = [
     {
       name: "Orden Alfabético",
@@ -449,6 +448,7 @@ const PanelAutomate = ({
                     isGlobalCopy: true,
                     isAutomateDefault: true,
                     recommended: true,
+                    systemAgent: true,
                     Capabilities: [
                       {
                         webSearch: false,

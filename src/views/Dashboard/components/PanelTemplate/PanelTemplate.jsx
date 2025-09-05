@@ -21,7 +21,6 @@ const PanelTemplate = ({
   customContentTemplate = {},
 }) => {
 
-
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
 
@@ -29,6 +28,8 @@ const PanelTemplate = ({
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
+  
+  
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
@@ -43,6 +44,55 @@ const PanelTemplate = ({
   const contentRef = useRef(null);
   const scrollTimeoutRef = useRef(null);
 
+  // const [fromPath, setFromPath] = useState(() => {
+  //   const savedPath = localStorage.getItem("lastPath");
+  //   const currentPath = window.location.pathname.split("/admin/")[1];
+  //   return currentPath && currentPath !== savedPath
+  //     ? currentPath
+  //     : savedPath || "chat";
+  // });
+
+  const [fromPath, setFromPath] = useState("chat");
+
+  const [pagePath, setPagePath] = useState(() => {
+    const path = window.location.pathname.split("/")[2];
+
+    return path;
+  });
+
+  const agentId = localStorage.getItem("selectedAgentId");
+  const chatId = localStorage.getItem("selectedChatId");
+
+  const [leftWidth, setLeftWidth] = useState(200);
+  const isResizing = useRef(false);
+  const startX = useRef(0);
+
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  const isMobile = windowWidth <= 768;
+
+  const [isOpen, setIsOpen] = useState(() => {
+    if (window.location.pathname.includes('admin/calendar')) {
+      return true;
+    }
+
+    const isOpen = localStorage.getItem("isOpen") || "false";
+    return isOpen === "true";
+  });
+
+  const [path, setPath] = useState(window.location.pathname.split("/")[2]);
+
+  const activeChatExplorer = ['chat', 'chats', 'marketplace'];
+  const activeExpand = ['home', 'docs', 'contacts', 'assets', 'tables', 'calendar']
+  const [activeFileExplore, setActiveFileExplore] = useState(false);
+
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const touchStartX = useRef(null);
+
+
+
+  
   const handleProfileClick = () => {
     setClickCount((prev) => prev + 1);
 
@@ -61,123 +111,13 @@ const PanelTemplate = ({
 
     setClickTimer(timer);
   };
+  
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
   };
 
 
 
-
-
-
-  const [fromPath, setFromPath] = useState(() => {
-    const savedPath = localStorage.getItem("lastPath");
-    const currentPath = window.location.pathname.split("/admin/")[1];
-    return currentPath && currentPath !== savedPath
-      ? currentPath
-      : savedPath || "chat";
-  });
-
-  useEffect(() => {
-    const savedPath = localStorage.getItem("lastPath");
-    const currentPath = location.pathname.split("/admin/")[1];
-
-    const newPath = currentPath && currentPath !== savedPath
-      ? currentPath
-      : savedPath || "chat";
-
-    setFromPath(newPath);
-  }, [location.pathname]);
-
-
-  const [pagePath, setPagePath] = useState(() => {
-    const path = window.location.pathname.split("/")[2];
-
-    return path;
-  });
-  const agentId = localStorage.getItem("selectedAgentId");
-  const chatId = localStorage.getItem("selectedChatId");
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      navigate(`/admin/${fromPath}${location?.search}`);
-
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
-
-
-  useEffect(() => {
-    localStorage.setItem("lastPath", fromPath);
-
-    if (agentId && chatId && fromPath == 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`, { state: location?.state });
-    } else if (agentId && fromPath == 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}${location?.search}`, { state: location?.state });
-    } else {
-      navigate(`/admin/${fromPath}${location?.search}`, { state: location?.state });
-    }
-  }, [fromPath]);
-
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path === '/admin' || path === '/admin/') {
-      if (agentId && chatId && fromPath === 'chat') {
-        navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
-      } else if (agentId && fromPath === 'chat') {
-        navigate(`/admin/${fromPath}/${agentId}`);
-      } else {
-        navigate(`/admin/${fromPath}`);
-      }
-    }
-  }, []);
-
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
-  useEffect(() => {
-    const contentElement = contentRef.current;
-
-    if (!contentElement) return;
-
-    const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = contentElement;
-      const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
-      const isBottom = scrollTop + clientHeight >= scrollHeight - 10;
-      const isTop = scrollTop <= 10;
-
-      setIsAtBottom(isBottom);
-      setIsAtTop(isTop);
-      setScrollPercentage(Math.round(currentScrollPercentage));
-
-    };
-
-    contentElement.addEventListener('scroll', handleScroll, { passive: true });
-
-    handleScroll();
-
-    return () => {
-      contentElement.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  const [leftWidth, setLeftWidth] = useState(200);
-  const isResizing = useRef(false);
-  const startX = useRef(0);
 
   const handleMouseDown = (e) => {
     isResizing.current = true;
@@ -200,7 +140,6 @@ const PanelTemplate = ({
     }
   };
 
-
   const handleMouseUp = () => {
     isResizing.current = false;
     document.body.style.cursor = "auto";
@@ -208,60 +147,7 @@ const PanelTemplate = ({
     document.removeEventListener("mousemove", handleMouseMove);
     document.removeEventListener("mouseup", handleMouseUp);
   };
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
-  const isMobile = windowWidth <= 768;
-
-  const [isOpen, setIsOpen] = useState(() => {
-    if (window.location.pathname.includes('admin/calendar')) {
-      return true;
-    }
-
-    const isOpen = localStorage.getItem("isOpen") || "false";
-    return isOpen === "true";
-  });
-
-
-  useEffect(() => {
-    localStorage.setItem("isOpen", `${isOpen}`);
-  }, [isOpen]);
-
-
-  const [path, setPath] = useState(window.location.pathname.split("/")[2]);
-
-  const activeChatExplorer = ['chat', 'chats', 'marketplace'];
-  const activeExpand = ['home', 'docs', 'contacts', 'assets', 'tables', 'calendar']
-  const [activeFileExplore, setActiveFileExplore] = useState(false);
-
-
-  useEffect(() => {
-    if (path && path.includes('panel')) {
-      setActiveFileExplore(true);
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('open')) {
-      setActiveFileExplore(false);
-      setIsOpen(true);
-    }
-
-    setPath(window.location.pathname.split("/")[2]);
-  }, [window.location.pathname]);
-
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const touchStartX = useRef(null);
 
   const handleTouchStart = (e) => {
     if (e.touches && e.touches.length === 1) {
@@ -282,6 +168,207 @@ const PanelTemplate = ({
 
   const handleSidebarClose = () => { setSidebarOpen(false) };
 
+
+
+
+
+  // useEffect(() => {
+  //   const handleBeforeUnload = () => {
+  //     navigate(`/admin/${fromPath}${location?.search}`);
+
+  //   };
+
+  //   window.addEventListener("beforeunload", handleBeforeUnload);
+
+  //   return () => {
+  //     window.removeEventListener("beforeunload", handleBeforeUnload);
+  //   };
+  // }, []);
+
+  // useEffect(() => {
+  //   const path = window.location.pathname;
+  //   if (path === '/admin' || path === '/admin/') {
+  //     if (agentId && chatId && fromPath === 'chat') {
+  //       navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+  //     } else if (agentId && fromPath === 'chat') {
+  //       navigate(`/admin/${fromPath}/${agentId}`);
+  //     } else {
+  //       navigate(`/admin/${fromPath}`);
+  //     }
+  //   }
+  // }, []);
+
+
+  // useEffect(() => {
+  //   const handleResize = () => {
+  //     setWindowWidth(window.innerWidth);
+  //   };
+
+  //   window.addEventListener("resize", handleResize);
+  //   return () => {
+  //     window.removeEventListener("resize", handleResize);
+  //   };
+  // }, []);
+
+
+  useEffect(() => {
+
+
+    const contentElement = contentRef.current;
+
+    if (!contentElement) return;
+
+
+    const handleBeforeUnload = () => {
+      navigate(`/admin/${fromPath}${location?.search}`);
+    };
+
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = contentElement;
+      const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
+      const isBottom = scrollTop + clientHeight >= scrollHeight - 10;
+      const isTop = scrollTop <= 10;
+
+      setIsAtBottom(isBottom);
+      setIsAtTop(isTop);
+      setScrollPercentage(Math.round(currentScrollPercentage));
+
+    };
+
+    contentElement.addEventListener('scroll', handleScroll, { passive: true });
+
+    handleScroll();
+
+
+    // window.addEventListener("resize", handleResize);
+    // return () => {
+    //   window.removeEventListener("resize", handleResize);
+    // };
+
+    // window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // return () => {
+    //   window.removeEventListener("beforeunload", handleBeforeUnload);
+    // };
+    
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("resize", handleResize);
+      contentElement.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+
+  
+  // useEffect(() => {
+  //   const handleResize = () => {
+  //     setWindowWidth(window.innerWidth);
+  //   };
+
+  //   window.addEventListener("resize", handleResize);
+
+  //   return () => {
+  //     window.removeEventListener("resize", handleResize);
+  //   };
+  // }, []);
+
+
+  useEffect(() => {
+
+    
+    const path = window.location.pathname;
+    // if (path === '/admin' || path === '/admin/') {
+    //   if (agentId && chatId && fromPath === 'chat') {
+    //     navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+    //   } else if (agentId && fromPath === 'chat') {
+    //     navigate(`/admin/${fromPath}/${agentId}`);
+    //   } 
+    //   // else {
+    //   //   navigate(`/admin/${fromPath}`);
+    //   // }
+    // }
+
+
+    if (path && path.includes('panel')) {
+      setActiveFileExplore(true);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('open')) {
+      setActiveFileExplore(false);
+      setIsOpen(true);
+    }
+
+    setPath(window.location.pathname.split("/")[2]);
+
+    
+    const savedPath = localStorage.getItem("lastPath");
+    const currentPath = location.pathname.split("/admin/")[1];
+    
+    console.log('currentPath', currentPath)
+    console.log('savedPath', savedPath)
+    
+    const newPath = currentPath && currentPath !== savedPath
+    ? currentPath
+    : savedPath;
+
+
+
+    console.log('newPath', newPath)
+    
+    setFromPath(newPath);
+    localStorage.setItem("lastPath", newPath);
+    
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+    
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+    
+  }, [location.pathname]);
+
+  
+  
+  // useEffect(() => {
+  //   if (path && path.includes('panel')) {
+  //     setActiveFileExplore(true);
+  //   }
+
+  //   const params = new URLSearchParams(window.location.search);
+  //   if (params.get('open')) {
+  //     setActiveFileExplore(false);
+  //     setIsOpen(true);
+  //   }
+
+  //   setPath(window.location.pathname.split("/")[2]);
+  // }, [window.location.pathname]);
+
+
+
+  useEffect(() => {
+    // localStorage.setItem("lastPath", fromPath);
+
+    if (agentId && chatId && fromPath == 'chat') {
+      navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`, { state: location?.state });
+    } else if (agentId && fromPath == 'chat') {
+      navigate(`/admin/${fromPath}/${agentId}${location?.search}`, { state: location?.state });
+    } else {
+      navigate(`/admin/${fromPath}${location?.search}`, { state: location?.state });
+    }
+  }, [fromPath]);
+
+
+  useEffect(() => {
+    localStorage.setItem("isOpen", `${isOpen}`);
+  }, [isOpen]);
 
   return (
     <div

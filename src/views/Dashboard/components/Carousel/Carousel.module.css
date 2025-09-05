@@ -158,7 +158,7 @@
 
 .controlButton:hover {
   background: #1c987b;
-  border: 1px solid #1c987b;
+  background-color: var(--hover-color, #007acc);
   svg {
     color: var(--white-color);
   }

@@ -10,7 +10,7 @@ import CreateParameterPopup from "../../components/CreateParameterPopup/CreatePa
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-
+import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
 
 
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
@@ -27,6 +27,8 @@ import useTables from "../../../../hooks/useTables";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { useSelector } from "react-redux";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
+import { usePermissions } from "../../../../utils/usePermissions";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
 
 
 
@@ -136,6 +138,7 @@ const Tables = () => {
     inputRefs,
     tables,
     tableDataMap,
+    tablesSidebar,
     totalPaginationTables,
     currentTableNew,
     navigate,
@@ -163,7 +166,9 @@ const Tables = () => {
     setCurrentParameter,
     updateParameter,
     reloadVariable,
-    setReloadVariable
+    setReloadVariable,
+    createTypeOfAssetVariables,
+    typeOfAsset
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -175,11 +180,22 @@ const Tables = () => {
 }
   }, [tableView])
 
+  useEffect(() => {
+    if(tableView === undefined){
+         createAssetVariables()
+}
+  }, [])
+
+  useEffect(() => {
+    if(typeOfAsset?.length == 0 || !(typeOfAsset )) createTypeOfAssetVariables()
+  }, [typeOfAsset])
+
 
   useEffect(() => {
     getAllTables();
   }, [id,workspaceSelected]);
 
+  const {canCreateTables,canDeleteTables} = usePermissions();
   
 
   useEffect(() => {
@@ -305,6 +321,15 @@ const Tables = () => {
     setTablesFiltered(tables);
   }, [tables]);
 
+  const { shouldShowTables } = usePermissions();
+
+  if (!shouldShowTables) {
+    return (
+     <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
+    )
+  }
+  // console.log(stats)
+
   return (
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
@@ -312,9 +337,14 @@ const Tables = () => {
       <div className={`${styles.tablesContainer}`}>
         {!id && (
           <div className={styles.headerInfoAccount}>
-            <TableStatsComponent stats={stats} styles={styles} typeIcons={typeIcons} tables={tables} 
+            <TableStatsComponent 
+              stats={stats} 
+              styles={styles} 
+              typeIcons={typeIcons} 
+              tables={tables} 
               setTablesFiltered={setTablesFiltered}
-             
+              
+              createNewTable={createNewTable}
              />
           </div>
         )}
@@ -413,6 +443,7 @@ const Tables = () => {
              setCurrentTableId={setCurrentTableId}
              setInitialParameterType={setInitialParameterType}
             tableDataMap={tableDataMap}
+            tablesSidebar={tablesSidebar}
           />
 
 
@@ -429,6 +460,8 @@ const Tables = () => {
               tableType={activeTable.type}
               tableId={activeTable.tableId}
               headers={activeTable.headers}
+              canCreateTables={canCreateTables}
+              canDeleteTables={canDeleteTables}
             />
           </>
         )}
@@ -451,6 +484,8 @@ const Tables = () => {
             tableId={activeTable.tableId}
             headers={activeTable.headers}
             fn={() => {}}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         )}
         {showNewBill && (
@@ -462,6 +497,8 @@ const Tables = () => {
             tableType={activeTable.type}
             tableId={activeTable.tableId}
             headers={activeTable.headers}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         )}
 
@@ -527,6 +564,8 @@ const Tables = () => {
             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
             tableId={currentTableId}
             tableType={currentTableType}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         </div>
 
@@ -585,6 +624,8 @@ const Tables = () => {
             setCurrentParameter={setCurrentParameter}
             reloadVariable={reloadVariable}
             setReloadVariable={setReloadVariable}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         </div>
         <div
@@ -631,6 +672,8 @@ const Tables = () => {
             }}
             tableId={currentTableId}
             tableType={currentTableType}
+            canCreateTables={canCreateTables}
+            canDeleteTables={canDeleteTables}
           />
         </div>
       </div> 

@@ -111,3 +111,36 @@
   right: 0px;
   font-size: 7px;
 }
+
+.slash{
+  color:#C5221F;
+  background-color:#ECECF1;
+  padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.slashInputWrapper{
+  input::placeholder{
+    color:#C5221F;
+  }
+
+  input::placeholder {
+    color: #C5221F;
+  }
+  
+  input::-webkit-input-placeholder {
+    color: #C5221F;
+  }
+  
+  input::-moz-placeholder {
+    color: #C5221F  ;
+  }
+  
+  input:-ms-input-placeholder {
+    color: #C5221F;
+  }
+
+  
+}

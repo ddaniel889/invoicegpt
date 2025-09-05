@@ -56,7 +56,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 10px;
+  padding: 10px 10px;
   position: sticky;
   top: 0px;
   z-index: 1;
@@ -80,6 +80,10 @@
       display: none;
     }
   }
+  svg{
+    height: 15px;
+    width: 15px;
+  }
 
   .iconContainer {
     background-color: var(--_10a37f-background);
@@ -98,6 +102,9 @@
       height: 18px;
       width: 18px;
     }
+
+   
+
   }
 }
 
@@ -207,4 +214,28 @@
 
 .popupContentContainer{
   background-color: var(--f5-background);
+}
+
+.saveIconContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+ color:white
+}
+
+.modalTemplateInfoTitle{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .pencilIcon{
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  &:hover{
+    .pencilIcon{
+      opacity: 1;
+    }
+  }
 }

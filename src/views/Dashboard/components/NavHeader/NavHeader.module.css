@@ -18,11 +18,20 @@
     width: clamp(145px, 10vw, 250px);
     stroke: var(--_10a37f-background);
   }
+  .logoSvg {
+    svg{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 112px;
+      width: 145px;
+    }
+  }
 }
 
 .iconfloat {
   position: absolute;
-  top: 35%;
+  top: 45%;
   right: 17%;
   height: 80px;
   width: 80px;
@@ -83,10 +92,14 @@
 }
 
 .navHeaderTitle {
-  font-size: clamp(20px, 2vw, 10vw); 
+  font-size: clamp(20px, 2vw, 10vw);
   text-align: center;
   font-weight: 500;
-  background: linear-gradient(90deg, #16C098 0%, #0A5A47 100%);
+  background: linear-gradient(
+    90deg,
+    var(--primary-color-start, #16c098) 0%,
+    var(--primary-color-end, #0a5a47) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: #222;
@@ -98,7 +111,11 @@
   font-size: clamp(6rem, 8vw, 11vw); 
 
   .factura {
-    background: linear-gradient(90deg, #16c098 0%, #0a5a47 100%);
+  background: linear-gradient(
+    90deg,
+      var(--primary-color-start, #16c098) 0%,
+      var(--primary-color-end, #0a5a47) 100%
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     color: var(--_10a37f-background);
@@ -106,12 +123,16 @@
     text-transform: capitalize;
   }
   .gpt {
-    background: linear-gradient(90deg, #0f5443 66%, #222222 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--_10a37f-background);
-    font-weight: 700;
-  }
+  background: linear-gradient(
+    90deg,
+    var(--gpt-color-start, #0f5443) 66%,
+    var(--gpt-color-end, #222222) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--_10a37f-background);
+  font-weight: 700;
+}
 
   span {
     color: var(--_292d32-color);

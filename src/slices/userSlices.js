@@ -18,8 +18,10 @@ import {
   getTableById,
   getLastPayment,
   getUpgradeNotes,
+  deleteUpgradeNote,
   upgradeNote,
-  deleteCategoryNote
+  deleteCategoryNote,
+  checkBillingStatus
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -31,6 +33,8 @@ const userSlices = createSlice({
     updatingAccountLoading: false,
     loginLoading: false,
     error: false,
+    billingCheckLoading: false,
+    billingStatus: null,
     
     isWorkBackend: false,
     loading: false,
@@ -43,6 +47,7 @@ const userSlices = createSlice({
     initials: '',
     selectedDocument: null,
     tableView: [],
+    typeOfAsset: [],
     contactsTableLength: 0,
     firstTimeContact: false,
     assetsTableLength: 0,
@@ -52,6 +57,7 @@ const userSlices = createSlice({
     category: {},
    
     showModal: false,
+    hoverHideTimerId: null,
     paramModal: {},
     invoices: [],
     tablesSidebar: [],
@@ -81,7 +87,8 @@ const userSlices = createSlice({
       ref: "editNote",
       name: "Editar nota",
       description: "Añadir una nota",
-    }]
+    }],
+    billingStatus: null,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -101,6 +108,9 @@ const userSlices = createSlice({
       } else {
         state.showModal = action.payload;
       }
+    },
+    setHoverHideTimerId: (state, action) => {
+      state.hoverHideTimerId = action.payload;
     },
     setuser: (state, action) => {
       state.user = action.payload;
@@ -175,7 +185,9 @@ const userSlices = createSlice({
     setIsAppleOS: (state, action) => {
       state.isAppleOS = action.payload;
     },
-
+    setBillingStatus: (state, action) => {
+      state.billingStatus = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -192,6 +204,18 @@ const userSlices = createSlice({
       .addCase(loginToManager.rejected, (state, action) => {
         state.error = action.payload;
         state.loginLoading = false;
+      })
+
+      .addCase(checkBillingStatus.pending, (state) => {
+        state.billingCheckLoading = true;
+      })
+      .addCase(checkBillingStatus.fulfilled, (state, action) => {
+        state.billingCheckLoading = false;
+        state.billingStatus = action.payload;
+      })
+      .addCase(checkBillingStatus.rejected, (state, action) => {
+        state.billingCheckLoading = false;
+        state.error = action.payload;
       })
 
       .addCase(getAllAccounts.pending, (state) => {
@@ -350,6 +374,7 @@ const userSlices = createSlice({
         if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
 
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+        else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
       })
 
       .addCase(upgradeNote.fulfilled, (state, action) => {
@@ -376,6 +401,14 @@ const userSlices = createSlice({
         state.notes = action.payload.notes
       })
       .addCase(getUpgradeNotes.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(deleteUpgradeNote.fulfilled, (state, action) => {
+       
+       console.log('state.notes', state.notes);
+        state.notes = state.notes.filter(note => note._id !== action.payload.data.id)
+      })
+      .addCase(deleteUpgradeNote.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al actualizar notas";
       })
       .addCase(deleteCategoryNote.fulfilled, (state, action) => {
@@ -408,6 +441,7 @@ export const {
   setFirstTimeDocs,
   
   setShowModal,
+  setHoverHideTimerId,
   setQuestion,
   setFatherNewBill,
   setFatherIdNewBill,
@@ -421,8 +455,30 @@ export const {
   setGlobalSearch,
   setIsAppleOS,
   setNotes,
-  setCategories
+  setCategories,
+  setBillingStatus
 } = userSlices.actions;
 
 export default userSlices.reducer;
+
+// Hover hide timer thunks (centralized here)
+export const startHoverHideTimer = (delay = 3000) => (dispatch, getState) => {
+  const currentId = getState()?.user?.hoverHideTimerId;
+  if (currentId) {
+    try { clearTimeout(currentId); } catch (e) {}
+  }
+  const newId = setTimeout(() => {
+    dispatch(setShowModal(false));
+    dispatch(setHoverHideTimerId(null));
+  }, delay);
+  dispatch(setHoverHideTimerId(newId));
+};
+
+export const cancelHoverHideTimer = () => (dispatch, getState) => {
+  const currentId = getState()?.user?.hoverHideTimerId;
+  if (currentId) {
+    try { clearTimeout(currentId); } catch (e) {}
+  }
+  dispatch(setHoverHideTimerId(null));
+};
 

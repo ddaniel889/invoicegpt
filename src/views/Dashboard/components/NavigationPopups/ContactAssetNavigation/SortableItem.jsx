@@ -40,6 +40,10 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
+import LocationTooltip from "../../../../../components/type/LocationTooltip";
+import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
+import WebTooltip from "../../../../../components/type/WebTooltip";
+import EmailTooltip from "../../../../../components/type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 const SortableItem = ({ parameter,
@@ -68,7 +72,10 @@ const SortableItem = ({ parameter,
   tableData = null,
   addParameter = null,
   setCurrentParameter = null,
-  data = null
+  data = null,
+  setCurrentLocalParameter = null,
+  canEdit ,
+  canDelete
 }) => {
   const {
     attributes,
@@ -79,11 +86,12 @@ const SortableItem = ({ parameter,
     transition,
 
   } = useSortable({ id: parameter.id || parameter._id });
-
+  
   const [t] = useTranslation("Contacts");
   const [isEditing, setIsEditing] = useState(false);
   const [parameterName, setParameterName] = useState(parameter.name);
   const [parameterSubName, setParameterSubName] = useState(parameter.subName);
+  const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const firstInputRef = useRef(null);
   useEffect(() => {
     if (isEditing && firstInputRef.current) {
@@ -220,7 +228,7 @@ const SortableItem = ({ parameter,
     return (
 
       <li
-        className={type === "popup" && styles.displayList}
+        className={`${type === "popup" && styles.displayList} ${styles.tooltipContainer}`}
         ref={setNodeRef}
         style={style}
         onClick={handleClick}
@@ -236,8 +244,19 @@ const SortableItem = ({ parameter,
         <div className={styles.contentParameterItemContainer}>
           <div
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
+            // onMouseMove={(e) => {
+            //   e.stopPropagation()
+            //   console.log("parameter", parameter.type)
+            //   setShowVariableTooltip(parameter.type)
+            // }}
+            onMouseEnter={() => {
+              setShowVariableTooltip(parameter.type)
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}
           >
-            {parameter.code && (
+            {parameter.code && canEdit && (
               <GrabIcon
                 ref={(showSubtitlesOnly && parameter.code) ? setActivatorNodeRef : parameter.hasOwnProperty("category") ? setActivatorNodeRef : null}
                 {...((showSubtitlesOnly && parameter.code) ? listeners : parameter.hasOwnProperty("category") ? listeners : {})}
@@ -263,8 +282,8 @@ const SortableItem = ({ parameter,
 
                 {!isEditing ? (
                   <span className={styles.nameParameter} style={{ fontSize: !(parameter.hasOwnProperty("type")) && "12px" }}>
-                    {parameter.hasOwnProperty("type") && parameter?.name?.length >= 21 ? parameter.name.slice(0, 20) + "..." :
-                      !(parameter.hasOwnProperty("type")) && parameter?.name?.length >= 23 ? parameter.name.slice(0, 22) + "..." : parameter?.name}
+                    {parameter.hasOwnProperty("type") && t(parameter?.name)?.length >= 21 ? t(parameter?.name).slice(0, 20) + "..." :
+                      !(parameter.hasOwnProperty("type")) && t(parameter?.name)?.length >= 23 ? t(parameter?.name).slice(0, 22) + "..." : t(parameter?.name)}
                   </span>) :
 
                   <input ref={firstInputRef} onBlur={(e) => {
@@ -314,6 +333,8 @@ const SortableItem = ({ parameter,
             </div>
           </div>
           <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+          {canEdit && (
+
             <PencilForPopup
               style={{ cursor: "pointer" }}
               onMouseDown={(e) => { e.preventDefault(); }}
@@ -321,7 +342,7 @@ const SortableItem = ({ parameter,
                 e.stopPropagation();
                 if (parameter.hasOwnProperty("category")) {
                   addParameter();
-                  setCurrentParameter({ ...parameter, rowId: data._id });
+                 setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
                 }
                 else {
                   if (!isEditing) {
@@ -332,6 +353,7 @@ const SortableItem = ({ parameter,
                   }
                 }
               }} />
+          )}
             {parameter.hasOwnProperty("hidden") && <span
               className={`${styles.icon} ${showEyes === index ? styles.visible : ""
                 }`}
@@ -351,28 +373,58 @@ const SortableItem = ({ parameter,
                 ))}
             </span>}
 
-            {parameter.id !== "cat1" &&
-              parameter.hasOwnProperty("type") &&
-              !parameter.hasOwnProperty("hidden") && (
-                <div
-                  className={styles.addParameterColumn}
-                  onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
-                >
-                  +
-                </div>
-              )}
-            <DeleteButton
-              action={(e) => {
-                e.stopPropagation()
-                deleteParameter(parameter.id)
-              }}
+            {(canEdit ||
+  (parameter.id !== "cat1" &&
+   parameter.hasOwnProperty("type") &&
+   !parameter.hasOwnProperty("hidden"))) && (
+  <div
+    className={styles.addParameterColumn}
+    onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
+  >
+    +
+  </div>
+)}
+         {canDelete  && (
+             <DeleteButton
+             action={(e) => {
+               e.stopPropagation()
+               deleteParameter(parameter.id)
+             }}
 
-            />
-            {parameter.code && <button className={styles.plusCategory}>
-              +
+           />
+         )}
+            {parameter.code && canEdit && <button className={styles.plusCategory}>
+              + 
             </button>}
           </div>
         </div>
+        { showVariableTooltip &&
+         showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip 
+        data={parameter.infoBill} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
+
+        {showVariableTooltip &&
+         showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip 
+        data={parameter.phone} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
+
+        {showVariableTooltip &&
+         showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip 
+        data={parameter.url} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
+
+        {showVariableTooltip &&
+         showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip 
+        data={parameter.email} 
+        array={true}  
+        className={"contactAssetNavigation"}
+        /></div>}
       </li>
     );
   }
@@ -390,12 +442,14 @@ const SortableItem = ({ parameter,
         }}
       >
         <div className={styles.menuSections} >
-          <GrabIcon
-            ref={setActivatorNodeRef}
-            {...listeners}
-            {...attributes}
-            style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
-          />
+       {canEdit && (
+           <GrabIcon
+           ref={setActivatorNodeRef}
+           {...listeners}
+           {...attributes}
+           style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
+         />
+       )}
 
           <div
             key={parameter._id}

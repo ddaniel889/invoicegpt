@@ -8,6 +8,8 @@ import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
+import { updateVariableTableData } from "../../../../actions/user";
+import { getTableDataFiltered } from "../../../../actions/user";
 const AddLocation = ({
   setShowLocationModal,
   isAnimating,
@@ -15,7 +17,10 @@ const AddLocation = ({
   setLocation,
   billingDetails, 
   setBillingDetails,
-  showButtonsOptions
+  showButtonsOptions,
+  setUserData,
+  userData,
+  tableDataMap
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -30,40 +35,91 @@ const AddLocation = ({
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
 
+  console.log("selectedBill", selectedBill)
+
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
   
-  const handleAddLocation = async () => {
-    if (billingDetails.length > 0) {
-      await Promise.all(
-        billingDetails.map((detail) =>
-          dispatch(
-            createVariable({
-              variableData: {
-                ...detail,
-                type: "location",
-                title: detail.email,
-              },
-            })
-          ).unwrap() 
-        )
-      );
+  const handleAddLocation = async (billingDetailsUpdated) => {
+    console.log("billingDetailsUpdated", billingDetailsUpdated)
+    if (billingDetailsUpdated.length > 0) {
+      // await Promise.all(
+      //   billingDetailsUpdated.map((detail) =>
+      //     dispatch(
+      //       createVariable({
+      //         variableData: {
+      //           ...detail,
+      //           type: "location",
+      //           category: "location",
+      //           title: "location",
+      //         },
+      //       })
+      //     ).unwrap() 
+      //   )
+      // );
+
+      await dispatch(createVariable({
+        variableData: {
+          locations: billingDetailsUpdated,
+          // selectedLocation: selectedBill,
+          type: "location",
+          category: "location",
+          title: "location",
+        },
+      }))
   
     }
+    setUserData((prev) => ({
+      ...prev,
+      // locations: billingDetailsUpdated,
+      selectedLocation: selectedBill,
+    }))
   
     await dispatch(getVariable({ type: "location" }));
+
+    let tableMain = tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+    let parameter = tableMain.variables.find(param => param.name === "locations")
+    let newbillingDetailsUpdated = []
+    if(billingDetailsUpdated.length > 0){
+      newbillingDetailsUpdated = billingDetailsUpdated.map(detail => ({ ...detail, id: detail._id }))
+    }
+    parameter = {
+      ...parameter,
+      infoBill: newbillingDetailsUpdated
+    }
+    console.log("parameter", parameter)
+
+
+    await dispatch(updateVariableTableData({tableId: userData.tableId,
+      mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+       data: {editParameter: {name: parameter.name, id: parameter.id, parameter: parameter}}}))
+     await dispatch(getTableDataFiltered({tableId: userData.tableId}))
+
+
+    
   };
   
 
   useEffect(() => {
-    if (variables?.data?.length && billingDetails.length === 0) {
-      const clonedData = variables.data.map(detail => ({ ...detail }));
+    if (variables?.data?.[0]?.locations?.length && billingDetails.length === 0) {
+      const clonedData = variables.data[0].locations.map(detail => ({ ...detail }));
       setBillingDetails(clonedData);
     }
-  }, [variables, billingDetails.length]);
+    // if (variables?.data?.[0]?.selectedLocation?._id && selectedBill === null) {
+    //   setSelectedBill(variables.data[0].selectedLocation);
+    // }
+
+    // if(userData?.locations?.length > 0 && billingDetails?.length === 0){
+    //   setBillingDetails(userData.locations)
+    // } 
+    console.log("userData", userData)
+    if(userData?.selectedLocation && selectedBill === null){
+      setSelectedBill(userData.selectedLocation)
+    }
+  }, [userData, billingDetails.length, variables]);
   
-  
+
 
   useEffect(() => {
     dispatch(getVariable({ type: "location" }));
@@ -91,8 +147,8 @@ const AddLocation = ({
 
 
 
-  const handleSaveUpgrade = async () => {
-    handleAddLocation()
+  const handleSaveUpgrade = async (billingDetailsUpdated) => {
+    handleAddLocation(billingDetailsUpdated)
   };
 
   return (
@@ -117,6 +173,7 @@ const AddLocation = ({
           <Button
   action={() => {
     setLocation(selectedBill)
+    handleAddLocation(billingDetails)
     handleCloseNewClient();
   }}
 >

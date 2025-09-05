@@ -22,6 +22,7 @@ import {
   send2FACode,
   validateSecondFactorAuth,
   logicalDeletedAccount,
+  checkBillingStatus,
 
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
@@ -163,6 +164,22 @@ const DashboardLogin = () => {
       setIsLoading(true);
 
       try {
+        // Primero verificar el estado de facturación
+        const billingResponse = await dispatch(checkBillingStatus({ email }));
+        
+        if (!billingResponse.payload?.success) {
+          setError(t(billingResponse.payload?.message) || "Error al verificar el estado de facturación");
+          setIsLoading(false);
+          return;
+        }
+
+        // Si el estado de facturación es 'failed', no permitir el inicio de sesión
+        if (billingResponse.payload.billingStatus === 'failed') {
+          setError(t(billingResponse.payload.message));
+          setIsLoading(false);
+          return;
+        }
+
         const response = await dispatch(validateSecondFactorAuth({ email, password }));
 
       if(response.payload.logicalDeletedAccount){
@@ -218,6 +235,22 @@ const DashboardLogin = () => {
   };
   const verifySecondFactorToken = async (token) => {
     if(secondFactorAuthToken == token) {
+      // Verificar el estado de facturación antes de permitir el inicio de sesión
+      const billingResponse = await dispatch(checkBillingStatus({ email }));
+      
+      if (!billingResponse.payload?.success) {
+        setError(t(billingResponse.payload?.message) || "Error al verificar el estado de facturación");
+        setIsLoading(false);
+        return;
+      }
+
+      // Si el estado de facturación es 'failed', no permitir el inicio de sesión
+      if (billingResponse.payload.billingStatus === 'failed') {
+        setError(t(billingResponse.payload.message));
+        setIsLoading(false);
+        return;
+      }
+
       const response = await dispatch(loginToManager({ email, password }));
 
 

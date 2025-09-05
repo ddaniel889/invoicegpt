@@ -4,7 +4,7 @@ import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
 import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
-import KIcon from "../../assets/KIcon.svg";
+import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as ControlPanelIcon } from "../../assets/ControlPanelIcon.svg";
 import { ReactComponent as WebNewsOportunityIcon } from "../../assets/WebNewsOportunityIcon.svg";
@@ -47,8 +47,7 @@ import FirstSteeps from "./FirstSteeps/FirstSteeps";
 import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
 import Subscription from "./Subscription/Subscription";
 import AllCategoryList from "./AllCategoryList/AllCategoryList";
-
-
+import { useIntersectionObserver } from "../../../../hooks/useIntersectionObserver";
 const HelpPage = () => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -59,6 +58,7 @@ const HelpPage = () => {
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
   const pdfRef = useRef(null);
+ const [activeSection, setActiveSection] = useState("");
 
   const pageAdmin = useMemo(() => {
     if (location.pathname.includes('/admin')) {
@@ -66,139 +66,110 @@ const HelpPage = () => {
     }
     return false;
   })
-
+ 
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
-    console.log("CATEGORY", category);
-    
     setSelectedCategory(category);
     navigate(`/help/${category}`);
   }
 
 
-  const articles = [
-
-    {
-      icon: (
-        <>
-          <Rocket />
-        </>
-      ),
-      title: t("firstSteeps"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Account />
-        </>
-      ),
-      title: t("yourAccount"),
-      quantity: 5,
-    },
-    {
-      icon: (
-        <>
-          <Bd />
-        </>
-      ),
-      title: t("tables"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Workflows />
-        </>
-      ),
-      title: t("automatize"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Agent />
-        </>
-      ),
-      title: t("agents"),
-      quantity: 5,
-    },
-    {
-      icon: (
-        <>
-          <ClipPath />
-        </>
-      ),
-      title: t("docs"),
-      quantity: 5,
-    },
-    {
-      icon: (
-        <>
-          <ButtonIcon />
-        </>
-      ),
-      title: t("activity"),
-      quantity: 6,
-    },
-    {
-      icon: (
-        <>
-          <Vector />
-        </>
-      ),
-      title: t("comunity"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <SecurityIcon />
-        </>
-      ),
-      title: t("security"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <Star />
-        </>
-      ),
-      title: t("subscription"),
-      quantity: 3,
-    },
-  ];
+ const articles = [
+  {
+    key: "firstSteeps",
+    icon: <Rocket />,
+    title: t("firstSteeps"),
+    quantity: 3,
+  },
+  {
+    key: "yourAccount",
+    icon: <Account />,
+    title: t("yourAccount"),
+    quantity: 5,
+  },
+  {
+    key: "tables",
+    icon: <Bd />,
+    title: t("tables"),
+    quantity: 3,
+  },
+  {
+    key: "automatize",
+    icon: <Workflows />,
+    title: t("automatize"),
+    quantity: 3,
+  },
+  {
+    key: "agents",
+    icon: <Agent />,
+    title: t("agents"),
+    quantity: 5,
+  },
+  {
+    key: "docs",
+    icon: <ClipPath />,
+    title: t("docs"),
+    quantity: 5,
+  },
+  {
+    key: "activity",
+    icon: <ButtonIcon />,
+    title: t("activity"),
+    quantity: 6,
+  },
+  {
+    key: "comunity",
+    icon: <Vector />,
+    title: t("comunity"),
+    quantity: 3,
+  },
+  {
+    key: "security",
+    icon: <SecurityIcon />,
+    title: t("security"),
+    quantity: 3,
+  },
+  {
+    key: "subscription",
+    icon: <Star />,
+    title: t("subscription"),
+    quantity: 3,
+  },
+];
   const handleScrollTo = (id) => {
+   
     const element = document.getElementById(id);
     if (element) {
-      const offset = -100; 
-      const elementPosition = element.getBoundingClientRect().top; 
-      const offsetPosition = elementPosition + window.pageYOffset + offset;
-
+      
+      const offset = -100;
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset + offset;      
       window.scrollTo({
         top: offsetPosition,
         behavior: "smooth",
       });
     }
+    setTimeout(() => {
+      setActiveScroll(true);
+    }, 1000)
   };
   const categories = [
     {
       id: "yourAccount",
       name: t("yourAccount"),
       articles: [
-        { title: t("controlPanel"), id: "controlPanel", icon: <ControlPanelIcon/> },
-        { title: t('news_and_opportunities'), id: "news_and_opportunities" , icon: <WebNewsOportunityIcon/> },
+        { title: t("controlPanel"), id: "controlPanel", icon: <ControlPanelIcon /> },
+        { title: t('news_and_opportunities'), id: "news_and_opportunities", icon: <WebNewsOportunityIcon /> },
         { title: t("access_to_settings"), id: "access_to_settings" },
-        { title: t("general_settings"), id: "general_settings", icon :<IconSettings/> },
-        { title: t("account_profile"), id: "account_profile", icon :<BlackProfileIcon/> },
-        { title: t("device_session_management"), id: "device_session_management", icon :<ManagementIcon/> },
-        { title: t("speech_and_accessibility"), id: "speech_and_accessibility", icon :<SpeechAndAccesibilityIcon/> },
-        { title: t("workspaces"), id: "workspaces", icon :<CubeIcon/> },
-        { title: t("invite_team_roles_access"), id: "invite_team_roles_access", icon :<InviteMembersIcon/> },
-        { title: t("connected_apps_llms"), id: "connected_apps_llms", icon :<AppsMOdelAndLanguage/> },
-        { title: t("data_control"), id: "data_control", icon :<DataControlHelpIcon/> },
+        { title: t("general_settings"), id: "general_settings", icon: <IconSettings /> },
+        { title: t("account_profile"), id: "account_profile", icon: <BlackProfileIcon /> },
+        { title: t("device_session_management"), id: "device_session_management", icon: <ManagementIcon /> },
+        { title: t("speech_and_accessibility"), id: "speech_and_accessibility", icon: <SpeechAndAccesibilityIcon /> },
+        { title: t("workspaces"), id: "workspaces", icon: <CubeIcon /> },
+        { title: t("invite_team_roles_access"), id: "invite_team_roles_access", icon: <InviteMembersIcon /> },
+        { title: t("connected_apps_llms"), id: "connected_apps_llms", icon: <AppsMOdelAndLanguage /> },
+        { title: t("data_control"), id: "data_control", icon: <DataControlHelpIcon /> },
       ],
     },
     {
@@ -271,50 +242,75 @@ const HelpPage = () => {
       id: "docs",
       name: t("docs"),
       articles: [
-        { title: t("assetRegistrationControl"), id: "assetRegistrationControl" },
-        { title: t("discountsTaxes"), id: "discountsTaxes" },
-        { title: t("customSettings"), id: "customSettings" },
-        { title: t("exportAssets"), id: "exportAssets" },
-        { title: t("historyTraceability"), id: "historyTraceability" },
+        { title: t("what_is_documents_section"), id: "what_is_documents_section" },
+        { title: t("ways_to_work_with_documents"), id: "ways_to_work_with_documents" },
+        { title: t("supported_file_types"), id: "supported_file_types" },
+        { title: t("folder_structure_navigation"), id: "folder_structure_navigation" },
+        { title: t("advanced_filters"), id: "advanced_filters" },
+        { title: t("document_overview"), id: "document_overview" },
+        { title: t("data_extraction"), id: "data_extraction" },
+        { title: t("document_states_and_approval"), id: "document_states_and_approval" },
+        { title: t("add_annotation"), id: "add_annotation" },
+        { title: t("send_document_by_email"), id: "send_document_by_email" },
+        { title: t("create_billable_documents"), id: "create_billable_documents" },
+        { title: t("document_security_traceability"), id: "document_security_traceability" },
       ],
     },
     {
       id: "activity",
       name: t("activity"),
       articles: [
-        { title: t("invoiceManagement"), id: "invoiceManagement" },
-        { title: t("transactionQueries"), id: "transactionQueries" },
-        { title: t("documentApproval"), id: "documentApproval" },
-        { title: t("transactionStatuses"), id: "transactionStatuses" },
-        { title: t("paymentAutomation"), id: "paymentAutomation" },
-        { title: t("stripeRefundsInProgress"), id: "stripeRefundsInProgress" },
+        { title: t("What_is_system_activity"), id: "What_is_system_activity" },
+        { title: t("activity_agenda"), id: "activity_agenda" },
+        { title: t("activity_recorded"), id: "activity_recorded" },
+        { title: t("notification_types"), id: "notification_types" },
+        { title: t("reception_options"), id: "reception_options" },
+        { title: t("usage_recommendations"), id: "usage_recommendations" },
       ],
     },
     {
       id: "comunity",
       name: t("comunity"),
       articles: [
-        { title: t("kpiMonitoring"), id: "kpiMonitoring" },
-        { title: t("incomeExpenses"), id: "incomeExpenses" },
-        { title: t("timeTrackingManagement"), id: "timeTrackingManagement" },
+        { title: t("what_is_community"), id: "what_is_community" },
+        { title: t("explore_all_resources"), id: "explore_all_resources" },
+        { title: t("usage_metrics_and_ratings"), id: "usage_metrics_and_ratings" },
+        { title: t("publish_any_resource_step_by_step"), id: "publish_any_resource_step_by_step" },
+        { title: t("publish_and_monetize_resources"), id: "publish_and_monetize_resources" },
+        { title: t("community_recommendations"), id: "community_recommendations" },
       ],
     },
     {
       id: "security",
       name: t("security"),
       articles: [
-        { title: t("documentCustody"), id: "documentCustody" },
-        { title: t("deleteAccount"), id: "deleteAccount" },
-        { title: t("passwordRecovery"), id: "passwordRecovery" },
+        { title: t("account_security"), id: "account_security" },
+        { title: t("reset_password"), id: "reset_password" },
+        { title: t("logout"), id: "logout" },
+        { title: t("workspace_and_table_security"), id: "workspace_and_table_security" },
+        { title: t("agent_security"), id: "agent_security" },
+        { title: t("document_custody"), id: "document_custody" },
+        { title: t("payment_methods_and_bank_data"), id: "payment_methods_and_bank_data" },
+        { title: t("delete_account"), id: "delete_account" },
+        { title: t("privacy_and_data_storage_policy"), id: "privacy_and_data_storage_policy" },
+        { title: t("security_recommendations"), id: "security_recommendations" },
       ],
     },
     {
       id: "subscription",
       name: t("subscription"),
       articles: [
-        { title: t("documentCustody"), id: "documentCustody" },
-        { title: t("deleteAccount"), id: "deleteAccount" },
-        { title: t("passwordRecovery"), id: "passwordRecovery" },
+        { title: t("manage_from_settings_subscription"), id: "manage_from_settings_subscription" },
+        { title: t("plan_types"), id: "plan_types" },
+        { title: t("ia_token_management"), id: "ia_token_management" },
+        { title: t("billing_and_payment_methods"), id: "billing_and_payment_methods" },
+        { title: t("plan_changes_and_cancellations"), id: "plan_changes_and_cancellations" },
+        { title: t("support_and_commercial_contact"), id: "support_and_commercial_contact" },
+        { title: t("current_plan"), id: "current_plan" },
+        { title: t("subscription_history"), id: "subscription_history" },
+        { title: t("spending_limit"), id: "spending_limit" },
+        { title: t("invitation_codes"), id: "invitation_codes" },
+        { title: t("usage_tips"), id: "usage_tips" },
       ],
     },
   ];
@@ -339,23 +335,22 @@ const HelpPage = () => {
     })
     .filter(Boolean);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
+  const [activeScroll, setActiveScroll] = useState(true);
   const SelectedSubCategory = (subcategory) => {
     setSelectedSubCategory(subcategory);
   }
-  
-  const categoryComponents = {
-    firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    tables: <Table setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    automatize: <DocumentManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    agents: <ContactManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    docs: <AssetManagement setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    activity: <Transactions setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    comunity: <ControlPanel setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    security: <Security setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-    subscription: <Subscription setSelectedCategory={setSelectedCategory} setSelectedSubCategory={selectedSubCategory} />,
-  };
 
+ const currentCategory = categories.find(cat => cat.id === selectedCategory);
+  
+const articleIds = useMemo(() => {
+    return currentCategory?.articles.map(a => a.id) || [];
+  }, [currentCategory]);
+
+  const { registerRef } = useIntersectionObserver({
+    articleIds,
+    onIntersect: setActiveSection,
+    setScroll: activeScroll,
+  });
   useEffect(() => {
     if (!categoryId) return;
 
@@ -380,86 +375,57 @@ const HelpPage = () => {
     article => article.title === selectedCategoryData?.name
   );
 
-
-  const handleDownload = async () => {
+  const handlePrint = async () => {
     try {
-      if (!pdfRef.current) return;
-
       const node = pdfRef.current;
+      if (!node) return;
 
-      const elementWidth = Math.max(
-        node.scrollWidth,
-        node.clientWidth,
-        node.offsetWidth
-      );
-      const elementHeight = Math.max(
-        node.scrollHeight,
-        node.clientHeight,
-        node.offsetHeight
-      );
+      const printWindow = window.open('', 'PRINT', 'height=842,width=595');
+      if (!printWindow) return;
 
-      const MAX_CANVAS_DIMENSION = 16384; 
-      const maxDim = Math.max(elementWidth, elementHeight);
-      const scale = Math.min(1, Math.max(0.1, MAX_CANVAS_DIMENSION / Math.max(1, maxDim)));
+      const headHtml = document.head ? document.head.innerHTML : '';
+      // Ensure visibility in print window (override hidden styles)
+      const printableHtml = node.outerHTML
+        .replace(/display:\s*none/gi, 'display: block')
+        .replace(/visibility:\s*hidden/gi, 'visibility: visible')
+        .replace(/opacity:\s*0(\s*;)?/gi, 'opacity: 1$1');
 
+      printWindow.document.open();
+      printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><base href="${window.location.origin}">${headHtml}<style>
+        @page { margin: 10mm; }
+        @media print {
+          html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          svg, img { image-rendering: optimizeQuality; }
+        }
+      </style></head><body>${printableHtml}</body></html>`);
+      printWindow.document.close();
 
-      const clone = node.cloneNode(true);
-      clone.style.position = "fixed";
-      clone.style.left = "0px";
-      clone.style.top = "0px";
-      clone.style.width = `${elementWidth}px`;
-      clone.style.maxWidth = "none";
-      clone.style.background = "#ffffff";
-      clone.style.zIndex = "-1";
-      clone.style.opacity = "1";
-      clone.style.transform = "none";
-      clone.style.float = "none";
-      document.body.appendChild(clone);
-
-      const options = {
-        margin: [10, 10, 10, 10],
-        filename: "help-center.pdf",
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: {
-          scale,
-          useCORS: true,
-          allowTaint: true,
-          foreignObjectRendering: true,
-          backgroundColor: "#ffffff",
-          letterRendering: true,
-          scrollX: 0,
-          scrollY: -window.scrollY,
-          windowWidth: Math.max(
-            clone.scrollWidth || elementWidth,
-            document.documentElement.clientWidth
-          ),
-          windowHeight: Math.max(
-            clone.scrollHeight || elementHeight,
-            document.documentElement.clientHeight
-          ),
-        },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"] },
-      };
-
-      const images = Array.from(clone.querySelectorAll("img"));
-      await Promise.all(
-        images.map((img) =>
-          img.complete
-            ? Promise.resolve()
-            : new Promise((res) => {
-                img.onload = img.onerror = res;
-              })
-        )
-      );
-
-      await html2pdf().set(options).from(clone).save();
-
-      document.body.removeChild(clone);
-    } catch (error) {
-      console.error("Error generating PDF:", error);
+      // Wait for resources
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      printWindow.focus();
+      printWindow.print();
+      setTimeout(() => {
+        try { printWindow.close(); } catch (_) {}
+      }, 500);
+    } catch (err) {
+      console.error('Error while printing:', err);
     }
-  }
+  };
+
+const contentRef = useRef(null);
+const componentMap = {
+  firstSteeps: FirstSteeps,
+  yourAccount: YourAccount,
+  tables: Table,
+  automatize: DocumentManagement,
+  agents: ContactManagement,
+  docs: AssetManagement,
+  activity: Transactions,
+  comunity: ControlPanel,
+  security: Security,
+  subscription: Subscription,
+};
+const RenderedComponent = componentMap[selectedCategory];
   return (
     <div className={styles.HelpPage}>
       {!pageAdmin && <Navbar />}
@@ -480,11 +446,10 @@ const HelpPage = () => {
               onFocusP={() => setIsFocused(true)}
               onBlurP={() => setIsFocused(false)}
             >
-              <img
-                src={KIcon}
-                alt="filterIcon"
-                className={styles.searchContainerIcon}
-              />
+           
+              <div className={styles.searchContainerIcon}>
+                <KIcon />
+              </div>
             </SearchIconWithIcon>
             {searchTerm && isFocused && filteredCategories.length > 0 && (
               <div className={styles.recomendQuestions}>
@@ -503,6 +468,7 @@ const HelpPage = () => {
                         className={styles.articleItem}
                       >
                         <div>
+                        {article.id}
                           <p>
                             <strong>{category.name}</strong>
                           </p>
@@ -516,10 +482,31 @@ const HelpPage = () => {
               </div>
             )}
           </div>
-          <div onClick={handleDownload}>
+    
+              <button
+                type="button"
+                onClick={() => handlePrint()}
+              >
+                Imprimir/Guardar PDF (nativo)
+              </button>
+          {/* <div onClick={handleDownload}>
             download here
+          </div> */}
+          <div
+            ref={pdfRef}
+            style={{
+              // Keep it in the DOM for native print, but hide visually when not downloading
+              // visibility: `${!isDownloading ? "hidden" : "visible"}`,
+              // position: 'relative'
+              display: 'none'
+            }}
+          >
+            <AllCategoryList
+              // ref={pdfRef}
+              setSelectedCategory={setSelectedCategory}
+            />
           </div>
-        
+
         </div>
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>
@@ -548,8 +535,15 @@ const HelpPage = () => {
         ) : (
           <div className={styles.selectedCategoryContainer}>
             <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
-            <div className={styles.categoryArticles}>
-              {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
+            <div className={styles.categoryArticles} ref={contentRef}>
+                {RenderedComponent && (
+                    <RenderedComponent
+                      setSelectedCategory={setSelectedCategory}
+                      setSelectedSubCategory={setSelectedSubCategory}
+                      articles={articles}
+                      registerSectionRef={registerRef}
+                    />
+                )}                  
             </div>
             <SubcategoriesList
               subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}
@@ -560,6 +554,8 @@ const HelpPage = () => {
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               handleScrollTo={handleScrollTo}
+              activeSubcategoryFromScroll={activeSection}
+              setActiveScroll={setActiveScroll}
             />
           </div>
         )}

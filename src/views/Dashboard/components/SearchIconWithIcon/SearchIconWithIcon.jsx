@@ -1,6 +1,7 @@
 import React, { forwardRef, memo, useEffect} from "react";
 import styles from "./SearchIconWithIcon.module.css";
 import searchMagnify from "../../assets/searchMagnify.svg";
+import {ReactComponent as SearchRed} from "../../assets/searchRed.svg";
 import newChatIcon from "../../assets/newChatIcon.svg"
 import newChatWithAgent from "../../assets/newChatWithAgent.svg"
 import { useTranslation } from "react-i18next";
@@ -25,7 +26,8 @@ const SearchIconWithIcon = memo(
         father,
         count,
         customShadowContainer,
-        readOnly = false
+        readOnly = false,
+        slash = false
       },
       ref
     ) => {
@@ -86,9 +88,9 @@ useEffect(() => {
 
       return (
         <div className={styles.searchContainer} style={{ ...stylesComponent }}>
-          <div className={styles.searchInputWrapper}>
+          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper}`}>
             <div className={styles.searchIcon}>
-              <img src={searchMagnify} alt="searchMagnify" />
+             {slash ? <SearchRed style={{width: "16px", height: "16px"}}/> : <img src={searchMagnify} alt="searchMagnify" />}
             </div>
             <input
               ref={ref}
@@ -96,7 +98,7 @@ useEffect(() => {
               autoComplete="off"
               readOnly={readOnly}
               placeholder={placeholder || t('placeholder')}
-              className={styles.searchInput}
+              className={`${styles.searchInput}`}
               value={searchTerm}
               onChange={(e) => {setSearchTerm(e.target.value)
                 if(father === "contacts" || father === "assets" || father === "notifications" || father === "docs") addFilterPath(e.target.value)
@@ -104,7 +106,10 @@ useEffect(() => {
               onFocus={onFocusP}
               onBlur={onBlurP}
             />
-
+              {slash && <div className={styles.slash} onClick={() => {setSearchTerm(""); ref.current.focus();}}>
+                /
+              </div>
+            }
             {children}
           </div>
           <div className={styles.imageHover}>

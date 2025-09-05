@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./VolumeSlider.module.css";
 
-export const MinimalistVolumeSlider = ({ value = 50, onChange }) => {
+export const MinimalistVolumeSlider = ({ value = 0, onChange, disabled = false }) => {
   const [internalValue, setInternalValue] = useState(value);
 
   useEffect(() => {
@@ -15,24 +15,30 @@ export const MinimalistVolumeSlider = ({ value = 50, onChange }) => {
     onChange?.(val);
   };
 
+  // Convertir el valor de -100 a 100 a un porcentaje de 0 a 100 para la visualización
+  const getVisualPercentage = (val) => {
+    return ((val + 100) / 200) * 100;
+  };
+
+
   return (
     <div className={styles.volumeSliderContainerMinimal}>
-      <div className={styles.sliderContainerMinimal}>
+      <div className={`${styles.sliderContainerMinimal} `}>
         <div className={styles.sliderLineMinimal} />
         <div
           className={styles.sliderActiveLineMinimal}
           style={{
-            width: `${Math.abs(internalValue - 50)}%`,
-            left: `${internalValue > 50 ? 50 : internalValue}%`,
+            width: `${getVisualPercentage(internalValue)}%`,
+            left: '0%',
           }}
         />
         <div
           className={styles.sliderIndicatorMinimal}
-          style={{ left: `${internalValue}%` }}
+          style={{ left: `${getVisualPercentage(internalValue)}%` }}
         />
         <input
           type="range"
-          min="0"
+          min="-100"
           max="100"
           value={internalValue}
           onChange={(e) => handleChange(Number(e.target.value))}

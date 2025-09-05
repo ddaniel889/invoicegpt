@@ -44,6 +44,8 @@ const NavigationPopups = ({
   contactRef,
   assetRef,
   financialRef,
+  productsOrServicesRelatedRef,
+  documentsAssociatedRef,
   complementaryRef,
   parameterAssetRef,
   contactId,
@@ -60,8 +62,11 @@ const NavigationPopups = ({
   setShowDeleteTableModalParameterPopup,
   setCurrentParameter,
   reloadVariable,
-  setReloadVariable
-  
+  setReloadVariable,
+  assetId,
+  setCurrentLocalParameter,
+  canEdit = true,
+  canDelete = false,
 }) => {
   const components = [
     {
@@ -93,6 +98,8 @@ const NavigationPopups = ({
           contactRef={contactRef}
           assetRef={assetRef}
           financialRef={financialRef}
+          productsOrServicesRelatedRef={productsOrServicesRelatedRef}
+          documentsAssociatedRef={documentsAssociatedRef}
           complementaryRef={complementaryRef}
           parameterAssetRef={parameterAssetRef}
           contactId={contactId}
@@ -107,6 +114,10 @@ const NavigationPopups = ({
           setCurrentParameter={setCurrentParameter}
           reloadVariable={reloadVariable}
           setReloadVariable={setReloadVariable}
+          assetId={assetId}
+          setCurrentLocalParameter={setCurrentLocalParameter}
+          canEdit={canEdit}
+          canDelete={canDelete}
         />
       ),
     },

@@ -51,7 +51,8 @@ const DeleteChatAgents = ({
   parametersGlobals,
   deleteParameterDB,
   showDeleteTableModal,
-  action
+  action,
+  closeModal
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -75,6 +76,11 @@ const DeleteChatAgents = ({
             })
           ).unwrap();
           dispatch(getAgents({}));
+          dispatch(
+            setChatList(
+              chatList.filter((chat) => chat.agent !== selectedOption._id)
+            )
+          );
         } catch (error) {
           console.error("Error eliminando el agente:", error);
           return;
@@ -124,6 +130,8 @@ const DeleteChatAgents = ({
       } else if (type == "newContact") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "newAsset") {
+        handleDeleteCategory(deleteCategory);
+      } else if (type == "asset") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
         handleDeleteCategory();
@@ -175,7 +183,8 @@ const DeleteChatAgents = ({
   };
   const close = () => {
     dispatch(setShowModal(false));
-    if (type == "folder" || type == "fileS3") setDeleteChats(false);
+   closeModal && closeModal()
+    if (type == "folder" || type == "fileS3" || type == "asset") setDeleteChats(false);
 
   };
 
@@ -256,7 +265,10 @@ const DeleteChatAgents = ({
     automation: {
       title: t("deleteAutomationTitle"),
       description: t("deleteAutomationDescription"),
-
+    },
+    asset: {
+      title: t("deleteAssetTitle"),
+      description: t("deleteOneAssetDescription"),
     },
   };
   const texts = textsByType[type];
@@ -296,7 +308,8 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal") setShowDeleteTableModal(null)
+          if (type == "table" || type == "parameterGlobal" || type == "asset") setShowDeleteTableModal(null)
+
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >

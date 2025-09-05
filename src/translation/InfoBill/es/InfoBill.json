@@ -58,6 +58,12 @@
     "corporateLogo": "Logo corporativo" ,
     "signature": "Firma",
     "expirationDate": "Fecha de Vencimiento",
-    "fileTitle": "Título del archivo"
+    "fileTitle": "Título del archivo",
+    "retention": "Retención",
+    "add": "Añadir",
+    "Applied": "Aplicado",
+    "nameOrDescription": "Nombre o descripción",
+    "[nameOrDescription]": "[Nombre o descripción]"
+
 
 }

@@ -64,7 +64,9 @@ const NewContact = ({
   setShowCreateParameterFromPopup,
   fnContact,
   setShowPopupNewContact,
-  tableType
+  tableType,
+  canCreateTables,
+  canDeleteTables
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -1012,6 +1014,8 @@ const NewContact = ({
                 tableType={tableType}
                 contactTableId={contactTableId ? contactTableId : contactData.tableId ? contactData.tableId : tableId}
                 saveParameter={saveParameter}
+                canCreateTables={canCreateTables}
+                canDeleteTables={canDeleteTables}
 
               />
             </div>
@@ -1209,6 +1213,7 @@ const NewContact = ({
                           }))
                         }
                         newFormat={true}
+                        showEditButton={canCreateTables}
                       ></EditableInput>
                     }
 
@@ -1231,6 +1236,7 @@ const NewContact = ({
                       }
                       newFormat={true}
                       containerType={type}
+                      showEditButton={canCreateTables}
                     />
 
                     {type === 'popup' ?

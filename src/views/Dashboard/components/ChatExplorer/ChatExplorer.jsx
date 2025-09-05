@@ -9,6 +9,7 @@ import { ReactComponent as NewChatIconGreen } from "../../assets/newChatIconGree
 import { v4 as uuidv4 } from "uuid";
 import apiBackend from "@src/apiBackend.js";
 
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
 import {
   fetchByMenu,
@@ -46,6 +47,7 @@ import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getAgentById } from "../../../../actions/chat";
 import { set } from 'date-fns';
+import { usePermissions } from '../../../../utils/usePermissions.js';
 
 
 const ChatExplorer = ({
@@ -75,6 +77,12 @@ const ChatExplorer = ({
   const [agentId, setAgentId] = useState(null);
   const [chatId, setChatId] = useState(null);
 
+  const { canCreateTables, 
+    canCreateBots,
+    canDeleteBots,
+    canDeleteConversations,
+    canCreateConversations
+    } = usePermissions();
 
 
 
@@ -417,7 +425,7 @@ const ChatExplorer = ({
     };
 
     searchPublicAgent();
-  }, [searchTerm, workspaceSelected, dispatch, agents.agents]);
+  }, [searchTerm, workspaceSelected, dispatch, agents?.agents]);
 
   useEffect(() => {
     if (!workspaceSelected) {
@@ -437,7 +445,7 @@ const ChatExplorer = ({
       dispatch(setSelectedAgent(null));
       localStorage.removeItem("selectedAgentId");
       localStorage.removeItem("selectedChatId");
-      navigate('/admin/chat');
+      // navigate('/admin/chat');
     }
   }, [workspaceSelected]);
 
@@ -547,7 +555,7 @@ const ChatExplorer = ({
     }
   };
 
-  const hasMatchingChats = Object.values(sortChat)
+  const hasMatchingChats = Object.values(sortChat || {})
     .flat()
     .filter((chat) => chat?.agent === selectedAgent?._id)
     .some((chat) =>
@@ -587,7 +595,6 @@ const ChatExplorer = ({
 
   }
 
-
   return (
     <div
       className={styles.chatMenu}
@@ -604,7 +611,7 @@ const ChatExplorer = ({
         <div className={styles.chatsContainer} onContextMenu={handleContextMenuChatsContainer}>
           {selectedAgent && (
             <>
-              <div className={styles.goToAgents}>
+              <div className={`${styles.goToAgents} ${canCreateBots || canDeleteBots ? styles.hoverEnabled : ""}`}>
                 <Button
                   action={() => {
                     navigate("/admin/chat");
@@ -629,6 +636,7 @@ const ChatExplorer = ({
                     <button
                       className={styles.moreButton}
                       onClick={(e) => {
+                        if(canCreateBots){
                         e.stopPropagation();
                         setOptionsSelectedAgent(true);
                         console.log('selectedAgent',selectedAgent)
@@ -637,6 +645,7 @@ const ChatExplorer = ({
                           x: e.clientX,
                           y: e.clientY,
                         });
+                        }
                       }}
                     >
                       <div className={styles.dotsWrapperHover}>
@@ -645,7 +654,7 @@ const ChatExplorer = ({
                           alt="horizontalDots"
                           className={`${styles.verticalDots}`}
                         />
-                        <div className={styles.shadowContainer} ></div>
+                        {/* <div className={styles.shadowContainer} ></div> */}
                       </div>
                     </button>
                   </div>
@@ -696,7 +705,7 @@ const ChatExplorer = ({
                             .map((chat) => (
                               <li
                                 key={chat.id}
-                                className={`${chatId === chat.id ? styles.active : ""}`}
+                                className={`${chatId === chat.id ? styles.active : ""} ${canCreateBots || canDeleteBots ? styles.hoverEnabled : ""}`}
                                 onClick={() => {
                                   localStorage.setItem("selectedChatId", chat.id);
                                   dispatch(setGlobalSearch(""))
@@ -766,7 +775,7 @@ const ChatExplorer = ({
 
                                     <div className={styles.dotsWrapperHoverHorizontal}>
                                       <img src={horizontalDots} alt="horizontalDots" />
-                                      <div className={styles.shadowContainerHorizontal} ></div>
+                                      {/* <div className={styles.shadowContainerHorizontal} ></div> */}
                                     </div>
 
                                     {" "}
@@ -791,6 +800,11 @@ const ChatExplorer = ({
                     .map((agent) => (
                       <li
                         key={agent?._id}
+                                                                          className={`${
+                           agent.type === 'private' && agent.isGlobalCopy
+                                ? (canCreateBots || canDeleteConversations ? styles.hoverEnabled : "")
+                                : (canCreateConversations || canDeleteConversations ? styles.hoverEnabled : "")
+                          }`}
                         onClick={() => {
                           dispatch(setSelectedAgent(agent));
                           dispatch(setGlobalSearch(""))
@@ -832,7 +846,7 @@ const ChatExplorer = ({
                           >
                             <div className={styles.dotsWrapperHoverHorizontal}>
                               <img src={horizontalDots} alt="options" />
-                              <div className={styles.shadowContainerHorizontal} ></div>
+                              {/* <div className={styles.shadowContainerHorizontal} ></div> */}
                             </div>
                           </button>
                         </div>
@@ -850,6 +864,12 @@ const ChatExplorer = ({
                     .map((agent) => (
                       <li
                         key={agent._id}
+                                                                          className={`${
+                           (agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") ? styles.hoverEnabled :
+                           agent.type === 'public' && agent.isGlobalCopy
+                                ? (canCreateBots || canDeleteConversations ? styles.hoverEnabled : "")
+                                : (canCreateConversations || canDeleteConversations ? styles.hoverEnabled : "")
+                          }`}
                         onClick={() => {
                           dispatch(setSelectedAgent(agent));
                           dispatch(setGlobalSearch(""))
@@ -870,6 +890,12 @@ const ChatExplorer = ({
                                 agent?.totalChats || 0
                               }{" "}
                               {t("conversations")}
+                              
+                             {/* {
+                                agent.systemAgent
+                                ? (canDeleteConversations ?' styles.hoverEnabled' : "")
+                                : (canCreateConversations || canDeleteConversations ?' styles.hoverEnabled' : "")
+                             } */}
                             </span>
                           </p>
                         </div>
@@ -898,7 +924,7 @@ const ChatExplorer = ({
                           >
                             <div className={styles.dotsWrapperHoverHorizontal}>
                               <img src={horizontalDots} alt="options" />
-                              <div className={styles.shadowContainerHorizontal} ></div>
+                              {/* <div className={styles.shadowContainerHorizontal} ></div> */}
                             </div>
                           </button>
                         </div>
@@ -913,7 +939,14 @@ const ChatExplorer = ({
             </div>
           )}
         </div>
-        {selectedOption && (
+                                   {selectedOption && (
+             (selectedOption.type === 'container' && canCreateBots) ||
+             (selectedOption.type === 'chatsContainer' && canDeleteConversations) ||
+             (selectedOption.type !== 'container' && selectedOption.type !== 'chatsContainer' && 
+              ((selectedOption.agent?.type === 'public' && selectedOption.agent?.isGlobalCopy) ? 
+               (canDeleteBots || canDeleteConversations || canCreateBots) : true)) ||
+             (selectedOption.agent?.systemAgent && !selectedOption.agent?.duplicated && user.email === "info@aythen.com")
+           )   && (
           <ul
             className={styles.menuOptions}
             style={{
@@ -921,21 +954,31 @@ const ChatExplorer = ({
               left: selectedOption.x,
             }}
           >
-            {selectedOption?.type === 'container' ? (
+            {selectedOption?.type === 'container'  ? (
               <>
-                <li
-                  onClick={() => {
-                    setSelectedOption(null);
-                    navigate('/admin/bot');
-                  }}
+               {canCreateBots && (
+
+                 <li
+                 onClick={() => {
+                   if(canCreateBots){
+                   setSelectedOption(null);
+                   navigate('/admin/bot');
+                  }
+                }}
                 >
-                  {t('newAgent')}
-                </li>
+                 {t('newAgent')}
+               </li>
+              )
+               }
               </>
             ) : selectedOption?.type === 'chatsContainer' ? (
               <>
+             {
+                canDeleteConversations && (
+                   
                 <li
                   onClick={async () => {
+                    if(canDeleteConversations){
                     dispatch(setShowModal({
                       modal: 'deleteChats',
                       type: 'emptyAgent',
@@ -944,59 +987,90 @@ const ChatExplorer = ({
                       agent: selectedAgent
                     }))
                     dispatch(setGlobalSearch(""))
+                  }
                   }}
                 >
                   {t('emptyAgent')}
                 </li>
+                )
+             }
 
               </>
             ) : !selectedAgent || optionsSelectedAgent ? (
               <>
-                {
-                  (agent?.isGlobal === true
-                    ? user?.id?.split("_").pop() === agent?.createdBy
-                    : agent?.isAutomateDefault && user.email === "info@aythen.com" && true
-                  ) && (
+                                                                   {(agent?.systemAgent && !agent.duplicated)? (
+                                    // Si es systemAgent, solo validar email
+                                    user.email === "info@aythen.com" && (
+                                      <li
+                                        onClick={() => {
+                                          if(canCreateBots){
+                                          if (selectedAgent) {
+                                            dispatch(setSelectedAgent(selectedAgent));
+                                            navigate(`/admin/bot/${selectedAgent._id}`);
+                                          } else {
+                                            dispatch(setSelectedAgent(selectedOption.agent));
+                                            navigate(`/admin/bot/${selectedOption.agent._id}`);
+                                          }
+                                          setSelectedOption(null);
+                                          }
+                                        }}
+                                      >
+                                        {t("editBot")}
+                                      </li>
+                                    )
+                                  ) : (
+                                    // Si NO es systemAgent, validar las otras condiciones
+                                    canCreateBots && (
+                                      (agent?.isGlobal === true
+                                        ? user?.id?.split("_").pop() === agent?.createdBy
+                                        : (agent?.type === 'private' || (agent?.type === 'public' && agent?.isGlobalCopy))
+                                      ) && (
+                                        <li
+                                          onClick={() => {
+                                            if(canCreateBots){
+                                            if (selectedAgent) {
+                                              dispatch(setSelectedAgent(selectedAgent));
+                                              navigate(`/admin/bot/${selectedAgent._id}`);
+                                            } else {
+                                              dispatch(setSelectedAgent(selectedOption.agent));
+                                              navigate(`/admin/bot/${selectedOption.agent._id}`);
+                                            }
+                                            setSelectedOption(null);
+                                            }
+                                          }}
+                                        >
+                                          {t("editBot")}
+                                        </li>
+                                      )
+                                    )
+                                  )}
+                             {((agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") || canDeleteBots) && (
+                   <li
+                   onClick={async () => {
+                     if((agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") || canDeleteBots){  
+                     if (selectedAgent) {
 
-                    <li
-                      onClick={() => {
-                        if (selectedAgent) {
-                          dispatch(setSelectedAgent(selectedAgent));
-                          navigate(`/admin/bot/${selectedAgent._id}`);
-                        } else {
-                          dispatch(setSelectedAgent(selectedOption.agent));
-                          navigate(`/admin/bot/${selectedOption.agent._id}`);
-                        }
-                        setSelectedOption(null);
-                      }}
-                    >
-                      {t("editBot")}
-                    </li>
-                  )}
-                <li
-                  onClick={async () => {
-                    if (selectedAgent) {
+                       handleTogglePinned(
+                         selectedAgent._id,
+                         selectedAgent.pinned,
+                         agent
+                       );
+                       dispatch(setSelectedAgent((prev) => ({
+                         ...prev,
+                         pinned: !prev.pinned,
+                       })));
+                     } else {
+                       handleTogglePinned(
+                         selectedOption.agent._id,
+                         selectedOption.agent?.pinned,
+                         agent
+                       );
 
-                      handleTogglePinned(
-                        selectedAgent._id,
-                        selectedAgent.pinned,
-                        agent
-                      );
-                      dispatch(setSelectedAgent((prev) => ({
-                        ...prev,
-                        pinned: !prev.pinned,
-                      })));
-                    } else {
-                      handleTogglePinned(
-                        selectedOption.agent._id,
-                        selectedOption.agent?.pinned,
-                        agent
-                      );
-
-                    }
-                    setSelectedOption(null);
-                  }}
-                >
+                     }
+                     setSelectedOption(null);
+                   }
+                   }}
+                 >
 
                   {
                     agent?.type === "private"
@@ -1017,89 +1091,120 @@ const ChatExplorer = ({
                   }
                   {t("bot")}
                 </li>
-                {
-                  (
-                    !agent?.isGlobalCopy &&
-                    (
-                      (agent?.isGlobal === true
-                        ? user?.id?.split("_").pop() === agent?.createdBy
-                        : true
-                      )
+              )}
+                                 {
+                   (
+                     (agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") ||
+                     (
+                       !agent?.isGlobalCopy &&
+                       (
+                         (agent?.isGlobal === true
+                           ? user?.id?.split("_").pop() === agent?.createdBy
+                           : true
+                         )
+                       )
+                     )
+                   ) && (
+                    ((agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") || canDeleteBots) && (
+                     <li
+                     onClick={async () => {
+                       if((agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") || canDeleteBots){
+                       dispatch(setShowModal({
+                         modal: 'deleteChats',
+                         type: 'agents',
+                         variant: 'confirm',
+                         selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+                       }))
+                       dispatch(setSelectedAgent(null));
+                       setSelectedOption(null);
+                       dispatch(getAgents({}));
+                       }
+                     }}
+                   >
+                     {t("deleteBot")}
+                   </li>
                     )
-                  ) && (
-                    <li
-                      onClick={async () => {
-
-                        dispatch(setShowModal({
-                          modal: 'deleteChats',
-                          type: 'agents',
-                          variant: 'confirm',
-                          selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
-                        }))
-                        dispatch(setSelectedAgent(null));
-                        setSelectedOption(null);
-                        dispatch(getAgents({}));
-                      }}
-                    >
-                      {t("deleteBot")}
-                    </li>
-                  )}
-                <li
-                  onClick={async () => {
-
-                    dispatch(setShowModal({
-                      modal: 'deleteChats',
-                      type: 'emptyAgent',
-                      variant: 'confirm',
-                      chatList: chatList,
-                      agent: agent
-                    }))
-                    dispatch(setEmptyChat("all"))
-                    setSelectedOption(null);
-                  }}
-                >
-                  {t("emptyAgent")}
-                </li>
+                   )}
+                             {((agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") || canDeleteConversations) && (
+                   <li
+                   onClick={async () => {
+                     if((agent?.systemAgent && !agent.duplicated && user.email === "info@aythen.com") || canDeleteConversations){
+                     dispatch(setShowModal({
+                       modal: 'deleteChats',
+                       type: 'emptyAgent',
+                       variant: 'confirm',
+                       chatList: chatList,
+                       agent: agent
+                     }))
+                     dispatch(setEmptyChat("all"))
+                     setSelectedOption(null);
+                   }
+                   }}
+                 >
+                   {t("emptyAgent")}
+                 </li>
+               )}
               </>
             ) : (
               <>
-                <li onClick={() => {
-                  dispatch(setShowModal({
-                    modal: 'deleteChats',
-                    type: 'chats',
-                    variant: 'simple',
-                    selectedOption: selectedOption.chat
-                  }))
-
-
-                }}>
-                  {t("deleteChat")}
-                </li>
-                <li
-                  onClick={() =>
+                {canDeleteConversations && (
+                  <li onClick={() => {
+                    if(canDeleteConversations){
+                   dispatch(setShowModal({
+                     modal: 'deleteChats',
+                     type: 'chats',
+                     variant: 'simple',
+                     selectedOption: selectedOption.chat
+                   }))
+                   }
+ 
+                 }}>
+                   {t("deleteChat")}
+                 </li>
+                )}
+                {
+                  canCreateConversations && (
+                    <li
+                  onClick={() => {
+                    if(canCreateConversations){
                     handleTogglePinnedChat(
                       selectedOption.chat.id,
                       selectedOption.chat.pinned
                     )
+                  }}
                   }
                 >
                   {selectedOption.chat.pinned ? t("unpin") : t("pin")}{" "}
                   {t("chat")}
                 </li>
-                <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
-                  {t("changeName")}
-                </li>
-                <li onClick={async () => {
-                  dispatch(setShowModal({
-                    modal: 'deleteChats',
-                    type: 'emptyChat',
-                    variant: 'confirm',
-                    currentChat: currentChat,
-                  }))
-                  setSelectedOption(null);
-                }}>
-                  {t("emptyChat")}
-                </li>
+                  )
+                }
+              {canCreateConversations &&(
+                  <li onClick={() => {
+                    if(canCreateConversations){
+                    handleChangeName(selectedOption.chat?.id)
+                    }
+                  }}>
+                    {t("changeName")}
+                  </li>
+              )}
+               {
+                 canDeleteConversations && (
+                  <li onClick={async () => {
+                    if(canDeleteConversations){
+                    dispatch(setShowModal({
+                      modal: 'deleteChats',
+                      type: 'emptyChat',
+                      variant: 'confirm',
+                      currentChat: currentChat,
+                    }))
+                    setSelectedOption(null);
+                    }
+                  }}>
+                    {t("emptyChat")}
+                  </li>
+                 )
+               }
               </>
             )}
           </ul>
@@ -1113,6 +1218,7 @@ const ChatExplorer = ({
           }}
         >
 
+          <HelpPopup helpId="2-24">
           <button
             className={styles.communiti}
             onClick={(e) => {
@@ -1128,6 +1234,7 @@ const ChatExplorer = ({
             }
             <div>{selectedAgent ? t('newChat') : t('newAgent')}</div>
           </button>
+          </HelpPopup>
           <button
             onClick={(e) => {
               e.stopPropagation()

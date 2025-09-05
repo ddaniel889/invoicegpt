@@ -10,6 +10,7 @@ import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg"
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
 import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
 import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
+import { ReactComponent as NotificationIcon } from "../../assets/notificationIcon.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
 import AccountSettings from "../AccountSettings/AccountSettings";
@@ -31,6 +32,7 @@ import Device from "./components/Device/Device.jsx";
 import WorkspaceSection from "../NewWorkspace/WorkspaceSection/WorkspaceSection.jsx";
 import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
 
 const GeneralSettings = ({
@@ -46,11 +48,11 @@ const GeneralSettings = ({
   currentSetting,
   setEditingCurrency,
   editingCurrency,
-  selectedCurrency, 
+  selectedCurrency,
   setSelectedCurrency,
-  userData, 
+  userData,
   setUserData,
-  initialUserData, 
+  initialUserData,
   setInitialUserData,
   maxAccount,
   setShowWorkspace,
@@ -60,7 +62,7 @@ const GeneralSettings = ({
   setConfiguration,
   setNewWorkspace,
   newWorkspace,
-  workspaceData, 
+  workspaceData,
   setWorkspaceData,
   secondaryColor,
 }) => {
@@ -69,10 +71,10 @@ const GeneralSettings = ({
   const [selectedOption, setSelectedOption] = useState("general");
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useSelector((state) => state.user);
+  const { user, billingStatus } = useSelector((state) => state.user);
   const [defaultPayMethod, setDefaultPayMethod] = useState(null)
   const [deletePayMethods, setDeletePayMethods] = useState([])
-  const [errorMessage,setErrorMessage] = useState(null)
+  const [errorMessage, setErrorMessage] = useState(null)
 
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
@@ -93,9 +95,9 @@ const GeneralSettings = ({
     navigate(newPath);
   }, [location, navigate]);
 
-  useEffect(()=> {
-    dispatch(getTokens({id: user?.id?.split("_").pop()}))
-  },[])
+  useEffect(() => {
+    dispatch(getTokens({ id: user?.id?.split("_").pop() }))
+  }, [])
 
 
   useEffect(() => {
@@ -110,15 +112,34 @@ const GeneralSettings = ({
   }, [userData, initialUserData]);
 
   const settingsOptions = [
-    { id: "general", icon: <GeneralIcon />, label: t("general") },
-    { id: "account", icon: <AccountSettingIcon />, label: t("account") },
-    { id: "devices", icon: <AccountSettingIcon />, label: 'Devices' },
-     {
-     id: "speech",
-     icon: <SpeechIcon />,
-     label: t("speech"),
-   },
-    { id: "getPlus", icon: <SubscriptionIcon className={styles.themed} />, label: t("getPlus") },
+    {
+      id: "general",
+      icon: <GeneralIcon />,
+      label: t("general")
+    },
+    {
+      id: "account",
+      icon: <AccountSettingIcon />,
+      label: t("account")
+    },
+    {
+      id: "devices",
+      icon: <NotificationIcon />,
+      label: 'Devices',
+      helpId: '2-11'
+    },
+    {
+      id: "speech",
+      icon: <SpeechIcon />,
+      label: t("speech"),
+    },
+    {
+      id: "getPlus",
+      icon: <SubscriptionIcon className={styles.themed} />,
+      label: t("getPlus"),
+      helpId: '2-10'
+
+    },
     {
       id: "workspace",
       icon: <WorkspaceIcon className={styles.noFill} />,
@@ -129,21 +150,26 @@ const GeneralSettings = ({
       icon: <WorkspaceIcon />,
       label: t("team"),
     },
-   
+
     {
       id: "dataControls",
       icon: <DataControlsSettingIcon />,
       label: t("dataControls"),
+      helpId: '2-12'
     },
     {
       id: "connectedApps",
       icon: <ConnectedAppsSettingIcon />,
       label: t("connectedApps"),
     },
-    { id: "security", icon: <SecuritySettingIcon />, label: t("security") },
+    {
+      id: "security",
+      icon: <SecuritySettingIcon />,
+      label: t("security")
+    },
   ];
 
-  
+
 
   const settingsComponents = {
     general: () => (
@@ -175,22 +201,31 @@ const GeneralSettings = ({
       />
     ),
     devices: () => (<Device />),
-    speech:() => (<Speech userData={userData} setUserData={setUserData}/>),
+    speech: () => (<Speech userData={userData} setUserData={setUserData} />),
     getPlus: () => (<GetPlus />),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
-    connectedApps: () => ( <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} /> ),
+    connectedApps: () => (<ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} />),
     security: () => (<Security />),
   };
 
   const renderedOptions = useMemo(
     () =>
-      settingsOptions.map(({ id, icon, label }) => (
+      settingsOptions.map(({ id, icon, label, helpId }) => (
         <li
           key={id}
-          onClick={() =>handleClick(id)}
+          onClick={() => handleClick(id)}
           className={`${selectedOption === id ? styles.selected : ""}  ${id == 'getPlus' && styles.getPlusOption}`}
         >
-          {icon} {label}
+          {helpId ? (
+            <HelpPopup helpId={helpId}>
+              <>{icon} {label}</>
+            </HelpPopup>
+          ) : (
+            <>
+              {icon} {label}
+            </>
+          )}
+          {/* {icon} {label} */}
         </li>
       )),
     [selectedOption, handleClick, t]
@@ -211,7 +246,7 @@ const GeneralSettings = ({
     i18n.changeLanguage(userData?.language);
     localStorage.setItem("language", userData?.language);
     dispatch(updateAccount({ data: userDataToSave }));
-    setInitialUserData(userData); 
+    setInitialUserData(userData);
     setHasChanges(false);
 
     for (const paymentId of deletePayMethods) {
@@ -233,7 +268,7 @@ const GeneralSettings = ({
 
   const createWorkspaces = async () => {
     const res = await dispatch(
-      createWorkspacesAction({ workspace: workspaceData, createdBy: user.id,owner:user })
+      createWorkspacesAction({ workspace: workspaceData, createdBy: user.id, owner: user })
     );
     if (res?.meta?.requestStatus == "fulfilled") {
       close();
@@ -253,14 +288,14 @@ const GeneralSettings = ({
   };
 
   const handleCreateUpdateWorkspaces = () => {
-    if(!workspaceData.title) {
+    if (!workspaceData.title) {
       setErrorMessage({
-        message:t('workspaceNeedName'),
-        type:"title"
+        message: t('workspaceNeedName'),
+        type: "title"
       })
       return
     }
- 
+
     if (newWorkspace) {
       createWorkspaces()
     } else {
@@ -280,16 +315,18 @@ const GeneralSettings = ({
         navigate(cleanedPath);
       }}>
         {currentSetting === 'workspace' ? (
+          billingStatus !== 'failed' && (
           <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
             setNewWorkspace(true)
             handleClick('newWorkspace')
           }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
+          )
         ) : currentSetting == 'newWorkspace' ? (
-            <Button type="green" action={handleCreateUpdateWorkspaces}>
-              {newWorkspace ? t("save") : t('update')}
-            </Button>
-     
-        ):
+          <Button type="green" action={handleCreateUpdateWorkspaces}>
+            {newWorkspace ? t("save") : t('update')}
+          </Button>
+
+        ) :
 
           hasChanges && <Button action={handleSave}>{t("save")}</Button>
         }
@@ -299,30 +336,28 @@ const GeneralSettings = ({
         <div className={styles.leftGeneralSetting}>
           <div className={styles.optionsSetting}>
             <ul>{renderedOptions}</ul>
-
           </div>
         </div>
         <div className={styles.rightGeneralSetting}>
-  {selectedOption === "newWorkspace" ? (
-    <WorkspaceSection
-      newWorkspace={newWorkspace}
-      setWorkspaceData={setWorkspaceData}
-      workspaceData={workspaceData}
-      setShowInviteToWorkspace={setShowInviteToWorkspace}
-      errorMessage={errorMessage}
-      setSelectedOption={setSelectedOption} 
-    />
-  ) :selectedOption === "workspace" ?(
-    <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>
-
-  ) :selectedOption === "team" ?(
-    <Team/>
-  ): SelectedComponent ? (
-    <SelectedComponent />
-  ) : (
-    t("selectAnOption")
-  )}
-</div>
+          {selectedOption === "newWorkspace" ? (
+            <WorkspaceSection
+              newWorkspace={newWorkspace}
+              setWorkspaceData={setWorkspaceData}
+              workspaceData={workspaceData}
+              setShowInviteToWorkspace={setShowInviteToWorkspace}
+              errorMessage={errorMessage}
+              setSelectedOption={setSelectedOption}
+            />
+          ) : selectedOption === "workspace" ? (
+            <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData} />
+          ) : selectedOption === "team" ? (
+            <Team />
+          ) : SelectedComponent ? (
+            <SelectedComponent />
+          ) : (
+            t("selectAnOption")
+          )}
+        </div>
 
       </div>
     </div>

@@ -25,6 +25,7 @@ import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import styles from "./AutomatesComponentOut.module.css";
 import { useTranslation } from "react-i18next";
 import VariableModal from "../../../VariableModal/VariableModal";
+import { usePermissions } from "../../../../../../utils/usePermissions";
 
 const AutomatesComponentOut = ({
   type,
@@ -58,7 +59,7 @@ const AutomatesComponentOut = ({
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
-
+  const { canCreateWorkflows } = usePermissions();
 
 
   const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
@@ -363,6 +364,7 @@ const AutomatesComponentOut = ({
                 automationId: selectedAutomationData?.id,
                 toUpdate: { ...cardSelected, ...selectedAutomationData },
                 userId: user?.id,
+                
               })
             );
 
@@ -377,6 +379,7 @@ const AutomatesComponentOut = ({
                 userId: user?.id,
                 email: user?.email,
                 automationData: { ...cardSelected, ...selectedAutomationData },
+                
               })
             );
           }

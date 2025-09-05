@@ -1,0 +1,254 @@
+import React from 'react'
+import styles from './ResponsesGrab.module.css'
+import Button from '../../../Button/Button'
+import ActionDropdown from '../../../ActionDropdown/ActionDropdown'
+import { useTranslation } from 'react-i18next'
+import CodeEditor from '../../../CodeEditor/CodeEditor'
+import DeleteButton from '../../../DeleteButton/DeleteButton'
+
+const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) => {
+    const [t] = useTranslation("Contacts");
+    
+    const handleTypeChange = (newType) => {
+        if (onUpdateResponse) {
+            onUpdateResponse(newType, 'type');
+        }
+    };
+
+    const handleCodeChange = (newValue) => {
+        if (onUpdateResponse) {
+            onUpdateResponse(newValue, 'code');
+        }
+    };
+
+    const handleActionChange = (newAction) => {
+        if (onUpdateResponse) {
+            onUpdateResponse(newAction, 'action');
+        }
+    };
+
+    // Obtener opciones según el tipo
+    const getOptionsByType = (type) => {
+        switch (type) {
+            case 'chat':
+                return [
+                    t("newConversation"),
+                    t("continueChat"),
+                    t("summarizeChat"),
+                    t("extractInfo")
+                ];
+            case 'table':
+                return [
+                    t("createTable"),
+                    t("updateTable"),
+                    t("deleteTable"),
+                    t("queryTable")
+                ];
+            case 'search':
+                return [
+                    t("searchMessages"),
+                    t("searchFiles"),
+                    t("searchContacts"),
+                    t("searchHistory")
+                ];
+            case 'searchTable':
+                return [
+                    t("searchByColumn"),
+                    t("searchByDate"),
+                    t("searchByValue"),
+                    t("advancedSearch")
+                ];
+            case 'workflow':
+                return [
+                    t("startWorkflow"),
+                    t("pauseWorkflow"),
+                    t("resumeWorkflow"),
+                    t("stopWorkflow")
+                ];
+            default:
+                return [
+                    t("length"),
+                    t("weight"),
+                    t("volumen"),
+                    t("time"),
+                    t("speed"),
+                ];
+        }
+    };
+
+    // Obtener placeholder según el tipo
+    const getPlaceholderByType = (type) => {
+        switch (type) {
+            case 'chat':
+                return t("chatAction");
+            case 'table':
+                return t("tableAction");
+            case 'search':
+                return t("searchAction");
+            case 'searchTable':
+                return t("tableSearchAction");
+            case 'workflow':
+                return t("workflowAction");
+            default:
+                return t("table/Variable");
+        }
+    };
+
+    // Renderizar ActionDropdown según el tipo
+    const renderActionDropdown = () => {
+        const type = response?.type || 'chat';
+        const options = getOptionsByType(type);
+        const placeholder = getPlaceholderByType(type);
+        
+        return (
+          <div className={styles.actionsDropdownContainer}>
+          {(response?.type === 'newChat'  || response?.type === 'searchChat' )&& (
+             <ActionDropdown 
+             type={type}
+             data={response?.action}
+             handleOptionChange={handleActionChange}
+             placeholder={t('agent')}
+             options={options}
+         /> 
+          )}
+            <ActionDropdown 
+                type={type}
+                data={response?.action}
+                handleOptionChange={handleActionChange}
+                placeholder={placeholder}
+                options={options}
+            />
+          </div>
+        );
+    };
+
+    const renderConditonalsButtons = () => {
+        const type = response?.type || 'newChat';
+        
+        // Mapeo de tipos a botones condicionales (evitando duplicación)
+        const conditionalButtons = {
+            // Tipos que comparten los mismos botones
+            chatTypes: {
+                types: ['newChat', 'searchChat'],
+                buttons: [
+                    { key: 'ifMatch', label: t('ifMatch') },
+                    { key: 'ifDoesntMatch', label: t('ifDoesntMatch') }
+                ]
+            },
+            tableTypes: {
+                types: ['table', 'searchTable'],
+                buttons: [
+                    { key: 'iFExist', label: t('iFExist') },
+                    { key: 'iFDoesntExist', label: t('iFDoesntExist') }
+                ]
+            },
+            workflowType: {
+                types: ['workflow'],
+                buttons: [
+                    { key: 'reportSuccess', label: t('reportSuccess') },
+                    { key: 'reportError', label: t('reportError') },
+                    { key: 'doNotWarm', label: t('doNotWarm') }
+                ]
+            }
+        };
+        
+        // Encontrar el grupo de botones correspondiente al tipo actual
+        let buttons = conditionalButtons.chatTypes.buttons; // default
+        
+        for (const group of Object.values(conditionalButtons)) {
+            if (group.types.includes(type)) {
+                buttons = group.buttons;
+                break;
+            }
+        }
+        
+        return (
+            <div className={styles.actionsButtonContainer}>
+                {buttons.map(button => (
+                    <Button 
+                        key={button.key}
+                        type="white"
+                    > 
+                        {button.label}
+                    </Button>
+                ))}
+            </div>
+        );
+    };
+
+    return (
+        <div className={styles.actionsContainer}>
+          <div className={styles.headerActions}>
+          <div className={styles.actionsButtonContainer}>
+                <Button 
+                    type={response?.type === 'newChat' ? 'primary' : 'white'}
+                    action={() => handleTypeChange('newChat')}
+                > 
+                    {t('newChat')}
+                </Button>
+                <Button 
+                    type={response?.type === 'searchChat' ? 'primary' : 'white'}
+                    action={() => handleTypeChange('searchChat')}
+                > 
+                    {t('searchChat')}
+                </Button>
+                <Button 
+                    type={response?.type === 'table' ? 'primary' : 'white'}
+                    action={() => handleTypeChange('table')}
+                > 
+                    {t('newTable')}
+                </Button>
+                <Button 
+                    type={response?.type === 'searchTable' ? 'primary' : 'white'}
+                    action={() => handleTypeChange('searchTable')}
+                > 
+                    {t('searchTable')}
+                </Button>
+                <Button 
+                    type={response?.type === 'workflow' ? 'primary' : 'white'}
+                    action={() => handleTypeChange('workflow')}
+                > 
+                    {t('runWorkflow')}
+                </Button>
+            </div>  
+            
+          </div>
+            {renderActionDropdown()}
+              {/* <CodeEditor
+                value={response?.code || ""}
+                onChange={handleCodeChange}
+                language="javascript"
+                height="200px"
+            /> */}
+          <div className={styles.codeContainer}>
+         <div className={styles.deleteButton}>
+         <DeleteButton
+          
+          action={() => handleRemoveAction(response.id)}
+        />
+         </div>
+            <textarea 
+                value={response?.code || ""} 
+                onChange={(e) => handleCodeChange(e.target.value)}
+                // placeholder="Código personalizado..."
+                style={{
+                    width: '100%',
+                    padding: '8px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                    fontFamily: 'Inter',
+                    fontSize: '12px',
+                    minHeight: '100px',
+                    fieldSizing: 'content',
+                    maxHeight: '500px',
+                    
+                }}
+                disabled={!editing}
+            />
+          </div>
+            {renderConditonalsButtons()}
+        </div>
+    )
+}
+
+export default Actions

@@ -10,7 +10,9 @@ const VariableListModal = ({
   setShowVariableModal,
   fromAutomateOut,
   setSelectedVariable,
-  customStyles
+  customStyles,
+  searchTerm = ""
+
 }) => {
   const dispatch = useDispatch();
   const [showVariables, setShowVariables] = useState([]);
@@ -23,10 +25,14 @@ const VariableListModal = ({
 
   useEffect(() => {
     if (Array.isArray(variables.data)) {
+      if(type === 'typeOfAsset' && variables?.data[0]?.typesOfAssets) {
+        setShowVariables(variables?.data[0]?.typesOfAssets)
+      }else{
       const filteredVariables = variables.data.filter(
         (variable) => variable.selected
       );
       setShowVariables(filteredVariables);
+      }
     }
   }, [variables]);
 
@@ -53,13 +59,23 @@ const VariableListModal = ({
       >
         {showVariables.length > 0 ? (
           <div className={styles.variablesList}>
-            {showVariables.map((variable) => (
-              <p key={variable._id} className={styles.variableItem}onClick={() => {
+            {showVariables.filter((variable) => variable.title.toLowerCase().includes(searchTerm.toLowerCase())).map((variable) => (
+              <p key={variable._id} className={styles.variableItem}
+
+              onMouseDown={() => {
+                if(type === 'typeOfAsset') {
+                  setSelectedVariable((prev) => ({
+                    ...prev,
+                    typeOfAsset: variable,
+                  }));
+                } }}
+              onClick={() => {
                 if (fromAutomateOut) {
                   setSelectedVariable({
                     ...(type === 'category' ? { category: variable } : { concept: variable }),
                   });
                 } else {
+                  console.log('entra en el else de setSelectedVariable')
                   setSelectedVariable((prev) => ({
                     ...prev,
                     ...(type === 'category' ? { category: variable } : { concept: variable }),
@@ -68,7 +84,7 @@ const VariableListModal = ({
                 setShowVariableListModal(false)
               }}
               >
-                {variable.title}
+                {t(variable.title) || variable.title}
               </p>
             ))}
           </div>
@@ -77,6 +93,12 @@ const VariableListModal = ({
         )}
         <div
           className={styles.newConcept}
+          onMouseDown={() => {
+            if(type === 'typeOfAsset') {
+            setShowVariableListModal(false);
+            setShowVariableModal(true);
+            }
+          }}
           onClick={() => {
             setShowVariableListModal(false);
             setShowVariableModal(true);
@@ -87,7 +109,7 @@ const VariableListModal = ({
             ? t("newConcept")
             : type === "category"
               ? t("newCategory")
-              : t("newVariable_generic", { type })}
+              : t("newVariable_generic", { type: t(type) })}
         </div>
       </div>
     </>

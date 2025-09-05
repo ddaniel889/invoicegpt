@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
+import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent';
 
-const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true }) => {
+const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true, financialInformation, setFinancialInformation }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
     const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
@@ -75,7 +76,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
       <li
         key={id}
         onClick={() => handleClick(id, index)}
-        className={activeId === id && father !== "asset" ? styles.active : ""}
+        className={`${activeId === id && father !== "asset" ? styles.active : ""} ${id === "documentsAssociated" ? styles.documentsAssociated : ""}`}
       >
         <button type="button" onClick={() => ref && handleScroll(ref)}>
           {Icon && (
@@ -108,7 +109,23 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
             )
           )}
         <div className={styles.labelContainer}>
-        {label}
+          <div className={styles.labelContainerWithSwitch}>
+        {label} 
+        <div className={styles.switchContainer}>
+        {id === "financialInformation" && <OptionsSwitchComponent 
+                blackBg={true}
+                marginLeft={"40px"}
+                smallSize={true}
+                isChecked={financialInformation}
+                setIsChecked={() => {
+                  if (financialInformation) {
+                    setFinancialInformation(false)
+                  } else {
+                    setFinancialInformation(true)
+                  }
+                }}/>}
+        </div>
+        </div>
         {desc && <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C"}}>{desc}</p>}
         </div>
         </button>
@@ -127,7 +144,11 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
       {items.map(({ id, label, Icon, desc, ref }, index) => (
         <span>
           <button type="button">
-            <div className={styles.iconContainer}>
+            <div
+             style={{
+                backgroundColor: FunctionsValidation ? '#C5C5C5' : '#10A37F',
+              }}
+              className={styles.iconContainer}>
               <Icon/>
             </div>
             <div>

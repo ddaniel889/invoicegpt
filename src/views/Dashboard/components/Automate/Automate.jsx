@@ -42,6 +42,12 @@ import { setAutomateSelected } from "../../../../slices/automateSlices";
 import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { Background } from "reactflow";
+import { usePermissions } from "../../../../utils/usePermissions";
+import DontHavePermissions from "../DontHavePermissions/DontHavePermissions";
+
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+
+import { useNavigate } from "react-router-dom";
 
 const Automate = ({
   close,
@@ -60,6 +66,7 @@ const Automate = ({
   hideAutomate,
   setRoleAutomate,
 }) => {
+  const navigate = useNavigate();
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
   const { showModal, isAppleOS } = useSelector((state) => state.user);
@@ -214,7 +221,7 @@ const Automate = ({
     }
 
     return result;
-  }, [userAutomations, selectedType, filterCategory, filteredDate]); 
+  }, [userAutomations, selectedType, filterCategory, filteredDate]);
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
     setSearchTerm(inputSearchTerm);
@@ -300,6 +307,14 @@ const Automate = ({
   const handleIniAutomate = () => {
     setShowIniAutomate(false);
   };
+
+  const { shouldShowWorkflows, canCreateWorkflows } = usePermissions();
+
+  if (!shouldShowWorkflows) {
+    return (
+      <DontHavePermissions text={t("noWorkflowPermissions")} description={t("contactAdminForAccess")} />
+    )
+  }
 
   return (
     <>
@@ -523,77 +538,89 @@ const Automate = ({
             </div>
           </div>
           <div className={styles.rightButtonsContainer} >
-            <Button
-              action={() => {
-                typeContent ? (
-                  typeContent("workflow", {
-                    labels: [
-                      {
-                        name: "",
-                        conditions: [
-                          {
-                            title: "",
-                            description: "",
-                          },
-                        ],
-                        newCondition: {
-                          title: "",
-                          description: "",
-                        },
-                        filters: [
-                          {
-                            id: Date.now(),
-                            conditionCurrency: {
+            <HelpPopup helpId="2-34">
+              <Button
+                action={() => {
+                  navigate("/admin/worfklow/settings/connectedApps")
+                  // setShowAddConnection(true)
+                }}
+              >
+                Añadir conexion
+              </Button>
+            </HelpPopup>
+            {canCreateWorkflows && (
+              <Button
+                action={() => {
+                  typeContent ? (
+                    typeContent("workflow", {
+                      labels: [
+                        {
+                          name: "",
+                          conditions: [
+                            {
                               title: "",
                               description: "",
                             },
-                            conditionOperator: "CONTAINS",
-                            conditionValue: "",
-                            type: "Condition",
+                          ],
+                          newCondition: {
+                            title: "",
+                            description: "",
                           },
-                        ],
-                      },
-                    ],
+                          filters: [
+                            {
+                              id: Date.now(),
+                              conditionCurrency: {
+                                title: "",
+                                description: "",
+                              },
+                              conditionOperator: "CONTAINS",
+                              conditionValue: "",
+                              type: "Condition",
+                            },
+                          ],
+                        },
+                      ],
 
-                  })) : handleShowContentAutomate("Gmail", {
-                    labels: [
-                      {
-                        name: "",
-                        conditions: [
-                          {
-                            title: "",
-                            description: "",
-                          },
-                        ],
-                        newCondition: {
-                          title: "",
-                          description: "",
-                        },
-                        filters: [
-                          {
-                            id: Date.now(),
-                            conditionCurrency: {
+                    })) : handleShowContentAutomate("Gmail", {
+                      labels: [
+                        {
+                          name: "",
+                          conditions: [
+                            {
                               title: "",
                               description: "",
                             },
-                            conditionOperator: "CONTAINS",
-                            conditionValue: "",
-                            type: "Condition",
+                          ],
+                          newCondition: {
+                            title: "",
+                            description: "",
                           },
-                        ],
-                      },
-                    ],
-                  })
-                setRoleAutomate && setRoleAutomate("workflow")
-                dispatch(setRoleAutomateSlice("workflow"))
-              }}
-            >
-              <div className={styles.automationIconContainer}>
-                <AutomateWhiteGrey />
-              </div>
-              {" "}
-              {t("newWorkflow")}
-            </Button>
+                          filters: [
+                            {
+                              id: Date.now(),
+                              conditionCurrency: {
+                                title: "",
+                                description: "",
+                              },
+                              conditionOperator: "CONTAINS",
+                              conditionValue: "",
+                              type: "Condition",
+                            },
+                          ],
+                        },
+                      ],
+                    })
+                  setRoleAutomate && setRoleAutomate("workflow")
+                  dispatch(setRoleAutomateSlice("workflow"))
+                }}
+              >
+                <div className={styles.automationIconContainer}>
+                  <AutomateWhiteGrey />
+                </div>
+                {" "}
+                {t("newWorkflow")}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -686,17 +713,22 @@ const Automate = ({
                       </span>
                     </div>
 
-                    <div style={{ marginBottom: "5%" }}>
-                      <Button action={() => typeContent ? typeContent("Gmail") : handleShowContentAutomate("Gmail")}>
-                        {" "}
-                        <Automation
-                          height="21px"
-                          width="21px"
-                          style={{ height: "21px", width: "21px" }}
-                        />{" "}
-                        {t("newAutomate")}
-                      </Button>
-                    </div>
+                    {canCreateWorkflows ? (
+                      <div style={{ marginBottom: "5%" }}>
+                        <Button action={() => typeContent ? typeContent("Gmail") : handleShowContentAutomate("Gmail")}>
+                          {" "}
+                          <Automation
+                            height="21px"
+                            width="21px"
+                            style={{ height: "21px", width: "21px" }}
+                          />{" "}
+                          {t("newAutomate")}
+                        </Button>
+                      </div>
+                    ) : (
+                      <p>{t("noWorkflowCreatePermissions")}</p>
+
+                    )}
                   </div>
                 )}
                 {userAutomations?.length > 0 &&

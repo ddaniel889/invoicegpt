@@ -84,16 +84,6 @@ export default function HeaderSecondPart({ table,
     return color
   }))
 
-  const addContent = async () => {
-    await dispatch(
-      createTableData({ tableId: table.tableId })
-    ); await dispatch(refreshTableInfo({ tableId: table.tableId }))
-
-    await dispatch(getTableDataFiltered({
-      tableId: table.tableId,
-    }));
-  }
-
 
   return (
     <div className={`${styles.headerSecondPart} ${styles.fadeInUp}`}>
@@ -175,9 +165,6 @@ export default function HeaderSecondPart({ table,
             </div>
       
           </div>
-          <button onClick={() => addContent()} className={styles.addTagButton} >
-            Agregar contenido
-          </button>
         </div>
       </div>
 
@@ -197,7 +184,7 @@ export default function HeaderSecondPart({ table,
           }
           }>
           <SaveIcon /> Guardar</Button> <DeleteButton action={() => setShowDeleteTableModal(index)} /> </div>
-        <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
+        {/* <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
           <div className={styles.tagsSection}>
             {selectedTags.map((tag, index) => (
               <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
@@ -219,7 +206,7 @@ export default function HeaderSecondPart({ table,
               <HeaderTableIcon1 />
             </button>
           </div>
-        </div>
+        </div> */}
       </div>
 
 

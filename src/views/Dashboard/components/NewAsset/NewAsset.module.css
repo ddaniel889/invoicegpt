@@ -102,6 +102,7 @@
     height: 100%;
     max-width: 250px;
     min-width: 240px;
+    flex: 1;
   }
 
   @media (width<=768px) {
@@ -117,9 +118,10 @@
 .taxRetentionContainer {
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
+  /* flex-wrap: wrap; */
   align-items: center;
   gap: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .infoInsumo {
@@ -137,14 +139,15 @@
     flex-direction: column;
 
     span {
-      font-size: 14px;
-      color: var(--_67-color);
+      font-size: 12px;
+      color: var(--black);
+      /* color: var(--_67-color); */
     }
 
     p {
       margin: 0;
-      color: var(--_00000033-background);
-      font-weight: 500;
+      color: var(--black);
+      font-weight: 700;
     }
   }
 }
@@ -155,14 +158,15 @@
     margin: 20px 0 !important;
   }
   h5{
-    color:var(--6-color);
-    margin: 20px 0 !important;
+    color:#666666;
+    margin: 20px 0 ;
   }
 
   .infoLabel,
   .infoLabelIdentification {
     background-color: var(--white-color);
-    padding: 10px 20px;
+    /* padding: 10px 20px; */
+    padding: 20px;
     border: 1px solid var(--db-background);
     border-radius: 16px;
     display: flex;
@@ -195,6 +199,8 @@
   -o-border-radius: 10px;
   animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards;
+  flex: 1;
+  min-width: 400px;
 
   &::-webkit-scrollbar {
     display: none;
@@ -334,7 +340,10 @@ margin: 0 !important;
   }
 
   .checkboxContainer{
-    margin-bottom: 10px;
+    /* margin-bottom: 10px; */
+    display:flex;
+    align-items:center;
+    gap:10px;
   }
 
   span {
@@ -434,7 +443,7 @@ margin: 0 !important;
 .customLabel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
 
   p {
@@ -446,6 +455,7 @@ margin: 0 !important;
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 7px;
 
   span {
     color: var(--black)
@@ -478,6 +488,8 @@ margin: 0 !important;
     box-sizing: border-box;
     font-family: "Inter", sans-serif;
   }
+
+
 }
 
 .editBtn {
@@ -494,6 +506,11 @@ margin: 0 !important;
 
 .btnContainer {
   opacity: 0;
+
+  svg{
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .customLabel:hover {
@@ -583,6 +600,7 @@ margin: 0 !important;
 .locationContainer{
   display:flex;
   flex-direction:column;
+  gap:7px;
   h5{
     margin-top: 0 !important;
     margin-bottom: 8px !important;
@@ -592,8 +610,10 @@ margin: 0 !important;
     padding:3px;
     display:flex;
     justify-content:start;
-    background-color:#f5f5f5;
+    background-color: #fafafa;
     margin-bottom:2px;
+    border:1px solid #ced4d4;
+    cursor:pointer;
   }
 }
 
@@ -616,4 +636,317 @@ margin: 0 !important;
 
 .titleH5{
   gap:0;
+  color:black !important;
+}
+
+.tableSelectedMain{
+  display:flex;
+}
+
+.tableSelectedContainer{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:fit-content;
+  background-color:#f5f5f5;
+  border-radius: 8px;
+  padding: 5px;
+  margin: 7px;
+  svg{
+    width:12px;
+    height:12px;
+    fill:#10a37a;
+    color:#10a37a;
+    
+  }
+  span{
+
+    color:var(--_67-color);
+  }
+
+  button{
+    background-color:#c5221f;
+    border:none;
+    cursor:pointer;
+    color:var(--white-color);
+    border-radius: 100%;
+    font-size: 12px;
+        padding: 2px;
+        width: 15px;
+        height: 15px;
+        display: flex
+;
+        align-items: center;
+        justify-content: center;
+  }
+}
+
+.selectAtLeastOneTable{
+  color:var(--_67-color);
+  margin: 10px 0px;
+
+}
+
+.titleH5Margin{
+  margin:0px 0px 5px 0px !important;
+}
+
+.customDropdownContainer{
+  margin: 10px 0px;
+}
+
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.numberInput {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  height: 10px;
+  width: 40% !important;
+}
+
+.spanGrey{
+  color:var(--_67-color) !important;
+}
+
+.checkbox{
+  height: auto;
+  align-self: baseline;
+  margin: 0;
+}
+
+.checkboxAndInputContainer{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  height:100%;
+}
+
+.infoLabelFinancial{
+  gap:20px !important;
+}
+
+.headerRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  justify-content:space-between;
+  margin: 20px 0px 10px 0px;
+
+.headerContent{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:67%;
+    justify-content:end;
+  }
+
+  input{
+    width:44%;
+    background-color:white;
+    border: none;
+  }
+
+  input:focus{
+    outline: none;
+  }
+
+  h5{
+    margin:0;
+  }
+}
+
+.productsOrServicesRelatedContainer{	
+  border: none !important;
+  
+td{
+    width:100%;
+  }
+
+    input {
+  
+      border: none;
+      outline: none;
+      background-color: var(--f5-background);
+      padding: 12px;
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+}
+
+.productsOrServicesRelatedFirstRow{
+  margin: 10px;
+}
+
+.searchContainer{
+  margin-bottom: 10px;
+  width:44%;
+}
+
+.tdDocument{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+
+  svg{
+    fill:black;
+    width:14px;
+    height: 14px;
+  }
+
+  .firstRow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  
+  }
+
+}
+
+
+
+.editCheckDocument {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  /* opacity: 0; */
+  padding: 0;
+
+  a {
+    color: var(--_073f31-color);
+
+  }
+
+  .dotsOptions {
+    cursor: pointer;
+    transform: rotate(90deg);
+    -webkit-transform: rotate(90deg);
+    -moz-transform: rotate(90deg);
+    -ms-transform: rotate(90deg);
+    -o-transform: rotate(90deg);
+
+    img {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.inputContainerCheckDocument {
+  background-color: var(--_00000033-background);
+  transition: all 300ms;
+  width: 25px;
+  border-radius: 999px;
+  height: 25px;
+
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 300ms;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+.optionsTd {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+    align-items: center;
+}
+
+.inputWrapperHover {
+  position: relative;
+  height: 28px;
+  min-width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inputWrapperHover:hover {
+  .inputContainer {
+    opacity: 1;
+  }
+}
+
+.tdContact{
+  display:flex;
+  gap:10px;
+  
+  img{
+    width:30px;
+    height:30px;
+    border-radius: 100%;
+  }
+
+  .contactInfo{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+
+    .contactName{
+      font-weight:600;
+      color:var(--black)
+    }
+  }
+
+}
+
+.tdStateContainer{
+  display:flex;
+  align-items:center;
+  gap:5px;
+
+  svg{
+    min-width:18px;
+    min-height:18px;
+    width:18px;
+    height:18px;
+  }
+
+  .pointStateIcon{
+    width:10px;
+    padding:4px;
+    background-color:var(--_10a37f-background);
+    border-radius:100%;
+  }
+
+  p{
+    margin:0;
+    color:#10a37a;
+    font-weight:600;
+  }
+}
+
+.tdCheckBoxDocument{
+margin:0px !important;
+}
+
+.CheckBoxDocumentContent{
+  padding:14px 0px;
+}
+
+.searchAndPopupContainer{
+position: relative;
+width: 100%;
+}
+
+.inputAndVariableListContainer{
+position: relative;
+width: 100%;
+
+input{
+  width: 100%;
+}
 }

@@ -20,7 +20,7 @@ const Url = ({ parameterData, handleChange, editingInput, setEditingInput }) => 
   const handleAddUrls = () => {
     if (!urlInput.trim()) return;
     const urls = urlInput.split(',').map(url => url.trim());
-    handleChange({ target: { name: 'url', value: urls } });
+    handleChange({ target: { name: 'url', value: [...(parameterData.url || []), urls] } });
     setUrlInput("");
   };
 

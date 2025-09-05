@@ -24,12 +24,14 @@ import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
 import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
 import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 
+import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
+
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const dispatch = useDispatch()
-  const { user } = useSelector((state) => state.user)
+  const { user, billingStatus } = useSelector((state) => state.user)
   const theme = useSelector((state) => state.theme.theme) || 'light'
 
   const menuRef = useRef(null)
@@ -47,37 +49,37 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   }
 
   const allWorkspaces = [
-    { 
-      id: 'workspace1', 
-      name: 'Workspace', 
+    {
+      id: 'workspace1',
+      name: 'Workspace',
       icon: (
         <IconWorkspace />
-      ), 
-      role: '+ Rol' 
+      ),
+      role: '+ Rol'
     },
-    { 
-      id: 'workspace2', 
-      name: 'Workspace', 
+    {
+      id: 'workspace2',
+      name: 'Workspace',
       icon: (
         <IconWorkspace />
-      ), 
-      role: '+ Rol' 
+      ),
+      role: '+ Rol'
     },
-    { 
-      id: 'workspace3', 
-      name: 'Workspace', 
+    {
+      id: 'workspace3',
+      name: 'Workspace',
       icon: (
         <IconWorkspace />
-      ), 
-      role: '+ Rol' 
+      ),
+      role: '+ Rol'
     },
-    { 
-      id: 'workspace4', 
-      name: 'Workspace 99', 
+    {
+      id: 'workspace4',
+      name: 'Workspace 99',
       icon: (
         <IconWorkspace />
-      ), 
-      role: '+ Rol' 
+      ),
+      role: '+ Rol'
     },
   ]
 
@@ -108,10 +110,11 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     {
       id: 'dashboard',
       icon: (
-       <IconDashboard />
+        <IconDashboard />
       ),
       text: 'Dashboard',
       shortcut: 'Alt + H',
+      helpId: '2-29',
       action: () => {
         navigate('/admin/home')
         onClose()
@@ -122,6 +125,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       icon: <IconSettings />,
       text: 'Ajustes',
       shortcut: 'Alt + S',
+      helpId: '2-6',
       action: () => {
         dispatch(setShowModal('settings'))
 
@@ -148,7 +152,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
         <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" class="noFill_vR4gn" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"></path></svg>
       ),
       text: theme === 'dark' ? 'Modo claro' : 'Modo oscuro',
-      shortcut: 'Alt + J',
+      shortcut: 'Alt + B',
       action: () => {
         onToggleTheme(theme === 'dark' ? 'light' : 'dark')
         onClose()
@@ -156,7 +160,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     },
     {
       id: 'upgrade',
-      icon: <StarPlus className={styles.plusStar}/>,
+      icon: <StarPlus className={styles.plusStar} />,
       text: 'Upgrade plan',
       action: () => {
         dispatch(setShowModal('plus'))
@@ -167,7 +171,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       id: 'logout',
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M16 17L21 12L16 7" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M21 12H9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -226,7 +230,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     shallowEqual
   );
 
-  const handleSaveUpgrade = async (workspace,workspaceId) => {
+  const handleSaveUpgrade = async (workspace, workspaceId) => {
     await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
     await dispatch(setSelectedWorkspaceId(workspaceId));
     await dispatch(getSelectedWorkspace())
@@ -294,7 +298,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
 
-          {workspaces && workspaces.length > 0 ?[...workspaces]
+            {workspaces && workspaces.length > 0 ? [...workspaces]
               .sort((a, b) =>
                 a._id === selectedWorkspaceId
                   ? -1
@@ -302,25 +306,25 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                     ? 1
                     : 0
               ).map((workspace) => (
-               <div
-                 className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
-                 onClick={() =>  workspace?.currentMember?.status !== "pending" &&
-                  handleSaveUpgrade(workspace,workspace._id)}
-               >
-                 <div className={styles.workspaceIcon}>
-                 <img src={workspace?.image || ImageEmpty} alt="" />
-                 </div>
-                 <div className={styles.workspaceInfo}>
-                   <span className={styles.workspaceNamece}>{workspace.title || t('workspaceName')}</span>
-                   <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
-                 </div>
-                 {selectedWorkspaceId === workspace._id && (
-                   <div className={styles.checkmark}>
-                    <IconVerify />
-                   </div>
-                 )}
-               </div>
-             )): (
+                <div
+                  className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                  onClick={() => workspace?.currentMember?.status !== "pending" &&
+                    handleSaveUpgrade(workspace, workspace._id)}
+                >
+                  <div className={styles.workspaceIcon}>
+                    <img src={workspace?.image || ImageEmpty} alt="" />
+                  </div>
+                  <div className={styles.workspaceInfo}>
+                    <span className={styles.workspaceNamece}>{workspace.title || t('workspaceName')}</span>
+                    <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
+                  </div>
+                  {selectedWorkspaceId === workspace._id && (
+                    <div className={styles.checkmark}>
+                      <IconVerify />
+                    </div>
+                  )}
+                </div>
+              )) : (
               <div className={styles.SkeletonScreenContainer}>
                 <SkeletonScreen
                   labelText={t("workspacesNotFound")}
@@ -329,11 +333,13 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                   enableLabelClick={false}
                 />
               </div>)}
-            <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+              {billingStatus !== 'failed' && (
+                <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
 
               <div className={styles.workspaceIcon}>+</div>
-              <span className={styles.workspaceName}>New Workspace</span>
+              <span className={styles.workspaceName}>{t('newWorkspace')}</span>
             </div>
+            )}
           </div>
         </div>
 
@@ -348,9 +354,16 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                 <span className={styles.menuIcon}>{option.icon}</span>
                 <span className={styles.menuText}>{option.text}</span>
               </div>
-              {option.shortcut && (
-                <span className={styles.shortcut}>{option.shortcut}</span>
-              )}
+              {option.helpId ? (
+                <HelpPopup helpId={option.helpId}>
+                  {option.shortcut && (
+                    <span className={styles.shortcut}>{option.shortcut}</span>
+                  )}
+                </HelpPopup>
+              ) : option.shortcut ? (
+                <button className={styles.shortcut}>{option.shortcut}</button>
+              ) : null}
+              
             </button>
           ))}
         </div>

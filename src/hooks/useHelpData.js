@@ -1,37 +1,153 @@
 import { useMemo } from 'react';
 
 const helpData = {
-  "1-1": {
-    title: "Chat con IA",
-    description: "Inicia una conversación con nuestro asistente de inteligencia artificial. Puedes hacer preguntas sobre facturación, gestión de contactos, y mucho más."
+  "2-1-1-1": {
+    title: "Buscador",
+    description: "Encuentra cualquier elemento de tu espacio de trabajo. Pulsa Enter para usar el chat como buscador inteligente."
   },
-  "1-2": {
-    title: "Notificaciones",
-    description: "Mantente al día con todas las notificaciones importantes de tu cuenta y actividades recientes."
+  "2-2": {
+    title: "Chat",
+    description: "Conversación general conectada a todo el espacio, capaz de responder y automatizar sobre cualquier dato."
   },
-  "1-3": {
-    title: "Configuración",
-    description: "Personaliza tu experiencia ajustando la configuración de tu cuenta, tema, idioma y preferencias."
+  "2-3": {
+    title: "Filtros Avanzados",
+    description: "Aplica reglas específicas para encontrar y segmentar información."
   },
-  "1-4": {
-    title: "Búsqueda Global",
-    description: "Busca rápidamente entre todos tus documentos, contactos, activos y otras tablas de datos."
+  "2-4": {
+    title: "Grabadora de voz",
+    description: "Usa tu voz para interactuar con el chat general. Debes conceder permiso al navegador para activar el micrófono."
   },
-  "1-5": {
-    title: "Crear Nuevo",
-    description: "Accede rápidamente a todas las opciones de creación: facturas, contactos, activos, carpetas y más."
+  "2-5": {
+    title: "Activar volumen",
+    description: "Activa respuestas automáticas desde el chat. Interactúa por texto o voz con FacturaGPT."
   },
-  "1-6": {
-    title: "Modo Avión",
-    description: "Activa el modo offline para trabajar sin conexión a internet. Los cambios se sincronizarán cuando vuelvas a conectarte."
+  "2-6": {
+    title: "Ajustes",
+    description: "Configura tu cuenta, preferencias y accesos a tu espacio de trabajo."
   },
-  "1-7": {
-    title: "Chat de Voz",
-    description: "Utiliza comandos de voz para navegar y realizar acciones en la aplicación de forma más rápida."
+  "2-7": {
+    title: "Métodos de Pago",
+    description: "Añade diferentes formas de pago y selecciona una predeterminada para tus operaciones."
   },
-  "1-8": {
-    title: "Perfil de Usuario",
-    description: "Gestiona tu información personal, cambia tu foto de perfil y ajusta las configuraciones de tu cuenta."
+  "2-8": {
+    title: "Ingresos y Gastos",
+    description: "Clasifica documentos en categorías de ingresos o gastos para su gestión contable."
+  },
+  "2-9": {
+    title: "Suscripción",
+    description: "Consulta y gestiona tu suscripción activa."
+  },
+  "2-10": {
+    title: "Obtener Plus",
+    description: "Actualiza tu plan para desbloquear funciones avanzadas."
+  },
+  "2-11": {
+    title: "Dispositivos",
+    description: "Administra los dispositivos conectados a tu cuenta."
+  },
+  "2-12": {
+    title: "Control de datos",
+    description: "Gestiona privacidad, permisos y exporta tu información."
+  },
+  "2-13": {
+    title: "Adjuntar archivo",
+    description: "Elige una ubicación y sube documentos o archivos desde tu dispositivo."
+  },
+  "2-14": {
+    title: "Nueva carpeta",
+    description: "Define la carpeta y destino donde guardar los datos."
+  },
+  "2-15": {
+    title: "Más",
+    description: "Accede rápidamente a las opciones para añadir nuevos elementos."
+  },
+  "2-16": {
+    title: "Nuevo Documento",
+    description: "Genera o sube un documento directamente a FacturaGPT."
+  },
+  "2-17": {
+    title: "Nuevo contacto",
+    description: "Añade un contacto a tu tabla."
+  },
+  "2-18": {
+    title: "Nuevo activo",
+    description: "Registra un activo y su información asociada."
+  },
+  "2-19": {
+    title: "Nuevo chat",
+    description: "Crea un chat con el último agente que hayas usado."
+  },
+  "2-20": {
+    title: "Nueva Automatización",
+    description: "Crea un flujo de automatización paso a paso. Integra APIs dentro de tus flujos para automatizar procesos avanzados."
+  },
+  "2-21": {
+    title: "Nueva Tabla",
+    description: "Crea una tabla personalizada para organizar tus datos."
+  },
+  "2-22": {
+    title: "Noticias y oportunidades",
+    description: "Filtra páginas relevantes según tus intereses y accede a oportunidades destacadas."
+  },
+  "2-23": {
+    title: "Actividad",
+    description: "Consulta en formato timeline todas las notificaciones y cambios recientes."
+  },
+  "2-24": {
+    title: "Nuevo Agente",
+    description: "Crea y personaliza un agente inteligente con funciones específicas."
+  },
+  "2-25": {
+    title: "Explorar comunidad",
+    description: "Accede a agentes, flujos y recursos compartidos por otros usuarios."
+  },
+  "2-26": {
+    title: "Añadir relación",
+    description: "Conecta tablas entre sí para vincular registros."
+  },
+  "2-27": {
+    title: "Seleccionar conexiones",
+    description: "Elige las conexiones que se ejecutarán con los datos procesados."
+  },
+  "2-28": {
+    title: "Configurar destino",
+    description: "Decide dónde guardar o enviar la información procesada."
+  },
+  "2-29": {
+    title: "Panel Integral",
+    description: "Accede directamente a tu panel del espacio de trabajo seleccionado."
+  },
+  "2-30": {
+    title: "Documentos",
+    description: "Consulta todos tus documentos con navegación por carpetas y aprueba rápidamente los pendientes."
+  },
+  "2-31": {
+    title: "Automatizaciones",
+    description: "Diseña, ejecuta y gestiona flujos automatizados."
+  },
+  "2-33": {
+    title: "Configurar filtros y reglas",
+    description: "Ajusta condiciones para extraer información clave."
+  },
+  "2-34": {
+    title: "Agregar conexión",
+    description: "Conecta nuevas aplicaciones o servicios externos mediante credenciales seguras."
+  },
+  "2-35": {
+    title: "Agentes orquestadores",
+    description: "Asigna la automatización a un agente para que pueda ejecutarla sin intervención manual."
+  },
+  "2-36": {
+    title: "Transacciones",
+    description: "Revisa los documentos que impactan directamente en el balance financiero."
+  },
+  "2-37": {
+    title: "Editar Tabla",
+    description: "Modifica la estructura base y la información de una tabla existente."
+  },
+  "2-38": {
+    title: "Equipo",
+    description: "Gestiona usuarios, permisos y gastos asociados al equipo."
   }
 };
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './DatabaseTableCard.module.css';
 import { ReactComponent as ManyCoinIcon } from '../assets/manyCoinIcon.svg';
 import { ReactComponent as HeaderTableIcon1 } from '../assets/headerTableIcon1.svg';
@@ -7,6 +7,16 @@ import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 import { exportTable } from '../../../../../../../actions/user'
 import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
+import { ReactComponent as AddFilterIcon } from '../../../../../assets/addFilterIcon.svg';
+import { usePermissions } from '../../../../../../../utils/usePermissions';
+import { updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
+import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
+import { createTableData, refreshTableInfo } from '../../../../../../../actions/user';
+
+import { ReactComponent as EqualIcon } from "../../../../../assets/equalIcon.svg";
+
+
+import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
 
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
@@ -15,7 +25,6 @@ export default function DatabaseTableCard({
   storageSize = "1 GB",
   authorName = "Aythen",
   timeAgo = "Hace un año",
-  tags = ["Etiqueta 1", "Etiqueta 2"],
   onEdit,
   onAddRelation,
   onAddRecord,
@@ -34,14 +43,145 @@ export default function DatabaseTableCard({
   selectRef,
   t,
   setShowDeleteTableModal,
-  setEditTable
+  setEditTable,
+  rowCount,
+  selectedTags,
+  setSelectedTags,
+  tags = [],
+  setTags,
+  setShowAddTags,
+  tagsChanges,
+  setTagsChanges,
+  setWaitingForTags,
+  setFeedBackIsOpen,
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
+  const { canCreateTables,permissionsUserInWorkspace,canDeleteTables } = usePermissions();
 
-  const handleRemoveTag = (index) => {
-    const newTags = currentTags.filter((_, i) => i !== index);
-    setCurrentTags(newTags);
-    onRemoveTag?.(index);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [optionsDropdown, setOptionsDropdown] = useState([]);
+  const [inputValue, setInputValue] = useState("");
+  const [selectedOptionOperator, setSelectedOptionOperator] = useState(null);
+  const [showFilterLine, setShowFilterLine] = useState(false);
+  const columnsOptions = (() => {
+    const seenTypes = new Set();  
+    const uniqueByType = table.headers.filter(header => {
+      if (header.type === "blank") return false;
+      if (seenTypes.has(header.type)) return false;
+      seenTypes.add(header.type);
+      return true;
+    });
+    return uniqueByType.map(header => ({ name: header.title, type: header.type }));
+  })();
+
+  const OperatorsOptions = [
+    {
+      title: t("isEqualTo"),
+      description: t("isEqualToValue"),
+      icon: "EqualIcon" // Representa las líneas horizontales
+    },
+    {
+      title: t("differentFrom"), 
+      description: t("differentFromValue"),
+      icon: "DifferentToIcon" // Representa la línea diagonal
+    },
+    {
+      title: t("contains"),
+      description: t("containsValue"), 
+      icon: "ContainIcon" // Representa el icono de lupa
+    },
+    {
+      title: t("notContains"),
+      description: t("notContainsValue"),
+      icon: "NotContainIcon" // Representa el icono de lupa con línea diagonal
+    },
+    {
+      title: t("greaterThan"),
+      description: t("greaterThanValue"),
+      icon: "GreaterThanIcon" // Representa la flecha hacia la derecha
+    },
+    {
+      title: t("lessThan"), 
+      description: t("lessThanValue"),
+      icon: "LessThanIcon" // Representa la flecha hacia la derecha rotada 180°
+    },
+    {
+      title: t("greaterThanOrEqualTo"),
+      description: t("greaterThanOrEqualToValue"),
+      icon: "GreaterEqualIcon" // Representa el símbolo ≥
+    },
+    {
+      title: t("lessThanOrEqualTo"),
+      description: t("lessThanOrEqualToValue"), 
+      icon: "LessEqualIcon" // Representa el símbolo ≥ rotado 180°
+    },
+    {
+      title: t("isTrue"),
+      description: t("isTrueValue"),
+      icon: "IsTrueIcon" // Representa la letra T
+    },
+    {
+      title: t("isFalse"),
+      description: t("isFalseValue"),
+      icon: "IsFalseIcon" // Representa la letra F
+    },
+    {
+      title: t("isNull"),
+      description: t("isNullValue"), 
+      icon: "IsNullIcon" // Representa el círculo tachado
+    },
+    {
+      title: t("isNotNull"),
+      description: t("isNotNullValue"),
+      icon: "IsNotNullIcon" // Representa el símbolo ≠ con círculo
+    }
+  ];
+
+  const addContent = async () => {
+    await dispatch(
+      createTableData({ tableId: table.tableId })
+    ); await dispatch(refreshTableInfo({ tableId: table.tableId }))
+
+    await dispatch(getTableDataFiltered({
+      tableId: table.tableId,
+    }));
+  }
+
+  const cleanInputs = () => {
+    setInputValue("");
+    setSelectedOption(null);
+    setSelectedOptionOperator(null);
+  }
+
+  useEffect(() => {
+    if(tagsChanges !== null && tagsChanges === index){
+      const fn = async () => {
+        await dispatch(updateTableData({
+          tableId: table.tableId, data: {
+            tags: tags.length > 0 ? tags : table.tags, selectedTags: selectedTags.length > 0 ? selectedTags : [],
+            _id: table._id
+          }
+        }))
+        await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+        setTagsChanges(false)
+      }
+      fn()
+      }
+  }, [tagsChanges]);
+
+  const handleRemoveTag = async (index) => {
+
+    const newSelectedTags = table.selectedTags.filter((_, i) => i !== index);
+
+    await dispatch(updateTableData({
+      tableId: table.tableId, data: {
+       selectedTags: newSelectedTags.length > 0 ? newSelectedTags : [],
+       _id: table._id
+      }
+    }))
+    await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+
+
   };
 
 
@@ -54,7 +194,7 @@ export default function DatabaseTableCard({
       <div className={styles.contentWrapper}>
         <div className={styles.mainContent}>
           <div className={styles.flexContainer}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div className={styles.flexContainerHeader}>
               <div className={styles.iconContainer}>
                 <ManyCoinIcon />
               </div>
@@ -70,7 +210,33 @@ export default function DatabaseTableCard({
                   <div className={styles.categoryLabel}>
                     <p>{t(table.type)}</p>
                   </div>
-                  <div className={styles.privateSection}>
+                  <div className={styles.storageSection}>
+                  <div className={styles.storageText}>
+                    <p style={{ margin: '0px' }}>{storageSize}</p>
+                  </div>
+                  <div className={styles.storageText}>
+                    <p style={{ margin: '0px' }}>{`${t("variables")} (${table.headers.length} ${table.headers.length > 1 ? t("columns") : t("column")})`}</p>
+                  </div>
+                  <div className={styles.storageText}>
+                    <p style={{ margin: '0px' }}>{`${t("records")} (${rowCount-1} ${rowCount-1 > 1 ? t("rows") : t("row")})`}</p>
+                  </div>
+                  <div className={styles.storageText}>
+                    <p style={{ margin: '0px' }}>{`${t("relations")} (5)`}</p>
+                  </div>
+                </div>
+                 
+
+                </div>
+
+              
+              </div>
+            </div>
+
+            <div className={styles.actionSection}>
+              <div className={styles.topActions}>
+                <div className={styles.authorSection}>
+                  <div className={styles.authorInfo}>
+                     <div className={styles.privateSection}>
                     <div className={styles.lockIcon}>
                       {table.accessPermitType === "private" ?
                 
@@ -79,30 +245,7 @@ export default function DatabaseTableCard({
                        <TableLockOpen />
                       }
                     </div>
-                    <div className={styles.privateText}>
-                      <p>{ table.accessPermitType === "public" ? t("public") : t("private")}</p>
-                    </div>
                   </div>
-
-                </div>
-
-                <div className={styles.storageSection}>
-                  <div className={styles.storageText}>
-                    <p style={{ margin: '0px' }}>{storageSize}</p>
-                  </div>
-                  <div className={styles.infoIcon}>
-                    <svg fill="none" preserveAspectRatio="none" viewBox="0 0 10 10">
-                      <path d="M5 0.9375C4.19651 0.9375 3.41107 1.17576 2.743 1.62215C2.07492 2.06855 1.55422 2.70302 1.24674 3.44535C0.939258 4.18767 0.858807 5.00451 1.01556 5.79255C1.17231 6.5806 1.55923 7.30447 2.12738 7.87262C2.69553 8.44077 3.4194 8.82769 4.20745 8.98444C4.99549 9.14119 5.81233 9.06074 6.55465 8.75326C7.29698 8.44578 7.93145 7.92508 8.37785 7.257C8.82424 6.58893 9.0625 5.80349 9.0625 5C9.06136 3.92291 8.63299 2.89026 7.87136 2.12863C7.10974 1.36701 6.07709 0.938637 5 0.9375ZM4.84375 2.8125C4.93646 2.8125 5.02709 2.83999 5.10417 2.8915C5.18126 2.94301 5.24134 3.01621 5.27682 3.10187C5.3123 3.18752 5.32158 3.28177 5.30349 3.3727C5.28541 3.46363 5.24076 3.54715 5.17521 3.61271C5.10965 3.67826 5.02613 3.72291 4.9352 3.74099C4.84427 3.75908 4.75002 3.7498 4.66437 3.71432C4.57871 3.67884 4.50551 3.61876 4.454 3.54167C4.40249 3.46459 4.375 3.37396 4.375 3.28125C4.375 3.15693 4.42439 3.0377 4.51229 2.94979C4.6002 2.86189 4.71943 2.8125 4.84375 2.8125ZM5.3125 7.1875C5.14674 7.1875 4.98777 7.12165 4.87056 7.00444C4.75335 6.88723 4.6875 6.72826 4.6875 6.5625V5C4.60462 5 4.52513 4.96708 4.46653 4.90847C4.40792 4.84987 4.375 4.77038 4.375 4.6875C4.375 4.60462 4.40792 4.52513 4.46653 4.46653C4.52513 4.40792 4.60462 4.375 4.6875 4.375C4.85326 4.375 5.01223 4.44085 5.12944 4.55806C5.24665 4.67527 5.3125 4.83424 5.3125 5V6.5625C5.39538 6.5625 5.47487 6.59542 5.53347 6.65403C5.59208 6.71263 5.625 6.79212 5.625 6.875C5.625 6.95788 5.59208 7.03737 5.53347 7.09597C5.47487 7.15458 5.39538 7.1875 5.3125 7.1875Z" fill="#343330" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.actionSection}>
-              <div className={styles.topActions}>
-                <div className={styles.authorSection}>
-                  <div className={styles.authorInfo}>
                     <div className={styles.authorName}>
                       <p>{authorName}</p>
                     </div>
@@ -122,7 +265,9 @@ export default function DatabaseTableCard({
                     <p>{table.createdAt ? formatAgoDate({ dateString: table.createdAt, t }) : t("just_now")}</p>
                   </div>
                 </div>
-                <button className={styles.actionButton} onClick={() => { setEditTable(index) }}>
+                {canCreateTables && (
+                  <HelpPopup helpId="2-37">
+                  <button className={styles.actionButton} onClick={() => { if(canCreateTables){ setEditTable(index) } } }>
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.editIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 13 13">
@@ -130,77 +275,9 @@ export default function DatabaseTableCard({
                     </svg>
                   </div>
                 </button>
-
-                <button className={styles.addRelationButton} onClick={onAddRelation}>
-                  <div className={styles.actionButtonBorder} />
-                  <div className={styles.addRelationIcon}>
-                    <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
-                      <path
-                        d="M5.25 9.91667H4.08333C3.30979 9.91667 2.56792 9.60938 2.02094 9.0624C1.47396 8.51541 1.16667 7.77355 1.16667 7C1.16667 6.22645 1.47396 5.48459 2.02094 4.93761C2.56792 4.39062 3.30979 4.08333 4.08333 4.08333H5.25"
-                        stroke="black"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                      <path
-                        d="M8.75 4.08333H9.91667C10.6902 4.08333 11.4321 4.39062 11.9791 4.93761C12.526 5.48459 12.8333 6.22645 12.8333 7C12.8333 7.77355 12.526 8.51541 11.9791 9.0624C11.4321 9.60938 10.6902 9.91667 9.91667 9.91667H8.75"
-                        stroke="black"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                      <path
-                        d="M4.66667 7H9.33333"
-                        stroke="black"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                    </svg>
-                  </div>
-                  <div className={styles.addRelationText}>
-                    <p>Añadir relación</p>
-                  </div>
-                </button>
-
-                <button onClick={() => processTableSelection(
-                  table,
-                  dispatch,
-                  processTableSelectionProps.setShowPopupNewContact,
-                  processTableSelectionProps.setShowPopup,
-                  processTableSelectionProps.setActiveTable,
-                  processTableSelectionProps.setShowNewContact,
-                  processTableSelectionProps.setShowNewAsset,
-                  processTableSelectionProps.setShowNewBill,
-                  processTableSelectionProps.createData)
-                } className={styles.addRecordButton} >
-                  <div className={styles.addRecordIcon}>
-                    <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
-                      <path
-                        d="M2.91667 7H11.0833"
-                        stroke="white"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                      <path
-                        d="M7 2.91667V11.0833"
-                        stroke="white"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.16667"
-                        fill="none"
-                      />
-                    </svg>
-                  </div>
-                  <div className={styles.addRecordText}>
-                    <p> {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}</p>
-                  </div>
-                </button>
+                  </HelpPopup>
+                )}
+      
 
                 <button onClick={() => { setActiveSelectIndex(index === activeSelectIndex ? null : index) }} className={styles.moreOptionsButton} >
                   <div className={styles.actionButtonBorder} />
@@ -236,12 +313,14 @@ export default function DatabaseTableCard({
 
                 {activeSelectIndex === index && (
                   <div className={styles.selectContainer} ref={selectRef}>
+                    {canDeleteTables && (
                     <div
-                      onClick={() =>
-                        setShowDeleteTableModal(index)
-                      }>
+                      onClick={() => {
+                        if(canDeleteTables){ setShowDeleteTableModal(index) }
+                      } }>
                       {t("delete")}
                     </div>
+                    )}
                     <div
 
                       onClick={() =>
@@ -253,18 +332,204 @@ export default function DatabaseTableCard({
                 )}
               </div>
 
-              <div className={styles.tagsSection}>
-                {table.selectedTags.map((tag, index) => (
+             
+            </div>
+          </div>
+        </div>
+          <div className={styles.flexContainer}>
+            <div className={styles.leftSide}>
+            <button onClick={() => { 
+              setShowFilterLine(!showFilterLine);
+              }} className={styles.addTagButton}>
+             {t("addFilter")} <AddFilterIcon />
+            </button>
+            <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
+          <div className={styles.tagsSection}>
+          <button onClick={() => { 
+             setShowAddTags(index);
+              setWaitingForTags(true)
+              }} className={styles.addTagButton}>
+             {t("addTag")} <HeaderTableIcon1 />
+            </button>
+
+            <div className={styles.tagsSection}>
+                {table?.selectedTags?.map((tag, index) => (
                   <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
                     <div className={styles.tagText}>
                       <p style={{ color: tag.color }}>{tag.name}</p>
                     </div>
+                    <button style={{ backgroundColor: "transparent" }}
+                  className={styles.tagCloseButton}
+                  onClick={() => handleRemoveTag(index)}
+                >
+                  <div className={styles.tagCloseText}>
+                    <p style={{ color: tag.color }}>×</p>
+                  </div>
+                </button>
                   </div>
                 ))}
-              </div>
-            </div>
+              </div>          
           </div>
         </div>
+            </div>
+            <div className={styles.rightSide}>
+            <button onClick={() => addContent()} className={styles.addTagButton} style={{ marginRight: '10px' }}>
+            Agregar contenido
+          </button>
+
+            {canCreateTables && (
+              <HelpPopup helpId="2-26">
+                 <button className={styles.addRelationButton} onClick={onAddRelation}>
+                 <div className={styles.actionButtonBorder} />
+                 <div className={styles.addRelationIcon}>
+                   <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
+                     <path
+                       d="M5.25 9.91667H4.08333C3.30979 9.91667 2.56792 9.60938 2.02094 9.0624C1.47396 8.51541 1.16667 7.77355 1.16667 7C1.16667 6.22645 1.47396 5.48459 2.02094 4.93761C2.56792 4.39062 3.30979 4.08333 4.08333 4.08333H5.25"
+                       stroke="black"
+                       strokeLinecap="round"
+                       strokeLinejoin="round"
+                       strokeWidth="1.16667"
+                       fill="none"
+                     />
+                     <path
+                       d="M8.75 4.08333H9.91667C10.6902 4.08333 11.4321 4.39062 11.9791 4.93761C12.526 5.48459 12.8333 6.22645 12.8333 7C12.8333 7.77355 12.526 8.51541 11.9791 9.0624C11.4321 9.60938 10.6902 9.91667 9.91667 9.91667H8.75"
+                       stroke="black"
+                       strokeLinecap="round"
+                       strokeLinejoin="round"
+                       strokeWidth="1.16667"
+                       fill="none"
+                     />
+                     <path
+                       d="M4.66667 7H9.33333"
+                       stroke="black"
+                       strokeLinecap="round"
+                       strokeLinejoin="round"
+                       strokeWidth="1.16667"
+                       fill="none"
+                     />
+                   </svg>
+                 </div>
+                 <div className={styles.addRelationText}>
+                   <p>Añadir relación</p>
+                 </div>
+               </button>
+            </HelpPopup>
+
+            )}
+               {canCreateTables && (
+                 <button onClick={() => processTableSelection(
+                  table,
+                  dispatch,
+                  processTableSelectionProps.setShowPopupNewContact,
+                  processTableSelectionProps.setShowPopup,
+                  processTableSelectionProps.setActiveTable,
+                  processTableSelectionProps.setShowNewContact,
+                  processTableSelectionProps.setShowNewAsset,
+                  processTableSelectionProps.setShowNewBill,
+                  processTableSelectionProps.createData)
+                } className={styles.addRecordButton} >
+                  <div className={styles.addRecordIcon}>
+                    <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
+                      <path
+                        d="M2.91667 7H11.0833"
+                        stroke="white"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1.16667"
+                        fill="none"
+                      />
+                      <path
+                        d="M7 2.91667V11.0833"
+                        stroke="white"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1.16667"
+                        fill="none"
+                      />
+                    </svg>
+                  </div>
+                  <div className={styles.addRecordText}>
+                    <p> {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}</p>
+                  </div>
+                </button>
+               )}
+              </div>
+            </div>
+            <div className={`${styles.expandableContainer} ${showFilterLine ? styles.show : ''}`}>
+            <CustomDropdown
+              height="25px"
+              options={columnsOptions}
+              selectedOption={selectedOption}
+              setSelectedOption={(options) => {
+               setSelectedOption(options)
+              }}
+              father={"columns"}
+              placeholder={"Seleccionar columna"}
+              generalStyleFilterSort={{
+                background: "#f3f3f5",
+                minWidth: "200px",  
+                width: "200px",
+                maxWidth: "200px",
+                color: "var(--black)",
+              }}
+              customStylesOptions={{
+                background: "white",
+              }}
+              arrowSizeCustom={12}
+              setFeedBackIsOpen={setFeedBackIsOpen}
+              customSelectedOption={{
+                fontSize: "13px",
+                fontWeight: "500",
+              }}
+              customdropdownContainerStyles={{
+                width: "200px",
+                flex: "none",
+              }}
+              stateStripe={false} />
+
+<CustomDropdown
+              height="25px"
+              options={OperatorsOptions}
+              selectedOption={selectedOptionOperator}
+              customSelectedOption={{
+                fontSize: "13px",
+                fontWeight: "500",
+              }}
+              setSelectedOption={(options) => {
+               setSelectedOptionOperator(options)
+              }}
+              father={"operators"}
+              placeholder={t("advancedFilter")}
+              generalStyleFilterSort={{
+                background: "#f3f3f5",
+                minWidth: "200px",
+                width: "200px",
+                maxWidth: "200px",
+                color: "var(--black)",
+              }}
+              customStylesOptions={{
+                background: "white",
+              }}
+              customdropdownContainerStyles={{
+                width: "200px",
+                flex: "none",
+              }}
+              arrowSizeCustom={12}
+              setFeedBackIsOpen={setFeedBackIsOpen}
+              stateStripe={false} />
+
+              <input value={inputValue}  type="text" placeholder="  # Valor" onChange={(e) => setInputValue(e.target.value)} className={styles.inputValue} />
+
+               
+              {inputValue && selectedOption && selectedOptionOperator && (
+                <div className={styles.inputValueContainer}>
+                  <p> {`${t("selectedVariable")} ${t(selectedOption.type)} ${t("filterSelected")} ${selectedOptionOperator.title} ${t("valueSelected")} ${inputValue}`}</p>
+                  <button onClick={() => cleanInputs()} className={styles.closeButton}> x </button> 
+                </div>
+              )}
+
+         
+            </div>
       </div>
     </div>
   );

@@ -87,6 +87,8 @@ import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../sli
 import { selectDocument } from "../../../../../../slices/userSlices.js";
 import { fetchMetadataPDF, handleFileUpdate, deletePDF, deleteManyPDF, weighFolder, moveManyFileLocally } from "../../../../../../utils/pdfUtils.js";
 
+import HelpPopup from "../../../../../../components/HelpPopup/HelpPopup";
+
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit, tabEffect }) => {
 
   return (
@@ -98,7 +100,14 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, 
             className={`${style.navTab} ${tabEffect === tab.value ? style.active : ''}`}
             onClick={() => onTabChange(tab.value)}
           >
-            {tab.title}
+            {tab.helpId ? (
+              <HelpPopup helpId={tab.helpId}>
+                {tab.title}
+              </HelpPopup>
+            ) : (
+              tab.title
+            )}
+            {/* {tab.title} */}
           </button>
         ))}
       </div>
@@ -999,7 +1008,10 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
         </div>
         {!isFolder &&
 
-          <div className={style.secondPart} style={{ display: "flex", alignItems: "center", gap: "5px", marginRight: "20px" }}>
+          <div 
+          className={style.secondPart} 
+          // style={{ display: "flex", alignItems: "center", gap: "5px", marginRight: "20px" }}
+          >
             {currentIcon == null ? (document?.statusColor == "paid" ? <Paid /> : document?.statusColor == "fail" ? <Fail /> : document?.statusColor == "canceled" ? <Canceled /> :
               document?.statusColor == "draft" ? <Draft /> : document?.statusColor == "defeated" ? <Defeated /> : document?.statusColor == "pending" ? <IconPending /> : <></>) :
               (currentIcon == t('Paid') ? <Paid /> : currentIcon == t('defaulted') ? <Fail /> : currentIcon == t('voided') ? <Canceled /> :
@@ -2028,14 +2040,16 @@ const LeftPanel = ({ incomeRef,
     if (filteredIncomes.length > 0) {
       tabsWithData.push({
         title: t('incomeAndExpenses'),
-        value: 'income'
+        value: 'income',
+        helpId: '2-8'
       });
     }
 
     if (filteredDocuments?.length > 0) {
       tabsWithData.push({
         title: 'Transacciones',
-        value: 'transactions'
+        value: 'transactions',
+        helpId: '2-36'
       });
     }
 
@@ -2057,7 +2071,8 @@ const LeftPanel = ({ incomeRef,
     if (agentsChats.length > 0) {
       tabsWithData.push({
         title: t('team'),
-        value: 'team'
+        value: 'team',
+        helpId: '2-38'
       });
     }
 
@@ -2159,13 +2174,28 @@ const LeftPanel = ({ incomeRef,
       <div className={style.leftPanel}>
 
         <div className={style.sectionHeaderContainer}>
-          <NavigationTabs tabEffect={tabEffect} tabs={tabs} activeTab={activeTab} onTabChange={(value) => {
+          <NavigationTabs 
+          tabEffect={tabEffect} 
+          tabs={tabs} 
+          activeTab={activeTab} 
+          onTabChange={(value) => {
             setActiveTab(value)
             setTabEffect(value)
-          }} totalPagination={totalPagination || 0}
-            limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
+          }} 
+          totalPagination={totalPagination || 0}
+          limit={limit} 
+          setLimit={setLimit} 
+          page={page} 
+          setPage={setPage} 
+          />
           <div className={style.searchContainer}>
-            <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
+            <SearchBar 
+            searchQuery={searchQuery} 
+            onSearchChange={setSearchQuery} 
+            options={options} 
+            selectedOption={selectedOption} 
+            setSelectedOption={setSelectedOption} 
+            />
           </div>
         </div>
 

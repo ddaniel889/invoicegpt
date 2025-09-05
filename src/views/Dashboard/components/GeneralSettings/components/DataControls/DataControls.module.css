@@ -1,10 +1,10 @@
 .labelGeneral {
   display: flex;
-  padding: 11px 0px;
+  padding: 6px 0px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid var(--db-background);
+  border-bottom: 1px solid var(--ed-background);
 }
 .deleteChatsContainer {
   width: 80%;

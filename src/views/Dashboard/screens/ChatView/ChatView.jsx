@@ -7,6 +7,7 @@ import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18.js";
 import { v4 as uuidv4 } from "uuid";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
 
 import ChatMenu from "./ChatMenu.jsx";
 
@@ -16,6 +17,38 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
 import emptyImage from "../../assets/ImageEmpty.svg";
+
+import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
+import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
+import ChatTags from "./ChatTags/ChatTags";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
+
+import Meet from "./Meet/index.jsx";
+
+import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
+
+import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
+import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
+
+import Google from "../../../../translation/AutomatesComponent/ch/google.js";
+import DonutTimer from "./DonutTimer/DonutTimer.jsx";
+import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
+// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
+import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
+import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
+import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
+import Scroller from "./ChatTags/Scroller.jsx";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
+import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
+import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
+
+
+import { languageFlags } from "../../../../utils/flags.js";
+import { apiUrl } from "../../../../apiBackend.js";
+
+
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
@@ -37,42 +70,18 @@ import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
 import { ReactComponent as IconAutomate } from "./assets/icon-automate.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconTag } from "./assets/icon-tag.svg";
-
-import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
-import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
-import ChatTags from "./ChatTags/ChatTags.jsx";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import analizeBill from "../../assets/analizeBill.svg";
-import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
-import askAssets from "../../assets/askAssets.svg";
-import askClient from "../../assets/askClient.svg";
-import askDocument from "../../assets/askDocument.svg";
-import askHelp from "../../assets/askHelp.svg";
-import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
-import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
-
-import Google from "../../../../translation/AutomatesComponent/ch/google.js";
-import DonutTimer from "./DonutTimer/DonutTimer.jsx";
-import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
-import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
-import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
-import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
-import Scroller from "./ChatTags/Scroller.jsx";
-import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
-import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
-import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
-
-import Meet from "./Meet/index.jsx";
-
-import { setShowModal } from "../../../../slices/userSlices";
+import { ReactComponent as OrangeAgentIcon } from "../../assets/orangeAgentIcon.svg";
+import { ReactComponent as AnalizeBill } from "../../assets/analizeBill.svg";
+import { ReactComponent as AskAssets } from "../../assets/askAssets.svg";
+import { ReactComponent as AskClient } from "../../assets/askClient.svg";
+import { ReactComponent as AskDocument } from "../../assets/askDocument.svg";
+import { ReactComponent as AskHelp } from "../../assets/askHelp.svg";
+import { ReactComponent as FacturaGPTBlack } from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as FacturaGPTWhite } from "../../assets/FacturaGPTW.svg";
 
 
-import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
-import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
+
 
 import {
   fetchByChat,
@@ -80,26 +89,37 @@ import {
   restartLastMessage,
   searchInWebAction,
   validateTokenGPT
-} from "../../../../actions/chat.js";
+} from "../../../../actions/chat";
 
 import { setAppFiles } from "../../../../slices/docsSlices";
 
 
 import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
-import { setShowAutomation, } from "@src/slices/userSlices";
+import {
+  setShowAutomation,
+  setShowModal,
+  setFatherNewBill,
+  setFatherIdNewBill
+} from "../../../../slices/userSlices";
 
-import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
-import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
-import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
+// import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
+import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices";
+import {
+  setMessageDocsShow,
+  setMessageDocsData,
+  setMessageDocsDocId,
+  setMessageDocsSelectedSection,
+  createAppFile
+} from "../../../../slices/docsSlices";
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
-import { languageFlags } from "../../../../utils/flags.js";
-import { apiUrl } from "../../../../apiBackend.js";
+
 import { getAgents } from "../../../../actions/agents.js";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
+import { usePermissions } from "../../../../utils/usePermissions.js";
 
-import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
 
-import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
 
 export const ChatBody = ({
@@ -662,9 +682,110 @@ export const ChatBody = ({
     }
   };
 
+  // Función auxiliar para obtener el MIME type basado en la extensión
+  const getMimeTypeFromExtension = (extension) => {
+    const mimeTypes = {
+      'pdf': 'application/pdf',
+      'doc': 'application/msword',
+      'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'gif': 'image/gif',
+      'svg': 'image/svg+xml',
+      'txt': 'text/plain',
+      'json': 'application/json',
+      'xml': 'application/xml',
+      'html': 'text/html',
+      'css': 'text/css',
+      'js': 'application/javascript'
+    };
+    return mimeTypes[extension] || 'application/octet-stream';
+  };
+
   const handleDrop = async (e, auto) => {
     e.preventDefault();
     e.stopPropagation();
+    console.log('handleDrop', e)
+    console.log('auto', auto)
+    console.log('e.dataTransfer.files', e.dataTransfer.files)
+
+    // NUEVA FUNCIONALIDAD: Verificar si es un archivo S3 arrastrado desde FileExplorer
+    const s3FileData = e.dataTransfer.getData('application/json');
+    if (s3FileData) {
+      try {
+        const fileData = JSON.parse(s3FileData);
+        if (fileData.type === 's3-file') {
+          console.log('Archivo S3 detectado:', fileData);
+          
+          const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
+          const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
+          
+          // Crear un objeto fileInfo con toda la información del archivo S3 y documento de CouchDB
+          const fileName = fileData.couchDoc?.documentTitle || fileData.key.split('/').pop();
+          const fileExtension = fileName.split('.').pop()?.toLowerCase() || '';
+          const fileInfo = {
+            name: fileName,
+            size: fileData.size ? (fileData.size / 1024).toFixed(2) + " KB" : "0 KB",
+            type: fileData.couchDoc?.content_type || getMimeTypeFromExtension(fileExtension),
+            extension: fileExtension,
+            // Información del archivo S3
+            s3Data: fileData.s3Data,
+            // Información completa del documento de CouchDB
+            couchDoc: fileData.couchDoc,
+            // Campos adicionales para compatibilidad
+            fileName: fileName,
+            isS3File: true,
+            // Información adicional del documento
+            documentId: fileData.couchDoc?._id,
+            documentTitle: fileData.couchDoc?.documentTitle,
+            documentType: fileData.couchDoc?.type,
+            documentPath: fileData.couchDoc?.path,
+            documentCreatedAt: fileData.couchDoc?.createdAt,
+            documentBgColor: fileData.couchDoc?.bgColor,
+            documentAttachments: fileData.couchDoc?._attachments
+          };
+
+          if (isAutomateArea) {
+            setFilePayload(fileInfo);
+            setIsDropping({ success: true, ...auto });
+          } else if (isAttachmentArea) {
+            // Para el área de adjuntos, crear un objeto similar a File con toda la información
+            const mockFile = {
+              name: fileName,
+              size: fileData.size || 0,
+              type: fileInfo.type,
+              // Incluir toda la información del archivo S3 y documento de CouchDB
+              s3Data: fileData.s3Data,
+              couchDoc: fileData.couchDoc,
+              documentId: fileData.couchDoc?._id,
+              documentTitle: fileData.couchDoc?.documentTitle,
+              documentType: fileData.couchDoc?.type,
+              documentPath: fileData.couchDoc?.path,
+              documentCreatedAt: fileData.couchDoc?.createdAt,
+              documentBgColor: fileData.couchDoc?.bgColor,
+              documentAttachments: fileData.couchDoc?._attachments,
+              isS3File: true
+            };
+            
+            const event = {
+              target: { files: [mockFile] },
+              preventDefault: () => { },
+              stopPropagation: () => { }
+            };
+            await handleFileChange(event);
+            setIsDropping(false);
+            setIsDragging(false);
+          }
+          return; // Salir temprano si se procesó un archivo S3
+        }
+      } catch (error) {
+        console.error('Error procesando archivo S3:', error);
+      }
+    }
+
+    // CÓDIGO ORIGINAL: Procesar archivos nativos del navegador
     if (dragTimeoutRef.current) {
       clearTimeout(dragTimeoutRef.current);
     }
@@ -1510,7 +1631,7 @@ export const ChatBody = ({
   const actions = [
     {
       id: 0,
-      img: orangeAgentIcon,
+      img: <OrangeAgentIcon />,
       text: t("createAnAgent"),
       action: () => {
         navigate(`/admin/bot`, { state: { backgroundLocation: location } });
@@ -1518,35 +1639,35 @@ export const ChatBody = ({
     },
     {
       id: 1,
-      img: analizeBill,
+      img: <AnalizeBill />,
       text: t("analyzeYourBilling"),
     },
     {
       id: 2,
-      img: analizeBill,
+      img: <AnalizeBill />,
       text: t("createAnInvoice"),
     },
     {
       id: 3,
-      img: askDocument,
+      img: <AskDocument />,
       text: t("askAboutYourDocuments"),
       message: t("documentMessages"),
     },
     {
       id: 4,
-      img: askAssets,
+      img: <AskAssets />,
       text: t("askAbourYourAssets"),
       message: t("assetMessages"),
     },
     {
       id: 5,
-      img: askClient,
+      img: <AskClient />,
       text: t("askAbourYourClients"),
       message: t("contactMessages"),
     },
     {
       id: 6,
-      img: askHelp,
+      img: <AskHelp />,
       text: t("askForHelp"),
     },
   ];
@@ -1597,6 +1718,36 @@ export const ChatBody = ({
     const file = e.target.files[0];
     if (!file) return;
 
+    // Verificar si es un archivo S3 (mockFile)
+    if (file.isS3File) {
+      console.log('Procesando archivo S3:', file);
+      
+      // Para archivos S3, usar la información ya disponible
+      let fileInfo = {
+        name: file.name,
+        size: (file.size / 1024).toFixed(2) + " KB",
+        type: file.type,
+        extension: file.name.split(".").pop().toLowerCase(),
+        // Incluir información del archivo S3 y documento de CouchDB
+        s3Data: file.s3Data,
+        couchDoc: file.couchDoc,
+        documentId: file.documentId,
+        documentTitle: file.documentTitle,
+        documentType: file.documentType,
+        documentPath: file.documentPath,
+        documentCreatedAt: file.documentCreatedAt,
+        documentBgColor: file.documentBgColor,
+        documentAttachments: file.documentAttachments,
+        isS3File: true,
+        message: "Archivo S3 - No se puede procesar contenido localmente"
+      };
+
+      setFileInfo(fileInfo);
+      setFilePayload(buildChatGptPayload(fileInfo));
+      return;
+    }
+
+    // Procesar archivos nativos del navegador
     const fileType = file.type;
     const fileExtension = file.name.split(".").pop().toLowerCase();
 
@@ -2433,7 +2584,13 @@ export const ChatBody = ({
     if (messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
   }, [messages, inputValue])
 
+  const { shouldShowConversations } = usePermissions();
 
+  if (!shouldShowConversations) {
+    return (
+      <DontHavePermissions text={t("noConversationsPermissions")} description={t("contactAdminForAccess")} />
+    )
+  }
   return (
     <>
       <div
@@ -2476,13 +2633,16 @@ export const ChatBody = ({
                     }}
                   >
                     <div className={styles.messageDragAgentItemHeaderIcon}>
-                      <img
+                      <div>
+                        <auto.image />
+                      </div>
+                      {/* <img
                         src={
                           automateData?.find((item) => item.type === auto.type)
                             ?.image
                         }
                         alt="icon"
-                      />
+                      /> */}
                     </div>
                     <div className={styles.messageDragAgentItemHeaderContent}>
                       <b>{auto.inputValue}</b>
@@ -2859,7 +3019,7 @@ export const ChatBody = ({
                             >
                               <div className={styles.message}>
                                 <img
-                                  src={facturaGPTBlack}
+                                  // src={facturaGPTBlack}
                                   className={styles.avatarBot}
                                 />
                                 {message.docId ? (
@@ -3080,7 +3240,11 @@ export const ChatBody = ({
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>
                 <div className={styles.message}>
-                  <img src={facturaGPTBlack} className={styles.avatarBot} />
+
+                  <div className={styles.avatarBot}>
+                    <FacturaGPTBlack />
+                  </div>
+
                   <div className={styles.isApi}>
                     <div
                       style={{ marginBottom: "0px" }}
@@ -3101,7 +3265,10 @@ export const ChatBody = ({
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
-                <img src={facturaGPTWhite} className={styles.avatar} />
+                {/* <img src={facturaGPTWhite} className={styles.avatar} /> */}
+                <div className={styles.avatar}>
+                  <FacturaGPTWhite />
+                </div>
                 <p>{t("loading")}</p>
               </div>
             )}
@@ -3457,10 +3624,6 @@ typingUsers.length > 0
                             className={searchInWeb && styles.activeIcon}
                           />
                         </button>
-
-
-
-
                       </>
                     )}
                     <input
@@ -3497,22 +3660,27 @@ typingUsers.length > 0
                         </span>
                       )}
                     </button>
-                    <button
-                      data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
-                      onClick={handleToggleSound}
-                    >
-                      {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
-                    </button>
 
-                    <button
-                      onClick={() => {
+                    <HelpPopup helpId="2-4">
+                      <button
+                        data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
+                        onClick={handleToggleSound}
+                      >
+                        {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
+                      </button>
+                    </HelpPopup>
 
-                        setShowVoiceRecorder((v) => !v)
-                      }}
-                      data-tooltip={t('voiceWave')}
-                    >
-                      <BlackMicrophone />
-                    </button>
+                    <HelpPopup helpId="2-4">
+                      <button
+                        onClick={() => {
+
+                          setShowVoiceRecorder((v) => !v)
+                        }}
+                        data-tooltip={t('voiceWave')}
+                      >
+                        <BlackMicrophone />
+                      </button>
+                    </HelpPopup>
 
                     {showVoiceRecorder && (
                       <>
@@ -3556,12 +3724,6 @@ typingUsers.length > 0
                         )}
                       </>
                     )}
-
-
-
-
-
-
                   </div>
                   <div>
                     {messages?.length >= 1 && (
@@ -3706,7 +3868,10 @@ typingUsers.length > 0
                       })
                     }
                   >
-                    <img src={action.img} alt="Icon" />
+                    {action.img}
+                    {/* <action.img /> */}
+                    {/* {action.img} */}
+                    {/* <img src={action.img} alt="Icon" /> */}
                     {action.text}
                     <GrayDiagonalArrow />
                   </button>

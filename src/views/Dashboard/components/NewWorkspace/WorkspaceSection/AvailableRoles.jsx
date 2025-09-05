@@ -11,20 +11,85 @@ import InputComponent from "../../InputComponent/InputComponent";
 
 const ROLE_PRESETS = {
   admin: {
-    generalAccess: 3, 
-    dataManagement: 3,
-    restrictions: 0, 
+    inviteUsers: true,
+    approveDocuments: true,
+    manageAutomations: 7, // 1 + 2 + 4 = ver + editar + borrar
+    manageTables: 7, // 1 + 2 + 4 = ver + editar + borrar
+    manageBots: 7, // 1 + 2 + 4 = ver + editar + borrar
+    manageConversations: 7, // 1 + 2 + 4 = ver + editar + borrar
+    restrictions: false,
   },
   editor: {
-    generalAccess: 1, 
-    dataManagement: 0, 
-    restrictions: 0,
+    inviteUsers: false,
+    approveDocuments: false,
+    manageAutomations: 3, // 1 + 2 = ver + editar
+    manageTables: 3, // 1 + 2 = ver + editar
+    manageBots: 3, // 1 + 2 = ver + editar
+    manageConversations: 3, // 1 + 2 = ver + editar
+    restrictions: false,
   },
   colaborator: {
-    generalAccess: 0,
-    dataManagement: 1, 
-    restrictions: 0,
+    inviteUsers: false,
+    approveDocuments: false,
+    manageAutomations: 1, // solo ver
+    manageTables: 1, // solo ver
+    manageBots: 1, // solo ver
+    manageConversations: 1, // solo ver
+    restrictions: false,
   },
+};
+
+// Función para generar código numérico basado en permisos
+const generatePermissionCode = (permissions) => {
+  const permissionValues = {
+    ver: 1,
+    editar: 2,
+    borrar: 4
+  };
+  
+  return permissions.reduce((total, permission) => total + permissionValues[permission], 0);
+};
+
+// Función para obtener el valor numérico de un permiso
+const getPermissionValue = (permission) => {
+  const permissionValues = {
+    ver: 1,
+    editar: 2,
+    borrar: 4
+  };
+  return permissionValues[permission] || 0;
+};
+
+// Función para verificar si un permiso está habilitado
+const hasPermission = (currentValue, permission) => {
+  const permissionValue = getPermissionValue(permission);
+  return (currentValue & permissionValue) === permissionValue;
+};
+
+// Función para agregar/quitar un permiso con lógica jerárquica
+const togglePermission = (currentValue, permission) => {
+  const permissionValue = getPermissionValue(permission);
+  
+  if (hasPermission(currentValue, permission)) {
+    // Si ya tiene el permiso, solo quitamos ese permiso específico
+    return currentValue - permissionValue;
+  } else {
+    // Si no lo tiene, aplicamos la lógica jerárquica
+    let newValue = currentValue;
+    
+    if (permission === "borrar") {
+      // Si seleccionamos borrar, agregamos borrar + editar + ver
+      newValue = newValue | getPermissionValue("borrar") | getPermissionValue("editar") | getPermissionValue("ver");
+    } else if (permission === "editar") {
+      // Si seleccionamos editar, agregamos editar + ver
+      newValue = newValue | getPermissionValue("editar") | getPermissionValue("ver");
+    } else if (permission === "ver") {
+      // Si seleccionamos ver, solo agregamos ver
+      newValue = newValue | getPermissionValue("ver");
+    }
+    
+    return newValue;
+  }
 };
 
 const AvailableRoles = ({
@@ -39,16 +104,6 @@ const AvailableRoles = ({
   const [showNewRole, setShowNewRole] = useState(false);
   const [role, setRole] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
-
-  const encodeGroup = (perm1, perm2) => (perm1 ? 1 : 0) + (perm2 ? 2 : 0);
-  const decodeGroup = (value = 0) => ({
-    first: Boolean(value & 1),
-    second: Boolean(value & 2),
-  });
-
-  const general = decodeGroup(role?.generalAccess);
-  const dataManagement = decodeGroup(role?.dataManagement);
-  const restrictions = decodeGroup(role?.restrictions);
 
   const clearTypeIfPreset = () => {
     setRole((prev) => {
@@ -68,6 +123,57 @@ const AvailableRoles = ({
       ...preset,
     });
   };
+
+  const handlePermissionChange = (permission, value) => {
+    clearTypeIfPreset();
+    setRole((prev) => ({
+      ...prev,
+      [permission]: value,
+    }));
+  };
+
+  const handlePermissionToggle = (permission, action) => {
+    clearTypeIfPreset();
+    setRole((prev) => {
+      const currentValue = prev?.[permission] || 0;
+      const newValue = togglePermission(currentValue, action);
+      
+      return {
+        ...prev,
+        [permission]: newValue,
+      };
+    });
+  };
+
+  const isPermissionSelected = (permission, action) => {
+    const currentValue = role?.[permission] || 0;
+    return hasPermission(currentValue, action);
+  };
+
+  // Inicializar el rol cuando se muestra el formulario
+  const handleShowNewRole = () => {
+    setShowNewRole((prev) => {
+      const newValue = !prev;
+      if (newValue && !role) {
+        // Inicializar con valores por defecto
+        setRole({
+          type: null,
+          title: "",
+          inviteUsers: false,
+          approveDocuments: false,
+          manageAutomations: 0,
+          manageTables: 0,
+          manageBots: 0,
+          manageConversations: 0,
+          restrictions: false,
+        });
+      }
+      return newValue;
+    });
+  };
+
+  console.log('workspaceData',workspaceData)
+  console.log('role',role)
 
   return (
     <div className={`${styles.workspaceSectionLabel} ${styles.availableRoles}`}>
@@ -103,7 +209,7 @@ const AvailableRoles = ({
             <Button
               type="white"
               headerStyle={{ borderRadius: "999px" }}
-              action={() => setShowNewRole((prev) => !prev)}
+              action={handleShowNewRole}
             >
               {t("newRole")}
             </Button>
@@ -120,19 +226,37 @@ const AvailableRoles = ({
                     type: "title",
                   });
                   return;
-                }else {
-                  setErrorMessage(null);
                 }
 
-                const permissionCode = `${role.generalAccess || 0}${role.dataManagement || 0}${role.restrictions || 0}`;
+                // Validar que el rol existe y tiene las propiedades necesarias
+                if (!role) {
+                  setErrorMessage({
+                    message: "Error: Rol no inicializado",
+                    type: "title",
+                  });
+                  return;
+                }
 
+                setErrorMessage(null);
+
+                // Los permisos ya están en formato numérico, solo necesitamos convertir los booleanos
+                const permissionCode = `${role.manageAutomations || 0}${role.manageTables || 0}${role.manageBots || 0}${role.manageConversations || 0}`;
+                // ${role.restrictions ? 1 : 0}
+                
                 const updatedRole = {
                   ...role,
                   permissions: permissionCode,
+                  inviteUsers: role.inviteUsers,
+                  approveDocuments: role.approveDocuments,
                 };
-                delete updatedRole.generalAccess;
-                delete updatedRole.dataManagement;
+                
+                // Solo eliminar los campos de permisos numéricos, mantener los booleanos
+                delete updatedRole.manageAutomations;
+                delete updatedRole.manageTables;
+                delete updatedRole.manageBots;
+                delete updatedRole.manageConversations;
                 delete updatedRole.restrictions;
+                // NO eliminar inviteUsers ni approveDocuments
 
                 setWorkspaceData((prev) => ({
                   ...prev,
@@ -228,118 +352,165 @@ const AvailableRoles = ({
               <div className={styles.advancedOptionsContent}>
                 <div className={styles.accessSection}>
                   <div className={styles.accessSectionTitle}>
-                    <p>{t("generalAccess")}</p>
-                    <span>{t("admin")}</span>
+                    <p>{t("privileges")}</p>
                   </div>
+
+                  {/* Primera opción - OptionsSwitchComponent para inviteUsers */}
+                  <div className={styles.option}>
+                    <p>{t("inviteUsersToWorkspace")}</p>
+                    <OptionsSwitchComponent
+                      border="none"
+                      marginLeft="auto"
+                      blackBg={true}
+                      isChecked={Boolean(role?.inviteUsers)}
+                      setIsChecked={(isChecked) => {
+                        handlePermissionChange("inviteUsers", isChecked);
+                      }}
+                    />
+                  </div>
+
+                  {/* Segunda opción - OptionsSwitchComponent para approveDocuments */}
                   <div className={styles.option}>
                     <p>{t("approveOrCancelDocument")}</p>
                     <OptionsSwitchComponent
                       border="none"
                       marginLeft="auto"
                       blackBg={true}
-                      isChecked={general.first}
+                      isChecked={Boolean(role?.approveDocuments)}
                       setIsChecked={(isChecked) => {
-                        clearTypeIfPreset();
-                        const updated = encodeGroup(isChecked, general.second);
-                        setRole((prev) => ({
-                          ...prev,
-                          generalAccess: updated,
-                        }));
+                        handlePermissionChange("approveDocuments", isChecked);
                       }}
                     />
                   </div>
-                  <div className={styles.option}>
-                    <p>{t("modifyDocumentStatuses")}</p>
-                    <OptionsSwitchComponent
-                      border="none"
-                      marginLeft="auto"
-                      blackBg={true}
-                      isChecked={general.second}
-                      setIsChecked={(isChecked) => {
-                        clearTypeIfPreset();
-                        const updated = encodeGroup(general.first, isChecked);
-                        setRole((prev) => ({
-                          ...prev,
-                          generalAccess: updated,
-                        }));
-                      }}
-                    />
-                  </div>
-                </div>
 
-                <div className={styles.accessSection}>
-                  <div className={styles.accessSectionTitle}>
-                    <p>{t("synchronizedDataManagement")}</p>
-                    <span>{t("editor")}</span>
-                  </div>
+                  {/* Tercera opción - Checkboxes para manageAutomations */}
                   <div className={styles.option}>
-                    <p>{t("creandAndModify")}</p>
-                    <OptionsSwitchComponent
-                      border="none"
-                      marginLeft="auto"
-                      blackBg={true}
-                      isChecked={dataManagement.first}
-                      setIsChecked={(isChecked) => {
-                        clearTypeIfPreset();
-                        const updated = encodeGroup(
-                          isChecked,
-                          dataManagement.second
-                        );
-                        setRole((prev) => ({
-                          ...prev,
-                          dataManagement: updated,
-                        }));
-                      }}
-                    />
+                    <p>{t("manageAutomations")}</p>
+                    <div className={styles.checkboxContainer}>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageAutomations", "ver")}
+                          onChange={() => handlePermissionToggle("manageAutomations", "ver")}
+                        />
+                        <span>{t("see")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageAutomations", "editar")}
+                          onChange={() => handlePermissionToggle("manageAutomations", "editar")}
+                        />
+                        <span>{t("edit")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageAutomations", "borrar")}
+                          onChange={() => handlePermissionToggle("manageAutomations", "borrar")}
+                        />
+                        <span>{t("delete")}</span>
+                      </label>
+                    </div>
                   </div>
+
+                  {/* Cuarta opción - Checkboxes para manageTables */}
                   <div className={styles.option}>
-                    <p>{t("delete")}</p>
-                    <OptionsSwitchComponent
-                      border="none"
-                      marginLeft="auto"
-                      blackBg={true}
-                      isChecked={dataManagement.second}
-                      setIsChecked={(isChecked) => {
-                        clearTypeIfPreset();
-                        const updated = encodeGroup(
-                          dataManagement.first,
-                          isChecked
-                        );
-                        setRole((prev) => ({
-                          ...prev,
-                          dataManagement: updated,
-                        }));
-                      }}
-                    />
+                    <p>{t("manageTables")}</p>
+                    <div className={styles.checkboxContainer}>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageTables", "ver")}
+                          onChange={() => handlePermissionToggle("manageTables", "ver")}
+                        />
+                        <span>{t("see")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageTables", "editar")}
+                          onChange={() => handlePermissionToggle("manageTables", "editar")}
+                        />
+                        <span>{t("edit")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageTables", "borrar")}
+                          onChange={() => handlePermissionToggle("manageTables", "borrar")}
+                        />
+                        <span>{t("delete")}</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Quinta opción - Checkboxes para manageBots */}
+                  <div className={styles.option}>
+                    <p>{t("manageBots")}</p>
+                    <div className={styles.checkboxContainer}>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageBots", "ver")}
+                          onChange={() => handlePermissionToggle("manageBots", "ver")}
+                        />
+                        <span>{t("see")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageBots", "editar")}
+                          onChange={() => handlePermissionToggle("manageBots", "editar")}
+                        />
+                        <span>{t("edit")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageBots", "borrar")}
+                          onChange={() => handlePermissionToggle("manageBots", "borrar")}
+                        />
+                        <span>{t("delete")}</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Sexta opción - Checkboxes para manageConversations */}
+                  <div className={styles.option}>
+                    <p>{t("manageConversations")}</p>
+                    <div className={styles.checkboxContainer}>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageConversations", "ver")}
+                          onChange={() => handlePermissionToggle("manageConversations", "ver")}
+                        />
+                        <span>{t("see")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageConversations", "editar")}
+                          onChange={() => handlePermissionToggle("manageConversations", "editar")}
+                        />
+                        <span>{t("edit")}</span>
+                      </label>
+                      <label className={styles.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={isPermissionSelected("manageConversations", "borrar")}
+                          onChange={() => handlePermissionToggle("manageConversations", "borrar")}
+                        />
+                        <span>{t("delete")}</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
 
                 <div className={styles.accessSection}>
                   <div className={styles.accessSectionTitle}>
                     <p>{t("restrictions")}</p>
-                  </div>
-                  <div className={styles.option}>
-                    <div className={styles.blockGlobalSettings}>
-                      <p>{t("blockGlobalSettings")}</p>
-                      <span>{t("blockAllBasicContacts")}</span>
-                    </div>
-                    <OptionsSwitchComponent
-                      border="none"
-                      marginLeft="auto"
-                      blackBg={true}
-                      isChecked={restrictions.first}
-                      setIsChecked={(isChecked) => {
-                        clearTypeIfPreset();
-                        const updated = encodeGroup(
-                          isChecked,
-                          restrictions.second
-                        );
-                        setRole((prev) => ({
-                          ...prev,
-                          restrictions: updated,
-                        }));
-                      }}
-                    />
                   </div>
                   <div
                     className={`${styles.option} ${styles.optionsLimitedAccesToFolder}`}
@@ -350,17 +521,9 @@ const AvailableRoles = ({
                         border="none"
                         marginLeft="auto"
                         blackBg={true}
-                        isChecked={restrictions.second}
+                        isChecked={Boolean(role?.restrictions)}
                         setIsChecked={(isChecked) => {
-                          clearTypeIfPreset();
-                          const updated = encodeGroup(
-                            restrictions.first,
-                            isChecked
-                          );
-                          setRole((prev) => ({
-                            ...prev,
-                            restrictions: updated,
-                          }));
+                          handlePermissionChange("restrictions", isChecked);
                         }}
                       />
                     </div>

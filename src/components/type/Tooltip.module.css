@@ -52,12 +52,20 @@
   position: relative;
   flex-shrink: 0;
   width: 100%;
+
+  svg{
+    width: 15px;
+    height: 15px;
+    color:white;
+  }
 }
 
 .fieldRow {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   position: relative;
   width: 100%;
   height: 100%;
@@ -179,6 +187,8 @@
   flex-shrink: 0;
   width: 14px;
   height: 14px;
+  /* padding-right: 10px !important; */
+  margin-right: 10px;
 }
 
 .iconLarge {
@@ -190,6 +200,7 @@
   width: 28px;
   height: 28px;
 }
+
 
 .avatar {
   position: relative;
@@ -219,4 +230,18 @@
   text-align: left;
   white-space: nowrap;
   line-height: 1.6;
+}
+
+.contactAssetNavigation {
+  width: auto;
+  max-height: 250px;
+  .popup {
+    width: 100%;
+  }
+}
+
+.customFieldContainer {
+  span {
+    white-space: normal;
+  }
 }

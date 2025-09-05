@@ -1,4 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { apiUrl } from "../../../../apiBackend";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import dataCodes from "./codes.json";
@@ -24,7 +38,7 @@ import { ReactComponent as ClosedEyeIcon } from "../../assets/ClosedEyeIcon.svg"
 import { ReactComponent as WorldIcon } from "../../assets/WorldIcon.svg";
 import { ReactComponent as Padlock } from "../../assets/PadlockOutlineIcon.svg";
 import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
-import { ChatBody } from "../../screens/ChatView/ChatView";
+import ChatView, { ChatBody } from "../../screens/ChatView/ChatView";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
@@ -56,6 +70,7 @@ import Instructions from "./Instructions/Instructions";
 import { languageFlags } from "../../../../utils/flags";
 import { getVariable } from "../../../../actions/user";
 import AddDiscount from "../AddDiscount/AddDiscount";
+import { usePermissions } from "../../../../utils/usePermissions";
 
 
 const NewAgentComponent = ({
@@ -91,6 +106,80 @@ const NewAgentComponent = ({
           workspaces: [],
           type: "private",
           typePay: "singlePayment",
+          temperature: [
+            {
+              subtitle: t('useOfEmojis'),
+              desc: t('useOfEmojisDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            }, {
+              subtitle: t('levelOfDetail'),
+              desc: t('levelOfDetailDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('ageOfInterlocutor'),
+              desc: t('ageOfInterlocutorDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('availabilityAndSuggestions'),
+              desc: t('availabilityAndSuggestionsDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('inclusiveLanguage'),
+              desc: t('inclusiveLanguageDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('formality'),
+              desc: t('formalityDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('presicion'),
+              desc: t('presicionDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('coherence'),
+              desc: t('coherenceDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+            {
+              subtitle: t('emotionalLanguage'),
+              desc: t('emotionalLanguageDesc'),
+              value: 1,
+              min: -100,
+              max: 100,
+              id: uuidv4(),
+            },
+           
+          ],
         }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
@@ -215,6 +304,81 @@ const NewAgentComponent = ({
       setLocalAgent(updatedData);
     }
   };
+  const handleAddTemperature = () => {
+    const newTemperature = {
+      id: uuidv4(),
+      name: ``,
+      value: 1,
+      min: -100,
+      max: 100,
+      leftButtonText: "Menor",
+      rightButtonText: "Mayor",
+      subtitle: ``,
+      desc: ""
+    };
+    
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: [...(prev.temperature || []), newTemperature]
+    }));
+  };
+
+  const handleTemperatureChange = (temperatureId, newValue) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp => 
+        temp.id === temperatureId ? { ...temp, value: newValue } : temp
+      ) || []
+    }));
+  };
+
+  const handleTemperatureSubtitleChange = (temperatureId, newSubtitle) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp => 
+        temp.id === temperatureId ? { ...temp, subtitle: newSubtitle } : temp
+      ) || []
+    }));
+  };
+
+  const handleTemperatureDescChange = (temperatureId, newDesc) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp => 
+        temp.id === temperatureId ? { ...temp, desc: newDesc } : temp
+      ) || []
+    }));
+  };
+
+  const handleDeleteTemperature = (temperatureId) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.filter(temp => temp.id !== temperatureId) || []
+    }));
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+
+    if (active.id !== over.id) {
+      setLocalAgent(prev => {
+        const oldIndex = prev.temperature?.findIndex(temp => temp.id === active.id) || 0;
+        const newIndex = prev.temperature?.findIndex(temp => temp.id === over.id) || 0;
+        
+        return {
+          ...prev,
+          temperature: arrayMove(prev.temperature || [], oldIndex, newIndex)
+        };
+      });
+    }
+  };
 
   const handleSelectLanguage = (selectedLanguage) => {
     setlanguage(selectedLanguage);
@@ -244,575 +408,17 @@ const NewAgentComponent = ({
       aiModel: selectedModel,
     }));
   };
-  const { agentId, chatId } = useParams();
-
-  const [isPaused, setIsPaused] = useState(false);
-
-  const isPausedRef = useRef(false);
-
-  useEffect(() => {
-    isPausedRef.current = isPaused;
-  }, [isPaused]);
-
-  const [autoClear, setAutoClear] = useState(false);
-  const [searchInWeb, setSearchInWeb] = useState(false);
-  const [showReply, setShowReply] = useState({});
-  const [tokenInput, setTokenInput] = useState(0);
-  const [tokenOutput, setTokenOutput] = useState(0);
-  const [timeToFinishResponse, setTimeToFinishResponse] = useState(0);
-  const [finishedResponseBot, setFinishedResponseBot] = useState(false);
-  const [showInfoMessage, setShowInfoMessage] = useState(false);
-
-  const readerMessageRef = useRef(null);
-
-  const handleSendMessage = async ({
-    text = false,
-    type,
-    timestamp,
-    agentName,
-    agentId,
-    record,
-    isRAG,
-    file,
-    newChat,
-  }) => {
-    if (readerMessageRef.current) {
-      readerMessageRef.current.cancel();
-      readerMessageRef.current = null;
-    }
-
-    if (agentName == "" || agentName == undefined) {
-      setPendingMessage({
-        text,
-        type,
-        timestamp,
-        agentId,
-        record,
-        isRAG,
-        file,
-        newChat,
-      });
-      setShowCorporativeModal(true);
-      setCorporativeTitle(t("itIsNecessarySelectAgent"));
-      setCorporativeMessage(t("selectAgentToEnableMessage"));
-      return;
-    }
-    try {
-      setShowReply({});
-      setIsLoadBot(true);
-      setFinishedResponseBot(false);
-
-      if (autoClear && type !== "fn") {
-        setMessages([]);
-      }
-
-
-      if (type !== "fn" && (text || showReply?.timestamp || record)) {
-        setMessages((prevMessages) => {
-          const newMessages = [
-            ...prevMessages,
-            {
-              text: text || "",
-              type: type || "me",
-              agent: agentName,
-              fileName: file?.name,
-              fileType: file?.type,
-              ...(timestamp && { timestamp: timestamp }),
-              ...(isRAG && { isRAG: isRAG }),
-              ...(showReply.timestamp && { replyId: showReply }),
-              ...(record && { isRecord: record }),
-            },
-          ];
-
-          return newMessages;
-        });
-
-        setInputValue("");
-      }
-
-      const userStorage = localStorage.getItem("user");
-
-      const userJson = JSON.parse(userStorage);
-      const token = userJson.accessToken;
-      const new_id = uuidv4();
-      let selectedChat;
-
-      if (!chatId) selectedChat = `agentConfiguration${selectedAgent._id}`;
-      else selectedChat = chatId;
-
-      let threadId = null;
-      let docId = null;
-      let appId = null;
-      let scrapId = null;
-
-      if (newChat) {
-      } else {
-        const lastMessage = messages[messages.length - 1];
-        threadId = lastMessage?.threadId || null;
-        docId = lastMessage?.docId || null;
-        appId = lastMessage?.appId || null;
-        scrapId = lastMessage?.scrapId || null;
-      }
-
-      const startTime = Date.now();
-      await fetch(
-        `${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            text: text,
-            file: file,
-            ...(timestamp && { timestamp: timestamp }),
-            ...(type && { type: type }),
-            ...(record && { record: record }),
-            ...(isRAG && { isRAG: isRAG }),
-            ...(showReply.timestamp && { replyId: showReply }),
-            typeChat: "agentConfiguration",
-          }),
-          headers: {
-            "Content-Type": "application/octet-stream",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      ).then((response) => {
-        if (response.ok) {
-          readerMessageRef.current = response.body.getReader();
-
-          const decoder = new TextDecoder();
-          let accumulatedChunks = "";
-          let accumulatedText = "";
-
-          const insertMessage = ({
-            text,
-            timestamp,
-            threadId,
-            docId,
-            appId,
-            scrapId,
-            replyId,
-            isRecord,
-            isGraph,
-            isApi,
-            isAction,
-            isTable,
-            isAutomate,
-            isAsset,
-            isImage,
-            isAudio,
-            isOnline,
-            isViewer,
-          }) => {
-            setMessages((prevMessages) => {
-              const newMessages = [...prevMessages];
-
-              if (
-                appId ||
-                docId ||
-                isRAG ||
-                isAction ||
-                isTable ||
-                isAutomate ||
-                isAsset ||
-                isImage ||
-                isAudio ||
-                isOnline ||
-                isGraph ||
-                isApi ||
-                isViewer
-              ) {
-                accumulatedText = text;
-              } else {
-                accumulatedText += text;
-              }
-
-              if (
-                newMessages.length > 0 &&
-                newMessages[newMessages.length - 1].type === "bot"
-              ) {
-                newMessages[newMessages.length - 1].text = accumulatedText;
-                isRecord &&
-                  (newMessages[newMessages.length - 1].isRecord = isRecord);
-                isGraph &&
-                  (newMessages[newMessages.length - 1].isGraph = isGraph);
-                isApi && (newMessages[newMessages.length - 1].isApi = isApi);
-                isAction &&
-                  (newMessages[newMessages.length - 1].isAction = isAction);
-                isTable &&
-                  (newMessages[newMessages.length - 1].isTable = isTable);
-                isAutomate &&
-                  (newMessages[newMessages.length - 1].isAutomate = isAutomate);
-                isAsset &&
-                  (newMessages[newMessages.length - 1].isAsset = isAsset);
-                isImage &&
-                  (newMessages[newMessages.length - 1].isImage = isImage);
-                isAudio &&
-                  (newMessages[newMessages.length - 1].isAudio = isAudio);
-                isOnline &&
-                  (newMessages[newMessages.length - 1].isOnline = isOnline);
-                isViewer &&
-                  (newMessages[newMessages.length - 1].isViewer = isViewer);
-                isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
-                threadId &&
-                  (newMessages[newMessages.length - 1].threadId = threadId);
-                replyId &&
-                  (newMessages[newMessages.length - 1].replyId = replyId);
-                docId && (newMessages[newMessages.length - 1].docId = docId);
-                appId && (newMessages[newMessages.length - 1].appId = appId);
-                scrapId &&
-                  (newMessages[newMessages.length - 1].scrapId = scrapId);
-              } else {
-                newMessages.push({
-                  text: accumulatedText,
-                  type: "bot",
-                  ...(timestamp && { timestamp: timestamp }),
-                  ...(isRecord && { isAudio: isRecord }),
-                  ...(isGraph && { isGraph: isGraph }),
-                  ...(isApi && { isApi: isApi }),
-                  ...(isAction && { isAction: isAction }),
-                  ...(isTable && { isTable: isTable }),
-                  ...(isAutomate && { isAutomate: isAutomate }),
-                  ...(isAsset && { isAsset: isAsset }),
-                  ...(isImage && { isImage: isImage }),
-                  ...(isAudio && { isAudio: isAudio }),
-                  ...(isOnline && { isOnline: isOnline }),
-                  ...(isViewer && { isViewer: isViewer }),
-                  ...(isRAG && { isRAG: isRAG }),
-                  ...(threadId && { threadId: threadId }),
-                  ...(docId && { docId: docId }),
-                  ...(appId && { appId: appId }),
-                  ...(scrapId && { scrapId: scrapId }),
-                  ...(replyId && { replyId: replyId }),
-                });
-              }
-              return newMessages;
-            });
-          };
-
-          const processStream = async () => {
-            while (true) {
-              if (isPausedRef.current) {
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                continue;
-              }
-
-              const { done, value } = await readerMessageRef.current.read();
-              if (done) {
-                setFinishedResponseBot(true);
-                setIsLoadBot(false);
-                dispatch(fetchByMenu({ query: searchTermState }));
-                dispatch(getAgents({ token }));
-                break;
-              }
-
-              const chunk = decoder.decode(value, { stream: true });
-
-              accumulatedChunks += chunk;
-
-              let lines = accumulatedChunks.split("\n");
-              accumulatedChunks = lines.pop();
-
-              for (const line of lines) {
-                if (line.trim()) {
-                  try {
-                    const chunk = JSON.parse(line);
-                    const {
-                      text,
-                      type,
-                      threadId,
-                      docId,
-                      appId,
-                      streamId,
-                      timestamp,
-                    } = chunk.data;
-                    setTokenOutput(
-                      (prev) =>
-                        Number(prev || 0) + Number(chunk?.data?.output.token)
-                    );
-
-       
-                    setShowInfoMessage(true);
-
-                    const firstBackendResponseTime = Date.now();
-                    const timeDiffMs = firstBackendResponseTime - startTime;
-
-                    setTimeToFinishResponse(timeDiffMs);
-
-                    if (type === "graph") {
-                      let mermaidCode = "";
-
-                      const corporateColors = {
-                        primary: "green",
-                        secondary: "teal",
-                        accent: "darkgreen",
-                        light: "lightgreen",
-                        dark: "darkgreen",
-                        neutral: "grey",
-                      };
-
-                      switch (text.style) {
-                        case "pie":
-                          mermaidCode = `pie
-                                  title "${text.data.title || "Distribución"}"
-                                  ${text.data.slices
-                                    .map(
-                                      (slice) =>
-                                        `"${slice.label}" : ${slice.value}`
-                                    )
-                                    .join("\n")}`;
-                          break;
-
-                        case "bar":
-                          mermaidCode = `xychart-beta
-                                  title "${text.data.title || "Valores"}"
-                                  x-axis [${text.data.bars.map((bar) => `"${bar.label}"`).join(", ")}]
-                                  y-axis "Valores" 0 --> ${Math.max(...text.data.bars.map((bar) => bar.value))}
-                                  bar [${text.data.bars.map((bar) => bar.value).join(", ")}]`;
-                          break;
-
-                        case "flow":
-                          mermaidCode = `flowchart TD
-                                  ${text.data.nodes
-                                    .map(
-                                      (node) => `${node.id}["${node.label}"]`
-                                    )
-                                    .join("\n")}
-                                  ${text.data.edges
-                                    .map(
-                                      (edge) => `${edge.from} --> ${edge.to}`
-                                    )
-                                    .join("\n")}`;
-                          break;
-
-                        case "sequence":
-                          mermaidCode = `sequenceDiagram
-                                  participant A as "${text.data.participants[0]}"
-                                  participant B as "${text.data.participants[1]}"
-                                  ${text.data.messages
-                                    .map(
-                                      (msg) =>
-                                        `${msg.from}->>+${msg.to}: ${msg.text}`
-                                    )
-                                    .join("\n")}`;
-                          break;
-
-                        default:
-                          mermaidCode = `pie
-                                  title "Sin datos"
-                                  "Sin datos" : 100`;
-                      }
-
-                      const graphId = `mermaid-${Date.now()}`;
-
-                      try {
-                        const { svg } = await mermaid.render(
-                          graphId,
-                          mermaidCode
-                        );
-
-                        insertMessage({
-                          text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
-                          isGraph: true,
-                          threadId,
-                          timestamp,
-                        });
-                      } catch (mermaidError) {
-                        console.error(
-                          "Error renderizando gráfico:",
-                          mermaidError
-                        );
-                        insertMessage({
-                          text: `Error en el gráfico`,
-                          threadId,
-                          timestamp,
-                        });
-                      }
-                    } else if (type == "table") {
-                      insertMessage({
-                        text,
-                        isTable: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type === "automate") {
-                      insertMessage({
-                        text,
-                        isAutomate: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type === "api") {
-                      insertMessage({
-                        text,
-                        isApi: true,
-                        threadId,
-                        timestamp,
-                        url: text.url,
-                      });
-                    } else if (type == "voice") {
-                      insertMessage({
-                        text,
-                        isVoice: true,
-                        threadId,
-                        timestamp,
-                      });
-                      const texto = new SpeechSynthesisUtterance(text);
-                      texto.lang = "es-ES";
-                      window.speechSynthesis.speak(texto);
-                    } else if (type == "action") {
-                      insertMessage({
-                        text,
-                        isAction: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type == "pause") {
-                      setMessages((prevMessages) => {
-                        const newMessages = [...prevMessages];
-                        newMessages.push({
-                          text: "parar el mensaje",
-                          type: "pause",
-                        });
-                        return newMessages;
-                      });
-                    } else if (type == "image") {
-                      insertMessage({
-                        text,
-                        isImage: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type == "audio") {
-                      insertMessage({
-                        text,
-                        isAudio: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type == "online") {
-                      insertMessage({
-                        text,
-                        isOnline: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type == "asset") {
-                      insertMessage({
-                        text,
-                        isAsset: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type == "viewer") {
-                      insertMessage({
-                        text,
-                        isViewer: true,
-                        threadId,
-                        timestamp,
-                      });
-                    } else if (type == "doc") {
-                      let html = "";
-                      if (text.status == 200) {
-                        html = text.html;
-                        text.isAutomate = false;
-                      } else if (text.status == 201) {
-                        const updateMessages = messages
-                          .map((message) => {
-                            if (message.timestamp !== text.timestamp) {
-                              return message;
-                            }
-                          })
-                          .filter(Boolean);
-                        setMessages(updateMessages);
-                      } else if (text.status == 202) {
-                        const updateMessages = messages
-                          .map((message) => {
-                            if (message.timestamp !== text.timestamp) {
-                              return message;
-                            }
-                          })
-                          .filter(Boolean);
-                        setMessages(updateMessages);
-                      }
-
-                      insertMessage({ text, docId: text.id, timestamp });
-                    } else if (type == "app") {
-                      insertMessage({ text, appId, timestamp });
-                    } else if (type == "fn") {
-                      if (text && text.status == 500) {
-                        const updateMessages = messages
-                          .map((message) => {
-                            if (message.timestamp === text.timestamp) {
-                              return {
-                                ...message,
-                                text: {
-                                  ...message.text,
-                                  status: 500,
-                                },
-                              };
-                            }
-                            return message;
-                          })
-                          .filter(Boolean);
-                        setMessages(updateMessages);
-                      } else if (text && text.status == 201) {
-                        const updateMessages = messages
-                          .map((message) => {
-                            if (message.timestamp !== text.timestamp) {
-                              return message;
-                            }
-                          })
-                          .filter(Boolean);
-                        setMessages(updateMessages);
-                      } else if (text && text.status == 202) {
-                        const updateMessages = messages
-                          .map((message) => {
-                            if (message.timestamp !== text.timestamp) {
-                              return message;
-                            }
-                          })
-                          .filter(Boolean);
-                        setMessages(updateMessages);
-                      }
-                    } else if (type == "scraping") {
-                      insertMessage({ text, scrapId, timestamp });
-                    } else {
-                      insertMessage({
-                        text,
-                        threadId,
-                        docId,
-                        appId,
-                        timestamp,
-                      });
-                    }
-                  } catch (error) {
-                    console.error("Failed to parse JSON:", error);
-                  }
-                }
-              }
-            }
-          };
-
-          processStream()
-            .then(() => {})
-            .catch(console.error);
-        }
-      });
-    } catch (error) {
-      console.error("Error sending message:", error);
-      setIsLoadBot(false);
-    }
-  };
-
-  const handleChat = (action) => {
-    handleSendMessage({
-      text: action.text,
-      agentName: localAgent?.name,
-      agentId: localAgent?._id,
-      file: action.file,
-    });
-  };
 
   const navigate = useNavigate();
+  const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
+  useEffect(() => {
+    console.log('agentId desde el nuevo agente',id)
+    if (!canCreateTables && id) {
+      console.log('no puedes crear bots',id)
+      navigate('/admin/chat');
+      localStorage.setItem("lastPath", `/admin/chat`);
+    }
+  }, [canCreateTables,id]);
 
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
@@ -877,7 +483,7 @@ const NewAgentComponent = ({
           getImagesAgents({ agentIds: localAgentId })
         );
 
-        const agentImage = responseImage.payload.images[0].image;
+        const agentImage = responseImage?.payload?.images?.[0]?.image;
 
         if (agentImage) {
           setLocalAgent((prevData) => ({
@@ -1142,6 +748,7 @@ const NewAgentComponent = ({
       title: "",
       entries: [
         {
+          id:`id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           question: "",
           responses: [""],
         },
@@ -1640,118 +1247,58 @@ const NewAgentComponent = ({
             />
             <Title value={t("temperature")} id={"temperature"} />
             <div className={styles.newAgentSection}>
-              <SliderRangeControlWithoutButtons
-                subtitle={t("tone")}
-                desc={t("toneDesc")}
-                fieldName="tone"
-                value={localAgent.tone}
-                onChange={handleChange}
-                leftButtonText={t("moreCasual")}
-                rightButtonText={t("moreFormal")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("answer")}
-                desc={t("answerDesc")}
-                fieldName="answer"
-                value={localAgent.answer}
-                onChange={handleChange}
-                leftButtonText={t("resume")}
-                rightButtonText={t("detail")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("ageOfInterlocutor")}
-                desc={t("ageOfInterlocutorDesc")}
-                fieldName="ageOfInterlocutor"
-                value={localAgent.ageOfInterlocutor}
-                onChange={handleChange}
-                leftButtonText={t("younger")}
-                rightButtonText={t("moreAdult")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("availability")}
-                desc={t("availabilityDesc")}
-                fieldName="availability"
-                value={localAgent.availability}
-                onChange={handleChange}
-                leftButtonText={t("lessAvailable")}
-                rightButtonText={t("moreAvailable")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("useOfEmojis")}
-                desc={t("useOfEmojisDesc")}
-                fieldName="useOfEmojis"
-                value={localAgent.useOfEmojis}
-                onChange={handleChange}
-                leftButtonText={t("noEmojis")}
-                rightButtonText={t("withEmojis")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("inclusiveLanguage")}
-                desc={t("inclusiveLanguageDesc")}
-                fieldName="inclusiveLanguage"
-                value={localAgent.inclusiveLanguage}
-                onChange={handleChange}
-                leftButtonText={t("lessInclusive")}
-                rightButtonText={t("moreInclusive")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("formality")}
-                desc={t("formalityDesc")}
-                fieldName="formality"
-                value={localAgent.formality}
-                onChange={handleChange}
-                leftButtonText={t("informal")}
-                rightButtonText={t("formal")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("presicion")}
-                desc={t("presicionDesc")}
-                fieldName="presicion"
-                value={localAgent.presicion}
-                onChange={handleChange}
-                leftButtonText={t("General")}
-                rightButtonText={t("accurate")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("coherence")}
-                desc={t("coherenceDesc")}
-                fieldName="coherence"
-                value={localAgent.coherence}
-                onChange={handleChange}
-                leftButtonText={t("relaxed")}
-                rightButtonText={t("veryCoherent")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
-              <SliderRangeControlWithoutButtons
-                subtitle={t("emotionalLanguage")}
-                desc={t("emotionalLanguageDesc")}
-                fieldName="emotionalLanguage"
-                value={localAgent.emotionalLanguage}
-                onChange={handleChange}
-                leftButtonText={t("Neutral")}
-                rightButtonText={t("emotional")}
-                LeftIcon={MoreCasualGreenIcon}
-                RightIcon={MoreFormalGreenIcon}
-              />
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={localAgent.temperature?.map(temp => temp.id) || []}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {/* Temperaturas dinámicas */}
+                  {localAgent.temperature?.map((temp, index) => (
+                    <div key={temp.id} className={styles.temperatureItem}>
+                                             <SliderRangeControlWithoutButtons
+                           subtitle={temp.subtitle}
+                           desc={temp.desc}
+                           fieldName={temp.name}
+                           value={temp.value}
+                           onChange={(changeData) => handleTemperatureChange(temp.id, changeData.newValue)}
+                           leftButtonText={temp.leftButtonText}
+                           rightButtonText={temp.rightButtonText}
+                           LeftIcon={MoreCasualGreenIcon}
+                           RightIcon={MoreFormalGreenIcon}
+                           min={temp.min}
+                           max={temp.max}
+                           index={index}
+                           id={temp.id}
+                           deleteTemperature={() => handleDeleteTemperature(temp.id)}
+                           onSubtitleChange={(newSubtitle) => handleTemperatureSubtitleChange(temp.id, newSubtitle)}
+                           onDescChange={(newDesc) => handleTemperatureDescChange(temp.id, newDesc)}
+                         />
+                    {/* <Button 
+                      type="danger" 
+                      action={() => handleDeleteTemperature(temp.id)}
+                      headerStyle={{marginLeft: "10px", padding: "5px 10px"}}
+                      rounded={true}
+                    >
+                      ×
+                    </Button> */}
+                  </div>
+              ))}
+              
+                  <Button 
+                    type="white" 
+                    action={handleAddTemperature}
+                    headerStyle={{marginRight:"auto",width:"fit-content"}} 
+                    rounded={true}
+                  >
+                    {t('addTemperature')}
+                  </Button>
+                </SortableContext>
+              </DndContext>
             </div>
-
             <ScheduledResponses
               setUserData={setLocalAgent}
               userData={localAgent}
@@ -1790,25 +1337,7 @@ const NewAgentComponent = ({
           </HeaderCard>
 
           <div className={styles.chatSection}>
-            <ChatBody
-              handleChat={handleChat}
-              messages={messages}
-              inputValue={inputValue}
-              setInputValue={setInputValue}
-              isTokenValid={isTokenValid}
-              isAgentPopup={true}
-              userData={localAgent}
-              isAgentModal={true}
-              setShowInfoMessage={() => {}}
-              parseText={parseText}
-              filePayload={filePayload}
-              setFilePayload={setFilePayload}
-              agentId={selectedAgent._id}
-              chatId={`agentConfiguration${selectedAgent._id}`}
-              setIsPaused={setIsPaused}
-              setTokenInput={setTokenInput}
-              setItemsSelected={setItemsSelected}
-            />
+          <ChatView typeChat={'agentConfiguration'} />
           </div>
         </ModalBlackBgTemplate>
       )}

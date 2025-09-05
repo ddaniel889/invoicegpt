@@ -8,6 +8,17 @@ import Button from "../Button/Button";
 import NewTag from "../NewTag/NewTag";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
+import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+// import { ReactComponent as IconTables } from "../HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
+import { ReactComponent as AcceptedIcon } from "../../assets/acceptedIcon.svg";
+import { ReactComponent as StripePaidIcon } from "../../assets/stripePaidIcon.svg";
+import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
+import optionDots from "../../assets/optionDots.svg";
+
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { getOneContact } from "../../../../actions/contacts";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,7 +36,7 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
-
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import VariableModal from "../VariableModal/VariableModal";
 import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
@@ -34,8 +45,16 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo, updateTableData, createVariableTableData } from "../../../../actions/user";
+import { createTable, createTableData, createVariable,
+   getTableDataById, getTableDataFiltered, getTables,
+    getVariable, refreshTableInfo, updateTableData,
+     createVariableTableData, deleteRowTable, updateVariableTableData } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import { setContactTableId } from "../../../../slices/contactsSlices";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import NewAsset from "../NewAsset/NewAsset";
+
 
 const LabelCommponent = ({ textHeader, children }) => {
   return (
@@ -62,7 +81,8 @@ const CheckedInput = ({
   value,
   valueChecked,
   valueCheckedName,
-  titleH5
+  titleH5,
+  showEditButton
 }) => {
   const { t } = useTranslation("Assets");
   const [isChecked, setIsChecked] = useState(valueChecked);
@@ -95,11 +115,14 @@ const CheckedInput = ({
     }, 100);
   };
   return (
-    <div className={`${styles.CheckedInput} ${titleH5 && styles.titleH5}`}>
-      {titleH5 && title && <h5>{title}</h5>}
+    <div className={`${styles.CheckedInput}`}>
+      {titleH5 && title && <h5 className={styles.titleH5}>{title}</h5>}
       { title && !titleH5 && <p>{title}</p>}
+      <div className={styles.checkboxAndInputContainer}>
       <div className={styles.checkboxContainer}>
-        <input
+       {
+        showEditButton && (
+          <input className={styles.checkbox}
           type="checkbox"
           checked={isChecked}
           onChange={() => {
@@ -107,17 +130,19 @@ const CheckedInput = ({
             setIsChecked((prev) => !prev);
           }}
         />
+        )
+       }
         <span>{text}</span>
       </div>
 
       {isChecked && (
         <div className={styles.inputDefaultProvider}> 
-       { !value && <div className={styles.searchIconContainer}>
+       { !value && type === "supplier" && <div className={styles.searchIconContainer}>
           <Lupa />
           </div>}
         <input
           type="text"
-          placeholder={inputPlaceholder || t("enterAValue")}
+          placeholder={inputPlaceholder || t("0.0")}
           onFocus={() => setIsFocused(true)}
           onBlur={handleBlur}
           value={value}
@@ -125,6 +150,7 @@ const CheckedInput = ({
         />
         </div>
       )}
+      </div>
       {type === "supplier" && isFocused && value && (
         <ContactsPopup
           ref={contactsRef}
@@ -174,7 +200,10 @@ const NewProduct = ({
   setShowDeleteTableModalParameterPopup,
   setCurrentParameter,
   reloadVariable,
-  setReloadVariable
+  setReloadVariable,
+  father,
+  canCreateTables = true,
+  canDeleteTables = false,
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -201,17 +230,193 @@ const NewProduct = ({
   const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
   const [focused2, setFocused2] = useState(false)
-  const [showLocation, setShowLocation] = useState(false)
   const contactsRef = useRef(null);
   const contactsRef2 = useRef(null);
   const [deleteCategory, setDeleteCategory] = useState(false)
-  const { tableView } = useSelector(state => state.user)
+  const { tableView, typeOfAsset } = useSelector(state => state.user)
   const assetRef = useRef(null)
   const financialRef = useRef(null)
+  const productsOrServicesRelatedRef = useRef(null)
+  const documentsAssociatedRef = useRef(null)
   const complementaryRef = useRef(null)
   const parameterAssetRef = useRef(null)
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
   const [parametersGlobals, setParametersGlobals] = useState([])
+  const [dropdownTable, setDropdownTable] = useState(null)
+  const [tableSelected, setTableSelected] = useState([])
+  const [searchTerm2, setSearchTerm2] = useState("")
+  const [searchTerm3, setSearchTerm3] = useState("")
+  const [searchTerm4, setSearchTerm4] = useState("")
+  const [productsOrServicesRelatedHeaderShow, setProductsOrServicesRelatedHeaderShow] = useState(false)
+  const searchTermRef2 = useRef(null)
+  const searchTermRef3 = useRef(null)
+  const searchTermRef4 = useRef(null)
+  const searchTermRef = useRef(null)
+  const dynamicTableRef2 = useRef(null)
+  const inputCheckboxRef = useRef(null)
+  const popupButtonRef = useRef([]);
+  const contactsOfProductsOrServicesRelatedRef = useRef(null)
+  const [showContactPopupProductsOrServicesRelated, setShowContactPopupProductsOrServicesRelated] = useState(false)
+  const [productsOrServicesRelatedTable, setProductsOrServicesRelatedTable] = useState([])
+  const [productsOrServicesRelatedTableBackup, setProductsOrServicesRelatedTableBackup] = useState([])
+  const [showVariableListModal, setShowVariableListModal] = useState(false)
+  const [showVariableModal2, setShowVariableModal2] = useState(false)
+  const [selectedVariable, setSelectedVariable] = useState(null)
+  const [searchTerm1, setSearchTerm1] = useState("")
+  const searchTermRef1 = useRef(null)
+  const [showNewAssetProductsOrServicesRelated, setShowNewAssetProductsOrServicesRelated] = useState(false)
+  const [showDeleteAsset, setShowDeleteAsset] = useState(false)
+  const [currentLocalParameter, setCurrentLocalParameter] = useState(null)
+  const [initialParameterType, setInitialParameterType] = useState(null)
+  const customTableDataMap = Object.keys(tableDataMap).map(table => {
+    let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
+   return {
+    name: tableFiltered[0]?.name, 
+    id: tableFiltered[0]?.tableId,
+    type: tableFiltered[0]?.type
+  }
+  })
+
+  const updateParameter = async (parameter, tableId) => {
+
+
+    await dispatch(updateVariableTableData({tableId: userData.tableId,
+      mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+       data: {editParameter: {name: parameter.name, id: parameter.id, parameter: parameter}}}))
+     await dispatch(getTableDataFiltered({tableId: userData.tableId}))
+    //  setReloadVariable(true)
+      if(parameter.name === "locations"){
+
+        let newInfoBill = parameter.infoBill.map(detail => ({ ...detail, id_: detail.id }))
+        await dispatch(createVariable({
+          variableData: {
+            locations: newInfoBill,
+            type: "location",
+            category: "location",
+            title: "location",
+          },
+        }))
+        await dispatch(getVariable({ type: "location" }));
+      }
+
+  }
+
+  useEffect(() => {
+    if(currentLocalParameter){
+      setInitialParameterType(currentLocalParameter?.type)
+    }
+  }, [currentLocalParameter])
+
+  useEffect(() => {
+
+    if(productsOrServicesRelatedTableBackup?.length < productsOrServicesRelatedTable?.length){
+      setProductsOrServicesRelatedTableBackup(productsOrServicesRelatedTable)
+    }
+    if(productsOrServicesRelatedTableBackup.length > 0){
+        setProductsOrServicesRelatedTable(productsOrServicesRelatedTableBackup.filter(asset => asset.name.toLowerCase().includes(searchTerm2.toLowerCase())))
+      }
+  }, [searchTerm2])
+
+
+  useEffect(() => {
+   setSearchTerm1(t(selectedVariable?.typeOfAsset?.title))
+  }, [selectedVariable])
+
+
+  const updateTypeOfAssetVariables = async (allVariables) => {
+  
+    const newVariables = allVariables.map(variable => ({
+      title: variable.title,
+      _id: variable._id,
+      type: variable.type,
+      category: variable.category,
+      description: variable.description
+    }))
+
+    await dispatch( 
+      createVariable({
+        variableData: {
+          category: "typeOfAsset",
+          title: "typeOfAsset",
+          type: "typeOfAsset",
+          typesOfAssets: newVariables,
+
+        },
+      })
+    );
+    await dispatch(getVariable({ type: "typeOfAsset" }));
+    }
+
+  const handleContactPopupClickProductsOrServicesRelated = (asset) => {
+    const isAssetAlreadyInTable = productsOrServicesRelatedTable.find(arrayAsset => arrayAsset._id === asset._id)
+    if(isAssetAlreadyInTable){
+      return
+    }else{
+      let newAsset = asset
+      if(selectedVariable?.typeOfAsset?.title){
+        newAsset = {
+          ...newAsset,
+          typeOfAsset: selectedVariable?.typeOfAsset?.title
+        }
+      }
+      setProductsOrServicesRelatedTable([...productsOrServicesRelatedTable, newAsset])
+    }
+  }
+
+  const handleDeleteProductsOrServicesRelated = (id) => {
+    const newProductsOrServicesRelatedTable = productsOrServicesRelatedTable.filter(asset => asset._id !== id)
+    setProductsOrServicesRelatedTable(newProductsOrServicesRelatedTable)
+    setUserData((prev) => ({
+      ...prev,
+      productsOrServicesRelated: newProductsOrServicesRelatedTable
+    }))
+
+
+  }
+
+  const handleEditProductsOrServicesRelated = (row) => {
+    dispatch(setAsset(row));
+    dispatch(setFatherNewAsset("tables"));
+    dispatch(setContactTableId(row.tableId));
+    navigate(`/admin/assets/${row._id}`, {
+      state: { backgroundLocation: location },
+    });
+  }
+
+
+
+  const handleOptionClickTable = (option) => {
+    if(tableSelected.find(tab => tab.id === option.id)){
+      setTableSelected(tableSelected.filter(tab => tab.id !== option.id))
+      setUserData((prev) => ({
+        ...prev,
+        tablesSelected: tableSelected.filter(tab => tab.id !== option.id)
+      }))
+    }else{
+      setTableSelected([...tableSelected, option])
+      setUserData((prev) => ({
+        ...prev,
+        tablesSelected: [...tableSelected, option]
+      }))
+    }
+  }
+
+  const typeIcons = {
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    contacts: <IconContact />,
+    blank: <IconTables />,
+    folder:<IconFolder />,
+  };
+
+  const handleDeleteTable = (id) => {
+    setTableSelected(tableSelected.filter(tab => tab.id !== id))
+    setUserData((prev) => ({
+      ...prev,
+      tablesSelected: tableSelected.filter(tab => tab.id !== id)
+    }))
+  } 
+
 
 
   const handleAssetInsumoClick = (asset) => {
@@ -300,6 +505,12 @@ const NewProduct = ({
     substitute: [],
   });
 
+    useEffect(() => {
+    if(userData?.tablesSelected?.length > 0 && tableSelected?.length === 0){
+      setTableSelected(userData?.tablesSelected)
+    }
+  }, [userData])
+
   const [image, setImage] = useState({});
 
   const tableHeaders = [
@@ -316,7 +527,7 @@ const NewProduct = ({
   ];
 
   useEffect(() => {
-    if (!asset && assetId) {
+    if (!asset && assetId && father !== "productsOrServicesRelated") {
 
       const fn = async () => {
         let response
@@ -404,6 +615,11 @@ const NewProduct = ({
   });
 
   useEffect(() => {
+    if(!fatherNewAsset) dispatch(setFatherNewAsset('tables'))
+  }, [showNewAssetProductsOrServicesRelated])
+
+
+  useEffect(() => {
     const handleEditAll = (value) => {
       setInputsEditing((prevState) => {
         const updatedState = {};
@@ -444,13 +660,13 @@ const NewProduct = ({
                       : `/admin/tables`;
 
   const handleCloseNewClient = () => {
-
     if (setNewAsset || setShowNewClient || setShowNewAsset) {
       setIsAnimating(true);
       setTimeout(() => {
         setNewAsset && setNewAsset(false);
         setShowNewClient && setShowNewClient(false);
         setShowNewAsset && setShowNewAsset(false)
+        setShowNewAssetProductsOrServicesRelated && setShowNewAssetProductsOrServicesRelated(false)
         dispatch(setFatherNewAsset(""));
         dispatch(setAsset(""));
         setIsAnimating(false);
@@ -458,6 +674,7 @@ const NewProduct = ({
     }
 
     else if (goTo) {
+      setShowNewAssetProductsOrServicesRelated && setShowNewAssetProductsOrServicesRelated(false)
       setIsAnimating(true);
       setTimeout(() => {
         navigate(goTo);
@@ -525,12 +742,13 @@ const NewProduct = ({
   const [retention, setRetention] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState(false);
   const [editingLocation, setEditingLocation] = useState(false);
-
+  const [searchTerm, setSearchTerm] = useState("");
   const handleTaxQuantityChange = (newTaxQuantity) => {
     setUserData((prev) => ({ ...prev, taxQuantity: newTaxQuantity }));
   };
-  const handleDiscountQuantityChange = (newDiscountQuantity) => {
-    setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
+  const handleDiscountQuantityChange = (newDiscountQuantity, typeVariable) => {
+    if(typeVariable === "retention") setUserData((prev) => ({ ...prev, retentionQuantity: newDiscountQuantity }));
+    else setUserData((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity }));
   };
   const handleCheckedInputs = (field, value) => {
     setUserData((prev) => ({ ...prev, [field]: value }));
@@ -540,6 +758,13 @@ const NewProduct = ({
     setImage({ [key]: value });
     setUserData((prev) => ({ ...prev, [key]: value }));
   };
+
+
+  useEffect(() => {
+    if(userData?.productsOrServicesRelated?.length > 0 && productsOrServicesRelatedTable?.length == 0){
+      setProductsOrServicesRelatedTable(userData.productsOrServicesRelated)
+    } 
+  }, [userData.productsOrServicesRelated])
 
   const headerTable = [
     {
@@ -595,7 +820,6 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-
     if (isGlobalTables) {
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
@@ -606,8 +830,11 @@ const NewProduct = ({
           id: userData?._id,
           assetData: userData,
         });
-      } else {
+        await dispatch(updateTableData({ tableId: userData.tableId,data: userData }));
+        await dispatch(getTableDataFiltered({ tableId: userData.tableId }));
 
+
+      } else {
         const fn = async () => {
           let filteredTable
           const res = await dispatch(getTables())
@@ -651,7 +878,6 @@ const NewProduct = ({
               }
             }
           }
-
           await dispatch(
             createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type: 'assets' })
           ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
@@ -668,17 +894,25 @@ const NewProduct = ({
     handleCloseNewClient();
   };
   const handleDelete = async () => {
-    try {
-      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap();
-      fn();
-      handleCloseNewClient();
-    } catch (error) {
-      console.error("Error eliminando assets:", error);
-    }
+    setShowDeleteAsset(true)
   };
   const [mockDocs, setMockDocs] = useState([
 
   ]);
+
+  const handleDeleteAsset = async () => {
+
+    setShowDeleteAsset(false)
+    try {
+      await dispatch(deleteRowTable({ tableId: userData.tableId, rowId: userData._id }))
+         await dispatch(getTableDataFiltered({
+          tableId: userData.tableId,
+        }));
+      handleCloseNewClient();
+    } catch (error) {
+      console.error("Error eliminando assets:", error);
+    }
+  }
 
   useCloseOnEsc(handleCloseNewClient);
   const searchDocsByAsset = async () => {
@@ -824,6 +1058,339 @@ const NewProduct = ({
       </tr>
     );
   };
+
+
+  const renderRowproductsOrServicesRelated = (row, index) => {
+    const isEditing = selectedInsumo === row.id;
+
+
+
+    return (
+      <tr key={row.id} className={styles.productsOrServicesRelatedContainer}>
+        <td className={styles.productsOrServicesRelatedFirstRow}>
+          <div className={styles.infoInsumo}>
+            <img src={row.img || iconImageDefaultProdOrServ} alt="" />
+            <div>
+              {isEditing ? (
+                <>
+                  <input
+                    type="text"
+                    value={row.name}
+                    onChange={(e) => handleChangeInsumo(row.id, "name", e.target.value)}
+                    placeholder={t("article")}
+                  />
+                  <input
+                    type="text"
+                    value={row.description}
+                    onChange={(e) => handleChangeInsumo(row.id, "description", e.target.value)}
+                    placeholder={t("description")}
+                  />
+                </>
+              ) : (
+                <>
+                  <p>{row.name || t("article")}</p>
+                  <span>{row.description || t("description")}</span>
+                </>
+              )}
+            </div>
+          </div>
+        </td>
+        <td>
+          {isEditing ? (
+            <input
+              type="text"
+              value={row.typeOfAsset}
+              onChange={(e) => handleChangeInsumo(row.id, "typeOfAsset", e.target.value)}
+            />
+          ) : (
+            t(row.typeOfAsset) || t("asset")
+          )}
+        </td>
+
+        <td>
+          {isEditing ? (
+            <input
+              type="number"
+              value={row.baseImport}
+              onChange={(e) => handleChangeInsumo(row.id, "baseImport", e.target.value)}
+            />
+          ) : (
+           ( row.baseImport || "00,00") + " EUR"
+          )}
+        </td>
+
+        <td>
+          {isEditing ? (
+            <input
+              type="text"
+              value={row.referenceCode}
+              onChange={(e) => handleChangeInsumo(row.id, "referenceCode", e.target.value)}
+            />
+          ) : (
+            row.referenceCode
+          )}
+        </td>
+
+        <td>
+          {isEditing ? (
+            <input
+              type="number"
+              value={row.tax}
+              onChange={(e) => handleChangeInsumo(row.id, "tax", e.target.value)}
+            />
+          ) : (
+            `${row?.taxQuantity?.quantity || "0.00"} %`
+          )}
+        </td>
+
+        <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
+          <div className={styles.btnInsumoinfo}>
+            <div className={styles.editBtn}>
+              <Button
+                type="button"
+                action={() =>handleEditProductsOrServicesRelated(row)
+                  
+                }
+              >
+                <Pencil />
+              </Button>
+            </div>
+            <DeleteButton action={() => handleDeleteProductsOrServicesRelated(row._id)} />
+          </div>
+        </td>
+      </tr>
+    );
+  };
+
+
+  const renderRowdocumentsAssociated = (row, index, onSelect, orderedColumns, tableId, tableType, columns) => {
+    const isEditing = selectedInsumo === row.id;
+
+
+
+    return (
+      <tr key={row.id} >
+        <td className={styles.tdCheckBoxDocument}
+        style={{
+          position:
+            selectedRowIndex === index &&
+            currentTableId === tableId &&
+            "static",
+        }}
+      >
+        <div className={`${styles.optionsTd} ${styles.CheckBoxDocumentContent}`}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              ref={inputCheckboxRef}
+              type="checkbox"
+              name="contactSelected"
+              onChange={() => {}}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              // checked={contactSelected?.[tableId]?.includes(row._id)}
+            />
+            <div
+              className={styles.inputContainerCheckDocument}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectContact(index, row, tableId);
+                setAllAssetsInfo((prevState) => {
+                  const exists = prevState.some(
+                    (asset) => asset._id === row._id
+                  );
+
+                  if (exists) {
+                    return prevState.filter((asset) => asset._id !== row._id);
+                  } else {
+                    return [...prevState, row];
+                  }
+                });
+              }}
+            ></div>
+          </div>
+
+          <div className={styles.editCheckDocument}>
+            <div
+              ref={(el) => {
+                if (!popupButtonRef.current[tableId]) {
+                  popupButtonRef.current[tableId] = {};
+                }
+                return (popupButtonRef.current[tableId][index] = el);
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleActions(index, row, tableId);
+              }}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} alt="options" />
+            </div>
+          </div>
+        </div>
+        {selectedRowIndex === index && currentTableId === tableId && (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[tableId]?.[
+                    index
+                  ]?.getBoundingClientRect().bottom +
+                    200 >
+                  window.innerHeight
+                    ? popupButtonRef.current[tableId]?.[
+                        index
+                      ]?.getBoundingClientRect().top -
+                      180 -
+                      popupButtonRef.current[tableId]?.[index]?.offsetHeight
+                    : popupButtonRef.current[tableId]?.[
+                        index
+                      ]?.getBoundingClientRect().top +
+                      popupButtonRef.current[tableId]?.[index]?.offsetHeight,
+                left: popupButtonRef.current[tableId]?.[
+                  index
+                ]?.getBoundingClientRect().left,
+              }}
+              close={setSelectedRowIndex}
+              options={[
+                {
+                  label: t("edit"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    setSelectedRowIndex(null);
+                    dispatch(setAsset(row));
+                    dispatch(
+                      setPaginationSlice({ limitSlice: limit, pageSlice: page })
+                    );
+                    dispatch(setContactTableId(tableId));
+                    dispatch(setFatherNewAsset("tables"));
+                    navigate(`/admin/assets/${row._id}`, {
+                      state: { backgroundLocation: location },
+                    });
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDelete(tableId, row._id);
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: `${t("share")}`,
+                  onClick: (e) => onShareAssetLink(e, row._id),
+                },
+                {
+                  label: `${t("talkToAI")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    talkToAi();
+                    setSelectedRowIndex(null);
+                    setTalkToAIAssetInfo(row);
+                  },
+                },
+                {
+                  label: `${t("double")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDoubleAsset(tableId, columns, row, "assets");
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
+      </td>
+      {orderedColumns.map(({ key, createdAt }, index) => {
+        const value =
+          key === "document" ? (
+            <div className={styles.tdDocument}>
+              <div className={styles.firstRow}>
+              <IconDocument/>
+              <p> {row.document}</p>
+              </div>
+              <Button
+              headerStyle={{
+                color:"white",
+                padding:"4px",
+                fontSize:"10px",
+              }}
+                action={() => console.log(row)}
+              >
+                {t("approved")}
+              </Button>
+            </div>
+          ) : key === "createdAt" ? (
+            row.createdAt ? (
+              formatAgoDate({ dateString: row.createdAt, t })
+            ) : (
+              ""
+            )
+          ) : key === "contact" ? (
+           <div className={styles.tdContact}>
+            <img onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = ImageEmpty;
+            }} src={row?.contact?.img || ImageEmpty} alt="" />
+            <div className={styles.contactInfo}>
+            <p className={styles.contactName}>{row?.contact?.name}</p>
+            <p>{row?.contact?.email}</p>
+            <p>{row?.contact?.address}</p>
+            </div>
+           </div>
+          ) : key === "priceMax" || key === "priceMin" || key === "priceMedium" ? (
+            <>
+              {row[key] || "00,00"} {""} {user?.currency || "EUR"}
+            </>
+          ) : key === "tax" ? (
+            <>{row?.tax ? `Si, ${row?.tax} %` : "No"} </>
+          ) : key === "state" ? (
+            <div className={styles.tdStateContainer}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <div className={styles.pointStateIcon}> </div>
+          {row.state === "paid" ? <StripePaidIcon/> : <AcceptedIcon/>}
+          <p>{t(row.state)}</p>
+            </div>
+          ) : key === "items" ? (
+            <div className={styles.actions}>
+              {" "}
+              <div className={styles.transacciones}>
+                <a
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/admin/panel/${row._id}`);
+                  }}
+                  href="#"
+                >
+                  {t("seeArticles")}
+                </a>
+                <span>(2.345)</span>
+              </div>{" "}
+            </div>
+          ) : (
+            key.split(".").reduce((acc, part) => acc?.[part], row) || ""
+          );
+
+        return (
+          <td
+            key={key}
+          >
+            {value}
+          </td>
+        );
+      })}
+      </tr>
+    );
+  };
+
   const renderRowSubstitute = (row, index) => {
     const isEditing = selectedSubtitute === row.id;
 
@@ -1242,6 +1809,8 @@ const NewProduct = ({
                 father={'asset'}
                 assetRef={assetRef}
                 financialRef={financialRef}
+                productsOrServicesRelatedRef={productsOrServicesRelatedRef}
+                documentsAssociatedRef={documentsAssociatedRef}
                 complementaryRef={complementaryRef}
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
@@ -1254,7 +1823,10 @@ const NewProduct = ({
                 setCurrentParameter={setCurrentParameter}
                 reloadVariable={reloadVariable}
                 setReloadVariable={setReloadVariable}
-
+                assetId={assetId}
+                setCurrentLocalParameter={setCurrentLocalParameter}
+                canEdit={canCreateTables}
+                canDelete={canDeleteTables}
               />
             </div>
             <div style={{ pointerEvents: "auto" }}
@@ -1389,6 +1961,7 @@ const NewProduct = ({
                           placeholderSpan={userData?.name || t("name")}
                           isEditing={inputsEditing.name}
                           value={userData?.name}
+                          showEditButton={canCreateTables}
                           inputVisible={true}
                           onChange={(e) => {
                             setUserData({
@@ -1411,6 +1984,7 @@ const NewProduct = ({
                           placeholderSpan={userData?.category || t("other")}
                           isEditing={inputsEditing.category}
                           value={userData?.category}
+                          showEditButton={canCreateTables}
                           onChange={(e) => {
                             setUserData({
                               ...userData,
@@ -1439,6 +2013,7 @@ const NewProduct = ({
                         value={userData?.description}
                         placeholderSpan={t("withoutDescription")}
                         inputVisible={true}
+                        showEditButton={canCreateTables}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
@@ -1463,6 +2038,7 @@ const NewProduct = ({
                         isEditing={inputsEditing.referenceCode}
                         value={userData?.referenceCode}
                         placeholderSpan={t("autogenerated")}
+                        showEditButton={canCreateTables}
                         inputVisible={true}
                         onChange={(e) => {
                           setUserData({
@@ -1488,6 +2064,7 @@ const NewProduct = ({
                         placeholderInput={"#"}
                         isEditing={inputsEditing.referenceUrl}
                         value={userData?.referenceUrl}
+                        showEditButton={canCreateTables}
                         inputVisible={true}
                         onChange={(e) => {
                           setUserData({
@@ -1513,6 +2090,7 @@ const NewProduct = ({
                             text={t("checkIfYouProvideThisAsset")}
                             inputPlaceholder={ t("searchAndSelectSuppliers")}
                             type={"supplier"}
+                            showEditButton={canCreateTables}
                             value={userData?.provider_default}
                             valueChecked={userData?.provider_default_checked}
                             setShowNewContact={setShowNewContact}
@@ -1580,12 +2158,16 @@ const NewProduct = ({
                             </div>
                           </div> */}
         <div className={styles.locationContainer}>
-                        <h5>{t("location")}</h5>
+                        <h5 className={styles.titleH5}>{t("location")}</h5>
                         <button onClick={(e) => {
+                          if(canCreateTables){
                           e.stopPropagation()
                           e.preventDefault()
-                          setShowLocation(true)
-                        }}>
+                          setTypeLocation('location')
+                          setLocationState(true)
+                          }
+                        }}
+                        disabled={!canCreateTables}>
                          {t("addLocation")}
                         </button>
                         <EditableInput
@@ -1594,6 +2176,7 @@ const NewProduct = ({
                         placeholderInput={t("location1")}
                         isEditing={inputsEditing.location}
                         value={userData?.location}
+                        showEditButton={canCreateTables}
                         pencilPetit={true}
                         onChange={(e) => {
                           setUserData({
@@ -1614,12 +2197,59 @@ const NewProduct = ({
                       </div>
                       
                     </div>
+
+                    <div className={styles.label}>
+                        <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tables")}</h5>
+                        <div className={styles.tableSelectedMain}>
+                        {tableSelected?.length > 0 && tableSelected?.map(tab => (
+                          <div key={tab.id} className={styles.tableSelectedContainer}>
+                            <div className={styles.tableSelectedContainerIcon}>
+                            {typeIcons[tab.type]}
+                            </div>
+                            <div>
+                            <span>{tab.name}</span>
+                            </div>
+                            <button onClick={() => handleDeleteTable(tab.id)} >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                        </div>
+                        <div className={styles.customDropdownContainer}>
+                        <CustomDropdown
+              height="25px"
+              options={customTableDataMap}
+              selectedOption={dropdownTable || t("selectTable")}
+              setSelectedOption={setDropdownTable}
+              handleOptionClickTable={handleOptionClickTable}
+              editable={canCreateTables}
+              father={"nameAndId"}
+              placeholder={t("selectTable")}
+              customSelectedOption={{
+                color:"#676767",
+              }}
+              textStyles={{
+                fontSize:"12px",
+                color:"#676767",
+              }}
+              // generalStyleFilterSort={{
+              //   background: "transparent",
+              //   minWidth: "10px",
+              //   color: "var(--black)",
+              // }}
+              arrowSizeCustom={12}
+              arrowColorCustom={"#676767"}
+              stateStripe={false}
+              />
+              </div>
+              <span className={styles.selectAtLeastOneTable}>{t("selectAtLeastOneTable")}</span>
+                    </div>
                   </div>
                 </div>
-
-                <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
-                  <h3 id="financialInformation">{t("financialInformation")}</h3>
-                  <div className={styles.infoLabelIdentification}>
+{/* {userData?.financialInformation && */}
+ <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                  <h5 id="financialInformation">{t("financialInformation")}</h5>
+                  <div className={`${styles.infoLabelFinancial} ${styles.infoLabelIdentification}`}>
                     <div className={styles.row}>
                       <EditableInput
                         label={t("type")}
@@ -1628,6 +2258,8 @@ const NewProduct = ({
                         type="dropdown"
                         isEditing={inputsEditing.typeFinancialInformation}
                         value={userData?.typeFinancialInformation}
+                        inputVisible={true}
+                        showEditButton={canCreateTables}
                         onChange={(option) => {
                           setUserData({
                             ...userData,
@@ -1646,12 +2278,14 @@ const NewProduct = ({
                       />
 
                       <EditableInput
-                        label={t("typeOfExpense")}
-                        nameInput={"typeOfExpense"}
+                        label={t("typeOfExpense2")}
+                        nameInput={"typeOfExpense2"}
                         placeholderInput={t("sale")}
                         type="dropdown"
                         isEditing={inputsEditing.typeOfExpense}
                         value={userData?.typeOfExpense}
+                        showEditButton={canCreateTables}
+                        inputVisible={true}
                         onChange={(option) => {
                           setUserData({
                             ...userData,
@@ -1677,7 +2311,10 @@ const NewProduct = ({
                         isEditing={inputsEditing.baseImport}
                         rigthText={t("retailPriceWithoutVat")}
                         value={userData?.baseImport}
+                        placeholderSpan={"0.00"}
+                        showEditButton={canCreateTables}
                         type="number"
+                        inputVisible={true}
                         onChange={(e) => {
                           setUserData({
                             ...userData,
@@ -1694,27 +2331,36 @@ const NewProduct = ({
                       />
                       <div className={styles.taxRetentionContainer}>
                         <div className={styles.customLabel}>
-                          <p>{t("tax")}</p>
+                          <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tax")}</h5>
                           <Button
                             type="transparent"
-                            action={() => setTaxState(true)}
+                            disabledOption={!canCreateTables}
+                            action={() => {
+                              if(canCreateTables){
+                              setTaxState(true)
+                              }
+                            }}
                             headerStyle={{
                               borderRadius: "3.2px",
-                              border: " 1px solid var(--ced4da-border)",
-                              background: "var(--fa-background)",
+                              border: " 1px solid #ced4da",
+                              background: "#fafafa",
                               width: "100%",
                               justifyContent: "start",
+                              padding:"4px",
+                              fontSize:"12px"
                             }}
                           >
                             {t("addTax")}
                           </Button>
                           <div className={styles.infoCustomLabel}>
                             {!editingTax ? (
-                              <span>{userData?.taxQuantity}%</span>
+                              <span className={styles.spanGrey}>{userData?.taxQuantity?.quantity || "21.00"}%</span>
                             ) : (
                               <input
+                                className={styles.numberInput}
                                 type="number"
-                                value={userData?.taxQuantity}
+                                value={userData?.taxQuantity?.quantity}
+                                placeholder={"21.00"}
                                 onChange={(e) => {
                                   if (
                                     e.target.value >= 0 &&
@@ -1722,7 +2368,7 @@ const NewProduct = ({
                                   ) {
                                     setUserData({
                                       ...userData,
-                                      taxQuantity: e.target.value,
+                                      taxQuantity:{ quantity: e.target.value},
                                     });
                                   }
                                 }}
@@ -1732,39 +2378,50 @@ const NewProduct = ({
                               />
                             )}
 
-                            <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setEditingTax((prev) => !prev)}
-                              >
-                                <Pencil />
-                              </Button>
-                            </div>
+                          {canCreateTables && (
+                             <div className={styles.btnContainer}>
+                             <Button
+                               type="button"
+                               action={() => setEditingTax((prev) => !prev)}
+                             >
+                               <Pencil />
+                             </Button>
+                           </div>
+                          )}
                           </div>
                         </div>
 
                         <div className={styles.customLabel}>
-                          <p>{t("retention")}</p>
+                          <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("retention")}</h5>
                           <Button
                             type="transparent"
-                            action={() => setDiscountState(true)}
+                            disabledOption={!canCreateTables}
+                            action={() => {
+                              if(canCreateTables){
+                              setDiscountState(true)
+                              }
+                            }}
                             headerStyle={{
                               borderRadius: "3.2px",
-                              border: " 1px solid var(--ced4da-border)",
-                              background: "var(--fa-background)",
+                              border: " 1px solid #ced4da",
+                              background: "#fafafa",
                               width: "100%",
                               justifyContent: "start",
+                              padding:"4px",
+                              fontSize:"12px"
                             }}
                           >
                             {t("addRetention")}
                           </Button>
                           <div className={styles.infoCustomLabel}>
                             {!retention ? (
-                              <span>{userData?.retentionQuantity}%</span>
+                              <span className={styles.spanGrey}>{userData?.retentionQuantity?.quantity || "15.00"}%</span>
                             ) : (
                               <input
+                                className={styles.numberInput}
                                 type="number"
-                                value={userData?.retentionQuantity}
+                                value={userData?.retentionQuantity?.quantity}
+                                placeholder={"15.00"}
                                 onChange={(e) => {
                                   if (
                                     e.target.value >= 0 &&
@@ -1772,24 +2429,29 @@ const NewProduct = ({
                                   ) {
                                     setUserData({
                                       ...userData,
-                                      retentionQuantity: e.target.value,
+                                      retentionQuantity: {quantity: e.target.value},
                                     });
                                   }
                                 }}
+                                
                                 min={0}
                                 max={100}
                                 disabled={!retention}
                               />
                             )}
 
+                        {
+                          canCreateTables && (
                             <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setRetention((prev) => !prev)}
-                              >
-                                <Pencil />
-                              </Button>
-                            </div>
+                            <Button
+                              type="button"
+                              action={() => setRetention((prev) => !prev)}
+                            >
+                              <Pencil />
+                            </Button>
+                          </div>
+                          )
+                        }
                           </div>
                         </div>
                       </div>
@@ -1804,6 +2466,8 @@ const NewProduct = ({
                         value={userData?.costProduction}
                         valueChecked={userData?.costProduction_checked}
                         valueCheckedName={"costProduction_checked"}
+                        titleH5={true}
+                        showEditButton={canCreateTables}
                       />
                     </div>
 
@@ -1816,6 +2480,8 @@ const NewProduct = ({
                         value={userData?.retail_price}
                         valueChecked={userData?.retail_price_checked}
                         valueCheckedName={"retail_price_checked"}
+                        titleH5={true}
+                        showEditButton={canCreateTables}
                       />
                       <CheckedInput
                         title={t("supplement")}
@@ -1825,12 +2491,267 @@ const NewProduct = ({
                         value={userData?.supplement}
                         valueChecked={userData?.supplement_checked}
                         valueCheckedName={"supplement_checked"}
+                        titleH5={true}
+                        showEditButton={canCreateTables}
                       />
                     </div>
                   </div>
                 </div>
+{/* } */}
+                <div ref={productsOrServicesRelatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                  <div className={styles.headerRow}>
+                  <h5 id="productsOrServicesRelated">{t("productsOrServicesRelated")}</h5>
+                  <div className={styles.headerContent}>
+                    {productsOrServicesRelatedHeaderShow && (
+                  <>
+                  <div className={styles.inputAndVariableListContainer}>
+                  <SearchIconWithIcon
+                    onFocusP={() => setShowVariableListModal(true)}
+                    onBlurP={() => setShowVariableListModal(false)}
+                    searchTerm={searchTerm1}
+                    setSearchTerm={setSearchTerm1}
+                    placeholder={t("productsOrServicesRelatedDescription")}
+                    ref={searchTermRef1}
+                  />
+                  {/* <input type="text" placeholder={t("productsOrServicesRelatedDescription")}
+                   onFocus={() => setShowVariableListModal(true)} 
+                   onBlur={() => setShowVariableListModal(false)} /> */}
+                  {showVariableListModal && (
+                  <VariableListModal
+                    type="typeOfAsset"
+                    searchTerm={searchTerm1}
+                    setShowVariableListModal={setShowVariableListModal}
+                    setShowVariableModal={setShowVariableModal2}
+                    fromAutomateOut={false}
+                    setSelectedVariable={setSelectedVariable}
+                    customStyles={{
+                      left: "0",top: "inherit", minWidth: "200px", width: "100%",
+                    }}
+                  />
+                  )}
+                  </div>
 
-                <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>
+
+                  <div className={styles.searchAndPopupContainer}>
+                  
+                  <SearchIconWithIcon
+                    onFocusP={() => setShowContactPopupProductsOrServicesRelated(true)}
+                    onBlurP={() => setShowContactPopupProductsOrServicesRelated(false)}
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                    placeholder={t("searchForAssetsRelated")}
+                    ref={searchTermRef}
+                  />
+                  {showContactPopupProductsOrServicesRelated && (
+                  <ContactsPopup
+          ref={contactsOfProductsOrServicesRelatedRef}
+          handleSelectItem={handleContactPopupClickProductsOrServicesRelated}
+          setShowNewContact={setShowContactPopupProductsOrServicesRelated}
+          type="asset"
+          father={"productsOrServicesRelated"}
+          currentAsset={userData?._id}
+          inputValue={searchTerm}
+          customStyle={{
+            bottom: "inherit",
+          }}
+          setNewAsset={setShowNewAssetProductsOrServicesRelated}
+        />
+      )}
+                  </div>
+                  </>
+)}
+                     {!productsOrServicesRelatedHeaderShow && canCreateTables && (
+                  <Button headerStyle={{
+                    borderRadius: "50px",
+                  }} type="white" action={() => setProductsOrServicesRelatedHeaderShow(true)}>{t("addAssetRelated")}</Button>
+)}
+                  {productsOrServicesRelatedHeaderShow && canCreateTables && 
+                  <Button headerStyle={{
+                    borderRadius: "50px",
+                    color: "white",
+                  }} action={() => {setUserData({...userData, productsOrServicesRelated: productsOrServicesRelatedTable})
+                  setProductsOrServicesRelatedHeaderShow(false)
+                  }}>{t("save")}</Button>}
+                   </div>
+                  </div>
+                  <div className={styles.searchContainer}>
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm2}
+                    setSearchTerm={setSearchTerm2}
+                    slash={true}
+                    ref={searchTermRef2}
+                    
+                  />
+                  </div>
+
+                  <div className={styles.infoLabelIdentification}>
+
+                    <DynamicTable
+                      columns={[
+                        { label: t("nameOrDescription"), key: "nameOrDescription" },
+                        { label: t("type"), key: "typeOfAsset" },
+                        { label: t('baseImport'), key: "baseImport" },
+                        { label: t('referenceCode'), key: "referenceCode" },
+                        { label: t('tax'), key: "tax" },
+                        { label: t(' '), key: "actions" },
+                      ]}
+                      ref={dynamicTableRef}
+                      data={
+                        productsOrServicesRelatedTable
+                    }
+                      renderRow={renderRowproductsOrServicesRelated}
+                      hideCheckbox={true}
+                      hideBorder={true}
+                    />
+                  </div>
+                  {/* <div className={styles.infoLabelIdentification}>
+                    <div className={styles.inputContainer}>
+                      <Lupa />
+                      <input
+                        type="text"
+                        placeholder={t("searchForAssetsRelated")}
+                        onFocus={() => setFocused(true)}
+                        onBlur={handleBlur}
+                        onChange={(e) =>
+                          setInputValueAssetPopup(e.target.value)
+                        }
+                        value={inputValueAssetPopup}
+                        className={styles.searchContactInput}
+                      />
+                      {focused && inputValueAssetPopup.length > 0 && (
+                        <ContactsPopup
+                          ref={contactsRef}
+                          handleAssetClick={handleAssetInsumoClick}
+                          type={"asset"}
+                          inputValue={inputValueAssetPopup}
+                          father={"newAsset"}
+                        />
+                      )}
+                    </div>
+                    <Button
+                      type="white"
+                      action={() => {
+                        setUserData((prev) => ({
+                          ...prev,
+                          insumo: [
+                            ...(Array.isArray(prev.insumo) ? prev.insumo : []),
+                            {
+                              id: Date.now(),
+                              img: "",
+                              name: "",
+                              description: "",
+                              unitPrice: 0,
+                              sku: 0,
+                              tax: 0,
+                            },
+                          ],
+                        }));
+                      }}
+                    >
+                      {t("addInsumo")}
+                    </Button>
+                  </div> */}
+                </div>
+
+                <div ref={documentsAssociatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                  <div className={styles.headerRow}>
+                  <h5 id="productsOrServicesRelated">{t("documentsAssociated")}</h5>
+                  <div className={styles.headerContent}>
+                  <input type="text" placeholder={t("productsOrServicesRelatedDescription")} />
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm3}
+                    setSearchTerm={setSearchTerm3}
+                    placeholder={t("searchForAssetsRelated")}
+                    ref={searchTermRef3}
+                  />
+                            
+                {canCreateTables && (
+                    <Button headerStyle={{
+                      borderRadius: "50px",
+                    }} type="white" action={() => {}}>{t("addAssetRelated")}</Button>
+                )}
+                   </div>
+                  </div>
+                  <div className={styles.searchContainer}>
+                  <SearchIconWithIcon
+                    searchTerm={searchTerm4}
+                    setSearchTerm={setSearchTerm4}
+                    slash={true}
+                    ref={searchTermRef4}
+                    
+                  />
+                  </div>
+
+                  <div className={styles.infoLabelIdentification}>
+
+                    <DynamicTable
+                      documentAssociated={true}                    
+                      columns={[
+
+                        { label: t("document"), key: "document" },
+                        { label: t("contact"), key: "contact" },
+                        { label: t('date'), key: "date" },
+                        { label: t('category'), key: "category" },
+                        { label: t('quantity'), key: "quantity" },
+                        { label: t('generated'), key: "generated" },
+                        { label: t('priceMax'), key: "priceMax" },
+                        { label: t('priceMin'), key: "priceMin" },
+                        { label: t('priceMedium'), key: "priceMedium" },
+                        { label: t('tax'), key: "tax" },
+                        { label: t('state'), key: "state" },
+
+
+                      ]}
+                      ref={dynamicTableRef2}
+                      data={[
+                        {
+                            id: 1,
+                            document: "T001",
+                            contact: {
+                              img: "img",
+                              name: "Aythen",
+                              email: "email",
+                              address: "address",
+                            },
+                            date: //dame el formate de un createdAt
+                            // "2025-01-01T00:00:00.000Z",
+                            // 01/01/2025
+                            new Date("2025-01-01T00:00:00.000Z").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                            category:"suplemento",
+                            quantity: 1,
+                            generated: "10%",
+                            priceMax: 0.00,
+                            priceMin: 0.00,
+                            priceMedium: 0.00,
+                            tax: 21,
+                            state: "paid",
+                          },
+                          {
+                            id: 2,
+                            document: "T001",
+                            contact: {
+                              img: "",
+                              name: "Aythen",
+                              email: "email",
+                              address: "address",
+                            },
+                            date: new Date("2025-01-01T00:00:00.000Z").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                            category: "suplemento",
+                            quantity: 1,
+                            generated: "10%",
+                            priceMax: 0.00,
+                            priceMin: 0.00,
+                            priceMedium: 0.00,
+                            tax: "",
+                            state: "accepted",
+                          },
+                      ]}
+                      renderRow={renderRowdocumentsAssociated}
+                    />
+                  </div>
+                </div>
+
+                {/* <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="complementaryAndSubstitute">
                     {t("complementaryAndSubstitute")}
                   </h3>
@@ -1961,10 +2882,8 @@ const NewProduct = ({
                       />
                     )}
                   </div>
-                </div>
-                <div className={styles.infoContact}>
-
-
+                </div> */}
+                {/* <div className={styles.infoContact}>
                   <div ref={parameterAssetRef} className={styles.label} >
 
                     {" "}
@@ -1978,9 +2897,8 @@ const NewProduct = ({
                       customStyleColumnDirection={customStyleColumnDirection}
                     />
                   </div>
-
-                </div>
-                <div className={styles.sectionContact}>
+                </div> */}
+                {/* <div className={styles.sectionContact}>
                   <h3 id="transactions">
                     {t("transactions")}{" "}
                     {userData?.docs?.length > 0 &&
@@ -2004,7 +2922,7 @@ const NewProduct = ({
                       />
                     )}
                   </div>
-                </div>
+                </div> */}
               </form>
             </div>
 
@@ -2018,6 +2936,7 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setTaxQuantity={handleTaxQuantityChange}
+          fatherSelectedTax={userData.taxQuantity}
         />
       )}
       {locationState && (
@@ -2033,10 +2952,13 @@ const NewProduct = ({
                 name_store: location,
               }))
           }}
+          setUserData={setUserData}
+          userData={userData}
           setBillingDetails={setBillingDetails}
           billingDetails={billingDetails}
           showButtonsOptions={false}
           setlocationParameters={setLocationParameter}
+          tableDataMap={tableDataMap}
         />
       )}
 
@@ -2047,6 +2969,16 @@ const NewProduct = ({
           handleDeleteCategory={handleDeleteCategory}
           deleteCategory={deleteCategory}
           type={'newAsset'}
+        />}
+        {showDeleteAsset &&
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setShowDeleteAsset}
+          handleDeleteCategory={handleDeleteAsset}
+          deleteCategory={showDeleteAsset}
+          setShowDeleteTableModal={setShowDeleteAsset}
+          type={'asset'}
+          variant={'simple'}
         />}
 
       {showAddTags && (
@@ -2064,7 +2996,8 @@ const NewProduct = ({
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setDiscountQuantity={handleDiscountQuantityChange}
-          fatherSelectedDiscount={userData.DiscountQuantity}
+          fatherSelectedDiscount={userData.retentionQuantity}
+          typeVariable={"retention"}
         />
       )}
       {showVariableModal && (
@@ -2077,16 +3010,31 @@ const NewProduct = ({
           configuration={userData}
         />
       )}
+        {showVariableModal2 && (
+        <VariableModal
+          VariableModal={showVariableModal2}
+          setShowVariableModal={setShowVariableModal2}
+          type={"typeOfAsset"}
+          uniqueVariable={true}
+          setConfiguration={(newTypeOfAsset) => updateTypeOfAssetVariables(newTypeOfAsset)}
+          configuration={userData}
+        />
+      )}
 
       {showCreateParameter && (
         <CreateParameterPopup
           saveParameter={saveParameter}
+          updateParameter={updateParameter}
           setShowCreateParameter={setShowCreateParameter}
           setState={setUserData}
           setLocationState={setLocationState}
           setTypeLocation={setTypeLocation}
           locationParameter={locationParameter}
           setLocationParameter={setLocationParameter}
+          initialParameterType={currentLocalParameter?.type || null}
+          setInitialParameterType={setInitialParameterType}
+          setCurrentParameter={setCurrentLocalParameter}
+          currentParameter={currentLocalParameter}
         />
       )}
 
@@ -2101,10 +3049,10 @@ const NewProduct = ({
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
         />
       )}
-
-      {showLocation && (
-        <Location
-          setShowLocation={setShowLocation}
+      {showNewAssetProductsOrServicesRelated && (
+          <NewAsset
+          setShowNewAsset={() => setShowNewAssetProductsOrServicesRelated(false)}
+          father={"productsOrServicesRelated"}
         />
       )}
     </div>
