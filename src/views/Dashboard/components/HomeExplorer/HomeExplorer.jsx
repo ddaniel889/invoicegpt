@@ -756,7 +756,7 @@ const HomeExplorer = ({
                                                 ],
                                                 name: "newTable",
                                                 type: "blank",
-                                                color: "#black",
+                                                color: "black",
                                                 selectedTags: [],
                                                 userEmail: user.email,
                                                 activateAlerts: false,
