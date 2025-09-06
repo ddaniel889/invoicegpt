@@ -24,6 +24,7 @@ import {
   checkBillingStatus,
   geoInfo,
   deviceInformation,
+  checkBillingStatus
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -74,7 +75,7 @@ const userSlices = createSlice({
     fatherNewBill: "",
     fatherIdNewBill: "",
     totalPaginationTables: 0,
-    notes: [],
+    
     typeContentAutomateSlice: "",
     selectedAutomationDataSlice: "",
     roleAutomateSlice: "",
@@ -444,6 +445,7 @@ const userSlices = createSlice({
       .addCase(deviceInformation.rejected, (state, action) => {
         state.error = action.payload;
       })
+
   },
 });
 
@@ -473,7 +475,6 @@ export const {
   setTutorialAgain,
   setGlobalSearch,
   setIsAppleOS,
-  setNotes,
   setCategories,
   setBillingStatus
 } = userSlices.actions;

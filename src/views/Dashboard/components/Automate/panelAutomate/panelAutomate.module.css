@@ -35,7 +35,6 @@
 
 .formAutomateContainer {
   overflow-x: hidden;
-  border: 1px solid var(--db-background);
   padding: 0px 12px;
   border-radius: 8px;
   background: var(--white-color);

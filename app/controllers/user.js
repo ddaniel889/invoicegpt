@@ -2624,7 +2624,6 @@ const sendEmailUser = async (req, res) => {
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-    console.log('variableData', variableData)
     const user = req.user;
 
     if (!variableData?.title || !variableData?.category) {
@@ -2652,7 +2651,6 @@ const createVariable = async (req, res) => {
 
     if (existing.docs.length > 0) {
 
-      console.log('existing.docs', existing.docs)
 
       const existingDoc = existing.docs[0];
 
@@ -2661,13 +2659,11 @@ const createVariable = async (req, res) => {
         ...variableData,
       };
 
-      console.log('updatedVariable', updatedVariable)
 
       result = await dbVariables.insert(updatedVariable);
 
       return res.status(200).json({ message: "Variable actualizada exitosamente", data: result });
     } else {
-      console.log('else')
 
       const newVariable = {
         _id: uuidv4(),
@@ -3102,264 +3098,7 @@ const seenNotification = async (req, res) => {
 
 
 
-const upgradeNote = async (req, res) => {
-  try {
-    const { lan, category, ...data } = req.body;
 
-    const user = req.user;
-    const token = user.tokenGPT;
-    const id = user._id.split("_").pop();
-
-    const db = await connectDB(`db_upgrade_notes`);
-
-    const languages = [
-      "español",
-      "english",
-      "português",
-      "italiano",
-      "français",
-      "deutsch",
-      "日本語",
-      "普通话",
-    ]
-
-
-    let dataToInsert = {
-      ...data,
-      ...(category && { ref: category.ref }),
-      owner: id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-
-    let categoryToInsert = {
-      ...category,
-      owner: id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-
-
-    let categoryOriginal = {};
-    let dataOriginal = "";
-
-    for (const language of languages) {
-      console.log('language!!', category, 'data', data);
-      const lanCategory = await languageToLan({ text: category, language: language, token: token });
-      const lanData = await languageToLan({ text: { name: data.name, description: data.description }, language: language, token: token });
-
-      if (language === lan) {
-        dataOriginal = data.data;
-        categoryOriginal = category;
-      }
-
-      dataToInsert.lan = language;
-      dataToInsert.type = "data";
-      dataToInsert.data = lanData;
-
-      await db.insert(dataToInsert);
-
-      const categoryToInsert = await db.find({
-        selector: {
-          ref: category.ref,
-          type: "category",
-          lan: language,
-        },
-      });
-
-      if (categoryToInsert.docs.length === 0) {
-        console.log('category!!', lanCategory);
-        const jsonLanCategory = JSON.parse(lanCategory);
-        await db.insert({
-          ref: category.ref,
-          type: "category",
-          lan: language,
-          name: jsonLanCategory.name,
-        });
-      }
-
-    }
-
-
-    dataToInsert.lan = lan;
-    dataToInsert.data = dataOriginal;
-
-    categoryToInsert.lan = lan;
-    categoryToInsert.name = categoryOriginal.name;
-
-    return res.status(200).json({
-      success: true,
-      message: "Note added successfully",
-      category: categoryToInsert,
-      data: dataToInsert,
-    });
-  } catch (error) {
-    console.error("Error:", error);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-      code: "256"
-    });
-  }
-}
-
-
-const getUpgradeNotes = async (req, res) => {
-  try {
-    const db = await connectDB(`db_upgrade_notes`);
-
-    const { lan, category, search } = req.query;
-
-    let selector = {
-      lan: lan,
-      type: {
-        $ne: "category"
-      },
-    }
-    if (category) {
-      selector.$or = [{ ref: category }, { _id: category }];
-    }
-
-    if (search) {
-      selector.$or = [
-        { title: { $regex: `(?i)${search}` } },
-        { data: { $regex: `(?i)${search}` } },
-        { ref: { $regex: `(?i)${search}` } }
-      ];
-    }
-
-    const responseData = await db.find({
-      selector: selector,
-      limit: 100000,
-    });
-
-
-    const responseCategory = await db.find({
-      selector: {
-        lan: lan,
-        type: "category",
-      },
-      limit: 100000,
-    });
-
-
-    return res.status(200).json({
-      success: true,
-      notes: responseData.docs,
-      categories: responseCategory.docs,
-    });
-  } catch (error) {
-    console.error("Error:", error);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-      code: "256"
-    });
-  }
-}
-
-
-const deleteUpgradeNote = async (req, res) => {
-  try {
-    const { id, lan = null } = req.body;
-
-    console.log('id deletentoe', id);
-    const db = await connectDB(`db_upgrade_notes`);
-
-    if (id === 'all') {
-      const list = await db.find({
-        selector: {
-        },
-        limit: 100000,
-      });
-
-      for (const doc of list.docs) {
-        await db.destroy(doc._id, doc._rev);
-      }
-
-      return res.status(200).json({
-        success: true,
-        data: 'all',
-        message: "All notes deleted successfully",
-      });
-    } else {
-
-      const doc = await db.find({
-        selector: {
-          $or: [
-            { ref: id },
-            { _id: id }
-          ],
-          type: { $ne: "category" }
-        },
-      })
-      if (!doc.docs.length) {
-        return res.status(404).json({
-          success: false,
-          message: "Note not found",
-        });
-      }
-
-      console.log('doc.docs[0]._id', doc.docs[0]._id);
-      const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
-
-      return res.status(200).json({
-        success: true,
-        message: "Note deleted successfully",
-        data: response,
-      });
-    }
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-      code: "256"
-    });
-  }
-}
-
-const deleteCategoryNote = async (req, res) => {
-  try {
-    const { id, lan } = req.body;
-
-    const db = await connectDB(`db_upgrade_notes`);
-
-    const result = await db.find({
-      selector: {
-        $or: [
-          { ref: id },
-          { _id: id }
-        ],
-        lan: lan,
-        type: "category",
-      },
-    })
-
-    if (result.docs.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Category not found",
-      });
-    } else {
-      const response = await db.destroy(result.docs[0]._id, result.docs[0]._rev);
-
-      return res.status(200).json({
-        success: true,
-        message: "Category deleted successfully",
-        data: response,
-      });
-    }
-
-
-  } catch (error) {
-    console.error("Error:", error);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-      code: "256"
-    });
-  }
-}
 
 
 const getAllInvoices = async (req, res) => {
@@ -3630,8 +3369,6 @@ const reorderedTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    console.log('table', table)
-
     // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3900,10 +3637,9 @@ const getTableByIdController = async (req, res) => {
 
 const createTableDataController = async (req, res) => {
   try {
-    const { tableId, headers, data, type } = req.body;
+    const { tableId, headers, data, type, changeHeaders } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-
     // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3939,6 +3675,7 @@ const createTableDataController = async (req, res) => {
       return acc;
     }, {});
 
+  
 
     newData = {
       _id: uuidv4(),
@@ -3961,9 +3698,76 @@ const createTableDataController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
-
-
     const db = await connectDB(dbName);
+          if(changeHeaders === "create"){
+        // Solo actualizar headers si es el primer elemento o si no se han actualizado antes
+        const result = await db.find({ selector: { main: true } });
+        const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+      
+        if (mainDocument) {
+          // Verificar si los headers ya están actualizados
+          const existingHeaders = mainDocument.headers || [];
+          const newHeaders = headers || [];
+          const existingKeys = existingHeaders.map(header => header.key);
+          const headersToAdd = newHeaders.filter(header => !existingKeys.includes(header.key));
+          const updatedHeaders = newHeaders;
+
+          // Lógica para manejar variables
+          const existingVariables = mainDocument.variables || [];
+          const headerKeys = newHeaders.map(header => header.key);
+          const updatedVariables = [...existingVariables];
+          
+          // Obtener el code de la primera posición para nuevas variables
+          const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+          
+          // Recorrer variables existentes y actualizar hidden según coincidencia
+          existingVariables.forEach((variable, index) => {
+            if (headerKeys.includes(variable.name)) {
+              // Si existe en headers, poner hidden: false
+              updatedVariables[index] = {
+                ...variable,
+                hidden: false
+              };
+            } else if (variable.hidden === false) {
+              // Si no existe en headers y hidden es false, poner hidden: true
+              updatedVariables[index] = {
+                ...variable,
+                hidden: true
+              };
+            }
+          });
+          
+          // Agregar nuevas variables para headers que no tienen match
+          const existingVariableNames = existingVariables.filter(v => v.hasOwnProperty("category")).map(v => v.name);
+
+          const newVariables = newHeaders
+            .filter(header => !existingVariableNames.includes(header.key))
+            .map((header, index) => ({
+              name: header.key,
+              subName: header.key,
+              category: firstPositionCode,
+              hidden: false,
+              delete: false,
+              noDelete: false,
+              value: "",
+              title:"",
+              type: "textBox",
+              id: Date.now().toString(36) + Math.random().toString(36).substr(2)
+            }));
+          //aca newvaraible tiene que entrar en el index 1 de updatedVariables
+          updatedVariables.splice(1, 0, ...newVariables);
+          //updatedVariables.push(...newVariables);
+          
+          if (headersToAdd.length > 0 || JSON.stringify(updatedVariables) !== JSON.stringify(existingVariables)) {
+            const updatedDocument = {
+              ...mainDocument,
+              headers: updatedHeaders,
+              variables: updatedVariables
+            };
+            await db.insert(updatedDocument);
+          }
+        } 
+      }
 
     await db.insert(newData);
 
@@ -5741,10 +5545,6 @@ module.exports = {
   verifyRecoveryCodeController: catchedAsync(verifyRecoveryCodeController),
   seenNotification: catchedAsync(seenNotification),
 
-  upgradeNote: catchedAsync(upgradeNote),
-  getUpgradeNotes: catchedAsync(getUpgradeNotes),
-  deleteUpgradeNote: catchedAsync(deleteUpgradeNote),
-  deleteCategoryNote: catchedAsync(deleteCategoryNote),
   getAllInvoices: catchedAsync(getAllInvoices),
   getAllInvoicesById: catchedAsync(getAllInvoicesById),
   getInvoicePdf: catchedAsync(getInvoicePdf),

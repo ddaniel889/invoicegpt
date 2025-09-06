@@ -168,7 +168,9 @@ const Tables = () => {
     reloadVariable,
     setReloadVariable,
     createTypeOfAssetVariables,
-    typeOfAsset
+    typeOfAsset,
+    feedBackIsOpen,
+    setFeedBackIsOpen,
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -202,6 +204,7 @@ const Tables = () => {
     const handleClickOutside = (event) => {
       if (selectRef.current && !selectRef.current.contains(event.target)) {
         setActiveSelectIndex(null);
+        setFeedBackIsOpen(false);
       }
     };
 
@@ -444,6 +447,8 @@ const Tables = () => {
              setInitialParameterType={setInitialParameterType}
             tableDataMap={tableDataMap}
             tablesSidebar={tablesSidebar}
+            feedBackIsOpen={feedBackIsOpen}
+            setFeedBackIsOpen={setFeedBackIsOpen}
           />
 
 

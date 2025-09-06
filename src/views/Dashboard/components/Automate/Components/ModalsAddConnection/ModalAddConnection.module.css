@@ -18,7 +18,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 510px; 
+  width: 440px; 
   background: var(--f5-background);
   border-radius: 8px;
 }
@@ -26,7 +26,7 @@
 .cancelButton {
   border: 1px solid gray;
   background: var(--white-color);
-  height: 40px;
+  height: 32px;
   width: 110px;
   border-radius: 6px;
   border: 1px solid #cbcbcb;
@@ -54,12 +54,12 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 480px; 
+  max-width: 420px; 
   overflow: hidden;
 }
 
 .children_content {
-  padding: 24px 14px;
+  padding: 10px 14px;
   width: "100%";
   background-color: var(--white-color);
   border-radius: 8px;
@@ -132,7 +132,7 @@
   display: flex;
   gap: 4px;
   padding: 8px 16px;
-  background: var(--white-color);
+  background: var(--f5-background);
   border-radius: 6px;
 }
 
@@ -214,7 +214,7 @@
   border-radius: 10px;
   font-size: 12px;
   color: var(--_67-color);
-  margin-top: 10px;
+  /* margin-top: 10px; */
   margin-bottom: 8px;
   @media (width<=528px) {
     & {

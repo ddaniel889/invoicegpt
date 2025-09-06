@@ -110,6 +110,7 @@ const Landing = () => {
     if (capitalizedId && customVariants.includes(capitalizedId)) {
       localStorage.setItem('translationId', capitalizedId);
       localStorage.setItem('primaryColor', customColors[capitalizedId]);
+      setIconLogo(solutionsIcons[capitalizedId]);
       setIdVariant(capitalizedId);
     } else {
       localStorage.setItem('translationId', 'Factura');
@@ -117,7 +118,7 @@ const Landing = () => {
       setIdVariant('Factura');
     }
   }
-  
+    console.log('capitalizedId', capitalizedId)
     if(capitalizedId){
       setIconLogo(solutionsIcons[capitalizedId])
     }
@@ -135,7 +136,7 @@ const Landing = () => {
   }, [params.id, params.referralCode]); 
     
   const [primaryColor, setPrimaryColor] = useState(() => {
-      return localStorage.getItem("primaryColor") || "#4DA387";
+      return localStorage.getItem("primaryColor");
     });
     
     useEffect(() => {

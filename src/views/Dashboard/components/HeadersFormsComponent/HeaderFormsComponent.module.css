@@ -36,7 +36,7 @@
     min-height: 20px;
     &.active {
 
-      color: #159b7c;
+      color: var(--16C097-fill);
     }
   }
 }

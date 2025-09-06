@@ -563,7 +563,27 @@
   "isFalseValue":"Es falso",
   "selectedVariable":"Variable seleccionada: ",
   "filterSelected":"Filtro seleccionado: ",
-  "valueSelected":"Valor seleccionado: "
+  "valueSelected":"Valor seleccionado: ",  "DropExcelFileHere": "Suelta el archivo Excel aquí",
+  "ProcessingExcelFile": "Procesando archivo Excel...",
+  "PleaseWaitWhileWeProcessYourFile": "Por favor espera mientras procesamos tu archivo",
+  "DragAndDropExcelFileToImportData": "Arrastra y suelta un archivo Excel para importar datos",
+  "Cancel": "Cancelar",
+  "SupportedFormats": "Formatos soportados",
+  "FirstRowShouldContainHeaders": "La primera fila debe contener los encabezados",
+  "ErrorReadingExcelFile": "Error al leer el archivo Excel",
+  "ErrorReadingFile": "Error al leer el archivo",
+  "EmptyExcelFile": "El archivo Excel está vacío",
+  "NoHeadersFound": "No se encontraron encabezados",
+  "NoDataRowsFound": "No se encontraron filas de datos",
+  "Complete": "Completo",
+  "ErrorProcessingFile": "Error al procesar el archivo",
+  "TryAgain": "Intentar de nuevo",
+  "ExcelFileProcessed": "Archivo Excel procesado",
+  "ReviewDataAndMapping": "Revisa los datos y el mapeo de columnas",
+  "DataPreview": "Vista previa de datos",
+  "ColumnMapping": "Mapeo de columnas",
+  "SelectColumn": "Seleccionar columna",
+  "ImportData": "Importar datos"
 
 
 }

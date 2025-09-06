@@ -209,7 +209,7 @@ const [primaryColor, setPrimaryColor] = useState(() => {
                           {t(`${link}`)}
                           <ArrowGray className={styles.icon} />
                         </span>
-                        <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile} />
+                        <SaaS setShowSolutions={setShowSolutions} setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile} />
 
                       </div></>
                   ) : link === 'aboutUs' ? (
@@ -229,7 +229,7 @@ const [primaryColor, setPrimaryColor] = useState(() => {
                           {t(`${link}`)}
                           <ArrowGray className={styles.icon} />
                         </span>
-                        <AboutUs setShowAboutUs={setShowAboutUs} showAboutUs={showAboutUs} isMobile={isMobile} />
+                        <AboutUs setShowSolutions={setShowSolutions} setShowAboutUs={setShowAboutUs} showAboutUs={showAboutUs} isMobile={isMobile} />
 
                       </div></>
                   ) : link === "language" ? (

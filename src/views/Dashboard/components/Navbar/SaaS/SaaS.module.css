@@ -63,7 +63,7 @@
   }
 
   .solutionCard {
-    background-color: var(--white-color);
+    background-color: #F2F2F2;
     padding: 10px;
     border-radius: 8px;
     display: inline-flex;
@@ -96,7 +96,7 @@
       align-items: center;
       gap: 10px;
       > div {
-        background-color: #10a37f;
+        background-color: #99A1AF;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -157,7 +157,16 @@
     }
   }
 }
-
+.containerIcon{
+  svg{
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
+.icon2Container{
+  display: flex;
+  gap: 3px;
+}
 .dailyOperationContainer {
   display: flex;
   flex-direction: column;
@@ -187,7 +196,7 @@
     }
   }
   .subOption {
-    background-color: #fff;
+    background-color: #F2F2F2;
     flex: 1;
     border-radius: 6px;
     padding: 10px;
@@ -221,6 +230,7 @@
       align-items: center;
       justify-content: center;
       border-radius: 6px;
+      padding: 6px;
       svg {
         width: 20px;
         height: 20px;

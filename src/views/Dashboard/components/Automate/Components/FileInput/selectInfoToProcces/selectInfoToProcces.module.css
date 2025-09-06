@@ -250,10 +250,6 @@
       border-radius: 30px;
       border: 1px solid var(--db-background);
       background: var(--white-color);
-      -webkit-border-radius: 30px;
-      -moz-border-radius: 30px;
-      -ms-border-radius: 30px;
-      -o-border-radius: 30px;
       color: var(--_292d32-color);
       font-family: Inter;
       font-size: 12px;
@@ -261,7 +257,13 @@
       font-weight: 400;
       line-height: 20px;
       overflow: hidden;
+      cursor: pointer;
 
+      &:hover {
+        background-color: var(--f4-background);
+      }
+
+      
       textarea,
       input,
       span {
@@ -273,6 +275,16 @@
         overflow: hidden;
         border: none;
         padding: 0;
+        background-color: transparent;
+        outline: none;
+      }
+      &.active {
+        background-color: var(--_16c09821-background);
+        border-color: var(--_16c0982e-background);
+        textarea, input, span {
+          color: var(--16C097-fill);
+          font-weight: 500;
+        }
       }
     }
 
