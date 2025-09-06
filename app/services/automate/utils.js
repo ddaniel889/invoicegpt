@@ -1356,14 +1356,18 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
     let systemPrompt = []
 
     console.log('text', text);
-    if (text?.name && text?.description) {
+    // if (text?.name && text?.description) {
+    if (typeof text === 'object') {
+
+      const arrText = Object.entries(text).map(([key, value]) => `Texto ${key}:${value}`).join('\n')
+      const arrExample = Object.entries(text).reduce((acc, [key, value]) => ({...acc, [key]: value}), {})
+
       systemPrompt = [{
         role: 'user',
         content: `
       Eres un experto en traducciones.
       Traduceme el siguiente texto al ${language}:
-      Texto Name:${text.name}
-      Texto Description:${text.description}
+      ${arrText}
   
       *Reglas*
       - Devuelve el texto traducido en el mismo idioma que el texto original
@@ -1372,7 +1376,7 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
   
       {
         "name": "nombre traducido",
-        "description": "descripción traducida"
+        ${arrExample}
       }
       `}]
     } else {
@@ -1381,11 +1385,16 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
         content: `
       Eres un experto en traducciones.
       Traduceme el siguiente texto al ${language}:
-      Texto :${text}
+      text: ${text}
   
       *Reglas*
       - Devuelve el texto traducido en el mismo idioma que el texto original
       - No devuelvas nada más que el texto traducido
+      
+      Devuelve en el formato: 
+      {
+        "text": "texto traducido"
+      }
       `}]
     }
 

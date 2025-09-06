@@ -28,7 +28,7 @@
 }
 
 .content:hover {
-  background-color: var(--f5-background);
+  background-color: var(--white-color);
 }
 
 .contentTelematel:hover {
