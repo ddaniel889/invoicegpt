@@ -482,6 +482,13 @@ const CustomDropdown = ({
                father == "nameAndId" ? <span style={customSelectedOption} > 
               {selectedOption}
                 </span>
+               :
+               hasObject && selectedOption && typeof selectedOption === 'object' ? (
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                   {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
+                   <span>{selectedOption.label}</span>
+                 </div>
+               )
               
               :  selectedOption )||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
