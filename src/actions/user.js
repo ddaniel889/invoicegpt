@@ -660,7 +660,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    return { success: true };
+    // return { success: true };
 
     localStorage.removeItem("user");
     localStorage.removeItem("lastPath");
@@ -1597,3 +1597,51 @@ export const deleteVariableTableData = createAsyncThunk(
     }
   }
 );
+  export const geoInfo = createAsyncThunk(
+    "user/ geoInfo",
+    async (_, { rejectWithValue }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+  
+        const res = await apiBackend.get(
+          `/user/geo-info`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+  
+        return res.data;
+      } catch (error) {
+        console.error("Error adding notification:", error);
+  
+      }
+    }
+  );
+  export const deviceInformation = createAsyncThunk(
+    "user/deviceInformation  ",
+    async (_, { rejectWithValue }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+  
+        const res = await apiBackend.get(
+          `/user/device-information`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+  
+        return res.data;
+      } catch (error) {
+        console.error("Error adding device:", error);
+  
+      }
+    }
+  );

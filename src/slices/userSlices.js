@@ -17,7 +17,13 @@ import {
   getTables,
   getTableById,
   getLastPayment,
-  
+  getUpgradeNotes,
+  deleteUpgradeNote,
+  upgradeNote,
+  deleteCategoryNote,
+  checkBillingStatus,
+  geoInfo,
+  deviceInformation,
   checkBillingStatus
 } from "../actions/user";
 
@@ -86,6 +92,7 @@ const userSlices = createSlice({
       description: "Añadir una nota",
     }],
     billingStatus: null,
+    devices:[]
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -374,7 +381,71 @@ const userSlices = createSlice({
         else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
       })
 
-    
+      .addCase(upgradeNote.fulfilled, (state, action) => {
+        if (action.payload && action.payload.category && action.payload.category.ref) {
+          const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
+          if (index == -1) {
+            state.categories.push(action.payload.category)
+          }
+        }
+
+        if (action.payload && action.payload.data) {
+          state.notes.push(action.payload.data)
+        }
+      })
+      .addCase(upgradeNote.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(getUpgradeNotes.fulfilled, (state, action) => {
+
+        const updatedCategory = [state.categories[0], ...action.payload.categories]
+        state.categories = updatedCategory
+
+
+        state.notes = action.payload.notes
+      })
+      .addCase(getUpgradeNotes.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(deleteUpgradeNote.fulfilled, (state, action) => {
+       
+       console.log('state.notes', state.notes);
+        state.notes = state.notes.filter(note => note._id !== action.payload.data.id)
+      })
+      .addCase(deleteUpgradeNote.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(deleteCategoryNote.fulfilled, (state, action) => {
+        if (action.payload && action.payload.data.id) {
+          const index = state.categories.findIndex(category => category._id === action.payload.data.id)
+          if (index !== -1) {
+            state.categories.splice(index, 1)
+          }
+        } else if (action.payload && action.payload.data === 'all') {
+          state.categories = []
+          state.notes = []
+        }
+      })
+      .addCase(deleteCategoryNote.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+
+
+
+     
+
+
+       .addCase(deviceInformation.pending, (state, action) => {
+        state.error = action.payload;
+      })
+      .addCase(deviceInformation.fulfilled, (state, action) => {
+        console.log('estos son los devices desde el actions', action?.payload);
+        state.devices = action?.payload.deviceConnections || []
+      })
+      .addCase(deviceInformation.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+
   },
 });
 

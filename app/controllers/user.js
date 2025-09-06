@@ -5301,8 +5301,180 @@ const checkPinExists = async (req, res) => {
     });
   }
 };
+const getGeoInfoController = async (req, res) => {
+  try {
+    // 1. Obtener IP y geolocalización
+    const userIp = req.ip;
+    const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
 
+    const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
+    if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
+    const geoData = await geoResponse.json();
 
+    // 2. Obtener información del dispositivo
+    const userAgent = req.headers['user-agent'];
+    let deviceInformation = {
+      type: 'Unknown',
+      browser: 'Unknown'
+    };
+
+    if (/Mobi/i.test(userAgent)) deviceInformation.type = 'Mobile';
+    else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
+    else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
+    else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
+// Detectar navegadores basados en Chromium (Edge, Opera) ANTES que Chrome
+if (/Edg/i.test(userAgent)) {
+  deviceInformation.browser = 'Edge';
+} else if (/OPR|Opera/i.test(userAgent)) {
+  deviceInformation.browser = 'Opera';
+} else if (/Chrome/i.test(userAgent)) {
+  deviceInformation.browser = 'Chrome';
+} else if (/Firefox/i.test(userAgent)) {
+  deviceInformation.browser = 'Firefox';
+} else if (/Safari/i.test(userAgent)) {
+  deviceInformation.browser = 'Safari';
+}
+
+    // 3. Conectar a CouchDB y obtener el usuario
+    const db = await connectDB("db_accounts");
+
+    const userId = req.user?._id;
+    if (!userId) {
+      return res.status(400).json({ error: 'Usuario no autenticado o ID no disponible.' });
+    }
+
+    let userDoc;
+    try {
+      userDoc = await db.get(userId);
+    } catch (err) {
+      return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
+    }
+
+    // 4. Sanear deviceConnection: asegurar que sea array y contenga solo objetos de sesión válidos
+    if (!Array.isArray(userDoc.deviceConnection)) {
+      userDoc.deviceConnection = [];
+    } else {
+      // Filtrar solo objetos que tengan la estructura esperada (ip + deviceInformation)
+      userDoc.deviceConnection = userDoc.deviceConnection.filter(conn => 
+        conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
+      );
+    }
+
+    const currentSession = {
+      ip: geoData.query,
+      country: geoData.country,
+      region: geoData.regionName,
+      city: geoData.city,
+      deviceInformation,
+      activeSession: true,
+      lastSession: new Date().toISOString()
+    };
+
+    console.log("currentSession", currentSession);
+    console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
+
+    // 5. Buscar si ya existe una conexión con misma IP, browser y type
+    const existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+      conn.ip === currentSession.ip &&
+      conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
+      conn.deviceInformation?.type === currentSession.deviceInformation.type
+    );
+
+    if (existingConnectionIndex !== -1) {
+      // Actualizar lastSession
+      userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
+      console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
+    } else {
+      // Agregar nueva conexión
+      userDoc.deviceConnection.push(currentSession);
+      console.log("→ Añadiendo nueva sesión");
+    }
+
+    // 6. Guardar el documento actualizado (¡IMPORTANTE! incluir _rev para evitar conflicto)
+    const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
+
+    // 7. Responder con la info
+    res.json({
+      message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
+      session: currentSession,
+      _rev: updatedDoc.rev
+    });
+
+  } catch (error) {
+    console.error("Error al obtener o guardar la información:", error);
+    res.status(500).json({ 
+      error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.' 
+    });
+  }
+};
+const getDeviceInformationController = async (req, res) => {
+  try {
+    const userId = req.user?._id;
+    if (!userId) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Usuario no autenticado.' 
+      });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    let userDoc;
+    try {
+      userDoc = await db.get(userId);
+    } catch (err) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Usuario no encontrado.' 
+      });
+    }
+
+    // Si no tiene deviceConnection, devolver array vacío
+    const deviceConnections = Array.isArray(userDoc.deviceConnection)
+      ? userDoc.deviceConnection
+      : [];
+
+       const now = new Date();
+    const MINUTES_THRESHOLD = 5; // 
+
+    const enrichedConnections = deviceConnections.map(conn => {
+      const sessionTime = new Date(conn.lastSession);
+      const diffInMinutes = (now - sessionTime) / (1000 * 60); // diferencia en minutos
+
+      return {
+        ...conn,
+        activeSession: diffInMinutes <= MINUTES_THRESHOLD
+      };
+    });
+
+    // Opcional: sanitizar para evitar fugas de datos (solo devolver lo necesario)
+    const sanitizedConnections = deviceConnections.map(conn => ({
+      ip: conn.ip || 'Unknown',
+      country: conn.country || 'Unknown',
+      region: conn.region || 'Unknown',
+      city: conn.city || 'Unknown',
+      deviceInformation: {
+        type: conn.deviceInformation?.type || 'Unknown',
+        browser: conn.deviceInformation?.browser || 'Unknown'
+      },
+      lastSession: conn.lastSession || null,
+      activeSession: conn.activeSession
+    }));
+
+    res.status(200).json({
+      success: true,
+      deviceConnections: sanitizedConnections,
+      total: sanitizedConnections.length
+    });
+
+  } catch (error) {
+    console.error("Error al obtener conexiones del dispositivo:", error);
+    res.status(500).json({
+      success: false,
+      error: 'Error al obtener el historial de conexiones.'
+    });
+  }
+};
 
 module.exports = {
 
@@ -5403,4 +5575,6 @@ module.exports = {
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
+  getGeoInfoController:getGeoInfoController,
+  getDeviceInformationController: getDeviceInformationController,
 };

@@ -200,7 +200,7 @@ const GeneralSettings = ({
         setDefaultPayMethod={setDefaultPayMethod}
       />
     ),
-    devices: () => (<Device />),
+    // devices: () => (<Device />),
     speech: () => (<Speech userData={userData} setUserData={setUserData} />),
     getPlus: () => (<GetPlus />),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
@@ -354,7 +354,9 @@ const GeneralSettings = ({
             <Team />
           ) : SelectedComponent ? (
             <SelectedComponent />
-          ) : (
+          ) : selectedOption === "devices" ? (
+            <Device/>
+          ) :(
             t("selectAnOption")
           )}
         </div>
