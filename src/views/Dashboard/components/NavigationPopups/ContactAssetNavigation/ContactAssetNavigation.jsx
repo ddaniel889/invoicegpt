@@ -845,8 +845,7 @@ const ContactAssetNavigation = ({
           width: "150px",
           height: "150px",
           borderRadius: father === "asset" && "8px" ,
-
-          marginTop: typeContainer !== "popup" && "60px"
+          marginTop: typeContainer !== "popup" && "20px"
         }}
       />
       <div className={styles.dataInfo}>

@@ -107,11 +107,13 @@ const Layout = () => {
         '--10b981-background': base.toHexString(),
         '--_0b745a-background': baseDarken, 
 
-        '--_10a37f-background-2': color2, 
-        '--_10a37f-background-4': color2_4, 
-        '--_10a37f-background-5': color2_5, 
-        '--_10a37f-background-6': color2_6, 
-        '--_10a37f-background-8': color2_8, 
+        // '--_10a37f-background-2': color2, 
+        // '--_10a37f-background-4': color2_4, 
+        // '--_10a37f-background-5': color2_5, 
+        // '--_10a37f-background-6': color2_6, 
+        // '--_10a37f-background-8': color2_8, 
+
+        '--009f7a-color': color3,
 
         '--_16c098-background': color2,
         '--e6fff9-background': color3,

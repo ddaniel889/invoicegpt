@@ -475,7 +475,8 @@ const PanelAutomate = ({
                   if (responseCreateAgent?.payload?.agent._id) {
                     navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
                       state: {
-                        rowId: `${t('automationQuestion', { type })}`,
+                        // rowId: `${t('automationQuestion', { type })}`,
+                        rowId: type,
                         selectedAgentState: responseCreateAgent?.payload?.agent
                       },
                     });
@@ -487,7 +488,8 @@ const PanelAutomate = ({
                 } else {
                   navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
                     state: {
-                      rowId: `${t('automationQuestion', { type })}`,
+                      // rowId: `${t('automationQuestion', { type })}`,
+                      rowId: type,
                       selectedAgentState: responseDefaultAgent?.payload?.agents[0]
                     },
                   });

@@ -1,19 +1,20 @@
 import * as XLSX from "xlsx";
 import React, { useState } from "react";
 import { format, isToday, isYesterday } from "date-fns";
+import styles from "./ChatView.module.css";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { de, enUS, es, fr, it, ja, pt, zhCN } from "date-fns/locale";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+
 import i18n from "../../../../i18.js";
 import { v4 as uuidv4 } from "uuid";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
+import { apiUrl } from "../../../../apiBackend.js";
 
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
 import ChatMenu from "./ChatMenu.jsx";
 
-import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
-import styles from "./ChatView.module.css";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
 import emptyImage from "../../assets/ImageEmpty.svg";
@@ -30,12 +31,11 @@ import Meet from "./Meet/index.jsx";
 import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
 import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
-import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
+// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
-// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
 import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
@@ -43,10 +43,7 @@ import Scroller from "./ChatTags/Scroller.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
 import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
-
-
-import { languageFlags } from "../../../../utils/flags.js";
-import { apiUrl } from "../../../../apiBackend.js";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
 
 
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
@@ -81,7 +78,12 @@ import { ReactComponent as FacturaGPTWhite } from "../../assets/FacturaGPTW.svg"
 
 
 
+import { defaultAgents } from "../../../../utils/agents.js";
+import { languageFlags } from "../../../../utils/flags.js";
+import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
+import { usePermissions } from "../../../../utils/usePermissions.js";
 
+import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
 import {
   fetchByChat,
@@ -94,7 +96,11 @@ import {
 import { setAppFiles } from "../../../../slices/docsSlices";
 
 
-import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
+import { 
+getTokens, 
+updateAccount, 
+updateTokens 
+} from "../../../../actions/user";
 
 import {
   setShowAutomation,
@@ -103,9 +109,17 @@ import {
   setFatherIdNewBill
 } from "../../../../slices/userSlices";
 
-// import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
-import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
-import { setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices";
+import { 
+setAsset, 
+setFatherNewAsset, 
+setIdFatherNewAsset 
+} from "../../../../slices/assetsSlices";
+
+import { 
+setFatherIdNewContact, 
+setFatherNewContact 
+} from "../../../../slices/contactsSlices";
+
 import {
   setMessageDocsShow,
   setMessageDocsData,
@@ -113,11 +127,13 @@ import {
   setMessageDocsSelectedSection,
   createAppFile
 } from "../../../../slices/docsSlices";
-import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
+
+import { 
+setChatList, 
+setEmptyChat 
+} from "../../../../slices/chatSlices.js";
 
 import { getAgents } from "../../../../actions/agents.js";
-import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
-import { usePermissions } from "../../../../utils/usePermissions.js";
 
 
 
@@ -5006,15 +5022,20 @@ const ChatView = ({ typeChat }) => {
 
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
 
+      let text = ''
+      if(location.state.rowId) {
+        text = `${defaultAgents?.[location.state.rowId]?.prompt[Math.floor(Math.random() * 5)]} \n${defaultAgents?.[location.state.rowId]?.overview}`
+      }
       console.log('🎤 Ejecutando handleSendMessage con:', {
-        text: location.state.rowId,
+        text: text,
         agentName: agentName,
         agentId: selectedAgent?._id,
+        rowId: location.state.rowId,
         newChat: true
       });
 
       handleSendMessage({
-        text: location.state.rowId,
+        text: text,
         agentName: agentName,
         agentId: selectedAgent?._id,
         newChat: true

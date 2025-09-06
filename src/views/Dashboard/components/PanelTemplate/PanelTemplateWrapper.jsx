@@ -26,7 +26,7 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
     const { t } = useTranslation(["dashboard", "ChatView"]);
     const { countNotificationNoViewed } = useSelector((state) => state.notifications);
     const { user } = useSelector((state) => state.user);
-const dispatch = useDispatch();
+    const dispatch = useDispatch();
     const useMatchedBaseRoute = (pathname) => {
 
         const matched = arrayRoutes.find((route) =>
@@ -43,14 +43,14 @@ const dispatch = useDispatch();
     }, [countNotificationNoViewed, location?.pathname]);
 
 
- useEffect(() => {
-  const fetchSessions = async () => {
-    const res = await dispatch(geoInfo());
-  };
+    useEffect(() => {
+        const fetchSessions = async () => {
+            const res = await dispatch(geoInfo());
+        };
 
-  fetchSessions();
+        fetchSessions();
 
-}, []);
+    }, []);
 
     return (
         <PanelTemplate {...props}>

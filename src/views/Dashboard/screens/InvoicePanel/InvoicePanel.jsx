@@ -52,8 +52,8 @@ export default function InvoicePanel() {
   }, []);
 
   const [leftWidth, setLeftWidth] = useState(window.innerWidth / 3);
-  const isResizing = useRef(false); 
-  const startX = useRef(0); 
+  const isResizing = useRef(false);
+  const startX = useRef(0);
 
   const handleMouseDown = (e) => {
     isResizing.current = true;
@@ -68,11 +68,11 @@ export default function InvoicePanel() {
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
 
-    const offset = startX.current - e.clientX; 
-    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; 
+    const offset = startX.current - e.clientX;
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000;
 
     if (newWidth > 200 && newWidth < 700) {
-      setLeftWidth(newWidth); 
+      setLeftWidth(newWidth);
     }
   };
 
@@ -96,7 +96,7 @@ export default function InvoicePanel() {
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []); 
+  }, []);
 
   const isMobile = windowWidth <= 768;
 
@@ -112,8 +112,8 @@ export default function InvoicePanel() {
 
   const [file, setFile] = useState(null);
 
-  const handleDrop = async(event) => {
-    
+  const handleDrop = async (event) => {
+
     event.preventDefault();
 
     if (event.dataTransfer.files.length > 0) {
@@ -145,7 +145,7 @@ export default function InvoicePanel() {
         })
       );
 
-      
+
       if (response.payload) {
         setStateDoc(response.payload.doc);
         setStateAsset(response.payload.assets || []);
@@ -155,7 +155,7 @@ export default function InvoicePanel() {
 
     if (id) {
       fn();
-    }else{
+    } else {
       setFileUploaded(false)
     }
   }, [id]);
@@ -177,7 +177,7 @@ export default function InvoicePanel() {
     setInitialSubTotal(
       isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
     );
-  }, [stateDoc?.total]); 
+  }, [stateDoc?.total]);
 
   const [approveDocument, setApproveDocument] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -209,38 +209,38 @@ export default function InvoicePanel() {
   useEffect(() => {
     if (userFiles && id) {
       let found = userFiles.find(file => file.Key.includes(id));
-      
+
       if (!found) found = userFiles.find(file => file?.ETag?.includes(id));
       if (!found) {
         setSelectedFile(null);
         return;
       }
-  
-      let title = found.Key.split("/").pop(); 
-  
+
+      let title = found.Key.split("/").pop();
+
       if (title.includes("FILE-")) {
         const parts = title.split("_");
         if (parts.length > 1) {
           title = parts.slice(1).join("_");
         }
-        
+
       }
-  
+
       setSelectedFile((prev) => ({
         ...found,
         title,
       }));
-  
+
     }
   }, [userFiles, id]);
-  
-  
-useEffect(() => {
-  document.body.style.overflow = 'hidden';
-  return () => {
-    document.body.style.overflow = '';
-  };
-}, []);
+
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
 
   return (
     <>
@@ -258,10 +258,10 @@ useEffect(() => {
           file={file}
         />
       ) : (
-   
+
         <>
 
-<div style={{ flex: 1, background: "lightgray" }}>
+          <div style={{ flex: 1 }}>
             <Preview
               companyInfo={company}
               document={Factura}
@@ -292,8 +292,8 @@ useEffect(() => {
               selectedFileS3={selectedFileS3}
             />
           </div>
-         
-    
+
+
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
@@ -304,8 +304,8 @@ useEffect(() => {
             }}
             onMouseDown={handleMouseDown}
           ></div>
-         
-         <div style={{ width: `${leftWidth}px` }}>
+
+          <div style={{ width: `${leftWidth}px` }}>
             <InvoiceForm
               handleAddNote={handleAddNote}
               noteColor={noteColor}

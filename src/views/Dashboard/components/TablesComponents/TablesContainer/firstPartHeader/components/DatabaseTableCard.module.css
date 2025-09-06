@@ -338,6 +338,9 @@ svg{
   width: 12px;
   height: 12px;
   margin-top: -11px;
+  svg {
+    color: var(--16C097-fill);
+  }
 }
 
 .timeInfo {

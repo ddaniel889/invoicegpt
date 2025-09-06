@@ -37,6 +37,7 @@
   /* width: calc(100% - 200px); */
   height: 100%;
   border-radius: 20px 0 0 0 !important;
+  /* background: var(--f5-background); */
   background: var(--white-color);
   gap: 2px;
   transition: border-radius 0.5s ease-in-out;

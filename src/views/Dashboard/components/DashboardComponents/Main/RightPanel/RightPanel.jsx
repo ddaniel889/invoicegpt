@@ -40,26 +40,7 @@ const ChartCard = () => {
     return (
         <div className={styles.chartCard}>
             <div className={styles.chartHeader}>
-                <div>
-                    <h3 className={styles.chartTitle}>{t('yourEvolution')}</h3>
-                    <div className={styles.chartSubtitle}>
-                        <button style={{ paddingLeft: "0px" }}
-                            className={showIncome ? styles.active : ''}
-                            onClick={() => setShowIncome(true)}
-                        >
-                            {t('incomeAndExpenses')}
-                        </button>
-
-                        <button
-                            className={!showIncome ? styles.active : ''}
-                            onClick={() => setShowIncome(false)}
-                        >
-                            {t('creditHistory')}
-                        </button>
-
-
-                    </div>
-                </div>
+                <h3 className={styles.chartTitle}>{t('yourEvolution')}</h3>
                 <div className={styles.chartControls}>
 
                     <CalendarContextProvider>
@@ -73,6 +54,23 @@ const ChartCard = () => {
                         />
                     </CalendarContextProvider>
                 </div>
+            </div>
+            <div className={styles.chartSubtitle}>
+                <button style={{ paddingLeft: "0px" }}
+                    className={showIncome ? styles.active : ''}
+                    onClick={() => setShowIncome(true)}
+                >
+                    {t('incomeAndExpenses')}
+                </button>
+
+                <button
+                    className={!showIncome ? styles.active : ''}
+                    onClick={() => setShowIncome(false)}
+                >
+                    {t('creditHistory')}
+                </button>
+
+
             </div>
             <div className={styles.chartValue}>0,00€</div>
             <BarChart incomeData={incomeData} data={showIncome ? incomeData : expenseData} expenseData={expenseData} labels={labels} />
@@ -113,7 +111,29 @@ const PanelsSection = () => {
     const { userAutomations } = useSelector((state) => state.automate);
 
 
-    const [selectedSection, setSelectedSection] = useState(0);
+    // const [selectedSection, setSelectedSection] = useState(0);
+
+    const [selectedSection, setSelectedSection] = useState(() => {
+        // const storedSection = localStorage.getItem('selectedSection');
+        // return storedSection ? parseInt(storedSection) : 0;
+
+        let section = 0;
+        if (docsTable.length > 0) {
+            section = 0;
+        } else if (contactsTable.length > 0) {
+            section = 1;
+        } else if (assetsTable.length > 0) {
+            section = 2;
+        } else if (userAutomations.length > 0) {
+            section = 3;
+        }
+
+        return section;
+    });
+
+    console.log('selectedSection', selectedSection);
+
+
     return (
         <div className={styles.panelsSection}>
             <div className={styles.btnSectionsSelector}>

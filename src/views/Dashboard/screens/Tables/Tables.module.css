@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  position: relative ;
+  position: relative;
 
 }
 
@@ -105,10 +105,11 @@
     min-height: 60px;
     max-height: 100%;
     border: 1px solid var(--db-background);
-    border-radius: 12px;
+    border-radius: 8px;
     padding: 8px;
     height: 100%;
     box-sizing: border-box;
+
     p,
     h3 {
       margin: 0;
@@ -208,7 +209,8 @@
   }
 }
 
-.iconsTypeTableWhite{
+.iconsTypeTableWhite {
+
   /* padding: 3px;
     border-radius: 4px; */
   svg {
@@ -371,9 +373,10 @@
 
 }
 
-.privatePublicButton{
+.privatePublicButton {
   display: flex;
-  div{
+
+  div {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -385,34 +388,35 @@
 .highlighted {
   background: #f0fdf4;
   color: #059669;
-  display: flex
-;
-    align-items: center;
-    gap: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .highlighted:hover {
   background: #ecfdf5;
 }
-.defaultMessage{
-  color:var(--_67-color);
+
+.defaultMessage {
+  color: var(--_67-color);
   padding: 10%;
-    display: flex
-;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
-.iconContainerWhite{
+
+.iconContainerWhite {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: #10a37f;
-  width: 25px;
-  height: 25px;
+  background-color: var(--16C097-fill);
+  width: 30px;
+  height: 30px;
   border-radius: 4px;
-  svg{
+
+  svg {
     fill: var(--white-color);
     color: var(--white-color);
 
@@ -421,39 +425,44 @@
   }
 }
 
-.tableStatsContainer{
+.tableStatsContainer {
   display: flex;
-    flex-direction: column;
-    gap: 10px;
-    justify-content: center;
-    padding: 8px;
-    width: 100%;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  /* padding: 8px; */
+  width: 100%;
 
-    .tableStatsButtonsContainer{
-      display: flex;
-      flex-direction: row;
-      gap: 5px;
-      align-items: center;
-      width: 100%;
-      justify-content: space-around;
-    }
+  .tableStatsButtonsContainer {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    align-items: center;
+    width: 100%;
+    justify-content: space-around;
+  }
 }
 
-.addTableContainer{
-  display: flex
-;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    cursor: pointer;
-    h3{
-      background-color: #ffe81a;
-                  padding: 4px;
-            border-radius: 6px;
-            margin-top: -2px;
-        }
-    
+.addTableContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  cursor: pointer;
+
+  svg {
+    color: var(--10b981-background);
+  }
+
+  h3 {
+    /* background-color: #ffe81a; */
+    color: var(--10b981-background);
+    padding: 4px;
+    border-radius: 6px;
+    margin-top: -2px;
+  }
+
 }
 
 /* Transición suave para alternar encabezados (App/HeaderSecondPart) */
@@ -466,6 +475,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

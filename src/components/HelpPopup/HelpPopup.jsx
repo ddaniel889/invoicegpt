@@ -43,7 +43,15 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       setIsVisible(true);
       // Ensure any suppressed tooltips are restored when the popup fully hides
       restoreTooltips();
-    }, 2000);
+      if (typeof window !== 'undefined' && window.__activeHelpPopup === instanceIdRef.current) {
+        window.__activeHelpPopup = null;
+        window.dispatchEvent(
+          new CustomEvent('help-popup-closed', {
+            detail: { instanceId: instanceIdRef.current },
+          })
+        );
+      }
+    }, 600);
   };
 
   const suppressTooltips = () => {
@@ -80,6 +88,14 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       clearHideTimer();
       // Prevent default data-tooltip from showing while HelpPopup is active
       suppressTooltips();
+      if (typeof window !== 'undefined') {
+        window.__activeHelpPopup = instanceIdRef.current;
+        window.dispatchEvent(
+          new CustomEvent('help-popup-force-close', {
+            detail: { instanceId: instanceIdRef.current },
+          })
+        );
+      }
       window.dispatchEvent(
         new CustomEvent('help-popup-open', {
           detail: { instanceId: instanceIdRef.current },
@@ -87,6 +103,9 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       );
       setIsFlying(true);
       setTimeout(() => {
+        if (typeof window !== 'undefined' && window.__activeHelpPopup !== instanceIdRef.current) {
+          return;
+        }
         setIsVisible(false);
         setShowPopup(true);
 
@@ -135,6 +154,14 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
         setShowPopup(false);
         setIsFlying(false);
         restoreTooltips();
+        if (typeof window !== 'undefined' && window.__activeHelpPopup === instanceIdRef.current) {
+          window.__activeHelpPopup = null;
+          window.dispatchEvent(
+            new CustomEvent('help-popup-closed', {
+              detail: { instanceId: instanceIdRef.current },
+            })
+          );
+        }
       }, 300);
     };
 
@@ -153,6 +180,17 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
   useEffect(() => {
     if (isDismissed) return;
 
+    const handleForceClose = (ev) => {
+      const openerId = ev?.detail?.instanceId;
+      if (openerId && openerId !== instanceIdRef.current) {
+        clearHideTimer();
+        setShowPopup(false);
+        setIsFlying(false);
+        setIsVisible(true);
+        restoreTooltips();
+      }
+    };
+
     const handleAnyHelpOpen = (ev) => {
       const openedId = ev?.detail?.instanceId;
       if (openedId && openedId !== instanceIdRef.current) {
@@ -162,8 +200,12 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       }
     };
 
+    window.addEventListener('help-popup-force-close', handleForceClose);
     window.addEventListener('help-popup-open', handleAnyHelpOpen);
-    return () => window.removeEventListener('help-popup-open', handleAnyHelpOpen);
+    return () => {
+      window.removeEventListener('help-popup-force-close', handleForceClose);
+      window.removeEventListener('help-popup-open', handleAnyHelpOpen);
+    };
   }, [isDismissed]);
 
   const handlePopupMouseEnter = () => {
@@ -184,9 +226,17 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       if (!user?.id) return;
       const newHelpers = { ...(user.helpers || {}), [helpId]: true };
       await dispatch(updateAccount({ data: { id: user.id, helpers: newHelpers } }));
-    } catch (e) {   
+    } catch (e) {
     }
     restoreTooltips();
+    if (typeof window !== 'undefined' && window.__activeHelpPopup === instanceIdRef.current) {
+      window.__activeHelpPopup = null;
+      window.dispatchEvent(
+        new CustomEvent('help-popup-closed', {
+          detail: { instanceId: instanceIdRef.current },
+        })
+      );
+    }
   };
 
   // Sin desplazamiento suave: solo situar la flecha al abrir
@@ -205,7 +255,7 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
 
   return (
     <>
-      <div 
+      <div
         ref={elementRef}
         className={`${styles['help-indicator']} ${isVisible ? styles['visible'] : ''} ${isFlying ? styles['flying'] : ''} ${(isFlying || showPopup) ? styles['suppress-tooltips'] : ''}`}
         data-help={helpId}
@@ -213,9 +263,9 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       >
         {children}
       </div>
-      
+
       {showPopup && (
-        <div 
+        <div
           ref={popupRef}
           className={`${styles['help-popup']} ${styles[`arrow-${arrowDirection}`]}`}
           style={{
@@ -228,7 +278,7 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
           <div className="help-popup-content">
             <div className="help-popup-header">
               <h3>{finalTitle}</h3>
-              <button 
+              <button
                 className="help-popup-close"
                 onClick={handleCloseButton}
               >
@@ -239,7 +289,7 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
               <p>{finalDescription}</p>
             </div>
           </div>
-          <div 
+          <div
             className={styles['help-popup-arrow']}
             style={{ left: `${arrowOffset}px`, transform: 'translateX(-50%)' }}
           ></div>
