@@ -13,7 +13,7 @@ import { ReactComponent as DeporteGptIcon } from "../../../assets/DeporteGPT.svg
 import { ReactComponent as TalentoGptIcon } from "../../../assets/TalentoGPT.svg";
 import { ReactComponent as ImmoGptIcon } from "../../../assets/ImmoGPT.svg";
 import { ReactComponent as LogisticaGptIcon } from "../../../assets/LogisticaGPT.svg";
-import { ReactComponent as StartupGptIcon } from "../../../assets/StartupGPT.svg";
+import { ReactComponent as StartupGptIcon } from "../../../assets/innovagpticon.svg";
 import { ReactComponent as HorecaGptIcon } from "../../../assets/HorecaGPT.svg";
 import { ReactComponent as EventosGptIcon } from "../../../assets/EventosGPT.svg";
 import { ReactComponent as TurismoGptIcon } from "../../../assets/TurismoGPT.svg";
