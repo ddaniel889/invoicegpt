@@ -19,7 +19,9 @@ import { sendEmailNotify, imageToHtml } from "../../../../../../../actions/autom
 
 function MiniWordDocs({
   configuration,
-  handleConfigurationChange,
+  setConfiguration,
+
+  handleConfigurationChange = () => {},
   icon,
   whatsappConfiguration,
   initialContent,
@@ -56,6 +58,37 @@ function MiniWordDocs({
   const [overlayRect, setOverlayRect] = useState({ top: 0, left: 0, width: 0, height: 0 });
   const selectedElementRef = useRef(null);
   const dragStateRef = useRef(null);
+
+
+
+
+  useEffect(() => {
+    // if (editorRef.current) {
+    //   editorRef.current.innerHTML = configuration?.htmlContent;
+    // }
+    // console.l
+    // og('configuration', configuration);
+    if (typeof configuration === 'object') {
+      setConfiguration(htmlContent);
+      // editorRef.current.innerHTML = htmlContent;
+    }
+  }, [htmlContent]); 
+
+
+  const [isFirstRender, setIsFirstRender] = useState(true);
+
+  useEffect(() => {
+    if (configuration.description && isFirstRender) {
+      // setConfiguration(configuration);
+      setIsFirstRender(false);
+      editorRef.current.innerHTML = configuration.description;
+    }
+  }, [configuration.description]);
+  // }, [configuration.description]);
+
+  useEffect(() => {
+      setIsFirstRender(true);
+  }, [configuration.lan]);
 
   const formatText = (command, value = null) => {
     if (!editorRef.current) return;

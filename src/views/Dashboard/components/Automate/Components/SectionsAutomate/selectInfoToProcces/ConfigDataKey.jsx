@@ -378,7 +378,7 @@ const ConfigDataKey = ({
   console.log('selectedAutomates', selectedAutomates)
   return (
     <div>
-      <HelpPopup helpId="2-27">
+      <HelpPopup helpId="2-27" width>
         <CustomAutomationsWrapper
           Icon={<SearchWhite />}
           showContent={showContent.info1}
@@ -391,6 +391,7 @@ const ConfigDataKey = ({
               style={{
                 display: "flex",
                 alignItems: "center",
+                gap: "10px",
               }}
             >
               {showContent.info1 && <SearchGreen />}
@@ -857,52 +858,52 @@ const ConfigDataKey = ({
         </CustomAutomationsWrapper>
       </HelpPopup>
       {!onlyShowConfigDataKey && (
-        <HelpPopup helpId="2-33">
-        <CustomAutomationsWrapper
-          Icon={<CircuitryIcon />}
-          showContent={showContent.info9}
-        >
-          <div
-            className={styles.infoContainerWrapper}
-            onClick={() => handleSetShowContent("info9")}
+        <HelpPopup helpId="2-33" width>
+          <CustomAutomationsWrapper
+            Icon={<CircuitryIcon />}
+            showContent={showContent.info9}
           >
             <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-              }}
+              className={styles.infoContainerWrapper}
+              onClick={() => handleSetShowContent("info9")}
             >
-              {showContent.info9 && <CircuitryGreen />}
-              <div className={styles.infoContainer}>
-                <div>{t("advancedRulesFilters")}</div>
-                <span>{t("configureCriteria")}</span>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {showContent.info9 && <CircuitryGreen />}
+                <div className={styles.infoContainer}>
+                  <div>{t("advancedRulesFilters")}</div>
+                  <span>{t("configureCriteria")}</span>
+                </div>
               </div>
+              <GrayChevron
+                style={{
+                  transform: showContent.info9 ? "rotate(180deg)" : "",
+                  transition: "transform 0.3s ease-in-out",
+                  fill: '#71717A'
+                }}
+              />
             </div>
-            <GrayChevron
-              style={{
-                transform: showContent.info9 ? "rotate(180deg)" : "",
-                transition: "transform 0.3s ease-in-out",
-                fill: '#71717A'
-              }}
-            />
-          </div>
-          <div
-            className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
-              }`}
-          >
-            <RulesFilterAvanced
-              handleConfigurationChange={handleConfigurationChange}
-              configuration={configuration}
-              formAutomateContainerRef={formAutomateContainerRef}
-              type={type}
-              setShowVariableModal={setShowVariableModal}
-              setTypeVariableModal={setTypeVariableModal}
-              setSelectedAutomates={setSelectedAutomates}
-              selectedAutomates={selectedAutomates}
-            />
-          </div>
-        </CustomAutomationsWrapper>
+            <div
+              className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
+                }`}
+            >
+              <RulesFilterAvanced
+                handleConfigurationChange={handleConfigurationChange}
+                configuration={configuration}
+                formAutomateContainerRef={formAutomateContainerRef}
+                type={type}
+                setShowVariableModal={setShowVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                setSelectedAutomates={setSelectedAutomates}
+                selectedAutomates={selectedAutomates}
+              />
+            </div>
+          </CustomAutomationsWrapper>
         </HelpPopup>
       )}
       {showSelectCurrencyPopup && (

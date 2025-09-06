@@ -7,6 +7,7 @@ import k from "../../assets/k.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
+import { ReactComponent as IconToken } from "../../assets/icon-token.svg";
 import { ReactComponent as EmptyAutomate } from "../../assets/emptyAutomate.svg";
 import { ReactComponent as AutomateEmpty } from "../../assets/automateEmpty.svg";
 import { ReactComponent as GreenIcon } from "../../assets/GreenIconBackgroundWhiteCheck.svg";
@@ -404,7 +405,7 @@ const Automate = ({
               </div>
             </div>
           </React.Fragment>
-          <React.Fragment >
+          {/* <React.Fragment >
             <div className={styles.categorContainerButton}>
               <WalletGreenicon />
               <div className={styles.ContainerRowDirection}>
@@ -420,7 +421,7 @@ const Automate = ({
                 </button>
               </div>
             </div>
-          </React.Fragment>
+          </React.Fragment> */}
 
         </div>
         <div className={styles.filterContainer}>
@@ -540,12 +541,15 @@ const Automate = ({
           <div className={styles.rightButtonsContainer} >
             <HelpPopup helpId="2-34">
               <Button
+              headerStyle={{
+                backgroundColor: "var(--ed-background)",
+              }}
                 action={() => {
-                  navigate("/admin/worfklow/settings/connectedApps")
+                  navigate("/admin/workflow/settings/connectedApps")
                   // setShowAddConnection(true)
                 }}
               >
-                Añadir conexion
+                <IconToken />
               </Button>
             </HelpPopup>
             {canCreateWorkflows && (

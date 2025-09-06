@@ -5,17 +5,17 @@
   border-radius: 5px;
   min-height: 38px;
   background-color: #FEF5E5;
-  border: 0px solid #d0d0d0;
+  border: 1px solid #7C5400;
 }
 
-.leftSide {
+/* .leftSide {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 4px;
   height: 38px;
   background: #7C5400;
-}
+} */
 
 .iconContainer {
   display: flex;

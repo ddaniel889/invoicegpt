@@ -5,7 +5,7 @@
   flex-direction: column;
 }
 .securityLabel {
-  border-bottom: 1px solid #0000001a;
+  border-bottom: 1px solid var(--ed-background);
   display: flex;
   align-items: center;
   justify-content: space-between;

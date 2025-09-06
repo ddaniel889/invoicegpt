@@ -87,7 +87,7 @@ export default function FloatingMenu({
   const baseMenuItems = [
     {
       icon: <PlusIcon />,
-      text: t('automate'),
+      text: t('workflow'),
       action: openModalAutomate,
       shortCut: "Ctrl + F",
     },
