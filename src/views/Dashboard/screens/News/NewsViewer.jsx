@@ -5,8 +5,6 @@ import styles from "./NewsViewer.module.css";
 import ImageExample from "./assets/example-image.png";
 import { syncNews } from "../../../../actions/news";
 
-
-
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./assets/icon-category-health.svg";
@@ -20,8 +18,6 @@ import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
 import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
-
-
 import { ReactComponent as IconNoSound } from "./assets/icon-no-sound.svg";
 import { ReactComponent as IconSound } from "./assets/icon-sound.svg";
 import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
@@ -29,7 +25,6 @@ import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
 import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
 import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
 import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
-
 
 import { ReactComponent as IconCategoryWeb } from "./assets/icon-category-web.svg";
 import { ReactComponent as IconCategoryNew } from "./assets/icon-category-news.svg";
@@ -46,118 +41,16 @@ import StockComponent from "./components/stock";
 import VideoComponent from "./components/video";
 import WebComponent from "./components/web";
 
-
-
 const PopUpNews = ({ }) => {
-
   const dispatch = useDispatch();
 
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [ShowGradientNews, setShowGradientNews] = useState(true);
   const [filters, setFilters] = useState([
     "Para ti",
     "Noticias destacadas"
   ]);
-
-  const [selectedCategory, setSelectedCategory] = useState({
-    name: "Noticias",
-    icon: <IconCategoryNews />,
-    color: "#FF6B6B"
-  });
-  const [categoryHistory, setCategoryHistory] = useState([]);
-
-  const carouselRef = useRef(null);
-  const animationRefs = useRef([]);
-
-  const handleSearchClick = () => {
-    setShowSearchInput(!showSearchInput);
-    if (!showSearchInput) {
-      setSearchValue("");
-    }
-  };
-
-  const handleSearchInputChange = (e) => {
-    setSearchValue(e.target.value);
-  };
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchValue.trim() && !filters.includes(searchValue.trim())) {
-      setFilters([...filters, searchValue.trim()]);
-      setSearchValue("");
-      setShowSearchInput(false);
-    }
-  };
-
-  const handleRemoveFilter = (filterToRemove) => {
-    if (filterToRemove === "Para ti" || filterToRemove === "Noticias destacadas") {
-      return;
-    }
-    setFilters(filters.filter(filter => filter !== filterToRemove));
-  };
-
-
-  const fallbackNews = [
-    {
-      href: "/noticias-destacadas",
-      title: "Diario de Noticias de Navarra",
-      description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-      time: "Hace 5 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "El Comercio",
-      description: "Noticias destacadas del día en tu ciudad",
-      time: "Hace 3 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "La República",
-      description: "Reportan situación de emergencia en distintas regiones",
-      time: "Hace 2 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "La República",
-      description: "Noticias destacadas del día en tu región",
-      time: "Hace 4 horas",
-      image: ImageExample,
-    },
-  ];
-
-
-  const [news, setNews] = useState([]);
-
-  const formattedDate = new Date().toLocaleDateString("es-ES", {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long'
-  });
-
-
-  useEffect(() => {
-    const getNews = async () => {
-      try {
-        const res = await dispatch(syncNews());
-        if (res.payload && res.payload.data?.length > 0) {
-          setNews(res.payload.data.slice(0, 20));
-        } else {
-          setNews(fallbackNews);
-        }
-      } catch (error) {
-        console.error("Error getting news:", error);
-        setNews(fallbackNews);
-      }
-    };
-    getNews();
-  }, []);
-
-
-
-
 
   const categories = [
     { name: "Noticias", icon: <IconCategoryNews />, color: "#FF6B6B" },
@@ -200,8 +93,125 @@ const PopUpNews = ({ }) => {
     { name: "Inmobiliario", icon: null, color: "#FF6633" },
     { name: "Startups", icon: null, color: "#33FF99" },
     { name: "Fotografía", icon: null, color: "#CC3366" }
-  ]
+  ];
 
+  const [selectedCategory, setSelectedCategory] = useState(() => {
+    const savedHistory = localStorage.getItem('categoryHistory');
+    console.log('savedHistory', savedHistory);
+    
+    if (savedHistory) {
+      const history = JSON.parse(savedHistory);
+      const lastCategoryName = history[0];
+      const savedCategory = categories.find(cat => cat.name === lastCategoryName);
+      return savedCategory || { name: "Noticias", icon: <IconCategoryNews /> };
+    }
+    return { name: "Noticias", icon: <IconCategoryNews /> };
+  });
+
+  const [categoryHistory, setCategoryHistory] = useState(() => {
+    const saved = localStorage.getItem('categoryHistory');
+    
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('categoryHistory');
+    if (!saved) {
+      setCategoryHistory([]);
+      setSelectedCategory({ name: "Noticias", icon: <IconCategoryNews /> });
+      handleCategoryChange({ name: "Noticias", color: "red" });
+    }
+  }, [localStorage.getItem('categoryHistory')]);
+
+
+  const carouselRef = useRef(null);
+  const animationRefs = useRef([]);
+
+  const handleSearchClick = () => {
+    setShowSearchInput(!showSearchInput);
+    if (!showSearchInput) {
+      setSearchValue("");
+    }
+  };
+
+  const handleSearchInputChange = (e) => {
+    setSearchValue(e.target.value);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchValue.trim() && !filters.includes(searchValue.trim())) {
+      setFilters([...filters, searchValue.trim()]);
+      setSearchValue("");
+      setShowSearchInput(false);
+    }
+  };
+
+  const handleRemoveFilter = (filterToRemove) => {
+    if (filterToRemove === "Para ti" || filterToRemove === "Noticias destacadas") {
+      return;
+    }
+    setFilters(filters.filter(filter => filter !== filterToRemove));
+  };
+
+  
+  const fallbackNews = [
+    {
+      href: "/noticias-destacadas",
+      title: "Diario de Noticias de Navarra",
+      description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
+      time: "Hace 5 horas",
+      image: ImageExample,
+    },
+    {
+      href: "/noticias-destacadas",
+      title: "El Comercio",
+      description: "Noticias destacadas del día en tu ciudad",
+      time: "Hace 3 horas",
+      image: ImageExample,
+    },
+    {
+      href: "/noticias-destacadas",
+      title: "La República",
+      description: "Reportan situación de emergencia en distintas regiones",
+      time: "Hace 2 horas",
+      image: ImageExample,
+    },
+    {
+      href: "/noticias-destacadas",
+      title: "La República",
+      description: "Noticias destacadas del día en tu región",
+      time: "Hace 4 horas",
+      image: ImageExample,
+    },
+  ];
+
+  const [news, setNews] = useState([]);
+
+  const formattedDate = new Date().toLocaleDateString("es-ES", {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+
+  useEffect(() => {
+    const getNews = async () => {
+      try {
+        const res = await dispatch(syncNews());
+        if (res.payload && res.payload.data?.length > 0) {
+          setNews(res.payload.data.slice(0, 20));
+        } else {
+          setNews(fallbackNews);
+        }
+      } catch (error) {
+        console.error("Error getting news:", error);
+        setNews(fallbackNews);
+      }
+    };
+    getNews();
+  }, [dispatch]);
+
+  // // Funciones de animación visual
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
   };
@@ -269,7 +279,6 @@ const PopUpNews = ({ }) => {
     }, 6000);
   };
 
-
   const createSoundWaves = (color) => {
     const wavesContainer = document.createElement('div');
     wavesContainer.style.cssText = `
@@ -311,98 +320,59 @@ const PopUpNews = ({ }) => {
 
     createConfetti(category.color);
     createSoundWaves(category.color);
-
     const headerElement = document.querySelector(`.${styles.popUpNewsContainerHeader}`);
+    if(category.name == "Noticias"){
+      headerElement.removeAttribute('style');
+    }
+
     if (headerElement) {
       const gradient = generateGradientFromColor(category.color, 0.4);
       headerElement.style.background = gradient;
     }
     setCategoryHistory(prev => {
       const next = [category.name, ...prev.filter(n => n !== category.name)];
-      return next.slice(0, 5);
+      const limited = next.slice(0, 5);
+      localStorage.setItem('categoryHistory', JSON.stringify(limited));
+      return limited;
     });
   };
 
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
+ const CategoryContainer = () => {
+  const shuffleArray = (array) => {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
 
-    const rows = carousel.querySelectorAll(`.${styles.carouselRow}`);
+  const createCarouselRows = () => {
+    const rows = [];
+    const itemsPerRow = 15;
+    const numClones = 8;
 
-    rows.forEach((row, index) => {
-      const direction = index % 2 === 0 ? 1 : -1; 
-      const speed = 0.3 + (index * 0.1); 
+    const shuffled = shuffleArray(categories);
 
-      let animationId;
-      let isPaused = false;
-      let currentX = index % 2 === 0 ? 0 : -200; 
+    let startIndex = 0;
 
-      const animate = () => {
-        if (!isPaused) {
-          currentX += direction * speed;
+    for (let i = 0; i < 3; i++) {
+      const rowItems = [];
 
-          const rowWidth = row.scrollWidth;
-          const containerWidth = carousel.offsetWidth;
-
-          if (direction > 0 && currentX > containerWidth) {
-            currentX = -rowWidth + containerWidth;
-          } else if (direction < 0 && currentX < -rowWidth) {
-            currentX = containerWidth;
-          }
-
-          row.style.transform = `translateX(${currentX}px)`;
-        }
-        animationId = requestAnimationFrame(animate);
-      };
-
-      row.addEventListener('mouseenter', () => {
-        isPaused = true;
-        row.style.transition = 'transform 0.5s ease-out';
-      });
-
-      row.addEventListener('mouseleave', () => {
-        setTimeout(() => {
-          isPaused = false;
-          row.style.transition = 'none';
-        }, 500);
-      });
-
-      animate();
-
-      animationRefs.current.push(animationId);
-    });
-
-    return () => {
-      animationRefs.current.forEach(id => {
-        if (id) cancelAnimationFrame(id);
-      });
-    };
-  }, []);
-
-
-  const CategoryContainer = () => {
-    const createCarouselRows = () => {
-      const rows = [];
-      const itemsPerRow = 15; 
-
-      for (let i = 0; i < 3; i++) {
-        const rowItems = [];
-        for (let j = 0; j < itemsPerRow; j++) {
-          const categoryIndex = j % categories.length;
-          rowItems.push(categories[categoryIndex]);
-        }
-        for (let j = 0; j < 8; j++) {
-          const categoryIndex = j % categories.length;
-          rowItems.push(categories[categoryIndex]);
-        }
-        rows.push(rowItems);
+      for (let j = 0; j < itemsPerRow; j++) {
+        const index = (startIndex + j) % shuffled.length;
+        rowItems.push(shuffled[index]);
       }
+      const clones = rowItems.slice(0, numClones);
+      rows.push([...rowItems, ...clones]);
 
-      return rows;
-    };
+      startIndex += 15;
+    }
 
-    const carouselRows = createCarouselRows();
+    return rows;
+  };
 
+  const carouselRows = createCarouselRows();
     return (
       <div className={styles.categoryCarouselContainer}>
         <div className={styles.carouselWrapper} ref={carouselRef}>
@@ -642,7 +612,14 @@ const PopUpNews = ({ }) => {
             <button>
               Seguir oportunidad
             </button>
-            <button>
+            <button
+            onClick={() => {
+              console.log('Clear history');
+              localStorage.removeItem('categoryHistory');
+              setCategoryHistory([]);
+              setShowGradientNews(false)
+            }}
+            >
               Cobertura completa
               <IconMagic />
             </button>

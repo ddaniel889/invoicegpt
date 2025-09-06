@@ -1,0 +1,36 @@
+{
+
+  "mission":"Misión",
+  "missionDesc":"Automatizamos procesos repetitivos para que las personas se enfoquen en lo que realmente aporta valor.",
+  "aboutUs":"Sobre nosotros",
+  "aboutUsDesc":"Simplificamos tareas, conectamos datos y desbloqueamos el potencial de tu organización.",
+  "timeSaving": "Ahorro de tiempo",
+  "unleashThePotential":"Reinventa tu dato",
+  "unleashThePotentialDesc":"Orientado a repensar tu información de negocio para analizar lo relevante.",
+  "timeSavingDesc":"Reducimos los procesos manuales, optimizando el uso de los recursos.",
+  "frictionLessIntegration":"Integración sin fricción",
+  "frictionLessIntegrationDesc":"Nos conectamos a tus sistemas en uso, así complementamos tú operativa.",
+  "accessibleAutomation":"Escalabilidad consciente",
+  "accessibleAutomationDesc":"Los registros se muestran de forma ordenada, cronológica y clara",
+  "vision":"Visión",
+  "multiSectorImpact":"Cultura digital",
+  "multiSectorImpactDesc":"Automatizar como parte del ADN de los departamentos de cualquier organización.",
+  "reinventYourData":"Liberar el potencial",
+  "reinventYourDataDesc":"Para dedicar tiempo en actividades que realmente generan valor y creatividad.",
+
+
+  "digitalCulture":"Innovar con propósito",
+  "digitalCultureDesc":"Trazabilidad completa para garantizar transparencia operativa.",
+  "universalAccess":"Tecnología humana",
+  "universalAccessDesc":"Creado y desarrollado para ayudar al día a día de cualquier trabajador.",
+
+  "values":"Objetivos",
+  "scalabilityConscious":"Impacto multisectorial",
+  "scalabilityConsciousDesc":"Pensado para escalar en +20 sectores como salud, finanzas, logística, etc.",
+  "innovateWithPurpose":"Acceso universal",
+  "innovateWithPurposeDesc":"Sin importar tamaño o industria, puedes empezar sin barreras técnicas.",
+  "humanTechnology":"Automatización accesible",
+  "humanTechnologyDesc":"Compatiblidad con otros sistemas: CRMs, ERPs o herramientas externas.",
+  "constantSecurity":"Seguridad constante",
+  "constantSecurityDesc":"A través de la conexión con servidores ISO27001 o hosts privados."
+}

@@ -157,7 +157,16 @@
     }
   }
 }
-
+.containerIcon{
+  svg{
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
+.icon2Container{
+  display: flex;
+  gap: 3px;
+}
 .dailyOperationContainer {
   display: flex;
   flex-direction: column;

@@ -33,6 +33,7 @@ import Panelautomate from "../../translation/Panelautomate/es/Panelautomate.json
 import AutomatesComponent from "../../translation/AutomatesComponent/es/AutomatesComponent.json";
 import Landing from "../../translation/Landing/es/Landing.json";
 import Products from "../../translation/Products/es/Products.json";
+import AboutUs from "../../translation/AboutUs/es/AboutUs.json";
 
 export default {
   navbar,
@@ -70,4 +71,5 @@ export default {
   Panelautomate,
   AutomatesComponent,
   Products,
+  AboutUs,
 };
