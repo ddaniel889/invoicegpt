@@ -16,32 +16,34 @@ import {
 import { useNavigate } from "react-router-dom";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 
-import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
-import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
 import SortableItem from '../NavigationPopups/ContactAssetNavigation/SortableItem'
+// import { ReactComponent as IconAddEvent } from "./assets/icon-add-event.svg";
+// import { ReactComponent as IconCalendar } from "./assets/icon-calendar.svg";
+// import { ReactComponent as IconContact } from "./assets/icon-contact.svg";
+// import { ReactComponent as IconDocument } from "./assets/icon-document.svg";
+// import { ReactComponent as IconAsset } from "./assets/icon-asset.svg";
+// import { ReactComponent as IconTable } from "./assets/icon-table.svg";
+// import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
+// import { ReactComponent as IconTables } from "./assets/icon-tables.svg";
+// import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
+// import { ReactComponent as IconTransaction } from "./assets/icon-transaction.svg";
+// import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
+
+import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconAddAsset } from "./assets/icon-add-asset.svg";
-import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
 import { ReactComponent as IconAddContact } from "./assets/icon-add-contact.svg";
 import { ReactComponent as IconContracted } from "./assets/iconContracted.svg";
-import { ReactComponent as IconAddEvent } from "./assets/icon-add-event.svg";
 import { ReactComponent as IconAddFolder } from "./assets/icon-add-folder.svg";
 import { ReactComponent as IconAddTable } from "./assets/icon-add-table.svg";
+import { ReactComponent as IconChats } from "./assets/icon-chats.svg";
 import { ReactComponent as IconAddWorkflow } from "./assets/icon-add-workflow.svg";
 import { ReactComponent as IconBots } from "./assets/icon-bots.svg";
-import { ReactComponent as IconCalendar } from "./assets/icon-calendar.svg";
-import { ReactComponent as IconChats } from "./assets/icon-chats.svg";
 import { ReactComponent as IconConf } from "./assets/icon-conf.svg";
-import { ReactComponent as IconContact } from "./assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "./assets/icon-document.svg";
 import { ReactComponent as IconExploreCommunity } from "./assets/icon-explore-community.svg";
-import { ReactComponent as IconAsset } from "./assets/icon-asset.svg";
 import { ReactComponent as IconHelp } from "./assets/icon-help.svg";
 import { ReactComponent as IconMore } from "./assets/icon-more.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconSuggestion } from "./assets/icon-suggestion.svg";
-import { ReactComponent as IconTable } from "./assets/icon-table.svg";
-import { ReactComponent as IconTables } from "./assets/icon-tables.svg";
-import { ReactComponent as IconTransaction } from "./assets/icon-transaction.svg";
 import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import { ReactComponent as IconWorkflows } from "./assets/icon-workflows.svg";
 import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transaction.svg";
@@ -54,14 +56,13 @@ import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../assets/tableIconDefault.svg";
 import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault.svg";
-import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
+
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
-
-import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
+// import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
 
 import { usePermissions } from "../../../../utils/usePermissions";
 import { getUserFiles } from "../../../../actions/scaleway";
@@ -128,20 +129,20 @@ const HomeExplorer = ({
     const [tables, setTables] = useState(ordered)
     const { chatCount } = useSelector((state) => state.chat);
     const { userAutomations } = useSelector((state) => state.automate);
-    const {  userFiles,currentPath } = useSelector((state) => state.scaleway);
+    const { userFiles, currentPath } = useSelector((state) => state.scaleway);
     const { chatList, searchTerm: searchTermState } = useSelector(
         (state) => state.chat
-      );
+    );
     useEffect(() => {
         const getFilesS3 = async () => {
             const userLocalStorage = localStorage.getItem("user");
             const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-           await dispatch(
-              getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,currentPath })
+            await dispatch(
+                getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, currentPath })
             );
-          }
-      
-          getFilesS3()
+        }
+
+        getFilesS3()
     }, [])
     useEffect(() => {
         setTables(ordered)
@@ -537,34 +538,26 @@ const HomeExplorer = ({
 
                             {item.helpId ? (
                                 <HelpPopup helpId={item.helpId}>
-                                    <>
-                                        <div className={styles.menuItemIcon}>
-                                            {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
-                                            {item.label && isOpen && (
-                                                <label>{item.label}</label>
-                                            )}
-                                        </div>
-                                        <span>{item.name}</span>
-                                        {item.label && item.label > 0 && (
-                                            <label>{item.label}</label>
-                                        )}
-                                    </>
-                                </HelpPopup>
-                            ) : (
-                                <>
                                     <div className={styles.menuItemIcon}>
                                         {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
                                         {item.label && isOpen && (
                                             <label>{item.label}</label>
                                         )}
                                     </div>
-                                    <span>{item.name}</span>
-                                    {item.label && item.label > 0 && (
+                                </HelpPopup>
+                            ) : (
+                                <div className={styles.menuItemIcon}>
+                                    {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
+                                    {item.label && isOpen && (
                                         <label>{item.label}</label>
                                     )}
-                                </>
-
+                                </div>
                             )}
+                            <span>{item.name}</span>
+                            {item.label && item.label > 0 && (
+                                <label>{item.label}</label>
+                            )}
+
                         </div>
                     ))}
                 </div>
@@ -596,26 +589,18 @@ const HomeExplorer = ({
                         >
                             {item.helpId ? (
                                 <HelpPopup helpId={item.helpId}>
-                                    <>
-                                        <div className={styles.menuItemIcon}>
-                                            {item.icon}
-                                        </div>
-                                        <span>{item.name}</span>
-                                        {item.label && (
-                                            <label>{item.label}</label>
-                                        )}
-                                    </>
-                                </HelpPopup>
-                            ) : (
-                                <>
                                     <div className={styles.menuItemIcon}>
                                         {item.icon}
                                     </div>
-                                    <span>{item.name}</span>
-                                    {item.label && (
-                                        <label>{item.label}</label>
-                                    )}
-                                </>
+                                </HelpPopup>
+                            ) : (
+                                <div className={styles.menuItemIcon}>
+                                    {item.icon}
+                                </div>
+                            )}
+                            <span>{item.name}</span>
+                            {item.label && (
+                                <label>{item.label}</label>
                             )}
                         </div>
                     ))}
@@ -800,13 +785,8 @@ const HomeExplorer = ({
                             </div>
 
                         )}
-
-
-
                     </div>
                 )}
-
-
                 <div className={styles.menuSections}>
                     {menuMore.map((item) => (
                         <div
@@ -824,31 +804,24 @@ const HomeExplorer = ({
                         >
                             {item.helpId ? (
                                 <HelpPopup helpId={item.helpId}>
-                                    <>
-                                        <div className={styles.menuItemIcon}>
-                                            {item.icon}
-                                        </div>
-                                        <span>{item.name}</span>
-                                        {item.label && (
-                                            <label>{item.label}</label>
-                                        )}
-                                    </>
-                                </HelpPopup>
-                            ) : (
-                                <>
                                     <div className={styles.menuItemIcon}>
                                         {item.icon}
                                     </div>
-                                    <span>{item.name}</span>
-                                    {item.label && (
-                                        <label>{item.label}</label>
-                                    )}
-                                </>
+                                </HelpPopup>
+                            ) : (
+
+                                <div className={styles.menuItemIcon}>
+                                    {item.icon}
+                                </div>
+                            )}
+                            <span>{item.name}</span>
+                            {item.label && (
+                                <label>{item.label}</label>
                             )}
                         </div>
                     ))}
                 </div>
-            </div>
+            </div >
             {isHoverPoint && (
                 <div
                     className={`${styles.tooltip} ${isOpen ? styles.active : ""}`}
@@ -861,7 +834,6 @@ const HomeExplorer = ({
                     {isHoverPoint?.name || "test"}
                 </div>
             )}
-
         </>
     );
 };

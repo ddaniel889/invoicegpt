@@ -805,6 +805,9 @@ background-color: var(--_10a37f-background);
   width: fit-content;
   display: flex;
   gap: 10px;
+  p {
+    margin: 0;
+  }
   input{
     min-width: 20px !important;
     height: 20px !important;

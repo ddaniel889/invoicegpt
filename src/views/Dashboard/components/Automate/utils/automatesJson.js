@@ -46,6 +46,17 @@ export const AutomateDataComponent = () => {
 const [t] = useTranslation('Automate')
  return [
   {
+    id: 0,
+    automateName: t('uploadYourFacturagptDocuments'),
+    image: facturagpt,
+    contactType: "example@gmail.com",
+    type: "facturagpt",
+    role: "input",
+    available: true,
+    category: t('Import'),
+    description: t('importFilesViaFacturagpt'),
+  },
+  {
     id: 1,
     automateName: t('uploadYourGmailDocuments'),
     image: mail,
@@ -568,17 +579,7 @@ const [t] = useTranslation('Automate')
     category: t('Ecommerce'),
     description: t('Shopify'),
   },
-  {
-    id: 48,
-    automateName: t('facturagpt'),
-    image: facturagpt,
-    contactType: "example@gmail.com",
-    type: "facturagpt",
-    role: "input",
-    available: true,
-    category: t('facturagpt'),
-    description: t('facturagpt'),
-  },
+  
 
 ];
 }

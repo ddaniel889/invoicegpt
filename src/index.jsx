@@ -51,7 +51,7 @@ import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
 import Automate from "./views/Dashboard/components/Automate/Automate.jsx";
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
-import UpgradePage from "./views/Dashboard/screens/UpgradePage/UpgradePage.jsx";
+import UpdatePage from "./views/Dashboard/screens/UpdatePage/UpdatePage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
@@ -237,8 +237,8 @@ const Layout = () => {
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
    
-          <Route path="/help" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
-          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
+          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
+          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
           <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
@@ -304,8 +304,8 @@ const Layout = () => {
                   <Route path="/go/:id" element={<LandingPage />} />
                   <Route path="/contact" element={<ContactForm />} />
                   <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/upgrade" element={<UpgradePage />} />
-                  <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
+                  <Route path="/update" element={<UpdatePage />} />
+                  <Route path="/update/:categoryId" element={<UpdatePage />} />
                   <Route path="/help/:categoryId" element={<HelpPage />} />
                   <Route path="/help" element={<HelpPage />} />
                   <Route path="/terms" element={<Terms />} />

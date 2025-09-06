@@ -38,7 +38,7 @@ const SelectInfoToProcess = ({
   setShowVariableModal,
   setTypeVariableModal
 }) => {
-  const [t] = useTranslation(["AutomatesComponent",'Preview']);
+  const [t] = useTranslation(["AutomatesComponent", 'Preview']);
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);
@@ -639,8 +639,8 @@ const SelectInfoToProcess = ({
             >
               <div
                 className={`${editIndex === null || editIndex !== index
-                    ? styles.labelName
-                    : styles.labelNameFromRulesFilter
+                  ? styles.labelName
+                  : styles.labelNameFromRulesFilter
                   } ${(() => {
                     const conditions = labels[index].conditions || [];
                     const validConditions = conditions.filter(
@@ -750,7 +750,7 @@ const SelectInfoToProcess = ({
                             const updatedLabels = [...configuration.labels];
                             const updatedConditions = [...updatedLabels[index].conditions];
 
-                            updatedConditions.splice(i, 1); 
+                            updatedConditions.splice(i, 1);
 
                             updatedLabels[index] = {
                               ...updatedLabels[index],
@@ -767,7 +767,10 @@ const SelectInfoToProcess = ({
                             return null;
                           }
                           return (
-                            <div key={i} className={styles.condition}>
+                            <div
+                              key={i}
+                              className={`${styles.condition} ${editConditionIndex === i && styles.active}`}
+                            >
                               {editIndex === index && editConditionIndex === i ? (
                                 <textarea
                                   key={i}
@@ -787,7 +790,7 @@ const SelectInfoToProcess = ({
                                                     return {
                                                       ...condition,
                                                       title: e.target.value,
-                                                    }; 
+                                                    };
                                                   }
                                                   return condition;
                                                 }
@@ -1157,7 +1160,7 @@ const SelectInfoToProcess = ({
           style={{
             transform: showContent.info9 ? "rotate(180deg)" : "",
             transition: "transform 0.3s ease-in-out",
-            fill:'#71717A'
+            fill: '#71717A'
           }}
         />
       </div>
@@ -1199,7 +1202,7 @@ const SelectInfoToProcess = ({
             style={{
               transform: showContent.info1 ? "rotate(180deg)" : "",
               transition: "transform 0.3s ease-in-out",
-              fill:'#71717A'
+              fill: '#71717A'
             }}
           />
         </div>

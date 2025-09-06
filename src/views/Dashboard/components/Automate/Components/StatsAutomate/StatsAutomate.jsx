@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import styles from './StatsAutomate.module.css'
 
+import { ReactComponent as IconError } from './assets/icon-error.svg'
+import { ReactComponent as IconSucces } from './assets/icon-succes.svg'
 import { ReactComponent as IconPendent } from './assets/icon-pendent.svg'
-import { ReactComponent as IconSucces } from './assets/icon-pendent.svg'
-import { ReactComponent as IconCancel } from './assets/icon-pendent.svg'
 
 
 const StatsAutomate = () => {
@@ -17,30 +17,30 @@ const StatsAutomate = () => {
   return (
     <div className={styles.statsContainer}>
         <div className={styles.statsItem}>
-            <div className={styles.statsItemTitle}>
-                <p>Automates</p>
-            </div>
-            <IconPendent />
-            <div className={styles.statsItemValue}>
-                <p>{stats.totalAutomates}</p>
-            </div>
-        </div>
-        <div className={styles.statsItem}>
-            <div className={styles.statsItemTitle}>
-                <p>Active</p>
-            </div>
+            <div className={styles.statsItemIcon}>
             <IconSucces />
-            <div className={styles.statsItemValue}>
-                <p>{stats.totalAutomatesActive}</p>
+            </div>
+            <div className={styles.statsItemTitle}>
+                <p>Completado</p>
+                <label>{stats.totalAutomatesActive}</label>
             </div>
         </div>
         <div className={styles.statsItem}>
-            <div className={styles.statsItemTitle}>
-                <p>Inactive</p>
+            <div className={styles.statsItemIcon}>
+            <IconError />
             </div>
-            <IconCancel />
-            <div className={styles.statsItemValue}>
-                <p>{stats.totalAutomatesInactive}</p>
+            <div className={styles.statsItemTitle}>
+                <p>Fallido con error</p>
+                <label>{stats.totalAutomatesInactive}</label>
+            </div>
+        </div>
+        <div className={styles.statsItem}>
+            <div className={styles.statsItemIcon}>
+            <IconPendent />
+            </div>
+            <div className={styles.statsItemTitle}>
+                <p>Pendiente (encolado)</p>
+                <label>{stats.totalAutomates}</label>
             </div>
         </div>
     </div>

@@ -225,7 +225,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 
   svg {
     width: 30px;
@@ -233,6 +233,7 @@
     background-color: var(--_10a37f-background);
     border-radius: 10px;
     color: #E5E7EB;
+    fill: var(--_10a37f-background);
     padding: 4px 6px;
   }
 
@@ -379,32 +380,26 @@
 .typeContact {
   display: flex;
   background-color: var(--_16c09821-background);
-  border: 1px solid var(--db-background);
+  border: 1px solid var(--_16c09821-background);
   border-radius: 12px;
   padding:  16px 10px ;
-  margin: 20px;
+  margin: 10px;
   gap: 20px;
   height: fit-content;
   box-sizing: border-box;
 
   button {
-    background-color: transparent;
     cursor: pointer;
-    color: var(--_67-color);
+    color: var(--1e293b-color);
     font-family: Inter;
     font-size: 12px;
     font-style: normal;
     font-weight: 600;
     line-height: 24px;
     border-radius: 8px;
-    -webkit-border-radius: 8px;
-    -moz-border-radius: 8px;
-    -ms-border-radius: 8px;
-    -o-border-radius: 8px;
-    /* border: 1px solid transparent !important; */
     border: none !important;
-    /* flex: 1; */
     background-color: transparent;
+    padding: 0px;
     max-height: 40px;
     display: flex;
     align-items: start;
@@ -414,7 +409,8 @@
 
 
     span {
-      background-color: #E5E7EB;
+      background-color: var(--_16c0982e-background);
+      color: var(--16C097-fill);
       border-radius: 6px;
       height: 20px;
       /* width: 16px; */

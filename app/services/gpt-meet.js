@@ -755,15 +755,14 @@ const fnPrompt = async ({
 
 
 
-const languageToLan = async ({ text, language = 'español', token }) => {
+const languageToLan = async ({ text, language = 'spanish', token }) => {
   try {
 
-    console.log('text', text);
     if (!token) {
       throw new Error('Missing OpenAI token')
     }
 
-    const languages = ['español','english','portugues','italiano','frances','aleman','chino','japon']
+    const languages = ['spanish','english','portuguese','italian','french','german','chinese','japanese']
 
     const translations = await Promise.all(languages.map(async (lang) => {
       if (lang === language) {
@@ -771,7 +770,8 @@ const languageToLan = async ({ text, language = 'español', token }) => {
       }
       try {
         const translated = await assistantLanguage({ text, language: lang, token })
-        return [lang, translated]
+      // console.log('translated', lang, translated);
+        return [lang, JSON.parse(translated)]
       } catch (e) {
         console.error(`Error translating to ${lang}:`, e)
         return [lang, typeof text === 'object' ? { name: '', description: '' } : '']
@@ -783,14 +783,14 @@ const languageToLan = async ({ text, language = 'español', token }) => {
   } catch (error) {
     console.error('Error in translateTo8Languages:', error)
     return {
-      español: language === 'español' ? text : '',
-      english: language === 'english' ? text : '',
-      portugues: language === 'portugues' ? text : '',
-      italiano: language === 'italiano' ? text : '',
-      frances: language === 'frances' ? text : '',
-      aleman: language === 'aleman' ? text : '',
-      chino: language === 'chino' ? text : '',
-      japon: language === 'japon' ? text : '',
+      spanish: language === 'spanish' ? text : '',
+      english: language === 'english' ? text : '', 
+      portuguese: language === 'portuguese' ? text : '',
+      italian: language === 'italian' ? text : '',
+      french: language === 'french' ? text : '',
+      german: language === 'german' ? text : '',
+      chinese: language === 'chinese' ? text : '',
+      japanese: language === 'japanese' ? text : '',
     }
   }
 }

@@ -6,7 +6,7 @@ import useHelpData from '../../hooks/useHelpData';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateAccount } from '../../actions/user';
 
-const HelpPopup = ({ children, helpId, title, description }) => {
+const HelpPopup = ({ children, helpId, title, description, width }) => {
   const helpData = useHelpData(helpId);
   const finalTitle = title || helpData.title;
   const finalDescription = description || helpData.description;
@@ -209,6 +209,7 @@ const HelpPopup = ({ children, helpId, title, description }) => {
         ref={elementRef}
         className={`${styles['help-indicator']} ${isVisible ? styles['visible'] : ''} ${isFlying ? styles['flying'] : ''} ${(isFlying || showPopup) ? styles['suppress-tooltips'] : ''}`}
         data-help={helpId}
+        style={{ width: width ? '100%' : 'auto' }}
       >
         {children}
       </div>
