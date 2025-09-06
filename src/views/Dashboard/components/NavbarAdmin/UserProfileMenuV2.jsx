@@ -1,7 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { shallowEqual, useDispatch, useSelector } from 'react-redux'
+import { MdLightMode } from 'react-icons/md'
 import { useTranslation } from 'react-i18next'
+
+import styles from './UserProfileMenuV2.module.css'
+
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 
@@ -13,18 +17,17 @@ import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg"
 import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
 import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
 import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
-import { MdLightMode } from 'react-icons/md'
-import styles from './UserProfileMenuV2.module.css'
-import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
 import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
+import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
+import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
+
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
-import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
 import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
-import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
-
-import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
 
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const { t } = useTranslation()
@@ -91,10 +94,11 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       icon: (
         <IconBotss />
       ),
-      text: 'Tus Bots',
+      text: 'Tus Agentes',
       action: () => {
-        navigate('/admin/bots')
-        onClose()
+        // navigate('/admin/agents')
+        dispatch(setShowModal('selectAgent'));
+        // onClose()
       }
     },
     {
@@ -141,7 +145,8 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       icon: <IconHelp />,
       text: 'Ayuda',
       action: () => {
-        onClose()
+        navigate('/admin/help')
+        // onClose()
       }
     },
     {

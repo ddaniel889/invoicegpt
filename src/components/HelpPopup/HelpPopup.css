@@ -155,7 +155,7 @@
 .help-popup-close {
   background: none;
   border: none;
-  color: #888;
+  color: var(--ed-background);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -273,7 +273,7 @@
 [data-theme="light"] .help-popup-content {
   /* background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); */
   background: linear-gradient(135deg, var(--black) 0%, var(--1e293b-color) 100%);
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--black);
   box-shadow: 
     0 20px 40px rgba(0, 0, 0, 0.1),
     0 0 0 1px rgba(0, 0, 0, 0.05),
@@ -282,7 +282,7 @@
 
 [data-theme="light"] .help-popup-header {
   background: linear-gradient(135deg, var(--black) 0%, var(--1e293b-color) 100%);
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--black);
 }
 
 [data-theme="light"] .help-popup-header h3 {

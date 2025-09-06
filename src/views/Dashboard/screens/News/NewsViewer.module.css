@@ -390,7 +390,7 @@
     backdrop-filter: blur(20px);
     /* border: 1px solid rgba(255, 255, 255, 0.8); */
     border: 1px solid var(--dark-color);
-    z-index: 100;
+    z-index: 1;
     pointer-events: none;
     animation: gentlePulse 3s ease-in-out infinite;
 }

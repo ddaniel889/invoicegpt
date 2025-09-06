@@ -158,8 +158,9 @@
     margin: 20px 0 !important;
   }
   h5{
-    color:#666666;
-    margin: 20px 0 ;
+    color: var(--009f7a-color);
+    margin: 10px 0px 20px;
+    font-size: 18px;
   }
 
   .infoLabel,
@@ -167,7 +168,6 @@
     background-color: var(--white-color);
     /* padding: 10px 20px; */
     padding: 20px;
-    border: 1px solid var(--db-background);
     border-radius: 16px;
     display: flex;
     flex-direction: column;

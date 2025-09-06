@@ -42,6 +42,7 @@ import { ReactComponent as IconConf } from "./assets/icon-conf.svg";
 import { ReactComponent as IconExploreCommunity } from "./assets/icon-explore-community.svg";
 import { ReactComponent as IconHelp } from "./assets/icon-help.svg";
 import { ReactComponent as IconMore } from "./assets/icon-more.svg";
+import { ReactComponent as IconLess } from "./assets/icon-star.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconSuggestion } from "./assets/icon-suggestion.svg";
 import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
@@ -256,7 +257,7 @@ const HomeExplorer = ({
         },
         disabled: false // Se actualizará en el useEffect
     }, {
-        name: t('bots'),
+        name: t('agents'),
         icon: <IconBots />,
         action: () => {
             dispatch(setShowModal('selectAgent'));
@@ -308,6 +309,12 @@ const HomeExplorer = ({
         name: t('more'),
         icon: <IconMore />,
         helpId: '2-15',
+        action: () => {
+            setShowMoreMenuPoints(prev => !prev);
+        }
+    }, {
+        name: t('less'),
+        icon: <IconLess />,
         action: () => {
             setShowMoreMenuPoints(prev => !prev);
         }
@@ -563,19 +570,26 @@ const HomeExplorer = ({
                 </div>
                 <div className={styles.menuSections}>
                     {menuPoints.filter(item => {
-                        // Siempre mostrar los primeros 3 elementos (newDocument, uploadFile, more)
-                        if (menuPoints.indexOf(item) < 3) {
+                        // Siempre mostrar las acciones base
+                        if (item.name === t('newDocument') || item.name === t('uploadFile')) {
                             return !item.disabled;
                         }
-                        // Para los elementos después del índice 2, verificar permisos solo para newTable, newChat y newWorkflow
+                        // Mostrar "more" solo cuando está colapsado
+                        if (item.name === t('more')) {
+                            return !showMoreMenuPoints;
+                        }
+                        // Mostrar "less" solo cuando está expandido
+                        if (item.name === t('less')) {
+                            return showMoreMenuPoints;
+                        }
+                        // Para los demás elementos, solo mostrarlos cuando esté expandido
                         if (showMoreMenuPoints) {
                             if (item.name === t('newTable') || item.name === t('newChat') || item.name === t('newWorkflow')) {
-                                return !item.disabled; // Solo mostrar si no está deshabilitado por permisos
-                            } else {
-                                return true; // Mostrar siempre los otros elementos (newFolder, newContact, newAsset)
+                                return !item.disabled; // Respetar permisos para estos
                             }
+                            return true; // Mostrar siempre los otros elementos (newFolder, newContact, newAsset)
                         }
-                        return false; // No mostrar nada si showMoreMenuPoints es false
+                        return false; // Ocultar cuando está colapsado
                     }).map((item) => (
                         <div
                             key={item.name}
@@ -607,7 +621,6 @@ const HomeExplorer = ({
                 </div>
 
                 {shouldShowTables && (
-
                     <div className={styles.menuSections}>
                         {menuTables.filter(item => !item.disabled).map((item) => (
                             <div

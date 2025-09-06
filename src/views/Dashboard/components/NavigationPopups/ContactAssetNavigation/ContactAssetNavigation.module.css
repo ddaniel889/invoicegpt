@@ -330,6 +330,28 @@ display: flex;
                 fill: var(--white-color);
             }
 
+            .noneNameTable{
+              width: 90%;
+              height: 16px;
+              color: var(--1e293b-color);
+              background: linear-gradient(90deg, var(--ed-background) 25%, var(--white-color) 50%, var(--f5-background) 75%);
+              background-size: 200% 100%;
+              animation: loading 1.5s infinite;
+              border-radius: 10px;
+              padding: 8px 10px;
+              margin-left: -9px;
+              opacity: 0.3;
+            }
+
+            @keyframes loading {
+              0% {
+                background-position: 200% 0;
+              }
+              100% {
+                background-position: -200% 0;
+              }
+            }
+
             .menuItemIcon {
               width: 36px;
               height: 36px;

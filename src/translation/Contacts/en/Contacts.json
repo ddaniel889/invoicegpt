@@ -207,7 +207,7 @@
   "expand": "Expand" ,
   "Panel": "Panel" ,
   "Workflows": "Workflows",
-  "bots":"Bots",
+  "agents":"Agents",
   "conversations": "Conversations",
   "calendar": "Calendar",
   "newDocument": "New Document" ,

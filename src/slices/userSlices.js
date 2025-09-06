@@ -19,12 +19,12 @@ import {
   getLastPayment,
   getUpgradeNotes,
   deleteUpgradeNote,
-  upgradeNote,
-  deleteCategoryNote,
+  // upgradeNote,
+  // deleteCategoryNote,
   checkBillingStatus,
   geoInfo,
   deviceInformation,
-  checkBillingStatus
+  // checkBillingStatus
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -374,61 +374,64 @@ const userSlices = createSlice({
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
 
-      .addCase(getVariable.fulfilled, (state, action) => {
-        if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
+     
+      // .addCase(getVariable.fulfilled, (state, action) => {
+      //   if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
 
-        else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
-        else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
-      })
+      //   else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+      //   else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
+      // })
+      // .addCase(getVariable.rejected, (state, action) => {
+      // })
 
-      .addCase(upgradeNote.fulfilled, (state, action) => {
-        if (action.payload && action.payload.category && action.payload.category.ref) {
-          const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
-          if (index == -1) {
-            state.categories.push(action.payload.category)
-          }
-        }
+      // .addCase(upgradeNote.fulfilled, (state, action) => {
+      //   if (action.payload && action.payload.category && action.payload.category.ref) {
+      //     const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
+      //     if (index == -1) {
+      //       state.categories.push(action.payload.category)
+      //     }
+      //   }
 
-        if (action.payload && action.payload.data) {
-          state.notes.push(action.payload.data)
-        }
-      })
-      .addCase(upgradeNote.rejected, (state, action) => {
-        state.error = action.payload?.error || "Error al actualizar notas";
-      })
-      .addCase(getUpgradeNotes.fulfilled, (state, action) => {
+      //   if (action.payload && action.payload.data) {
+      //     state.notes.push(action.payload.data)
+      //   }
+      // })
+      // .addCase(upgradeNote.rejected, (state, action) => {
+      //   state.error = action.payload?.error || "Error al actualizar notas";
+      // })
+      // .addCase(getUpgradeNotes.fulfilled, (state, action) => {
 
-        const updatedCategory = [state.categories[0], ...action.payload.categories]
-        state.categories = updatedCategory
+      //   const updatedCategory = [state.categories[0], ...action.payload.categories]
+      //   state.categories = updatedCategory
 
 
-        state.notes = action.payload.notes
-      })
-      .addCase(getUpgradeNotes.rejected, (state, action) => {
-        state.error = action.payload?.error || "Error al actualizar notas";
-      })
-      .addCase(deleteUpgradeNote.fulfilled, (state, action) => {
+      //   state.notes = action.payload.notes
+      // })
+      // .addCase(getUpgradeNotes.rejected, (state, action) => {
+      //   state.error = action.payload?.error || "Error al actualizar notas";
+      // })
+     
+      // .addCase(deleteCategoryNote.fulfilled, (state, action) => {
+      //   if (action.payload && action.payload.data.id) {
+      //     const index = state.categories.findIndex(category => category._id === action.payload.data.id)
+      //     if (index !== -1) {
+      //       state.categories.splice(index, 1)
+      //     }
+      //   } else if (action.payload && action.payload.data === 'all') {
+      //     state.categories = []
+      //     state.notes = []
+      //   }
+      // }) .addCase(deleteUpgradeNote.fulfilled, (state, action) => {
        
-       console.log('state.notes', state.notes);
-        state.notes = state.notes.filter(note => note._id !== action.payload.data.id)
-      })
-      .addCase(deleteUpgradeNote.rejected, (state, action) => {
-        state.error = action.payload?.error || "Error al actualizar notas";
-      })
-      .addCase(deleteCategoryNote.fulfilled, (state, action) => {
-        if (action.payload && action.payload.data.id) {
-          const index = state.categories.findIndex(category => category._id === action.payload.data.id)
-          if (index !== -1) {
-            state.categories.splice(index, 1)
-          }
-        } else if (action.payload && action.payload.data === 'all') {
-          state.categories = []
-          state.notes = []
-        }
-      })
-      .addCase(deleteCategoryNote.rejected, (state, action) => {
-        state.error = action.payload?.error || "Error al actualizar notas";
-      })
+      //  console.log('state.notes', state.notes);
+      //   state.notes = state.notes.filter(note => note._id !== action.payload.data.id)
+      // })
+      // .addCase(deleteUpgradeNote.rejected, (state, action) => {
+      //   state.error = action.payload?.error || "Error al actualizar notas";
+      // })
+      // .addCase(deleteCategoryNote.rejected, (state, action) => {
+      //   state.error = action.payload?.error || "Error al actualizar notas";
+      // })
 
 
 

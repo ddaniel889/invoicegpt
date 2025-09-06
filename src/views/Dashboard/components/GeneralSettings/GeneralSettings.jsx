@@ -7,6 +7,7 @@ import { ReactComponent as TeamSettingIcon } from "../../assets/TeamSettingIcon.
 import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
+import { ReactComponent as TeamIcon } from "../../assets/TeamIcon.svg";
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
 import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
 import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
@@ -147,7 +148,7 @@ const GeneralSettings = ({
     },
     {
       id: "team",
-      icon: <WorkspaceIcon />,
+      icon: <TeamIcon />,
       label: t("team"),
     },
 
@@ -357,7 +358,9 @@ const GeneralSettings = ({
           ) : selectedOption === "devices" ? (
             <Device/>
           ) :(
-            t("selectAnOption")
+            <div>
+              t("selectAnOption")
+            </div>
           )}
         </div>
 

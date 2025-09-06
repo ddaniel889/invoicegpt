@@ -656,8 +656,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--3cb077-background);
-        color: var(--white-color);
+    background: var(--16C097-fill);
+    color: var(--white-color);
     display: flex;
     align-items: center;
     justify-content: center;

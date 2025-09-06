@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import styles from "./NewDocument.module.css";
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from "react-i18next";
+
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as Camera } from "../../assets/cameraSolidDoc.svg";
 import { ReactComponent as ClipIcon } from "../../assets/clipSolid.svg";
 import { ReactComponent as GenerateIcon } from "../../assets/generateDoc.svg";
 import { ReactComponent as GenerateIconFacturable } from "../../assets/documentFacturable.svg";
 import { useNavigate } from 'react-router-dom';
+
 import {
     getUserFiles,
     uploadFiles,
@@ -19,6 +21,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
     const { t } = useTranslation("navbarAdmin");
     const navigate = useNavigate();
     const dispatch = useDispatch();
+
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const handleSidebarClose = () => { setSidebarOpen(false) };
 
@@ -30,10 +33,12 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
     const draggedItem = null;
     const dropRef = useRef(null);
 
+    const [loader, setLoader] = useState();
     const handleFileUpload = async (file, ETag, a, b, c, d, path) => {
         console.log("Procesando archivo:", file.name, "en", path);
     };
-    const [loader, setLoader] = useState();
+
+
     const handleDropFiles = async (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -58,7 +63,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
             const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
             if (pdfFiles.length > 0) {
-                
+
                 for (const file of pdfFiles) {
                     await handleFileUpload(file, ETag, "", "", "", "", effectivePath);
                 }
@@ -87,21 +92,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
 
     const [isMobile, setIsMobile] = useState(false);
 
-useEffect(() => {
-    const checkDevice = () => {
-        const mobile = window.innerWidth <= 768;
-        setIsMobile(mobile);
-    };
 
-    checkDevice();
-
-    window.addEventListener('resize', checkDevice);
-    if (isMobile) {
-        const validateMobile = "isMobile"
-    }
-    return () => window.removeEventListener('resize', checkDevice);
-}, []); 
-    
     const options = [
         {
             icon: <GenerateIcon />,
@@ -141,13 +132,30 @@ useEffect(() => {
         }
     ];
 
+
+    useEffect(() => {
+        const checkDevice = () => {
+            const mobile = window.innerWidth <= 768;
+            setIsMobile(mobile);
+        };
+
+        checkDevice();
+
+        window.addEventListener('resize', checkDevice);
+        if (isMobile) {
+            const validateMobile = "isMobile"
+        }
+        return () => window.removeEventListener('resize', checkDevice);
+    }, []);
+
+
+
     return (
         <div className={styles.containerNewDoc} onClick={() => dispatch(setShowModal(false))}>
             <div className={styles.containerModal} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.headerModal}>
                     <div className={styles.buttonText}>
                         <button
-                            style={{ background: '#10A37F' }}
                             onClick={() => dispatch(setShowModal(false))}
                         >
                             <ArrowDown />
@@ -155,10 +163,10 @@ useEffect(() => {
                         <p>{t('newInvoice')}</p>
                     </div>
                     <button
-                        style={{ background: '#9C9E9D', color: 'white' }}
+                        className={styles.cancelButton}
                         onClick={() => dispatch(setShowModal(false))}
                     >
-                        X
+                        Cancelar
                     </button>
                 </div>
 
@@ -166,35 +174,35 @@ useEffect(() => {
                     {options.filter((item) => {
                         return isMobile ? true : !item.hideOnDesktop;
                     })
-                    .map((item, index) => {
-                        const isDropZone = item.type === "dropzone";
+                        .map((item, index) => {
+                            const isDropZone = item.type === "dropzone";
 
-                        return (
-                            <div
-                                key={index}
-                                className={`${styles.contentCard} ${loader && item.type === "dropzone" ? styles.loaderBorder : ''}`}
-                                onClick={!isDropZone ? item.action : undefined}
-                                onDrop={isDropZone ? (e) => item.onDrop(e) : undefined}
-                                onDragOver={isDropZone ? (e) => {
-                                    e.preventDefault();
-                                    e.currentTarget.style.opacity = "0.7";
-                                    e.currentTarget.style.transform = "scale(1.02)";
-                                } : undefined}
-                                onDragLeave={isDropZone ? (e) => {
-                                    e.currentTarget.style.opacity = "1";
-                                    e.currentTarget.style.transform = "scale(1)";
-                                } : undefined}
-                                style={{
-                                    cursor: isDropZone ? "copy" : "pointer",
-                                    transition: "all 0.2s ease"
-                                }}
-                            >
-                                <span>{item.icon}</span>
-                                <p>{item.title}</p>
-                                <span>{item.desc}</span>
-                            </div>
-                        );
-                    })}
+                            return (
+                                <div
+                                    key={index}
+                                    className={`${styles.contentCard} ${loader && item.type === "dropzone" ? styles.loaderBorder : ''}`}
+                                    onClick={!isDropZone ? item.action : undefined}
+                                    onDrop={isDropZone ? (e) => item.onDrop(e) : undefined}
+                                    onDragOver={isDropZone ? (e) => {
+                                        e.preventDefault();
+                                        e.currentTarget.style.opacity = "0.7";
+                                        e.currentTarget.style.transform = "scale(1.02)";
+                                    } : undefined}
+                                    onDragLeave={isDropZone ? (e) => {
+                                        e.currentTarget.style.opacity = "1";
+                                        e.currentTarget.style.transform = "scale(1)";
+                                    } : undefined}
+                                    style={{
+                                        cursor: isDropZone ? "copy" : "pointer",
+                                        transition: "all 0.2s ease"
+                                    }}
+                                >
+                                    <div>{item.icon}</div>
+                                    <p>{item.title}</p>
+                                    <span>{item.desc}</span>
+                                </div>
+                            );
+                        })}
                 </div>
             </div>
         </div>

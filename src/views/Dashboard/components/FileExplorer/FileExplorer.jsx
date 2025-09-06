@@ -1509,17 +1509,7 @@ useEffect(() => {
             </div>
           )}
         </div>
-        <FilesFilterModal
-          onClose={() => setIsFilterOpen(false)}
-          handleApplyFilters={handleApplyFilters}
-          isFilterOpen={isFilterOpen}
-          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
-          symbolSelected={symbolSelected}
-          selectedTags={selectedTags} setSelectedTags={setSelectedTags}
-          setFiltersCount={setFiltersCount}
-        />{" "}
+        
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup
             setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
@@ -1592,6 +1582,17 @@ useEffect(() => {
         )}
 
       </div>
+      <FilesFilterModal
+          onClose={() => setIsFilterOpen(false)}
+          handleApplyFilters={handleApplyFilters}
+          isFilterOpen={isFilterOpen}
+          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+          setSelectedCurrency={setSelectedCurrency}
+          selectedCurrency={selectedCurrency}
+          symbolSelected={symbolSelected}
+          selectedTags={selectedTags} setSelectedTags={setSelectedTags}
+          setFiltersCount={setFiltersCount}
+        />
     </>
   );
 }

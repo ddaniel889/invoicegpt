@@ -1,27 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./InvoiceForm.module.css";
-import imageIcon from "../../assets/imageIcon.svg";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
-import InfoBill from "../InfoBill/InfoBill";
-import InfoActivity from "../InfoActivity/InfoActivity";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { FaChevronDown } from "react-icons/fa";
-import { getOneDocsById } from "@src/actions/docs";
-import { ReactComponent as AddnoteGray } from "../../assets/addNoteGray.svg";
-import AiIcon2 from "../../assets/AIcon.svg";
-import VariableModal from "../VariableModal/VariableModal";
-import VariableListModal from "../VariableListModal/VariableListModal";
-import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
-import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
-import { duplicateFiles, getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
-import TalkWithAi from "./TalkWithAi/TalkWithAi";
-import { formatAgoDate } from "../../../../utils/agoDateUtil";
-import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
-import ApproveDocument from "../ApproveDocument/ApproveDocument";
-import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
+
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as LittleIconStateStripePending } from "../../assets/littleIconStateStripePending.svg";
 import { ReactComponent as LittleIconStateStripeDue } from "../../assets/littleIconStateStripeDue.svg";
 import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littleIconStateStripePaid2.svg";
@@ -29,22 +13,40 @@ import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as NewChatWithAgent } from "../../assets/WindMagic.svg";
 import { ReactComponent as StateIcon } from "../../assets/StateIcon.svg";
+import { ReactComponent as AddnoteGray } from "../../assets/addNoteGray.svg";
+import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
+import folderIcon from "../../assets/folderClosed.svg";
+import codeIcon from "../../assets/S3/codeIcon.svg";
+import fileIcon from "../../assets/S3/fileIcon.svg";
+import pdfIcon2 from "../../assets/pdfIcon2.svg";
+import imageIcon2 from "../../assets/imageIcon2.svg";
+
+import InfoBill from "../InfoBill/InfoBill";
+import InfoActivity from "../InfoActivity/InfoActivity";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import AiIcon2 from "../../assets/AIcon.svg";
+import VariableModal from "../VariableModal/VariableModal";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+import ActionsPanel from "../ActionsPanel/ActionsPanel";
+import imageIcon from "../../assets/imageIcon.svg";
+import ApproveDocument from "../ApproveDocument/ApproveDocument";
+import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
 import Button from "../Button/Button";
-import { updateDoc } from "../../../../actions/docs";
+import TalkWithAi from "./TalkWithAi/TalkWithAi";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc";
 import DynamicTable from "../DynamicTable/DynamicTable";
-import { createVariable, getVariable } from "../../../../actions/user";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import NewBIll from "../NewBIll/NewBIll";
-import folderIcon from "../../assets/folderClosed.svg";
-import codeIcon from "../../assets/S3/codeIcon.svg";
-import fileIcon from "../../assets/S3/fileIcon.svg";
-
-import pdfIcon2 from "../../assets/pdfIcon2.svg";
-import imageIcon2 from "../../assets/imageIcon2.svg";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
+import { getOneDocsById } from "@src/actions/docs";
+import { duplicateFiles, getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
+import { createVariable, getVariable } from "../../../../actions/user";
+import { updateDoc } from "../../../../actions/docs";
 
 export default function InvoiceForm({
   handleAddNote,
@@ -69,10 +71,11 @@ export default function InvoiceForm({
   selectedFile,
   setSelectedFile
 }) {
-  const [sectionSelected, setSectionSelected] = useState(0);
   const [t] = useTranslation(["InvoiceForm","Preview"]);
   const dispatch = useDispatch();
   const { id, docsId } = useParams();
+
+  const [sectionSelected, setSectionSelected] = useState('details');
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [showSelectLocation,setShowSelectLocation] = useState(false)
   const [selectedLocation,setSelectedLocation] = useState('')
@@ -82,17 +85,18 @@ export default function InvoiceForm({
   const [cancelDocument, setCancelDocument] = useState(false);
   const [stateStripe, setStateStripe] = useState("Pagado");
 
-  const scrollContainerRef = useRef();
   const [showButtonFixed, setShowButtonFixed] = useState(false)
   const [showThead, setShowThead] = useState(false)
   const [showPaddingTop, setShowPaddingTop] = useState(false)
   const [showEditingBill,setShowEditingBill] = useState(false)
-
+  
   // Estados para controlar la visibilidad del botón SaveDoc
   const [hasChanges, setHasChanges] = useState(false);
   const [initialDocState, setInitialDocState] = useState(null);
   const [currentDocId, setCurrentDocId] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
+  
+  const scrollContainerRef = useRef();
 
   const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
     (state) => ({
@@ -105,31 +109,7 @@ export default function InvoiceForm({
     shallowEqual
   );
 
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    const handleScroll = () => {
-      const scrollTop = container.scrollTop;
-      if (scrollTop > 260) {
-        setShowButtonFixed(true)
-      } else setShowButtonFixed(false)
-      if (scrollTop > 125 && scrollTop < 240) {
-        setShowThead(true)
-      } else setShowThead(false)
-      if (scrollTop > 100) {
-        setShowPaddingTop(true)
-      } else setShowPaddingTop(false)
-    };
 
-    if (container) {
-      container.addEventListener("scroll", handleScroll);
-    }
-
-    return () => {
-      if (container) {
-        container.removeEventListener("scroll", handleScroll);
-      }
-    };
-  }, []);
 
   const icons = [
     <LittleIconStateStripePaid2 />,
@@ -200,29 +180,6 @@ export default function InvoiceForm({
 
   const [localIcon, setIcon] = useState(0);
 
-  useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(
-        getOneDocsById(id ? { docId: id } : { docId: docsId })
-      );
-
-    };
-    if (id || docsId) {
-      fn();
-    }
-  }, [id, docsId]);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
 
   const isMobile = windowWidth <= 768;
 
@@ -244,12 +201,10 @@ export default function InvoiceForm({
 
   const inputRef = useRef(null);
 
-  useEffect(() => {
-    if (editingName && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [editingName]);
+  
 
+
+  
   const fnUpDateDoc = async (index) => {
     const response = await dispatch(getOneDocsById({ docId: id }));
     const state = response?.payload?.doc?.statesDoc || [];
@@ -297,6 +252,105 @@ export default function InvoiceForm({
   };
   
 
+
+
+
+  
+  const colorsIndex = ["#009F7A", "#FF9D00", "#FF5500", "#C5221F", "#8A0300",]
+  const renderRow = (row, index) => (
+    <tr
+      key={index}
+    >
+      <td>{icons[row.logo]}</td>
+      <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
+      <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
+      </td>
+    </tr>
+  );
+
+  const setOrderedTable = () => {
+
+  }
+
+  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+
+  const setWidthColumn = async (columnWidths) => {
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", panelWidth: columnWidths } }))
+    fnTableView()
+  }
+  const saveDoc = async () => {
+    await dispatch(
+      updateDoc({
+        docId: stateDoc._id,
+        updates: stateDoc,
+      })
+    );
+    // Después de guardar, actualizar el estado inicial y ocultar el botón
+    setInitialDocState(JSON.stringify(stateDoc));
+    setHasChanges(false);
+  }
+
+
+
+  
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const handleScroll = () => {
+      const scrollTop = container.scrollTop;
+      if (scrollTop > 260) {
+        setShowButtonFixed(true)
+      } else setShowButtonFixed(false)
+      if (scrollTop > 125 && scrollTop < 240) {
+        setShowThead(true)
+      } else setShowThead(false)
+      if (scrollTop > 100) {
+        setShowPaddingTop(true)
+      } else setShowPaddingTop(false)
+    };
+
+    if (container) {
+      container.addEventListener("scroll", handleScroll);
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, []);
+  
+  useEffect(() => {
+    const fn = async () => {
+      const response = await dispatch(
+        getOneDocsById(id ? { docId: id } : { docId: docsId })
+      );
+
+    };
+    if (id || docsId) {
+      fn();
+    }
+  }, [id, docsId]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  
+  useEffect(() => {
+    if (editingName && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [editingName]);
+
+
   useEffect(() => {
     const fn = async () => {
       if (!isNewBill) {
@@ -323,45 +377,13 @@ export default function InvoiceForm({
     fn()
   }, [id])
 
-  const colorsIndex = ["#009F7A", "#FF9D00", "#FF5500", "#C5221F", "#8A0300",]
-  const renderRow = (row, index) => (
-    <tr
-      key={index}
-    >
-      <td>{icons[row.logo]}</td>
-      <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
-      <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
-      </td>
-    </tr>
-  );
 
-  const setOrderedTable = () => {
-
-  }
-
-  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
-
-  const setWidthColumn = async (columnWidths) => {
-    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", panelWidth: columnWidths } }))
-    fnTableView()
-  }
   useEffect(() => {
     if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
 
 
-  const saveDoc = async () => {
-    await dispatch(
-      updateDoc({
-        docId: stateDoc._id,
-        updates: stateDoc,
-      })
-    );
-    // Después de guardar, actualizar el estado inicial y ocultar el botón
-    setInitialDocState(JSON.stringify(stateDoc));
-    setHasChanges(false);
-  }
 
   // useEffect para detectar cambios en stateDoc y controlar la visibilidad del botón
   useEffect(() => {
