@@ -42,7 +42,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 0px;
+    padding: 8px;
     margin: 0px;
 
     .item {
@@ -51,13 +51,21 @@
         gap: 10px;
         padding: 0px;
         margin: 0px;
+        border: 1px solid #E5E7EB;
+        padding: 6px;
+        border-radius: 8px;
 
         .icon {
             display: flex;
             align-items: center;
             justify-content: center;
         }
-
+.info{
+    p{
+        font-size: 14px;
+        color: #8C8C8C;
+    }
+}
         .b {
             font-size: 14px;
         }
@@ -72,6 +80,7 @@
     padding: 10px;
     border-radius: 8px;
     margin: 0px 10px 4px;
+    align-items: center;
 
     .icon {
         display: flex;
@@ -320,4 +329,17 @@
 
 
 
+}
+
+.breadcrumbs{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    
+    .breadcrumbsItem{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
 }

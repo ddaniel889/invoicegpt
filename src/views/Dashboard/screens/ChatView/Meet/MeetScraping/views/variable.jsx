@@ -1,79 +1,107 @@
 import styles from './index.module.css'
-
+import { useEffect, useState } from 'react';
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
-
+import { getTables } from '../../../../../../../actions/user';
+import { useDispatch, useSelector } from 'react-redux';
+import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
+import { ReactComponent as TableIconDefault } from "../../../../../assets/tableIconDefault.svg";
+import { ReactComponent as TableIconAdd } from "../../../../../assets/tableIconAddDefault.svg";
 const ValueView = () => {
+    const dispatch = useDispatch();
+    const [showBreadcrumbs, setShowBreadcrumbs] = useState(false);
+    const [selectedTable, setSelectedTable] = useState(null);
+    const [searchFilter, setSearchFilter] = useState('');
+    
+    useEffect(() => {
+        dispatch(getTables());
+    }, [dispatch]);
+
+    const {tables} = useSelector((state) => state.user);
+    console.log('tables', tables)
+
+    // Filtrar las tablas basándose en el texto de búsqueda
+    const filteredTables = tables.filter(table => 
+        table.name.toLowerCase().includes(searchFilter.toLowerCase())
+    );
+
+    const typeIcons = {
+        contacts: <ContactIconColor />,
+        docs: <DocIconColor />,
+        assets: <AssetIconColor />,
+        blank: <TableIconColor />,
+    };
+
+    const handleTableClick = (table) => {
+        setSelectedTable(table);
+        setShowBreadcrumbs(true);
+    };
+
     return (
         <div className={styles.container}>
             <div className={styles.search}>
                 <div>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar..." 
+                    value={searchFilter}
+                    onChange={(e) => setSearchFilter(e.target.value)}
+                />
                 <div>/</div>
             </div>
 
 
-            <div className={styles.breadcrumbs}>
-                <div className={styles.icon}>
-                    icon
+            {showBreadcrumbs && selectedTable && (
+                <div className={styles.breadcrumbs}>
+                  <div onClick={() => handleTableClick(null)} className={styles.breadcrumbsItem}>
+                  <div className={styles.icon}>
+                        {typeIcons[selectedTable.type]}
+                    </div>
+                    <b>
+                        {selectedTable.name}
+                    </b>
+                    <div className={styles.arrow}>
+                        &gt;
+                    </div>
+                  </div>
+                    <div className={styles.icon}>
+                        <TableIconColor />
+                    </div>
+                    <b>
+                        Variables
+                    </b>
                 </div>
-                <b>
-                    Automatización
-                </b>
-                <div className={styles.arrow}>
-                    &gt;
-                </div>
-
-                <div className={styles.icon}>
-                    icon table
-                </div>
-                <b>
-                    Tabla
-                </b>
-                <div className={styles.arrow}>
-                    &gt;
-                </div>
-                <div className={styles.icon}>
-                    icon var
-                </div>
-                <b>
-                    Variable
-                </b>
-            </div>
+            )}
 
             <div className={styles.list}>
-                {[1,2,3].map((item) => (
-                    <div className={styles.item}>
+                {filteredTables.map((item) => (
+                    <div 
+                        key={item.id || item.name} 
+                        className={styles.item}
+                        onClick={() => handleTableClick(item)}
+                        style={{ cursor: 'pointer' }}
+                    >
                         <div className={styles.icon}>
-                            icon automatizacion
+                            {typeIcons[item.type]}
                         </div>
                         <div className={styles.info}>
                             <b>
-                                Tabla
+                                {item.name}
                             </b>
                             <p>
-                                número de variables
+                                {item.description}
+                                {/* {item.variables.length} variables */}
                             </p>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div>
-
-                --
-
-                icon table
-                Tabla
-                numero de variables
-
-                icon texto
-                Texto
-                Campo de entrada de texto simple
-
-
-            </div>
+        
         </div>
 
 

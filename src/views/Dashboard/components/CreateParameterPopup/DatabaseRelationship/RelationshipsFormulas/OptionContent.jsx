@@ -10,6 +10,7 @@ import ActionsView from "../../../../screens/ChatView/Meet/MeetScraping/views/ac
 import AutomateView from "../../../../screens/ChatView/Meet/MeetScraping/views/automate";
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
 import ValueView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
+import ConstantsView from "../../../../screens/ChatView/Meet/MeetScraping/views/Constants";
 
 
 const OptionContent = React.memo(({ 
@@ -58,6 +59,10 @@ const OptionContent = React.memo(({
       case 'variable':
         return (
          <ValueView/>
+        );
+      case 'constants':
+        return (
+         <ConstantsView/>
         );
       
       case 'operator':
