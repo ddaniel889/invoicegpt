@@ -104,7 +104,7 @@ getTokensController,
   createVariableTableDataController,
   deleteVariableTableDataController,
   getGeoInfoController,
-  getDeviceConnectionController,
+  getDeviceInformationController,
   
 } = require("../controllers/user");
 
@@ -234,6 +234,6 @@ userManagerRouter
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
   .get('/geo-info', authenticateToken, getGeoInfoController)
-  .get('/device-connection', authenticateToken, getDeviceConnectionController);
+  .get('/device-information', authenticateToken, getDeviceInformationController);
  
 module.exports = userManagerRouter;

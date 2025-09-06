@@ -12,6 +12,7 @@ import { ReactComponent as IconLaptop } from './assets/icon-laptop.svg';
 import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
+import { deviceInformation } from '../../../../../../actions/user';
 
 
 
@@ -30,14 +31,26 @@ const Device = ({
     const [permission, setPermission] = useState(Notification.permission);
     const [loading, setLoading] = useState(false);
     const [subscription, setSubscription] = useState(null);
+    const [isExpanded, setIsExpanded] = useState(true);
+    const [selectedDevices, setSelectedDevices] = useState([]);
+    const toggleDeviceSelection = (index) => {
+        setSelectedDevices(prev =>
+            prev.includes(index)
+                ? prev.filter(i => i !== index) 
+                : [...prev, index]
+      );
+    };
+    const toggleExpand = () => {
+        setIsExpanded(!isExpanded);
+    }
 
-    console.log('estos son los dispositivos desde el backend:',devices)
 
-
-
-    // useEffect(() => {
-    //     setDevices(user?.subscription || []);
-    // }, []);
+     useEffect(() => {
+    const fn = async () => {
+             dispatch(deviceInformation())
+    }
+    fn()
+     }, []);
 
 
     const demoNotifications = [
@@ -145,9 +158,9 @@ const Device = ({
                     deviceInfo
                 }));
 
-                if (response.payload?.success) {
-                    setDevices([...devices, { keys: subscription, deviceInfo }]);
-                }
+                // if (response.payload?.success) {
+                //     setDevices([...devices, { keys: subscription, deviceInfo }]);
+                // }
             }
         } catch (error) {
             console.error('Error registrando SW:', error);
@@ -199,18 +212,18 @@ const Device = ({
         }
     };
 
-    navigator.serviceWorker.getRegistration().then(reg => {
-        console.log('Service Worker registrado:', reg);
-    });
+    // navigator.serviceWorker.getRegistration().then(reg => {
+    //     console.log('Service Worker registrado:', reg);
+    // });
 
 
 
     const handleDeleteSubscription = async (endpoint) => {
         const response = await dispatch(deleteSubscription(endpoint))
 
-        if (response.payload.success) {
-            setDevices(devices.filter(device => device.keys.endpoint !== endpoint))
-        }
+        // if (response.payload.success) {
+        //     setDevices(devices.filter(device => device.keys.endpoint !== endpoint))
+        // }
     }
 
       const languageMap = {
@@ -259,66 +272,101 @@ const Device = ({
                 </div>
                 <div className={styles.totalActiveSessions}>
                     <div className={styles.totalActiveSessionsTitle}>
-                        Total active sessions
-                        <div className={styles.totalActiveSessionsCount}>
+                       Total active sessions
+                        <div className={styles.totalActiveSessionsCount} onClick={toggleExpand}>
                             { 
-                            loading ? 'Cargando...' : `(${sessions.length.toString()})` }
-                            <IconArrowDown />
+                            loading ? 'Cargando...' : `(${devices.length.toString()})` }
+                            <IconArrowDown 
+                                style={{
+                                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'
+                            }} />
                         </div>
                     </div>
-                    <ul className={styles.totalActiveSessionsList}>
-                        
-                        {devices.map((device, index) => {
-                            let deviceIcon;
-                            const deviceType = device?.deviceInfo?.type;
-   
-                            if (deviceType === 'Desktop') {
-                                deviceIcon = <IconDesktop />;
-                            } 
-                            else if (deviceType === 'Laptop') {
-                                deviceIcon = <IconLaptop />;
-                            }
-                            else if (deviceType === 'Tablet') {
-                                deviceIcon = <IconTablet />;
-                            }
-                            else if (deviceType === 'Mobile') {
-                                deviceIcon = <IconMobile />;
-                            }else{
-                                 deviceIcon = <IconMobile />;
-                            }
-                return (
-                        <li className={styles.totalActiveSessionsItem}>
-                            <div className={styles.totalActiveSessionsItemIcon}>
-                                {deviceIcon}
-                            </div>
-                            <div className={styles.totalActiveSessionsItemInfo}>
-                                <div className={styles.totalActiveSessionsItemInfoTitle}>
-                                    <b>
-                                        Desktop-6ITIC5G
-                                    </b>
-                                    <label />
-                                    <p className={styles.totalActiveSessionsItemInfoLocation}>
-                                        {device.city}-{device.country}
-                                    </p>
-                                </div>
-                                <div className={styles.totalActiveSessionsItemInfoBrowser}>
-                                    <b>
-                                        {browserName}
-                                    </b>
-                                    <label />
-                                    <p>
-                                        04/19/2022
-                                    </p>
-                                </div>
-                            </div>
-                            <div className={styles.totalActiveSessionsItemVerify}>
-                                <IconVerify />
-                            </div>
-                        </li>
-                )
-})}
-                        
-                    </ul>
+{isExpanded && (                    
+<ul className={styles.totalActiveSessionsList}>
+    {Array.isArray(devices) && devices.map((device, index) => {
+        const deviceType = device?.deviceInformation?.type;
+        const browser = device?.deviceInformation?.browser;
+
+        let deviceIcon;
+        switch (deviceType) {
+            case 'Desktop':
+                deviceIcon = <IconDesktop />;
+                break;
+            case 'Laptop':
+                deviceIcon = <IconLaptop />;
+                break;
+            case 'Tablet':
+                deviceIcon = <IconTablet />;
+                break;
+            case 'Mobile':
+                deviceIcon = <IconMobile />;
+                break;
+            default:
+                deviceIcon = <IconMobile />;
+        }
+        return (
+            <li className={styles.totalActiveSessionsItem} key={index}>
+                <div className={styles.totalActiveSessionsItemIcon}>
+                    {deviceIcon}
+                </div>
+                <div className={styles.totalActiveSessionsItemInfo}>
+                    <div className={styles.totalActiveSessionsItemInfoTitle}>
+                        <b>
+                            Desktop-6ITIC5G
+                        </b>
+                        <label />
+                        <p className={styles.totalActiveSessionsItemInfoLocation}>
+                            {device.city}-{device.country}
+                        </p>
+                    </div>
+                    <div className={styles.totalActiveSessionsItemInfoBrowser}>
+                        <b>
+                            {browser}
+                        </b>
+                        <label />
+                        <p>
+                            {device.activeSession ? (
+            <span style={{ color: '#00B74A', fontWeight: '500' }}>Activo ahora</span>
+        ) : (
+            new Date(device.lastSession).toLocaleDateString(langCode, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })
+        )}
+                        </p>
+                    </div>
+                </div>
+                <div className={styles.totalActiveSessionsItemVerify}
+                     onClick={() => toggleDeviceSelection(index)}
+                     style={{ cursor: 'pointer' }}
+                    title="Seleccionar/deseleccionar dispositivo"
+                 >
+    <div
+        style={{
+            width: '20px',
+            height: '20px',
+            border: '2px solid #ccc',
+            borderRadius: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: selectedDevices.includes(index) ? '#007bff' : 'transparent',
+            color: 'white',
+            transition: 'all 0.2s ease'
+        }}
+    >
+        {selectedDevices.includes(index) && <IconVerify />}
+                </div>
+            </div>
+            </li>
+        );
+    })}
+</ul>
+)}       
                 </div>
                 <div className={styles.totalActiveSessionsButtons}>
                     <div className={styles.totalActiveSessionsButtonsCloseAll}>

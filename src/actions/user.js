@@ -660,7 +660,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    return { success: true };
+    // return { success: true };
 
     localStorage.removeItem("user");
     localStorage.removeItem("lastPath");
@@ -1729,8 +1729,8 @@ export const deleteVariableTableData = createAsyncThunk(
       }
     }
   );
-  export const deviceConnection = createAsyncThunk(
-    "user/ deviceConnetion  ",
+  export const deviceInformation = createAsyncThunk(
+    "user/deviceInformation  ",
     async (_, { rejectWithValue }) => {
       try {
         const user = localStorage.getItem("user");
@@ -1738,7 +1738,7 @@ export const deleteVariableTableData = createAsyncThunk(
         const token = userJson.accessToken;
   
         const res = await apiBackend.get(
-          `/user/device-connetion`,
+          `/user/device-information`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -1748,7 +1748,7 @@ export const deleteVariableTableData = createAsyncThunk(
   
         return res.data;
       } catch (error) {
-        console.error("Error adding notification:", error);
+        console.error("Error adding device:", error);
   
       }
     }

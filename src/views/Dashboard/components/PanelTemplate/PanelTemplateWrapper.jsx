@@ -46,16 +46,6 @@ const dispatch = useDispatch();
  useEffect(() => {
   const fetchSessions = async () => {
     const res = await dispatch(geoInfo());
-    if (res.payload) {
-      await dispatch(
-        updateAccount({
-          data: {
-            accountId: user.id,
-              deviceConnection: [...(user?.deviceConection || []), res.payload]
-          }
-        })
-      );
-    }
   };
 
   fetchSessions();

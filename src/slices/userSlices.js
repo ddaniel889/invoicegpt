@@ -23,7 +23,7 @@ import {
   deleteCategoryNote,
   checkBillingStatus,
   geoInfo,
-  deviceConnection,
+  deviceInformation,
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -431,25 +431,17 @@ const userSlices = createSlice({
 
 
 
-      
-      .addCase(geoInfo.pending, (state, action) => {
-        state.error = action.payload;
-      })
-      .addCase(geoInfo.fulfilled, (state, action) => {
-        state.devices = action?.payload
-      })
-      .addCase(geoInfo.rejected, (state, action) => {
-        state.error = action.payload;
-      })
+     
 
 
-       .addCase(deviceConnection.pending, (state, action) => {
+       .addCase(deviceInformation.pending, (state, action) => {
         state.error = action.payload;
       })
-      .addCase(deviceConnection.fulfilled, (state, action) => {
-        state.devices = action?.payload
+      .addCase(deviceInformation.fulfilled, (state, action) => {
+        console.log('estos son los devices desde el actions', action?.payload);
+        state.devices = action?.payload.deviceConnections || []
       })
-      .addCase(deviceConnection.rejected, (state, action) => {
+      .addCase(deviceInformation.rejected, (state, action) => {
         state.error = action.payload;
       })
   },
