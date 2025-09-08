@@ -16,7 +16,9 @@ import {
   getOneContact,
   updateContact,
 } from "../../../../actions/contacts";
-import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo } from "../../../../actions/user";
+import { createTable, createTableData, createVariable,
+   getTableDataById, getTableDataFiltered,
+    getTables, getVariable, refreshTableInfo, updateTableData } from "../../../../actions/user";
 import {
   clearContact,
   setContact,
@@ -27,6 +29,12 @@ import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
@@ -36,6 +44,8 @@ import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInput
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import NewTag from "../NewTag/NewTag";
 import PayMethod from "../PayMethod/PayMethod";
+import { setShowModal } from "../../../../slices/userSlices";
+
 
 const NewContact = ({
   setShowNewContact,
@@ -83,11 +93,30 @@ const NewContact = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
-  const { tableView } = useSelector(state => state.user)
+  const { tableView, tableDataMap } = useSelector(state => state.user)
   const parametersRef = useRef(null)
   const billingRef = useRef(null)
   const contactRef = useRef(null)
+  const [tableSelected, setTableSelected] = useState([])
+  const [currentPhone, setCurrentPhone] = useState("")
+  const [dropdownTable, setDropdownTable] = useState(null)
+  const [showPopupNewTable, setShowPopupNewTable] = useState(false)
+  const customTableDataMap = Object.keys(tableDataMap).map(table => {
+    let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
+   return {
+    name: tableFiltered[0]?.name, 
+    id: tableFiltered[0]?.tableId,
+    type: tableFiltered[0]?.type,
+    privacity: tableFiltered[0]?.accessPermitType
+  }
+  })
 
+  const colorForTypes = {
+    docs: "#0000ff",
+    assets: "#10a37f",
+    contacts: "#F6851b",
+    blank: "#000000",
+  }
 
 
 
@@ -102,7 +131,39 @@ const NewContact = ({
     "Alemania, (+49)",
   ]
 
+  const typeIcons = {
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    contacts: <IconContact />,
+    blank: <IconTables />,
+    folder:<IconFolder />,
+  };
 
+  
+
+  const handleOptionClickTable = (option) => {
+    if(tableSelected.find(tab => tab.id === option.id)){
+      setTableSelected(tableSelected.filter(tab => tab.id !== option.id))
+      setContactData((prev) => ({
+        ...prev,
+        tablesSelected: tableSelected.filter(tab => tab.id !== option.id)
+      }))
+    }else{
+      setTableSelected([...tableSelected, option])
+      setContactData((prev) => ({
+        ...prev,
+        tablesSelected: [...tableSelected, option]
+      }))
+    }
+  }
+
+  const handleDeleteTable = (id) => {
+    setTableSelected(tableSelected.filter(tab => tab.id !== id))
+    setContactData((prev) => ({
+      ...prev,
+      tablesSelected: tableSelected.filter(tab => tab.id !== id)
+    }))
+  } 
 
 
 
@@ -155,7 +216,9 @@ const NewContact = ({
           }
         }
 
-        setContactData({
+        console.log('response', response)
+
+        setContactData({...response.payload,
           contactName: response.payload.contactName,
           companyEmail: response.payload.companyEmail,
           companyPhoneNumber: response.payload.companyPhoneNumber,
@@ -307,7 +370,9 @@ const NewContact = ({
   }, [contact]);
   useEffect(() => {
     if (contact) {
-      setContactData({
+      setContactData( (prev) => ({
+        ...prev,
+        ...contact,
         contactName: contact.contactName || "",
         companyEmail: contact.companyEmail || "",
         companyPhoneNumber: contact.companyPhoneNumber || "",
@@ -334,11 +399,12 @@ const NewContact = ({
         parameters: contact.parameters || [],
         totalDocs: contact.totalDocs || 0,
         image: "",
-      });
+      }));
       setTags(contact.tags || []);
       setSelectedTags(contact.selectedtags || []);
     } else {
-      setContactData({
+      setContactData( (prev) => ({
+        
         contactName: "",
         companyEmail: "",
         companyPhoneNumber: [],
@@ -359,7 +425,9 @@ const NewContact = ({
         selectedtags: [],
         parameters: [],
         image: "",
-      });
+        ...prev,
+        ...contact,
+      }));
     }
   }, [contact]);
 
@@ -426,10 +494,10 @@ const NewContact = ({
       if (contact || contactId) {
         const id = contact?._id || contactId;
 
-        dispatch(updateContact({ id, contactData }))
-          .then((result) => {
-            if (result.meta.requestStatus === "fulfilled") {
-
+             
+              const fn = async () => {
+              await dispatch(updateTableData({ tableId: contactData.tableId, data: contactData }));
+              await dispatch(getTableDataFiltered({ tableId: contactData.tableId }));
 
               setIsAnimating(true);
 
@@ -446,16 +514,11 @@ const NewContact = ({
                 dispatch(clearContact());
                 setIsAnimating(false);
               }, 300);
+              }
+              fn()
 
-
-
-            } else {
-              console.error("Error actualizando el contacto:", result.error);
-            }
-          })
-          .catch((error) => {
-            console.error("Error inesperado:", error);
-          });
+            
+          
       } else {
         const fn = async () => {
           let filteredTable
@@ -564,9 +627,6 @@ const NewContact = ({
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
 
-
-
-
         setIsAnimating(true);
 
         setTimeout(() => {
@@ -582,9 +642,6 @@ const NewContact = ({
           dispatch(clearContact());
           setIsAnimating(false);
         }, 300);
-
-
-
 
       }
     };
@@ -700,21 +757,34 @@ const NewContact = ({
 
   const handleChangePhoneNumbers = (id, field, value) => {
     const updatedNumbers = [...contactData.companyPhoneNumber];
-
     if (field === "default") {
       if (value === true) {
-        updatedNumbers.forEach((phone) => {
-          phone.default = phone.id === id;
+        updatedNumbers.forEach((phone, index) => {
+          if(phone.id === id) {
+            updatedNumbers[updatedNumbers.findIndex((phone) => phone.id === id)] = { ...phone, default: value };
+          } else {
+            updatedNumbers[index] = { ...phone, default: false };
+          }
         });
       } else {
-        const target = updatedNumbers.find((phone) => phone.id === id);
-        if (target) target.default = false;
+        let target = updatedNumbers.find((phone) => phone.id === id);
+        if (target) {
+          target = { ...target, default: false };
+          updatedNumbers[updatedNumbers.findIndex((phone) => phone.id === id)] = target;
+        }
       }
+      setOrderPhoneNumbers(true);
     } else {
-      const target = updatedNumbers.find((phone) => phone.id === id);
-      if (target) target[field] = value;
+      let target = updatedNumbers.find((phone) => phone.id === id);
+      if (target){
+        target = { ...target, [field] : value };
+        updatedNumbers[updatedNumbers.findIndex((phone) => phone.id === id)] = target;
+      }
+      else {
+        target = { id, [field] : value };
+        updatedNumbers.push(target);
+      }
     }
-
     handleContactData("companyPhoneNumber", updatedNumbers);
   };
 
@@ -734,6 +804,7 @@ const NewContact = ({
     );
     handleContactData("companyPhoneNumber", updatedNumbers);
   };
+  const [orderPhoneNumbers, setOrderPhoneNumbers] = useState(false);
   const [currentPayMethod, setCurrentPayMethod] = useState({
     bank: "",
     accountNumber: "",
@@ -796,11 +867,13 @@ const NewContact = ({
   }, [selectedTags, tags]);
 
   useEffect(() => {
-    if (!inputsEditing.phone) {
+    if (!inputsEditing.phone && orderPhoneNumbers) {
+      console.log(' entra en el useEffect')
       const orderedPhones = [...contactData.companyPhoneNumber].sort(
         (a, b) => (b.default === true ? 1 : 0) - (a.default === true ? 1 : 0)
       );
       handleContactData("companyPhoneNumber", orderedPhones);
+      setOrderPhoneNumbers(false);
     }
   }, [inputsEditing.phone]);
 
@@ -954,8 +1027,27 @@ const NewContact = ({
     fn()
   }
 
+  useEffect(() => {
+    if (contactData.companyPhoneNumber.length > 0) {
+      setCurrentPhone(contactData.companyPhoneNumber.find((phone) => phone.default === true))
+    }
+  }, [contactData.companyPhoneNumber])
+
+
+  useEffect(() => {
+    if(contactData?.tablesSelected?.length > 0 && tableSelected?.length === 0){
+      setTableSelected(contactData?.tablesSelected)
+    }
+  }, [contactData])
+
+  const handleOptionClickCreateTable = () => {
+    dispatch(setShowModal('newTable'))
+    setShowPopupNewTable(true)
+  }
+
+
   return (
-    <div className={type !== "popup" && styles.overlay} style={customStyleOverlay}>
+    <div className={type !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
       <div className={type !== "popup" && styles.bg} onClick={() => { type !== "popup" && handleCloseNewContact() }}></div>
       <div className={type !== "popup" && styles.newContactContainer} style={customStyleNewContactContainer}>
         <ModalTemplate
@@ -1179,32 +1271,27 @@ const NewContact = ({
                 }
 
                 <div ref={contactRef} style={customStyleSectionContact} className={styles.sectionContact}>
-                  {type === "popup" ?
 
-                    <h5 id="contactIdentification">
-                      {t("contactIdentification")}
+                    <h5 id="contactIdentification" className={styles.contactIdentificationTitle}>
+                      {t("contactIdentification")} <ContactIdentification />
                     </h5>
 
-                    :
-
-                    <h3 id="contactIdentification">
-                      {t("contactIdentification")}
-                    </h3>
-                  }
-
                   <div className={styles.infoLabelIdentification}>
-
+                    <div className={styles.label}>
+                      <div className={styles.row}>
                     {type !== "popup" &&
                       <EditableInput
                         label={t("fullName")}
                         nameInput={"nombre"}
                         placeholderInput={
-                          contactData.contactName || t("enterAName")
+                          contactData.name || t("juanjo")
                         }
+                        placeholderSpan={contactData.name || t("juanjo")}
                         isEditing={inputsEditing.name}
-                        value={contactData.contactName}
+                        value={contactData.name}
+                        inputVisible={true}
                         onChange={(e) => {
-                          handleContactData("contactName", e.target.value);
+                          handleContactData("name", e.target.value);
                         }}
                         onClick={() =>
                           setInputsEditing((prev) => ({
@@ -1217,12 +1304,36 @@ const NewContact = ({
                       ></EditableInput>
                     }
 
+    <EditableInput
+                          label={t("category")}
+                          nameInput={"category"}
+                          placeholderInput={contactData?.category || t("other")}
+                          placeholderSpan={contactData?.category || t("other")}
+                          isEditing={inputsEditing.category}
+                          value={contactData?.category}
+                          showEditButton={canCreateTables}
+                          onChange={(e) => {
+                            handleContactData("category", e.target.value);
+                          }}
+                          onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              category: !prev.category,
+                            }))
+                          }
+                          newFormat={true}
+                          inputVisible={true}
+                        ></EditableInput>
+                        </div>
+</div>
                     <EditableInput
                       label={t("email")}
                       nameInput={"email"}
+                      inputVisible={true}
                       placeholderInput={
-                        contactData.companyEmail || t("enterAMail")
+                        contactData.companyEmail || t("juanjo@gmail.com")
                       }
+                      placeholderSpan={contactData.companyEmail || t("juanjo@gmail.com")}
                       isEditing={inputsEditing.email}
                       value={contactData.companyEmail}
                       onChange={(e) => {
@@ -1387,7 +1498,7 @@ const NewContact = ({
                               smallContent={<AddBlack />}
                               largeContent={
                                 <>
-                                  <AddBlack />
+                                
                                   {t("addNumberPhone")}
                                 </>
                               }
@@ -1399,7 +1510,7 @@ const NewContact = ({
                             />
 
 
-                            <Button
+                            {/* <Button
                               className={styles.button}
                               action={() =>
                                 setInputsEditing((prev) => ({
@@ -1409,7 +1520,7 @@ const NewContact = ({
                               }
                             >
                               {inputsEditing.phone ? t("save") : t("edit")}
-                            </Button>
+                            </Button> */}
                           </div>
                         </div>
                         <div
@@ -1419,6 +1530,14 @@ const NewContact = ({
                               : styles.phoneContainerUnknown
                           }
                         >
+                          {contactData?.companyPhoneNumber?.length >= 1 &&
+                          <div className={styles.unknownContainer}>{ currentPhone ? `${currentPhone.code} ${currentPhone.number}` : t("unknown") } <Pencil width={14} height={14} onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              phone: !prev.phone,
+                            }))} />
+                          </div>
+  } 
                           {contactData?.companyPhoneNumber?.length >= 1 ? (
                             contactData.companyPhoneNumber.map((phone, index) => (
                               <>
@@ -1438,12 +1557,12 @@ const NewContact = ({
                                     href={`tel:${phone.code || ""}${phone.number || ""}`}
                                     style={{ cursor: "pointer" }}
                                   >
-                                    <Phone />
+                                   
                                   </a>
                                   <input
                                     type="number"
                                     disabled={!inputsEditing.phone}
-                                    placeholder={t("phoneNumber")}
+                                    placeholder={t("000 000 000")}
                                     className={styles.inputEdit}
                                     value={phone.number || ""}
                                     onChange={(e) =>
@@ -1490,10 +1609,12 @@ const NewContact = ({
                       label={t("corporativeWebsite")}
                       nameInput={"web"}
                       placeholderInput={
-                        contactData.webSite || t("enterACorporativeWebsite")
+                        contactData.webSite || t("www.web.com")
                       }
+                      placeholderSpan={ t("www.web.com")}
                       isEditing={inputsEditing.web}
                       value={contactData.webSite}
+                      inputVisible={true}
                       onChange={(e) => {
                         handleContactData("webSite", e.target.value);
                       }}
@@ -1510,8 +1631,10 @@ const NewContact = ({
                     <EditableInput
                       label={t("identityDocument")}
                       nameInput={"DNI"}
+                      inputVisible={true}
+                      placeholderSpan={t("enterAIdentityDocument")}
                       placeholderInput={
-                        contactData.dni || t("enterAIdentityDocument")
+                        contactData.dni || t("78128218A")
                       }
                       isEditing={inputsEditing.dni}
                       value={contactData.dni}
@@ -1531,7 +1654,9 @@ const NewContact = ({
                     <EditableInput
                       label={t("taxNumber")}
                       nameInput={"taxNumber"}
-                      placeholderInput={contactData.taxNumber || t("enterACif")}
+                      placeholderInput={contactData.taxNumber || t("A28937")}
+                      inputVisible={true}
+                      placeholderSpan={ t("CIFOthers")}
                       isEditing={inputsEditing.taxNumber}
                       value={contactData.taxNumber}
                       onChange={(e) => {
@@ -1546,6 +1671,60 @@ const NewContact = ({
                       newFormat={true}
                       containerType={type}
                     />
+
+                        <div className={styles.label}>
+                        <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tables")}</h5>
+                        <div className={styles.tableSelectedMain}>
+                        {tableSelected?.length > 0 && tableSelected?.map(tab => (
+                          <div key={tab.id} className={styles.tableSelectedContainer}>
+                            <div className={styles.tableSelectedContainerIcon}>
+                            {typeIcons[tab.type]}
+                            </div>
+                            <div>
+                            <span>{tab.name}</span>
+                            </div>
+                            <button onClick={() => handleDeleteTable(tab.id)} >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                        </div>
+                        <div className={styles.customDropdownContainer}>
+                        <CustomDropdown
+              height="25px"
+              options={customTableDataMap}
+              selectedOption={dropdownTable || t("selectTable")}
+              setSelectedOption={setDropdownTable}
+              handleOptionClickTable={handleOptionClickTable}
+              handleOptionClickCreateTable={handleOptionClickCreateTable}
+              editable={canCreateTables}
+              father={"nameAndId"}
+              colorForTypes={colorForTypes}
+              tableSelected={tableSelected.map(tab => tab.id)}
+              placeholder={t("selectTable")}
+              customSelectedOption={{
+                color:"#676767", 
+              }}
+              customStylesOptions={{
+                backgroundColor: "white",
+              }}
+              textStyles={{
+                fontSize:"12px",
+                color:"#676767",
+              }}
+              // generalStyleFilterSort={{
+              //   background: "transparent",
+              //   minWidth: "10px",
+              //   color: "var(--black)",
+              // }}
+              arrowSizeCustom={12}
+              arrowColorCustom={"#676767"}
+              stateStripe={false}
+              typeIcons={typeIcons}
+              />
+              </div>
+              <span className={styles.selectAtLeastOneTable}>{t("selectAtLeastOneTable")}</span>
+                    </div>
                   </div>
                 </div>
                 {type === 'popup' ?

@@ -684,6 +684,7 @@ margin: 0 !important;
 .selectAtLeastOneTable{
   color:var(--_67-color);
   margin: 10px 0px;
+  font-size: 12px;
 
 }
 

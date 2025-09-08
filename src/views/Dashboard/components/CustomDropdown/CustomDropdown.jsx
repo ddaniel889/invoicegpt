@@ -118,7 +118,10 @@ const CustomDropdown = ({
   setFeedBackIsOpen,
   customdropdownContainerStyles,
   doubleScroll,
-  secondOptions
+  secondOptions,
+  colorForTypes,
+  tableSelected,
+  handleOptionClickCreateTable
 }) => {
   const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -478,6 +481,10 @@ const CustomDropdown = ({
                father == "operators" ? <span style={customSelectedOption} > 
               {selectedOption?.title ? t(selectedOption.title) : placeholder}
                 </span>
+                 :
+                 father == "phoneCountryCode" ? <span style={customSelectedOption} > 
+                {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
+                  </span>
                :
                father == "nameAndId" ? <span style={customSelectedOption} > 
               {selectedOption}
@@ -793,45 +800,6 @@ const CustomDropdown = ({
                             {typeIcons[option]}
                             </div>
 
-                            {/* <div style={{backgroundColor: currentColor == tablesColorMapArray[index] ? "#f4f4f4" : "transparent", gap:"5px",
-                               display:"flex", alignItems:"center", padding:"1px", borderRadius:"4px"}} > 
-                           
-                            
-                            <div style={{background: tablesColorMapArray[index],
-    padding: '5px',
-    height: '5px',
-    width: '5px',
-    borderRadius: "100%"}}></div> 
-    
-    <input type="text" value={tablesColorMapArray[index]} 
-    onChange={(e)=>setTablesColorMapArray(prev=>{
-      const newArray = [...prev]
-      newArray[index] = e.target.value
-      return newArray
-    })}
-    onClick={(e)=>e.stopPropagation()}
-    onKeyDown={(e)=>{
-      if(e.key == "Enter"){
-        e.stopPropagation()
-      setSelectedOption &&
-      handleOptionClick({color: tablesColorMapArray[index], type: option}, index
-      );
-      setCurrentColor && setCurrentColor(tablesColorMapArray[index])
-      }
-    }
-  }
-  onBlur={(e)=>{
-    e.stopPropagation()
-    setSelectedOption &&
-    handleOptionClick(
-      {color: tablesColorMapArray[index], type: option}, index
-    );
-    setCurrentColor && setCurrentColor(tablesColorMapArray[index])
-  }}
-     style={{width:"80px", border:"none", background: "#f4f4f4",
-      borderRadius: "4px"}}/></div>
-
-       {currentColor == tablesColorMapArray[index] &&  <CheckDropdown style={{width:"12px", height:"12px"}} />} */}
         </div> 
      
       : father == "columns" ? <div className={styles.columnOption}> 
@@ -857,8 +825,15 @@ const CustomDropdown = ({
       borderRadius: "100%"}}></div> 
       <span style={{color:"71717a"}}> {option}</span>  </div>
 
-     : father == "nameAndId" ? <div style={{display:"flex", gap:"5px"}}> 
-     <span> {option.name}</span> 
+     : father == "nameAndId" ? <div className={styles.optionsNameAndIdContainer}> 
+      <input type="checkbox" checked={tableSelected.includes(option.id)} />
+     <div className={styles.optionsNameAndIdIcon} style={{background: colorForTypes[option.type]}}>  
+      {typeIcons[option.type]}
+     </div>
+     <div>  
+     <p> {option.name}</p>
+     <span> {t(option.privacity)}</span> 
+     </div>
      </div> : option}
                         </>
                       )}
@@ -890,7 +865,13 @@ const CustomDropdown = ({
                     </div>
                   );
                 })}
-              
+                {father == "nameAndId" && (
+                  <div className={styles.createTableOption} onClick={()=>{
+                    handleOptionClickCreateTable()
+                  }}>
+                    <p>+ {t("newTable")}</p>
+                  </div>
+                )}
         </div>
       )}
        

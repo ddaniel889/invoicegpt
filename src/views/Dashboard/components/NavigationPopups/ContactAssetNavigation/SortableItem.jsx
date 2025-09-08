@@ -377,7 +377,7 @@ const SortableItem = ({ parameter,
                 ))}
             </span>}
 
-            {(canEdit ||
+            {(canEdit &&
               (parameter.id !== "cat1" &&
                 parameter.hasOwnProperty("type") &&
                 !parameter.hasOwnProperty("hidden"))) && (
@@ -397,9 +397,9 @@ const SortableItem = ({ parameter,
 
               />
             )}
-            {parameter.code && canEdit && <button className={styles.plusCategory}>
+            {/* {parameter.code && canEdit && <button className={styles.plusCategory}>
               +
-            </button>}
+            </button>} */}
           </div>
         </div>
         {showVariableTooltip &&
@@ -411,7 +411,7 @@ const SortableItem = ({ parameter,
 
         {showVariableTooltip &&
           showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip
-            data={parameter.phone}
+            data={parameter.phone || parameter.companyPhoneNumber}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}

@@ -77,10 +77,13 @@ const AddLocation = ({
     }))
   
     await dispatch(getVariable({ type: "location" }));
-
+    console.log("userData", userData)
     let tableMain = tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+    console.log("tableMain", tableMain)
     let parameter = tableMain.variables.find(param => param.name === "locations")
     let newbillingDetailsUpdated = []
+    console.log("parameter", parameter)
+    console.log("billingDetailsUpdated", billingDetailsUpdated)
     if(billingDetailsUpdated.length > 0){
       newbillingDetailsUpdated = billingDetailsUpdated.map(detail => ({ ...detail, id: detail._id }))
     }
