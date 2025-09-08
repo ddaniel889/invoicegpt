@@ -90,6 +90,10 @@
             padding: 6px 0px;
             margin-left: -4px;
 
+            [class^="help-indicator"]::after {
+                zoom: 0.7;
+            }
+
             &:hover {
                 background-color: var(--f5-background);
             }

@@ -65,6 +65,8 @@ const meetGPT = async ({
   isRAG,
   isHelper,
 }) => {
+  // console.log('meetGPT', token);
+  // return false
   return new Promise(async (resolve, reject) => {
     try {
 
