@@ -3,6 +3,7 @@ import styles from "./SimpleAutomateCard.module.css";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { useTranslation } from "react-i18next";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
 
 const SimpleAutomateCard = ({
   name,
@@ -15,6 +16,8 @@ const SimpleAutomateCard = ({
   isActive,
   onToggleActive,
   showSwitch = false,
+  onDelete,
+  showDeleteButton = false,
 }) => {
   const [isChecked, setIsChecked] = useState(isActive);
   const {t} = useTranslation();
@@ -54,11 +57,20 @@ const SimpleAutomateCard = ({
 
         {showSwitch && (
           <div className={styles.switchContainer}>
-            <OptionsSwitchComponent
+            {/* <OptionsSwitchComponent
               blackBg={true}
               isChecked={isChecked}
               setIsChecked={handleSwitchToggle}
-            />
+            /> */}
+            {showDeleteButton && (
+              <DeleteButton 
+                action={() => {
+                  if (onDelete) {
+                    onDelete(automateId);
+                  }
+                }}
+              />
+            )}
           </div>
         )}
       </div>

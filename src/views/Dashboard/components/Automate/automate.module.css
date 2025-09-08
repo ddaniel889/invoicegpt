@@ -226,6 +226,7 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
+  flex: 1;
 
   svg {
     width: 30px;
@@ -364,23 +365,57 @@
   display: flex;
   gap: 10px;
   margin: 10px;
-  width: 52%;
+  width: fit-content;
 
+}
+.categoryOption{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.customDropdownCategory{
+  height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  color: #717182;
+  margin-left: 6px;
+  user-select: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border: 1px solid #00000000;
+  border-radius: 4px;
+  background-color: #F3F3F5;
+  position: relative;
+  width: 275px;
+  color: #0A0A0A;
+}
+
+.categoryLabel{
+  color: #0A0A0A;
+  font-weight: 500;
+}
+
+.categoryCount{
+  color: #717182;
+  font-size: 13px;
 }
 
 .containerDropdowm {
   border-radius: 10px;
   /* overflow: hidden; */
 
-  svg {
+  /* svg {
     fill: #717182;
-  }
+  } */
 }
 
 .typeContact {
   display: flex;
-  background-color: var(--_16c09821-background);
-  border: 1px solid var(--_16c09821-background);
+  background: linear-gradient(90deg, #F9FAFB 0%, #F3F4F6 100%);
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
   padding:  16px 10px ;
   margin: 10px;

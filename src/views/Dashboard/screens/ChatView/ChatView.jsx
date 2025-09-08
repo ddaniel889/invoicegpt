@@ -3290,7 +3290,7 @@ export const ChatBody = ({
             )}
           </div>
 
-          {messages?.length === 0 && (
+          {(messages?.length === 0 || typeChat === 'chat') && (
             <div className={styles.buttonContainer}>
               {(selectedAgent?.instructions?.length > 0
                 ? selectedAgent.instructions
@@ -3870,7 +3870,7 @@ typingUsers.length > 0
 
           {tokens?.tokens?.length > 0 && <div style={{ height: "25px" }}></div>}
 
-          {shouldRenderActions && !hiddeCarousel &&
+          {shouldRenderActions && !hiddeCarousel || typeChat === 'chat' &&
             (windowWidth >= 768 ? (
               <div className={styles.buttonContainer}>
                 {actions.map((action, index) => (
@@ -3908,12 +3908,12 @@ typingUsers.length > 0
           {!inputValue && !hiddeCarousel &&
             messages?.length === 0 &&
             !isAgentPopup &&
-            shouldRenderActions && <ChatTags handleChat={handleChat} />}
+            shouldRenderActions || typeChat === 'chat' && <ChatTags handleChat={handleChat} />}
 
           {!inputValue && !hiddeCarousel &&
             messages?.length === 0 &&
             !isAgentPopup &&
-            shouldRenderActions && (
+            shouldRenderActions || typeChat === 'chat' && (
               <div className={styles.footerChat}>
                 <div className={styles.languageContainer}>
                   {languageFlags.map((item) => (
@@ -3942,7 +3942,7 @@ typingUsers.length > 0
   );
 };
 
-const ChatView = ({ typeChat }) => {
+const ChatView = ({ typeChat = 'chat' }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
