@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "AgroFert",
+"secondCommentName": "Bodegas Marco Contrera",
+"thirdCommentName": "Campo Verde",
+"fourCommentName": "Granja Sol",
+"fiveCommentName": "Finca La Esperanza",
+
+"logisticaHernandezReview": "“Antes dedicábamos mucho tiempo a tareas administrativas como contratos con proveedores, órdenes de compra de insumos agrícolas, registros de siembra, últimas cosechas, etc. ahora se realizan automáticamente, lo que nos permite centrarnos en la optimización de cultivos.”",
+"logisticaHernandezWork": "Granja de cultivo – Gestión de proveedores, stock, facturas, etc.",
+
+"ReformasObraNuevaJLMReview": "“La digitalización y automatización del seguimiento de fechas críticas —como siembra, riego, fertilización y cosecha— junto con la gestión documental de facturas y reportes de mantenimiento de maquinaria, ha mejorado considerablemente nuestra eficiencia.”",
+"ReformasObraNuevaJLMWork": "Bodega de vino – Gestión de reportes, stock, facturas, etc.",
+
+"MontlawReview": "“Contar con una plataforma que centraliza toda la documentación relevante desde reportes de producción, permisos agrícolas, facturas hasta controles fitosanitarios nos ha ayudado a aumentar la trazabilidad, cumplir con normativas y optimizar cada etapa del proceso productivo.”",
+"MontlawWork": "Granja de cultivo – Gestión de proveedores, stock, facturas, etc.",
+
+"MarketiaReview": "“La gestión documental automatizada nos permite controlar con precisión los insumos, maquinaria, recursos humanos y gastos operativos. Esto ha reducido errores administrativos, ahorrado tiempo y mejorado la planificación de todas las actividades agrícolas.”",
+"MarketiaWork": "Granja – Gestión de proveedores, stock, ficha, facturas, etc.",
+
+"youPeopleReview": "“Acceder en tiempo real a toda la información: registros de entradas, reportes, gestión de medicinas y documentos legales nos ha permitido tomar decisiones más acertadas, aumentar la rentabilidad y garantizar la sostenibilidad de la finca.”",
+"youPeopleWork": "Finca de recuperación – Gestión de proveedores, entradas, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

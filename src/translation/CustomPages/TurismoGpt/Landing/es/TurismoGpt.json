@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "ExploraTours",
+  "secondCommentName": "Rutas y Senderos",
+  "thirdCommentName": "Brújula Viva",
+  "fourCommentName": "Rumbo Azul",
+  "fiveCommentName": "Travel&Join",
+
+  "logisticaHernandezReview": "“La automatización de documentos nos permite generar contratos, vouchers y programas de viaje en minutos. Antes dedicábamos horas a cada reserva, ahora todo fluye mucho más rápido y, encima, notificado al cliente directamente.”",
+  "logisticaHernandezWork": "Transporte – Gestión de entregas, stock, facturas y albaranes.",
+
+  "ReformasObraNuevaJLMReview": "“Con la gestión documental digital, confirmaciones y facturas se envían automáticamente a los clientes, liberando tiempo para atender solicitudes especiales y mejorar el servicio de atención al cliente para poder resolver dudas.”",
+  "ReformasObraNuevaJLMWork": "Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
+
+  "MontlawReview": "“La coordinación con proveedores es ahora mucho más sencilla: los acuerdos, listados y órdenes se generan y comparten en segundos, ahorrándonos costes y retrasos de posibles incidencias con los que han reservado el viaje/experiencia.”",
+  "MontlawWork": "Asesoría/Gestoría – Gestión de documentación para contabilidad",
+
+  "MarketiaReview": "“Los itinerarios personalizados se crean con plantillas automatizadas que rellenan datos al instante, lo que nos permite cerrar ventas más rápido y con menos errores para viajes en grupo, antes nos implicaba mucho tiempo.”",
+  "MarketiaWork": "eCommerce – Automatización de catálogo con proforma.",
+
+  "youPeopleReview": "“Tener todo centralizado en un sistema de gestión documental ha reducido el papeleo y nos da control total sobre reservas, pagos y reportes, desde cualquier lugar. Esto la verdad que nos da mucha más tranquilidad y control.”",
+  "youPeopleWork": "Institución académica – Automatización de preguntas y respuestas.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

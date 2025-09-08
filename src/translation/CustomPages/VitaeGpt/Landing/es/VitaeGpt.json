@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+ "firsstCommentName": "ComerciaLuz",
+"secondCommentName": "HomeDecor",
+"thirdCommentName": "FerRepara",
+"fourCommentName": "Cafetería La Esquina",
+"fiveCommentName": "Distribuciones Martínez",
+
+"logisticaHernandezReview": "“La automatización en la generación de recibos y tickets nos ha ahorrado horas de trabajo manual. Ahora tenemos todos los comprobantes de pago y tickets de forma rápida y sin errores en un mismo sitio para poderlos consultar de forma sencilla.”",
+"logisticaHernandezWork": "Comercializadora – Gestión de contratos, condiciones, pagos, etc.",
+
+"ReformasObraNuevaJLMReview": "“Gestionar tickets de venta, recibos de caja y comprobantes en papel era un rollo. Ahora, una foto y todo es mucho más ágil gracias a la digitalización y automatización de documentos, así lo tengo todo conectado y disponible cuando quiera.”",
+"ReformasObraNuevaJLMWork": "Tienda de decoración - Gestión de stock, recibos de caja, etc.",
+
+"MontlawReview": "“La plataforma nos permite reconocer, enviar y archivar recibos automáticamente, lo que reduce tiempos y mejora el control de nuestros gastos. Así a nivel balances quedamos más tranquilos sabiendo lo que estamos teniendo de gastos.”",
+"MontlawWork": "Ferreteria – Gestión de gastos de proveedores.",
+
+"MarketiaReview": "“Con el sistema automatizado, ya no tenemos tickets perdidos, ni rotos, etc. Ahora en cuestión de segundos lo tenemos todo centralizado facilitando la atención al cliente y el cierre diario. La verdad que es una gozada.”",
+"MarketiaWork": "Cafetería – Automatización de recibos tanto efectivo como tarjeta.",
+
+"youPeopleReview": "“Centralizar la gestión documental de todo tipo de tickets y recibos ha optimizado nuestro flujo administrativo, reduciendo errores y mejorando la organización sin tener que rebuscar entre carpetas y papeles varios.”",
+"youPeopleWork": "Distribuidora – Automatización de gastos del equipo comercial.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

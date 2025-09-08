@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+"firsstCommentName": "Logística Hernández",
+"secondCommentName": "CargaLink",
+"thirdCommentName": "LogiTrans",
+"fourCommentName": "Express247",
+"fiveCommentName": "DeliverNow",
+
+"logisticaHernandezReview": "“La automatización de documentos como albaranes, órdenes de carga y facturas ha reducido significativamente el tiempo que dedicábamos a tareas administrativas, ahora el chófer tiene menos burocracia y oficina lo recibe al momento.”",
+"logisticaHernandezWork": "Transporte – Gestión de entregas, stock, facturas y albaranes.",
+
+"ReformasObraNuevaJLMReview": "“Con la gestión documental digital, el seguimiento de envíos y la coordinación con proveedores es mucho más eficiente, evitando errores y retrasos. Incluso puedo tener más información de cuánto o cuándo han vendido de su producto.”",
+"ReformasObraNuevaJLMWork": "Transporte – Gestión de proveedores, stock, flota, etc.",
+
+"MontlawReview": "“Los reportes y registros de inventarios se generan automáticamente, facilitando la planificación y optimización de rutas sin pérdida de información, esto nos asegura una trazabilidad efectiva, y todo al alcance de una pregunta.”",
+"MontlawWork": "Logística Internacional – Gestión de rutas y flotas.",
+
+"MarketiaReview": "“Tener toda la documentación centralizada y automatizada nos ha permitido mejorar la eficiencia y ahorrar tiempo en las recepciones y entregas. Ya no hay mareos sobre quién ha guardado o dónde están los documentos.”",
+"MarketiaWork": "Logística – Gestión de entregas, chóferes, stock, etc.",
+
+"youPeopleReview": "“La digitalización y automatización de la gestión documental ha agilizado la comunicación interna y externa, optimizando todo nuestro flujo operativo, así ofrecemos un valor añadido a nuestros clientes y nos organizamos mejor, todo ventajas.”",
+"youPeopleWork": "Logística - Estado y entregas de los pedidos.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

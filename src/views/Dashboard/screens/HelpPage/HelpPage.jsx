@@ -159,7 +159,7 @@ const HelpPage = ({
     }
     setTimeout(() => {
       setActiveScroll(true);
-    }, 1000)
+    }, 2000)
   };
   const categories = [
     {

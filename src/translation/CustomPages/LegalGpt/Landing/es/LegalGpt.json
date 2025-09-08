@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "Lex & Partners",
+"secondCommentName": "Abogados Asociados",
+"thirdCommentName": "Montlaw",
+"fourCommentName": "Asesoría LegalPlus",
+"fiveCommentName": "Gestión Jurídica Integral",
+
+"logisticaHernandezReview": "“Antes dedicábamos horas a buscar papeles y archivar expedientes; ahora todo se digitaliza, clasifica automáticamente y se vincula al caso correspondiente. Esto nos ha permitido reducir drásticamente los tiempos de preparación y responder con mayor rapidez a nuestros clientes ofreciendo diferentes análisis hipotéticos.”",
+"logisticaHernandezWork": "Consultor Legal - Gestión de contratos, expedientes, cláusulas, etc.",
+
+"ReformasObraNuevaJLMReview": "“El control de plazos procesales, vencimientos de contratos, seguimiento de expedientes y agenda de audiencias es mucho más eficiente gracias a un sistema que genera alertas automáticas y actualiza el estado de cada caso en tiempo real. Ahora evitamos errores y garantizamos que ningún plazo crítico pase desapercibido.”",
+"ReformasObraNuevaJLMWork": "Bufete de Abogados - Gestión de contratos, cláusulas, alertas, etc.",
+
+"MontlawReview": "“Centralizar en una única plataforma documentos como demandas, contestaciones, recursos, poderes notariales y escrituras públicas nos ha permitido tener una trazabilidad completa de cada expediente. Ahora podemos acceder en segundos al historial documental y compartirlo de forma segura con clientes y colaboradores.”",
+"MontlawWork": "Asesoría/Gestoría – Gestión de documentación para contabilidad",
+
+"MarketiaReview": "“Tener acceso inmediato a modelos actualizados de contratos, plantillas de escritos y bases de datos legislativas nos ahorra horas de búsqueda y redacción. Además, la automatización nos permite personalizar cláusulas y adaptar los documentos a las necesidades específicas de cada caso, todo en cuestión de minutos.”",
+"MarketiaWork": "Bufete de Abogados - Gestión de contratos, cláusulas, alertas, etc.",
+
+"youPeopleReview": "“La gestión documental automatizada ha optimizado cada fase de nuestro trabajo. Esto no solo ha reducido el tiempo dedicado a tareas administrativas, sino que también ha elevado la calidad de la atención que ofrecemos a los clientes, quienes ahora reciben información y documentación de forma más rápida y ordenada.”",
+"youPeopleWork": "Bufete de Abogados - Gestión de contratos, cláusulas, alertas, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+"firsstCommentName": "Consultores Delta & Asociados",
+"secondCommentName": "Gestoría Alfa Legal",
+"thirdCommentName": "Montlaw",
+"fourCommentName": "Asesoría Orbis",
+"fiveCommentName": "IntegralTax",
+
+"logisticaHernandezReview": "“La automatización en la gestión de carteras, contratos y documentos financieros nos ha permitido reducir tiempos administrativos y minimizar errores, manteniendo toda la información organizada y accesible al instante para tomar decisiones estratégicas.”",
+"logisticaHernandezWork": "Gestoría - Gestión de contratos, vencimientos, acuerdos, etc.",
+
+"ReformasObraNuevaJLMReview": "“Tener centralizada y digitalizada toda la documentación relacionada con clientes, movimientos contables y administración de activos facilita un control importante. Esto nos permite cumplir con las normativas fiscales/contables y mejora la precisión en los cierres contables.”",
+"ReformasObraNuevaJLMWork": "Gestoría - Gestión de facturas, emitidas, recibidas, etc.",
+
+"MontlawReview": "“La gestión documental automatizada nos incluye contratos, órdenes de compra, balances y reportes de activos, lo que agiliza los procesos de auditoría y control interno. También nos genera alertas para vencimientos de pagos, renovaciones y mantenimiento de activos.”",
+"MontlawWork": "Asesoría/Gestoría – Gestión de documentación para contabilidad",
+
+"MarketiaReview": "“La contabilidad está integrada con la gestión financiera, lo que nos permite tener un panorama claro y actualizado de la situación económica de cada empresa que gestionamos. Facturas, recibos y estados bancarios acelera la conciliación y mejora la toma de decisiones estratégicas.”",
+"MarketiaWork": "Asesoría/Gestoría – Gestión de documentación para contabilidad",
+
+"youPeopleReview": "“Gracias a la automatización de tareas repetitivas y la organización documental en un solo sistema, el equipo puede enfocarse en el análisis financiero, la gestión de riesgos y la planificación de inversiones, aumentando así la rentabilidad y eficiencia en la administración de activos.”",
+"youPeopleWork": "Asesoría/Gestoría – Gestión de facturas, inversiones, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

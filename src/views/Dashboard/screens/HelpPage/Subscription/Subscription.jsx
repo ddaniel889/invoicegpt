@@ -3,11 +3,10 @@ import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExc
 import styles from "../HelpCenter.module.css";
 import TemplateArticleHelp from '../TemplateArticleHelp/TemplateArticleHelp';
 import { useTranslation } from "react-i18next";
-import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
 import { ReactComponent as Star } from "../../../assets/star-alt.svg";
 import RedirectionCategoryHelp from '../RedirectionCategoryHelp';
 
-export default function Subscription({ setSelectedCategory, articles, removeIds = false }) {
+export default function Subscription({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) {
   const { t } = useTranslation(["helpPage", "ChatView"]);
 
   return (
@@ -24,7 +23,12 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           <h2>{t('suscription')}</h2>
           <p>{t('subscription_description')}</p>
 
-          <h3 {...(!removeIds && { id: "manage_from_settings_subscription" })}>{t('manage_from_settings_subscription')}</h3>
+          <h3
+            {...(!removeIds && { id: "manage_from_settings_subscription" })}
+            ref={(el) => registerSectionRef && registerSectionRef("manage_from_settings_subscription")(el)}
+          >
+            {t('manage_from_settings_subscription')}
+          </h3>
           <ul>
             <span>{t('access_settings_subscription_to')}:</span>
             <li>{t('check_plan_status')}</li>
@@ -34,7 +38,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "plan_types" })}>
+        <section
+          {...(!removeIds && { id: "plan_types" })}
+          ref={(el) => registerSectionRef && registerSectionRef("plan_types")(el)}
+        >
           <h3>{t('plan_types')}</h3>
           <p>{t('in_settings_subscription_you_can_manage')}</p>
 
@@ -80,7 +87,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "ia_token_management" })}>
+        <section
+          {...(!removeIds && { id: "ia_token_management" })}
+          ref={(el) => registerSectionRef && registerSectionRef("ia_token_management")(el)}
+        >
           <h3>{t('ia_token_management')}</h3>
           <ul>
             <p>{t('facturagpt_uses_ia_tokens')}</p>
@@ -91,7 +101,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "billing_and_payment_methods" })}>
+        <section
+          {...(!removeIds && { id: "billing_and_payment_methods" })}
+          ref={(el) => registerSectionRef && registerSectionRef("billing_and_payment_methods")(el)}
+        >
           <h3>{t('billing_and_payment_methods')}</h3>
           <ul>
             <span>{t('from_subscription_you_can')}:</span>
@@ -101,7 +114,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "plan_changes_and_cancellations" })}>
+        <section
+          {...(!removeIds && { id: "plan_changes_and_cancellations" })}
+          ref={(el) => registerSectionRef && registerSectionRef("plan_changes_and_cancellations")(el)}
+        >
           <h3>{t('plan_changes_and_cancellations')}</h3>
           <ul>
             <li>{t('upgrade_plan_anytime')}</li>
@@ -109,7 +125,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "support_and_commercial_contact" })}>
+        <section
+          {...(!removeIds && { id: "support_and_commercial_contact" })}
+          ref={(el) => registerSectionRef && registerSectionRef("support_and_commercial_contact")(el)}
+        >
           <h3>{t('support_and_commercial_contact')}</h3>
           <ul>
             <span>{t('for_questions_about_subscription')}:</span>
@@ -120,7 +139,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "current_plan" })}>
+        <section
+          {...(!removeIds && { id: "current_plan" })}
+          ref={(el) => registerSectionRef && registerSectionRef("current_plan")(el)}
+        >
           <h3>{t('current_plan')}</h3>
           <div className={styles.inColumn}>
             <span>{t('check_modify_expand_your_plan')}</span>
@@ -135,7 +157,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "subscription_history" })}>
+        <section
+          {...(!removeIds && { id: "subscription_history" })}
+          ref={(el) => registerSectionRef && registerSectionRef("subscription_history")(el)}
+        >
           <h3>{t('subscription_history')}</h3>
           <ul>
             <span>{t('click_view_history_to_see_all_invoices')}</span>
@@ -156,7 +181,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "spending_limit" })}>
+        <section
+          {...(!removeIds && { id: "spending_limit" })}
+          ref={(el) => registerSectionRef && registerSectionRef("spending_limit")(el)}
+        >
           <h3>{t('spending_limit')}</h3>
           <p>{t('consumption_in_facturagpt_calculated_by_pages')}</p>
           <ul>
@@ -171,7 +199,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "invitation_codes" })}>
+        <section
+          {...(!removeIds && { id: "invitation_codes" })}
+          ref={(el) => registerSectionRef && registerSectionRef("invitation_codes")(el)}
+        >
           <h3>{t('invitation_codes')}</h3>
           <ul>
             <span>{t('facturagpt_offers_referral_system')}</span>
@@ -190,7 +221,10 @@ export default function Subscription({ setSelectedCategory, articles, removeIds 
           <span>{t('how_to_add_invitation_code')}</span>
         </section>
 
-        <section {...(!removeIds && { id: "usage_tips" })}>
+        <section
+          {...(!removeIds && { id: "usage_tips" })}
+          ref={(el) => registerSectionRef && registerSectionRef("usage_tips")(el)}
+        >
           <h3>{t('usage_tips')}</h3>
           <ul>
             <li>{t('set_spending_limit_for_third_party_workspaces')}</li>
