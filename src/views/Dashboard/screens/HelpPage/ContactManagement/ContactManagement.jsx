@@ -14,7 +14,7 @@ import { ReactComponent as Micro } from "../../../assets/icon-micro.svg";
 import styles from "../HelpCenter.module.css";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const ContactManagement = ({ setSelectedCategory, articles, removeIds = false }) => {
+const ContactManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   return (
@@ -27,7 +27,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
       />
 
       <div className={styles.SteepCategory}>
-        <section {...(!removeIds && { id: "agents" })}>
+        <section {...(!removeIds && { id: "agents" })} ref={(el) => registerSectionRef && registerSectionRef("agents")(el)}>
           <h2>{t('agents')}</h2>
           <p>{t('agents_description')}</p>
           <p>{t('agents_more_chat')}</p>
@@ -44,7 +44,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "what_are_agents" })}>
+        <section {...(!removeIds && { id: "what_are_agents" })} ref={(el) => registerSectionRef && registerSectionRef("what_are_agents")(el)}>
           <h3>{t('what_are_agents')}</h3>
           <ul>
             <span>{t('agent_is_ia_system')}</span>
@@ -61,7 +61,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "whereToFindAgents" })}>
+        <section {...(!removeIds && { id: "whereToFindAgents" })} ref={(el) => registerSectionRef && registerSectionRef("whereToFindAgents")(el)}>
           <h3 className={styles.textGray}>{t('where_to_find_agents')}</h3>
           <ol className={styles.olstyle}>
             <li>
@@ -87,7 +87,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           <p><span className={styles.semibold}>{t('general_chat_title')}</span>{t('general_chat_description')}</p>
         </section>
 
-        <section {...(!removeIds && { id: "available_capabilities" })}>
+        <section {...(!removeIds && { id: "available_capabilities" })} ref={(el) => registerSectionRef && registerSectionRef("available_capabilities")(el)}>
           <h3>{t('available_capabilities')}</h3>
           <p>{t('each_agent_can_have_capabilities')}</p>
           <ul>
@@ -127,7 +127,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "agent_general_vs_custom" })}>
+        <section {...(!removeIds && { id: "agent_general_vs_custom" })} ref={(el) => registerSectionRef && registerSectionRef("agent_general_vs_custom")(el)}>
           <h3>{t('agent_general_vs_custom')}</h3>
           <ul>
             <li className={styles.inColumn}>
@@ -159,14 +159,16 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "voice_and_accessibility" })}>
+        <section {...(!removeIds && { id: "voice_and_accessibility" })} ref={(el) => registerSectionRef && registerSectionRef("voice_and_accessibility")(el)}>
           <h3>{t('voice_and_accessibility')}</h3>
           <ul>
             <span>{t('agents_can_be_used_with')}</span>
             <li>{t('voice_input')}</li>
             <li>{t('spoken_responses')}</li>
           </ul>
-          <h3 {...(!removeIds && { id: "send_read_voice_messages" })} className={styles.textGray}>{t('send_read_voice_messages')}</h3>
+          <h3 {...(!removeIds && { id: "send_read_voice_messages" })} className={styles.textGray} ref={(el) => registerSectionRef && registerSectionRef("send_read_voice_messages")(el)}>
+            {t('send_read_voice_messages')}
+          </h3>
           <p>{t('voice_functions_improve_accessibility')}</p>
 
           <h4>{t('wave_icon_direct_recording')}</h4>
@@ -213,7 +215,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "share_and_monetize_agents" })}>
+        <section {...(!removeIds && { id: "share_and_monetize_agents" })} ref={(el) => registerSectionRef && registerSectionRef("share_and_monetize_agents")(el)}>
           <h3>{t('share_and_monetize_agents')}</h3>
           <p>{t('from_agent_info_section_you_can')}</p>
           <ul>
@@ -235,7 +237,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "create_and_configure_agent" })}>
+        <section {...(!removeIds && { id: "create_and_configure_agent" })} ref={(el) => registerSectionRef && registerSectionRef("create_and_configure_agent")(el)}>
           <h3>{t('create_and_configure_agent')}</h3>
           <ol className={styles.olstyle}>
             <li>{t('go_to_agents_new_agent')}</li>
@@ -265,7 +267,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "temperature_and_tone_settings" })}>
+        <section {...(!removeIds && { id: "temperature_and_tone_settings" })} ref={(el) => registerSectionRef && registerSectionRef("temperature_and_tone_settings")(el)}>
           <h3>{t('temperature_and_tone_settings')}</h3>
           <p>{t('this_section_defines_style')}</p>
           <p className={styles.textGray}>{t('default_weather')}</p>
@@ -337,7 +339,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "howToAddNewTemperature" })}>
+        <section {...(!removeIds && { id: "howToAddNewTemperature" })} ref={(el) => registerSectionRef && registerSectionRef("howToAddNewTemperature")(el)}>
           <h3 className={styles.textGray}>{t('how_to_add_new_temperature')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.semibold}>{t('click_add_temperature')}</li>
@@ -356,7 +358,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "programmed_responses" })}>
+        <section {...(!removeIds && { id: "programmed_responses" })} ref={(el) => registerSectionRef && registerSectionRef("programmed_responses")(el)}>
           <h3>{t('programmed_responses')}</h3>
           <p>{t('facturagpt_agents_allow_configured_responses')}</p>
           <div className={styles.textGray}>{t('how_to_create_new_temperature')}</div>
@@ -400,7 +402,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "upload_and_scraping" })}>
+        <section {...(!removeIds && { id: "upload_and_scraping" })} ref={(el) => registerSectionRef && registerSectionRef("upload_and_scraping")(el)}>
           <h3 className={styles.semibold}>{t('upload_and_scraping')}</h3>
           <ol>
             <li>{t('upload_documents_to_agent_chat')}</li>
@@ -415,7 +417,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "visibility_share_publish" })}>
+        <section {...(!removeIds && { id: "visibility_share_publish" })} ref={(el) => registerSectionRef && registerSectionRef("visibility_share_publish")(el)}>
           <h3>{t('visibility_share_publish')}</h3>
           <p>{t('in_facturagpt_you_can_decide_who_has_access')}</p>
           <ol>
@@ -468,7 +470,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "best_practices_prompts" })}>
+        <section {...(!removeIds && { id: "best_practices_prompts" })} ref={(el) => registerSectionRef && registerSectionRef("best_practices_prompts")(el)}>
           <h3>{t('best_practices_prompts')}</h3>
           <ul>
             <li>{t('be_clear_and_specific')}</li>
@@ -484,7 +486,7 @@ const ContactManagement = ({ setSelectedCategory, articles, removeIds = false })
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "effectivePromptExamples" })}>
+        <section {...(!removeIds && { id: "effectivePromptExamples" })} ref={(el) => registerSectionRef && registerSectionRef("effectivePromptExamples")(el)}>
           <h3>{t('effective_prompt_examples')}</h3>
           <ul>
             <li>{t('action_source_condition_output')}</li>

@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "PulsoHumano",
+"secondCommentName": "Recurso360",
+"thirdCommentName": "HR Solutions",
+"fourCommentName": "TalentCorp",
+"fiveCommentName": "PeopleFirst",
+
+"logisticaHernandezReview": "“Desde la recepción y clasificación de currículums hasta la generación de contratos y evaluaciones, nos ha permitido agilizar todo el proceso de selección. Esto reduce significativamente el tiempo invertido y minimiza errores que antes ocurrían con el manejo manual.”",
+"logisticaHernandezWork": "Recursos Humanos – Gestión de CVs, contratos, reports, etc.",
+
+"ReformasObraNuevaJLMReview": "“Digitalizar y automatizar nóminas, solicitudes de permisos y reportes de ausencias ha simplificado la administración del personal. Ahora podemos generar documentos oficiales y llevar el control con mayor precisión, mejorando la eficiencia y el clima laboral.”",
+"ReformasObraNuevaJLMWork": "Recursos Humanos – Gestión de nóminas, horas, personal, etc.",
+
+"MontlawReview": "“Contar con una plataforma que centraliza y automatiza contratos, certificaciones, y entender los registros de las horas, ha optimizado nuestros procesos internos, facilitando la gestión integral del talento y el seguimiento personalizado de cada colaborador.”",
+"MontlawWork": "Recursos Humanos – Gestión de nóminas, horas, personal, etc.",
+
+"MarketiaReview": "“El sistema automatizado nos alerta sobre fechas clave como renovaciones contractuales, condiciones y seguimientos, lo que garantiza una gestión proactiva y ordenada de todos los procesos de recursos humanos. Así, nos ayuda a recordar todo lo relacionado con el perfil.”",
+"MarketiaWork": "Recursos Humanos – Gestión de renovaciones, condiciones, etc.",
+
+"youPeopleReview": "“Informes, solicitudes, registros, nóminas, horas extra, etc. ahora el equipo de RRHH puede dedicar más tiempo al desarrollo y bienestar de los colaboradores, dejando atrás las tareas repetitivas y administrativas que les repercutía mucho más tiempo del necesario.”",
+"youPeopleWork": "Recursos Humanos – Gestión de nóminas, horas, personal, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

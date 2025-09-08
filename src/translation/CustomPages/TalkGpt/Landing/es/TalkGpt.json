@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "Eventum",
+"secondCommentName": "Altura Eventos",
+"thirdCommentName": "Planeta Fiesta",
+"fourCommentName": "CelebrArte",
+"fiveCommentName": "Eventex",
+
+"logisticaHernandezReview": "“La automatización en la planificación y seguimiento de eventos nos ha permitido centralizar contratos, permisos y cronogramas en un solo lugar. Ahora, cada documento está etiquetado y accesible en segundos, lo que reduce el tiempo de gestión y mejora la coordinación entre todos los equipos implicados.”",
+"logisticaHernandezWork": "Eventos – Gestión de artistas, tiempos, facturas y albaranes.",
+
+"ReformasObraNuevaJLMReview": "“La coordinación entre proveedores de catering, sonido, iluminación y montaje es mucho más ágil gracias a una plataforma que almacena facturas, seguros y autorizaciones de forma ordenada. Los recordatorios automáticos evitan olvidos y garantizan que cada actividad se ejecute en el momento preciso.”",
+"ReformasObraNuevaJLMWork": "Eventos – Gestión de proveedores, tiempos, facturas y albaranes.",
+
+"MontlawReview": "“La administración documental para la gestión de invitados, acreditaciones y contratos de artistas se ha simplificado por completo. Con toda la información en un espacio digital, podemos compartir datos con el equipo y los clientes de forma segura y sin depender de carpetas físicas o correos dispersos.”",
+"MontlawWork": "Eventos – Gestión de certificados, contratos, facturas y albaranes.",
+
+"MarketiaReview": "“El sistema detecta fechas clave como vencimientos de pagos, plazos para permisos o entregas de materiales, evitando retrasos y penalizaciones. Además, la generación automática de reportes nos permite evaluar resultados y tomar decisiones informadas para optimizar futuros eventos, personal y recursos.”",
+"MarketiaWork": "Eventos – Gestión de plazos, permisos, proveedores y facturas.",
+
+"youPeopleReview": "“La gestión de contratos, proveedores, ofertas, históricos de servicio y reportes de asistencia nos ha ahorrado horas de trabajo. Tener todo digitalizado y accesible desde cualquier dispositivo nos da la tranquilidad de que cada evento, desde su preparación hasta el desmontaje, esté completamente bajo control.”",
+"youPeopleWork": "Eventos – Gestión de artistas, tiempos, facturas y albaranes.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

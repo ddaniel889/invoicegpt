@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "Academia Avanza",
+"secondCommentName": "Colegio Inmaculada Concepción",
+"thirdCommentName": "English4Kids",
+"fourCommentName": "Centro Educativo Trinidad",
+"fiveCommentName": "Campus Épsilon",
+
+"logisticaHernandezReview": "“La automatización de la gestión documental nos ha permitido generar actas, informes y planificaciones en segundos. Antes necesitábamos horas para preparar todo el material de clase, ahora podemos centrarnos en la enseñanza.”",
+"logisticaHernandezWork": "Academia de refuerzo – Gestión y planificación de contenido.",
+
+"ReformasObraNuevaJLMReview": "“Gracias a la digitalización y automatización de documentos, las comunicaciones con padres y alumnos salen de forma automática, ahorrando tiempo y evitando olvidos. El ambiente escolar ha mejorado notablemente.”",
+"ReformasObraNuevaJLMWork": "Centro Educativo - Gestión de notificaciones y alertas.",
+
+"MontlawReview": "“La creación automática de expedientes académicos y certificados ha reducido nuestro trabajo administrativo a la mitad. El tiempo que ahorramos lo dedicamos a personalizar la enseñanza de cada alumno.”",
+"MontlawWork": "Academia de inglés – Gestión de certificados y expedientes.",
+
+"MarketiaReview": "“Con la gestión documental automatizada, las actas de reuniones, circulares y reportes se generan y archivan sin esfuerzo. Esto nos permite innovar y mejorar continuamente manteniendo un control del día a día que garantiza tranquilidad.”",
+"MarketiaWork": "Centro Educativo – Automatización de documentación formal.",
+
+"youPeopleReview": "“Ahora tenemos todos los recursos educativos y documentos en un solo sistema automatizado. Preparar evaluaciones, planificaciones y reportes es cuestión de minutos. Y si tenemos dudas, siempre se lo podemos consultar gracias al chat.”",
+"youPeopleWork": "Campus Extraescolar – Automatización de preguntas y respuestas.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

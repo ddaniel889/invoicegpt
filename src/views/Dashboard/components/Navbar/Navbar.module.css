@@ -319,6 +319,10 @@
       height: fit-content;
     }
   }
+  .enabledBtn{
+    color: #10A37F;
+    border-bottom: 3px solid #10A37F;
+  }
 }
 
 .profileContainer {

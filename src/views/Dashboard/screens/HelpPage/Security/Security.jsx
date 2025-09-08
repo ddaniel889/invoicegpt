@@ -8,7 +8,7 @@ import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExc
 import styles from "../HelpCenter.module.css";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
+const Security = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   const handleClick = (index) => {
@@ -28,18 +28,24 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
       />
 
       <div className={styles.SteepCategory}>
-        <section {...(!removeIds && { id: "security" })}>
+        <section
+          {...(!removeIds && { id: "security" })}
+          ref={(el) => registerSectionRef && registerSectionRef("security")(el)}
+        >
           <h2>{t('security')}</h2>
 
           <p>{t('facturagpt_processes_your_data_securely')}</p>
           <ul className={styles.green}>
             <span>{t('for_more_information_consult')}</span>
-            <li><a style={{ color: "#10A37F" }} href="https://facturagpt.com/terms" target="_blank">{t('terms_and_conditions')}</a>,{' '}</li>
-            <li><a style={{ color: "#10A37F" }} href="https://facturagpt.com/privacy" target="_blank">{t('privacy_policy')}</a></li>
+            <li><a style={{ color: "#10A37F" }} href="https://facturagpt.com/terms  " target="_blank">{t('terms_and_conditions')}</a>,{' '}</li>
+            <li><a style={{ color: "#10A37F" }} href="https://facturagpt.com/privacy  " target="_blank">{t('privacy_policy')}</a></li>
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "account_security" })}>
+        <section
+          {...(!removeIds && { id: "account_security" })}
+          ref={(el) => registerSectionRef && registerSectionRef("account_security")(el)}
+        >
           <h3>{t('account_security')}</h3>
           <ul>
             <span>{t('in_settings_you_can_manage')}:</span>
@@ -69,7 +75,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "reset_password" })}>
+        <section
+          {...(!removeIds && { id: "reset_password" })}
+          ref={(el) => registerSectionRef && registerSectionRef("reset_password")(el)}
+        >
           <h3>{t('reset_password')}</h3>
           <p>{t('if_you_forgot_your_password')}:</p>
           <ol className={styles.olstyle}>
@@ -90,7 +99,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "logout" })}>
+        <section
+          {...(!removeIds && { id: "logout" })}
+          ref={(el) => registerSectionRef && registerSectionRef("logout")(el)}
+        >
           <h3>{t('logout')}</h3>
           <ul>
             <span>{t('secure_logout_options')}:</span>
@@ -100,7 +112,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "workspace_and_table_security" })}>
+        <section
+          {...(!removeIds && { id: "workspace_and_table_security" })}
+          ref={(el) => registerSectionRef && registerSectionRef("workspace_and_table_security")(el)}
+        >
           <h3>{t('workspace_and_table_security')}</h3>
           <ul>
             <li>{t('each_workspace_is_isolated')}</li>
@@ -121,7 +136,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "agent_security" })}>
+        <section
+          {...(!removeIds && { id: "agent_security" })}
+          ref={(el) => registerSectionRef && registerSectionRef("agent_security")(el)}
+        >
           <h3>{t('agent_security')}</h3>
           <ul>
             <span>{t('agent_security')}</span>
@@ -132,7 +150,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "document_custody" })}>
+        <section
+          {...(!removeIds && { id: "document_custody" })}
+          ref={(el) => registerSectionRef && registerSectionRef("document_custody")(el)}
+        >
           <h3>{t('document_custody')}</h3>
           <ul>
             <li>{t('compliance_with_document_retention_laws')}</li>
@@ -153,7 +174,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "payment_methods_and_bank_data" })}>
+        <section
+          {...(!removeIds && { id: "payment_methods_and_bank_data" })}
+          ref={(el) => registerSectionRef && registerSectionRef("payment_methods_and_bank_data")(el)}
+        >
           <h3>{t('payment_methods_and_bank_data')}</h3>
           <ul>
             <li>{t('card_data_encrypted_shows_last_4_digits')}</li>
@@ -163,7 +187,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "delete_account" })}>
+        <section
+          {...(!removeIds && { id: "delete_account" })}
+          ref={(el) => registerSectionRef && registerSectionRef("delete_account")(el)}
+        >
           <h3>{t('delete_account')}</h3>
           <ol className={styles.olstyle}>
             <li>{t('go_to_settings_data_control')}</li>
@@ -179,7 +206,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "privacy_and_data_storage_policy" })}>
+        <section
+          {...(!removeIds && { id: "privacy_and_data_storage_policy" })}
+          ref={(el) => registerSectionRef && registerSectionRef("privacy_and_data_storage_policy")(el)}
+        >
           <h3>{t('privacy_and_data_storage_policy')}</h3>
           <ul>
             <li>{t('complies_with_iso_27001_9001_and_gdpr')}</li>
@@ -189,7 +219,10 @@ const Security = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "security_recommendations" })}>
+        <section
+          {...(!removeIds && { id: "security_recommendations" })}
+          ref={(el) => registerSectionRef && registerSectionRef("security_recommendations")(el)}
+        >
           <h3>{t('security_recommendations')}</h3>
           <ul>
             <li>{t('use_unique_and_strong_password')}</li>

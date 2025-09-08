@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "Textiles NovaColor",
+"secondCommentName": "Cerámicas Altamira",
+"thirdCommentName": "Metalúrgica Andina S.A.",
+"fourCommentName": "CNCTagline",
+"fiveCommentName": "HydroPipes",
+
+"logisticaHernandezReview": "“La automatización en la gestión de fichas técnicas y documentación de producción nos ha permitido mantener un control riguroso de cada etapa del proceso, evitando errores y retrasos que antes eran comunes. Todo el flujo documental está centralizado y accesible en tiempo real, facilitando la toma de decisiones rápidas y acertadas.”",
+"logisticaHernandezWork": "Industria Textil – Gestión de entregas, stock, facturas y albaranes.",
+
+"ReformasObraNuevaJLMReview": "“Contar con datos precisos y actualizados sobre la producción nos ayuda a identificar cuellos de botella y optimizar recursos. La gestión documental automatizada de órdenes de trabajo, reportes de calidad y mantenimiento reduce significativamente el tiempo invertido en tareas administrativas para todos los departamentos.”",
+"ReformasObraNuevaJLMWork": "Taller de cerámica - Gestión de materiales, albaranes, facturas, etc.",
+
+"MontlawReview": "“La trazabilidad completa de materiales, productos y certificados está asegurada gracias a un sistema que organiza toda la documentación necesaria para cumplir con normativas y auditorías internas. Esto nos ha dado mayor confianza y transparencia en nuestra operación diaria para trabajar con mayor seguridad hacia el cliente.”",
+"MontlawWork": "Metalúrgica - Gestión de proveedores, albaranes, facturas, fichas, etc.",
+
+"MarketiaReview": "“La coordinación entre áreas se ha mejorado notablemente con una plataforma que centraliza contratos, planos técnicos y reportes de inspección, automatizando alertas sobre fechas clave y vencimientos. Esto reduce errores humanos y acelera la comunicación interna para garantizar la correcta producción.”",
+"MarketiaWork": "Metalúrgica - Gestión de planos, albaranes, facturas, fichas, etc.",
+
+"youPeopleReview": "“Reducir tiempos muertos en la línea de producción es posible gracias a la automatización documental que facilita el acceso rápido a manuales, procedimientos y órdenes de trabajo. Esto permite que el equipo se enfoque en la producción efectiva y en mantener la calidad sin perder tiempo en tareas burocráticas.”",
+"youPeopleWork": "Metalúrgica - Gestión de manuales, albaranes, facturas, fichas, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

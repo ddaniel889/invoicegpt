@@ -1,10 +1,24 @@
 { 
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+   "firsstCommentName": "Logística Hernández",
+  "secondCommentName": "ReformasObraNuevaJLM",
+  "thirdCommentName": "Montlaw",
+  "fourCommentName": "Marketia",
+  "fiveCommentName": "Yöu People",
+
+  "logisticaHernandezReview": "“La gestión de planes de negocio, contratos y documentos legales ha sido clave para acelerar nuestro crecimiento. Antes, dedicar horas a organizar papeles y trámites nos retrasaba; ahora, todo está centralizado y accesible, lo que nos permite enfocarnos en la innovación y el desarrollo.”",
+  "logisticaHernandezWork": "Transporte – Gestión de entregas, stock, facturas y albaranes.",
+
+  "ReformasObraNuevaJLMReview": "“Mantener bajo control inversiones, acuerdos y reportes financieros con un sistema digitalizado reduce el tiempo que invertimos en tareas administrativas y mejora la colaboración entre los miembros del equipo. Esto nos da más tiempo para diseñar estrategias y lanzar productos al mercado.”",
+  "ReformasObraNuevaJLMWork": "Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
+
+  "MontlawReview": "“Contar con un asistente digital que organiza automáticamente contratos, actas y documentos clave simplifica la gestión diaria y evita que se nos pase cualquier detalle importante. La plataforma genera alertas sobre fechas límite y renovaciones, ayudándonos a estar siempre al día.”",
+  "MontlawWork": "Asesoría/Gestoría – Gestión de documentación para contabilidad",
+
+  "MarketiaReview": "“La gestión documental eficiente facilita la comunicación con inversores y socios, ya que podemos compartir informes y estados legales de forma rápida y segura. Esto mejora la confianza y nos permite cerrar acuerdos más fácilmente.”",
+  "MarketiaWork": "eCommerce – Automatización de catálogo con proforma.",
+
+  "youPeopleReview": "“Reducir la burocracia y automatizar procesos repetitivos nos ha permitido mejorar la productividad y la coordinación interna. Al tener toda la documentación centralizada, el equipo trabaja con mayor fluidez y puede dedicarse a potenciar la innovación.”",
+  "youPeopleWork": "Institución académica – Automatización de preguntas y respuestas.",
   "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

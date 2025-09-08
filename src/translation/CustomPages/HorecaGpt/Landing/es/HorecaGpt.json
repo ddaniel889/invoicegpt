@@ -1,10 +1,25 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+   "firsstCommentName":"Restaurante La Mesa",
+  "secondCommentName":"Hotel La Orchila",
+  "thirdCommentName":"Café Central",
+  "fourCommentName":"Hostal Buenavista",
+  "fiveCommentName":"Bar El Rincón",
+  
+  "logisticaHernandezReview":"“La automatización ha transformado nuestro restaurante. Antes dedicábamos muchas horas a organizar papeles y corregir errores, ahora todo se genera y archiva automáticamente, lo que nos permite centrarnos en la calidad del servicio y en la atención al cliente.“",
+  "logisticaHernandezWork":"Restauración – Gestión de productos, stock, horas, turnos, etc.",
+
+  "ReformasObraNuevaJLMReview":"“Gestionar inventarios y controlar la recepción de mercancías era un proceso lento y propenso a errores. Albaranes, órdenes de compra y reportes de stock, ahora podemos optimizar recursos, reducir desperdicios y mejorar la experiencia del cliente con un servicio más ágil.“",
+  "ReformasObraNuevaJLMWork":"Hostelería - Gestión de proveedores, reservas, inquilinos, etc.",
+
+  "MontlawReview":"“La organización documental es clave en nuestro día a día. Con la automatización de contratos laborales, horarios, proveedores de productos, etc. hemos mejorado la coordinación interna y la planificación operativa, asegurando un flujo de trabajo más eficiente y menos tiempo invertido”",
+  "MontlawWork":"Cafetería – Gestión de personal, proveedores, stock, etc.",
+  
+  "MarketiaReview":"“Controlar los costos y planificar las operaciones diarias se ha vuelto mucho más sencillo. La generación automática de documentos financieros, como facturas, recibos y órdenes de compra, junto con informes detallados sobre ventas y consumo, nos ayuda a tomar decisiones informadas“",
+  "MarketiaWork":"Hostelería - Gestión de proveedores, reservas, inquilinos, etc.",
+
+  "youPeopleReview":"“La gestión digitalizada de documentos, desde reservas hasta entregas de producto, ha hecho que la administración del personal y la atención al cliente sean mucho más fluidas. Ahora tenemos toda la información organizada y accesible, lo que mejora notablemente nuestra eficiencia“",
+  "youPeopleWork":"Cafetería – Gestión de personal, proveedores, stock, etc.",
+
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",
