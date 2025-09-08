@@ -6,6 +6,7 @@
     "all":"Todas",
     "input":"Entrada",
     "output":"Salida",
+    "workflow":"Workflow",
     "noAutomationsAvailable":"No hay automatizaciones disponibles.",
     "facturaAnalyzeData":"Automaticamente FacturaGPT analizará los datos de forma segura",
     "uploadYourFacturagptDocuments":"Sube desde FacturaGPT",

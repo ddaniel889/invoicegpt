@@ -53,7 +53,7 @@ const [t] = useTranslation('Automate')
     type: "facturagpt",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: t('importFilesViaFacturagpt'),
   },
   {
@@ -64,7 +64,7 @@ const [t] = useTranslation('Automate')
     type: "Gmail",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: t('importWithAdvanceFilters'),
   },
   {
@@ -75,7 +75,7 @@ const [t] = useTranslation('Automate')
     type: "Outlook",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: t('extractFiles'),
   },
   {
@@ -86,7 +86,7 @@ const [t] = useTranslation('Automate')
     type: "SMTP",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: 'Extra correos automáticamente',
   },
   {
@@ -97,7 +97,7 @@ const [t] = useTranslation('Automate')
     type: "Google Drive",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: t('filterAndImportCloud'),
   },
   {
@@ -108,7 +108,7 @@ const [t] = useTranslation('Automate')
     type: "WhatsApp",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: t('importFilesViaWhatsapp'),
   },
   {
@@ -119,7 +119,7 @@ const [t] = useTranslation('Automate')
     type: "Telematel",
     role: "output",
     available: true,
-    category: t('ERP'),
+    category: 'ERP',
     description: t('syncDataTelematel'),
   },
 
@@ -131,7 +131,7 @@ const [t] = useTranslation('Automate')
     type: "Google Sheets",
     role: "output",
     available: true,
-    category: t('Files'),
+    category: 'Files',
     description: t('exportDataSpreadSheet'),
   },
   {
@@ -142,7 +142,7 @@ const [t] = useTranslation('Automate')
     type: "FTP",
     role: "output",
     available: true,
-    category: t('ERP'),
+    category: 'ERP',
     description: t('filterAndExportCloud'),
   },
   {
@@ -153,7 +153,7 @@ const [t] = useTranslation('Automate')
     type: "XML",
     role: "output",
     available: true,
-    category: t('Files'),
+    category: 'Files',
     description: t('convertDataIntoXml'),
   },
   {
@@ -164,7 +164,7 @@ const [t] = useTranslation('Automate')
     type: "Agencia Tributaria",
     role: "output",
     available: true,
-    category: t('PublicAdministration'),
+    category: 'PublicAdministration',
     description: t('exportTaxAgencyPortal'),
   },
   {
@@ -175,7 +175,7 @@ const [t] = useTranslation('Automate')
     type: "Odoo",
     role: "output",
     available: true,
-    category: t('ERP'),
+    category: 'ERP',
     description: t('sendDataAccountingAdministrative'),
   },
   {
@@ -186,7 +186,7 @@ const [t] = useTranslation('Automate')
     type: "Wolters",
     role: "output",
     available: true,
-    category: t('ERP'),
+    category: 'ERP',
     description: t('connectToWolters'),
   },
 
@@ -198,7 +198,7 @@ const [t] = useTranslation('Automate')
     type: t('whatsAppNotifications'),
     role: "output",
     available: true,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('sendNotificationViaWhatsapp'),
   },
   {
@@ -209,7 +209,7 @@ const [t] = useTranslation('Automate')
     type: "Holded",
     role: "output",
     available: true,
-    category: t('ERP'),
+    category: 'ERP',
     description: t('syncInformationBillingAccounting'),
   },
   {
@@ -220,7 +220,7 @@ const [t] = useTranslation('Automate')
     type: "esPúblico Gestiona",
     role: "output",
     available: false,
-    category: t('PublicAdministration'),
+    category: 'PublicAdministration',
     description: t('integrationStreamline'),
   },
   {
@@ -231,7 +231,7 @@ const [t] = useTranslation('Automate')
     type: "One Drive",
     role: "input",
     available: true,
-    category: t('Import'),
+    category: 'Import',
     description: t('filterAndImportCloud'),
   },
   {
@@ -242,7 +242,7 @@ const [t] = useTranslation('Automate')
     type: "Dropbox",
     role: "input",
     available: false,
-    category: t('Import'),
+    category: 'Import',
     description: t('filterAndImportCloud'),
   },
   {
@@ -253,7 +253,7 @@ const [t] = useTranslation('Automate')
     type: "Stripe",
     role: "output",
     available: false,
-    category: t('Fintech'),
+    category: 'Fintech',
     description: t('automateCollectionsAndPayments'),
   },
   {
@@ -264,7 +264,7 @@ const [t] = useTranslation('Automate')
     type: "Acrobat",
     role: "output",
     available: false,
-    category: t('Files'),
+    category: 'Files',
     description: t('createDocumentsPdf'),
   },
   {
@@ -275,7 +275,7 @@ const [t] = useTranslation('Automate')
     type: "Sharepoint",
     role: "input",
     available: false,
-    category: t('Import'),
+    category: 'Import',
     description: t('importOrganizeFiles'),
   },
 
@@ -287,7 +287,7 @@ const [t] = useTranslation('Automate')
     type: "HubSpot",
     role: "output",
     available: false,
-    category: t('ERP'),
+    category: 'ERP',
     description: t('automateDataForMarketingCrm'),
   },
   {
@@ -298,7 +298,7 @@ const [t] = useTranslation('Automate')
     type: t('recurringEmail'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('scheduleAutomaticEmails'),
   },
   {
@@ -309,7 +309,7 @@ const [t] = useTranslation('Automate')
     type: t('hrSignin'),
     role: "output",
     available: false,
-    category: t('HR'),
+    category: 'HR',
     description: t('configureAndManageEmployeeTime'),
   },
     {
@@ -320,7 +320,7 @@ const [t] = useTranslation('Automate')
     type: t('ReplyToEmails'),
     role: "output",
     available: false,
-    category: t('Import'),
+    category: 'Import',
     description: t('ReplyToEmails'),
   },
     {
@@ -331,7 +331,7 @@ const [t] = useTranslation('Automate')
     type: t('ChatGPT'),
     role: "output",
     available: false,
-    category: t('Import'),
+    category: 'Import',
     description: t('ChatGPT'),
   },
     {
@@ -342,7 +342,7 @@ const [t] = useTranslation('Automate')
     type: t('LinkedIn'),
     role: "output",
     available: false,
-    category: t('CRM'),
+    category: 'CRM',
     description: t('SyncProfessionalContactsFromLinkedIn'),
   },
     {
@@ -353,7 +353,7 @@ const [t] = useTranslation('Automate')
     type: t('JustCall'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('JustCallAPIPlatformForIntegratedCalls'),
   },
    {
@@ -364,7 +364,7 @@ const [t] = useTranslation('Automate')
     type: "HubSpot",
     role: "output",
     available: false,
-    category: t('CRM'),
+    category: 'CRM',
     description: t('automateDataForMarketingCrm'),
   },
      {
@@ -375,7 +375,7 @@ const [t] = useTranslation('Automate')
     type: t('differentEmailProviders'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('SendingEmailsFromDifferentProviders'),
   },
        {
@@ -386,7 +386,7 @@ const [t] = useTranslation('Automate')
     type: t('GoogleMaps'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('GoogleMapsAddLocations'),
   },
          {
@@ -397,7 +397,7 @@ const [t] = useTranslation('Automate')
     type: t('Trello'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('SyncProfessionalContactsFromLinkedIn'),
   },
          {
@@ -408,7 +408,7 @@ const [t] = useTranslation('Automate')
     type: t('Slack'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('SyncProfessionalContactsFromLinkedIn'),
   },
          {
@@ -419,7 +419,7 @@ const [t] = useTranslation('Automate')
     type: t('MicrosoftList'),
     role: "output",
     available: false,
-    category: t('Communications'),
+    category: 'Communications',
     description: t('SyncProfessionalContactsFromLinkedIn'),
   },
            {
@@ -430,7 +430,7 @@ const [t] = useTranslation('Automate')
     type: t('googleCalendar'),
     role: "output",
     available: false,
-    category: t('Meetings'),
+    category: 'Meetings',
     description: t('GoogleCalendarAddsEvents'),
   },
            {
@@ -441,7 +441,7 @@ const [t] = useTranslation('Automate')
     type: t('googleMeet'),
     role: "output",
     available: false,
-    category: t('Meetings'),
+    category: 'Meetings',
     description: t('GoogleMeetAddsEvents'),
   },
            {
@@ -452,7 +452,7 @@ const [t] = useTranslation('Automate')
     type: t('microsoftTeams'),
     role: "output",
     available: false,
-    category: t('Meetings'),
+    category: 'Meetings',
     description: t('MicrosoftTeamsAddsEvents'),
   },
              {
@@ -463,7 +463,7 @@ const [t] = useTranslation('Automate')
     type: 'ZyteAPI',
     role: "output",
     available: false,
-    category: t('AI'),
+    category: 'AI',
     description: t('ZyteAPIScraping'),
   },
              {
@@ -474,7 +474,7 @@ const [t] = useTranslation('Automate')
     type: 'brightData',
     role: "output",
     available: false,
-    category: t('AI'),
+    category: 'AI',
     description: t('BrightDataGoogleSearchAPI'),
   },
    {
@@ -485,7 +485,7 @@ const [t] = useTranslation('Automate')
     type: 'perfios',
     role: "output",
     available: false,
-    category: t('AI'),
+    category: 'AI',
     description: t('PerfiosLendingAPIs'),
   },
    {
@@ -496,7 +496,7 @@ const [t] = useTranslation('Automate')
     type: 'CVScraper',
     role: "output",
     available: false,
-    category: t('AI'),
+    category: 'AI',
     description: t('CVScraper'),
   },
   {
@@ -507,7 +507,7 @@ const [t] = useTranslation('Automate')
     type: 'CVScraper',
     role: "output",
     available: false,
-    category: t('HR'),
+    category: 'HR',
     description: t('CVScraper'),
   },
 {
@@ -518,7 +518,7 @@ const [t] = useTranslation('Automate')
     type: "FTP",
     role: "output",
     available: false,
-    category: t('Logistics'),
+    category: 'Logistics',
     description: t('filterAndExportCloud'),
   },
 
@@ -530,7 +530,7 @@ const [t] = useTranslation('Automate')
     type: 'shipOverseasAPI',
     role: "output",
     available: false,
-    category: t('Logistics'),
+    category: 'Logistics',
     description: t('shipOverseasAPI'),
   },
 
@@ -542,7 +542,7 @@ const [t] = useTranslation('Automate')
     type: 'DHL',
     role: "output",
     available: false,
-    category: t('Logistics'),
+    category: 'Logistics',
     description: t('DHL'),
   },
 
@@ -554,7 +554,7 @@ const [t] = useTranslation('Automate')
     type: 'fedEx',
     role: "output",
     available: false,
-    category: t('Logistics'),
+    category: 'Logistics',
     description: t('FedEx'),
   },
   {
@@ -565,7 +565,7 @@ const [t] = useTranslation('Automate')
     type: 'perfios',
     role: "output",
     available: false,
-    category: t('Fintech'),
+    category: 'Fintech',
     description: t('ProfilesLendingAPIsEvaluateFinancingOffers'),
   },
   {
@@ -576,7 +576,7 @@ const [t] = useTranslation('Automate')
     type: 'shopify',
     role: "output",
     available: false,
-    category: t('Ecommerce'),
+    category: 'Ecommerce',
     description: t('Shopify'),
   },
   

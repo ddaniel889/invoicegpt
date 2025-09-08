@@ -89,7 +89,7 @@ export default function FloatingMenu({
       icon: <PlusIcon />,
       text: t('workflow'),
       action: openModalAutomate,
-      shortCut: "Ctrl + F",
+      shortCut: "Ctrl + W",
     },
     {
       icon: <PaperClipWhite />,
@@ -172,9 +172,9 @@ export default function FloatingMenu({
 
       if (e.ctrlKey) {
         switch (e.key.toLowerCase()) {
-          case 'f':
+          case 'w':
             e.preventDefault();
-            menuItems.find(item => item.shortCut === "Ctrl + F")?.action();
+            menuItems.find(item => item.shortCut === "Ctrl + W")?.action();
             setIsVisible(false);
             break;
           case 'd':
