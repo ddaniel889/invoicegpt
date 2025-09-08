@@ -259,3 +259,35 @@
   font-size: 12px;
   border-radius: 4px;
 }
+
+.categoryContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+
+
+  p{
+    margin: 0;
+  }
+
+  .categoryInfoContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .categoryInfo{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #717182;
+  }
+
+  .dateInfoCategory{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #717182;
+  }
+}

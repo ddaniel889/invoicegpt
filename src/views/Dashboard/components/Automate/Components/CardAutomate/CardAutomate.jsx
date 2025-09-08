@@ -52,7 +52,8 @@ const CardAutomate = ({
   editAutomate,
   allowDoubleClick = false,
   canSetEditingAutomation = false,
- 
+  categoryIcon,
+  showCategory = false
 }) => {
   const [t] = useTranslation("Preview");
 
@@ -266,7 +267,7 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
 
     onCardClick && onCardClick(id)
     if (fromPanel) {
-      available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate(type, automateWithLabels)
+      available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate && handleShowContentAutomate(type, automateWithLabels)
       if (automationData.id && window.location.search) {
 
         addFilterPath()
@@ -452,6 +453,7 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
               style={contentTelematel ? { width: "34px", height: "34px", border:"1px solid var(--f0-border)", borderRadius:"100%" }: { width: "34px", height: "34px", border:"1px solid var(--f0-border)", borderRadius:"100%"}}
             />
           </div>
+          {/* {categoryIcon && categoryIcon} */}
           <div className={styles.title}>
             {nameTitle ? (
               <div
@@ -552,6 +554,21 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
         )}
 
       </div>
+      {showCategory && (
+      <div className={styles.categoryContainer}>
+     <div className={styles.categoryInfoContainer}>
+     <div>{categoryIcon}</div>
+        <div className={styles.categoryInfo}>
+          <p>2890 ejecuciones</p>
+          <p>98.3% éxito</p>
+        </div>
+     </div>
+     <div className={styles.dateInfoCategory}>
+      <p>Gonzalo Torres</p>
+      <p><strong>Hace 423 Dias</strong></p>
+     </div>
+      </div>
+      )}
       {selectedRowIndex === index && (canCreateWorkflows || canDeleteWorkflows) && (
         <div className={styles.optionsPopupContainer} >
           <OptionsPopup

@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "Club Victoria",
+"secondCommentName": "EntrenaPlus",
+"thirdCommentName": "Rendimax",
+"fourCommentName": "ProFit Sports",
+"fiveCommentName": "María López",
+
+"logisticaHernandezReview": "“DeporteGPT ha transformado la forma en que gestionamos los entrenamientos en nuestro club. La precisión en el seguimiento del rendimiento y la facilidad para personalizar rutinas nos ha ayudado a mejorar resultados en tiempo récord.”",
+"logisticaHernandezWork": "Gimnasio – Gestión de socios, rutinas y seguimientos.",
+
+"ReformasObraNuevaJLMReview": "“Gracias a DeporteGPT, ahora planificar y ajustar las sesiones de entrenamiento es mucho más ágil. La plataforma es intuitiva y nos permite tener todo bajo control de una forma muy fácil, ya que por texto o voz ahora lo organizo todo.”",
+"ReformasObraNuevaJLMWork": "Gimnasio - Gestión de socios activos, accesos y ejercicios.",
+
+"MontlawReview": "“DeporteGPT es el asistente digital que necesitábamos para optimizar el rendimiento de nuestros atletas. Nos ha ahorrado horas de trabajo y mejorado la atención al socio al podernos adaptar y comunicar de una forma tan simple.”",
+"MontlawWork": "Fisioterapia – Gestión de histórico para seguimiento.",
+
+"MarketiaReview": "“La integración de datos y reportes en tiempo real que ofrece DeporteGPT facilita la toma de decisiones rápidas y acertadas durante la temporada para poder maximizar tanto los ejercicios sino las rutinas, además con referencias de internet.”",
+"MarketiaWork": "Gimnasio – Automatización del seguimiento.",
+
+"youPeopleReview": "“Como entrenadora personal, tanto freelance como en un centro, DeporteGPT me ha ayudado a mantenerme enfocada con datos reales para medir y garantizar el progreso de manera clara y motivadora para mis clientes.”",
+"youPeopleWork": "Entrenadora personal – Automatización de rutina y dieta.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

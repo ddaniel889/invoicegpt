@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+ "firsstCommentName": "Taller Hermanos Pérez",
+"secondCommentName": "MotorMax",
+"thirdCommentName": "Recambios y Accesorios Martínez",
+"fourCommentName": "NR Motors",
+"fiveCommentName": "Taller López",
+
+"logisticaHernandezReview": "“A simplificado el seguimiento de nuestra clientela alertándonos a tiempo sobre revisiones y reparaciones necesarias de los clientes. Notifica de forma automática y luego nos encargamos para adaptar el horario del cliente.”",
+"logisticaHernandezWork": "Taller – Gestión del seguimiento de la clientela.",
+
+"ReformasObraNuevaJLMReview": "“Es esencial para nuestro taller; gestionamos cada vehículo con información actualizada y precisa a través de fotografías y fichas rellenadas a mano. Esto nos ayuda a organizar nuestra flota para saber su estado y disponibilidad”.",
+"ReformasObraNuevaJLMWork": "CompraVenta - Gestión del alquiler de vehículos.",
+
+"MontlawReview": "“Ha transformado nuestra práctica diaria. Recibimos recambios y mantener el stock controlado es muy entretenido. Haciendo fotografía de las etiquetas lo tengo ahora todo organizado ya en mi Excel sin que tenga que preocuparme por ello.”",
+"MontlawWork": "Almacén y tienda – Gestión de documentación para el stock.",
+
+"MarketiaReview": "“Gestionar facturas y albaranes solía ser un quebradero de cabeza. Con el sistema, se rellenan solos a partir de los pedidos. Esto no solo ahorra tiempo, sino que evita errores y nos permite atender más rápido a los clientes.”",
+"MarketiaWork": "Taller de reparación – Automatización de catálogo con proforma.",
+
+"youPeopleReview": "“Nuestro trabajo es dejar los coches impecables, pero los trámites nos retrasaban. La automatización de documentos nos ha permitido generar presupuestos, facturas y partes de seguro en cuestión de segundos.”",
+"youPeopleWork": "Taller chapa y pintura – Automatización de preguntas y respuestas.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

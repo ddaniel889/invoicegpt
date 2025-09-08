@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "InmoFácil",
+"secondCommentName": "Inmobiliaria Fernández",
+"thirdCommentName": "GestiónComunal",
+"fourCommentName": "Nexo Inmobiliario",
+"fiveCommentName": "UrbanHabit",
+
+"logisticaHernandezReview": "“La automatización en la gestión documental, desde contratos de alquiler hasta recibos de pago y avisos legales, nos ha permitido reducir significativamente el tiempo dedicado a tareas administrativas. Nos libera para enfocarnos en ofrecer un mejor servicio.”",
+"logisticaHernandezWork": "Inmobiliaria – Gestión de alquiler, notificaciones, contratos, etc.",
+
+"ReformasObraNuevaJLMReview": "“Actas de juntas, órdenes de mantenimiento, de vencimiento y notificaciones legales facilita la gestión integral de comunidades, mejorando la comunicación y evitando retrasos en trámites importantes.”",
+"ReformasObraNuevaJLMWork": "Inmobiliaria – Gestión de vencimientos, comunidades, contratos, etc.",
+
+"MontlawReview": "“Contar con un sistema que entiende y genera automáticamente contratos, recibos y reportes de los inmuebles ha optimizado nuestros procesos internos y nos permite mantener toda la documentación organizada y accesible al instante.”",
+"MontlawWork": "Inmobiliaria – Gestión de vencimientos, comunidades, contratos, etc.",
+
+"MarketiaReview": "“La posibilidad de acceder en tiempo real a reportes detallados sobre el estado de los inmuebles, incidencias y estados de la comunidad nos ha ayudado a mejorar la transparencia y la atención personalizada a clientes y propietarios.”",
+"MarketiaWork": "Inmobiliaria – Gestión de activos, notificaciones, contratos, etc.",
+
+"youPeopleReview": "“Gracias a la gestión documental automatizada, hemos disminuido errores administrativos y optimizado el flujo de trabajo en la administración de propiedades y comunidades, lo que se traduce en mayor productividad y mejor servicio.”",
+"youPeopleWork": "Inmobiliaria – Gestión de vencimientos, comunidades, contratos, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

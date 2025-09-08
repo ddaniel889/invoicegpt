@@ -1,17 +1,10 @@
 import React, { useState } from "react";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarningIcon.svg";
-import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as HouseIcon } from "../../../assets/HouseIcon.svg";
-import { ReactComponent as RocketIcon } from "../../../assets/rocketIcon.svg";
-import { ReactComponent as ArrowRightText } from "../../../assets/arrowRightText.svg";
-import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
+
 import { ReactComponent as AssetsGreenIcon } from "../../../assets/AssetsGreenIcon.svg";
 import styles from "../HelpCenter.module.css";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
-import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
+
 import { ReactComponent as InvalidIcon } from "../../../assets/invalidIcon.svg";
 import { ReactComponent as ErrorIcon } from "../../../assets/withErrorIcon.svg";
 import { ReactComponent as EmptyIcon } from "../../../assets/emptyIcon.svg";
@@ -25,7 +18,7 @@ import { ReactComponent as AddNote } from "../../../assets/addNote.svg";
 import { useTranslation } from "react-i18next";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) => {
+const AssetManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   const statusDocuments = [
@@ -52,13 +45,21 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
 
       <div className={styles.SteepCategory}>
         <section>
-          <div {...(!removeIds && { id: "documents" })}>
+          <div
+            {...(!removeIds && { id: "documents" })}
+            ref={(el) => registerSectionRef && registerSectionRef("documents")(el)}
+          >
             <h2>{t('documents')}</h2>
             <p>{t('documents_description')}</p>
             <p>{t('facturagpt_turns_files_into_knowledge')}</p>
           </div>
 
-          <h3 {...(!removeIds && { id: "what_is_documents_section" })}>{t('what_is_documents_section')}</h3>
+          <h3
+            {...(!removeIds && { id: "what_is_documents_section" })}
+            ref={(el) => registerSectionRef && registerSectionRef("what_is_documents_section")(el)}
+          >
+            {t('what_is_documents_section')}
+          </h3>
           <p>{t('your_central_repository')}</p>
           <ul>
             <li>{t('save_files_different_formats')}</li>
@@ -74,7 +75,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "ways_to_work_with_documents" })}>
+        <section
+          {...(!removeIds && { id: "ways_to_work_with_documents" })}
+          ref={(el) => registerSectionRef && registerSectionRef("ways_to_work_with_documents")(el)}
+        >
           <h3>{t('ways_to_work_with_documents')}</h3>
           <p>Puedes añadir documentos de varias maneras:</p>
           <ul>
@@ -120,7 +124,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "documentActions" })}>
+        <section
+          {...(!removeIds && { id: "documentActions" })}
+          ref={(el) => registerSectionRef && registerSectionRef("documentActions")(el)}
+        >
           <h3 className={styles.textGray}>{t('document_actions')}</h3>
           <ul>
             <li>{t('share_document_with_users_workspaces')}</li>
@@ -148,7 +155,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "supported_file_types" })}>
+        <section
+          {...(!removeIds && { id: "supported_file_types" })}
+          ref={(el) => registerSectionRef && registerSectionRef("supported_file_types")(el)}
+        >
           <h3>{t('supported_file_types')}</h3>
           <ul>
             <span>{t('facturagpt_supports')}</span>
@@ -165,7 +175,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "folder_structure_navigation" })}>
+        <section
+          {...(!removeIds && { id: "folder_structure_navigation" })}
+          ref={(el) => registerSectionRef && registerSectionRef("folder_structure_navigation")(el)}
+        >
           <h3>{t('folder_structure_navigation')}</h3>
           <ul>
             <li>{t('navigation_breadcrumbs')}</li>
@@ -180,7 +193,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "advanced_filters" })}>
+        <section
+          {...(!removeIds && { id: "advanced_filters" })}
+          ref={(el) => registerSectionRef && registerSectionRef("advanced_filters")(el)}
+        >
           <h3>{t('advanced_filters')}</h3>
           <ul>
             <span>{t('you_can_filter_by')}</span>
@@ -192,7 +208,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "document_overview" })}>
+        <section
+          {...(!removeIds && { id: "document_overview" })}
+          ref={(el) => registerSectionRef && registerSectionRef("document_overview")(el)}
+        >
           <h3>{t('document_overview')}</h3>
           <ul>
             <span>{t('each_document_has_enriched_preview')}</span>
@@ -203,7 +222,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "data_extraction" })}>
+        <section
+          {...(!removeIds && { id: "data_extraction" })}
+          ref={(el) => registerSectionRef && registerSectionRef("data_extraction")(el)}
+        >
           <h3>{t('data_extraction')}</h3>
           <p>{t('data_extraction_triggers')}</p>
           <ol>
@@ -231,7 +253,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "document_states_and_approval" })}>
+        <section
+          {...(!removeIds && { id: "document_states_and_approval" })}
+          ref={(el) => registerSectionRef && registerSectionRef("document_states_and_approval")(el)}
+        >
           <h3>{t('document_states_and_approval')}</h3>
           <p>{t("documents_in_some_status")}</p>
           <div className={styles.tableWrapper}>
@@ -258,7 +283,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "usageRecommendations" })}>
+        <section
+          {...(!removeIds && { id: "usageRecommendations" })}
+          ref={(el) => registerSectionRef && registerSectionRef("usageRecommendations")(el)}
+        >
           <h3 className={styles.textGray}>{t('usage_recommendations')}</h3>
           <ul>
             <li>{t('upload_legible_or_digitized_text')}</li>
@@ -274,7 +302,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "add_annotation" })}>
+        <section
+          {...(!removeIds && { id: "add_annotation" })}
+          ref={(el) => registerSectionRef && registerSectionRef("add_annotation")(el)}
+        >
           <h3>{t('add_annotation')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.inColumn}>
@@ -302,7 +333,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "send_document_by_email" })}>
+        <section
+          {...(!removeIds && { id: "send_document_by_email" })}
+          ref={(el) => registerSectionRef && registerSectionRef("send_document_by_email")(el)}
+        >
           <h3>{t('send_document_by_email')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.inColumn}>
@@ -344,7 +378,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "create_billable_documents" })}>
+        <section
+          {...(!removeIds && { id: "create_billable_documents" })}
+          ref={(el) => registerSectionRef && registerSectionRef("create_billable_documents")(el)}
+        >
           <h3>{t('create_billable_documents')}</h3>
           <p>{t('facturagpt_allows_generate_invoices')}</p>
 
@@ -424,7 +461,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "document_security_traceability" })}>
+        <section
+          {...(!removeIds && { id: "document_security_traceability" })}
+          ref={(el) => registerSectionRef && registerSectionRef("document_security_traceability")(el)}
+        >
           <h3>{t('document_security_traceability')}</h3>
           <ul>
             <span>{t('you_can_locate_each_document_via')}</span>
@@ -438,7 +478,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "activity" })}>
+        <section
+          {...(!removeIds && { id: "activity" })}
+          ref={(el) => registerSectionRef && registerSectionRef("activity")(el)}
+        >
           <h3>{t('activity')}</h3>
           <ul>
             <span>{t('shows_complete_interaction_history')}</span>
@@ -450,7 +493,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "documentManagementOptions" })}>
+        <section
+          {...(!removeIds && { id: "documentManagementOptions" })}
+          ref={(el) => registerSectionRef && registerSectionRef("documentManagementOptions")(el)}
+        >
           <h3 className={styles.textGray}>{t('document_management_options')}</h3>
           <ul>
             <span>{t('when_clicking_three_dots')}</span>
@@ -463,7 +509,10 @@ const AssetManagement = ({ setSelectedCategory, articles, removeIds = false }) =
           <p>{t('these_actions_maintain_document_integrity')}</p>
         </section>
 
-        <section {...(!removeIds && { id: "advancedSearch" })}>
+        <section
+          {...(!removeIds && { id: "advancedSearch" })}
+          ref={(el) => registerSectionRef && registerSectionRef("advancedSearch")(el)}
+        >
           <h3>{t('advanced_search')}</h3>
           <p>{t('once_documents_uploaded_organized')}</p>
           <ol className={styles.olstyle}>

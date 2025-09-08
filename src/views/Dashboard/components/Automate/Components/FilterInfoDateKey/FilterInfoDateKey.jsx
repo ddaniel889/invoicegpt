@@ -288,6 +288,60 @@ const FilterInfoDateKeyComponent = ({
 
         </div>
 
+
+        <div className={styles.contentInput}>
+          <p
+            className={styles.titleContentInput}
+          >
+            {t("category")}
+          </p>
+
+          <CustomDropdown
+                  options={[
+                  'Import',
+                  'AdministrationAndLegal',
+                  'NotificationsAndAlerts',
+                  'Fintech',
+                  'ERP',
+                  'CRM',
+                  'Communications',
+                  'Ecommerce',
+                  'HR',
+                  'Events',
+                  'IntegrationsAndSync',
+                  'Documentation',
+                  'WorkflowAndApproval',
+                  'MarketingAndSeo',
+                  'SocialNetworks',
+                  'AnalyticsAndReports',
+                  'AIAndMachineLearning',
+                  'DataProcessing',
+                  'Logistics',
+                  'QualityAssurance',
+                  'BackupRecovery',
+                  'ContentManagement',
+                  'DevelopmentAndDevops',
+                  'SystemMonitoring'
+                  ]}
+                  selectedOption={t(configuration.category)}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(selected) => {
+                    // setAplicationOffsetTime(selected);
+                    handleConfigurationChange("category", selected);
+                  }}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                />
+
+        </div>
+       
+
         {type === "facturagpt" && (
           <>
             <div className={styles.contentInput}>

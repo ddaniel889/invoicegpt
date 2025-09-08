@@ -425,6 +425,49 @@ const ConfigDataKey = ({
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
             />
+              <label className={styles.formLabel}>{t("category")}</label>
+              <CustomDropdown
+                  options={[
+                  'Import',
+                  'AdministrationAndLegal',
+                  'NotificationsAndAlerts',
+                  'Fintech',
+                  'ERP',
+                  'CRM',
+                  'Communications',
+                  'Ecommerce',
+                  'HR',
+                  'Events',
+                  'IntegrationsAndSync',
+                  'Documentation',
+                  'WorkflowAndApproval',
+                  'MarketingAndSeo',
+                  'SocialNetworks',
+                  'AnalyticsAndReports',
+                  'AIAndMachineLearning',
+                  'DataProcessing',
+                  'Logistics',
+                  'QualityAssurance',
+                  'BackupRecovery',
+                  'ContentManagement',
+                  'DevelopmentAndDevops',
+                  'SystemMonitoring'
+                  ]}
+                  selectedOption={t(configuration.category)}
+                  height="31px"
+                  textStyles={{
+                    fontWeight: 300,
+                    color: "#1E0045",
+                    fontSize: "13px",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(selected) => {
+                    // setAplicationOffsetTime(selected);
+                    handleConfigurationChange("category", selected);
+                  }}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                />
             {
               !showSelectInputOutput && (
                 <Alert text="lorem ipsum">
@@ -432,7 +475,6 @@ const ConfigDataKey = ({
                 </Alert>
               )
             }
-
 
             {showSelectInputOutput && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -503,10 +545,27 @@ const ConfigDataKey = ({
                                         : [];
 
                                       const alreadyExists = current.includes(automateId);
-                                      const updatedArray = alreadyExists
-                                        ? current
-                                        : [...current, automateId];
+                                      
+                                      // Para automatizaciones de entrada, mantener solo una seleccionada
+                                      // Filtrar las automatizaciones de entrada existentes y agregar la nueva
+                                      const inputAutomations = current.filter(id => {
+                                        const foundAutomate = automateSelected.find(a => a._id === id);
+                                        return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "input");
+                                      });
+                                      
+                                      const outputAutomations = current.filter(id => {
+                                        const foundAutomate = automateOutputSelected.find(a => a._id === id);
+                                        return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "output");
+                                      });
 
+                                      let updatedArray;
+                                      if (alreadyExists) {
+                                        // Si ya está seleccionado, lo removemos
+                                        updatedArray = current.filter(id => id !== automateId);
+                                      } else {
+                                        // Si no está seleccionado, reemplazamos las automatizaciones de entrada
+                                        updatedArray = [...outputAutomations, automateId];
+                                      }
 
                                       handleConfigurationChange("automateSelected", updatedArray);
                                       setIsInputFocused(false);
@@ -551,6 +610,20 @@ const ConfigDataKey = ({
                                   isActive={isActive}
                                   onToggleActive={handleToggleActiveInput}
                                   showSwitch={true}
+                                  showDeleteButton={true}
+                                  onDelete={(automateIdToDelete) => {
+                                    // Filtrar la automatización eliminada del array
+                                    const updatedAutomateSelected = configuration?.automateSelected?.filter(
+                                      (id) => id !== automateIdToDelete
+                                    );
+                                    
+                                    // Si se elimina la automatización activa, limpiar la selección
+                                    if (isActive) {
+                                      handleConfigurationChange("activeInputAutomation", null);
+                                    }
+                                    
+                                    handleConfigurationChange("automateSelected", updatedAutomateSelected);
+                                  }}
                                 //  customStyles={{
                                 //    border: isActive ? "2px solid #00d4aa" : "1px solid #e2f4f0",
                                 //    position: "relative",
@@ -667,10 +740,26 @@ const ConfigDataKey = ({
                                         : [];
 
                                       const alreadyExists = current.includes(automateId);
+                                      
+                                      // Para automatizaciones de salida, mantener las de entrada
+                                      const inputAutomations = current.filter(id => {
+                                        const foundAutomate = automateSelected.find(a => a._id === id);
+                                        return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "input");
+                                      });
+                                      
+                                      const outputAutomations = current.filter(id => {
+                                        const foundAutomate = automateOutputSelected.find(a => a._id === id);
+                                        return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "output");
+                                      });
 
-                                      const updatedArray = alreadyExists
-                                        ? current
-                                        : [...current, automateId];
+                                      let updatedArray;
+                                      if (alreadyExists) {
+                                        // Si ya está seleccionado, lo removemos
+                                        updatedArray = current.filter(id => id !== automateId);
+                                      } else {
+                                        // Si no está seleccionado, agregamos manteniendo las de entrada
+                                        updatedArray = [...inputAutomations, ...outputAutomations, automateId];
+                                      }
 
                                       console.log('ID a agregar:', automateId);
                                       console.log('Array actualizado:', updatedArray);

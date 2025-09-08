@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+  "firsstCommentName": "Clínica San José",
+"secondCommentName": "Belladonna M&N",
+"thirdCommentName": "Centro Médico AJAX",
+"fourCommentName": "Centro Médico VidaPlus",
+"fiveCommentName": "IntegralSalud",
+
+"logisticaHernandezReview": "“SaludGPT nos ha permitido digitalizar y agilizar la gestión de pacientes, mejorando la experiencia tanto para el personal administrativo como para los usuarios. Es tan fácil de utilizar que hasta el personal más tradicional le gusta.”",
+"logisticaHernandezWork": "Clínica Dental – Gestión de citas, recordatorios, fichas, etc.",
+
+"ReformasObraNuevaJLMReview": "“Con SaludGPT, la administración es mucho más eficiente. Los historiales están siempre disponibles y organizados, lo que facilita las consultas y tratamientos a seguir para mantener una satisfacción máxima hacia nuestra clientela.”",
+"ReformasObraNuevaJLMWork": "Centro de Estética - Gestión de históricos, tratamientos, etc.",
+
+"MontlawReview": "“Nos ha ayudado a reducir tiempos de espera y errores en la gestión de citas y tratamientos. Un sistema confiable que recomendamos. Además, nos recopila todos los documentos que los pacientes nos envían, es todo un ahorro de tiempo”.",
+"MontlawWork": "Mútua – Gestión de documentación, históricos y de pacientes.",
+
+"MarketiaReview": "“El sistema de alertas y seguimiento de pacientes es una herramienta fundamental para garantizar una atención continua y personalizada. Gracias a recopilar todos los documentos recibidos ahora trabajamos de manera más eficiente.”",
+"MarketiaWork": "Mútua – Gestión de documentación, históricos y de pacientes.",
+
+"youPeopleReview": "“Nuestro equipo médico ahora puede dedicar más tiempo a los pacientes y menos a trámites administrativos. Así, toda su burocrácia la trabajan de una forma efectiva y rápida para que no deban hacer tareas adicionales.”",
+"youPeopleWork": "Centro Médico – Gestión de documentación, históricos y fichas.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",

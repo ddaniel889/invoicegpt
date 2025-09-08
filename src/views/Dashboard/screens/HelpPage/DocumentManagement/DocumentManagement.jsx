@@ -3,11 +3,7 @@ import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 import styles from "../HelpCenter.module.css";
 import { ReactComponent as GreenDotsAppIcon } from "../../../assets/GreenDotsAppIcon.svg";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as HouseIcon } from "../../../assets/HouseIcon.svg";
-import { ReactComponent as ArrowRightText } from "../../../assets/arrowRightText.svg";
-import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
+
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import { ReactComponent as ChatGpt } from "../../../assets/ChatGptWithBlackLine.svg";
@@ -45,7 +41,7 @@ import { ReactComponent as Fedex } from "../../../assets/fedex-icon.svg";
 import Solutions from "../../../components/Navbar/Solutions/Solutions";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 
-const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }) => {
+const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   const automatizeIcon = [
@@ -119,7 +115,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           <p>{t('automations_description')}</p>
         </section>
 
-        <section {...(!removeIds && { id: "what_are_automations" })}>
+        <section {...(!removeIds && { id: "what_are_automations" })} ref={(el) => registerSectionRef && registerSectionRef("what_are_automations")(el)}>
           <h3>{t('what_are_automations')}</h3>
           <p>{t('automation_definition')}</p>
 
@@ -151,7 +147,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "whyActiveToken" })}>
+        <section {...(!removeIds && { id: "whyActiveToken" })} ref={(el) => registerSectionRef && registerSectionRef("whyActiveToken")(el)}>
           <h3 className={styles.textGray}>{t('why_need_active_token')}</h3>
           <p className={styles.inColumn}>
             <span>{t('token_is_security_key')}</span>
@@ -170,7 +166,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "whatAreAutomationsFor" })}>
+        <section {...(!removeIds && { id: "whatAreAutomationsFor" })} ref={(el) => registerSectionRef && registerSectionRef("whatAreAutomationsFor")(el)}>
           <h3 className={styles.textGray}>{t('what_are_automations_for')}</h3>
           <ul>
             <li>{t('automate_classification_tagging')}</li>
@@ -188,7 +184,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "how_to_access_automations" })}>
+        <section {...(!removeIds && { id: "how_to_access_automations" })} ref={(el) => registerSectionRef && registerSectionRef("how_to_access_automations")(el)}>
           <h3>{t('how_to_access_automations')}</h3>
           <ol className={styles.olstyle}>
             <li>{t('from_sidebar_click_automations')}</li>
@@ -199,7 +195,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "glossary" })}>
+        <section {...(!removeIds && { id: "glossary" })} ref={(el) => registerSectionRef && registerSectionRef("glossary")(el)}>
           <h3>{t('glossary')}</h3>
           <ul>
             <li><span className={styles.semibold}>{t('token')}</span>: {t('glossary_token')}</li>
@@ -220,7 +216,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "how_to_configure_automation" })}>
+        <section {...(!removeIds && { id: "how_to_configure_automation" })} ref={(el) => registerSectionRef && registerSectionRef("how_to_configure_automation")(el)}>
           <h3>{t('how_to_configure_automation')}</h3>
           <ol className={styles.olstyle}>
             <li>
@@ -352,7 +348,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "external_app_integration" })}>
+        <section {...(!removeIds && { id: "external_app_integration" })} ref={(el) => registerSectionRef && registerSectionRef("external_app_integration")(el)}>
           <h3>{t('external_app_integration')}</h3>
           <p>{t('facturagpt_allows_connect_apps')}</p>
           <p>{t('each_connection_can_be_trigger_or_destination')}</p>
@@ -378,14 +374,14 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
               <p>
                 {t('all_connections_managed_in')}{' '}
                 <a href="#" target="_blank">
-                  {t('settings')} &gt; {t('connected_apps')}
+                  {t('settings')} > {t('connected_apps')}
                 </a>
               </p>
             </div>
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "addNewConnection" })}>
+        <section {...(!removeIds && { id: "addNewConnection" })} ref={(el) => registerSectionRef && registerSectionRef("addNewConnection")(el)}>
           <h3 className={styles.textGray}>{t('how_to_add_new_connection')}</h3>
           <ol className={styles.olstyle}>
             <li>
@@ -416,7 +412,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "connectionTypes" })}>
+        <section {...(!removeIds && { id: "connectionTypes" })} ref={(el) => registerSectionRef && registerSectionRef("connectionTypes")(el)}>
           <h3 className={styles.textGray}>{t('connection_types')}</h3>
           <h4>{t('automation_trigger_input')}</h4>
           <ul>
@@ -445,7 +441,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "automation_management" })}>
+        <section {...(!removeIds && { id: "automation_management" })} ref={(el) => registerSectionRef && registerSectionRef("automation_management")(el)}>
           <h3>{t('automation_management')}</h3>
           <div className={styles.textGray}>{t('permissions_access_control')}</div>
           <ul>
@@ -479,7 +475,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "executionHistory" })}>
+        <section {...(!removeIds && { id: "executionHistory" })} ref={(el) => registerSectionRef && registerSectionRef("executionHistory")(el)}>
           <h3>{t('execution_history')}</h3>
           <ul>
             <span>{t('open_saved_automation_for_details')}</span>
@@ -493,7 +489,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
             <div className={styles.cardContent}>
               <p>
                 {t('all_flows_logged_in_activity')}{' '}
-                <a href="https://tudominio.com/ayuda/actividad" target="_blank">
+                <a href="https://tudominio.com/ayuda/actividad  " target="_blank">
                   {t('help_center_activity')}
                 </a>
                 {t('audit_and_diagnose_real_time')}
@@ -502,7 +498,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "availableActionsMenu" })}>
+        <section {...(!removeIds && { id: "availableActionsMenu" })} ref={(el) => registerSectionRef && registerSectionRef("availableActionsMenu")(el)}>
           <h3 className={styles.textGray}>{t('available_actions_menu')}</h3>
           <ul>
             <li>{t('edit')}→ {t('modify_flow_apply_immediately')}</li>
@@ -518,7 +514,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "automate_from_agent_conversations" })}>
+        <section {...(!removeIds && { id: "automate_from_agent_conversations" })} ref={(el) => registerSectionRef && registerSectionRef("automate_from_agent_conversations")(el)}>
           <h3>{t('automate_from_agent_conversations')}</h3>
           <p>{t('facturagpt_allows_agents_to_execute')}</p>
 
@@ -535,7 +531,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
               <div className={styles.inColumn}>
                 <span>
                   {t('more_info_in')}{' '}
-                  <a href="https://tudominio.com/ayuda/agentes" target="_blank">
+                  <a href="https://tudominio.com/ayuda/agentes  " target="_blank">
                     {t('help_center_agents')}
                   </a>
                 </span>
@@ -545,7 +541,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "enableOrchestratorAgents" })}>
+        <section {...(!removeIds && { id: "enableOrchestratorAgents" })} ref={(el) => registerSectionRef && registerSectionRef("enableOrchestratorAgents")(el)}>
           <h3 className={styles.textGray}>{t('how_to_enable_orchestrator_agents')}</h3>
           <span>{t('give_agents_automation_power_two_ways')}</span>
           <ol>
@@ -566,7 +562,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "common_errors_and_optimization_tips" })}>
+        <section {...(!removeIds && { id: "common_errors_and_optimization_tips" })} ref={(el) => registerSectionRef && registerSectionRef("common_errors_and_optimization_tips")(el)}>
           <h3>{t('common_errors_and_optimization_tips')}</h3>
           <div className={styles.textGray}>{t('common_errors')}</div>
           <ul>
@@ -631,7 +627,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "bestPractices" })}>
+        <section {...(!removeIds && { id: "bestPractices" })} ref={(el) => registerSectionRef && registerSectionRef("bestPractices")(el)}>
           <h3 className={styles.textGray}>{t('best_practices')}</h3>
           <ul>
             <li>{t('use_clear_names_for_automations')}</li>
@@ -653,7 +649,7 @@ const DocumentManagement = ({ setSelectedCategory, articles, removeIds = false }
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "practical_examples" })} style={{ overflow: "auto" }}>
+        <section {...(!removeIds && { id: "practical_examples" })} style={{ overflow: "auto" }} ref={(el) => registerSectionRef && registerSectionRef("practical_examples")(el)}>
           <h3 className={styles.semibold}>{t("practical_examples")}</h3>
           <Solutions
             showSolutions={true}

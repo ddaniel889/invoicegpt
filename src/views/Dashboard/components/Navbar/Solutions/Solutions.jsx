@@ -29,7 +29,7 @@ import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 
-const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = true }) => {
+const Solutions = ({ showSolutions, setShowSolutions, isMobile,totalScreen = true, setShowClass }) => {
   const [t] = useTranslation("Landing");
 
   const solutions = [
@@ -229,6 +229,7 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = tr
                     if (setShowSolutions) {  // ✅ Verifica el valor del estado, no la función
                       setShowSolutions(false);
                       localStorage.setItem('translationId', solution.name);
+                      setShowClass(false)
                       navigate(solution.url);
                     }
                   }}

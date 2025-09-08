@@ -1,10 +1,24 @@
 {
-  "logisticaHernandezReview":"“Al principio pensábamos que esto era solo para empresas grandes. Pero desde que metimos este programa, las guías, facturas y albaranes se gestionan solos. Así con el chat luego lo controlamos.“",
-  "logisticaHernandezWork":"Transporte – Gestión de entregas, stock, facturas y albaranes.",
-  "ReformasObraNuevaJLMReview":"“En obra siempre hemos tenido lío con el papeleo: proveedores, presupuestos, albaranes y facturas que descuadran... se perdían o llegaban tarde. Con este sistema todo ha cambiado, ahora encuentro lo que necesito.“",
-  "ReformasObraNuevaJLMWork":"Construcción - Gestión de fichas horarias, albaranes, facturas, pres...",
-  "MontlawReview":"“Ha transformado nuestra práctica habitual. Ahora recibimos por correo algo y ya no tengo que volverlo a copiar. Todo lo tengo ya a mano, y si dudo, hasta lo puedo preguntar en el chat para que me confirme el dato del documento. ¡Parece magia! ”",
-  "MontlawWork":"Asesoría/Gestoría – Gestión de documentación para contabilidad",
+ "firsstCommentName": "Juanjo del Río Vázquez",
+"secondCommentName": "Aurora Moreno Romero",
+"thirdCommentName": "Condominio Verde",
+"fourCommentName": "Familia Pérez",
+"fiveCommentName": "Residencia Alegre",
+
+"logisticaHernandezReview": "“Factura de la luz, gas, agua, garantías de electrodomésticos, pólizas de seguros y calendarios de mantenimiento ha cambiado por completo la forma en que organizamos el hogar. Antes teníamos carpetas llenas de papeles ahora nos ahorramos horas y evitamos olvidos importantes.”",
+"logisticaHernandezWork": "Unifamiliar - Automatización de contratos, facturas, revisiones, etc.",
+
+"ReformasObraNuevaJLMReview": "“Centralizar y automatizar el control de facturas nos permite no solo pagarlas a tiempo, sino también llevar un registro detallado de nuestros gastos. El sistema envía recordatorios automáticos, genera resúmenes de consumo y hasta nos sugiere formas de reducir costos.”",
+"ReformasObraNuevaJLMWork": "Unifamiliar - Automatización de contratos, facturas, revisiones, etc.",
+
+"MontlawReview": "“Contar con una plataforma que gestiona presupuestos de reparaciones, listas de compras, contactos de fontaneros y electricistas, y seguimiento de pedidos en línea ha hecho que la organización del hogar sea más fluida. Ahora no tenemos que buscar en papeles ni en varias apps.”",
+"MontlawWork": "Residencia - Automatización de servicios, avisos, vencimientos, etc.",
+
+"MarketiaReview": "“Nos avisa sobre fechas clave como la renovación del seguro del hogar, revisiones técnicas de la caldera, mantenimiento del jardín y vencimientos de contratos de servicio. Además, genera reportes comparativos de consumo energético para ayudarnos a detectar picos de gasto.”",
+"MarketiaWork": "Unifamiliar - Automatización de contratos, revisiones, etc.",
+
+"youPeopleReview": "“Contratos de arrendamiento, recibos, recetas familiares, horarios de limpieza y agenda de eventos nos ha dado un control total sobre la gestión del hogar. Ya no perdemos tiempo buscando papeles ni repitiendo tareas administrativas; todo está organizado, actualizado y accesible.”",
+"youPeopleWork": "Residencia - Automatización de internos, avisos, vencimientos, etc.",
    "configuration":"Configuración",
   "configurationDesc":"Procesos y flujos adaptados a tu operativa con garantía de instalación por personal verificado.",
   "configurationBtnText":"Contacta ahora",
