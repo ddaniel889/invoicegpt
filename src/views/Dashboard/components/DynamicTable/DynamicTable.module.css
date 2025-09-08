@@ -645,3 +645,20 @@ input[type="checkbox"] {
   gap:5px;
   width: fit-content;
 }
+
+.columnTypeContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #666;
+  border-radius: 5px;
+  padding: 2px;
+  margin-right: 5px;
+
+  svg{
+    width: 15px;
+    height: 15px;
+    fill: #fff;
+    color: #fff;
+  }
+}

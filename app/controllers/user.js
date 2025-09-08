@@ -3321,9 +3321,18 @@ const createTableController = async (req, res) => {
     });
 
 
-    const assetVariables = variables?.docs[0]?.assetVariablesDefault || [];
+    console.log('esto es type', type)
 
-    const newHeaders = assetVariables.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
+    let variablesDefault = [];
+    if (type == "assets") {
+      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
+    } else if (type == "contacts") { 
+      variablesDefault = variables?.docs[0]?.contactVariablesDefault || [];
+    } else {
+      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
+    }
+
+    const newHeaders = variablesDefault.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
       return {
         key: variable.name,
         label: variable.name,
@@ -3352,7 +3361,7 @@ const createTableController = async (req, res) => {
       selectedColumnOption: newTable.selectedColumnOption,
       tags: newTable.tags,
       main:true,
-      variables: type == "asset" ? assetVariables : assetVariables,
+      variables: variablesDefault || [],
       tableId: newTable._id
     });
 
@@ -3767,6 +3776,55 @@ const createTableDataController = async (req, res) => {
             await db.insert(updatedDocument);
           }
         } 
+      } else if(changeHeaders === "update"){
+        const result = await db.find({ selector: { main: true } });
+        const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+        if (mainDocument) {
+          const existingHeaders = Array.isArray(mainDocument.headers) ? mainDocument.headers : [];
+          const newHeaders = Array.isArray(headers) ? headers : [];
+
+          const existingKeys = existingHeaders.map(h => h && h.key).filter(Boolean);
+          const headersToAdd = newHeaders.filter(h => h && h.key && !existingKeys.includes(h.key));
+
+          if (headersToAdd.length > 0) {
+            // 1) Agregar solo los headers que faltan, sin eliminar existentes
+            mainDocument.headers = [...existingHeaders, ...headersToAdd];
+
+            // 2) Agregar variables para los nuevos headers (como en create), sin borrar variables actuales
+            const existingVariables = Array.isArray(mainDocument.variables) ? mainDocument.variables : [];
+            const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+            const existingVariableNames = existingVariables
+              .filter(v => v && v.hasOwnProperty("category"))
+              .map(v => v.name);
+
+            const newVariables = headersToAdd
+              .filter(header => header && header.key && !existingVariableNames.includes(header.key))
+              .map((header) => ({
+                name: header.key,
+                subName: header.key,
+                category: firstPositionCode,
+                hidden: false,
+                delete: false,
+                noDelete: false,
+                value: "",
+                title: "",
+                type: "textBox",
+                id: Date.now().toString(36) + Math.random().toString(36).substr(2)
+              }));
+
+            if (newVariables.length > 0) {
+              const variablesCopy = [...existingVariables];
+              variablesCopy.splice(1, 0, ...newVariables);
+              mainDocument.variables = variablesCopy;
+            }
+
+            await db.insert(mainDocument);
+          }
+
+          await db.insert(newData);
+        } else {
+          await db.insert(newData);
+        }
       }
 
     await db.insert(newData);
@@ -4843,7 +4901,7 @@ const updateVariableTableDataController = async (req, res) => {
 
 
 
-      if(data.editParameter.hasOwnProperty("parameter")){
+      if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId")){
         const doc = await db.get(data.editParameter.parameter.rowId);
         if(data.editParameter.parameter.type === "dateAndHour"){
           if(data.editParameter.parameter.dateAndHourRange){

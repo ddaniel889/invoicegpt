@@ -583,7 +583,14 @@
   "DataPreview": "Vista previa de datos",
   "ColumnMapping": "Mapeo de columnas",
   "SelectColumn": "Seleccionar columna",
-  "ImportData": "Importar datos"
+  "ImportData": "Importar datos",
+  "unknown": "Desconocido",
+  "CIFOthers":"CIF, Otros",
+  "selectAtLeastOneTable":"Elige al menos una tabla para mostrar el archivo",
+  "companyEmail":"Correo",
+  "companyPhoneNumber":"Teléfono",
+  "webSite":"Sitio web",
+  "dni":"Documento de identificación"
 
 
 }

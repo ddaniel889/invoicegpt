@@ -10,7 +10,6 @@ import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
 import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
 import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
-// import { ReactComponent as IconTables } from "../HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
 import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
@@ -54,6 +53,7 @@ import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import { setContactTableId } from "../../../../slices/contactsSlices";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import NewAsset from "../NewAsset/NewAsset";
+import { setShowModal } from "../../../../slices/userSlices";
 
 
 const LabelCommponent = ({ textHeader, children }) => {
@@ -268,14 +268,23 @@ const NewProduct = ({
   const [showDeleteAsset, setShowDeleteAsset] = useState(false)
   const [currentLocalParameter, setCurrentLocalParameter] = useState(null)
   const [initialParameterType, setInitialParameterType] = useState(null)
+  const [showPopupNewTable, setShowPopupNewTable] = useState(false)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
    return {
     name: tableFiltered[0]?.name, 
     id: tableFiltered[0]?.tableId,
-    type: tableFiltered[0]?.type
+    type: tableFiltered[0]?.type,
+    privacity: tableFiltered[0]?.accessPermitType
   }
   })
+
+  const colorForTypes = {
+    docs: "#0000ff",
+    assets: "#10a37f",
+    contacts: "#F6851b",
+    blank: "#000000",
+  }
 
   const updateParameter = async (parameter, tableId) => {
 
@@ -503,6 +512,7 @@ const NewProduct = ({
     alternateData: [],
     insumo: [],
     substitute: [],
+    tableId: tableId,
   });
 
     useEffect(() => {
@@ -1753,9 +1763,14 @@ const NewProduct = ({
 
   }
 
+  const handleOptionClickCreateTable = () => {
+    dispatch(setShowModal('newTable'))
+    setShowPopupNewTable(true)
+  }
+
 
   return (
-    <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
+    <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => { typeContainer !== "popup" && handleCloseNewClient() }}></div>
       <div className={typeContainer !== "popup" ? styles.newProductContainer : styles.newProductContainerPopup} style={customStyleNewContactContainer}>
         <ModalTemplate
@@ -2223,7 +2238,10 @@ const NewProduct = ({
               setSelectedOption={setDropdownTable}
               handleOptionClickTable={handleOptionClickTable}
               editable={canCreateTables}
+              handleOptionClickCreateTable={handleOptionClickCreateTable}
               father={"nameAndId"}
+              colorForTypes={colorForTypes}
+              tableSelected={tableSelected.map(tab => tab.id)}
               placeholder={t("selectTable")}
               customSelectedOption={{
                 color:"#676767",
@@ -2240,6 +2258,7 @@ const NewProduct = ({
               arrowSizeCustom={12}
               arrowColorCustom={"#676767"}
               stateStripe={false}
+              typeIcons={typeIcons}
               />
               </div>
               <span className={styles.selectAtLeastOneTable}>{t("selectAtLeastOneTable")}</span>

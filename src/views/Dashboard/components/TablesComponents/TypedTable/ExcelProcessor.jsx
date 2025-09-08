@@ -35,7 +35,7 @@ const ExcelProcessor = ({
           title: prop,
           key: prop,
           label: prop,
-          type: "",
+          type: "textBox",
           selected: false,
           editing: false
         }));
