@@ -304,6 +304,60 @@ export const updateAccount = createAsyncThunk(
     }
   }
 );
+export const uploadHistorySearchNews = createAsyncThunk(
+  "user/historySearchNews",
+  async ({
+    message
+  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.post(
+        `/user/historySearchNews`,
+        {
+          message
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
+export const getHistorySearchNews = createAsyncThunk(
+  "user/fetchhistoryNews",
+  async (_, { rejectWithValue }) => {
+    console.log('desde el action al buscar')
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.get(
+        `/user/fetchHistoryNews`,
+  
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      throw new Error("Failed to update account");
+    }
+  }
+);
+
 export const selectedWorkspaceUserId = createAsyncThunk(
   "user/selectedWorkspace",
   async ({
