@@ -11,11 +11,11 @@
 
   p {
     font-size: 12px;
-    margin: 0px 10px;
+    margin: 0px 0px 4px;
   }
 
   .agentInfo {
-    width: 100%;
+    width: 97%;
     cursor: pointer;
     border-radius: 8px;
     display: flex;
@@ -25,9 +25,10 @@
     min-width: 70%;
     white-space: nowrap;
     text-overflow: ellipsis;
+    padding: 6px;
 
     &:hover {
-      background-color: var(--f5-background);
+      background-color: var(--ed-background);
     }
   }
 
@@ -41,13 +42,14 @@
     cursor: pointer;
     border-radius: 8px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 4px;
     min-width: 70%;
     white-space: nowrap;
     text-overflow: ellipsis;
-    padding: 8px;
+    padding: 2px 6px;
     font-size: 10px;
     background: var(--f5-background);
 
@@ -55,7 +57,11 @@
       margin: 0;
       display: flex;
       flex-direction: column;
-
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      margin: 0px;
     }
 
     span {

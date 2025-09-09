@@ -118,7 +118,6 @@
 .taxRetentionContainer {
   flex: 1;
   display: flex;
-  /* flex-wrap: wrap; */
   align-items: center;
   gap: 10px;
   margin-bottom: 0.5rem;
@@ -141,7 +140,6 @@
     span {
       font-size: 12px;
       color: var(--black);
-      /* color: var(--_67-color); */
     }
 
     p {
@@ -158,15 +156,14 @@
     margin: 20px 0 !important;
   }
   h5{
-    color: var(--009f7a-color);
+    color: #666;
     margin: 10px 0px 20px;
-    font-size: 18px;
+    font-size: 14px;
   }
 
   .infoLabel,
   .infoLabelIdentification {
     background-color: var(--white-color);
-    /* padding: 10px 20px; */
     padding: 20px;
     border-radius: 16px;
     display: flex;
@@ -340,7 +337,6 @@ margin: 0 !important;
   }
 
   .checkboxContainer{
-    /* margin-bottom: 10px; */
     display:flex;
     align-items:center;
     gap:10px;
@@ -354,7 +350,6 @@ margin: 0 !important;
 
 .formNewProduct {
   width: 98%;
-  /* margin: 0 auto; */
   margin-left: 20px;
   height: 100vh;
   overflow: scroll;
@@ -684,6 +679,7 @@ margin: 0 !important;
 .selectAtLeastOneTable{
   color:var(--_67-color);
   margin: 10px 0px;
+  font-size: 12px;
 
 }
 
@@ -816,7 +812,6 @@ td{
   display: flex;
   gap: 10px;
   align-items: end;
-  /* opacity: 0; */
   padding: 0;
 
   a {

@@ -364,7 +364,6 @@
     }
 
     .info {
-        /* display: flex; */
         display: none;
         flex-direction: column;
         gap: 10px;
@@ -467,7 +466,6 @@
         ul {
             display: flex;
             flex-direction: column;
-            /* gap: 10px; */
             padding: 0px;
             margin: 0px;
             border: 1px solid var(--_10a37f-background);
@@ -736,7 +734,6 @@
             min-height: 30px;
             width: 30px;
             height: 30px;
-            /* background: var(--f5-background); */
             border-radius: 4px;
             display: inline-flex;
             align-items: center;

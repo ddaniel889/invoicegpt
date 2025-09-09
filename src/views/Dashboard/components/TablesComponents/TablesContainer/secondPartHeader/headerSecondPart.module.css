@@ -6,21 +6,18 @@
     padding: 8px;
 }
 
-/* Izquierda: 3 filas. Usa subgrid si está disponible para heredar las 3 filas del padre */
-.leftContainer {
+.leftContainer {  
 	display: flex;
     gap: 8px;
     flex-direction: column;
 }
 
-/* Fallback si subgrid no está disponible */
 @supports not (grid-template-rows: subgrid) {
 	.leftContainer {
 		grid-template-rows: 1fr 1fr auto;
 	}
 }
 
-/* Derecha: 2 filas, alineadas con las 2 primeras filas del padre */
 .rightContainer {
     display: flex;
     flex-direction: column;
@@ -35,10 +32,7 @@
 }
 
 .row {
-	/* background: var(--f0-border, #f7f7f7);
-	border: 1px solid var(--f0-border, #e6e6e6); */
 	border-radius: 4px;
-	/* padding: 8px 12px; */
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -180,11 +174,8 @@
 }
 
 .iconsTypeTableWhite{
-    /* padding: 3px;
-      border-radius: 4px; */
     svg {
       fill: var(--white-color);
-      /* color: var(--white-color); */
       height: 30px;
       width: 30px;
     }

@@ -7,7 +7,6 @@
   margin: 0 auto;
   min-height: fit-content;
   border-bottom: 1px solid var(--db-background);
-  /* padding-bottom: 20px; */
   cursor: pointer;
   gap: 10px;
 
@@ -23,9 +22,7 @@
     }
   }
 
-  /* p {
-    margin: 0;
-  } */
+
 
   .activityTime {
     display: flex;
@@ -91,17 +88,6 @@
     }
   }
 
-  /* .date {
-    display: flex;
-    width: 100%;
-    justify-content: end;
-    position: absolute;
-    bottom: 5px;
-    right: 20px;
-    font-size: 13px;
-    color: var(--_292d32-color);
-    gap: 10px;
-  } */
 }
 
 .circleUnseen {
@@ -156,7 +142,6 @@
 .notificationItem {
   display: flex;
   gap: 10px;
-  /* margin-left: 20px; */
 
   img {
     width: 16px;

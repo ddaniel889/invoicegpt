@@ -110,7 +110,6 @@
     font-size: 12px;
     padding: 10px;
     border: 1px solid var(--db-background);
-    /* background-color: var(--f5-background); */
     background-color: transparent;
     outline: none;
     border-radius: 6px;

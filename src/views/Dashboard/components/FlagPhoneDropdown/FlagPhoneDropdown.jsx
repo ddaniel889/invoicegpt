@@ -6,29 +6,28 @@ import { useTranslation } from "react-i18next";
 const FlagPhoneDropdown = ({ setSelectedOptionProp, options, editing }) => {
   const [t] = useTranslation("InfoContact");
 
+  const selectedOption = countryFlags.find((country) => options == (country.value))
+
   return (
     <CustomDropdown
       editable={editing}
       setSelectedOption={setSelectedOptionProp}
       customStyles={styles.FlagsDropdown}
+      placeholder={t("spainCountryPhone")}
       editing={editing}
       hasObject={true}
+      father={"phoneCountryCode"}
       options={countryFlags}
-      selectedOption={
-        options ? (
-          <>
-            {
-              countryFlags.find((country) => options.startsWith(country.value))
-                ?.label
-            }
-            {
-              countryFlags.find((country) => options.startsWith(country.value))
-                ?.value
-            }
-          </>
-        ) : (
-          t("selectCountry")
-        )
+      generalDropdownHeader={{
+        color: "#676767",
+      }}
+      generalStyleFilterSort={{
+        minWidth: "110px",
+        width: "max-content",
+
+      }}
+       height="25px"
+      selectedOption={ selectedOption
       }
     />
   );

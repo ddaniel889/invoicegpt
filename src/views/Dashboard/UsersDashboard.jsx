@@ -6,15 +6,8 @@ import { useDispatch, useSelector } from "react-redux";
 
 import styles from "./Dashboard.module.css";
 import style from "./UsersDashboard.module.css";
-// import userTick from "./assets/profile-tick.svg";
-// import userPlus from "./assets/userPlus.svg";
-// import monitor from "./assets/monitor.svg";
 import profilePlus from "./assets/profilePlus.svg";
-// import circuit from "./assets/circuit.svg";
-// import magnify from "./assets/magnify.svg";
-// import openEmail from "./assets/openEmail.svg";
 import plus from "./assets/plus.svg";
-// import listIcon from "./assets/listIcon.svg";
 import {ReactComponent as IconProfiles} from "./assets/profiles.svg";
 import {ReactComponent as IconProfilePlus} from "./assets/profilePlus.svg";
 import {ReactComponent as IconDb} from "./assets/dbIcon.svg";
@@ -47,10 +40,7 @@ import {
 
 import { MdOutlineMarkEmailRead } from "react-icons/md";
 import Payment from "./screens/AccountSettings/StripeComponents/Payment";
-// import { getPreviousPaymentDate, hasDatePassed } from "./utils/constants";
-// import { Elements } from "@stripe/react-stripe-js";
 import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPayment";
-// import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
 
 import { useTranslation } from "react-i18next";
@@ -257,17 +247,17 @@ const UsersDashboard = () => {
     setSearchQuery(event.target.value);
   };
 
-  const toggleUserActive = (user) => {
-    dispatch(
-      updateAccount({
-        data: {
-          accountId: account.id,
-          toUpdate: { active: !account.active },
-        }
-      })
-    );
+  // const toggleUserActive = (user) => {
+  //   dispatch(
+  //     updateAccount({
+  //       data: {
+  //         accountId: account.id,
+  //         toUpdate: { active: !account.active },
+  //       }
+  //     })
+  //   );
     
-  };
+  // };
 
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
@@ -458,7 +448,6 @@ const UsersDashboard = () => {
           </div>
           <span onClick={(e) => {
             e.stopPropagation()
-            console.log('row',row)
             setShowAccountSettings(row)
           }}>
             {row?.email}
@@ -578,7 +567,6 @@ const UsersDashboard = () => {
                 className={styles.iconWrapper}
               >
                 {stat.icon}
-                {/* <img src={stat.icon} alt={stat.title} /> */}
               </div>
               {stat.multiple ? (
                 stat.multiple.map((item, index) => (

@@ -57,7 +57,6 @@ const ReactPreview = ({
       const userId = user.id.split('_').pop();
     
 
-      console.log(`https://facturagpt.com/api/viewer/${userId}/${chatId}/${currentProject}`)
       iframe.src = `https://facturagpt.com/api/viewer/${userId}/${chatId}/${currentProject}`
 
 

@@ -99,7 +99,6 @@
     font-size: 20px;
     font-weight: 600;
   }
-  /* Clases dinámicas */
 .contacts {
   background-color: #F6851B;
 }
@@ -246,15 +245,12 @@
   gap: 8px;
   width: 100%;
 
-  /* padding: 10px; */
-  /* border-bottom: 1px solid #e0e0e0; */
   >div {
     width: 32px ;
     height: 32px ;
     min-width: 32px;
     display: flex;
     align-items: center;
-    /* margin-left: 6px; */
     border-radius: 8px;
     overflow: hidden;
 

@@ -1,13 +1,8 @@
 .editorContainer {
-  /* border-radius: 8px; */
   overflow: hidden;
   transition: all 0.2s ease;
 }
 
-/* .editorContainer.focused {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-} */
 
 .editorHeader {
   display: flex;
@@ -64,9 +59,6 @@
   padding: 12px 12px 12px 50px;
   border: none;
   height: 100vh;
-  /* background: #1e1e1e; */
-  /* color: #d4d4d4; */
-  /* font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace; */
   font-size: 14px;
   line-height: 1.5;
   resize: vertical;
@@ -84,7 +76,6 @@
   left: 0;
   top: 0;
   width: 40px;
-  /* background: #252526; */
   border-right: 1px solid #e9e9e9;
   padding: 12px 0;
   -webkit-user-select: none;
@@ -101,7 +92,6 @@
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
 }
 
-/* Syntax highlighting classes */
 .javascript .codeTextarea,
 .jsx .codeTextarea,
 .tsx .codeTextarea {
@@ -125,7 +115,6 @@
   color: #d4d4d4;
 }
 
-/* Scrollbar styling */
 .codeTextarea::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -144,7 +133,6 @@
   background: #4f4f4f;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .editorHeader {
     padding: 6px 8px;

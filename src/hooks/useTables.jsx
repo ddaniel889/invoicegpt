@@ -97,44 +97,43 @@ export default function useTables({ id, styles }) {
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
   const createNewTable = async (permission) => {
-console.log('canCreateTables', canCreateTables)
-    if(permission){
-    dispatch(setShowModal('newTable'))
-    const res = await dispatch(getTablesWithCounts());
-    if (id) {
-      navigate("/admin/tables");
-    }
-    console.log('puedes crear tablas')
+
+    if (permission) {
+      dispatch(setShowModal('newTable'))
+      const res = await dispatch(getTablesWithCounts());
+      if (id) {
+        navigate("/admin/tables");
+      }
+
     }
   };
   const [stats, setStats] = useState([
     { title: "docs", total: 0 },
     { title: "contacts", total: 0 },
     { title: "assets", total: 0 },
-    { 
-        title: "newTable", 
-        action: () => createNewTable(canCreateTables),
-        disabled: true // Inicialmente deshabilitado hasta que se carguen los permisos
+    {
+      title: "newTable",
+      action: () => createNewTable(canCreateTables),
+      disabled: true
     }
   ]);
 
-// useEffect para actualizar stats cuando cambien los permisos
-useEffect(() => {
+  useEffect(() => {
     setStats(prevStats => {
-        const newStats = [...prevStats];
-        const newTableIndex = newStats.findIndex(item => item.title === "newTable");
-        
-        if (newTableIndex !== -1) {
-            newStats[newTableIndex] = {
-                ...newStats[newTableIndex],
-                disabled: isLoadingPermissions || !canCreateTables
-            };
-        }
-        
-        return newStats;
+      const newStats = [...prevStats];
+      const newTableIndex = newStats.findIndex(item => item.title === "newTable");
+
+      if (newTableIndex !== -1) {
+        newStats[newTableIndex] = {
+          ...newStats[newTableIndex],
+          disabled: isLoadingPermissions || !canCreateTables
+        };
+      }
+
+      return newStats;
     });
-}, [canCreateTables, isLoadingPermissions]);
- 
+  }, [canCreateTables, isLoadingPermissions]);
+
 
   const [selectedAgent, setSelectedAgent] = useState(false);
   const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] =
@@ -144,11 +143,11 @@ useEffect(() => {
 
 
   const optionsDropdown = [
-     "docs",
-     "assets",
-     "contacts",
-     "blank",
-     "folder",
+    "docs",
+    "assets",
+    "contacts",
+    "blank",
+    "folder",
   ]
 
 
@@ -165,28 +164,28 @@ useEffect(() => {
   const timerRef = useRef(null);
 
   const inputRefs = useRef({});
-  const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)  
+  const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
 
   const { tables, tableDataMap, totalPaginationTables, currentTableNew, tablesSidebar } =
     useSelector((state) => state.user);
   const navigate = useNavigate();
   const [selectedElements, setSelectedElements] = useState({
- 
+
   });
 
   const deleteParameterDB = async (parameter) => {
 
-    if(tableView?.variables?.length > 0 && tableView?.variables?.find(param => param.id == parameter.id)){
-    let newTable = tableView.variables.filter(param => param.id !== parameter.id)
+    if (tableView?.variables?.length > 0 && tableView?.variables?.find(param => param.id == parameter.id)) {
+      let newTable = tableView.variables.filter(param => param.id !== parameter.id)
 
-    await dispatch(createVariable({
-              variableData: {
-                category: "tableView", title: "tableView", type: "tableView", variables: newTable,
-              }
-            }))
-            await dispatch(getVariable({ type: 'tableView' }))
-          }
-  
+      await dispatch(createVariable({
+        variableData: {
+          category: "tableView", title: "tableView", type: "tableView", variables: newTable,
+        }
+      }))
+      await dispatch(getVariable({ type: 'tableView' }))
+    }
+
 
   }
 
@@ -218,22 +217,22 @@ useEffect(() => {
 
 
   const onShareAssetLink = (e, assetId) => {
-      e.stopPropagation();
-      const url = `${window.location.href.replace("tables", "assets")}/${assetId}`;
-      if (navigator.share) {
-        navigator
-          .share({
-            title: t("share"),
-            text: t("shareThisAsset"),
-            url: url,
-          })
-          .catch((error) => {
-            navigator.clipboard.writeText(url);
-          });
-      } else {
-        navigator.clipboard.writeText(url);
-      }
-      setSelectedRowIndex(null);
+    e.stopPropagation();
+    const url = `${window.location.href.replace("tables", "assets")}/${assetId}`;
+    if (navigator.share) {
+      navigator
+        .share({
+          title: t("share"),
+          text: t("shareThisAsset"),
+          url: url,
+        })
+        .catch((error) => {
+          navigator.clipboard.writeText(url);
+        });
+    } else {
+      navigator.clipboard.writeText(url);
+    }
+    setSelectedRowIndex(null);
   };
 
   const checkIfDuplicatingOnlyOne = (tableId) => {
@@ -248,7 +247,7 @@ useEffect(() => {
 
 
   const fetchTableData = async (tableId) => {
-  const res =  await dispatch(
+    const res = await dispatch(
       getTableDataFiltered({
         tableId,
         search: searchTerm,
@@ -271,7 +270,7 @@ useEffect(() => {
     if (id) {
       res = await dispatch(getTableById({ tableId: id }));
       if (res.payload?.table) {
-        tables = [res.payload.table]; 
+        tables = [res.payload.table];
       }
     } else {
       res = await dispatch(getTables());
@@ -287,7 +286,7 @@ useEffect(() => {
     }
   };
 
- 
+
   const toggleEditTable = (
     editingTableId,
     setEditingTableId,
@@ -308,11 +307,11 @@ useEffect(() => {
     }, 0);
   };
 
- 
+
 
 
   const handleTableAccessPermitTypeUpdate = async (
-   table, accessPermitType
+    table, accessPermitType
   ) => {
     const resUpdate = await dispatch(updateTableType({
       tableId: table._id,
@@ -351,7 +350,7 @@ useEffect(() => {
     setActiveTable(table);
   };
 
- 
+
   const processTableSelection = async (
     table,
     dispatch,
@@ -370,7 +369,6 @@ useEffect(() => {
       hide(table);
 
     } else if (table.type === "assets") {
-      console.log('table', table)
       dispatch(setAsset(null));
       setShowNewAsset(true);
       hide(table);
@@ -383,7 +381,7 @@ useEffect(() => {
     }
   };
 
- 
+
   const deleteTableAndUpdateView = async (
     dispatch,
     table,
@@ -394,7 +392,7 @@ useEffect(() => {
   ) => {
     await dispatch(deleteTable({ tableId: table.tableId }));
     await dispatch(getTablesWithCounts())
-   
+
     setActiveSelectIndex(null);
     if (id) {
       navigate("/admin/tables");
@@ -559,26 +557,21 @@ useEffect(() => {
     >
       <td
         style={{
-          position: feedBackIsOpen ? "initial" : 
+          position: feedBackIsOpen ? "initial" :
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
         }}
       >
         <div className={styles.optionsTd}>
-          <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen ? "initial" : "relative", }}>
+          <div className={styles.inputWrapperHover} style={{ position: feedBackIsOpen ? "initial" : "relative", }}>
             <input
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation();
-                updateSelectedAsset(
-                  tableId,
-                  row,
-                  e.target.checked ? "add" : "delete"
-                );
               }}
               checked={
                 contactSelected?.[tableId]?.includes(row._id) ? true : false
@@ -589,7 +582,7 @@ useEffect(() => {
               onClick={(e) => {
                 e.stopPropagation();
                 selectContact(index, row, tableId);
- 
+
               }}
             ></div>
           </div>
@@ -621,16 +614,16 @@ useEffect(() => {
                     index
                   ]?.getBoundingClientRect().bottom +
                     200 >
-                  window.innerHeight
+                    window.innerHeight
                     ? popupButtonRef.current[tableId]?.[
-                        index
-                      ]?.getBoundingClientRect().top -
-                      180 -
-                      popupButtonRef.current[tableId]?.[index]?.offsetHeight
+                      index
+                    ]?.getBoundingClientRect().top -
+                    180 -
+                    popupButtonRef.current[tableId]?.[index]?.offsetHeight
                     : popupButtonRef.current[tableId]?.[
-                        index
-                      ]?.getBoundingClientRect().top +
-                      popupButtonRef.current[tableId]?.[index]?.offsetHeight,
+                      index
+                    ]?.getBoundingClientRect().top +
+                    popupButtonRef.current[tableId]?.[index]?.offsetHeight,
                 left: popupButtonRef.current[tableId]?.[
                   index
                 ]?.getBoundingClientRect().left,
@@ -678,7 +671,7 @@ useEffect(() => {
                     setSelectedRowIndex(null);
                     setTalkToAIAssetInfo(row);
                   },
-                  key:"highlighted"
+                  key: "highlighted"
                 },
                 {
                   label: `${t("double")}`,
@@ -748,12 +741,12 @@ useEffect(() => {
                 position: feedBackIsOpen && "initial",
                 background:
                   recient(createdAt) &&
-                  currentTableNew.find((id) => id == tableId)
+                    currentTableNew.find((id) => id == tableId)
                     ? "#e4fff9"
                     : "transparent",
               }}
             >
-              {value}
+              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
             </td>
           );
         })}
@@ -781,19 +774,19 @@ useEffect(() => {
     >
       <td
         style={{
-          position: feedBackIsOpen ? "initial" : 
+          position: feedBackIsOpen ? "initial" :
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
         }}
       >
         <div className={styles.optionsTd}>
-          <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen ? "initial" : "relative", }}>
+          <div className={styles.inputWrapperHover} style={{ position: feedBackIsOpen ? "initial" : "relative", }}>
             <input
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation();
               }}
@@ -847,16 +840,16 @@ useEffect(() => {
                     index
                   ]?.getBoundingClientRect().bottom +
                     200 >
-                  window.innerHeight
+                    window.innerHeight
                     ? popupButtonRef.current[tableId]?.[
-                        index
-                      ]?.getBoundingClientRect().top -
-                      180 -
-                      popupButtonRef.current[tableId]?.[index]?.offsetHeight
+                      index
+                    ]?.getBoundingClientRect().top -
+                    180 -
+                    popupButtonRef.current[tableId]?.[index]?.offsetHeight
                     : popupButtonRef.current[tableId]?.[
-                        index
-                      ]?.getBoundingClientRect().top +
-                      popupButtonRef.current[tableId]?.[index]?.offsetHeight,
+                      index
+                    ]?.getBoundingClientRect().top +
+                    popupButtonRef.current[tableId]?.[index]?.offsetHeight,
                 left: popupButtonRef.current[tableId]?.[
                   index
                 ]?.getBoundingClientRect().left,
@@ -930,7 +923,7 @@ useEffect(() => {
                 <img
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = emptyImage; 
+                    e.target.src = emptyImage;
                   }}
                   src={row.image || emptyImage}
                   alt="Asset"
@@ -959,35 +952,30 @@ useEffect(() => {
               ) : (
                 ""
               )
-            ) 
-            // : key === "category" ? (
-            //   row.category ? (
-            //     <>cc</>
-            //   ) : null
-            // ) 
-            : key === "supplier_name" ? (
-              <>
-                {row.supplier_name} {row.supplier_supplier_address}
-              </>
-            ) : key === "generated" ? (
-              <>
-                {row.generated} {""} {user?.currency}
-              </>
-            ) : key === "maxPrice" ? (
-              <>
-                {row.maxPrice} {""} {user?.currency || "EUR"}
-              </>
-            ) : key === "minPrice" ? (
-              <>
-                {row.minPrice} {""} {user?.currency || "EUR"}
-              </>
-            ) : key === "averagePrice" ? (
-              <>
-                {row.averagePrice} {""} {user?.currency || "EUR"}
-              </>
-            ) : (
-              key?.split(".")?.reduce((acc, part) => acc?.[part], row) || ""
-            );
+            )
+              : key === "supplier_name" ? (
+                <>
+                  {row.supplier_name} {row.supplier_supplier_address}
+                </>
+              ) : key === "generated" ? (
+                <>
+                  {row.generated} {""} {user?.currency}
+                </>
+              ) : key === "maxPrice" ? (
+                <>
+                  {row.maxPrice} {""} {user?.currency || "EUR"}
+                </>
+              ) : key === "minPrice" ? (
+                <>
+                  {row.minPrice} {""} {user?.currency || "EUR"}
+                </>
+              ) : key === "averagePrice" ? (
+                <>
+                  {row.averagePrice} {""} {user?.currency || "EUR"}
+                </>
+              ) : (
+                key?.split(".")?.reduce((acc, part) => acc?.[part], row) || ""
+              );
           return (
             <td
               key={key}
@@ -995,7 +983,7 @@ useEffect(() => {
                 position: feedBackIsOpen && "initial",
                 background:
                   recient(createdAt) &&
-                  currentTableNew.find((id) => id == tableId)
+                    currentTableNew.find((id) => id == tableId)
                     ? "var(--e4fff9-background)"
                     : "transparent",
               }}
@@ -1028,19 +1016,19 @@ useEffect(() => {
     >
       <td
         style={{
-          position: feedBackIsOpen ? "initial" : 
+          position: feedBackIsOpen ? "initial" :
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
         }}
       >
         <div className={styles.optionsTd}>
-          <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen ? "initial" : "relative", }}>
+          <div className={styles.inputWrapperHover} style={{ position: feedBackIsOpen ? "initial" : "relative", }}>
             <input
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation();
               }}
@@ -1092,17 +1080,17 @@ useEffect(() => {
                         index
                       ]?.getBoundingClientRect().bottom +
                         200 >
-                      window.innerHeight
+                        window.innerHeight
                         ? popupButtonRef.current[tableId]?.[
-                            index
-                          ]?.getBoundingClientRect().top -
-                          180 -
-                          popupButtonRef.current[tableId]?.[index]?.offsetHeight
+                          index
+                        ]?.getBoundingClientRect().top -
+                        180 -
+                        popupButtonRef.current[tableId]?.[index]?.offsetHeight
                         : popupButtonRef.current[tableId]?.[
-                            index
-                          ]?.getBoundingClientRect().top +
-                          popupButtonRef.current[tableId]?.[index]
-                            ?.offsetHeight,
+                          index
+                        ]?.getBoundingClientRect().top +
+                        popupButtonRef.current[tableId]?.[index]
+                          ?.offsetHeight,
                     left: popupButtonRef.current[tableId]?.[
                       index
                     ]?.getBoundingClientRect().left,
@@ -1186,8 +1174,8 @@ useEffect(() => {
             >
               {row?.description
                 ? row?.description.map((item, index) => (
-                    <span key={index}>{item}</span>
-                  ))
+                  <span key={index}>{item}</span>
+                ))
                 : t("noDescription")}
             </p>
           ) : key === "tag" ? (
@@ -1210,7 +1198,7 @@ useEffect(() => {
             >
               <span >
                 &bull;
-              </span> 
+              </span>
 
               <div
                 style={{
@@ -1264,12 +1252,12 @@ useEffect(() => {
               position: feedBackIsOpen && "initial",
               background:
                 recient(createdAt) &&
-                currentTableNew.find((id) => id == tableId)
+                  currentTableNew.find((id) => id == tableId)
                   ? "var(--e4fff9-background)"
                   : "transparent",
             }}
           >
-            {value}
+             {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
           </td>
         );
       })}
@@ -1290,81 +1278,77 @@ useEffect(() => {
 
   const reorderParametersFromTableView = (newParameters, tableViewTables, activeId, overId) => {
     if (!newParameters || !tableViewTables) return newParameters;
-    
+
     const tableViewMap = new Map();
     tableViewTables.forEach((col, index) => {
       if (col.label) {
         tableViewMap.set(col.label, { ...col, tableIndex: index });
       }
     });
-    
+
     const parametersMap = new Map();
     newParameters.forEach((param, index) => {
       parametersMap.set(param.name, { ...param, paramIndex: index });
     });
-    
+
     const activeObject = parametersMap.get(activeId);
     const overObject = parametersMap.get(overId);
-    
+
     if (!activeObject || !overObject) {
       return newParameters;
     }
-    
+
     let updatedActiveObject = { ...activeObject };
     if (activeObject.category && !activeObject.code) {
       let newCategory = null;
-      
+
       if (overObject.code) {
-        newCategory = overObject.code; 
+        newCategory = overObject.code;
       } else if (overObject.category) {
-        newCategory = overObject.category; 
+        newCategory = overObject.category;
       }
-      
+
       if (newCategory) {
         updatedActiveObject = { ...activeObject, category: newCategory };
       }
     }
-    
+
     const reorderedParameters = [...newParameters];
-    
+
     const activeTableIndex = tableViewMap.get(activeId)?.tableIndex;
     const overTableIndex = tableViewMap.get(overId)?.tableIndex;
-    
+
     if (activeTableIndex !== undefined && overTableIndex !== undefined) {
-      console.log('📊 Posiciones en tableViewTables - active:', activeTableIndex, 'over:', overTableIndex);
-      
       const wasActiveBeforeOver = activeTableIndex < overTableIndex;
-      
+
       const currentActiveIndex = reorderedParameters.findIndex(p => p.name === activeId);
       if (currentActiveIndex !== -1) {
         reorderedParameters.splice(currentActiveIndex, 1);
       }
-      
+
       const overParamIndex = reorderedParameters.findIndex(p => p.name === overId);
-      
+
       if (overParamIndex !== -1) {
         let newActiveIndex;
-        
+
         if (wasActiveBeforeOver) {
           newActiveIndex = overParamIndex;
         } else {
           newActiveIndex = overParamIndex + 1;
         }
-        
+
         reorderedParameters.splice(newActiveIndex, 0, updatedActiveObject);
-        
-        console.log('✅ active movido a posición:', newActiveIndex);
       }
     }
-    
-    
+
+
     return reorderedParameters;
   };
 
- 
+
   const setOrderedTable = async (orderedColumns, key, id, activeId, overId) => {
     if (key) {
- 
+
       await dispatch(
         createVariable({
           variableData: {
@@ -1377,9 +1361,9 @@ useEffect(() => {
               [id]: tableView?.parametersTables?.[id]?.map((item, i) =>
                 item.name === key
                   ? (() => {
-                      const { hidden, ...rest } = item;
-                      return { ...rest, delete: false };
-                    })()
+                    const { hidden, ...rest } = item;
+                    return { ...rest, delete: false };
+                  })()
                   : item
               ),
             },
@@ -1390,8 +1374,8 @@ useEffect(() => {
     } else {
 
 
-      const reorderedColumns = reorderParametersFromTableView(tableView?.parametersTables?.[id], orderedColumns, activeId, overId );
-    
+      const reorderedColumns = reorderParametersFromTableView(tableView?.parametersTables?.[id], orderedColumns, activeId, overId);
+
       await dispatch(
         createVariable({
           variableData: {
@@ -1469,7 +1453,7 @@ useEffect(() => {
     }
   };
 
-  
+
   const handleDoubleClick = (row, tableId, tableType) => {
     setShowPopup(false);
     if (tableType == "contacts") {
@@ -1492,9 +1476,9 @@ useEffect(() => {
       dispatch(setContactTableId(tableId));
       navigate(`/admin/assets/${row._id}`
         , {
-        state: { backgroundLocation: location },
-      }
-    );
+          state: { backgroundLocation: location },
+        }
+      );
     } else if (tableType === "docs") {
       setShowPopupNewTransaction(false);
       dispatch(setFatherNewBill("tables"));
@@ -1507,55 +1491,70 @@ useEffect(() => {
   const saveParameter = async (parameter, tableId) => {
 
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
-      
-  
-      if(parameter.hasOwnProperty("code")){
-        if(table?.variables?.length > 0 ) {
-           await dispatch(createVariable(
-          {variableData:{category: "tableView", title:"tableView", 
-            type:"tableView",
-            variables:[parameter,...tableView.variables ],}}))
-          }
-            else {
-              await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", variables:[parameter ]}}))
+
+
+    if (parameter.hasOwnProperty("code")) {
+      if (table?.variables?.length > 0) {
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [parameter, ...tableView.variables],
             }
-          }else{
-            const newParameter = {
-              ...parameter,
-              category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
-            }
-    if(tableView?.variables?.length > 0 ) {
-      await dispatch(createVariable(
-      {variableData:{category: "tableView", title:"tableView", 
-        type:"tableView",
-        variables:[tableView.variables[0], newParameter, ...tableView.variables.slice(1)]}}))
+          }))
       }
-            else{ await dispatch(createVariable
-              ({variableData:{category: "tableView", title:"tableView", 
-                type:"tableView", variables:[newParameter ]}})) 
-              }
-          }
+      else {
+        await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
+      }
+    } else {
+      const newParameter = {
+        ...parameter,
+        category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
+      }
+      if (tableView?.variables?.length > 0) {
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
+            }
+          }))
+      }
+      else {
+        await dispatch(createVariable
+          ({
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView", variables: [newParameter]
+            }
+          }))
+      }
+    }
 
-          await dispatch(createVariableTableData({tableId, mainId: table._id, parameter: parameter}))
-          await dispatch(getVariable({type:'tableView'}))
-          await dispatch(getTableDataFiltered({tableId}))
+    await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter }))
+    await dispatch(getVariable({ type: 'tableView' }))
+    await dispatch(getTableDataFiltered({ tableId }))
 
 
 
 
 
 
-        
+
   };
 
   const updateParameter = async (parameter, tableId) => {
 
 
-    await dispatch(updateVariableTableData({tableId: tableId,
+    await dispatch(updateVariableTableData({
+      tableId: tableId,
       mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-       data: {editParameter: {name: parameter.name, id: parameter.id, parameter: parameter}}}))
-     await dispatch(getTableDataFiltered({tableId: tableId}))
-     setReloadVariable(true)
+      data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
+    }))
+    await dispatch(getTableDataFiltered({ tableId: tableId }))
+    setReloadVariable(true)
   }
 
 
@@ -1577,12 +1576,13 @@ useEffect(() => {
 
 
   const createAssetVariables = async () => {
-    await dispatch( 
+    await dispatch(
       createVariable({
         variableData: {
           category: "tableView",
           title: "tableView",
           type: "tableView",
+
         variables:
                 [
                   { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
@@ -1671,30 +1671,57 @@ useEffect(() => {
                   { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
                   { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
                   { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                ],
+
+                contactVariablesDefault:
+                [
+                  { name: "Identificación del contacto", code: "contactIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+
+                  { name: "name",subName:"name", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "category",subName:"category", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "companyEmail",subName:"email", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+                { name: "companyPhoneNumber",subName:"phone", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                 {name:"webSite",subName:"webSite", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url"},
+                { name: "dni",subName:"dni", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "taxNumber",subName:"taxNumber", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "tablesSelected",subName:"Tabla", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+
+
+                  { name: "Detalles de facturación", code: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                  { name: "infoBill", subName: "Dirección", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                 { name: "paymethod", subName: "Metodo de pago", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+                  { name: "Categoría Variables", code: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                  { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                  { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+                  { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+                  { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
                 ]
               
             
         },
       })
     );
-    }
-    const createTypeOfAssetVariables = async () => {
-      await dispatch( 
-        createVariable({
-          variableData: {
-            category: "typeOfAsset",
-            title: "typeOfAsset",
-            type: "typeOfAsset",
-            typesOfAssets: [{"title": "insumo", "_id": "inputType"}, {"title": "substitute", "_id": "substituteType"}, {"title": "variant", "_id": "variantType"}],
+  }
+  const createTypeOfAssetVariables = async () => {
+    await dispatch(
+      createVariable({
+        variableData: {
+          category: "typeOfAsset",
+          title: "typeOfAsset",
+          type: "typeOfAsset",
+          typesOfAssets: [{ "title": "insumo", "_id": "inputType" }, { "title": "substitute", "_id": "substituteType" }, { "title": "variant", "_id": "variantType" }],
 
-          },
-        })
-      );
-      await dispatch(getVariable({ type: "typeOfAsset" }));
-      }
+        },
+      })
+    );
+    await dispatch(getVariable({ type: "typeOfAsset" }));
+  }
 
   const handleChangeColor = async (options, table) => {
-    if(typeof options == "string"){
+    if (typeof options == "string") {
       setColorSelectedOptions([
         ...colorSelectedOptions?.filter((option) => option.id !== table._id),
         { id: table._id, color: options },
@@ -1707,52 +1734,52 @@ useEffect(() => {
           color: options,
         })
       );
-  
+
       if (resUpdate?.payload?.success) {
         await getAllTables();
       }
-    } else if(typeof options == "object") {
-    const {color, type} = options
+    } else if (typeof options == "object") {
+      const { color, type } = options
 
 
-    setColorSelectedOptions([
-      ...colorSelectedOptions?.filter((option) => option.id !== table._id),
-      { id: table._id, color: color },
-    ]);
-    const resUpdate = await dispatch(
-      updateTableType({
-        tableId: table._id,
-        newType: type || table.type,
-        newHeaders: "",
-        color: color || table.color,
-      })
-    );
+      setColorSelectedOptions([
+        ...colorSelectedOptions?.filter((option) => option.id !== table._id),
+        { id: table._id, color: color },
+      ]);
+      const resUpdate = await dispatch(
+        updateTableType({
+          tableId: table._id,
+          newType: type || table.type,
+          newHeaders: "",
+          color: color || table.color,
+        })
+      );
 
-    if (resUpdate?.payload?.success) {
+      if (resUpdate?.payload?.success) {
         await getAllTables();
       }
     }
   };
 
-const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name, accessPermitType, category) => {
+  const handleUpdateTable = async (tableId, tags, selectedTags, colorAndType, name, accessPermitType, category) => {
 
-  const resUpdate = await dispatch(
-    updateTableType({
-      tableId: tableId,
-      tags: tags,
-      selectedTags: selectedTags,
-      color: colorAndType.color,
-      type: colorAndType.type,
-      name: name,
-      accessPermitType: accessPermitType,
-      category: category,
-    })
-  );
+    const resUpdate = await dispatch(
+      updateTableType({
+        tableId: tableId,
+        tags: tags,
+        selectedTags: selectedTags,
+        color: colorAndType.color,
+        type: colorAndType.type,
+        name: name,
+        accessPermitType: accessPermitType,
+        category: category,
+      })
+    );
 
-  if (resUpdate?.payload?.success) {
+    if (resUpdate?.payload?.success) {
       await getAllTables();
     }
-}
+  }
 
   const contactFn = async () => {
     await dispatch(
@@ -2043,8 +2070,7 @@ const handleUpdateTable = async (tableId, tags,selectedTags, colorAndType, name,
     assets: <IconAsset />,
     contacts: <IconContact />,
     blank: <IconTables />,
-    // blank: <TableIconColor />,
-    folder:<IconFolder />,
+    folder: <IconFolder />,
   };
 
   return {

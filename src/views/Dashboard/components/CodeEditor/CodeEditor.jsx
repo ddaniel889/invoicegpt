@@ -7,13 +7,11 @@ function CodeEditor({ value, onChange, language = "javascript", height = "300px"
   };
 
   const handleEditorChange = (newValue, event) => {
-    console.log('Nuevo valor del código:', newValue);
     if (onChange) {
       onChange(newValue);
     }
   };
 
-  // Valor por defecto si no se proporciona uno
   const defaultValue = `{
   "param": "file",
   "default": "file_path/example.pdf",

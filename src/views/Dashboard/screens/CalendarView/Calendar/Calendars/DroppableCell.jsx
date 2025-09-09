@@ -4,7 +4,6 @@ import styles from '../index.module.css'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import MonthPopUp from '../components/MonthPopUp'
 import EventCreationPopUp from '../components/EventCreationPopUp'
-import { setModal } from '@src/slices/calendarSlices'
 import { updateEvent } from '@src/actions/calendar'
 import DraggableEventItem from './DraggableEventItem'
 import { formatDate } from '../utils'
@@ -107,7 +106,6 @@ const DroppableCell = ({
 								start: '7:00 AM',
 								end: addMinutesToTime('7:00 AM', 30),
 							})
-							dispatch(setModal(<EventCreationPopUp fromMonth={true} />))
 						}}
 					/>
 				)}

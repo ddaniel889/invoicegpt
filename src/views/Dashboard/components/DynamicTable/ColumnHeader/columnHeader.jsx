@@ -214,7 +214,11 @@ const ColumnHeader = ({ column,
             <button style={{ padding: "0px" }} {...attributes} {...listeners}>
               <GrabIcon width={documentAssociated ? 10 : 8} height={documentAssociated ? 15 : 12} className={styles.icon} {...attributes} {...listeners} />
             </button>}
-          {column.type && <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>}{t(label)}{" "}
+            { column.type && <div className={styles.columnTypeContainer}>
+           <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>
+          </div>}
+          
+          {t(label)}{" "}
         </span>
 
         {label !== t('articles') &&

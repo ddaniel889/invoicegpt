@@ -184,7 +184,6 @@ const WorkflowComponent = ({
               userId: user?.id,
               email: user?.email,
               automationData: { ...cardSelected, ...selectedAutomationData },
-              
             })
           );
         }

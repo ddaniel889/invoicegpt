@@ -203,7 +203,7 @@
 
 .selectedCategoryContainer {
   display: flex;
-  gap: 32px;
+  gap: 10px;
   margin-top: 20px;
 }
 
@@ -227,7 +227,10 @@
   &.app {
     background: transparent;
     .HelpPageContent {
-      margin: 30px auto;
+      min-height: 100vh;
+      width: 100%;
+      margin: 70px auto;
+      max-width: 900px;
       > h2 {
         display: none;
       }

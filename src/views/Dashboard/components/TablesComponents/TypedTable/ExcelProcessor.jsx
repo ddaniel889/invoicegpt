@@ -25,7 +25,6 @@ const ExcelProcessor = ({
     try {
       const data = await handleExcelFile(file);
 
-      // Extraer propiedades del primer objeto y crear array de objetos
 
       let headersArray = [];
       if (data && data.length > 0) {
@@ -35,7 +34,7 @@ const ExcelProcessor = ({
           title: prop,
           key: prop,
           label: prop,
-          type: "",
+          type: "textBox",
           selected: false,
           editing: false
         }));
@@ -45,7 +44,6 @@ const ExcelProcessor = ({
       
        
        const allPromise = Promise.all(data.map(async (item, index) => {
-         // Convertir todos los valores a strings de forma eficiente
          const stringItem = Object.fromEntries(
            Object.entries(item).map(([key, value]) => [
              key, 
@@ -53,7 +51,6 @@ const ExcelProcessor = ({
            ])
          );
          
-         // Solo el primer elemento actualiza los headers
          const shouldUpdateHeaders = index === 0 ? "create" : false;
          
          return await dispatch(

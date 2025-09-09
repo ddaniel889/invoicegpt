@@ -1,4 +1,3 @@
-// Íconos de secciones
 import { ReactComponent as AccessoriesIcon } from "./assets/accessoriesIcon.svg";
 import { ReactComponent as AgeIcon } from "./assets/ageIcon.svg";
 import { ReactComponent as ArtStyleIcon } from "./assets/artStyleIcon.svg";

@@ -3,12 +3,6 @@
     flex-direction: row;
     width: 100%;
     height: 100%;
-    /* overflow-y: auto; */
-    /* overflow-x: hidden; */
-    /* background: var(--f5-background); */
-    /* border-radius: 8px ; */
-    /* padding: 10px; */
-    /* overflow: hidden; */
     background: transparent !important;
     border-radius: 8px !important;
     padding: 0px !important;
@@ -61,7 +55,6 @@
 
         input {
             width: 100%;
-            /* height: 40px; */
             border: none;
             outline: none;
             padding: 6px;
@@ -195,14 +188,12 @@
 
     div {
         width: 100%;
-        /* height: 40px; */
         background-color: #f0f0f0;
         padding: 6px 10px;
         border-radius: 8px;
         font-size: 16px;
         text-align: center;
         cursor: pointer;
-        /* min-width: 160px; */
 
         &:hover {
             background-color: #e0e0e0;
@@ -267,7 +258,6 @@
             display: block;
             height: 120%;
             width: 120%;
-            /* background: red; */
             background: linear-gradient(to bottom, #ffffff 5%, #ffffff30 14%, #ffffffeb 66%, #fff 75%);
             position: absolute;
             top: 0px;
@@ -282,7 +272,6 @@
         font-weight: 400;
         color:var(--black);
         padding: 8px 18px;
-        /* background: var(--f5-background); */
         border-radius: 10px;
         color: var(--1e293b-color);
         height: 320px;
@@ -310,7 +299,6 @@
 
     .endpoints_status {
         display: flex;
-        /* flex-direction: column; */
         align-items: flex-start;
         justify-content: flex-start;
         gap: 8px;
@@ -606,7 +594,6 @@
 
         .test_endpoints_item_info {
             display: flex;
-            /* flex-direction: column; */
             align-items: flex-start;
             justify-content: center;
             gap: 8px;
@@ -623,67 +610,7 @@
         }
     }
 
-    /* .test_buttons {
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 8px;
-        width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        padding-top: 10px;
-        border-top: 1px solid #e6e6e6;
-
-        .test_buttons_item {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 14px;
-            text-align: center;
-            cursor: pointer;
-            background: #8A8A94;
-            gap: 10px;
-            color: #fff;
-            font-weight: 700;
-            padding: 8px 14px;
-
-            &.green {
-                background-color: var(--_10a37f-background);
-                color: #fff;
-
-                &:hover {
-                    background-color: var(--_10a37f-background);
-                }
-            }
-
-            &.gray {
-                background-color: #e9e9ec;
-                color: #4f5660;
-
-                &:hover {
-                    background-color: #e9e9ec;
-                }
-            }
-
-            &:hover {
-                background-color: #717171;
-            }
-        }
-
-        .test_logs_title {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px;
-            cursor: pointer;
-        }
-    } */
-
+  
     .test_logs {
         display: flex;
         flex-direction: column;

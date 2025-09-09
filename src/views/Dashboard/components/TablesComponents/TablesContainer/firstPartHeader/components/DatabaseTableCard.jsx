@@ -8,6 +8,7 @@ import { exportTable } from '../../../../../../../actions/user'
 import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
 import { ReactComponent as AddFilterIcon } from '../../../../../assets/addFilterIcon.svg';
+import { ReactComponent as AddContentIcon } from '../assets/addContentIcon.svg';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
 import { updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
 import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
@@ -17,6 +18,7 @@ import { ReactComponent as EqualIcon } from "../../../../../assets/equalIcon.svg
 
 
 import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+import useExcelFile from "../../../../../../../hooks/useExcelFile";
 
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
@@ -56,7 +58,10 @@ export default function DatabaseTableCard({
   setFeedBackIsOpen,
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
+
   const { canCreateTables,permissionsUserInWorkspace,canDeleteTables } = usePermissions();
+  const { handleExcelFile } = useExcelFile();
+
 
   const [selectedOption, setSelectedOption] = useState(null);
   const [optionsDropdown, setOptionsDropdown] = useState([]);
@@ -64,7 +69,7 @@ export default function DatabaseTableCard({
   const [selectedOptionOperator, setSelectedOptionOperator] = useState(null);
   const [showFilterLine, setShowFilterLine] = useState(false);
   const columnsOptions = (() => {
-    const seenTypes = new Set();  
+    const seenTypes = new Set();
     const uniqueByType = table.headers.filter(header => {
       if (header.type === "blank") return false;
       if (seenTypes.has(header.type)) return false;
@@ -78,62 +83,62 @@ export default function DatabaseTableCard({
     {
       title: t("isEqualTo"),
       description: t("isEqualToValue"),
-      icon: "EqualIcon" // Representa las líneas horizontales
+      icon: "EqualIcon"
     },
     {
-      title: t("differentFrom"), 
+      title: t("differentFrom"),
       description: t("differentFromValue"),
-      icon: "DifferentToIcon" // Representa la línea diagonal
+      icon: "DifferentToIcon" 
     },
     {
       title: t("contains"),
-      description: t("containsValue"), 
-      icon: "ContainIcon" // Representa el icono de lupa
+      description: t("containsValue"),
+      icon: "ContainIcon"
     },
     {
       title: t("notContains"),
       description: t("notContainsValue"),
-      icon: "NotContainIcon" // Representa el icono de lupa con línea diagonal
+      icon: "NotContainIcon"
     },
     {
       title: t("greaterThan"),
       description: t("greaterThanValue"),
-      icon: "GreaterThanIcon" // Representa la flecha hacia la derecha
+      icon: "GreaterThanIcon"
     },
     {
-      title: t("lessThan"), 
+      title: t("lessThan"),
       description: t("lessThanValue"),
-      icon: "LessThanIcon" // Representa la flecha hacia la derecha rotada 180°
+      icon: "LessThanIcon"
     },
     {
       title: t("greaterThanOrEqualTo"),
       description: t("greaterThanOrEqualToValue"),
-      icon: "GreaterEqualIcon" // Representa el símbolo ≥
+      icon: "GreaterEqualIcon"
     },
     {
       title: t("lessThanOrEqualTo"),
-      description: t("lessThanOrEqualToValue"), 
-      icon: "LessEqualIcon" // Representa el símbolo ≥ rotado 180°
+      description: t("lessThanOrEqualToValue"),
+      icon: "LessEqualIcon"
     },
     {
       title: t("isTrue"),
       description: t("isTrueValue"),
-      icon: "IsTrueIcon" // Representa la letra T
+      icon: "IsTrueIcon"
     },
     {
       title: t("isFalse"),
       description: t("isFalseValue"),
-      icon: "IsFalseIcon" // Representa la letra F
+      icon: "IsFalseIcon"
     },
     {
       title: t("isNull"),
-      description: t("isNullValue"), 
-      icon: "IsNullIcon" // Representa el círculo tachado
+      description: t("isNullValue"),
+      icon: "IsNullIcon"
     },
     {
       title: t("isNotNull"),
       description: t("isNotNullValue"),
-      icon: "IsNotNullIcon" // Representa el símbolo ≠ con círculo
+      icon: "IsNotNullIcon"
     }
   ];
 
@@ -154,7 +159,7 @@ export default function DatabaseTableCard({
   }
 
   useEffect(() => {
-    if(tagsChanges !== null && tagsChanges === index){
+    if (tagsChanges !== null && tagsChanges === index) {
       const fn = async () => {
         await dispatch(updateTableData({
           tableId: table.tableId, data: {
@@ -166,7 +171,7 @@ export default function DatabaseTableCard({
         setTagsChanges(false)
       }
       fn()
-      }
+    }
   }, [tagsChanges]);
 
   const handleRemoveTag = async (index) => {
@@ -175,8 +180,8 @@ export default function DatabaseTableCard({
 
     await dispatch(updateTableData({
       tableId: table.tableId, data: {
-       selectedTags: newSelectedTags.length > 0 ? newSelectedTags : [],
-       _id: table._id
+        selectedTags: newSelectedTags.length > 0 ? newSelectedTags : [],
+        _id: table._id
       }
     }))
     await dispatch(getTableDataFiltered({ tableId: table.tableId }))
@@ -187,6 +192,78 @@ export default function DatabaseTableCard({
 
   const handleExportTable = () => {
     dispatch(exportTable(table))
+  }
+
+  const handleImportClick = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.xlsx,.xls,.csv,.ods';
+    input.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const data = await handleExcelFile(file);
+        // Integración posterior del resultado en la tabla (pendiente de requisitos)
+        console.log('Excel parsed rows:', data);
+
+
+         // Extraer propiedades del primer objeto y crear array de objetos
+
+      let headersArray = [];
+      if (data && data.length > 0) {
+        const firstObject = data[0];
+        const properties = Object.keys(firstObject);
+         headersArray = properties.map(prop => ({
+          title: prop,
+          key: prop,
+          label: prop,
+          type: "textBox",
+          selected: false,
+          editing: false
+        }));
+
+      }
+
+      
+       
+       const allPromise = Promise.all(data.map(async (item, index) => {
+         // Convertir todos los valores a strings de forma eficiente
+         const stringItem = Object.fromEntries(
+           Object.entries(item).map(([key, value]) => [
+             key, 
+             value !== null && value !== undefined ? String(value) : ''
+           ])
+         );
+         
+         // Solo el primer elemento actualiza los headers
+         const shouldUpdateHeaders = index === 0 ? "update" : false;
+         
+         return await dispatch(
+           createTableData({ 
+             tableId: table.tableId, 
+             headers: headersArray, 
+             data: stringItem, 
+             type: "blank",
+             changeHeaders: shouldUpdateHeaders
+           })
+         );
+       }));
+       
+       await allPromise;
+
+       dispatch(refreshTableInfo({ tableId: table.tableId }));
+       dispatch(getTableDataFiltered({
+        tableId: table.tableId,
+       }));
+
+      } catch (err) {
+        console.error('Error processing Excel:', err);
+      } finally {
+        setFeedBackIsOpen(false);
+        setActiveSelectIndex(null);
+      }
+    };
+    input.click();
   }
 
   return (
@@ -201,9 +278,15 @@ export default function DatabaseTableCard({
 
               <div className={styles.infoSection}>
                 <div className={styles.tableName}>
-                  <div className={styles.tableNameText}>
-                    <p>{table.name}</p>
-                  </div>
+                  {table?.name?.trim() === "" ? (
+                    <div className={styles.tableNamePlaceholder}>
+                      No tiene nombre
+                    </div>
+                  ) : (
+                    <div className={styles.tableNameText}>
+                      <p>{table?.name || tableName}</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className={styles.categorySection}>
@@ -211,24 +294,24 @@ export default function DatabaseTableCard({
                     <p>{t(table.type)}</p>
                   </div>
                   <div className={styles.storageSection}>
-                  <div className={styles.storageText}>
-                    <p style={{ margin: '0px' }}>{storageSize}</p>
+                    <div className={styles.storageText}>
+                      <p style={{ margin: '0px' }}>{storageSize}</p>
+                    </div>
+                    <div className={styles.storageText}>
+                      <p style={{ margin: '0px' }}>{`${t("variables")} (${table.headers.length} ${table.headers.length > 1 ? t("columns") : t("column")})`}</p>
+                    </div>
+                    <div className={styles.storageText}>
+                      <p style={{ margin: '0px' }}>{`${t("records")} (${rowCount - 1} ${rowCount - 1 > 1 ? t("rows") : t("row")})`}</p>
+                    </div>
+                    <div className={styles.storageText}>
+                      <p style={{ margin: '0px' }}>{`${t("relations")} (5)`}</p>
+                    </div>
                   </div>
-                  <div className={styles.storageText}>
-                    <p style={{ margin: '0px' }}>{`${t("variables")} (${table.headers.length} ${table.headers.length > 1 ? t("columns") : t("column")})`}</p>
-                  </div>
-                  <div className={styles.storageText}>
-                    <p style={{ margin: '0px' }}>{`${t("records")} (${rowCount-1} ${rowCount-1 > 1 ? t("rows") : t("row")})`}</p>
-                  </div>
-                  <div className={styles.storageText}>
-                    <p style={{ margin: '0px' }}>{`${t("relations")} (5)`}</p>
-                  </div>
-                </div>
-                 
+
 
                 </div>
 
-              
+
               </div>
             </div>
 
@@ -236,16 +319,16 @@ export default function DatabaseTableCard({
               <div className={styles.topActions}>
                 <div className={styles.authorSection}>
                   <div className={styles.authorInfo}>
-                     <div className={styles.privateSection}>
-                    <div className={styles.lockIcon}>
-                      {table.accessPermitType === "private" ?
-                
-                        <TableLockClose />
-                        :
-                       <TableLockOpen />
-                      }
+                    <div className={styles.privateSection}>
+                      <div className={styles.lockIcon}>
+                        {table.accessPermitType === "private" ?
+
+                          <TableLockClose />
+                          :
+                          <TableLockOpen />
+                        }
+                      </div>
                     </div>
-                  </div>
                     <div className={styles.authorName}>
                       <p>{authorName}</p>
                     </div>
@@ -267,19 +350,19 @@ export default function DatabaseTableCard({
                 </div>
                 {canCreateTables && (
                   <HelpPopup helpId="2-37">
-                  <button className={styles.actionButton} onClick={() => { if(canCreateTables){ setEditTable(index) } } }>
-                  <div className={styles.actionButtonBorder} />
-                  <div className={styles.editIcon}>
-                    <svg fill="none" preserveAspectRatio="none" viewBox="0 0 13 13">
-                      <path d="M9.62217 1.08333C9.3208 1.08238 9.02224 1.14131 8.74384 1.25671C8.46544 1.3721 8.21274 1.54166 8.00042 1.75554L1.70896 8.04646C1.62826 8.12729 1.57517 8.23156 1.55729 8.34438L1.08983 11.29C1.07636 11.3745 1.0831 11.461 1.1095 11.5424C1.1359 11.6238 1.18121 11.6978 1.24173 11.7583C1.30224 11.8188 1.37623 11.8641 1.45763 11.8905C1.53903 11.9169 1.62553 11.9236 1.71004 11.9102L4.65833 11.4427C4.77115 11.4248 4.87542 11.3717 4.95625 11.291L11.2445 4.99958C11.5653 4.6785 11.7836 4.26949 11.8719 3.82428C11.9603 3.37908 11.9145 2.91768 11.7406 2.49846C11.5666 2.07923 11.2723 1.72102 10.8947 1.46912C10.5171 1.21723 10.0733 1.08297 9.61946 1.08333H9.62217ZM4.31167 10.4L2.275 10.725L2.6 8.68996L7.14458 4.14483L8.85733 5.85758L4.31167 10.4ZM10.4785 4.23367L9.62271 5.09167L7.90833 3.37729L8.76471 2.52146C8.99536 2.3013 9.30196 2.17845 9.62081 2.17845C9.93967 2.17845 10.2463 2.3013 10.4769 2.52146C10.5894 2.63384 10.6787 2.7673 10.7396 2.91419C10.8004 3.06109 10.8318 3.21855 10.8318 3.37756C10.8318 3.53658 10.8004 3.69404 10.7396 3.84093C10.6787 3.98783 10.5894 4.12128 10.4769 4.23367H10.4785Z" fill="black" />
-                    </svg>
-                  </div>
-                </button>
+                    <button className={styles.actionButton} onClick={() => { if (canCreateTables) { setEditTable(index) } }}>
+                      <div className={styles.actionButtonBorder} />
+                      <div className={styles.editIcon}>
+                        <svg fill="none" preserveAspectRatio="none" viewBox="0 0 13 13">
+                          <path d="M9.62217 1.08333C9.3208 1.08238 9.02224 1.14131 8.74384 1.25671C8.46544 1.3721 8.21274 1.54166 8.00042 1.75554L1.70896 8.04646C1.62826 8.12729 1.57517 8.23156 1.55729 8.34438L1.08983 11.29C1.07636 11.3745 1.0831 11.461 1.1095 11.5424C1.1359 11.6238 1.18121 11.6978 1.24173 11.7583C1.30224 11.8188 1.37623 11.8641 1.45763 11.8905C1.53903 11.9169 1.62553 11.9236 1.71004 11.9102L4.65833 11.4427C4.77115 11.4248 4.87542 11.3717 4.95625 11.291L11.2445 4.99958C11.5653 4.6785 11.7836 4.26949 11.8719 3.82428C11.9603 3.37908 11.9145 2.91768 11.7406 2.49846C11.5666 2.07923 11.2723 1.72102 10.8947 1.46912C10.5171 1.21723 10.0733 1.08297 9.61946 1.08333H9.62217ZM4.31167 10.4L2.275 10.725L2.6 8.68996L7.14458 4.14483L8.85733 5.85758L4.31167 10.4ZM10.4785 4.23367L9.62271 5.09167L7.90833 3.37729L8.76471 2.52146C8.99536 2.3013 9.30196 2.17845 9.62081 2.17845C9.93967 2.17845 10.2463 2.3013 10.4769 2.52146C10.5894 2.63384 10.6787 2.7673 10.7396 2.91419C10.8004 3.06109 10.8318 3.21855 10.8318 3.37756C10.8318 3.53658 10.8004 3.69404 10.7396 3.84093C10.6787 3.98783 10.5894 4.12128 10.4769 4.23367H10.4785Z" fill="black" />
+                        </svg>
+                      </div>
+                    </button>
                   </HelpPopup>
                 )}
-      
 
-                <button onClick={() => { setActiveSelectIndex(index === activeSelectIndex ? null : index) , setFeedBackIsOpen(true)}} className={styles.moreOptionsButton} >
+
+                <button onClick={() => { setActiveSelectIndex(index === activeSelectIndex ? null : index), setFeedBackIsOpen(true) }} className={styles.moreOptionsButton} >
                   <div className={styles.actionButtonBorder} />
                   <div className={styles.moreOptionsIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
@@ -314,16 +397,16 @@ export default function DatabaseTableCard({
                 {activeSelectIndex === index && (
                   <div className={styles.selectContainer} ref={selectRef}>
                     {canDeleteTables && (
-                    <div
-                      onClick={() => {
-                        if(canDeleteTables){ setShowDeleteTableModal(index) , setFeedBackIsOpen(false)}
-                      } }>
-                      {t("delete")}
-                    </div>
+                      <div
+                        onClick={() => {
+                          if (canDeleteTables) { setShowDeleteTableModal(index), setFeedBackIsOpen(false) }
+                        }}>
+                        {t("delete")}
+                      </div>
                     )}
                     <div
 
-                      onClick={() =>{
+                      onClick={() => {
                         setFeedBackIsOpen(false)
                         handleExportTable()
                       }
@@ -332,10 +415,11 @@ export default function DatabaseTableCard({
                     </div>
                     <div
 
+
                       onClick={() =>{
-                       
-                        setFeedBackIsOpen(false)
-                        setActiveSelectIndex(null)}
+                        handleImportClick()
+
+                      }
                       }>
                       {t("importar")}
                     </div>
@@ -343,115 +427,76 @@ export default function DatabaseTableCard({
                 )}
               </div>
 
-             
+
             </div>
           </div>
         </div>
-          <div className={styles.flexContainer}>
-            <div className={styles.leftSide}>
-            <button onClick={() => { 
+        <div className={styles.flexContainer}>
+          <div className={styles.leftSide}>
+            <button onClick={() => {
               setShowFilterLine(!showFilterLine);
-              }} className={styles.addTagButton}>
-             {t("addFilter")} <AddFilterIcon />
+            }} className={styles.addTagButton}>
+              {t("addFilter")} <AddFilterIcon />
             </button>
             <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
-          <div className={styles.tagsSection}>
-          <button onClick={() => { 
-             setShowAddTags(index);
-              setWaitingForTags(true)
-              }} className={styles.addTagButton}>
-             {t("addTag")} <HeaderTableIcon1 />
-            </button>
-
-            <div className={styles.tagsSection}>
-                {table?.selectedTags?.map((tag, index) => (
-                  <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
-                    <div className={styles.tagText}>
-                      <p style={{ color: tag.color }}>{tag.name}</p>
-                    </div>
-                    <button style={{ backgroundColor: "transparent" }}
-                  className={styles.tagCloseButton}
-                  onClick={() => handleRemoveTag(index)}
-                >
-                  <div className={styles.tagCloseText}>
-                    <p style={{ color: tag.color }}>×</p>
-                  </div>
+              <div className={styles.tagsSection}>
+                <button onClick={() => {
+                  setShowAddTags(index);
+                  setWaitingForTags(true)
+                }} className={styles.addTagButton}>
+                  {t("addTag")} <HeaderTableIcon1 />
                 </button>
-                  </div>
-                ))}
-              </div>          
-          </div>
-        </div>
+
+                <div className={styles.tagsSection}>
+                  {table?.selectedTags?.map((tag, index) => (
+                    <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
+                      <div className={styles.tagText}>
+                        <p style={{ color: tag.color }}>{tag.name}</p>
+                      </div>
+                      <button style={{ backgroundColor: "transparent" }}
+                        className={styles.tagCloseButton}
+                        onClick={() => handleRemoveTag(index)}
+                      >
+                        <div className={styles.tagCloseText}>
+                          <p style={{ color: tag.color }}>×</p>
+                        </div>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className={styles.rightSide}>
+          </div>
+          <div className={styles.rightSide}>
             <button onClick={() => addContent()} className={styles.addTagButton} style={{ marginRight: '10px' }}>
-            Agregar contenido
-          </button>
+              <AddContentIcon />
+            </button>
 
             {canCreateTables && (
               <HelpPopup helpId="2-26">
-                 <button className={styles.addRelationButton} onClick={onAddRelation}>
-                 <div className={styles.actionButtonBorder} />
-                 <div className={styles.addRelationIcon}>
-                   <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
-                     <path
-                       d="M5.25 9.91667H4.08333C3.30979 9.91667 2.56792 9.60938 2.02094 9.0624C1.47396 8.51541 1.16667 7.77355 1.16667 7C1.16667 6.22645 1.47396 5.48459 2.02094 4.93761C2.56792 4.39062 3.30979 4.08333 4.08333 4.08333H5.25"
-                       stroke="black"
-                       strokeLinecap="round"
-                       strokeLinejoin="round"
-                       strokeWidth="1.16667"
-                       fill="none"
-                     />
-                     <path
-                       d="M8.75 4.08333H9.91667C10.6902 4.08333 11.4321 4.39062 11.9791 4.93761C12.526 5.48459 12.8333 6.22645 12.8333 7C12.8333 7.77355 12.526 8.51541 11.9791 9.0624C11.4321 9.60938 10.6902 9.91667 9.91667 9.91667H8.75"
-                       stroke="black"
-                       strokeLinecap="round"
-                       strokeLinejoin="round"
-                       strokeWidth="1.16667"
-                       fill="none"
-                     />
-                     <path
-                       d="M4.66667 7H9.33333"
-                       stroke="black"
-                       strokeLinecap="round"
-                       strokeLinejoin="round"
-                       strokeWidth="1.16667"
-                       fill="none"
-                     />
-                   </svg>
-                 </div>
-                 <div className={styles.addRelationText}>
-                   <p>Añadir relación</p>
-                 </div>
-               </button>
-            </HelpPopup>
-
-            )}
-               {canCreateTables && (
-                 <button onClick={() => processTableSelection(
-                  table,
-                  dispatch,
-                  processTableSelectionProps.setShowPopupNewContact,
-                  processTableSelectionProps.setShowPopup,
-                  processTableSelectionProps.setActiveTable,
-                  processTableSelectionProps.setShowNewContact,
-                  processTableSelectionProps.setShowNewAsset,
-                  processTableSelectionProps.setShowNewBill,
-                  processTableSelectionProps.createData)
-                } className={styles.addRecordButton} >
-                  <div className={styles.addRecordIcon}>
+                <button className={styles.addRelationButton} onClick={onAddRelation}>
+                  <div className={styles.actionButtonBorder} />
+                  <div className={styles.addRelationIcon}>
                     <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
                       <path
-                        d="M2.91667 7H11.0833"
-                        stroke="white"
+                        d="M5.25 9.91667H4.08333C3.30979 9.91667 2.56792 9.60938 2.02094 9.0624C1.47396 8.51541 1.16667 7.77355 1.16667 7C1.16667 6.22645 1.47396 5.48459 2.02094 4.93761C2.56792 4.39062 3.30979 4.08333 4.08333 4.08333H5.25"
+                        stroke="black"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth="1.16667"
                         fill="none"
                       />
                       <path
-                        d="M7 2.91667V11.0833"
-                        stroke="white"
+                        d="M8.75 4.08333H9.91667C10.6902 4.08333 11.4321 4.39062 11.9791 4.93761C12.526 5.48459 12.8333 6.22645 12.8333 7C12.8333 7.77355 12.526 8.51541 11.9791 9.0624C11.4321 9.60938 10.6902 9.91667 9.91667 9.91667H8.75"
+                        stroke="black"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1.16667"
+                        fill="none"
+                      />
+                      <path
+                        d="M4.66667 7H9.33333"
+                        stroke="black"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth="1.16667"
@@ -459,88 +504,127 @@ export default function DatabaseTableCard({
                       />
                     </svg>
                   </div>
-                  <div className={styles.addRecordText}>
-                    <p> {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}</p>
+                  <div className={styles.addRelationText}>
+                    <p>Añadir relación</p>
                   </div>
                 </button>
-               )}
-              </div>
-            </div>
-            <div className={`${styles.expandableContainer} ${showFilterLine ? styles.show : ''}`}>
-            <CustomDropdown
-              height="25px"
-              options={columnsOptions}
-              selectedOption={selectedOption}
-              setSelectedOption={(options) => {
-               setSelectedOption(options)
-              }}
-              father={"columns"}
-              placeholder={"Seleccionar columna"}
-              generalStyleFilterSort={{
-                background: "#f3f3f5",
-                minWidth: "200px",  
-                width: "200px",
-                maxWidth: "200px",
-                color: "var(--black)",
-              }}
-              customStylesOptions={{
-                background: "white",
-              }}
-              arrowSizeCustom={12}
-              setFeedBackIsOpen={setFeedBackIsOpen}
-              customSelectedOption={{
-                fontSize: "13px",
-                fontWeight: "500",
-              }}
-              customdropdownContainerStyles={{
-                width: "200px",
-                flex: "none",
-              }}
-              stateStripe={false} />
+              </HelpPopup>
 
-<CustomDropdown
-              height="25px"
-              options={OperatorsOptions}
-              selectedOption={selectedOptionOperator}
-              customSelectedOption={{
-                fontSize: "13px",
-                fontWeight: "500",
-              }}
-              setSelectedOption={(options) => {
-               setSelectedOptionOperator(options)
-              }}
-              father={"operators"}
-              placeholder={t("advancedFilter")}
-              generalStyleFilterSort={{
-                background: "#f3f3f5",
-                minWidth: "200px",
-                width: "200px",
-                maxWidth: "200px",
-                color: "var(--black)",
-              }}
-              customStylesOptions={{
-                background: "white",
-              }}
-              customdropdownContainerStyles={{
-                width: "200px",
-                flex: "none",
-              }}
-              arrowSizeCustom={12}
-              setFeedBackIsOpen={setFeedBackIsOpen}
-              stateStripe={false} />
-
-              <input value={inputValue}  type="text" placeholder="  # Valor" onChange={(e) => setInputValue(e.target.value)} className={styles.inputValue} />
-
-               
-              {inputValue && selectedOption && selectedOptionOperator && (
-                <div className={styles.inputValueContainer}>
-                  <p> {`${t("selectedVariable")} ${t(selectedOption.type)} ${t("filterSelected")} ${selectedOptionOperator.title} ${t("valueSelected")} ${inputValue}`}</p>
-                  <button onClick={() => cleanInputs()} className={styles.closeButton}> x </button> 
+            )}
+            {canCreateTables && (
+              <button onClick={() => processTableSelection(
+                table,
+                dispatch,
+                processTableSelectionProps.setShowPopupNewContact,
+                processTableSelectionProps.setShowPopup,
+                processTableSelectionProps.setActiveTable,
+                processTableSelectionProps.setShowNewContact,
+                processTableSelectionProps.setShowNewAsset,
+                processTableSelectionProps.setShowNewBill,
+                processTableSelectionProps.createData)
+              } className={styles.addRecordButton} >
+                <div className={styles.addRecordIcon}>
+                  <svg fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
+                    <path
+                      d="M2.91667 7H11.0833"
+                      stroke="white"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="1.16667"
+                      fill="none"
+                    />
+                    <path
+                      d="M7 2.91667V11.0833"
+                      stroke="white"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="1.16667"
+                      fill="none"
+                    />
+                  </svg>
                 </div>
-              )}
+                <div className={styles.addRecordText}>
+                  <p> {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}</p>
+                </div>
+              </button>
+            )}
+          </div>
+        </div>
+        <div className={`${styles.expandableContainer} ${showFilterLine ? styles.show : ''}`}>
+          <CustomDropdown
+            height="25px"
+            options={columnsOptions}
+            selectedOption={selectedOption}
+            setSelectedOption={(options) => {
+              setSelectedOption(options)
+            }}
+            father={"columns"}
+            placeholder={"Seleccionar columna"}
+            generalStyleFilterSort={{
+              background: "#f3f3f5",
+              minWidth: "200px",
+              width: "200px",
+              maxWidth: "200px",
+              color: "var(--black)",
+            }}
+            customStylesOptions={{
+              background: "white",
+            }}
+            arrowSizeCustom={12}
+            setFeedBackIsOpen={setFeedBackIsOpen}
+            customSelectedOption={{
+              fontSize: "13px",
+              fontWeight: "500",
+            }}
+            customdropdownContainerStyles={{
+              width: "200px",
+              flex: "none",
+            }}
+            stateStripe={false} />
 
-         
+          <CustomDropdown
+            height="25px"
+            options={OperatorsOptions}
+            selectedOption={selectedOptionOperator}
+            customSelectedOption={{
+              fontSize: "13px",
+              fontWeight: "500",
+            }}
+            setSelectedOption={(options) => {
+              setSelectedOptionOperator(options)
+            }}
+            father={"operators"}
+            placeholder={t("advancedFilter")}
+            generalStyleFilterSort={{
+              background: "#f3f3f5",
+              minWidth: "200px",
+              width: "200px",
+              maxWidth: "200px",
+              color: "var(--black)",
+            }}
+            customStylesOptions={{
+              background: "white",
+            }}
+            customdropdownContainerStyles={{
+              width: "200px",
+              flex: "none",
+            }}
+            arrowSizeCustom={12}
+            setFeedBackIsOpen={setFeedBackIsOpen}
+            stateStripe={false} />
+
+          <input value={inputValue} type="text" placeholder="  # Valor" onChange={(e) => setInputValue(e.target.value)} className={styles.inputValue} />
+
+
+          {inputValue && selectedOption && selectedOptionOperator && (
+            <div className={styles.inputValueContainer}>
+              <p> {`${t("selectedVariable")} ${t(selectedOption.type)} ${t("filterSelected")} ${selectedOptionOperator.title} ${t("valueSelected")} ${inputValue}`}</p>
+              <button onClick={() => cleanInputs()} className={styles.closeButton}> x </button>
             </div>
+          )}
+
+
+        </div>
       </div>
     </div>
   );

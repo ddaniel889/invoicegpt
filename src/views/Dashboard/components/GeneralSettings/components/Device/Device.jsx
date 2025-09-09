@@ -195,12 +195,11 @@ const Device = ({
 
 
                 if (!subscription || !isVapidKeyMatch(subscription, convertedVapidKey)) {
-                    if (subscription) await subscription.unsubscribe(); // Cancelar vieja
+                    if (subscription) await subscription.unsubscribe();
                     const newSubscription = await registration.pushManager.subscribe({
                         userVisibleOnly: true,
                         applicationServerKey: convertedVapidKey
                     });
-                    // Assign new subscription to variable
                     subscription = newSubscription;
                 }
 
@@ -234,9 +233,7 @@ const Device = ({
                     deviceInfo
                 }));
 
-                // if (response.payload?.success) {
-                //     setDevices([...devices, { keys: subscription, deviceInfo }]);
-                // }
+ 
             }
         } catch (error) {
             console.error('Error registrando SW:', error);
@@ -288,18 +285,10 @@ const Device = ({
         }
     };
 
-    // navigator.serviceWorker.getRegistration().then(reg => {
-    //     console.log('Service Worker registrado:', reg);
-    // });
-
-
 
     const handleDeleteSubscription = async (endpoint) => {
         const response = await dispatch(deleteSubscription(endpoint))
 
-        // if (response.payload.success) {
-        //     setDevices(devices.filter(device => device.keys.endpoint !== endpoint))
-        // }
     }
 
       const languageMap = {
@@ -456,50 +445,6 @@ const Device = ({
                 </div>
             </div>
 
-            {/*{devices.map((device, index) => (
-                <div key={index}>
-                    <h2>{device?.deviceInfo?.type}</h2>
-                    <p>{device?.deviceInfo?.brand}</p>
-                    <p>{device?.deviceInfo?.browser}</p>
-                    <div>
-                        <p>Endpoint: {device?.keys?.endpoint}</p>
-                        <p>P256DH: {device?.keys?.p256dh}</p>
-                        <p>Auth: {device?.keys?.auth}</p>
-                    </div>
-                    <button onClick={() =>
-                        handleDeleteSubscription(device?.keys?.endpoint)
-                    }>
-                        Eliminar
-                    </button>
-                </div>
-            ))}
-*/}
-
-           
-            {/* 
-             <h2>Demo de Notificaciones</h2>
-            {permission} ||| permission?·?$
-            {true && (
-                <div className={styles.demoSection}>
-                    <p>!!Haz clic en cualquier ejemplo para ver la notificación:</p>
-                    <div className={styles.notificationGrid}>
-                        {demoNotifications.map((notification, index) => (
-                            <button
-                                key={index}
-                                onClick={() => showNotification(notification)}
-                                disabled={loading}
-                                className={styles.demoButton}
-                            >
-                                <img src={notification.icon} alt="" className={styles.demoIcon} />
-                                <h3>{notification.title}</h3>
-                                <p>{notification.body}</p>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-             
-:)*/}
         </div>
     );
 }

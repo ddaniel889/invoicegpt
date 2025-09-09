@@ -16,11 +16,7 @@
 }
 
 
-/* *,
-*::before,
-*::after {
-    box-sizing: inherit;
-} */
+
 
 .containerModal {
     background-color: #F5F5F5;
@@ -177,7 +173,6 @@
 
     50% {
         border-color: #2ecc71;
-        /* Verde */
     }
 
     100% {

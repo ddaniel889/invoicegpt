@@ -417,7 +417,6 @@ input:checked+.slider:before {
   border-radius: 10px;
   border: 1px solid var(--16C097-fill);
 
-  /* background: linear-gradient(to right, var(--_c2f2d3-background) 0%, var(--db-background) 37%, var(--db-background) 100%); */
   svg {
     width: 28px;
     height: 28px;
@@ -561,8 +560,6 @@ input:checked+.slider:before {
 
 .homeContainer {
   width: 100%;
-  /* background-color: var(--white-color); */
-  /* border-radius: 20px 0px 0px 0px; */
   min-height: 100vh;
   overflow-y: scroll;
 }

@@ -40,8 +40,9 @@ const PaymentSingleOption = ({
   const paymentIcons = [
     { type: "visa", icon: visaIcon },
     { type: "creditCard", icon: visaIcon },
-    { type: "creditCard", icon: mastercardIcon },
-    { type: "creditCard", icon: americanIcon },
+    { type: "visaCard", icon: visaIcon },
+    { type: "mastercardCard", icon: mastercardIcon },
+    { type: "americanCard", icon: americanIcon },
     { type: "paypal", icon: paypalIcon },
     { type: "gPay", icon: gPayIcon },
     { type: "applePay", icon: applePayIcon },

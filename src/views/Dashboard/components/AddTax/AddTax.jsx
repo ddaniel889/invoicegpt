@@ -34,9 +34,6 @@ const AddTax = ({
     if (taxName.trim() === "" || taxRate.trim() === "") return;
 
     const newTax = {
-      // title: taxName,
-      // quantity: `${taxRate}`,
-      // compound: isCompound ? "Si" : "No",
       taxes: [...(variables?.data[0]?.taxes || []), { title: taxName, quantity: taxRate, compound: isCompound ? "Si" : "No" }],
       type: "taxes",
       category: "taxes",
@@ -74,7 +71,6 @@ const AddTax = ({
       title: "taxes"}}));
     setTaxes(taxes.filter((_, i) => i !== index));
     setSelectedRow(null);
-    // await dispatch(getVariable({ type: "taxes" }));
 
   };
   const [showDiscardChange, setShowDiscardChange] = useState(false);

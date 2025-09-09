@@ -1,4 +1,3 @@
-/* @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"); */
 .packsContainer {
   display: flex;
   width: 100%;
@@ -94,26 +93,6 @@
   gap: 40px;
   flex-wrap: wrap;
 }
-
-/* .packsDescription {
-  color: #676767;
-  font-size: clamp(18px, 5vw, 22px); 
-  font-weight: 300;
-  align-items: center;
-  justify-content: center;
-  width: 90%;
-  text-align: center;
-  padding: 0 20px;
-  text-align: center;
-  p {
-    margin: 0;
-    line-height: 30px;
-  }
-  span {
-    color: var(--_10a37f-background);
-    font-weight: 700;
-  }
-} */
 
 .searchBar {
   display: flex;

@@ -38,15 +38,12 @@ const MessageImage = ({ message, insertMessage }) => {
 				if (imageUrl.startsWith("http")) {
 					setUrl(imageUrl);
 				} else {
-					//setUrl(`data:image/png;base64,${imageUrl}`);
 					setUrl(imageUrl);
 				}
 				setMessageType("image");
 				setImageId(imageId);
 			} else if (type === "image-improve") {
-				console.log("image-improve", data);
 				const { context } = data;
-				console.log("context", context);
 				setImageContext(context);
 				setMessageType("image-improve");
 			}

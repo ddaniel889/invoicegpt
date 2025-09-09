@@ -86,22 +86,18 @@ const workspaceSlice = createSlice({
         console.log('action.payload?.userWorkspaceInfo',action.payload?.userWorkspaceInfo)
         state.errorUserInfo = null;
         
-        // Extraer valores del role si existe
         if (action.payload?.userWorkspaceInfo?.role) {
           const role = action.payload.userWorkspaceInfo.role;
           
-          // Extraer inviteUsers y approveDocuments
           state.permissionsUserInWorkspace.inviteUsers = role.inviteUsers || false;
           state.permissionsUserInWorkspace.approveDocuments = role.approveDocuments || false;
           state.permissionsUserInWorkspace.type = role.type || null;
-          // Extraer permissions del string de 5 números
             const permissions = role?.permissions?.split('').map(Number);
             
             state.permissionsUserInWorkspace.manageAutomation = permissions?.[0] || 2;
             state.permissionsUserInWorkspace.manageTables = permissions?.[1] || 2;
             state.permissionsUserInWorkspace.manageBots = permissions?.[2] || 2;
             state.permissionsUserInWorkspace.manageConversations = permissions?.[3] || 2;
-            // El 5to número (permissions[4]) no se utiliza por ahora
         }
       })
       .addCase(getUserInfoInWorkspaceAction.rejected, (state, action) => {

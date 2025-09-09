@@ -75,7 +75,6 @@ const VariableListModal = ({
                     ...(type === 'category' ? { category: variable } : { concept: variable }),
                   });
                 } else {
-                  console.log('entra en el else de setSelectedVariable')
                   setSelectedVariable((prev) => ({
                     ...prev,
                     ...(type === 'category' ? { category: variable } : { concept: variable }),

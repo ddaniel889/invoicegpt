@@ -16,12 +16,10 @@ const useExcelFile = () => {
         const text = await file.text();
         workbook = XLSX.read(text, { type: "string" });
       } else if (ext === "ods") {
-        // Para archivos ODS, usar el mismo método que Excel
         const arrayBuffer = await file.arrayBuffer();
         const data = new Uint8Array(arrayBuffer);
         workbook = XLSX.read(data, { type: "array" });
       } else {
-        // Para archivos Excel (.xlsx, .xls)
         const arrayBuffer = await file.arrayBuffer();
         const data = new Uint8Array(arrayBuffer);
         workbook = XLSX.read(data, { type: "array" });

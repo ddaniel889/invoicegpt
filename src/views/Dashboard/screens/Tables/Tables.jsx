@@ -24,6 +24,7 @@ import { usePermissions } from "../../../../utils/usePermissions";
 import {
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
+import { getVariable } from "../../../../actions/user";
 
 
 
@@ -171,14 +172,14 @@ const Tables = () => {
   const { user } = useSelector((state) => state.user);
 
   useEffect(() => {
-    if (tableView?.title === "tableView" && (tableView?.assetVariablesDefault?.length == 0 || !(tableView?.assetVariablesDefault))) {
-      createAssetVariables()
-    }
-  }, [tableView])
-
-  useEffect(() => {
-    if (tableView === undefined) {
-      createAssetVariables()
+    if (tableView === undefined || tableView.length === 0) {
+      const fn = async () => {
+     const response = await dispatch(getVariable({ type: 'tableView' }))
+      if (response.payload.data === undefined || response.payload.data.length === 0) {
+        createAssetVariables()
+      }
+      }
+      fn()
     }
   }, [])
 
@@ -325,7 +326,6 @@ const Tables = () => {
       <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
     )
   }
-  // console.log(stats)
 
   return (
     <div

@@ -64,9 +64,8 @@ const meetGPT = async ({
   replyId,
   isRAG,
   isHelper,
+  type
 }) => {
-  // console.log('meetGPT', token);
-  // return false
   return new Promise(async (resolve, reject) => {
     try {
 
@@ -272,7 +271,10 @@ const meetGPT = async ({
         return false
       }
 
-      if (!replyId && typeof prompt !== 'object') {
+
+      if(true) {
+        console.log('🎤 gpt-meet', prompt)
+      } else if (!replyId && typeof prompt !== 'object') {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
             model: "gpt-4o-mini",

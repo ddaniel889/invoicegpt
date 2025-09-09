@@ -24,7 +24,6 @@ import {
 import { setNotes, setNote } from "../../../../slices/updateSlices";
 import { v4 as uuidv4 } from 'uuid';
 
-// import { useParams } from "react-router-dom";
 import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
 
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
@@ -75,7 +74,6 @@ const UpdatePage = () => {
   useFocusShortcut(searchInputRef, "k");
 
   const [searchTerm, setSearchTerm] = useState("");
-  // const [selectedCategory, setSelectedCategory] = useState(null);
   const [isFocused, setIsFocused] = useState(false);
   const [ref, setRef] = useState("");
   const [filteredCategories, setFilteredCategories] = useState([]);
@@ -112,38 +110,26 @@ const UpdatePage = () => {
           language = 'english';
           break;
       }
-      // language = localLanguage.toLowerCase() || "spanish";
     }
 
     return language;
   });
-
-  // const localLanguage = localStorage.getItem("language")
-  // let language = "spanish";
-  // if (localLanguage) {
-  //   language = localLanguage.toLowerCase() || "spanish";
-  // }
 
 
   const fn = async () => {
 
 
     if (categoryId) {
-      console.log('1234567', categoryId)
 
       const response = await dispatch(getUpdateNotes({
         lan: language,
         id: categoryId,
-        // search: searchTerm
       }));
 
-      console.log('1111 response', response);
-      // setRef(selectedCategory || categoryId);
     } else {
 
       const response = await dispatch(getUpdateNotes({
         lan: language,
-        // id: selectedCategory || categoryId,
         search: searchTerm
       }));
 
@@ -157,7 +143,6 @@ const UpdatePage = () => {
       } else if (isSearching && !searchTerm.trim()) {
         setIsSearching(false);
         setRef(null);
-        // setSelectedCategory(null);
       }
     }
 
@@ -180,10 +165,8 @@ const UpdatePage = () => {
         console.error('Error sharing:', error);
       }
     } else {
-      // Fallback for browsers that don't support native sharing
       const url = `${window.location.origin}/update/${id}`;
       navigator.clipboard.writeText(url);
-      // Could add a toast/notification here that URL was copied
     }
   }
 
@@ -197,25 +180,14 @@ const UpdatePage = () => {
   const [openMenuIndex, setOpenMenuIndex] = useState(null);
   const menuRefs = useRef({});
 
-  // const [info, setInfo] = useState({
-  //   total: 0,
-  //   pending: 0,
-  //   publishedThisMonth: 0,
-  //   publishedThisYear: 0,
-  // });
-
-  // const [notesList, setNotesList] = useState([]);
 
   const handleEditNote = (id) => {
-    // setIsEditUpgradeNote(true);
-    // setSelectedCategory('editNote');
     setRef(id);
     navigate(`/update/${id}?edit=true`);
   }
 
 
   const handleFixedNote = async (id, fixed) => {
-    // navigate(`/update/${id}?fixed=true`);
     try {
       await dispatch(fixedNote({
         id: id,
@@ -223,7 +195,7 @@ const UpdatePage = () => {
         fixed: fixed
       }));
     } catch (error) {
-      console.log('error', error);
+      console.error('error', error);
     }
   }
 
@@ -252,20 +224,11 @@ const UpdatePage = () => {
       dispatch(setNotes(updatedNotes));
       setOpenReactionIndex(null);
     } catch (error) {
-      console.log('error', error);
+      console.error('error', error);
     }
 
   }
 
-
-
-  // useEffect(() => {
-  //   if (categoryId) {
-  //     setSelectedCategory(categoryId);
-  //   } else {
-  //     setSelectedCategory(null);
-  //   }
-  // }, [categoryId]);
 
 
 
@@ -281,11 +244,7 @@ const UpdatePage = () => {
 
   useEffect(() => {
     fn()
-    // if (categoryId) {
-    //   setSelectedCategory(categoryId);
-    // }
   }, [categoryId, language, searchTerm]);
-  // }, [categoryId]);
 
   useEffect(() => {
     if (user?.role === 'superadmin' || user?.role === 'admin') {
@@ -296,9 +255,6 @@ const UpdatePage = () => {
   }, [user]);
 
 
-  // useEffect(() => {
-  // }, [categoryId]);
-  // }, [localStorage.getItem("language"), selectedCategory, categoryId, searchTerm]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -318,13 +274,7 @@ const UpdatePage = () => {
 
 
   const handleDeleteNote = async (id) => {
-    console.log('id delete note', id);
-    // let language = 'spanish';
-    // if (localStorage.getItem("language")) {
-    //   language = localStorage.getItem("language").toLowerCase() || "spanish";
-    // }
     try {
-
       if (id === 'all') {
         dispatch(deleteUpdateNote({ id: 'all' }));
         dispatch(setNotes([]));
@@ -336,14 +286,11 @@ const UpdatePage = () => {
         }));
 
         if (categoryId) {
-          // dispatch(setNote(null));
           navigate(`/update`);
         }
-        // const newNotes = notes.filter((note) => (note.id !== id));
-        // dispatch(setNotes(newNotes));
       }
     } catch (error) {
-      console.log('error delete note', error);
+      console.error('error delete note', error);
     }
 
 
@@ -359,7 +306,6 @@ const UpdatePage = () => {
   return (
     <div className={styles.HelpPage}>
       <Navbar />
-      {/* {isEditUpgradeNote && ( */}
       {(categoryId && edit) ? (
         <EditUpdateNote
           language={language}
@@ -887,23 +833,12 @@ const EditUpdateNote = ({
 
   const [isLoading, setIsLoading] = useState(false);
 
-  console.log('note', note);
   const [configuration, setConfiguration] = useState(
-    //   {
-    //   id: note?._id || null,
-    //   name: note?.name || "",
-    //   data: note?.data || "",
-    //   note: note?.note || "",
-    //   pr: note?.pr || "",
-    //   description: note?.description || "",
-    //   commit: note?.commit || "",
-    //   status: 200
-    // }
+
     {
       id: categoryId,
       ref: categoryId,
       translate: note?.translate || false,
-      // ...(note?._id && { _id: note?._id }),
       name: note?.name || '',
       description: note?.description || '',
       note: note?.note || '',
@@ -921,7 +856,6 @@ const EditUpdateNote = ({
 
 
   useEffect(() => {
-    console.log('note333', note)
     if (note) {
       setConfiguration({
         ...configuration,
@@ -947,7 +881,6 @@ const EditUpdateNote = ({
     setIsLoading(true);
 
     const response = await dispatch(updateNote({
-      // lan: language,
       id: categoryId,
       ref: categoryId,
       lan: language,
@@ -958,10 +891,7 @@ const EditUpdateNote = ({
       },
 
       translate: configuration?.translate,
-      // category: {
-      //   ref: categoryId,
-      //   name: configuration?.category?.name,
-      // },
+
       category: configuration?.category,
       info: {
         fire: configuration?.info?.fire,
@@ -1007,7 +937,6 @@ const EditUpdateNote = ({
     localStorage.setItem("language", language);
     i18n.changeLanguage(language);
 
-    console.log('language', language);
     switch (language) {
       case 'zh':
         setLanguage('chinese');
@@ -1043,7 +972,6 @@ const EditUpdateNote = ({
   const [isLoadingTranslate, setIsLoadingTranslate] = useState(false);
 
   const handleTranslate = async () => {
-    console.log('translate');
     try {
       setIsLoadingTranslate(true);
 
@@ -1052,15 +980,12 @@ const EditUpdateNote = ({
       const response = await dispatch(translateNote({
         lan: language,
         id: note?.id,
-        // category: configuration?.category,
-        // ...configuration,
       }));
-      console.log('response translate', response);
 
       setIsLoadingTranslate(false);
 
     } catch (error) {
-      console.log('error translate', error);
+      console.error('error translate', error);
       setIsLoadingTranslate(false);
     }
   }
@@ -1213,7 +1138,6 @@ const EditUpdateNote = ({
                 Idioma
               </label>
               <select
-                // value={localStorage.getItem("language")?.toLowerCase() || "español"}
                 value={language || "spanish"}
                 onChange={(e) => handleLanguage(e.target.value)}
               >
@@ -1234,7 +1158,6 @@ const EditUpdateNote = ({
               <input
                 type="text"
                 value={configuration?.category}
-                // onChange={(e) => setConfiguration({ ...configuration, category: { ...configuration.category, name: e.target.value } })}
                 onChange={(e) => setConfiguration({ ...configuration, category: e.target.value })}
               />
             </div>
@@ -1247,10 +1170,6 @@ const EditUpdateNote = ({
             setConfiguration={(value) => {
               setConfiguration((prev) => ({ ...prev, description: value }));
             }}
-          // handleConfigurationChange={handleConfigurationChange}
-          // message={forToMessage.message}
-          // setMessage={setForToMessage}
-          // autoResize={true}
           />
 
           <div className={styles.grid2}>

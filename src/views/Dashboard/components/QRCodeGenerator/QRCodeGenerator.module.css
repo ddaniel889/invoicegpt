@@ -113,12 +113,9 @@
 }
 
 .savedConfigsList {
-  
-  /* display: flex; */
   display: grid;
   display: none;
   grid-template-columns: 1fr 1fr;
-  /* flex-wrap: wrap; */
   gap: 14px;
   margin-top: 10px;
   overflow-y: scroll;
