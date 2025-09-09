@@ -9,7 +9,11 @@
   align-items: flex-start;
   gap: 10px;
   align-self: stretch;
-  border-bottom: 1px solid var(--db-background);
+  border-bottom: 1px solid var(--ed-background);
+
+  &:last-child {
+    border-bottom: none;
+  }
   input {
     border: none;
     outline: none;

@@ -301,14 +301,7 @@ const ScrapingRightPanel = ({
 
 
   const [scrapActions, setScrapActions] = useState([
-    // {
-    //   id: 1,
-    //   icon: <IconWorld />,
-    //   name: 'Fuente',
-    //   variable: 0,
-    //   time: 'Hace 1 min',
-    //   data: ['hello world']
-    // }
+
   ])
 
   const [filteredScrapActions, setFilteredScrapActions] = useState(scrapActions)

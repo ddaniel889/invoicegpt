@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ActionsPanel.module.css";
 import { useNavigate, useParams } from "react-router-dom";
-import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../utils/pdfUtils";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+
 import KIcon from "../../assets/KIcon.svg";
 import { ReactComponent as SendMail } from "../../assets/SendEmailIcon.svg";
 import { ReactComponent as MoveToFolder } from "../../assets/MoveToFolder.svg";
@@ -10,15 +12,17 @@ import { ReactComponent as AddNoteGray } from "../../assets/addNote.svg";
 import { ReactComponent as DownloadIconUpdated } from "../../assets/downloadIconUpdated.svg";
 import { ReactComponent as DoubleIcon } from "../../assets/doubleIcon.svg";
 import { ReactComponent as ShareDiagonalIcon } from "../../assets/ShareIcon.svg";
-import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
-import AutomateDataComponent from "../Automate/utils/automatesJson";
+
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+
+import AutomateDataComponent from "../Automate/utils/automatesJson";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
 import {
   deleteObject,
 } from "../../../../actions/scaleway";
+import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../utils/pdfUtils";
 import { setUserFiles } from "../../../../slices/scalewaySlices";
 import { selectDocument } from "../../../../slices/userSlices";
 

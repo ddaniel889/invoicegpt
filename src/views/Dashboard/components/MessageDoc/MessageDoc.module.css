@@ -3,7 +3,6 @@
   background: white;
   border-radius: 6px;
   box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.15);
-  /* border: 1px solid #f8f8f8; */
   display: flex;
   flex-direction: column;
   z-index: 9999;
@@ -124,7 +123,6 @@
   transform: scale(0.95);
 }
 
-/* Editor Toolbar */
 .editorToolbar {
   background: var(--f5-background);
   display: flex;
@@ -201,7 +199,6 @@
   box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
 }
 
-/* Color Picker */
 .colorPicker {
   position: absolute;
   top: 80px;
@@ -231,7 +228,6 @@
   border-color: #007bff;
 }
 
-/* Emoji Picker */
 .emojiPicker {
   position: absolute;
   top: 80px;
@@ -242,7 +238,6 @@
   padding: 8px;
   display: flex;
   flex-wrap: wrap;
-  /* grid-template-columns: repeat(10, 1fr); */
   gap: 4px;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -268,7 +263,6 @@
   border-color: #dee2e6;
 }
 
-/* Dialogs */
 .dialogOverlay {
   position: fixed;
   top: 0;
@@ -348,12 +342,10 @@
   flex: 1;
   overflow: hidden;
   position: relative;
-  /* background: #f8f9fa; */
   background: var(--f5-background);
   user-select: text;
 }
 
-/* Editor */
 .editor {
   width: calc(100% - 20px);
   height: 100%;
@@ -372,9 +364,6 @@
   }
 }
 
-/* .editor:focus {
-  background: #fff;
-} */
 
 .editor h1,
 .editor h2,
@@ -492,9 +481,7 @@
   width: 100%;
   height: 100%;
   overflow: auto;
-  /* padding: 20px; */
   background: white;
-  /* border-radius: 0 0 12px 12px; */
 }
 
 .fullscreen .htmlContent {
@@ -511,7 +498,6 @@
   font-size: 16px;
 }
 
-/* Resize handles */
 .resizeHandle {
   position: absolute;
   background: transparent;
@@ -649,7 +635,6 @@
   border-radius: 2px;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .messageDocContainer {
     width: calc(100vw - 20px) !important;
@@ -768,7 +753,6 @@
   background: #a8a8a8;
 }
 
-/* Estilos para secciones seleccionadas */
 .editor section {
   position: relative;
   cursor: pointer;
@@ -829,7 +813,6 @@
   animation: sectionClick 0.3s ease-out;
 }
 
-/* Estilos para el indicador de sección seleccionada */
 .sectionIndicator {
   background: var(--f5-background);
   color: var(--1e293b-color);
@@ -837,7 +820,6 @@
   font-size: 12px;
   font-weight: 500;
   z-index: 9;
-  /* box-shadow: 0 6px 20px rgba(22, 192, 152, 0.4); */
   opacity: 0;
   transition: all 0.3s ease;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -848,7 +830,6 @@
 
 .sectionIndicator.show {
   opacity: 1;
-  /* transform: translateY(-50%) scale(1); */
 }
 
 .sectionInfo {
@@ -895,7 +876,6 @@
   transform: scale(0.95);
 }
 
-/* Estilos para el tooltip de sección */
 .sectionTooltip {
   position: absolute;
   background: rgba(0, 0, 0, 0.8);
@@ -914,7 +894,6 @@
   opacity: 1;
 }
 
-/* Mejoras en la interactividad de las secciones */
 .editor section {
   user-select: text;
 }
@@ -928,17 +907,11 @@
   padding: 0px;
 }
 
-/* Estilos para secciones anidadas */
-/* .editor section section {
-  margin-left: 16px;
-  border-left-width: 2px;
-} */
 
 .editor section section.selected {
   border-left-color: var(--_10a37f-background);
 }
 
-/* Estilos para diferentes tipos de contenido */
 .editor section h1,
 .editor section h2,
 .editor section h3,
@@ -977,7 +950,6 @@
   font-weight: bold;
 }
 
-/* Estilos para el modo de edición */
 .editor.editing section {
   cursor: text;
 }
@@ -990,7 +962,6 @@
   background-color: rgba(22, 192, 152, 0.05);
 }
 
-/* Estilos para el modo de visualización */
 .editor.viewing section {
   cursor: pointer;
 }
@@ -1003,21 +974,18 @@
   background-color: rgba(22, 192, 152, 0.15);
 }
 
-/* Animaciones adicionales */
 .editor section {
   transform: translateX(0);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .editor section.selected {
-  /* transform: translateX(4px); */
 }
 
 .editor section:hover {
   transform: translateX(2px);
 }
 
-/* Estilos para el estado de carga */
 .editor section.loading {
   opacity: 0.7;
   pointer-events: none;
@@ -1047,7 +1015,6 @@
   }
 }
 
-/* Estilos para el modo oscuro */
 @media (prefers-color-scheme: dark) {
   .editor section {
     border-left-color: rgba(22, 192, 152, 0.2);
@@ -1066,7 +1033,6 @@
   }
 }
 
-/* Estilos responsivos */
 @media (max-width: 768px) {
   .editor section {
     padding-left: 4px;
@@ -1084,7 +1050,6 @@
   }
 }
 
-/* Estilos para el modo de impresión */
 @media print {
   .editor section {
     border-left: none;

@@ -132,9 +132,7 @@
 
 .hourContainer {
 	position: absolute;
-	/* top: -9px; */
 	right: 10px;
-	/* background: var(--f5-background); */
 	width: calc(100% - 10px);
 	padding-right: 5px;
 	z-index: 110000;

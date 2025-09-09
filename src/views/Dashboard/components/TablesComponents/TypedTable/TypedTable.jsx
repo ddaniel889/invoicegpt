@@ -30,7 +30,6 @@ export default function TypedTable ({
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
   
-  // Estados para drag and drop de Excel
   const [isDragOver, setIsDragOver] = useState(false);
   const [isProcessingExcel, setIsProcessingExcel] = useState(false);
   const [excelFile, setExcelFile] = useState(null);
@@ -39,7 +38,6 @@ export default function TypedTable ({
   const dropZoneRef = useRef(null);
 
 
-  // Manejadores de drag and drop
   const handleDragEnter = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -167,7 +165,6 @@ export default function TypedTable ({
         <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
       </div>
 
-      {/* Excel Drop Zone */}
       <ExcelDropZone
         isVisible={isDragOver}
         onDragEnter={handleDragEnter}
@@ -178,7 +175,6 @@ export default function TypedTable ({
         t={t}
       />
 
-      {/* Excel Processor */}
       {excelFile && (
         <ExcelProcessor
           file={excelFile}

@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/sortable";
 import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
-import { createTable, createTableData, createTableWithInitialData, getTableData, getTables, getTablesWithCounts, getVariable, refreshTableInfo, updateAccount } from "../../../../actions/user";
+import { createTable, createTableData, createTableWithInitialData, getTableData, getTables, getTablesWithCounts, getVariable, refreshTableInfo } from "../../../../actions/user";
 import Button from "../Button/Button";
 import { useParams } from "react-router-dom";
 

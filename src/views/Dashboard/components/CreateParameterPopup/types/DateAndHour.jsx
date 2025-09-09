@@ -45,22 +45,18 @@ const DateAndHour = ({
   const [calendarYear, setCalendarYear] = useState(currentYear);
   const [calendarMonth, setCalendarMonth] = useState(currentMonth);
 
-  // Estados para las fechas
   const [startDate, setStartDate] = useState(parameterData?.date || "");
   const [endDate, setEndDate] = useState(parameterData?.to || "");
   const [fromDate, setFromDate] = useState(parameterData?.from || "");
   
-  // Estados para mostrar/ocultar calendarios
   const [showDateCalendar, setShowDateCalendar] = useState(false);
   const [showFromCalendar, setShowFromCalendar] = useState(false);
   const [showToCalendar, setShowToCalendar] = useState(false);
   
-  // Estados para las fechas seleccionadas
   const [selectedDateDay, setSelectedDateDay] = useState(null);
   const [selectedFromDay, setSelectedFromDay] = useState(null);
   const [selectedToDay, setSelectedToDay] = useState(null);
 
-  // Funciones para abrir calendarios
   const handleOpenDateCalendar = () => {
     setCalendarYear(currentYear);
     setCalendarMonth(currentMonth);
@@ -85,7 +81,6 @@ const DateAndHour = ({
     setShowFromCalendar(false);
   };
 
-  // Funciones para manejar selección de fechas
   const handleDateSelect = (date) => {
     const formattedDate = `${date.day}/${date.month}/${date.year}`;
     setStartDate(formattedDate);
@@ -107,7 +102,6 @@ const DateAndHour = ({
     setShowToCalendar(false);
   };
 
-  // Efectos para manejar las fechas seleccionadas
   useEffect(() => {
     if (selectedDateDay && selectedDateDay.month === 'current') {
       handleDateSelect(selectedDateDay);
@@ -129,7 +123,6 @@ const DateAndHour = ({
     }
   }, [selectedToDay]);
 
-  // Función para formatear la fecha mostrada
   const formatDisplayDate = (dateString) => {
     if (!dateString) return "";
     return dateString;
@@ -171,7 +164,6 @@ const DateAndHour = ({
                   selectedDay={selectedDateDay}
                   setSelectedDay={setSelectedDateDay}
                   onClose={() =>{
-                    console.log('cerrando')
                     setShowDateCalendar(false)
                   }}
                   currentYear={calendarYear}

@@ -48,7 +48,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				: await getImageState(userId, agentId, chatId);
 
 		if (!targetImageId && type !== "image" && type !== "image-generate") {
-			// TODO: Modificar por image-generate en vez de image
 			throw new Error(
 				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
 			);
@@ -110,7 +109,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "image-save":
 					{
-						// Guardar imagen en S3
 						const imageUrl = await saveToS3(
 							s3,
 							conf,
@@ -127,7 +125,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			switch (type) {
 				case "image":
-				case "image-generate": // Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
+				case "image-generate": 
 				{
 					return await generateNewImage({
 						token,
@@ -136,10 +134,8 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					});
 				}
 
-				// biome-ignore lint/suspicious/noDuplicateCase: <explanation>
 				case "image-generate":
 					{
-						// Generar nueva imagen con gpt-image-1 de Replicate
 						console.log("Generando imagen con prompt:", prompt);
 						const imageData = await getImageFromGPTImage1(token, prompt);
 
@@ -189,8 +185,7 @@ const generateNewImage = async ({ token, prompt, sendNewImage }) => {
 			},
 		);
 
-		const imageUrl = response.data.data[0].url;
-		//const imageId = `img_${uuidv4()}`;
+		const imageUrl = response.data.data[0].url;	
 
 		const imageData = await fetchImageAsBase64(imageUrl);
 
@@ -227,7 +222,6 @@ const analyzeImage = async ({ token, image, prompt }) => {
 							{
 								type: "image_url",
 								image_url: {
-									//url: `data:image/jpeg;base64,${image}`,
 									url: image,
 								},
 							},
@@ -295,7 +289,6 @@ const getImageImproveContext = async ({ token, image }) => {
 							{
 								type: "image_url",
 								image_url: {
-									//url: `data:image/jpeg;base64,${imageBase64}`,
 									url: image,
 								},
 							},
@@ -319,7 +312,6 @@ const getImageImproveContext = async ({ token, image }) => {
 			parsedResponse = JSON.parse(aiResponse);
 		} catch (parseError) {
 			console.error("Error parsing AI response:", parseError);
-			// Fallback si la IA no devuelve JSON válido
 			parsedResponse = {
 				context: [],
 			};
@@ -337,7 +329,6 @@ const getImageImproveContext = async ({ token, image }) => {
 	} catch (error) {
 		console.error("Error en análisis de imagen:", error);
 
-		// Fallback en caso de error
 		return {
 			context: [],
 		};
@@ -441,7 +432,6 @@ const editImage = async ({ token, image, mask, prompt }) => {
 			},
 		);
 
-		// return response.data.data[0].b64_json;
 		return response.data.data[0].url;
 	} catch (error) {
 		console.error("Error editing image:", error);
@@ -484,8 +474,6 @@ const getImageVariation = async ({ token, image }) => {
 		console.log("Variation creation response:", response.data);
 		return response.data.data[0].url;
 
-		// const maskBase64 = response.data.data[0].b64_json;
-		// return maskBase64;
 	} catch (error) {
 		console.error("Error creando variation:", error);
 		throw error;
@@ -534,21 +522,18 @@ const removeBackgroundBase64 = async (base64Image) => {
 	return Buffer.from(response.data, "binary").toString("base64");
 };
 
-// TODO: Funciones Utiles, se recomienda mover esto
 
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
 		const db = await connectDB(dbName);
 
-		// Crear ID único para la imagen
-		// aqui tambien podemos usar uuid
 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
 		const doc = {
 			_id: imageId,
 			type: IMAGE_DOC_TYPE,
-			data: imageData, // Imagen en base64
+			data: imageData, 
 			metadata: {
 				...metadata,
 				createdAt: new Date().toISOString(),
@@ -577,7 +562,7 @@ async function getImage(userId, imageId) {
 		return await db.get(imageId);
 	} catch (error) {
 		if (error.statusCode === 404) {
-			return null; // Imagen no encontrada
+			return null; 
 		}
 		throw error;
 	}
@@ -588,10 +573,8 @@ async function updateImageMetadata(userId, imageId, updates) {
 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
 		const db = await connectDB(dbName);
 
-		// Obtener el documento actual
 		const doc = await db.get(imageId);
 
-		// Actualizar metadatos
 		const updatedDoc = {
 			...doc,
 			metadata: {
@@ -602,7 +585,6 @@ async function updateImageMetadata(userId, imageId, updates) {
 			_rev: doc._rev,
 		};
 
-		// Guardar cambios
 		const response = await db.insert(updatedDoc);
 		return {
 			success: true,
@@ -641,7 +623,6 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 
 		console.log("conectando con base de datos:", dbName);
 
-		// Intentar obtener el documento existente
 		let doc;
 		try {
 			console.log("obteniendo documento existente");
@@ -650,7 +631,6 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 			console.log("documento no encontrado", err);
 			if (err.statusCode === 404) {
 				console.log("creando nuevo documento");
-				// Crear un nuevo documento si no existe
 				doc = {
 					_id: IMAGE_STATE_DOC_ID,
 					[agentId]: {
@@ -662,12 +642,9 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 			}
 		}
 
-		// Actualizar o crear la entrada para este agente y chat
 		if (!doc[agentId]) doc[agentId] = {};
 		doc[agentId][chatId] = imageId;
 
-		// Guardar los cambios
-		//await db.put(doc);
 		const response = await db.insert(doc);
 		console.log("documento guardado", response);
 		return true;
@@ -729,7 +706,6 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 		img: imageUrl,
 	});
 
-	// Asegurarse de que la imagen es una URL o un data URL
 	if (!imageUrl.startsWith("data:image")) {
 		imageUrl = `data:image/png;base64,${imageUrl}`;
 	}
@@ -739,13 +715,12 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 		auth: replicate_token,
 	});
 	try {
-		// const output = await replicate.run("cjwbw/grounded-sam:latest", {
 		const output = await replicate.run(
 			"schananas/grounded_sam:ee871c19efb1941f55f66a3d7d960428c8a5afcb77449547fe8e5a3ab9ebc21c",
 			{
 				input: {
 					image: imageUrl,
-					mask_prompt: prompt, // ejemplo: "hair", "clothing", "face"
+					mask_prompt: prompt, 
 				},
 			},
 		);
@@ -759,7 +734,6 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 
 		const imageMaskBase64 = await convertMaskToPNGBase64(output[2].url());
 
-		// El output normalmente devuelve una URL con la máscara generada
 		return imageMaskBase64;
 	} catch (error) {
 		console.error("Error obteniendo máscara con Replicate:", error);
@@ -768,13 +742,11 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 };
 
 async function convertMaskToPNGBase64(inputUrl) {
-  // Descargar imagen
   const response = await axios.get(inputUrl, { responseType: "arraybuffer" });
   const inputBuffer = Buffer.from(response.data, "binary");
 
-  // Procesar con Sharp
   const outputBuffer = await sharp(inputBuffer)
-    .ensureAlpha() // Asegura canal alpha
+    .ensureAlpha() 
     .raw()
     .toBuffer({ resolveWithObject: true })
     .then(({ data, info }) => {
@@ -782,11 +754,11 @@ async function convertMaskToPNGBase64(inputUrl) {
       const rgba = Buffer.alloc(width * height * 4);
 
       for (let i = 0; i < width * height; i++) {
-        const lum = data[i]; // gris del JPG
-        rgba[i * 4 + 0] = 0; // R
-        rgba[i * 4 + 1] = 0; // G
-        rgba[i * 4 + 2] = 0; // B
-        rgba[i * 4 + 3] = 255 - lum; // Alpha: blanco → 0, negro → 255
+        const lum = data[i]; 
+        rgba[i * 4 + 0] = 0; 
+        rgba[i * 4 + 1] = 0; 
+        rgba[i * 4 + 2] = 0; 
+        rgba[i * 4 + 3] = 255 - lum; 
       }
 
       return sharp(rgba, { raw: { width, height, channels: 4 } }).png().toBuffer();

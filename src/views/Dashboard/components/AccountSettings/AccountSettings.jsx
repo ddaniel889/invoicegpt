@@ -137,18 +137,10 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
   const handleSaveUpgrade = async () => {
     const userDataToSave = {
       id: user.id,
-      // payMethod: {
-      //   paymentMethod: selectedCurrentPaymentMethond,
-      //   cardNumber: cardNumber,
-      //   expirationDate: expirationDate,
-      //   securityCode: securityCode,
-      // },
       billingDetails: billingDetails,
     };
 
-    console.log('userDataToSave',userDataToSave)
     dispatch(updateAccount({ data: userDataToSave }));
-
   };
 
   useEffect(() => {

@@ -3,12 +3,6 @@ import React, { useState, useEffect, useContext, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
 import { t } from 'i18next'
-import { IoClose } from 'react-icons/io5'
-import { PlusIcon } from 'lucide-react'
-import { v4 } from 'uuid'
-
-import { DndProvider } from 'react-dnd'
-import { HTML5Backend } from 'react-dnd-html5-backend'
 
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6'
 
@@ -17,8 +11,6 @@ import styles from './index.module.css'
 import { Menu, CalendarCreation, MiniCalendar } from './event'
 
 import { CalendarContext } from '../CalendarContext'
-import { InputCalendar } from './components/InputCalendar.jsx'
-import CalendarEventJoin from './components/CalendarEventJoin.jsx'
 import CustomToast from './components/CustomToast.jsx'
 import WatchCalendar from './components/WatchCalendar/WatchCalendar.jsx'
 import AcceptEvent from './components/AcceptEvent.jsx'
@@ -28,30 +20,23 @@ import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarDay from './Calendars/CalendarDay.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
 import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
-import { setModal } from '@src/slices/calendarSlices'
 
 
-import { setNotification } from "@src/slices/notificationsSlices";
 
 const Calendar = () => {
 	const navigate = useNavigate()
 	const dispatch = useDispatch()
 	const { tag } = useParams()
-	console.log('tag', tag)
 
 	const inputRef = useRef(null)
 	const calendarRef = useRef(null)
 	const tableCalendarRef = useRef(null)
-	const kanbanInputRef = useRef()
 
 
 	const { user } = useSelector((state) => state.user)
 	const { modal, selectedCalendar, selectedCalendarData } = useSelector((state) => state.calendar)
 
-	const { kanbans, kanban } = useSelector((state) => state.kanban)
 	const [showMiniCalendar, setShowMiniCalendar] = useState(false)
-	const [createNewKanban, setCreateNewKanban] = useState(false)
-	const [kanbanTitle, setKanbanTitle] = useState('')
 
 	const {
 		selectedDate,
@@ -116,21 +101,9 @@ const Calendar = () => {
 		}
 	}
 
-	const handleModalClickOutside = (event) => {
-		if (event.target === event.currentTarget) {
-			dispatch(setModal(null))
-		}
-	}
 
 
-	const handleCalendarCreation = () => {
-		dispatch(
-			setModal({
-				component: <CalendarCreation />,
-				option: { close: true },
-			})
-		)
-	}
+
 
 
 
@@ -138,9 +111,6 @@ const Calendar = () => {
 		setIsShowExpand(!isShowExpand)
 	}
 
-	const handleKanban = () => {
-		navigate(`/admin/calendar/kanban`)
-	}
 
 	const transformDateString = (dateString) => {
 		const [month, , year] = dateString.split(' ')
@@ -174,15 +144,6 @@ const Calendar = () => {
 	}
 
 
-
-	const handleFocus = () => {
-		setIsFocused(true)
-	}
-
-	const handleBlur = () => {
-		setStateNewKanban((prev) => ({ ...prev, title: '' }))
-		setIsFocused(false)
-	}
 
 
 
@@ -239,29 +200,6 @@ const Calendar = () => {
 
 
 
-	const [timezonePosition, setTimezonePosition] = useState({ top: 0, left: 0 })
-
-
-	const handleNotification = (type) => {
-		if (type === 'push') {
-	
-			dispatch(sendNotification())
-		} else if (type === 'pay5') {
-			dispatch(sendNotification())
-		} else if (type === 'pay10') {
-			dispatch(sendNotification())
-		} else if (type === 'normal') {
-			dispatch(sendNotification())
-		}
-
-
-		dispatch(setNotification({
-			id: 'is-loading',
-			type: 'folder',
-			text: 'notification #1'
-		  }));
-	}
-
 	if (
 		!calendar &&
 		!selectedCalendar &&
@@ -271,28 +209,8 @@ const Calendar = () => {
 	}
 	return (
 		<div className={styles.container}>
-			{modal && (
-				<div className={styles.modal} onClick={handleModalClickOutside}>
-					<div className={styles.modalContent}>
-						{typeof modal === "object" ? modal.component : modal}
-					</div>
-				</div>
-			)}
-
-			<div>
-				<button onClick={() => handleNotification('push')}>
-					Push Not.
-				</button>
-				<button onClick={() => handleNotification('pay5')}>
-					Not. 5$
-				</button>
-				<button onClick={() => handleNotification('pay10')}>
-					Not. 10$
-				</button>
-				<button onClick={() => handleNotification('normal')}>
-					Not. Normal
-				</button>
-			</div>
+	
+			
 			<div className={styles.app}>
 				<CustomToast />
 				<div className={styles.calendarContainer}>
@@ -530,7 +448,6 @@ const Calendar = () => {
 					</div>
 
 					<Menu
-						handleCalendarCreation={handleCalendarCreation}
 						setCalendar={setCalendar}
 					/>
 				</div>

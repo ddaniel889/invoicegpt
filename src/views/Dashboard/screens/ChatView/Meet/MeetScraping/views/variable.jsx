@@ -40,6 +40,7 @@ const ValueView = ({
     return tableName.includes(searchTerm) || tableDescription.includes(searchTerm);
   });
 
+
   const filteredVariables = currentVariables?.filter(variable => {
     if (!searchFilter.trim()) return true;
     
@@ -50,9 +51,14 @@ const ValueView = ({
     return variableName.includes(searchTerm) || variableDescription.includes(searchTerm);
   }) || [];
   
-  console.log('mainTables', mainTables);
-  console.log('currentVariables', currentVariables);
 
+    const {tables} = useSelector((state) => state.user);
+
+    const filteredTables = tables.filter(table => 
+        table.name.toLowerCase().includes(searchFilter.toLowerCase())
+    );
+
+  
 
     const typeIcons = {
         contacts: <ContactIconColor />,
@@ -186,10 +192,12 @@ const ValueView = ({
                     ) : (
                         <div className={styles.noVariables}>
                             <p>
+
                                 {searchFilter.trim() 
                                     ? 'No se encontraron variables que coincidan con la búsqueda' 
                                     : 'No hay variables disponibles para esta tabla'
                                 }
+
                             </p>
                         </div>
                     )}

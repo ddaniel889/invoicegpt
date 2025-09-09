@@ -4,14 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import * as XLSX from "xlsx";
-// import circuit from "./assets/circuit.svg";
-// import openEmail from "./assets/openEmail.svg";
 import { ReactComponent as IconProfilePlus } from "./assets/profilePlus.svg";
 import { ReactComponent as IconProfiles } from "./assets/profiles.svg";
 import { ReactComponent as IconAnalytics } from "./assets/analyticsIcon.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-// import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import Button from "./components/Button/Button";
 import KIcon from "./assets/KIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
@@ -38,7 +35,7 @@ import {
   getAllAccounts,
   getBackup,
   getImageAccunt,
-  updateAccount,
+  // updateAccount,
   updateAcount,
   uploadBackup,
   processBackupImport,
@@ -253,7 +250,6 @@ const AccountsDashboard = () => {
     },
     {
       icon: <IconAnalytics />,
-      // icon: analyticsIcon,
       title: t("eurGenerated"),
       change: "16%",
       isPositive: true,
@@ -539,7 +535,6 @@ const AccountsDashboard = () => {
       </td>
       <td className={styles.paymentMethodCell}>
         {(() => {
-          // Verificar que payMethod sea un array antes de usar métodos de array
           if (!Array.isArray(row?.payMethod) || row.payMethod.length === 0) {
             return null;
           }
@@ -785,7 +780,6 @@ const AccountsDashboard = () => {
                 className={styles.iconWrapper}
               >
                 {stat.icon}
-                {/* <img src={stat.icon} alt={stat.title} /> */}
               </div>
               {stat.multiple ? (
                 stat.multiple.map((item, index) => (

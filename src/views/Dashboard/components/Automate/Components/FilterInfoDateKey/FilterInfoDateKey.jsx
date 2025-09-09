@@ -268,7 +268,6 @@ const FilterInfoDateKeyComponent = ({
     }
   }, [configuration.bodyArrayKeyWords]);
 
-  console.log('configuration.selectedTable',configuration.selectedTable)
   return (
     <CustomAutomationsWrapper
       Icon={<SearchWhite />}
@@ -372,7 +371,6 @@ const FilterInfoDateKeyComponent = ({
                     userSelect: "none",
                   }}
                   setSelectedOption={(selected) => {
-                    // setAplicationOffsetTime(selected);
                     handleConfigurationChange("category", selected);
                   }}
                   formAutomateContainerRef={formAutomateContainerRef}

@@ -22,6 +22,7 @@ const connectDB = async (tableName) => {
   }
 };
 
+
 const flattenTextNodes = (obj) => {
   if (typeof obj !== 'object' || obj === null) return obj;
 

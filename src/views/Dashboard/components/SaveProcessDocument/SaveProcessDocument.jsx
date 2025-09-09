@@ -17,8 +17,6 @@ import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
 import InputComponent from "../InputComponent/InputComponent";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";
-// import CustomDropdown from "../CustomDropdown/CustomDropdown";
-// import Button from "../Button/Button";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";

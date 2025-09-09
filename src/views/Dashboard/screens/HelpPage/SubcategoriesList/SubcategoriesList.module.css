@@ -1,9 +1,8 @@
-/* components/SubcategoriesList/SubcategoriesList.module.css */
 .subcategoriesContainer {
   width: 30%;
-  max-width: 300px;
+  max-width: 200px;
   background-color: transparent;
-  padding: 20px;
+  padding: 0px;
   display: flex;
   flex-direction: column;
   border-radius: 10px;
@@ -12,7 +11,7 @@
   top: 55px;
 }
 .title{
-  background-color: #ECECEC;;
+  background-color: var(--ed-background);;
   padding: 10px;
   border-radius: 10px;
   margin: 0 0 5px 0;
@@ -23,7 +22,6 @@
 
 .subcategoriesList {
   padding-left: 22px;
-  /* transform: scale(0.9); */
   width: 100%;
   transform-origin: top left;
   box-sizing: border-box;
@@ -43,9 +41,9 @@
 }
 
 .subcategoryItem {
-  /* margin: 5px; */
+  font-size: 12px;
   text-align: left;
-  padding: 10px 5px;
+  padding: 8px 4px;
   cursor: pointer;
   background-color: transparent;
   transition: background-color 0.2s;
@@ -55,7 +53,7 @@
   box-sizing: border-box;
 }
 .subcategoryItem:hover {
-  background-color: #ECECEC;
+  background-color: var(--ed-background);
 }
 .activeSubcategory {
   background-color: #f0f8f5;
@@ -64,8 +62,8 @@
   
 }
 .active {
-  background-color: #ECECEC;
-  padding-left: 15px;
+  background-color: var(--ed-background);
+  padding-left: 10px;
 }
 @media screen and (max-width: 768px) {
   .subcategoriesContainer button, .subcategoriesContainer span {
@@ -78,7 +76,6 @@
     }
   
 }
-/* Barra lateral con indicador que sigue el ítem */
 
 .trackContainer {
   position: relative;
@@ -117,4 +114,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: 0px;
+  padding-left: 6px;
 }

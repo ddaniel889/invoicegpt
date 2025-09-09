@@ -6,7 +6,7 @@ import starIcon from "../../assets/starGroup.svg";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import styles from "./NavHeader.module.css";
-import StartIcon from "./StartIcon"; // Ruta correcta al nuevo componente
+import StartIcon from "./StartIcon"; 
 
 
 const NavHeader = ({logo, primaryColor}) => {
@@ -53,17 +53,12 @@ const NavHeader = ({logo, primaryColor}) => {
   const [idVariant, setIdVariant] = useState(() => {
     return localStorage.getItem("translationId") || "Factura";
   });
-  // const [primaryColor, setPrimaryColor] = useState(() => {
-  //   return localStorage.getItem("primaryColor") || "#4DA387";
-  // });
   
   useEffect(() => {
     const translationId = localStorage.getItem("translationId");
-    // const primaryColor = localStorage.getItem("primaryColor");
     if (translationId !== idVariant) {
       if(translationId){
         setIdVariant(translationId);
-        // setPrimaryColor(primaryColor);
       }
     }
   }, [ localStorage.getItem("translationId")]);
@@ -104,7 +99,7 @@ function darken(color, factor) {
               primaryColor
                 ? {
                     '--primary-color-start': primaryColor,
-                    '--primary-color-end': primaryColor, // opcional: color más oscuro para el final
+                    '--primary-color-end': primaryColor, 
                   }
                 : {}
             }
@@ -117,7 +112,7 @@ function darken(color, factor) {
               primaryColor
                 ? {
                     '--gpt-color-start': primaryColor,
-                    '--gpt-color-end': primaryColor, // más oscuro para contraste
+                    '--gpt-color-end': primaryColor, 
                   }
                 : {}
             }
@@ -129,10 +124,7 @@ function darken(color, factor) {
      <div className={`${styles.iconfloat} ${styles.starIconR}`}>
         <StartIcon primaryColor={primaryColor} />
       </div>
-      {/* <img
-        src={starIcon}
-        className={`${styles.iconfloat} ${styles.starIconR} `}
-      /> */}
+
       <div
         style={{
           display: "flex",

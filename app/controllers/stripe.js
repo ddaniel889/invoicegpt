@@ -8,10 +8,8 @@ const puppeteer = require('puppeteer');
 // const stripe = require("stripe")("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");
 const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
 
-// Función de utilidad para buscar o crear clientes de Stripe de manera consistente
 const findOrCreateStripeCustomer = async (email, metadata = {}) => {
   try {
-    // Primero intentar buscar con stripe.customers.search (más preciso)
     const searchResult = await stripe.customers.search({
       query: `email:'${email}'`,
     });
@@ -21,7 +19,6 @@ const findOrCreateStripeCustomer = async (email, metadata = {}) => {
       return searchResult.data[0];
     }
 
-    // Si no se encuentra con search, usar list como respaldo
     const listResult = await stripe.customers.list({
       email: email,
       limit: 1
@@ -32,7 +29,6 @@ const findOrCreateStripeCustomer = async (email, metadata = {}) => {
       return listResult.data[0];
     }
 
-    // Si no existe, crear uno nuevo
     console.log(`➕ [STRIPE] Cliente no encontrado, creando nuevo cliente para: ${email}`);
     const newCustomer = await stripe.customers.create({
       email: email,
@@ -117,7 +113,6 @@ const createSetupIntentController = async (req, res) => {
           console.log(`🔍 [STRIPE] Buscando cliente en Stripe para: ${account.email}`);
           customer = await findOrCreateStripeCustomer(account.email, { accountId: account._id.split('_').pop() });
 
-          // Verificar metadatos del cliente para evitar cobros duplicados
           try {
             console.log(`🔍 [STRIPE] Obteniendo detalles del cliente...`);
             const customerDetails = await stripe.customers.retrieve(customer.id);
@@ -140,7 +135,6 @@ const createSetupIntentController = async (req, res) => {
             }
           } catch (retrieveError) {
             console.log(`⚠️  [STRIPE] Error al obtener detalles del cliente: ${retrieveError.message}`);
-            // Si hay error al obtener detalles, continuar con el proceso
           }
 
         } catch (err) {
@@ -230,7 +224,6 @@ const createSetupIntentController = async (req, res) => {
           console.log(`💾 [STRIPE] Actualizando cuenta en la base de datos...`);
           account.lastPayment = new Date().toISOString();
           account.typePlan = "plus";
-          // account.tokenMonth = 0;         
 
           if (paymentMethod) {
             account.statusLastInvoice = paymentIntent.status;
@@ -357,16 +350,15 @@ const createInvoice = async (account, status, paymentMethod) => {
 const generateInvoicePDF = async (invoice, account) => {
   const path = require('path');
 
-  // Determinar qué plantilla usar según el status
-  let templateName = 'bill.html'; // Plantilla por defecto
+  let templateName = 'bill.html';
   if (invoice.status === 'failed') {
     templateName = 'impago.html';
   }
 
   const templatePath = path.join(
-    __dirname,           // → ...\app\controllers
-    '..',                // → sube a ...\app
-    'services',          // → entra a ...\app\services
+    __dirname,
+    '..',
+    'services',
     'translations',
     account.language || 'Español',
     templateName
@@ -414,17 +406,14 @@ const attachCustomPaymentMethodController = async (req, res) => {
         .send({ success: false, message: "User not found." });
     }
 
-    // Buscar o crear cliente de Stripe de manera consistente
     let stripeCustomerId = account.stripeCustomerId;
     
     if (!stripeCustomerId) {
       const customer = await findOrCreateStripeCustomer(account.email, { userId: selectedWorkspace });
       stripeCustomerId = customer.id;
       
-      // Actualizar la cuenta con el stripeCustomerId
       account.stripeCustomerId = stripeCustomerId;
 
-      // Actualizar la base de datos con el stripeCustomerId
       let updateSuccessful = false;
       while (!updateSuccessful) {
         try {
@@ -440,7 +429,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     }
 
-    // Verificar que el método de pago no esté ya adjunto a este cliente
     try {
       const existingPaymentMethods = await stripe.paymentMethods.list({
         customer: stripeCustomerId,
@@ -462,7 +450,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
       console.log(`⚠️ [STRIPE] Error verificando métodos de pago existentes:`, error.message);
     }
 
-    // Adjuntar el método de pago al cliente
     const attachmentResponse = await stripe.paymentMethods.attach(
       payMethod.id,
       {
@@ -472,14 +459,12 @@ const attachCustomPaymentMethodController = async (req, res) => {
 
     console.log(`✅ [STRIPE] Método de pago ${payMethod.id} adjuntado al cliente ${stripeCustomerId}`);
 
-    // Actualizar el método de pago por defecto
     const updatedCustomer = await stripe.customers.update(stripeCustomerId, {
       invoice_settings: {
         default_payment_method: payMethod.id,
       },
     });
 
-    // Actualizar la base de datos con el nuevo método de pago
     await dbAccounts.insert({
       ...account,
       payMethod: [
@@ -598,7 +583,6 @@ const setDefaultPaymentMethod = async (req, res) => {
   }
 };
 
-// Función para limpiar y consolidar clientes duplicados en Stripe
 const cleanupDuplicateCustomersController = async (req, res) => {
   try {
     console.log('🧹 [STRIPE] Iniciando limpieza de clientes duplicados...');
@@ -610,7 +594,6 @@ const cleanupDuplicateCustomersController = async (req, res) => {
     let totalCustomers = 0;
     let consolidatedCustomers = 0;
     
-    // Agrupar cuentas por email
     for (const row of allAccounts.rows) {
       const account = row.doc;
       if (account.email && account.stripeCustomerId) {
@@ -629,7 +612,6 @@ const cleanupDuplicateCustomersController = async (req, res) => {
       if (accounts.length > 1) {
         console.log(`🔄 [STRIPE] Consolidando ${accounts.length} cuentas para: ${email}`);
         
-        // Ordenar por fecha de creación (más antigua primero)
         accounts.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
         
         const primaryAccount = accounts[0];
@@ -637,7 +619,6 @@ const cleanupDuplicateCustomersController = async (req, res) => {
         
         console.log(`✅ [STRIPE] Cuenta principal: ${primaryAccount._id} con cliente: ${primaryCustomerId}`);
         
-        // Consolidar métodos de pago de todas las cuentas
         const allPaymentMethods = [];
         for (const account of accounts) {
           if (account.payMethod && Array.isArray(account.payMethod)) {
@@ -645,7 +626,6 @@ const cleanupDuplicateCustomersController = async (req, res) => {
           }
         }
         
-        // Actualizar la cuenta principal con todos los métodos de pago
         if (allPaymentMethods.length > 0) {
           await dbAccounts.insert({
             ...primaryAccount,
@@ -654,7 +634,6 @@ const cleanupDuplicateCustomersController = async (req, res) => {
           console.log(`💳 [STRIPE] ${allPaymentMethods.length} métodos de pago consolidados`);
         }
         
-        // Actualizar las otras cuentas para que apunten al cliente principal
         for (let i = 1; i < accounts.length; i++) {
           const account = accounts[i];
           console.log(`🔄 [STRIPE] Actualizando cuenta ${account._id} para usar cliente principal`);

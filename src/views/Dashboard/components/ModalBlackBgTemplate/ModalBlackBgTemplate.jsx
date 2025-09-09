@@ -13,8 +13,8 @@ const ModalBlackBgTemplate = ({
   return (
     <div
       className={styles.ModalBlackBgTemplate}
-      style={{ 
-        zIndex: father == "newContact" || father == "newAsset" ? "11" : customZIndex || "9" 
+      style={{
+        zIndex: father == "newContact" || father == "newAsset" ? "11" : customZIndex || "9"
       }}
     >
       <div className={styles.bgModalBlackBgTemplate} onClick={close}></div>

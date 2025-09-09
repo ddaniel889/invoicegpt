@@ -111,11 +111,7 @@ const PanelsSection = () => {
     const { userAutomations } = useSelector((state) => state.automate);
 
 
-    // const [selectedSection, setSelectedSection] = useState(0);
-
     const [selectedSection, setSelectedSection] = useState(() => {
-        // const storedSection = localStorage.getItem('selectedSection');
-        // return storedSection ? parseInt(storedSection) : 0;
 
         let section = 0;
         if (docsTable.length > 0) {
@@ -130,8 +126,6 @@ const PanelsSection = () => {
 
         return section;
     });
-
-    console.log('selectedSection', selectedSection);
 
 
     return (

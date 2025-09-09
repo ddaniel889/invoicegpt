@@ -120,7 +120,6 @@
   }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .appIndicator {
     margin: 0 10px;

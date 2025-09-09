@@ -215,7 +215,6 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
               marginLeft={"0"}
               isChecked={parameterData?.addColor || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "addColor", newValue: value });
               }}
             />

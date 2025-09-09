@@ -45,29 +45,6 @@ const ContactsPopup = forwardRef(
       }
     }, [tablesFiltered])
 
-    // useEffect(() => {
-    //   const processedData = (() => {
-    //     if (!tableView?.parametersTables) {
-    //       dispatch(getVariable({ type: 'tableView' }))
-    //       return [];
-    //     }
-
-    //     const allObjects = Object.values(tableView.parametersTables).flat();
-
-    //     const uniqueObjects = allObjects.filter((obj, index, self) => {
-    //       if (!obj.name) return true;
-
-    //       const firstIndex = self.findIndex(item => item.name === obj.name);
-    //       return firstIndex === index;
-    //     });
-
-    //     return uniqueObjects;
-    //   })()
-    //   setParametersTablesBackup(processedData)
-
-    // }, [tableView])
-
-
 
     useEffect(() => {
       let res;
@@ -156,41 +133,40 @@ const ContactsPopup = forwardRef(
               </div>
             </div>
           ))
-        ) : type === "asset" ? ( father === "productsOrServicesRelated" ? (
+        ) : type === "asset" ? (father === "productsOrServicesRelated" ? (
           assetsTable.filter(asset => asset.financialInformation && asset._id !== currentAsset).map((asset) => (
             <div className={styles.assetContainer} onMouseDown={() => {
-              console.log('esto onclick de add asset', father)
               handleSelectItem(asset)
             }
             }>
-            <div
-              key={asset._id}
-              className={`${ styles.asset} ${styles.chatCard} ${father === "productsOrServicesRelated" ? styles.transparent : ""}`}
-              
-            >
-              <img style={{ borderRadius: falloCarga ? "0px" : asset.image ? "999px" : "0px" }}
-                src={asset.image || iconImageDefaultProdOrServ}
-                width={30}
-                height={30}
-                alt=""
-                onError={(e) => {
-                  setFalloCarga(true)
-                  e.target.onerror = null;
-                  e.target.src = emptyImage;
-                }}
-              />
-              <div >
-                <p>{asset.name ? asset.name : "substitute" in asset ? "Nombre del Activo" : "accessPermitType" in asset ? "Elemento" :
-                  asset.contactName ? asset.contactName : "contactName" in asset ? "Nombre de la Cuenta" :
-                    asset.documentTitle ? asset.documentTitle : "stateStripe" in asset ? "Nombre del documento" :
-                      "hidden" in asset ? "Nombre de variable" : ""}</p>
+              <div
+                key={asset._id}
+                className={`${styles.asset} ${styles.chatCard} ${father === "productsOrServicesRelated" ? styles.transparent : ""}`}
 
-                <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{asset.description ? asset.description : "substitute" in asset ? 'Descripción' :
-                  asset.companyEmail ? asset.companyEmail : "contactName" in asset ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' :
-                    asset.category ? asset.category : "stateStripe" in asset ? "Categoria" : asset.headers?.length ? asset.headers?.length :
-                      "accessPermitType" in asset ? "Numero de parámetros" : ""}</span>
+              >
+                <img style={{ borderRadius: falloCarga ? "0px" : asset.image ? "999px" : "0px" }}
+                  src={asset.image || iconImageDefaultProdOrServ}
+                  width={30}
+                  height={30}
+                  alt=""
+                  onError={(e) => {
+                    setFalloCarga(true)
+                    e.target.onerror = null;
+                    e.target.src = emptyImage;
+                  }}
+                />
+                <div >
+                  <p>{asset.name ? asset.name : "substitute" in asset ? "Nombre del Activo" : "accessPermitType" in asset ? "Elemento" :
+                    asset.contactName ? asset.contactName : "contactName" in asset ? "Nombre de la Cuenta" :
+                      asset.documentTitle ? asset.documentTitle : "stateStripe" in asset ? "Nombre del documento" :
+                        "hidden" in asset ? "Nombre de variable" : ""}</p>
+
+                  <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{asset.description ? asset.description : "substitute" in asset ? 'Descripción' :
+                    asset.companyEmail ? asset.companyEmail : "contactName" in asset ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' :
+                      asset.category ? asset.category : "stateStripe" in asset ? "Categoria" : asset.headers?.length ? asset.headers?.length :
+                        "accessPermitType" in asset ? "Numero de parámetros" : ""}</span>
+                </div>
               </div>
-            </div>
               <div className={styles.baseImport}>
                 <span>{asset.baseImport || t("baseImport")}</span>
               </div>
@@ -282,9 +258,9 @@ const ContactsPopup = forwardRef(
                 setNewContact(true)
               } else if (type === 'asset') {
                 dispatch(setAsset(null))
-                if(father === 'productsOrServicesRelated'){
+                if (father === 'productsOrServicesRelated') {
                   dispatch(setFatherNewAsset('tables'))
-                }else{
+                } else {
                   dispatch(setFatherNewAsset('panel'))
                 }
                 setNewAsset(true)

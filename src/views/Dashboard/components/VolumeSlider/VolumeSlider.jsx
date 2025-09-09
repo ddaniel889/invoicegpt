@@ -15,7 +15,6 @@ export const MinimalistVolumeSlider = ({ value = 0, onChange, disabled = false }
     onChange?.(val);
   };
 
-  // Convertir el valor de -100 a 100 a un porcentaje de 0 a 100 para la visualización
   const getVisualPercentage = (val) => {
     return ((val + 100) / 200) * 100;
   };

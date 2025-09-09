@@ -37,7 +37,6 @@
     flex-shrink: 0;
 }
 
-/* Header Section */
 .frame {
     height: 45.5px;
     line-height: 0;
@@ -120,7 +119,6 @@
     }
 }
 
-/* Callout Section */
 .callout {
     background-color: rgba(236, 253, 245, 0.5);
     position: relative;
@@ -236,7 +234,6 @@
     font-size: 12px;
 }
 
-/* Provider Cards Grid */
 .providersGrid {
     box-sizing: border-box;
     display: flex;
@@ -275,7 +272,6 @@
     }
 }
 
-/* Provider Card */
 .providerCard {
     flex-basis: 0;
     background-color: #ffffff;
@@ -491,7 +487,6 @@
     white-space: pre;
 }
 
-/* Special positioning for some provider cards */
 .providerCardSpecial {
     flex-basis: 0;
     flex-grow: 1;
@@ -583,7 +578,6 @@
     }
 }
 
-/* Security Message */
 .securityMessage {
     box-sizing: border-box;
     display: flex;
@@ -663,7 +657,6 @@
     }
 }
 
-/* Responsive adjustments */
 @media (max-width: 480px) {
     .providerCardContent {
         flex-direction: column;

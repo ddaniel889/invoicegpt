@@ -97,7 +97,6 @@ const PopUpNews = ({ }) => {
 
   const [selectedCategory, setSelectedCategory] = useState(() => {
     const savedHistory = localStorage.getItem('categoryHistory');
-    console.log('savedHistory', savedHistory);
     
     if (savedHistory) {
       const history = JSON.parse(savedHistory);
@@ -211,7 +210,6 @@ const PopUpNews = ({ }) => {
     getNews();
   }, [dispatch]);
 
-  // // Funciones de animación visual
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
   };
@@ -614,7 +612,6 @@ const PopUpNews = ({ }) => {
             </button>
             <button
             onClick={() => {
-              console.log('Clear history');
               localStorage.removeItem('categoryHistory');
               setCategoryHistory([]);
               setShowGradientNews(false)

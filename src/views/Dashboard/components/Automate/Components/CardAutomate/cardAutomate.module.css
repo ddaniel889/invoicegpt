@@ -9,6 +9,11 @@
   cursor: pointer;
 }
 
+.cardAutomate{
+  border-bottom: 1px solid var(--ed-background);
+  padding-bottom: 10px;
+}
+
 .contentTelematel {
   display: flex;
   padding: 0px 10px;
@@ -18,7 +23,6 @@
   min-height: 55px;
   user-select: none;
   cursor: pointer;
-  /* max-width: 380px; */
   width: 100%;
 }
 
@@ -102,12 +106,16 @@
     .image {
       width: 34px;
       height: 34px;
+
+      svg {
+        width: 34px;
+        height: 34px;
+      }
     }
 
     &.panelAutomate {
       width: 34px;
       height: 34px;
-      /* background: var(--f5-background); */
       .image {
         width: 64px;
         height: 64px;
@@ -195,7 +203,6 @@
   background: var(--f5-background);
 }
 
-/* Estilos para el indicador de progreso circular */
 .progressContainer {
   position: absolute;
   top: 0;

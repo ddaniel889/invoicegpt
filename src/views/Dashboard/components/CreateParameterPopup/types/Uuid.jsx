@@ -12,7 +12,6 @@ import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchCom
 
 const Uuid = ({parameterData, handleChange}) => {
     const [t] = useTranslation("Contacts");
-  // Estado local para mostrar/ocultar el selector
 
   const [showSelector, setShowSelector] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState(parameterData?.systemPrefix || "");

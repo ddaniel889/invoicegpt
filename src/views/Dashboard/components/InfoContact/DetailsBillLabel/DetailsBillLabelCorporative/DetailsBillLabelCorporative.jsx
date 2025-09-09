@@ -177,7 +177,6 @@ const DetailsBillLabelCorporative = ({
                       selectedBillIndex === index
                       ? handleSaveBillingDetail()
                       : handleEditBillingDetail(index);
-                      // handleSave()
                     }}>
                         {t("save")}
                       </Button>

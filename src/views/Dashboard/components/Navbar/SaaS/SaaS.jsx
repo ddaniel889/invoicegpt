@@ -10,7 +10,6 @@ import { ReactComponent as GenerativeAnalysis } from "../../../assets/Generative
 
 import { ReactComponent as Documents } from "../../../assets/DocumentsProductSectionIcon.svg";
 import { ReactComponent as ShieldIcon } from "../../../assets/ShieldIcon.svg";
-// import { ReactComponent as Activity } from "../../../assets/ActiviryProductSectionIcon.svg";
 import { ReactComponent as Calendar } from "../../../assets/CalendarProductSectionIcon.svg";
 import { ReactComponent as Activity } from "../../../assets/icon-activity.svg";
 import { ReactComponent as Task } from "../../../assets/TasksProductSectionIcon.svg";
@@ -41,17 +40,17 @@ import { ReactComponent as IconGraphics6 } from "../../../assets/iconGraphics6.s
 import { useTranslation } from 'react-i18next';
 import HeaderCard from '../../HeaderCard/HeaderCard';
 import { useNavigate } from 'react-router-dom';
-const SaaS = ({showSaas,setShowSaas,isMobile, setShowSolutions}) => {
-    const [t] = useTranslation("Products");
-    const navigate = useNavigate(); 
+const SaaS = ({ showSaas, setShowSaas, isMobile, setShowSolutions }) => {
+  const [t] = useTranslation("Products");
+  const navigate = useNavigate();
 
-    const solutionsPlatform2 = [
-      {
-        name: t("AutomatizeAndProcess"),
-        desc: t("AutomatizeAndProcessDesc"),
-        icon: <ActivityPlus/>,
-        subOptions: [
-            {
+  const solutionsPlatform2 = [
+    {
+      name: t("AutomatizeAndProcess"),
+      desc: t("AutomatizeAndProcessDesc"),
+      icon: <ActivityPlus />,
+      subOptions: [
+        {
           name: t("automateTitle"),
           desc: t("connectYourSystems"),
           icon: <Automation />,
@@ -61,7 +60,7 @@ const SaaS = ({showSaas,setShowSaas,isMobile, setShowSolutions}) => {
           desc: t("generativeAnalysisDesc2"),
           icon: <GenerativeAnalysis />,
         },
-       
+
         {
           name: t("calendayManagement"),
           desc: t("calendayManagementDesc"),
@@ -70,7 +69,7 @@ const SaaS = ({showSaas,setShowSaas,isMobile, setShowSolutions}) => {
         {
           name: t("activityRegistrarion"),
           desc: t("activityRegistrarionDesc"),
-          icon: <Activity fill='white'/>,
+          icon: <Activity fill='white' />,
         },
         {
           name: t("TaskManagemnet"),
@@ -82,168 +81,168 @@ const SaaS = ({showSaas,setShowSaas,isMobile, setShowSolutions}) => {
           desc: t("inteligentNotiDesc"),
           icon: <Notifications />,
         },
-        ]
-      },
-      {
-        name: t("dataManagemente"),
-        desc: t("dataManagementeDesc"),
-        icon: <FileIcon />,
-        subOptions: [
-          {
-            name: t("dynamicTables"),
-            desc: t("dynamicTablesDesc"),
-            icon: <DynamicTables />,
-          },
-          {
-            name: t("yourData"),
-            desc: t("yourDataDesc"),
-            icon: <Digital />,
-          },
-          {
-            name: t("privateEnvironment"),
-            desc: t("privateEnvironmentDesc"),
-            icon: <InteligentVariable />,
-          },
-          {
-            name: t("variables"),
-            desc: t("variablesDesc"),
-            icon: <Sincronization />,
-          },
-          {
-            name: t("synchronization"),
-            desc: t("synchronizationDesc"),
-            icon: <ModePanelIntegration fill='none'/>,
-          },
-          {
-            name: t("privateEntorn"),
-            desc: t("privateEntornDesc"),
-            icon: <PrivateEnviroment />,
-          }
-        ],
-      },
-      {
-        name: t("multiAgentSystem"),
-        desc: t("multiAgentSystemDesc"),
-        icon: <ProfileIcon />,
-        subOptions: [
-          {
-            name: t("documents"),
-            desc: t("documentsDesc"),
-            icon: <Documents />,
-          },
-          {
-            name: t("scraping"),
-            desc: t("scrapingDesc"),
-            icon: <YourLibrary />,
-          },
-          {
-            name: t("apps"),
-            desc: t("appsDesc"),
-            icon: <Documents />,
-          },
-          
-          {
-            name: t("connection"),
-            desc: t("connectionDesc"),
-            icon: <GlobalPlus />,
-          },
-          {
-            name: t("privateLevel"),
-            desc: t("privateLevelDesc"),
-            icon: <ShieldIcon style={{fill:"none"}}/>,
-          },
-          {
-            name: t("GraphicsTomedide"),
-            desc: t("GraphicsTomedideDesc"),
-            icon: <ImagePlusIcon />,
-            icon2: [ <IconGraphics1 />, <IconGraphics2/>, <IconGraphics3/> , <IconGraphics4/>, <IconGraphics5/> , <IconGraphics6 />],
-          },
-          
-          {
-            name: t("voiceInteration"),
-            desc: t("voiceInterationDesc"),
-            icon: <Micro/>,
-          },
-          
-        ],
-      },
-      {
-        name: t("activity"),
-        desc: t("activityDesc"),
-        icon: <SupportIcon />,
-        subOptions: [
-          {
-            name: t("internalRegistrarion"),
-            desc: t("internalRegistrarionDesc"),
-            icon: <DataSecurity />,
-          },
-          {
-            name: t("calendar"),
-            desc: t("calendarDesc"),
-            icon: <Configuration />,
-          },
-          {
-            name: t("task"),
-            desc: t("taskDesc"),
-            icon: <Tecnic />,
-          },
-          
-          {
-            name: t("notifications"),
-            desc: t("notificationsDesc"),
-            icon: <HelpcenterCircleIcon />,
-          },
-          {
-            name: t("userComunity"),
-            desc: t("userComunityDesc"),
-            icon: <GlobalIcon />,
-          },
-          {
-            name: t("workSpace"),
-            desc: t("workSpaceDesc"),
-            icon: <Cube fill='none' style={{fill:"none"}}/>,
-          },
-          
-        ],
-      }
-    ];
+      ]
+    },
+    {
+      name: t("dataManagemente"),
+      desc: t("dataManagementeDesc"),
+      icon: <FileIcon />,
+      subOptions: [
+        {
+          name: t("dynamicTables"),
+          desc: t("dynamicTablesDesc"),
+          icon: <DynamicTables />,
+        },
+        {
+          name: t("yourData"),
+          desc: t("yourDataDesc"),
+          icon: <Digital />,
+        },
+        {
+          name: t("privateEnvironment"),
+          desc: t("privateEnvironmentDesc"),
+          icon: <InteligentVariable />,
+        },
+        {
+          name: t("variables"),
+          desc: t("variablesDesc"),
+          icon: <Sincronization />,
+        },
+        {
+          name: t("synchronization"),
+          desc: t("synchronizationDesc"),
+          icon: <ModePanelIntegration fill='none' />,
+        },
+        {
+          name: t("privateEntorn"),
+          desc: t("privateEntornDesc"),
+          icon: <PrivateEnviroment />,
+        }
+      ],
+    },
+    {
+      name: t("multiAgentSystem"),
+      desc: t("multiAgentSystemDesc"),
+      icon: <ProfileIcon />,
+      subOptions: [
+        {
+          name: t("documents"),
+          desc: t("documentsDesc"),
+          icon: <Documents />,
+        },
+        {
+          name: t("scraping"),
+          desc: t("scrapingDesc"),
+          icon: <YourLibrary />,
+        },
+        {
+          name: t("apps"),
+          desc: t("appsDesc"),
+          icon: <Documents />,
+        },
+
+        {
+          name: t("connection"),
+          desc: t("connectionDesc"),
+          icon: <GlobalPlus />,
+        },
+        {
+          name: t("privateLevel"),
+          desc: t("privateLevelDesc"),
+          icon: <ShieldIcon style={{ fill: "none" }} />,
+        },
+        {
+          name: t("GraphicsTomedide"),
+          desc: t("GraphicsTomedideDesc"),
+          icon: <ImagePlusIcon />,
+          icon2: [<IconGraphics1 />, <IconGraphics2 />, <IconGraphics3 />, <IconGraphics4 />, <IconGraphics5 />, <IconGraphics6 />],
+        },
+
+        {
+          name: t("voiceInteration"),
+          desc: t("voiceInterationDesc"),
+          icon: <Micro />,
+        },
+
+      ],
+    },
+    {
+      name: t("activity"),
+      desc: t("activityDesc"),
+      icon: <SupportIcon />,
+      subOptions: [
+        {
+          name: t("internalRegistrarion"),
+          desc: t("internalRegistrarionDesc"),
+          icon: <DataSecurity />,
+        },
+        {
+          name: t("calendar"),
+          desc: t("calendarDesc"),
+          icon: <Configuration />,
+        },
+        {
+          name: t("task"),
+          desc: t("taskDesc"),
+          icon: <Tecnic />,
+        },
+
+        {
+          name: t("notifications"),
+          desc: t("notificationsDesc"),
+          icon: <HelpcenterCircleIcon />,
+        },
+        {
+          name: t("userComunity"),
+          desc: t("userComunityDesc"),
+          icon: <GlobalIcon />,
+        },
+        {
+          name: t("workSpace"),
+          desc: t("workSpaceDesc"),
+          icon: <Cube fill='none' style={{ fill: "none" }} />,
+        },
+
+      ],
+    }
+  ];
   return (
     <div className={styles.solutionsContainer} style={{
-        display:showSaas && 'flex'
-      }}>
-      
-  
+      display: showSaas && 'flex'
+    }}>
+
+
       <div className={styles.container}>
-      <div className={styles.content}>
         {isMobile && (
-  
-          <HeaderCard
-          setState={setShowSaas}
-          title={t('SaaS')}
-          headerStyle={{
-            width: "100%",
-            padding: "0",
-               position:"initial"
-          }}
-          ></HeaderCard>
+          <div className={styles.content}>
+
+            <HeaderCard
+              setState={setShowSaas}
+              title={t('SaaS')}
+              headerStyle={{
+                width: "100%",
+                padding: "0",
+                position: "initial"
+              }}
+            ></HeaderCard>
+          </div>
         )}
-    
-        </div>
+
         <div className={styles.content}>
-          <div 
-          className={`${styles.dailyOperationContainer}`}
+          <div
+            className={`${styles.dailyOperationContainer}`}
           >
             {solutionsPlatform2.map((solution, index) => (
               <div>
                 <div className={styles.headerSolution}>
                   {solution.icon}
-                  <div style={{display:'flex',flexDirection:"column"}}>
-                    <p style={{margin:"2px"}}>{solution.name}</p>
+                  <div style={{ display: 'flex', flexDirection: "column" }}>
+                    <p style={{ margin: "2px" }}>{solution.name}</p>
                     <span>{solution.desc}</span>
                   </div>
                 </div>
                 <div key={index} className={styles.solutionCard}
-                 onClick={() => {
+                  onClick={() => {
                     setShowSolutions(false)
                     navigate('/help')
                   }} >
@@ -270,17 +269,17 @@ const SaaS = ({showSaas,setShowSaas,isMobile, setShowSolutions}) => {
                       </div>
                     ))}
                   </div>
-              </div>
-               
+                </div>
+
               </div>
             ))}
           </div>
         </div>
-        <div style={{backgroundColor:"#F3F4F6", marginTop:"10px"}}>
-          <span style={{padding:"5px", fontSize:"11px", display:"flex", justifyContent:"center"}}>{t("digitalizeAndStructureAllYourINformation")}</span>
+        <div style={{ backgroundColor: "#F3F4F6", marginTop: "10px" }}>
+          <span style={{ padding: "5px", fontSize: "11px", display: "flex", justifyContent: "center" }}>{t("digitalizeAndStructureAllYourINformation")}</span>
         </div>
       </div>
-      </div>
+    </div>
   )
 }
 

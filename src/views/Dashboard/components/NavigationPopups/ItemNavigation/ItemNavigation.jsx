@@ -70,7 +70,6 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
   <ul className={styles.ItemNavigation}>
   {FunctionsValidation ? (
 
-    // Si FunctionsValidation es true: mostramos los items
     items.map(({ id, label, Icon, desc, ref }, index) => (
 
       <li
