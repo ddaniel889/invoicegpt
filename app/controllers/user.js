@@ -5306,6 +5306,7 @@ const getGeoInfoController = async (req, res) => {
     if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
     const geoData = await geoResponse.json();
 
+
     const userAgent = req.headers['user-agent'];
     let deviceInformation = {
       type: 'Unknown',
@@ -5328,7 +5329,10 @@ const getGeoInfoController = async (req, res) => {
       deviceInformation.browser = 'Safari';
     }
 
-    
+
+    const { pushSubscription } = req.body
+   
+
     const db = await connectDB("db_accounts");
 
     const userId = req.user?._id;
@@ -5339,16 +5343,19 @@ const getGeoInfoController = async (req, res) => {
     let userDoc;
     try {
       userDoc = await db.get(userId);
+      console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
     } catch (err) {
       return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
     }
 
     if (!Array.isArray(userDoc.deviceConnection)) {
       userDoc.deviceConnection = [];
+      console.log('🧹 deviceConnection no era array, creado como array vacío');
     } else {
       userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
         conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
       );
+      console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
     }
 
     const currentSession = {
@@ -5359,31 +5366,55 @@ const getGeoInfoController = async (req, res) => {
       deviceInformation,
       activeSession: true,
       lastSession: new Date().toISOString()
+      (pushSubscription && { pushSubscription })
     };
 
+    console.log('🆕 currentSession creado:', currentSession);
     console.log("currentSession", currentSession);
     console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
 
-    const existingConnectionIndex = userDoc.deviceConnection.findIndex(conn =>
-      conn.ip === currentSession.ip &&
-      conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
-      conn.deviceInformation?.type === currentSession.deviceInformation.type
-    );
 
-    if (existingConnectionIndex !== -1) {
+    let existingConnectionIndex = -1;
 
-      userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
-      console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
-    } else {
+if (pushSubscription && pushSubscription.endpoint) {
+ 
+  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+    conn.pushSubscription?.endpoint === pushSubscription.endpoint
+  );
+  console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
 
-      userDoc.deviceConnection.push(currentSession);
-      console.log("→ Añadiendo nueva sesión");
-    }
+}
 
+if (existingConnectionIndex === -1 && !pushSubscription) {
+  
+  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+    conn.ip === currentSession.ip &&
+    conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
+    conn.deviceInformation?.type === currentSession.deviceInformation.type
+  );
+  console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
+}
+
+   if (existingConnectionIndex !== -1) {
+  userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
+  if (pushSubscription) {
+    userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
+  }
+  console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
+} else {
+  userDoc.deviceConnection.push(currentSession);
+  console.log("→ Añadiendo nueva sesión");
+}
+
+   console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
+
+    
     const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
+  console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
 
 
-    res.json({
+  res.json({
+
       message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
       session: currentSession,
       _rev: updatedDoc.rev
