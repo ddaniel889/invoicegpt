@@ -2682,6 +2682,7 @@ const createVariable = async (req, res) => {
 };
 
 const getVariablesByType = async (req, res) => {
+  console.log('esto es getVariablesByType')
   try {
     const { type } = req.params;
     const { search = '' } = req.body;
@@ -2690,6 +2691,9 @@ const getVariablesByType = async (req, res) => {
     if (!type) {
       return res.status(400).json({ error: "El tipo es obligatorio." });
     }
+
+    console.log('type', type)
+    console.log('search', search)
 
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -2707,10 +2711,12 @@ const getVariablesByType = async (req, res) => {
         { type: { $regex: searchTerm } }
       ];
     }
-
+    console.log('selector', selector)
     const response = await dbVariables.find({
       selector
     });
+
+    console.log('response', response.docs)
 
     return res.status(200).json({
       message: "Variables obtenidas exitosamente",
@@ -4773,12 +4779,12 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-
+  console.log('esto es updateVariableTableDataController')
+  console.log(req.body)
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-
     // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -4813,6 +4819,7 @@ const updateVariableTableDataController = async (req, res) => {
 
 
     if(data.hasOwnProperty("addParameter")){
+      console.log('esto es addParameter')
       doc.variables.forEach(variable => {
         if(variable.id === data.addParameter.id){
           variable.hidden = false
@@ -4869,7 +4876,7 @@ const updateVariableTableDataController = async (req, res) => {
     else if(data.hasOwnProperty("editParameter")){
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
-
+      console.log('variableToEdit', variableToEdit)
       if(variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false){
 
        newHeaders = doc.headers.map(header =>{
@@ -4913,7 +4920,12 @@ const updateVariableTableDataController = async (req, res) => {
         else if(data.editParameter.parameter.type === "hour" && data.editParameter.parameter.hourRange){
           doc[data.editParameter.parameter.name] = data.editParameter.parameter.fromHour + " " + data.editParameter.parameter.toHour
         }
+        else if(data.editParameter.parameter.type === "location" && data.editParameter.parameter.name === "infoBill"){
+          doc[data.editParameter.parameter.name] = data.editParameter.parameter.infoBill
+        }
         else{
+          console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
+          console.log('data.editParameter.parameter[data.editParameter.parameter.type]', data.editParameter.parameter[data.editParameter.parameter.type])
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
         console.log("doc",doc.name)

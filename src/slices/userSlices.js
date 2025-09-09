@@ -375,12 +375,12 @@ const userSlices = createSlice({
       })
 
      
-      // .addCase(getVariable.fulfilled, (state, action) => {
-      //   if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
+      .addCase(getVariable.fulfilled, (state, action) => {
+        if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
 
-      //   else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
-      //   else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
-      // })
+        else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+        else if (action.meta.arg.type === 'typeOfAsset') state.typeOfAsset = action.payload.data[0]
+      })
       // .addCase(getVariable.rejected, (state, action) => {
       // })
 
