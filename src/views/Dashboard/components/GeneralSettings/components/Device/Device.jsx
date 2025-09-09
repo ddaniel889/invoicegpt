@@ -13,8 +13,84 @@ import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 import { deviceInformation } from '../../../../../../actions/user';
+import { registerPushNotifications } from './utils/pushNotifications';
+
+const device = () => {
+  const { user } = useSelector(state => state.user);
+  const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    if (user && token) {
+      console.log('🚀 Llamando a registerPushNotifications'); // ← Agrega este log
+      registerPushNotifications(user._id, token);
+    }
+  }, [user, token]);
+
+  return <div>...</div>;
+};
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/\-/g, '+')
+    .replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
 
 
+export const registerPushNotifications = async (userId, token) => {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      console.warn('Notificaciones push no soportadas');
+      return null;
+    }
+
+    const workerRegistration = await navigator.serviceWorker.register('/worker.js');
+
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      console.log('Permiso denegado');
+      return null;
+    }
+
+    const subscription = await workerRegistration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(
+        'BDULC8Zkoa2EVdJZn-CMkJAYbPWDzAhON8l00yvhOIQLyx7auPzCptaVZFz9ZabWq7SFT_oIWbTWe3Cj31bbENQ'
+      )
+    });
+
+    console.log('✅ Token generado:', subscription);
+
+    
+    const response = await fetch('/user/geoInfoController', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        pushSubscription: subscription
+      })
+    });
+
+    if (response.ok) {
+      console.log('✅ Token guardado en el backend');
+      return subscription;
+    } else {
+      console.error('Error al guardar token en backend');
+      return null;
+    }
+  } catch (err) {
+    console.error('Error en registerPushNotifications:', err);
+    return null;
+  }
+};
 
 const Device = ({
 
@@ -103,7 +179,7 @@ const Device = ({
                         type: 'GET_LOGS'
                     });
                 });
-
+                
 
                 const res = await fetch('/api/notifications/vapidPublicKey');
                 const vapidPublicKey = await res.text();

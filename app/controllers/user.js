@@ -5303,7 +5303,7 @@ const checkPinExists = async (req, res) => {
 };
 const getGeoInfoController = async (req, res) => {
   try {
-    // 1. Obtener IP y geolocalización
+     console.log('📌 Iniciando getGeoInfoController');
     const userIp = req.ip;
     const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
 
@@ -5311,7 +5311,8 @@ const getGeoInfoController = async (req, res) => {
     if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
     const geoData = await geoResponse.json();
 
-    // 2. Obtener información del dispositivo
+     console.log('📍 Geolocalización obtenida:', geoData);
+
     const userAgent = req.headers['user-agent'];
     let deviceInformation = {
       type: 'Unknown',
@@ -5335,7 +5336,10 @@ if (/Edg/i.test(userAgent)) {
   deviceInformation.browser = 'Safari';
 }
 
-    // 3. Conectar a CouchDB y obtener el usuario
+      console.log('🖥️ Información del dispositivo:', deviceInformation);
+
+    const { pushSubscription } = req.body
+   
     const db = await connectDB("db_accounts");
 
     const userId = req.user?._id;
@@ -5346,6 +5350,7 @@ if (/Edg/i.test(userAgent)) {
     let userDoc;
     try {
       userDoc = await db.get(userId);
+      console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
     } catch (err) {
       return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
     }
@@ -5353,11 +5358,13 @@ if (/Edg/i.test(userAgent)) {
     // 4. Sanear deviceConnection: asegurar que sea array y contenga solo objetos de sesión válidos
     if (!Array.isArray(userDoc.deviceConnection)) {
       userDoc.deviceConnection = [];
+      console.log('🧹 deviceConnection no era array, creado como array vacío');
     } else {
       // Filtrar solo objetos que tengan la estructura esperada (ip + deviceInformation)
       userDoc.deviceConnection = userDoc.deviceConnection.filter(conn => 
         conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
       );
+      console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
     }
 
     const currentSession = {
@@ -5368,33 +5375,50 @@ if (/Edg/i.test(userAgent)) {
       deviceInformation,
       activeSession: true,
       lastSession: new Date().toISOString()
+      (pushSubscription && { pushSubscription })
     };
 
+    console.log('🆕 currentSession creado:', currentSession);
     console.log("currentSession", currentSession);
     console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
 
-    // 5. Buscar si ya existe una conexión con misma IP, browser y type
-    const existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-      conn.ip === currentSession.ip &&
-      conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
-      conn.deviceInformation?.type === currentSession.deviceInformation.type
-    );
+    let existingConnectionIndex = -1;
 
-    if (existingConnectionIndex !== -1) {
-      // Actualizar lastSession
-      userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
-      console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
-    } else {
-      // Agregar nueva conexión
-      userDoc.deviceConnection.push(currentSession);
-      console.log("→ Añadiendo nueva sesión");
-    }
+if (pushSubscription && pushSubscription.endpoint) {
+ 
+  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+    conn.pushSubscription?.endpoint === pushSubscription.endpoint
+  );
+  console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
 
-    // 6. Guardar el documento actualizado (¡IMPORTANTE! incluir _rev para evitar conflicto)
+}
+
+if (existingConnectionIndex === -1 && !pushSubscription) {
+  
+  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+    conn.ip === currentSession.ip &&
+    conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
+    conn.deviceInformation?.type === currentSession.deviceInformation.type
+  );
+  console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
+}
+
+   if (existingConnectionIndex !== -1) {
+  userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
+  if (pushSubscription) {
+    userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
+  }
+  console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
+} else {
+  userDoc.deviceConnection.push(currentSession);
+  console.log("→ Añadiendo nueva sesión");
+}
+
+   console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
     const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
+  console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
 
-    // 7. Responder con la info
-    res.json({
+  res.json({
       message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
       session: currentSession,
       _rev: updatedDoc.rev

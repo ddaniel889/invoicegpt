@@ -1605,8 +1605,9 @@ export const deleteVariableTableData = createAsyncThunk(
         const userJson = JSON.parse(user);
         const token = userJson.accessToken;
   
-        const res = await apiBackend.get(
+        const res = await apiBackend.post(
           `/user/geo-info`,
+          {},
           {
             headers: {
               Authorization: `Bearer ${token}`,
