@@ -343,3 +343,16 @@
         cursor: pointer;
     }
 }
+
+.variablesList{
+    /* background-color: red; */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .variableItem{
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 10px;
+    }
+}
