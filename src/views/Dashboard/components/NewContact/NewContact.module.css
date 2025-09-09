@@ -405,6 +405,7 @@ input[type="checkbox"] {
 }
 
 .sectionContact {
+  
   h3 {
     color: var(--_10a37f-background);
     margin: 20px 0;
@@ -431,6 +432,7 @@ input[type="checkbox"] {
   .infoLabelIdentification {
     gap: 10px;
   }
+
 }
 
 
@@ -536,7 +538,7 @@ input[type="checkbox"] {
 
   .payMethodInfoBill {
     .infoBillContainer {
-      border-bottom: 1px solid var(--_10a37e6a-background);
+      border-bottom: 1px solid #ebebeb;
       padding: 10px 0;
     }
   }
@@ -575,7 +577,7 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    border-bottom: 1px solid var(--_10a37e6a-background);
+    border-bottom: 1px solid #ebebeb;
     padding: 10px 0;
 
     &:last-child {}
@@ -777,7 +779,7 @@ input[type="checkbox"] {
   .contactinfo {
     display: flex;
     align-items: center;
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
 
     @media (width<=768px) {
       flex-direction: column;
@@ -1192,4 +1194,24 @@ input[type="checkbox"] {
         align-items: center;
         justify-content: center;
   }
+}
+
+.billingDetailsHeaderContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  svg{
+    width: 16px;
+    height: 16px;
+    fill: var(--_10a37f-background);
+    margin-bottom: 10px;
+
+  }
+}
+
+.noBillingDetails{
+  color: var(--_67-color);
+  font-size: 14px;
+  font-weight: 400;
 }
