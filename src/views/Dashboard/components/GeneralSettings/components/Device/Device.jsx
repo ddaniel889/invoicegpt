@@ -13,21 +13,21 @@ import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 import { deviceInformation } from '../../../../../../actions/user';
-import { registerPushNotifications } from './utils/pushNotifications';
+// import { registerPushNotifications } from './utils/pushNotifications';
 
-const device = () => {
-  const { user } = useSelector(state => state.user);
-  const token = localStorage.getItem('token');
+// const device = () => {
+//   const { user } = useSelector(state => state.user);
+//   const token = localStorage.getItem('token');
 
-  useEffect(() => {
-    if (user && token) {
-      console.log('🚀 Llamando a registerPushNotifications'); // ← Agrega este log
-      registerPushNotifications(user._id, token);
-    }
-  }, [user, token]);
+//   useEffect(() => {
+//     if (user && token) {
+//       console.log('🚀 Llamando a registerPushNotifications'); // ← Agrega este log
+//       registerPushNotifications(user._id, token);
+//     }
+//   }, [user, token]);
 
-  return <div>...</div>;
-};
+//   return <div>...</div>;
+// };
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
