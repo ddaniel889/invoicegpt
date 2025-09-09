@@ -17,8 +17,8 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { MiniCalendar } from "../../../../screens/CalendarView/Calendar/event";
 import { CalendarContext, CalendarContextProvider } from "../../../../screens/CalendarView/CalendarContext";
 import CalendarPopup from "../../../../screens/CalendarView/Calendar/components/CalendarPopup";
-import { useDispatch } from "react-redux";
-import { getTables } from "../../../../../../actions/user";
+import { useDispatch, useSelector } from "react-redux";
+import { getTableDataFiltered, getTables } from "../../../../../../actions/user";
 
 const FilterInfoDateKeyComponent = ({
   configuration,
@@ -38,6 +38,33 @@ const FilterInfoDateKeyComponent = ({
   const [showContent, setShowContent] = useState({
     info9: false,
   });
+
+  const { tableDataMap } = useSelector((state) => state.user);
+
+  // configuration.selectedTable es un arreglo de objetos, obtenemos los tableId de esos objetos
+  const selectedTableIds = Array.isArray(configuration.selectedTable)
+    ? configuration?.selectedTable?.map(table => table?.tableId)
+    : [];
+  // console.log('selectedTableIds',selectedTableIds)
+  // Obtenemos todas las tablas del tableDataMap
+  const allTables = selectedTableIds
+    .map(id => tableDataMap[id])
+    .filter(tab => tab); // Filtramos las tablas que existen
+  
+  // console.log('allTables',allTables)
+  
+  // Aplanamos el arreglo de arreglos para obtener todos los objetos
+  const flattenedTables = allTables.flat();
+  
+  // Buscamos TODAS las tablas que tengan main: true
+  const mainTables = flattenedTables.filter(tab => tab.main === true);
+  
+  // console.log('mainTables',mainTables)
+  
+  // Obtenemos las variables de todas las tablas principales
+  const currentVariables = mainTables.flatMap(table => table.variables || []);
+
+  // console.log('currentVariables',currentVariables)
 
   const startDateRef = useRef(null);
   const endDateRef = useRef(null);
@@ -140,6 +167,18 @@ const FilterInfoDateKeyComponent = ({
     }
     getTablesFn()
   }, []);
+
+  console.log('tables',tables)
+  // Llamar a getTableDataFiltered cuando las tablas estén disponibles
+  useEffect(() => {
+    if (tables.length > 0) {
+      const getTableDataFn = async () => {
+        const tableIds = tables.map(table => table._id);
+        await dispatch(getTableDataFiltered({ tableId: tableIds}))
+      }
+      getTableDataFn();
+    }
+  }, [tables, dispatch]);
 
   const [calendarYear, setCalendarYear] = useState(currentYear);
   const [calendarMonth, setCalendarMonth] = useState(currentMonth);
@@ -347,9 +386,9 @@ const FilterInfoDateKeyComponent = ({
             <div className={styles.contentInput}>
               <p className={styles.titleContentInput}>{t("tables")}</p>
               <CustomDropdown
-                options={tables.map((table) => table.name)}
+                options={Object.values(tableDataMap).flat().filter(tab => tab.main == true).map(tab => tab.name) || []}
                 selectedOption={
-                  (configuration?.selectedTable || []).map((table) => table.name)
+                  (configuration?.selectedTable || []).map((table) => table?.name)
                 }
                 height="31px"
                 textStyles={{
@@ -360,16 +399,18 @@ const FilterInfoDateKeyComponent = ({
                   userSelect: "none",
                 }}
                 setSelectedOption={(selectedName) => {
-                  const selectedTableObj = tables.find((table) => table.name === selectedName);
+                  const selectedTableObj = Object.values(tableDataMap).flat().filter(tab => tab.main == true).find((table) => table?.name === selectedName);
+                  console.log('selectedTableObj',selectedTableObj)
                   let newSelectedTables = [];
                   if (
                     configuration?.selectedTable &&
-                    configuration.selectedTable.some((table) => table.name === selectedName)
+                    configuration.selectedTable.some((table) => table?.name === selectedName)
                   ) {
                     newSelectedTables = configuration.selectedTable.filter(
-                      (table) => table.name !== selectedName
+                      (table) => table?.name !== selectedName
                     );
                   } else {
+                    // Guardamos el objeto completo de la tabla para mantener toda la información
                     newSelectedTables = [
                       ...(configuration?.selectedTable || []),
                       selectedTableObj,
@@ -382,9 +423,9 @@ const FilterInfoDateKeyComponent = ({
             <div className={styles.contentInput}>
               <p className={styles.titleContentInput}>{t("variables")}</p>
               <CustomDropdown
-                options={tables.map((table) => table.name)}
+                options={currentVariables.map((variable) => variable.name)}
                 selectedOption={
-                  (configuration?.selectedTable || []).map((table) => table.name)
+                  (configuration?.selectedVariables || []).map((variable) => variable.name)
                 }
                 height="31px"
                 textStyles={{
@@ -395,22 +436,22 @@ const FilterInfoDateKeyComponent = ({
                   userSelect: "none",
                 }}
                 setSelectedOption={(selectedName) => {
-                  const selectedTableObj = tables.find((table) => table.name === selectedName);
-                  let newSelectedTables = [];
+                  const selectedVariableObj = currentVariables.find((variable) => variable.name === selectedName);
+                  let newSelectedVariables = [];
                   if (
-                    configuration?.selectedTable &&
-                    configuration.selectedTable.some((table) => table.name === selectedName)
+                    configuration?.selectedVariables &&
+                    configuration.selectedVariables.some((variable) => variable.name === selectedName)
                   ) {
-                    newSelectedTables = configuration.selectedTable.filter(
-                      (table) => table.name !== selectedName
+                    newSelectedVariables = configuration.selectedVariables.filter(
+                      (variable) => variable.name !== selectedName
                     );
                   } else {
-                    newSelectedTables = [
-                      ...(configuration?.selectedTable || []),
-                      selectedTableObj,
+                    newSelectedVariables = [
+                      ...(configuration?.selectedVariables || []),
+                      selectedVariableObj,
                     ];
                   }
-                  handleConfigurationChange("selectedTable", newSelectedTables);
+                  handleConfigurationChange("selectedVariables", newSelectedVariables);
                 }}
               />
             </div>

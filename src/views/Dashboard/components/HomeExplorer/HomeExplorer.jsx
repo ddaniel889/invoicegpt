@@ -508,7 +508,7 @@ const HomeExplorer = ({
 
         }
     };
-
+console.log('tables desde homeExplorer',tables)
 
     return (
         <>

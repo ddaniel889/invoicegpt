@@ -36,6 +36,14 @@ const OptionContent = React.memo(({
     }
   };
 
+  const handleVariableSelect = (optionType, variableData) => {
+    console.log('variableData', variableData)
+    console.log('optionType', optionType)
+    if (onOperatorSelect) {
+      onOperatorSelect(optionType, variableData);
+    }
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
@@ -58,7 +66,10 @@ const OptionContent = React.memo(({
     switch (selectedOption) {
       case 'variable':
         return (
-         <ValueView/>
+         <ValueView   
+         onOperatorSelect={handleVariableSelect}
+         onClose={onClose}
+         />
         );
       case 'constants':
         return (

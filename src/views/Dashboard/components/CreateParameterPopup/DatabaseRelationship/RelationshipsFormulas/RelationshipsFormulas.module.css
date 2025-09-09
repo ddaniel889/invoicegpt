@@ -46,17 +46,22 @@
   padding: 4px 10px;
   border-radius: 6px;
 
+  svg{
+    height: 20px;
+width: 20px;
+  }
+
   .relationshipDropdownIcon {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--16C097-fill);
+    /* background-color: var(--16C097-fill); */
     height: 30px;
     min-width: 30px;
     border-radius: 6px;
     svg {
-      fill: #fff;
-      color: #fff;
+      /* fill: #fff;
+      color: #fff; */
       height: 20px;
       width: 20px;
     }
@@ -152,7 +157,7 @@
 }
 
 .relationshipDropdownIcon {
-  color: #666;
+  /* color: #666; */
   font-size: 18px;
 }
 
@@ -222,11 +227,11 @@
   opacity: 0.5;
   transform: rotate(5deg);
 }
-
+/* 
 .relationship[data-over="true"] {
   border-color: #4caf50;
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
-}
+} */
 
 /* Estilos para indicar que se puede soltar */
 .relationship[data-droppable="true"] {
