@@ -2048,6 +2048,7 @@ useEffect(() => {
       )}
 
       {showModal == 'newTable' && (
+        console.log('showModal == newTable'),
         <NewTable />
       )}
 

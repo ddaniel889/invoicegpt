@@ -46,11 +46,11 @@ const DetailsBillInputs = ({
       <>
         {address !== undefined && (
           <div className={styles.row}>
-            {t("address")}
-            <input
+            <span className={styles.spanOfTypeBill}>{t("address")}</span>
+            <input className={styles.inputOfTypeBill}
               type="text"
               value={address}
-              placeholder={t("address")}
+              // placeholder={t("address")}
               onChange={(e) => handleChange("address", e.target.value)}
             />
           </div>
@@ -60,11 +60,12 @@ const DetailsBillInputs = ({
           <div>
             {population !== undefined && (
               <div>
-                {t("population")}
-                <input
+                <span className={styles.spanOfTypeBill}>{t("population")}</span>
+                <input className={styles.inputOfTypeBill}
+
                   type="text"
                   value={population}
-                  placeholder={t("population")}
+                  // placeholder={t("population")}
                   onChange={(e) => handleChange("population", e.target.value)}
                 />
               </div>
@@ -72,11 +73,11 @@ const DetailsBillInputs = ({
 
             {province !== undefined && (
               <div>
-                {t("province")}
-                <input
+                <span className={styles.spanOfTypeBill}>{t("province")}</span>
+                <input className={styles.inputOfTypeBill}
                   type="text"
                   value={province}
-                  placeholder={t("province")}
+                  // placeholder={t("province")}
                   onChange={(e) => handleChange("province", e.target.value)}
                 />
               </div>
@@ -86,22 +87,22 @@ const DetailsBillInputs = ({
           <div>
             {zipCode !== undefined && (
               <div>
-                {t("zipCode")}
-                <input
+                <span className={styles.spanOfTypeBill}>{t("zipCode")}</span>
+                <input className={styles.inputOfTypeBill}
                   type="text"
                   value={zipCode}
-                  placeholder={t("zipCode")}
+                  // placeholder={t("zipCode")}
                   onChange={(e) => handleChange("zipCode", e.target.value)}
                 />
               </div>
             )}
             {country !== undefined && (
               <div>
-                {t("country")}
-                <input
+                <span className={styles.spanOfTypeBill}>{t("country")}</span>
+                <input className={styles.inputOfTypeBill}
                   type="text"
                   value={country}
-                  placeholder={t("country")}
+                  placeholder={t("España")}
                   onChange={(e) => handleChange("country", e.target.value)}
                 />
               </div>

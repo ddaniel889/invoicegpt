@@ -582,3 +582,24 @@ display: flex;
   left: 0;
   z-index: 1;
 }
+
+.contactNavigation{
+  margin-top: 50px;
+}
+
+.newTagsIcon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg{
+    width: 22px;
+    height: 22px;
+    stroke: #FFFFFF;
+    fill: transparent !important;
+  }
+}
+
+.btnTooltip{
+  width: 100%;
+}

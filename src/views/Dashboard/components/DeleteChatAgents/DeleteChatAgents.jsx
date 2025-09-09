@@ -133,6 +133,8 @@ const DeleteChatAgents = ({
         handleDeleteCategory(deleteCategory);
       } else if (type == "asset") {
         handleDeleteCategory(deleteCategory);
+      } else if (type == "contact") {
+        handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
         handleDeleteCategory();
       } else if (type == "folder") {
@@ -182,10 +184,11 @@ const DeleteChatAgents = ({
     }
   };
   const close = () => {
-    // alert(1)
-    dispatch(setShowModal(new Date().toISOString()));
-    closeModal && closeModal()
-    if (type == "folder" || type == "fileS3" || type == "asset") setDeleteChats(false);
+
+    dispatch(setShowModal(false));
+   closeModal && closeModal()
+    if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact") setDeleteChats(false);
+
 
   };
 
@@ -209,6 +212,10 @@ const DeleteChatAgents = ({
     assets: {
       title: t("deleteAllAssetsTitle"),
       description: t("deleteAssetDescription"),
+    },
+    contact: {
+      title: t("deleteContactTitle"),
+      description: t("deleteOneContactDescription"),
     },
     account: {
       title: t("deleteAccountTitle"),
@@ -309,7 +316,7 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal" || type == "asset") setShowDeleteTableModal(null)
+          if (type == "table" || type == "parameterGlobal" || type == "asset" || type == "contact") setShowDeleteTableModal(null)
 
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}

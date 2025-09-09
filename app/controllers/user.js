@@ -2678,6 +2678,7 @@ const createVariable = async (req, res) => {
 };
 
 const getVariablesByType = async (req, res) => {
+  console.log('esto es getVariablesByType')
   try {
     const { type } = req.params;
     const { search = '' } = req.body;
@@ -2686,6 +2687,9 @@ const getVariablesByType = async (req, res) => {
     if (!type) {
       return res.status(400).json({ error: "El tipo es obligatorio." });
     }
+
+    console.log('type', type)
+    console.log('search', search)
 
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -2703,10 +2707,12 @@ const getVariablesByType = async (req, res) => {
         { type: { $regex: searchTerm } }
       ];
     }
-
+    console.log('selector', selector)
     const response = await dbVariables.find({
       selector
     });
+
+    console.log('response', response.docs)
 
     return res.status(200).json({
       message: "Variables obtenidas exitosamente",
@@ -3309,9 +3315,18 @@ const createTableController = async (req, res) => {
     });
 
 
-    const assetVariables = variables?.docs[0]?.assetVariablesDefault || [];
+    console.log('esto es type', type)
 
-    const newHeaders = assetVariables.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
+    let variablesDefault = [];
+    if (type == "assets") {
+      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
+    } else if (type == "contacts") { 
+      variablesDefault = variables?.docs[0]?.contactVariablesDefault || [];
+    } else {
+      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
+    }
+
+    const newHeaders = variablesDefault.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
       return {
         key: variable.name,
         label: variable.name,
@@ -3339,8 +3354,9 @@ const createTableController = async (req, res) => {
       accessPermitType: newTable.accessPermitType,
       selectedColumnOption: newTable.selectedColumnOption,
       tags: newTable.tags,
-      main: true,
-      variables: type == "asset" ? assetVariables : assetVariables,
+      main:true,
+      variables: variablesDefault || [],
+
       tableId: newTable._id
     });
 
@@ -3704,33 +3720,57 @@ const createTableDataController = async (req, res) => {
               hidden: true
             };
           }
-        });
 
-        const existingVariableNames = existingVariables.filter(v => v.hasOwnProperty("category")).map(v => v.name);
+        } 
+      } else if(changeHeaders === "update"){
+        const result = await db.find({ selector: { main: true } });
+        const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+        if (mainDocument) {
+          const existingHeaders = Array.isArray(mainDocument.headers) ? mainDocument.headers : [];
+          const newHeaders = Array.isArray(headers) ? headers : [];
 
-        const newVariables = newHeaders
-          .filter(header => !existingVariableNames.includes(header.key))
-          .map((header, index) => ({
-            name: header.key,
-            subName: header.key,
-            category: firstPositionCode,
-            hidden: false,
-            delete: false,
-            noDelete: false,
-            value: "",
-            title: "",
-            type: "textBox",
-            id: Date.now().toString(36) + Math.random().toString(36).substr(2)
-          }));
-        updatedVariables.splice(1, 0, ...newVariables);
+          const existingKeys = existingHeaders.map(h => h && h.key).filter(Boolean);
+          const headersToAdd = newHeaders.filter(h => h && h.key && !existingKeys.includes(h.key));
 
-        if (headersToAdd.length > 0 || JSON.stringify(updatedVariables) !== JSON.stringify(existingVariables)) {
-          const updatedDocument = {
-            ...mainDocument,
-            headers: updatedHeaders,
-            variables: updatedVariables
-          };
-          await db.insert(updatedDocument);
+          if (headersToAdd.length > 0) {
+            // 1) Agregar solo los headers que faltan, sin eliminar existentes
+            mainDocument.headers = [...existingHeaders, ...headersToAdd];
+
+            // 2) Agregar variables para los nuevos headers (como en create), sin borrar variables actuales
+            const existingVariables = Array.isArray(mainDocument.variables) ? mainDocument.variables : [];
+            const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+            const existingVariableNames = existingVariables
+              .filter(v => v && v.hasOwnProperty("category"))
+              .map(v => v.name);
+
+            const newVariables = headersToAdd
+              .filter(header => header && header.key && !existingVariableNames.includes(header.key))
+              .map((header) => ({
+                name: header.key,
+                subName: header.key,
+                category: firstPositionCode,
+                hidden: false,
+                delete: false,
+                noDelete: false,
+                value: "",
+                title: "",
+                type: "textBox",
+                id: Date.now().toString(36) + Math.random().toString(36).substr(2)
+              }));
+
+            if (newVariables.length > 0) {
+              const variablesCopy = [...existingVariables];
+              variablesCopy.splice(1, 0, ...newVariables);
+              mainDocument.variables = variablesCopy;
+            }
+
+            await db.insert(mainDocument);
+          }
+
+          await db.insert(newData);
+        } else {
+          await db.insert(newData);
+
         }
       }
     }
@@ -4670,7 +4710,8 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-
+  console.log('esto es updateVariableTableDataController')
+  console.log(req.body)
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
@@ -4706,8 +4747,8 @@ const updateVariableTableDataController = async (req, res) => {
     const doc = await db.get(mainId);
 
 
-
     if (data.hasOwnProperty("addParameter")) {
+
       doc.variables.forEach(variable => {
         if (variable.id === data.addParameter.id) {
           variable.hidden = false
@@ -4765,6 +4806,7 @@ const updateVariableTableDataController = async (req, res) => {
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
 
+
       if (variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false) {
 
         newHeaders = doc.headers.map(header => {
@@ -4796,7 +4838,8 @@ const updateVariableTableDataController = async (req, res) => {
 
 
 
-      if (data.editParameter.hasOwnProperty("parameter")) {
+
+      if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId")){
         const doc = await db.get(data.editParameter.parameter.rowId);
         if (data.editParameter.parameter.type === "dateAndHour") {
           if (data.editParameter.parameter.dateAndHourRange) {
@@ -4808,7 +4851,14 @@ const updateVariableTableDataController = async (req, res) => {
         else if (data.editParameter.parameter.type === "hour" && data.editParameter.parameter.hourRange) {
           doc[data.editParameter.parameter.name] = data.editParameter.parameter.fromHour + " " + data.editParameter.parameter.toHour
         }
-        else {
+
+        else if(data.editParameter.parameter.type === "location" && data.editParameter.parameter.name === "infoBill"){
+          doc[data.editParameter.parameter.name] = data.editParameter.parameter.infoBill
+        }
+        else{
+          console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
+          console.log('data.editParameter.parameter[data.editParameter.parameter.type]', data.editParameter.parameter[data.editParameter.parameter.type])
+
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
         console.log("doc", doc.name)
