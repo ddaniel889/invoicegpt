@@ -610,6 +610,89 @@ const updateAccountController = async (req, res) => {
       .json({ success: false, message: "Failed to update/create account" });
   }
 };
+const uploadHistorySearchNews = async (req, res) => {
+  try {
+    const { message } = req.body;
+const user = req.user
+    
+    const idHistory = uuidv4()
+    const id = user.id.split("_").pop();
+    const dbName = `db_${id}_history_search_news`;
+    const db = await connectDB(dbName);
+
+    let updatedDoc;
+    try {
+      
+      const existingDoc = await db.get(message.id);
+
+      updatedDoc = {
+        ...existingDoc,
+        message,
+        _id: idHistory,
+        _rev: existingDoc._rev, 
+      };
+    } catch (error) {
+      updatedDoc = {
+        message,
+        _id: idHistory,
+      };
+    }
+    const resp = await db.insert(updatedDoc);
+
+    const { _id, _rev, ...sanitizedResponse } = updatedDoc;
+
+    return res.status(200).json({
+      success: true,
+      data: sanitizedResponse,
+      _id: resp.id,
+      _rev: resp.rev,
+    });
+
+  } catch (error) {
+    console.error("Error updating/creating account:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update/create account",
+    });
+  }
+};
+
+const getHistorySearchNews = async (req, res) => {
+  try {
+    const user  = req.user;
+   
+    const id = user._id.split("_").pop();
+    const dbName = `db_${id}_history_search_news`;
+    const db = await connectDB(dbName);
+
+    try {
+      const doc = await db.find({
+    selector: {},
+    limit: 999999,
+  });
+      console.log('doc del historial',doc)
+ return res.status(200).json({
+  success: true,
+   doc:doc.docs,
+});
+    } catch (error) {
+      if (error.status === 404) {
+        return res.status(200).json({
+          success: true,
+          data: {},
+          message: "No search history found for this user.",
+        });
+      }
+    }
+  } catch (error) {
+    console.log("Error fetching search history:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch search history",
+    });
+  }
+};
+
 const selectedWorkspace = async (req, res) => {
   try {
     const { workspaceId } = req.body;
@@ -5519,6 +5602,8 @@ module.exports = {
 
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
+  uploadHistorySearchNews: catchedAsync(uploadHistorySearchNews),
+  getHistorySearchNews: catchedAsync(getHistorySearchNews),
   checkPinExists: catchedAsync(checkPinExists),
   updateTokensController: catchedAsync(updateTokensController),
   getTokensController: catchedAsync(getTokensController),

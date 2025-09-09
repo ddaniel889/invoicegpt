@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef } from "react";
-import { useDispatch } from "react-redux";
+import { useEffect, useState, useRef, use } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import styles from "./NewsViewer.module.css";
 
 import ImageExample from "./assets/example-image.png";
@@ -32,6 +32,7 @@ import { ReactComponent as IconCategoryImage } from "./assets/icon-category-imag
 import { ReactComponent as IconCategoryVideo } from "./assets/icon-category-video.svg";
 import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stock.svg";
 import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
+import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
 
 
 import ImageComponent from "./components/image";
@@ -40,9 +41,11 @@ import OpportunityComponent from "./components/opportunity";
 import StockComponent from "./components/stock";
 import VideoComponent from "./components/video";
 import WebComponent from "./components/web";
+import e from "cors";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.user);
 
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -595,6 +598,32 @@ const PopUpNews = ({ }) => {
     });
   }, [activeCategory]);
 
+  const [activeList, setActiveList] = useState(() => {
+    return user?.showNewsGrid || "list";
+  });
+
+   useEffect(()=>{
+     dispatch(
+       updateAccount({
+         data: {
+           accountId: user.id,
+           showNewsGrid: activeList ,
+          }
+        })
+      );
+      
+    }, [activeList])
+    const [lista, setLista]=useState()
+    const loadHistory = async () => {
+      const lista = await dispatch(getHistorySearchNews());
+      console.log("SOY LA LISTAAA",lista.payload.doc)
+      setLista(lista.payload.doc)
+  };
+    useEffect(() => {
+        loadHistory();
+    }, [])
+const [searchValueTextArea, setSearchValueTextArea] = useState('');
+
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -641,10 +670,16 @@ const PopUpNews = ({ }) => {
           </div>
           <div className={styles.popUpNewsContainerHeaderBottomRight}>
             <div>
-              <button>
+              <button
+                onClick={()=>(
+                  setActiveList("grid")
+                )}
+              >
                 <IconGrid />
               </button>
-              <button>
+              <button onClick={()=>(
+                  setActiveList("list")
+              )}>
                 <IconLine />
               </button>
             </div>
@@ -655,7 +690,7 @@ const PopUpNews = ({ }) => {
       <CategoryContainer />
 
 
-      <div className={`${styles.items} ${true ? styles.itemsList : ''}`}>
+      <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
         <div className={styles.itemsHistory}>
           <span>
             Historial de búsqueda:
@@ -673,7 +708,24 @@ const PopUpNews = ({ }) => {
           </ul>
         </div>
         <div className={styles.itemsSearch}>
-          <textarea placeholder="Start writing what your are looking for.." />
+        <textarea
+              value={searchValueTextArea}
+              onChange={(e) => setSearchValueTextArea(e.target.value)} 
+              placeholder="Start writing what you are looking for..."
+              onKeyDown={async (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  await dispatch(
+                    uploadHistorySearchNews({
+                    message: searchValueTextArea ,
+                      }
+                    )
+                  );
+                  loadHistory();
+                  setSearchValueTextArea('')
+                }
+              }}
+            />
           <div className={styles.itemsSearchButtons}>
             <button>
               <IconSound />
@@ -692,6 +744,25 @@ const PopUpNews = ({ }) => {
             </button>
           </div>
         </div>
+        <ul>
+          {Array.isArray(lista) &&
+            lista.length > 0 &&
+            lista.map((li, index) => (
+              <li
+                key={index}
+                style={{ cursor: 'pointer' }}
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
+                    e.preventDefault();
+                    setSearchValueTextArea(li.message);
+                }}
+              >
+                {li.message}
+              </li>
+            ))}
+        </ul>
+         
         <div className={styles.itemsCategories}>
           <ul>
             <li
