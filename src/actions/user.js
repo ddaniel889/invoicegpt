@@ -343,7 +343,7 @@ export const getHistorySearchNews = createAsyncThunk(
       const token = userJson.accessToken;
       const res = await apiBackend.get(
         `/user/fetchHistoryNews`,
-  
+
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -1179,7 +1179,7 @@ export const updateTableData = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
- 
+
       const response = await apiBackend.put(`/user/update-table-data`, {
         tableId, data
       }, {
@@ -1655,31 +1655,30 @@ export const deleteVariableTableData = createAsyncThunk(
 );
 
 
-  export const geoInfo = createAsyncThunk(
-    "user/ geoInfo",
-    async (_, { rejectWithValue }) => {
-      try {
-        const user = localStorage.getItem("user");
-        const userJson = JSON.parse(user);
-        const token = userJson.accessToken;
-  
-        const res = await apiBackend.post(
-          `/user/geo-info`,
-          {},
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-  
-        return res.data;
-      } catch (error) {
-        console.error("Error adding notification:", error);
-  
-      }
+export const geoInfo = createAsyncThunk(
+  "user/ geoInfo",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/geo-info`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error adding notification:", error);
 
     }
+
   }
 );
 

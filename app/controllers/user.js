@@ -3804,7 +3804,7 @@ const createTableDataController = async (req, res) => {
             };
           }
 
-        } 
+        }) 
       } else if(changeHeaders === "update"){
         const result = await db.find({ selector: { main: true } });
         const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
