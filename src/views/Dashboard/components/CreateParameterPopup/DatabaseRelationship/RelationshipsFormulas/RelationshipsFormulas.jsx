@@ -535,7 +535,6 @@ const SortableRelationship = React.memo(({
               style={{ cursor: 'pointer' }}
             >
               <div className={styles.relationshipDropdownIcon} style={{color: localData?.operatorData?.tableColor || localData?.operatorData?.color}}>
-                jalksd
                 {localData?.operatorData?.tableIcon || <IconClock />}
               </div>
               {localData?.operatorData?.tableName || 'table/Variable'}
