@@ -29,10 +29,9 @@ const LocationField = ({ title, address, className }) => {
 };
 
 
-const LocationTooltip = ({ className, data, array }) => {
-  console.log("className", className)
+const LocationTooltip = ({ className, data, array, left, width }) => {
   return (
-    <BaseTooltip className={className}>
+    <BaseTooltip className={className} left={left} width={width}>
     {array ? (
       data?.length > 0 && data.map((location, index) => (
         <LocationField className={className}

@@ -136,5 +136,8 @@
   "voiceRecorder":"Grabador de voz",
   "language":"Idioma",
   "formula":"Fórmula",
-  "assessment":"Evaluación"
+  "assessment":"Evaluación",
+  "public":"Público",
+  "private":"Privado",
+  "newTable":"Nueva tabla"
 }

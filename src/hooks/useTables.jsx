@@ -97,7 +97,7 @@ export default function useTables({ id, styles }) {
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
   const createNewTable = async (permission) => {
-console.log('canCreateTables', canCreateTables)
+
     if(permission){
     dispatch(setShowModal('newTable'))
     const res = await dispatch(getTablesWithCounts());
@@ -574,11 +574,6 @@ useEffect(() => {
               onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-                updateSelectedAsset(
-                  tableId,
-                  row,
-                  e.target.checked ? "add" : "delete"
-                );
               }}
               checked={
                 contactSelected?.[tableId]?.includes(row._id) ? true : false
@@ -753,7 +748,7 @@ useEffect(() => {
                     : "transparent",
               }}
             >
-              {value}
+              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
             </td>
           );
         })}
@@ -1269,7 +1264,7 @@ useEffect(() => {
                   : "transparent",
             }}
           >
-            {value}
+             {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
           </td>
         );
       })}
@@ -1671,6 +1666,33 @@ useEffect(() => {
                   { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
                   { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
                   { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                ],
+
+                contactVariablesDefault:
+                [
+                  { name: "Identificación del contacto", code: "contactIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+
+                  { name: "name",subName:"name", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "category",subName:"category", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "companyEmail",subName:"email", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+                { name: "companyPhoneNumber",subName:"phone", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                 {name:"webSite",subName:"webSite", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url"},
+                { name: "dni",subName:"dni", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "taxNumber",subName:"taxNumber", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                  { name: "tablesSelected",subName:"Tabla", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+
+
+                  { name: "Detalles de facturación", code: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                  { name: "infoBill", subName: "Dirección", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+                 { name: "paymethod", subName: "Metodo de pago", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+                  { name: "Categoría Variables", code: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                  { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                  { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+                  { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+                  { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
                 ]
               
             

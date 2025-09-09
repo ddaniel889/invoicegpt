@@ -1177,7 +1177,7 @@ export const updateTableData = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-
+ 
       const response = await apiBackend.put(`/user/update-table-data`, {
         tableId, data
       }, {

@@ -158,9 +158,9 @@
     margin: 20px 0 !important;
   }
   h5{
-    color: var(--009f7a-color);
+    color: #666;
     margin: 10px 0px 20px;
-    font-size: 18px;
+    font-size: 14px;
   }
 
   .infoLabel,
@@ -684,6 +684,7 @@ margin: 0 !important;
 .selectAtLeastOneTable{
   color:var(--_67-color);
   margin: 10px 0px;
+  font-size: 12px;
 
 }
 
