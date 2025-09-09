@@ -535,8 +535,6 @@
 
 .seeBillContainer {
   position: relative;
-  /* border-radius: 8px; */
-  /* overflow: hidden; */
   scrollbar-width: none;
   -ms-overflow-style: none;
   scroll-behavior: smooth;
@@ -544,7 +542,6 @@
 
   embed {
     height: calc(100vh - 50px) !important;
-    /* border-radius: 8px; */
     overflow: visible !important;
     overflow-clip-margin: unset !important;
     scrollbar-width: none;

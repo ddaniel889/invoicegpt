@@ -44,7 +44,6 @@ const SelectAgentModal = ({
   const [page, setPage] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOption, setSelectedOption] = useState({});
-  console.log("recommendedAgents", recommendedAgents);
 
   const fetchImages = async (agentIds) => {
     try {
@@ -139,7 +138,7 @@ const SelectAgentModal = ({
       customStyle={{
         maxHeight: "fit-content",
         minHeight: "fit-content",
-        width: "400px",
+        width: "340px",
       }}
     >
       <HeaderCard title={t("itIsNecessarySelectAgent")} setState={setState}>

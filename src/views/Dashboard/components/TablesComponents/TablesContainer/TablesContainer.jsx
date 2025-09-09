@@ -102,7 +102,6 @@ export default function TablesContainer({
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
   }
-  // Ordenar: primero sin order, luego por order ascendente
   tableDataMapArray = tableDataMapArray.slice().sort((a, b) => {
     const aMissing = a?.order === undefined || a?.order === null || a?.order === '';
     const bMissing = b?.order === undefined || b?.order === null || b?.order === '';

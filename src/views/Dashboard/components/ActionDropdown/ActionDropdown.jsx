@@ -11,7 +11,6 @@ const ActionDropdown = ({ options, placeholder, data, handleOptionChange }) => {
   const dropdownRef = useRef(null);
   const inputRef = useRef(null);
 
-  // Filtrar opciones basado en el término de búsqueda
   useEffect(() => {
     if (searchTerm.trim() === '') {
       setFilteredOptions(options || []);
@@ -23,7 +22,6 @@ const ActionDropdown = ({ options, placeholder, data, handleOptionChange }) => {
     }
   }, [searchTerm, options]);
 
-  // Cerrar dropdown cuando se hace clic fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -37,7 +35,6 @@ const ActionDropdown = ({ options, placeholder, data, handleOptionChange }) => {
     };
   }, []);
 
-  // Manejar selección de opción
   const handleOptionSelect = (option) => {
     setSelectedOption(option);
     setSearchTerm(option);
@@ -45,13 +42,11 @@ const ActionDropdown = ({ options, placeholder, data, handleOptionChange }) => {
     handleOptionChange(option);
   };
 
-  // Manejar focus del input
   const handleInputFocus = () => {
     setIsOpen(true);
     setSearchTerm('');
   };
 
-  // Manejar cambio en el input
   const handleInputChange = (e) => {
     setSearchTerm(e.target.value);
     setIsOpen(true);

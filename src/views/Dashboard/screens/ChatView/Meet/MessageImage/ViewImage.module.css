@@ -1,4 +1,3 @@
-/* Estilos para el visor de imagen a pantalla completa */
 .viewImageBackdrop {
 	position: fixed;
 	top: 0;
@@ -101,12 +100,10 @@
 	background: #10a37e77;
   }
   
-  /* Efecto de zoom al pasar el ratón sobre la imagen */
   .viewImageContent:hover .viewImage {
 	transform: scale(1.02);
   }
   
-  /* Media queries para diferentes tamaños de pantalla */
   @media (max-width: 768px) {
 	.viewImageContainer {
 	  max-width: 95%;
@@ -118,7 +115,6 @@
 	}
   }
   
-  /* Animación de entrada */
   @keyframes slideIn {
 	from {
 	  opacity: 0;

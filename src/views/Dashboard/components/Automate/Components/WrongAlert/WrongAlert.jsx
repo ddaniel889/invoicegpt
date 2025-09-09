@@ -16,7 +16,6 @@ const WrongAlert = ({
 
   return (
     <div className={styles.wrongAlert} style={customCss}>
-      {/* <div className={styles.leftSide}></div> */}
       <div className={styles.iconContainer}>
         <WrongAlertIcon className={styles.icon} />
       </div>

@@ -1,41 +1,3 @@
-/* .relationshipsFormulasContainer {
-  width: 100%;
-  padding: 20px;
-}
-
-.relationship {
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  margin: 10px 0;
-  background: white;
-  transition: all 0.2s ease;
-  position: relative;
-} */
-/* 
-.relationship:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-} */
-
-
-/* .relationshipLevel2 {
-  border-left: 4px solid #2196F3;
-  margin-left: 20px;
-}
-
-.relationshipLevel3 {
-  border-left: 4px solid #FF9800;
-  margin-left: 40px;
-}
-
-.relationshipLevel4 {
-  border-left: 4px solid #9C27B0;
-  margin-left: 60px;
-}
-
-.relationshipLevel5 {
-  border-left: 4px solid #F44336;
-  margin-left: 80px;
-} */
 
 .relationshipDropdownContainer {
   background-color: #f4f4f4;
@@ -69,14 +31,13 @@
   content: "";
   position: absolute;
   top: 45px;
-  left: 20px; /* Menor que el de .relationship */
+  left: 20px; 
   width: 3px;
   height: calc(100% - 45px);
   background-color: #7575752a;
 }
 .relationship {
   display: flex;
-  /* align-items: center; */
   gap: 10px;
   flex-direction: column;
   margin-left: 30px;
@@ -98,8 +59,6 @@
   width: fit-content;
   min-height: 45px;
   position: relative;
-  /* justify-content: space-between; */
-  /* width: 100%; */
 }
 
 .addRelationshipContainer {
@@ -116,14 +75,7 @@
     fill: #fff;
   }
 }
-/* .relationshipHeader {
-  display: flex;
-  align-items: center;
-  padding: 15px;
-  gap: 10px;
-  background: #fafafa;
-  border-radius: 8px 8px 0 0;
-} */
+
 
 .grabHandle {
   cursor: grab;
@@ -156,20 +108,6 @@
   font-size: 18px;
 }
 
-/* .addRelationshipContainer {
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.addRelationshipContainer:hover {
-  background-color: #e8f5e8;
-  color: #4CAF50;
-} */
 
 .removeRelationshipContainer {
   cursor: pointer;
@@ -217,7 +155,6 @@
   color: #4caf50;
 }
 
-/* Estilos para el drag and drop */
 .relationship[data-dragging="true"] {
   opacity: 0.5;
   transform: rotate(5deg);
@@ -228,13 +165,11 @@
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
 }
 
-/* Estilos para indicar que se puede soltar */
 .relationship[data-droppable="true"] {
   background-color: #f0f8f0;
   border-color: #4caf50;
 }
 
-/* Animaciones para el drag and drop */
 @keyframes dragStart {
   from {
     transform: scale(1);
@@ -261,7 +196,6 @@
   animation: dragEnd 0.2s ease-out;
 }
 
-/* Indicador de zona de drop */
 .dropIndicator {
   margin: 10px 0;
   padding: 10px;
@@ -298,7 +232,6 @@
   }
 }
 
-/* Estilos responsivos */
 @media (max-width: 768px) {
   .relationshipHeader {
     flex-direction: column;
@@ -321,7 +254,6 @@
 
 
 .relationshipLevel1 {
-  /* border-left: 4px solid #4CAF50; */
   margin-left: 0;
 }
 

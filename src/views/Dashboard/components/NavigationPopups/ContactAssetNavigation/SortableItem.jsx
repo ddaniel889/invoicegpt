@@ -247,11 +247,7 @@ const SortableItem = ({ parameter,
         <div className={styles.contentParameterItemContainer}>
           <div
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
-            // onMouseMove={(e) => {
-            //   e.stopPropagation()
-            //   console.log("parameter", parameter.type)
-            //   setShowVariableTooltip(parameter.type)
-            // }}
+
             onMouseEnter={() => {
               setShowVariableTooltip(parameter.type)
             }}

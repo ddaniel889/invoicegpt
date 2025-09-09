@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import styles from './CreateNote.module.css';
 import { useTranslation } from 'react-i18next';
 
-// import MiniWordDocs from '../SectionsAutomate/MiniWordDocs/MiniWordDocs';
-
 
 import CircleTagsComponent from '../../../CircleTagsComponent/CircleTagsComponent';
 

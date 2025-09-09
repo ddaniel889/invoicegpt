@@ -1,5 +1,3 @@
-/* Dashboard Analytics Styles */
-
 .app {
   display: flex;
   min-height: 100vh;
@@ -16,7 +14,6 @@
   color: #f1f5f9;
 }
 
-/* Sidebar Styles */
 .sidebar {
   width: 280px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -148,7 +145,6 @@
   opacity: 0.8;
 }
 
-/* Main Content */
 .main-content {
   flex: 1;
   margin-left: 280px;
@@ -254,7 +250,6 @@
   font-size: 0.875rem;
 }
 
-/* Dashboard Styles */
 .dashboard {
   padding: 2rem;
 }
@@ -304,7 +299,6 @@
   background: var(--_10a37f-background);
 }
 
-/* Dashboard Grid */
 .dashboard-grid {
   display: flex;
   flex-direction: column;
@@ -323,7 +317,6 @@
   gap: 1.5rem;
 }
 
-/* Metric Card */
 .metric-card {
   background: white;
   border-radius: 12px;
@@ -417,7 +410,6 @@
   background: linear-gradient(90deg, #ef4444, #f87171);
 }
 
-/* Chart Card */
 .chart-card {
   background: white;
   border-radius: 12px;
@@ -481,7 +473,6 @@
   margin-bottom: 1rem;
 }
 
-/* Chart Types */
 .chart-line svg {
   width: 100%;
   height: 100%;
@@ -625,8 +616,7 @@
   height: 12px;
   border-radius: 2px;
 }
-
-/* Loading */
+    
 .loading-container {
   display: flex;
   flex-direction: column;
@@ -655,7 +645,6 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);

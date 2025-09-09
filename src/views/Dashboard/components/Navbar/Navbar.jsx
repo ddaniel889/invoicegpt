@@ -29,11 +29,7 @@ const Navbar = ({ variant }) => {
   const location = useLocation();
 
   const { user } = useSelector((state) => state.user);
-
-  useEffect(() => {
-    console.log('user', user);
-  }, [user]);
-
+  
   useEffect(() => {
     const idTest = localStorage.getItem("translationId");
     if (location.pathname === "/home" && idTest !== 'null' && idTest !== null) {
@@ -157,54 +153,46 @@ const Navbar = ({ variant }) => {
                     key={index}
                     {...(link !== "solutions"
                       ? {
-                          onClick: () => {
-                            setShowClass(true);
-                            if (link === 'demo') {
-                              navigate('/contact');
-                            } else if (link === 'rates') {
-                              navigate('/pricing');
-                            } else {
-                              navigate(`/${link === 'home' ? 'home' : link}`);
-                            }
+                        onClick: () => {
+                          setShowClass(true);
+                          if (link === 'demo') {
+                            navigate('/contact');
+                          } else if (link === 'rates') {
+                            navigate('/pricing');
+                          } else {
+                            navigate(`/${link === 'home' ? 'home' : link}`);
                           }
                         }
+                      }
                       : {}
                     )}
                   >
                     {link === "solutions" ? (
                       <div
                         className={styles.solucionesWrapper}
+                        >
+                        <span
                         onMouseEnter={() => {
                           if (!isMobile) setShowSolutions(true);
                         }}
                         onMouseLeave={() => {
                           if (!isMobile) setShowSolutions(false);
                         }}
-                      >
-                        <span
-                          className={`${styles.solucionesHover} ${
-                            showClass ? styles.disabledBtn : styles.enabledBtn
-                          }`}
+                          className={`${styles.solucionesHover} ${showClass ? styles.disabledBtn : styles.enabledBtn
+                            }`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (isMobile) setShowSolutions(true);
-                            setMenuOpen(false);
+                            setShowSolutions(false);
                           }}
                         >
                           {t(`${link}`)}
-                           {showClass ?(
+                          {showClass ? (
                             <ArrowGray />
-                          ): (
+                          ) : (
                             <ArrowGreen />
                           )}
                         </span>
                         <div
-                          onMouseEnter={() => {
-                            if (!isMobile) setShowSolutions(true);
-                          }}
-                          onMouseLeave={() => {
-                            if (!isMobile) setShowSolutions(false);
-                          }}
                         >
                           <Solutions
                             showSolutions={showSolutions}
@@ -217,37 +205,29 @@ const Navbar = ({ variant }) => {
                     ) : link === "product" ? (
                       <div
                         className={styles.solucionesWrapper}
-                        onMouseEnter={() => {
-                          if (!isMobile) setShowSaas(true);
-                        }}
-                        onMouseLeave={() => {
-                          if (!isMobile) setShowSaas(false);
-                        }}
                       >
                         <span
-                          className={`${styles.solucionesHover} ${
-                            !isActive ? styles.disabledBtn : styles.enabledBtn
-                          }`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (isMobile) setShowSaas(true);
-                            setMenuOpen(false);
-                          }}
-                        >
-                          {t(`${link}`)}
-                           {!isActive ?(
-                            <ArrowGray />
-                          ): (
-                            <ArrowGreen />
-                          )}
-                        </span>
-                        <div
                           onMouseEnter={() => {
                             if (!isMobile) setShowSaas(true);
                           }}
                           onMouseLeave={() => {
                             if (!isMobile) setShowSaas(false);
                           }}
+                          className={`${styles.solucionesHover} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                            }`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowSaas(false);
+                          }}
+                        >
+                          {t(`${link}`)}
+                          {!isActive ? (
+                            <ArrowGray />
+                          ) : (
+                            <ArrowGreen />
+                          )}
+                        </span>
+                        <div
                         >
                           <SaaS
                             setShowSolutions={setShowSolutions}
@@ -268,19 +248,17 @@ const Navbar = ({ variant }) => {
                         }}
                       >
                         <span
-                          className={`${styles.solucionesHover} ${
-                            !isActive ? styles.disabledBtn : styles.enabledBtn
-                          }`}
+                          className={`${styles.solucionesHover} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                            }`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (isMobile) setShowAboutUs(true);
-                            setMenuOpen(false);
+                            setShowAboutUs(false);
                           }}
                         >
                           {t(`${link}`)}
-                          {!isActive ?(
+                          {!isActive ? (
                             <ArrowGray />
-                          ): (
+                          ) : (
                             <ArrowGreen />
                           )}
                         </span>
@@ -313,17 +291,15 @@ const Navbar = ({ variant }) => {
                         }}
                       >
                         <span
-                          className={`${styles.languageHover} ${
-                            !isActive ? styles.disabledBtn : styles.enabledBtn
-                          }`}
+                          className={`${styles.languageHover} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                            }`}
                         >
                           {t(`${link}`)}
                           <ArrowGray />
                         </span>
                         <div
-                          className={`${styles.languageDropdown} ${
-                            showLanguageOptions && styles.showLanguageOptions
-                          }`}
+                          className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions
+                            }`}
                         >
                           {languageFlags.map((item) => (
                             <div
@@ -342,9 +318,11 @@ const Navbar = ({ variant }) => {
                       </div>
                     ) : (
                       <div
-                        className={`${styles.test} ${
-                          !isActive ? styles.disabledBtn : styles.enabledBtn
-                        }`}
+                      onMouseEnter={() => {
+                        if (!isMobile) setMenuOpen(false);
+                      }}
+                        className={`${styles.test} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                          }`}
                       >
                         {t(`${link}`)}
                       </div>

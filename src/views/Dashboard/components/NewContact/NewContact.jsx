@@ -1035,7 +1035,7 @@ const NewContact = ({
                       <div id="typeContact" className={`${styles.typeContact}`}>
                         {category ? (
                           category?.contacts?.map((cat, index) => (
-                            <React.Fragment key={cat}>
+                            <div key={cat}>
                               <button
                                 className={`${styles.categoryButton} ${contactData.type == cat && styles.selected}`}
                                 onClick={() => {
@@ -1087,7 +1087,7 @@ const NewContact = ({
                                   }}
                                 />
                               )}
-                            </React.Fragment>
+                            </div>
                           ))
                         ) : (
                           <>
@@ -1665,9 +1665,9 @@ const NewContact = ({
                                       >
                                         <input
                                           type="checkbox"
-                                          onChange={(e) =>
-                                            console.log("Checkbox clicked")
-                                          }
+                                          // onChange={(e) =>
+                                          //   console.log("Checkbox clicked")
+                                          // }
                                         />
                                         <p style={{ margin: "0px" }}>
 

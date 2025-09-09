@@ -1,11 +1,7 @@
 .simpleCard {
   background: #ffffff;
-  /* border: 1px solid #e2f4f0; */
-  /* border-radius: 8px; */
   padding: 16px;
-  /* margin-bottom: 12px; */
   transition: all 0.2s ease-in-out;
-  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); */
 }
 
 .cardContentContainer{
@@ -13,12 +9,6 @@
   align-items: center;
   justify-content: space-between;
 }
-
-/* .simpleCard:hover {
-  border-color: #00d4aa;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-} */
 
 .cardContent {
   display: flex;
@@ -90,7 +80,6 @@
   margin-top: 12px;
   >div{
     display: flex;
-    /* align-items: center; */
     gap: 5px;
     font-size: 13px;
     color: #717182;

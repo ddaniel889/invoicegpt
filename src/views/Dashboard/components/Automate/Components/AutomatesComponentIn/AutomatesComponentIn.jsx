@@ -112,6 +112,7 @@ const AutomatesComponentIn = ({
   }, [automationData]);
 
   useEffect(() => {
+    console.log('🎤 saveConfiguration', configuration)
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
 
@@ -120,6 +121,8 @@ const AutomatesComponentIn = ({
           ...configuration,
           type: type,
         }
+
+        console.log('🎤 typetype', type)
 
         if (
           type === "Gmail" ||
@@ -142,6 +145,8 @@ const AutomatesComponentIn = ({
               })
             );
           } else if (user) {
+
+            console.log('🎤 create automation', selectedAutomationData)
             dispatch(
               createAutomation({
                 userId: user?.id,

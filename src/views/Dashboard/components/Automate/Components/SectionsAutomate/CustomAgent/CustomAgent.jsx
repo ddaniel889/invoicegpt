@@ -12,10 +12,6 @@ import { getAgents, getAgentsByIds } from "../../../../../../../actions/agents";
 import { getImagesAgents } from "../../../../../../../actions/chat";
 
 
-// import { ReactComponent as IconOpenAI } from "../../../../../assets/icon-openai.svg";
-// import { ReactComponent as IconAutomate } from "../../../../../assets/icon-automate.svg";
-// import { ReactComponent as IconVerify } from "../../../../../assets/icon-verify.svg";
-// import { ReactComponent as IconAttach } from "../../../../../assets/icon-attach.svg";
 import { ReactComponent as IconStar } from "../../../../../assets/icon-star.svg";
 import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
 import { ReactComponent as IconSearch } from "../../../../../assets/searchGray.svg";

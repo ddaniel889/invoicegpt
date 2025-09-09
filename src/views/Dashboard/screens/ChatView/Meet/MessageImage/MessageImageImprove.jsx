@@ -28,7 +28,6 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 	const [selected, setSelected] = useState(null);
 
 	const handleOptionClick = (mask, option) => {
-		console.log("Option clicked:", option);
 		setSelected(option);
 		onOptionClick(mask, option);
 	};
@@ -68,7 +67,7 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 
 const OptionGroup = ({ section, onOptionClick }) => {
 	const [isOpen, setIsOpen] = useState(false);
-	console.log(section);
+
 	return (
 		<div className={styles.buttonGroup}>
 			<button

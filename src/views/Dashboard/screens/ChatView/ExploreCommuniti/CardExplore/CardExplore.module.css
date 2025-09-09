@@ -1,6 +1,4 @@
 .card {
-  /* background: var(--white-color); */
-  /* border-radius: 8px; */
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -87,8 +85,6 @@
 .description {
   color: var(--_67-color);
   font-size: 0.9rem;
-  /* margin: 12px 0;
-  margin-bottom: 24px; */
 }
 
 .row2 {
@@ -208,7 +204,6 @@
     >div{
       display: flex;
       flex-direction: column;
-      /* gap: 5px; */
       justify-content: space-between;
       p{
         margin: 0;

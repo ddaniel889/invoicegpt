@@ -57,11 +57,7 @@ const SimpleAutomateCard = ({
 
         {showSwitch && (
           <div className={styles.switchContainer}>
-            {/* <OptionsSwitchComponent
-              blackBg={true}
-              isChecked={isChecked}
-              setIsChecked={handleSwitchToggle}
-            /> */}
+
             {showDeleteButton && (
               <DeleteButton 
                 action={() => {

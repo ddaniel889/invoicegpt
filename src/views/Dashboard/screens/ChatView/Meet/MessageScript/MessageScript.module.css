@@ -2,7 +2,6 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
     background: transparent !important;
     padding: 0px !important;
     border-radius: 12px;
@@ -10,7 +9,6 @@
     position: relative;
     border-radius: 0px !important;
     margin-left: -50px;
-    /* max-height: 70vh; */
 }
 
 .chatContainer {
@@ -21,18 +19,9 @@
     gap: 16px;
 }
 
-/* .chatHeader {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-} */
+
 
 .headerTitle {
-    /* color: white; */
     font-size: 18px;
     font-weight: 600;
     margin: 0;
@@ -40,8 +29,7 @@
 
 .progressContainer {
     padding: 20px 0px 10px 0px;
-    /* background: rgba(255, 255, 255, 0.05); */
-    background: #fff;
+    background: #fff;   
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -118,7 +106,6 @@
     font-size: 20px;
     flex-shrink: 0;
     background: var(--f5-background) !important;
-    /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); */
 
     svg {
         width: 20px;
@@ -138,7 +125,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    /* margin-bottom: 4px; */
 }
 
 .botName {
@@ -152,7 +138,6 @@
 }
 
 .messageBubble {
-    /* color: white; */
     background: var(--f5-background);
     backdrop-filter: blur(10px);
     border-radius: 18px;
@@ -180,7 +165,6 @@
     opacity: 1;
 }
 
-/* Estados especiales */
 .connecting {
     background: linear-gradient(45deg, #ff6b6b, #ffa500);
     animation: pulse 2s infinite;
@@ -231,11 +215,9 @@
     align-items: center;
     gap: 4px;
     padding: 8px 12px;
-    /* background: rgba(255, 255, 255, 0.1); */
     background: var(--f5-background);
     border-radius: 12px;
     width: fit-content;
-    /* margin-left: 52px; */
 }
 
 .typingDot {
@@ -244,7 +226,6 @@
     background: #000;
     border-radius: 50%;
     animation: typing 1.4s infinite ease-in-out;
-    /* background: var(--f5-background); */
 }
 
 .typingDot:nth-child(1) { animation-delay: -0.32s; }
@@ -261,7 +242,6 @@
     }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
     .messageContent {
         max-width: 85%;
@@ -277,7 +257,6 @@
     }
 }
 
-/* Scrollbar personalizado */
 .chatContainer::-webkit-scrollbar {
     width: 6px;
 }

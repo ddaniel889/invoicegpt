@@ -276,7 +276,6 @@ const Automate = ({
   const dropdownRef = useRef(null);
   const typeDropdownRef = useRef(null);
 
-  // Función para obtener el icono de una categoría
   const getCategoryIcon = (category) => {
     const iconMap = {
       'Import': <ImportCategoryIcon />,
@@ -309,11 +308,9 @@ const Automate = ({
     return iconMap[category] || <ImportCategoryIcon />; // Icono por defecto
   };
 
-  // Función para contar automatizaciones por categoría
   const getCategoryCount = (category) => {
     if (!userAutomations || userAutomations.length === 0) return 0;
     return userAutomations.filter(automation => {
-      // Mapear las categorías a los valores que se usan en las automatizaciones
       const categoryMap = {
         'Import':'Import'     ,
         'AdministrationAndLegal':'AdministrationAndLegal',
@@ -345,7 +342,6 @@ const Automate = ({
     }).length;
   };
 
-  // Configuración de opciones con iconos
   const categoryOptions = [
     { 
       label: "Todas las categorías", 
@@ -454,13 +450,7 @@ const Automate = ({
       icon: <DevelopmentDevopscategoryIcon />,
       count: getCategoryCount("DevelopmentAndDevops")
     },
- 
-    // { 
-    //   label: "AIAndMachineLearning", 
-    //   value: "AIAndMachineLearning", 
-    //   icon: <AIAndMachineLearningcategoryIcon />,
-    //   count: getCategoryCount("AIAndMachineLearning")
-    // },
+
     { 
       label: "QualityAssurance", 
       value: "QualityAssurance", 
@@ -574,7 +564,6 @@ const Automate = ({
     setFilteredDate(selectedOption["date"]);
   }, [selectedOption["date"]]);
 
-  // Cerrar dropdowns al hacer clic fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -623,7 +612,7 @@ const Automate = ({
 
         <div id="typeContact" className={`${styles.typeContact}`}>
 
-          <React.Fragment >
+          < >
             <div className={styles.categorContainerButton}>
               <GreenIcon />
               <div className={styles.ContainerRowDirection}>
@@ -639,8 +628,8 @@ const Automate = ({
                 </button>
               </div>
             </div>
-          </React.Fragment>
-          <React.Fragment >
+          </>
+          < >
             <div className={styles.categorContainerButton}>
               <XGreenIcon />
               <div className={styles.ContainerRowDirection}>
@@ -657,8 +646,8 @@ const Automate = ({
                 </button>
               </div>
             </div>
-          </React.Fragment>
-          <React.Fragment >
+          </>
+          < >
             <div className={styles.categorContainerButton}>
               <InterrogateGreenIcon />
               <div className={styles.ContainerRowDirection}>
@@ -674,8 +663,8 @@ const Automate = ({
                 </button>
               </div>
             </div>
-          </React.Fragment>
-          <React.Fragment >
+          </>
+          < >
             <div className={styles.categorContainerButton}>
               <MedicalGreenIcon />
               <div className={styles.ContainerRowDirection}>
@@ -691,25 +680,8 @@ const Automate = ({
                 </button>
               </div>
             </div>
-          </React.Fragment>
-          {/* <React.Fragment >
-            <div className={styles.categorContainerButton}>
-              <WalletGreenicon />
-              <div className={styles.ContainerRowDirection}>
-                <button
-                  className={`${styles.categoryButton} ${styles.selected}`}
-                  onClick={() => setSelected(5)}
-                  type="button"
-                >
-                  <p>
-                    {t('cost')}
-                  </p>
-                  <span>0</span>
-                </button>
-              </div>
-            </div>
-          </React.Fragment> */}
-
+          </>
+         
         </div>
         <div className={styles.filterContainer}>
           <div className={styles.containerDropdowm}>
@@ -860,29 +832,7 @@ const Automate = ({
                )}
              </div>
            </div>
-          {/* <div className={styles.containerDropdowm}>
-
-            <CustomDropdown
-              options={["all", "input", "output"]}
-              selectedOption={selectedOption[t('orderByType')]}
-              height="31px"
-              textStyles={{
-                display: "flex",
-
-                gap: "5px",
-                fontWeight: 500,
-                color: "#3d3c42",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                setSelectedOption((prev) => ({
-                  ...prev,
-                  [t('orderByType')]: selected
-                }))
-              }
-            />
-          </div> */}
+        
           <div className={styles.containerDropdowm}>
             <CustomDropdown
               options={["1month", "6month", "9month", "1year"]}
@@ -940,7 +890,6 @@ const Automate = ({
               }}
                 action={() => {
                   navigate("/admin/workflow/settings/connectedApps")
-                  // setShowAddConnection(true)
                 }}
               >
                 <IconToken />
@@ -1029,7 +978,7 @@ const Automate = ({
               width: 'auto'
             }}>
 
-            <React.Fragment >
+            < >
               <div >
 
                 <button
@@ -1045,8 +994,8 @@ const Automate = ({
                 </button>
               </div>
 
-            </React.Fragment>
-            <React.Fragment >
+            </>
+            < >
               <div>
                 <button
                   className={`${styles.categoryButton} ${selectedType == 'input' && styles.selected}`}
@@ -1060,8 +1009,8 @@ const Automate = ({
                   {selectedType == 'input' && <span>{filteredData.length}</span>}
                 </button>
               </div>
-            </React.Fragment>
-            <React.Fragment >
+            </>
+            < >
               <div>
                 <button
                   className={`${styles.categoryButton} ${selectedType == 'output' && styles.selected}`}
@@ -1075,7 +1024,7 @@ const Automate = ({
                   {selectedType == 'output' && <span>{filteredData.length}</span>}
                 </button>
               </div>
-            </React.Fragment>
+            </>
           </div>
 
         </div>
@@ -1083,7 +1032,12 @@ const Automate = ({
         {showIniAutomate ||
           (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
-            <IniAutomate setShowIniAutomate={setShowIniAutomate} typeContent={typeContent} handleShowContentAutomate={handleShowContentAutomate} type={type} />
+            <IniAutomate 
+            setShowIniAutomate={setShowIniAutomate} 
+            typeContent={typeContent} 
+            handleShowContentAutomate={handleShowContentAutomate} 
+            type={type} 
+            />
           </div>
         ) : (
           <div className={styles.automate_content}>
@@ -1130,12 +1084,10 @@ const Automate = ({
                   </div>
                 )}
                 {userAutomations?.length > 0 && (() => {
-                  // Separar los datos por roles
                   const workflowData = filteredData.filter(item => item.role === 'workflow');
                   const inputData = filteredData.filter(item => item.role === 'input');
                   const outputData = filteredData.filter(item => item.role === 'output');
                   
-                  // Función para renderizar un grupo de datos
                   const renderDataGroup = (dataGroup, roleTitle) => {
                     if (dataGroup.length === 0) return null;
                     
@@ -1222,19 +1174,7 @@ const Automate = ({
                 })()}
               </div>
             </div>
-            {/* Paginación deshabilitada temporalmente debido a la nueva estructura por roles */}
-            {/* {filteredData.length > 20 && (
-              <div className={styles.paginationTableContainer}>
-                <PaginationTables
-                  totalData={filteredData.length}
-                  limit={limit}
-                  page={page}
-                  setPage={setPage}
-                  setLimit={setLimit}
-                  father={"automate"}
-                />
-              </div>
-            )} */}
+          
           </div>
         )}
 

@@ -6,7 +6,7 @@
     .imageAgentDefault{
         height: 100%;
         width: 100%;
-        background-color: #10A37F;
+        background-color: var(--16C097-fill);
         border-radius: 50%;
     }
     img{
@@ -47,6 +47,11 @@
     p{
         color: #0D0D0D;
         font-weight: 300;
+        margin: 0px;
+    }
+
+    h4{
+        margin: 10px 0px;
     }
     
     .automationContainer{
@@ -76,10 +81,8 @@
     }
 }
 
-/* Estilos para la sección de rating */
 .ratingSection {
     width: 100%;
-    /* padding: 20px; */
     border-radius: 12px;
     margin: 20px 0;
     box-sizing: border-box;
@@ -110,26 +113,30 @@
     display: flex;
     align-items: center;
     justify-content: center;
+
+    svg {
+        color: var(--16C097-fill);
+    }
 }
 
 .ratingBar {
     flex: 1;
-    /* max-width: 200px; */
 }
 
 .ratingBarBg {
     width: 100%;
-    height: 8px;
+    height: 10px;
     background-color: #ECECEC;
-    /* border-radius: 4px; */
     overflow: hidden;
+    padding: 4px;
+    border-radius: 6px;
 }
 
 .ratingBarFill {
     height: 100%;
-    background: linear-gradient(90deg, #10A37F, #10A37F);
-    /* border-radius: 4px; */
+    background: linear-gradient(90deg, var(--16C097-fill), var(--16C097-fill));
     transition: width 0.3s ease;
+    border-radius: 6px;
 }
 
 .ratingCount {
@@ -160,14 +167,14 @@
 }
 
 .contentContainer{
-    width: 90%;
-    height: calc(100% - 65px);
-    overflow-x: scroll;
+    width: 96%;
+    height: 60vh;
     background-color: white;
     margin: 0 auto;
     border-radius: 12px;
     padding: 12px;
     box-sizing: border-box;
+    overflow-y: scroll;
 }
 
 .documentImageHeaderContainer{
@@ -200,45 +207,32 @@
     
 }
 
-/* Contenedor del carousel */
 .carouselContainer {
     width: 100%;
     overflow: hidden;
     position: relative;
 }
 
-/* 
-Para lograr un carrusel infinito sin espacio en blanco al final, 
-debes duplicar los elementos del carrusel en el HTML/JSX.
-El CSS solo anima el contenedor, pero el truco es que el contenido se repite.
-La animación debe moverse solo la mitad del ancho total (es decir, el ancho de los elementos originales).
-*/
-
 .recommendationsContent{
     display: flex;
     align-items: center;
     gap: 10px;
     position: relative;
-    width: max-content; /* Permitir que el contenido se expanda */
-    transition: transform 0.1s ease-out; /* Transición suave para el drag */
+    width: max-content; 
+    transition: transform 0.1s ease-out; 
     
-    /* Removemos la animación CSS automática ya que ahora se controla con JavaScript */
-    /* animation: scrollLeftInfinite 30s linear infinite; */
-    
-    /* Pausar animación en hover */
     &:hover {
-        /* animation-play-state: paused; */
     }
     
     .recommendationItem{
-        background-color: #ECECEC;
+        background-color: var(--ed-background);
         display: flex;
         align-items: center;
         gap: 10px;
         padding: 10px;
         border-radius: 12px;
-        min-width: 200px; /* Ancho fijo para cada item */
-        flex-shrink: 0; /* Evitar que se comprima */
+        min-width: 200px; 
+        flex-shrink: 0; 
         .info{
             .title{
 
@@ -265,11 +259,7 @@ La animación debe moverse solo la mitad del ancho total (es decir, el ancho de 
     }
 }
 
-/* 
-Keyframes para la animación infinita del carousel.
-El 100% debe ser el ancho de los elementos originales (la mitad si duplicas el contenido).
-Por ejemplo, si duplicas los elementos en el HTML, el 100% será -50%.
-*/
+
 @keyframes scrollLeftInfinite {
     0% {
         transform: translateX(0);

@@ -2,7 +2,6 @@ import React, { forwardRef } from 'react';
 import styles from './Tooltip.module.css';
 
 const BaseTooltip = forwardRef(({ children, className, wide = false, style }, ref) => {
-  console.log("className", className)
   return (
     <div 
       ref={ref}

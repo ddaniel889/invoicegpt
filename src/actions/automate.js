@@ -70,11 +70,18 @@ export const getStatsPolling = createAsyncThunk(
 
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
-  async ({ userId, email, automationData }) => {
+  async ({ userId, email, automationData: _automationData }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
+
+      
+      
+      
+      const {image, ...automationData} = _automationData
+      // const automationData = {image: null, ..._automationData}
+      console.log('🎤 repsone createAutomation', automationData)
 
       const res = await apiBackend.post(
         `/automate/createAutomation`,
@@ -85,6 +92,7 @@ export const createAutomation = createAsyncThunk(
           },
         }
       );
+      console.log('🎤 respon res', res)
       return res.data;
     } catch (error) {
       console.error("Error creating automation:", error);

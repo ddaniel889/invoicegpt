@@ -139,7 +139,6 @@
   font-style: italic;
 }
 
-/* Animations */
 @keyframes dropZonePulse {
   0%, 100% {
     border-color: var(--_10a37f-background);
@@ -156,7 +155,6 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .excelDropZoneContainer {
     padding: 20px;

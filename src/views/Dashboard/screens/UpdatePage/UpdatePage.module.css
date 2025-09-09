@@ -56,7 +56,6 @@
     background-color: transparent;
     border: none;
     outline: none;
-    /* border: 1px solid var(--db-background); */
     border-radius: 5px;
     padding: 5px;
   }
@@ -355,7 +354,6 @@
       border: none;
       border-bottom: 1px solid #D9D9E3;
       background: transparent;
-      /* border-radius: 8px; */
       font-size: 14px;
       border-radius: 0px;
       transition: border-color 0.2s;
@@ -369,17 +367,6 @@
     }
   }
 
-
-  /* .notesList {
-    margin-top: 30px;
-
-    h3 {
-      margin: 0 0 20px 0;
-      color: #1F1F1F;
-      font-size: 20px;
-      font-weight: 600;
-    }
-  } */
 
   .editorToolbar {
     display: flex;
@@ -505,7 +492,6 @@
     border: none;
     border-bottom: 1px solid #D9D9E3;
     background: transparent;
-    /* border-radius: 8px; */
     padding: 10px 4px;
     font-size: 15px;
     outline: none;
@@ -650,7 +636,6 @@
   }
 }
 
-/* Loading Styles */
 .loadingContainer {
   display: flex;
   justify-content: center;
@@ -695,7 +680,6 @@
 
 
 
-/* Update Page */
 
 .updateItemButton {
   display: flex;
@@ -915,7 +899,6 @@
   justify-content: space-between;
   align-items: center;
   padding: 0px;
-  /* border-bottom: 1px solid #D9D9E3; */
   gap: 10px;
 
   .updatePageHeaderItem {
@@ -984,9 +967,7 @@
 .updatePageHeaderInfo {
   display: flex;
   align-items: center;
-  /* padding-bottom: 20px; */
-  /* border-bottom: 1px solid #D9D9E3; */
-  gap: 20px;
+    gap: 20px;
 
   .updatePageHeaderInfoIcon {
     display: flex;
@@ -1142,9 +1123,6 @@
               background-color: red;
             }
 
-            /* &:hover {
-              background-color: #e9ecef;
-            } */
           }
 
           span {
@@ -1313,7 +1291,6 @@
       button {
         height: 18px;
 
-        /* padding: 5px; */
         svg {
           width: 18px;
           height: 18px;
@@ -1405,24 +1382,7 @@
     }
   }
 
-  /* .updatePageInfoPr {
-    font-size: 16px;
-    font-weight: 400;
-    color: #1F1F1F;
-  }
-
-  .updatePageInfoCommit {
-    font-size: 16px;
-    font-weight: 400;
-    color: #1F1F1F;
-  }
-
-  .updatePageInfoNote {
-    font-size: 16px;
-    font-weight: 400;
-    color: #1F1F1F;
-  } */
-
+  
 
   .updatePageInfoSection {
     display: flex;

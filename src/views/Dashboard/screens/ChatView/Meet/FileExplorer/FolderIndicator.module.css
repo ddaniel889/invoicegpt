@@ -1,6 +1,5 @@
 .folderIndicator {
   border-radius: 8px;
-  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); */
   max-width: 100%;
   animation: slideIn_s2W7z 0.3s ease-out;
 }
@@ -307,7 +306,6 @@
   }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .folderIndicator {
     margin: 0 10px;

@@ -9,7 +9,7 @@ import { ReactComponent as GreenStarIcon } from "../../../../assets/GreenStarIco
 import { ReactComponent as Star } from "../../../../assets/StarYellowIcon.svg";
 import { ReactComponent as OptionsDots } from "../../../../assets/S3/horizontalDots.svg";
 import ImageEmpty from "../../../../assets/ImageEmpty.svg";
-import { useDispatch, useSelector,shallowEqual } from "react-redux";
+import { useDispatch, useSelector, shallowEqual } from "react-redux";
 
 import { useTranslation } from "react-i18next";
 import Button from "../../../Button/Button";
@@ -23,7 +23,6 @@ import {
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import {
   selectedWorkspaceUserId,
-  updateAccount,
 } from "../../../../../../actions/user";
 import { setSelectedWorkspaceId, setSelectWorkspace } from "../../../../../../slices/workspaces";
 import { useMatch, useNavigate } from "react-router-dom";
@@ -97,12 +96,10 @@ const Workspace = ({
   );
 
   useEffect(() => {
-    console.log("🚀 useEffect ejecutado");
     const getWorkspaces = async () => {
-      console.log("📤 Dispatcheando getWorkspacesByIdAction");
       await dispatch(getWorkspacesByIdAction({ userId: user?.id, searchTerm }));
     };
-  
+
     getWorkspaces();
   }, [user?.id, searchTerm, dispatch]);
 
@@ -120,7 +117,7 @@ const Workspace = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-const navigate= useNavigate()
+  const navigate = useNavigate()
   const handleEdit = (workspace) => {
     setWorkspaceData(workspace);
     setNewWorkspace(false);
@@ -137,7 +134,7 @@ const navigate= useNavigate()
 
   };
 
-  const handleSaveUpgrade = async (workspace,workspaceId) => {
+  const handleSaveUpgrade = async (workspace, workspaceId) => {
     await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
     await dispatch(setSelectedWorkspaceId(workspaceId));
     await dispatch(getSelectedWorkspace())
@@ -170,18 +167,18 @@ const navigate= useNavigate()
     lastCalledWorkspaceId.current = workspaceId;
     acceptDenieWorkspaceInvitation("accepted", workspaceId);
   }, [match?.params.workspaceId]);
-  console.log('workspaces',workspaces)
+
   return (
     <div className={styles.workspacesContainer}>
       {workspaces.length == 0 ? (
-    <div className={styles.SkeletonScreenContainer}>
+        <div className={styles.SkeletonScreenContainer}>
           <SkeletonScreen
-          labelText={t("workspacesNotFound")}
-          helperText={t("workspacesListedHere")}
-          showInput={true}
-          enableLabelClick={false}
-        />
-    </div>
+            labelText={t("workspacesNotFound")}
+            helperText={t("workspacesListedHere")}
+            showInput={true}
+            enableLabelClick={false}
+          />
+        </div>
       ) : (
         <>
           <div>
@@ -231,9 +228,9 @@ const navigate= useNavigate()
                   className={styles.workspaceContainer}
                   onClick={() => {
                     workspace?.currentMember?.status !== "pending" &&
-                      handleSaveUpgrade(workspace,workspace._id);
+                      handleSaveUpgrade(workspace, workspace._id);
 
-                      
+
                   }}
                 >
                   <div className={styles.headerWorkspace}>
@@ -313,9 +310,9 @@ const navigate= useNavigate()
                       )}
                       {activeMenuId === workspace._id && (
                         <div ref={menuRef} className={styles.dropdownMenu}>
-                          <div onClick={(event) =>{
+                          <div onClick={(event) => {
                             event.stopPropagation();
-                             handleEdit(workspace)
+                            handleEdit(workspace)
                           }}>
                             {t("editWorkspace")}
                           </div>
@@ -334,13 +331,13 @@ const navigate= useNavigate()
                               {t("deleteWorkspace")}
                             </div>
                           )}
-                         {(workspace.currentMember?.role.type === 'admin' || workspace.currentMember?.role.type === 'owner' || workspace.currentMember?.role.inviteUsers) && (
-                           <div onClick={(e) => {
-                            e.stopPropagation()
-                            setWorkspaceData(workspace);
-                            setShowInviteToWorkspace(true)
-                          }}>{t("inviteToTeam")}</div>
-                         )}
+                          {(workspace.currentMember?.role.type === 'admin' || workspace.currentMember?.role.type === 'owner' || workspace.currentMember?.role.inviteUsers) && (
+                            <div onClick={(e) => {
+                              e.stopPropagation()
+                              setWorkspaceData(workspace);
+                              setShowInviteToWorkspace(true)
+                            }}>{t("inviteToTeam")}</div>
+                          )}
                           <div>{t("editRating")}</div>
                           <div>{t("leaveWorkspace")}</div>
                         </div>

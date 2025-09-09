@@ -49,7 +49,6 @@ const ExcelDropZone = ({
             <button 
               className={styles.cancelButton}
               onClick={() => {
-                // Cancelar el drag and drop
                 onDragLeave();
               }}
             >

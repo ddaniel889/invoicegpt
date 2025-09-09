@@ -1,17 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./cardAutomate.module.css";
-import CircleDeleteSVG from "../../svgs/CircleDeleteSVG";
-import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
-import { useDispatch, useSelector } from "react-redux";
-import { setAutomateSelected } from "../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
-import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { useLocation, useNavigate } from "react-router-dom";
-import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+import styles from "./cardAutomate.module.css";
+// import CircleDeleteSVG from "../../svgs/CircleDeleteSVG";
+// import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
+// import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
-import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice, setShowModal, setSelectedAutomateToDeleteSlice, setIsEditingAutomation } from "../../../../../../slices/userSlices";
 import OptionsPopup from "../../../OptionsPopup/OptionsPopup";
+import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+
 import { usePermissions } from "../../../../../../utils/usePermissions";
+import { setAutomateSelected } from "../../../../../../slices/automateSlices";
+
+import { 
+  setRoleAutomateSlice, 
+  // setSelectedAutomationDataSlice, 
+  // setTypeContentAutomateSlice, 
+  setShowModal, 
+  setSelectedAutomateToDeleteSlice, 
+  setIsEditingAutomation 
+} from "../../../../../../slices/userSlices";
 
 const CardAutomate = ({
   name,
@@ -58,7 +67,7 @@ const CardAutomate = ({
   const [t] = useTranslation("Preview");
 
   const dispatch = useDispatch();
-const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
+  const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
@@ -221,11 +230,11 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
   const handleCardClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (canSetEditingAutomation) {
       dispatch(setIsEditingAutomation('chat'));
     }
-    
+
     const automateWithLabels = {
       ...automateSelected,
       labels: [
@@ -261,7 +270,7 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
       selectAutomate(automationData)
       return
     }
-    
+
     setRoleAutomate && setRoleAutomate(rol)
     dispatch(setRoleAutomateSlice(rol))
 
@@ -315,11 +324,11 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
   const handleCardDoubleClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (canSetEditingAutomation) {
       dispatch(setIsEditingAutomation('setting'));
     }
-    
+
     const automateWithLabels = {
       ...automateSelected,
       labels: [
@@ -408,7 +417,7 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
 
 
   return (
-    <React.Fragment key={id}>
+    <div key={id} className={styles.cardAutomate}>
       <div
         onClick={handleCardClick}
         {...(allowDoubleClick && { onDoubleClick: handleCardDoubleClick })}
@@ -445,15 +454,22 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
                 <div className={styles.timerText}>{formatTime(currentTime)}</div>
               </div>
             )}
-            <img
+            <div 
+            className={styles.image}
+            style={contentTelematel ? { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+            onLoad={() => setIconSkeleton(true)}
+            >
+
+            {image}
+            </div>
+            {/* <img
               className={styles.image}
               src={image}
               alt="logo"
               onLoad={() => setIconSkeleton(true)}
-              style={contentTelematel ? { width: "34px", height: "34px", border:"1px solid var(--f0-border)", borderRadius:"100%" }: { width: "34px", height: "34px", border:"1px solid var(--f0-border)", borderRadius:"100%"}}
-            />
+              style={contentTelematel ? { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+            /> */}
           </div>
-          {/* {categoryIcon && categoryIcon} */}
           <div className={styles.title}>
             {nameTitle ? (
               <div
@@ -539,9 +555,9 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
                 <div
                   ref={(el) => (popupButtonRef.current[index] = el)}
                   onClick={(e) => {
-                    if((canCreateWorkflows || canDeleteWorkflows)){
+                    if ((canCreateWorkflows || canDeleteWorkflows)) {
                       e.stopPropagation()
-                    handleActions(e, index)
+                      handleActions(e, index)
                     }
                   }}
                   className={styles.dotsOptions}
@@ -555,19 +571,19 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
 
       </div>
       {showCategory && (
-      <div className={styles.categoryContainer}>
-     <div className={styles.categoryInfoContainer}>
-     <div>{categoryIcon}</div>
-        <div className={styles.categoryInfo}>
-          <p>2890 ejecuciones</p>
-          <p>98.3% éxito</p>
+        <div className={styles.categoryContainer}>
+          <div className={styles.categoryInfoContainer}>
+            <div>{categoryIcon}</div>
+            <div className={styles.categoryInfo}>
+              <p>2890 ejecuciones</p>
+              <p>98.3% éxito</p>
+            </div>
+          </div>
+          <div className={styles.dateInfoCategory}>
+            <p>Gonzalo Torres</p>
+            <p><strong>Hace 423 Dias</strong></p>
+          </div>
         </div>
-     </div>
-     <div className={styles.dateInfoCategory}>
-      <p>Gonzalo Torres</p>
-      <p><strong>Hace 423 Dias</strong></p>
-     </div>
-      </div>
       )}
       {selectedRowIndex === index && (canCreateWorkflows || canDeleteWorkflows) && (
         <div className={styles.optionsPopupContainer} >
@@ -609,7 +625,7 @@ const { canCreateWorkflows, canDeleteWorkflows } = usePermissions();
           />
         </div>
       )}
-    </React.Fragment>
+    </div>
   );
 };
 
