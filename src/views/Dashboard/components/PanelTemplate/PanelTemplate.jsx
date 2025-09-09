@@ -28,8 +28,8 @@ const PanelTemplate = ({
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
-  
-  
+
+
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
@@ -92,7 +92,7 @@ const PanelTemplate = ({
 
 
 
-  
+
   const handleProfileClick = () => {
     setClickCount((prev) => prev + 1);
 
@@ -111,7 +111,7 @@ const PanelTemplate = ({
 
     setClickTimer(timer);
   };
-  
+
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
   };
@@ -255,7 +255,7 @@ const PanelTemplate = ({
     // return () => {
     //   window.removeEventListener("beforeunload", handleBeforeUnload);
     // };
-    
+
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("resize", handleResize);
@@ -264,7 +264,7 @@ const PanelTemplate = ({
   }, []);
 
 
-  
+
   // useEffect(() => {
   //   const handleResize = () => {
   //     setWindowWidth(window.innerWidth);
@@ -280,7 +280,7 @@ const PanelTemplate = ({
 
   useEffect(() => {
 
-    
+
     const path = window.location.pathname;
     // if (path === '/admin' || path === '/admin/') {
     //   if (agentId && chatId && fromPath === 'chat') {
@@ -306,37 +306,32 @@ const PanelTemplate = ({
 
     setPath(window.location.pathname.split("/")[2]);
 
-    
+
     const savedPath = localStorage.getItem("lastPath");
     const currentPath = location.pathname.split("/admin/")[1];
-    
-    console.log('currentPath', currentPath)
-    console.log('savedPath', savedPath)
-    
+
+
     const newPath = currentPath && currentPath !== savedPath
-    ? currentPath
-    : savedPath;
+      ? currentPath
+      : savedPath;
 
 
-
-    console.log('newPath', newPath)
-    
     setFromPath(newPath);
     localStorage.setItem("lastPath", newPath);
-    
+
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
     };
-    
+
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-    
+
   }, [location.pathname]);
 
-  
-  
+
+
   // useEffect(() => {
   //   if (path && path.includes('panel')) {
   //     setActiveFileExplore(true);
@@ -380,16 +375,16 @@ const PanelTemplate = ({
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} setIsOpenSidebar={setIsOpen} setActiveFileExplore={setActiveFileExplore} />
       <div className={styles.container}>
         <HomeExplorer
-          isOpen={(isMobile && sidebarOpen) ? false : isOpen}
+          isOpen={(isMobile && sidebarOpen && isOpenChat) ? false : isOpen}
           setIsOpen={(isMobile && sidebarOpen) ? () => handleSidebarClose() : setIsOpen}
           handleSidebarClose={handleSidebarClose}
           isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
           activeFileExplore={activeFileExplore}
           setActiveFileExplore={setActiveFileExplore}
           zIndex={(isMobile && sidebarOpen) ? { zIndex: "1001", background: "#F5F5F5", width: "100%" } : undefined}
-          expanded={(isMobile && sidebarOpen) && true}
+          expanded={(isMobile && sidebarOpen && !isOpenChat) && true}
         />
-        {isMobile && sidebarOpen && (
+        {isMobile && sidebarOpen && isOpenChat && (
           <div
             className={styles.mobileSidebarOverlay}
             onClick={handleSidebarClose}
@@ -426,8 +421,6 @@ const PanelTemplate = ({
           leftWidth={leftWidth}
         />
 
-
-
         <>
           {!isMobile && pagePath !== "accounts" && (
             <div
@@ -447,17 +440,11 @@ const PanelTemplate = ({
               setMenuOpen(false);
             }}
           />
-
         </>
-
-
         <div
-
           className={`${styles.contentTemplate}  ${isAtBottom ? styles.isAtBottom : ''}`}
           style={customContentTemplate}
-
         >
-
           {children}
         </div>
       </div>

@@ -1,21 +1,20 @@
-/* ===== Variables y Reset Básico ===== */
+
 :root {
-  --font-size-sm: 0.8125rem;     /* 13px */
-  --font-size-base: 0.875rem;    /* 14px */
-  --font-size-md: 0.9375rem;     /* 15px */
-  --font-size-lg: 1rem;          /* 16px */
-  --font-size-xl: 1.0625rem;     /* 17px */
-  --spacing-xs: 0.5rem;          /* 8px */
-  --spacing-sm: 1rem;            /* 16px */
-  --spacing-md: 1.5rem;          /* 24px */
-  --spacing-lg: 2rem;            /* 32px */
+  --font-size-sm: 0.8125rem;     
+  --font-size-base: 0.875rem;    
+  --font-size-md: 0.9375rem;    
+  --font-size-lg: 1rem;         
+  --font-size-xl: 1.0625rem;     
+  --spacing-xs: 0.5rem;         
+  --spacing-sm: 1rem;           
+  --spacing-md: 1.5rem;         
+  --spacing-lg: 2rem;           
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 15px;
   --line-height: 1.5;
 }
 
-/* Mobile-first: reset base */
 .SteepCategory {
   display: flex;
   flex-direction: column;
@@ -23,7 +22,6 @@
   font-family: "inter", sans-serif;
 }
 
-/* ===== Tipografía Responsiva ===== */
 .SteepCategory h2 {
   font-size: 1.25rem;
   font-weight: 600;
@@ -57,7 +55,6 @@
   font-weight: 500;
 }
 
-/* ===== Párrafos y texto base ===== */
 .SteepCategory p,
 .SteepCategory span,
 .SteepCategory li,
@@ -72,7 +69,6 @@
   margin: 0.75rem 0;
 }
 
-/* ===== Listas ===== */
 .SteepCategory ul {
   list-style: none;
   padding-left: 0;
@@ -96,25 +92,21 @@
   line-height: 1;
 }
 
-/* Listas verdes */
 .SteepCategory ul.green li,
 .SteepCategory ul.green li::before {
   color: #10A37F !important;
 }
 
-/* Enlaces */
 .SteepCategory a {
   color: #000;
   text-decoration: underline;
   word-break: break-word;
 }
 
-/* SVGs */
 .SteepCategory svg {
   fill: white !important;
 }
 
-/* ===== Tarjetas (.card) ===== */
 .card {
   background-color: #ECFDF5;
   padding: var(--spacing-sm);
@@ -153,16 +145,13 @@
   text-decoration: none;
 }
 
-/* ===== Listas numeradas con línea vertical (olstyle) ===== */
 .SteepCategory .olstyle {
   list-style: none;
   counter-reset: item;
   padding-left: 0;
   position: relative;
-  /* margin-left: 1.5rem; */
 }
 
-/* Línea vertical central */
 .SteepCategory .olstyle::before {
   content: '';
   position: absolute;
@@ -174,7 +163,6 @@
   z-index: 0;
 }
 
-/* Elementos de la lista */
 .SteepCategory .olstyle > li {
   counter-increment: item;
   position: relative;
@@ -202,7 +190,6 @@
   border: 1px solid #e0e0e0;
 }
 
-/* ===== Tabla responsiva (conservando diseño original) ===== */
 .tableWrapper {
   overflow-x: auto;
   border-radius: var(--radius-md);
@@ -239,12 +226,9 @@
   border-bottom: 1px solid #e0e0e0;
 }
 
-/* ===== Utilidades de layout ===== */
 .InLine {
   display: flex;
   align-items: center;
-  /* gap: 0.5rem; */
-  /* flex-wrap: wrap; */
 }
 .DataPersonaContainer {
   display: flex;
@@ -271,7 +255,6 @@
   gap: 0.5rem;
 }
 
-/* ===== Grid responsivo ===== */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -280,7 +263,6 @@
 
 }
 
-/* ===== Iconos y contenedores adicionales (del CSS original) ===== */
 
 .cardIconContainer {
   display: flex;
@@ -366,7 +348,6 @@
   width: fit-content;
 }
 
-/* ===== Overlap de círculos ===== */
 .overlapcircles {
   position: relative;
   display: inline-block;
@@ -387,7 +368,6 @@
   transform: translate(25%, 25%);
 }
 
-/* ===== Notificaciones ===== */
 .containerNotificationCard,
 .contentNotificationCard {
   line-height: 1.4;
@@ -445,14 +425,12 @@
   padding: 6px;
 }
 
-/* ===== Otros ===== */
 .buttomBackground {
   background-color: white;
   border-radius: 20px;
   padding: 8px;
 }
 
-/* ===== Media Queries: Tablets y Escritorio ===== */
 @media (min-width: 768px) {
   .SteepCategory {
     gap: var(--spacing-md);
@@ -472,9 +450,6 @@
     height: 140px;
   }
 
-  /* .SteepCategory .olstyle {
-    margin-left: 2rem;
-  } */
 
   .SteepCategory .olstyle::before {
     left: 24px;
@@ -550,7 +525,7 @@
   }
 }
 
-/* ===== Accesibilidad ===== */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

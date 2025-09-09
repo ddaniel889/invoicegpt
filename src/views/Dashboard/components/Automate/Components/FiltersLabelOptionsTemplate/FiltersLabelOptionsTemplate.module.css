@@ -1,7 +1,6 @@
 .FiltersLabelOptionsTemplate {
   display: flex;
   flex-direction: column;
-  /* align-items: center; */
   gap: 10px;
   align-self: stretch;
   box-sizing: border-box;
@@ -79,7 +78,6 @@
     padding: 5px 8px;
     display: flex;
     gap: 5px;
-    /* border: 1px solid var(--ed-background); */
     align-items: center;
     p{
       color: var(--_292d32-color);

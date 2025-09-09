@@ -64,7 +64,6 @@ const Email = ({
     }
     
     const updatedEmails = [...existingEmails, ...validNewEmails];
-    console.log(parameterData);
     handleChange({ 
       target: { 
         name: 'email', 

@@ -41,7 +41,6 @@ export const SliderRangeControlWithoutButtons = ({
   const [t] = useTranslation("ChatView");
   const currentValue = value || min;
 
-  // Lógica de drag and drop con @dnd-kit
   const {
     attributes,
     listeners,
@@ -62,7 +61,6 @@ export const SliderRangeControlWithoutButtons = ({
 
   const handleEditToggle = () => {
     if (isEditing) {
-      // Guardar cambios
       if (onSubtitleChange) onSubtitleChange(editSubtitle);
       if (onDescChange) onDescChange(editDesc);
       handleChange(editValue);
@@ -85,14 +83,12 @@ export const SliderRangeControlWithoutButtons = ({
     }
   };
 
-  // Actualizar editValue cuando cambie el value externo
   useEffect(() => {
     if (!isEditing) {
       setEditValue(value || min);
     }
   }, [value, min, isEditing]);
 
-  // Actualizar editSubtitle y editDesc cuando cambien las props externas
   useEffect(() => {
     setEditSubtitle(subtitle);
     setEditDesc(desc);

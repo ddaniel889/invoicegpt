@@ -31,7 +31,6 @@ import { ReactComponent as IconPrint } from "../../assets/printIcon.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
-// import TemplateArticleHelp from "./TemplateArticleHelp/TemplateArticleHelp";
 import YourAccount from "./YourAccount/YourAccount";
 import Team from "./Team/Team";
 import Table from "./Table/Table";
@@ -44,7 +43,6 @@ import Security from "./Security/Security";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import HelpCategory from "./HelpCategory/HelpCategory";
-// import { Frame, Subscript } from "lucide-react";
 import FirstSteeps from "./FirstSteeps/FirstSteeps";
 import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
 import Subscription from "./Subscription/Subscription";
@@ -391,7 +389,6 @@ const HelpPage = ({
       if (!printWindow) return;
 
       const headHtml = document.head ? document.head.innerHTML : '';
-      // Ensure visibility in print window (override hidden styles)
       const printableHtml = node.outerHTML
         .replace(/display:\s*none/gi, 'display: block')
         .replace(/visibility:\s*hidden/gi, 'visibility: visible')
@@ -407,7 +404,6 @@ const HelpPage = ({
       </style></head><body>${printableHtml}</body></html>`);
       printWindow.document.close();
 
-      // Wait for resources
       await new Promise((resolve) => setTimeout(resolve, 500));
       printWindow.focus();
       printWindow.print();
@@ -437,85 +433,83 @@ const HelpPage = ({
     <div className={`${styles.HelpPage} ${appTheme ? styles.app : ""}`}>
       {!pageAdmin && <Navbar />}
       <div className={styles.HelpPageContent} >
-        <h2>
-          <HelpIcon /> {t("helpCenter")}
-        </h2>
-        <div className={styles.searchArticleContainer}>
-          <h3>{t("howCanWeHelp")}</h3>
-          <p>{t("detailedInfo")}</p>
-          <div className={styles.inputContainer}>
-            <SearchIconWithIcon
-              ref={searchInputRef}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              classNameIconRight={styles.searchContainerL}
-              placeholder={t("searchPlaceholder")}
-              onFocusP={() => setIsFocused(true)}
-              onBlurP={() => setIsFocused(false)}
-            >
+        {!selectedCategory && (
+          <>
+            <h2>
+              <HelpIcon /> {t("helpCenter")}
+            </h2>
+            <div className={styles.searchArticleContainer}>
+              <h3>{t("howCanWeHelp")}</h3>
+              <p>{t("detailedInfo")}</p>
+              <div className={styles.inputContainer}>
+                <SearchIconWithIcon
+                  ref={searchInputRef}
+                  searchTerm={searchTerm}
+                  setSearchTerm={setSearchTerm}
+                  classNameIconRight={styles.searchContainerL}
+                  placeholder={t("searchPlaceholder")}
+                  onFocusP={() => setIsFocused(true)}
+                  onBlurP={() => setIsFocused(false)}
+                >
 
-              <div className={styles.searchContainerIcon}>
-                <KIcon />
-              </div>
-            </SearchIconWithIcon>
-            {searchTerm && isFocused && filteredCategories.length > 0 && (
-              <div className={styles.recomendQuestions}>
-                {filteredCategories.map((category, index) => (
-                  <div key={index} className={styles.recommendationItem}>
-                    {category.articles.map((article, articleIndex) => (
-                      <div
-                        key={articleIndex}
-                        onMouseDown={() => {
-                          navigate(`${baseHelpPath}/${category.id}`);
-                          setSelectedCategory(category.id);
-                          setTimeout(() => {
-                            handleScrollTo(article.id);
-                          }, 100);
-                        }}
-                        className={styles.articleItem}
-                      >
-                        <div>
-                          {article.id}
-                          <p>
-                            <strong>{category.name}</strong>
-                          </p>
-                          <span>{article.title}</span>
-                        </div>
-                        <Arrow />
+                  <div className={styles.searchContainerIcon}>
+                    <KIcon />
+                  </div>
+                </SearchIconWithIcon>
+                {searchTerm && isFocused && filteredCategories.length > 0 && (
+                  <div className={styles.recomendQuestions}>
+                    {filteredCategories.map((category, index) => (
+                      <div key={index} className={styles.recommendationItem}>
+                        {category.articles.map((article, articleIndex) => (
+                          <div
+                            key={articleIndex}
+                            onMouseDown={() => {
+                              navigate(`${baseHelpPath}/${category.id}`);
+                              setSelectedCategory(category.id);
+                              setTimeout(() => {
+                                handleScrollTo(article.id);
+                              }, 100);
+                            }}
+                            className={styles.articleItem}
+                          >
+                            <div>
+                              {article.id}
+                              <p>
+                                <strong>{category.name}</strong>
+                              </p>
+                              <span>{article.title}</span>
+                            </div>
+                            <Arrow />
+                          </div>
+                        ))}
                       </div>
                     ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
 
-          <button
-            className={styles.printButton}
-            onClick={() => handlePrint()}
-          >
-            <IconPrint />
-            Imprimir/Guardar PDF (nativo)
-          </button>
-          {/* <div onClick={handleDownload}>
-            download here
-          </div> */}
-          <div
-            ref={pdfRef}
-            style={{
-              // Keep it in the DOM for native print, but hide visually when not downloading
-              // visibility: `${!isDownloading ? "hidden" : "visible"}`,
-              // position: 'relative'
-              display: 'none'
-            }}
-          >
-            <AllCategoryList
-              // ref={pdfRef}
-              setSelectedCategory={setSelectedCategory}
-            />
-          </div>
+              <button
+                className={styles.printButton}
+                onClick={() => handlePrint()}
+              >
+                <IconPrint />
+                Imprimir/Guardar PDF (nativo)
+              </button>
+              <div
+                ref={pdfRef}
+                style={{
 
-        </div>
+                  display: 'none'
+                }}
+              >
+                <AllCategoryList
+                  setSelectedCategory={setSelectedCategory}
+                />
+              </div>
+
+            </div>
+          </>
+        )}
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>
             {articles.map((article, index) => {

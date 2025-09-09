@@ -886,7 +886,7 @@ const FiltersAndVariablesOut2 = ({
                     </div>
                   )}
                   {label.filters.map((filter, filterIndex) => (
-                    <React.Fragment key={`${filter.id}-${filterIndex}`}>
+                    <div key={`${filter.id}-${filterIndex}`}>
                       {filter.type !== "Condition" ? (
                         <div className={styles.changeTypeContainerButton}>
                           <button
@@ -982,7 +982,7 @@ const FiltersAndVariablesOut2 = ({
                             : t("filtersNeededBeAdded")
                         }
                       />
-                    </React.Fragment>
+                    </div>
                   ))}
                   <div className={styles.buttonsAddFilter}>
                     <button

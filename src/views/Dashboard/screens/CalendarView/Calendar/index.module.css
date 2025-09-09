@@ -41,8 +41,6 @@
 	align-items: center;
 	gap: 4px;
 	width: 100%;
-	/* width: calc(100% - 200px); */
-	/* background: var(--white-color); */
 	justify-content: space-between;
 	padding: 2px 0px;
 
@@ -55,8 +53,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 6px;
-		width: 100%;
-		/* flex-direction: column; */
+		width: 100%;	
 
 		.buttons {
 			display: inline-flex;
@@ -96,7 +93,6 @@
 		}
 
 		.toDay {
-			/* background: var(--f5-background); */
 			padding: 0px;
 			border-radius: 4px;
 			border: none;
@@ -119,10 +115,7 @@
 			width: 77px;
 			min-width: 77px;
 			background-color: var(--_073f31-color);
-			color: var(--_10a37f-background);
-			/* color: var(--white-color); */
-			/* background: var(--_10a37f-background); */
-			/* border: 1px solid var(--_10a37f-background); */
+			color: var(--_10a37f-background);	
 			padding: 2px 10px;
 			width: max-content;
 			border-radius: 4px;
@@ -240,9 +233,6 @@
 		align-items: flex-start;
 		height: 100%;
 		overflow: hidden;
-		/* height: calc(100vh - 88px); */
-		/* gap: 2px; */
-		/* display: flex; */
 		overflow: hidden;
 		flex-direction: row;
 		width: 100%;
@@ -589,7 +579,6 @@
 
 		&.calendarMonth {
 			min-width: 750px;
-			/* border: 1px solid var(--f5-background); */
 
 			th,
 			td {
@@ -879,7 +868,7 @@
 	justify-content: center;
 	height: 34px;
 	font-weight: 400 !important;
-	background-color: var(--_073f31-color);
+	background-color:var(--_16c09821-background);
 	color: var(--_10a37f-background);
 }
 
@@ -926,14 +915,16 @@
 	min-width: 0;
 
 	.buttonsCalendars {
-		position: relative;
 		background: var(--f5-background);
 		display: inline-flex;
 		align-items: flex-start;
 		gap: 10px;
 		overflow-x: scroll;
-		width: 100%;
-        padding: 10px;
+		width: calc(100% - 278px);
+		padding: 10px;
+		bottom: 73px;
+		position: absolute;
+		left: 0px;
 
 		&::-webkit-scrollbar {
 			display: none;
@@ -1081,7 +1072,6 @@
 	width: 100%;
 	height: 100%;
 	max-width: 100px;
-	/* max-height: 500px; */
 	overflow-y: visible;
 }
 
@@ -1099,7 +1089,6 @@
 	height: 100%;
 	padding: 10px 20px 10px 70px;
 	flex-direction: column;
-	/* min-width: 990px; */
 	max-width: 100%;
 	background-color: var(--f5-background);
 	position: relative;
@@ -1186,8 +1175,7 @@
 	border-radius: 0px 3px 3px 0px;
 	cursor: pointer;
 	position: fixed;
-	right: 27px;
-	/* top: 71px; */
+	right: 27px;	
 	height: 33px;
 
 	z-index: 50000;
@@ -1227,7 +1215,6 @@
 	align-items: center;
 	font-size: 14px;
 	font-weight: 600;
-	/* color: var(--_122521-background); */
 	background-color: var(--_10a37f-background);
 	color: var(--white-color);
 }

@@ -34,7 +34,7 @@ const Landing = () => {
   const [idVariant, setIdVariant] = useState('Factura');
   const [logo, setIconLogo] = useState();
   const { t } = useTranslation('Landing');
-  const customColors= {
+  const customColors = {
     obragpt: "#FFC107",
     autogpt: "#757575",
     tiendagpt: "#F7941D",
@@ -76,50 +76,50 @@ const Landing = () => {
     "hogargpt",
     "saludgpt",
     "innovagpt",
-  ]  
+  ]
 
-    const solutionsIcons = {
-      "obragpt": <ObraGptIcon />,
-      "tiendagpt": <TiendaGptIcon />,
-      "horecagpt": <HorecaGptIcon />,
-      "saludgpt": <SaludGptIcon />,
-      "turismogpt": <TurismoGptIcon />,
-      "deportegpt": <DeporteGptIcon />,
-      "recibogpt": <ReciboGptIcon />,
-      "agrogpt": <AgroGptIcon />,
-      "eventosgpt": <EventosGptIcon />,
-      "edugpt": <EduGptIcon />,
-      "hogargpt": <HogarGptIcon />,
-      "logisticagpt": <LogisticaGptIcon />,
-      "immogpt": <ImmoGptIcon />,
-      "legalgpt": <LegalGptIcon />,
-      "talentogpt": <TalentoGptIcon />,
-      "finanzasgpt": <FinanzasGptIcon />,
-      "autogpt": <AutoGptIcon />,
-      "industriagpt": <IndustriaGptIcon />,
-      "innovagpt": <StartupGptIcon />,
-      "Configuración": <ConfigurationIcon /> 
-    }
+  const solutionsIcons = {
+    "obragpt": <ObraGptIcon />,
+    "tiendagpt": <TiendaGptIcon />,
+    "horecagpt": <HorecaGptIcon />,
+    "saludgpt": <SaludGptIcon />,
+    "turismogpt": <TurismoGptIcon />,
+    "deportegpt": <DeporteGptIcon />,
+    "recibogpt": <ReciboGptIcon />,
+    "agrogpt": <AgroGptIcon />,
+    "eventosgpt": <EventosGptIcon />,
+    "edugpt": <EduGptIcon />,
+    "hogargpt": <HogarGptIcon />,
+    "logisticagpt": <LogisticaGptIcon />,
+    "immogpt": <ImmoGptIcon />,
+    "legalgpt": <LegalGptIcon />,
+    "talentogpt": <TalentoGptIcon />,
+    "finanzasgpt": <FinanzasGptIcon />,
+    "autogpt": <AutoGptIcon />,
+    "industriagpt": <IndustriaGptIcon />,
+    "innovagpt": <StartupGptIcon />,
+    "Configuración": <ConfigurationIcon />
+  }
 
   useEffect(() => {
     const capitalizedId = params.id
-    ? params.id.charAt(0) + params.id.slice(1).toLowerCase()
-    : null;
+      ? params.id.charAt(0) + params.id.slice(1).toLowerCase()
+      : null;
 
-  if (params.id && params.id !== 'null' && params.id !== null) {
-    if (capitalizedId && customVariants.includes(capitalizedId)) {
-      localStorage.setItem('translationId', capitalizedId);
-      localStorage.setItem('primaryColor', customColors[capitalizedId]);
-      setIconLogo(solutionsIcons[capitalizedId]);
-      setIdVariant(capitalizedId);
-    } else {
-      localStorage.setItem('translationId', 'Factura');
-      localStorage.removeItem('primaryColor');
-      setIdVariant('Factura');
+    if (params.id && params.id !== 'null' && params.id !== null) {
+      if (capitalizedId && customVariants.includes(capitalizedId)) {
+        localStorage.setItem('translationId', capitalizedId);
+        localStorage.setItem('primaryColor', customColors[capitalizedId]);
+        setIconLogo(solutionsIcons[capitalizedId]);
+        setIdVariant(capitalizedId);
+      } else {
+        localStorage.setItem('translationId', 'Factura');
+        localStorage.removeItem('primaryColor');
+        setIdVariant('Factura');
+      }
     }
-  }
-    console.log('capitalizedId', capitalizedId)
-    if(capitalizedId){
+
+    if (capitalizedId) {
       setIconLogo(solutionsIcons[capitalizedId])
     }
 
@@ -128,36 +128,36 @@ const Landing = () => {
     }
 
     const translationId = localStorage.getItem("translationId");
-    document.title = `${translationId?.replace(translationId?.slice(translationId?.length - 3, translationId?.length),'GPT')?.toUpperCase() || t("facturaGPT")}`;
+    document.title = `${translationId?.replace(translationId?.slice(translationId?.length - 3, translationId?.length), 'GPT')?.toUpperCase() || t("facturaGPT")}`;
     reinitI18n();
-    if (params.id =='configuration') {
+    if (params.id == 'configuration') {
       resetPrimaryColor()
     }
-  }, [params.id, params.referralCode]); 
-    
-  const [primaryColor, setPrimaryColor] = useState(() => {
-      return localStorage.getItem("primaryColor");
-    });
-    
-    useEffect(() => {
-      const primaryColorLocal = localStorage.getItem("primaryColor");
-     
-        if(primaryColorLocal){
-          setPrimaryColor(primaryColorLocal);
-        }
-      
-    }, [ localStorage.getItem("primaryColor")]);
+  }, [params.id, params.referralCode]);
 
-     const resetPrimaryColor = () => {
-      setPrimaryColor(undefined);
-      localStorage.removeItem("primaryColor");
-    };
+  const [primaryColor, setPrimaryColor] = useState(() => {
+    return localStorage.getItem("primaryColor");
+  });
+
+  useEffect(() => {
+    const primaryColorLocal = localStorage.getItem("primaryColor");
+
+    if (primaryColorLocal) {
+      setPrimaryColor(primaryColorLocal);
+    }
+
+  }, [localStorage.getItem("primaryColor")]);
+
+  const resetPrimaryColor = () => {
+    setPrimaryColor(undefined);
+    localStorage.removeItem("primaryColor");
+  };
   return (
     <div className={styles.landingContainer}>
       <Navbar />
-      <NavHeader primaryColor={primaryColor} logo={logo}/>
+      <NavHeader primaryColor={primaryColor} logo={logo} />
 
-      <Packs primaryColor={primaryColor}/>
+      <Packs primaryColor={primaryColor} />
       <CookiePopup />
       <FooterLanding />
     </div>

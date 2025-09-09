@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  /* max-width: 450px; */
   height: 250px;
   font-family: Arial, sans-serif;
   margin: 0 auto;
@@ -111,7 +110,6 @@
   margin: 0px;
   overflow-y: auto;
   outline: none;
-  /* max-width: 480px; */
 }
 
 .autoResize{
@@ -191,7 +189,6 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* Resizer overlay */
 .resizeOverlay {
   position: absolute;
   box-sizing: border-box;
@@ -221,19 +218,16 @@
   cursor: pointer;
 }
 
-/* Edges */
 .top { top: -4px; left: calc(50% - 4px); cursor: ns-resize; }
 .right { right: -4px; top: calc(50% - 4px); cursor: ew-resize; }
 .bottom { bottom: -4px; left: calc(50% - 4px); cursor: ns-resize; }
 .left { left: -4px; top: calc(50% - 4px); cursor: ew-resize; }
 
-/* Corners */
 .topLeft { top: -4px; left: -4px; cursor: nwse-resize; }
 .topRight { top: -4px; right: -4px; cursor: nesw-resize; }
 .bottomLeft { bottom: -4px; left: -4px; cursor: nesw-resize; }
 .bottomRight { bottom: -4px; right: -4px; cursor: nwse-resize; }
 
-/* Color popups */
 .colorPopup {
   position: absolute;
   top: 26px;

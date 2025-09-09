@@ -209,7 +209,6 @@ const EditableInput = ({
               <textarea
                 type={type}
                 placeholder={placeholderInput}
-                // disabled={!isEditing}
                 value={value}
                 name={nameInput}
                 onChange={onChange}
@@ -296,7 +295,6 @@ const EditableInput = ({
                 type={type}
                 placeholder={placeholderInput}
                 value={value}
-                // disabled={!isEditing}
                 name={nameInput}
                 onChange={onChange}
                 className={`${newFormat && styles.newFormatInputTextarea} ${type === "number" && styles.numberInput}`}
@@ -320,20 +318,6 @@ const EditableInput = ({
               />
             )))}
 
-{/* {containerType !== 'popup' && (!isEditing ? (
-              <span>{value || placeholderInput}</span>
-            ) : (
-              <input
-                type={type}
-                placeholder={placeholderInput}
-                value={value}
-                disabled={!isEditing}
-                name={nameInput}
-                onChange={onChange}
-                className={newFormat && styles.newFormatInputTextarea}
-              />
-            ))} */}
-            
             {newFormat && !inputVisible && showEditButton && (
               containerType !== 'popup' &&(
               <div className={`${styles.buttonEdit} ${pencilPetit && styles.pencilPetit}`} onClick={toggleEditing}>

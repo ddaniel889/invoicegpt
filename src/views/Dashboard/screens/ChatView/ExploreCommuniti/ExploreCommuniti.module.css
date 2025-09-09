@@ -71,23 +71,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* padding: 16px;  */
   background-color: var(f5);
   overflow: hidden;
   transition: max-height 1s ease;
-  /* Animación suave si querés */
   max-height: 0px;
-  /* Comienza colapsado */
 }
 
 .cardContainerOpen {
   max-height: fit-content;
-  /* Estimación suficientemente grande */
 
 }
 
 .animation {
-  /* padding: 16px;  */
   overflow: visible;
 }
 
@@ -98,17 +93,6 @@
 .rotated {
   transform: rotate(180deg);
 }
-
-/* @media (max-width: 1024px) {
-  .cardsContainer {
-    grid-template-columns: repeat(2, 1fr); 
-  }
-}
-@media (max-width: 600px) {
-  .cardsContainer {
-    grid-template-columns: 1fr; 
-  }
-} */
 
 .content::-webkit-scrollbar {
   display: none;
@@ -396,9 +380,7 @@
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
-    /* border: 1px solid transparent !important; */
     border: none !important;
-    /* flex: 1; */
     background-color: transparent;
     max-height: 40px;
     display: flex;
@@ -410,7 +392,6 @@
 
   .selected {
     background-color: var(--db-background);
-    /* color: var(--black); */
     border-radius: 8px;
     border: none !important;
     box-shadow:
@@ -437,16 +418,18 @@
 
       .left {
         font-weight: bold;
+        font-size: 14px;
         svg {
           width: 26px;
           height: 26px;
-          fill: var(--_10a37f-background);
+          color: var(--_10a37f-background);
         }
       }
 
       .right {
+        font-size: 14px;
         .colorGreen {
-          color: #01C67A
+          color: var(--009f7a-color);
         }
 
         .colorGrey {
@@ -483,7 +466,7 @@
   svg {
     width: 26px;
     height: 26px;
-    fill: var(--_10a37f-background);
+    color: var(--_10a37f-background);
   }
 }
 
@@ -536,7 +519,6 @@
 .desactiveContainer {
   display: flex;
   flex-direction: column;
-  /* background-color: red; */
   position: relative;
   filter: grayscale(1) blur(1px) opacity(0.5);
   position: relative;
@@ -581,7 +563,6 @@
   padding: 20px;
 
 
-  /* Responsive: 1 columna en móviles */
   @media (max-width: 600px) {
     grid-template-columns: 1fr;
   }

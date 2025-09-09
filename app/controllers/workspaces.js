@@ -875,7 +875,6 @@ const getUserInfoInWorkspaceController = async (req, res) => {
 
     const db = await connectDB("db_workspaces");
     
-    // Obtener el workspace
     const workspace = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) return null;
       throw err;
@@ -887,7 +886,6 @@ const getUserInfoInWorkspaceController = async (req, res) => {
       });
     }
 
-    // Buscar el usuario en los miembros del workspace
     const members = Array.isArray(workspace.members) ? workspace.members : [];
     console.log('members',members)
     console.log('userId',userId)
@@ -899,7 +897,6 @@ console.log('userInfo',userInfo)
       });
     }
 
-    // Obtener información adicional del usuario desde la base de datos de cuentas
     const accountsDb = await connectDB("db_accounts");
     let userAccount = null;
     
@@ -911,7 +908,6 @@ console.log('userInfo',userInfo)
       }
     }
 
-    // Combinar información del workspace con información de la cuenta
     const userWorkspaceInfo = {
       ...userInfo,
       workspaceId: workspace._id,

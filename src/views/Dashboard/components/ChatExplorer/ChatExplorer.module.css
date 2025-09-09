@@ -33,7 +33,7 @@
 
 .groupTitle {
     font-size: 12px;
-    padding: 8px;
+    padding: 8px 0px;
     color: var(--black);
     background-color: var(--f5-background);
 }
@@ -41,7 +41,6 @@
 
 
 .chatMenu {
-    /* background: var(--white-color); */
     height: 100%;
     width: 100%;
     min-width: 200px;
@@ -103,7 +102,7 @@
             li {
                 list-style: none;
                 position: relative;
-                padding: 8px;
+                padding: 0px 8px;
                 font-size: 12px;
                 border-radius: 12px;
                 -webkit-border-radius: 12px;
@@ -117,7 +116,6 @@
                 gap: 5px;
                 height: 44px;
 
-                /* Hover solo cuando canCreateTables es true */
                 &.hoverEnabled:hover {
                     background-color: var(--white-color);
 
@@ -153,12 +151,20 @@
                 border: none;
                 background: none;
                 padding: 4px;
+                width: 24px;
+                height: 24px;
                 cursor: pointer;
                 opacity: 0;
                 align-items: center;
                 justify-content: center;
                 transition: opacity 0.2s ease-in-out;
                 margin-left: auto;
+
+                &:hover {
+                    opacity: 1 !important;
+                    background: red;
+                    border-radius: 4px;
+                }
 
                 img {
                     transform: rotate(90deg);
@@ -171,18 +177,12 @@
                 }
             }
 
-            /* Hover solo cuando canCreateTables es true */
             li.hoverEnabled:hover .moreButton {
                 opacity: 0.7;
                 display: flex;
             }
 
-            .moreButton:hover {
-                opacity: 1 !important;
-                /* background: var(--ed-background); */
-                background: red;
-                border-radius: 4px;
-            }
+
 
             li.hoverEnabled:hover .icon {
                 opacity: 1;
@@ -198,6 +198,7 @@
                 text-overflow: ellipsis;
 
                 .agentNameQuantityConversations {
+                    margin: 0px;
                     display: flex;
                     flex-direction: column;
 
@@ -247,8 +248,15 @@
         }
 
         .active {
-            /* background-color: var(--db-background); */
-            background-color: yellow;
+            background-color: var(--_16c09821-background);
+
+            span {
+                color: var(--009f7a-color);
+            }
+
+            svg {
+                fill: var(--009f7a-color);
+            }
         }
     }
 }
@@ -308,19 +316,12 @@
 
 .chatMenuSettings {
     display: none;
-    /* position: absolute; */
-    /* top: 20px; */
-    /* right: 0px; */
 
     button {
         background-color: transparent;
         outline: none;
         border: none;
         cursor: pointer;
-        /* position: absolute; */
-        /* top: 50%; */
-        /* right: 5px; */
-        /* transform: translateY(-50%); */
     }
 
     .verticalDots {
@@ -335,24 +336,6 @@
 
 
 
-
-/* .shadowContainer {
-    background-color: var(--_00000033-background);
-    transition: all 300ms;
-    margin-left: 6px;
-    width: 15px;
-    height: 27px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 300ms;
-    position: absolute;
-    border-radius: 4px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-} */
 
 
 
@@ -489,7 +472,6 @@
     margin-bottom: 10px;
     gap: 4px;
 
-    /* Hover solo cuando canCreateTables es true */
     &.hoverEnabled:hover {
         .chatMenuSettings {
             display: block;
@@ -562,32 +544,6 @@
 
 .dotsWrapperHoverHorizontal {}
 
-/* .dotsWrapperHoverHorizontal:hover {
-    .shadowContainerHorizontal {
-        opacity: 1;
-    }
-} */
-
-/* 
-.shadowContainerHorizontal {
-    background-color: var(--_00000033-background);
-    transition: all 300ms;
-    margin-top: -1.2px;
-    width: 12px;
-    height: 27px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 300ms;
-    position: absolute;
-    border-radius: 4px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-} */
-
-
 
 
 
@@ -604,15 +560,15 @@
     width: 100%;
 }
 
-.communiti {
+.communiti,
+.newChat {
     all: unset;
     display: flex;
     align-items: center;
-    background-color: var(--_16c09821-background);
-    color: var(--_10a37f-background);
+    background-color: var(--1e293b-color);
+    color: var(--white-color);
     position: relative;
     bottom: 0;
-    /* margin: 0px 0px 58px 0px; */
     border-radius: 9px;
     padding: 6px 6px;
     flex: 1 1;
@@ -624,71 +580,28 @@
 
     svg {
         width: 22px;
-        fill: var(--_10a37f-background);
+        fill: var(--white-color);
     }
 
     &:hover {
-        background-color: var(--f5-background);
+        background-color: var(--_4f5660-color);
     }
 }
 
-/* .imageHover {
-    display: flex;
-    align-items: center;
-    background-color: var(--_073f31-color);
-    color: var(--_10a37f-background);
-    position: relative;
-    bottom: 0;
-    margin-bottom: 10px;
-    border-radius: 6px;
-    padding: 2px 6px;
-    flex: 1 1;
-    font-size: 12px;
-    font-weight: bold;
-    gap: 8px;
-    width: 90%;
-    cursor: pointer;
+.newChat {
+    background-color: var(--16C097-fill);
+    color: var white (--white-color);
 
     svg {
-        color: var(--_10a37f-background);
-        fill: var(--_10a37f-background);
         width: 22px;
-        padding: 0px
-    }
-
-    img {
-        width: 22px;
-        padding: 0px
+        fill: var(--white-color);
     }
 
     &:hover {
-        background-color: var(--f5-background);
+        background-color: var(--_10a37f-background);
     }
-} */
+}
 
-/* .imageHover:hover {
-    .shadowContainerSearch {
-      opacity: 1;
-    }
-  }
-  
-.shadowContainerSearch{
-    background-color: var(--_00000033-background);
-    transition: all 300ms;
-    width: 29px;
-    height: 30px;
-    left: 9%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 300ms;
-    position: absolute;
-    top: 50%;
-    border-radius: 4px;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-    pointer-events: none;
-  } */
 
 
 

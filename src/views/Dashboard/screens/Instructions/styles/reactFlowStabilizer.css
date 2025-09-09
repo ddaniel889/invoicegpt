@@ -1,5 +1,3 @@
-/* ReactFlow Stabilizer CSS */
-/* This CSS helps prevent ResizeObserver loops by stabilizing the container */
 
 .react-flow {
   position: relative !important;
@@ -46,7 +44,6 @@
   contain: layout style paint !important;
 }
 
-/* Prevent layout shifts */
 .flowArea {
   position: relative !important;
   width: 100% !important;
@@ -56,7 +53,6 @@
   overflow: hidden !important;
 }
 
-/* Stabilize the main container */
 .instructionsContainer {
   contain: layout style paint !important;
   height: 100vh !important;
@@ -69,13 +65,11 @@
   overflow: hidden !important;
 }
 
-/* Prevent any animations that might cause ResizeObserver loops */
 .react-flow * {
   transition: none !important;
   animation: none !important;
 }
 
-/* Only allow necessary transitions */
 .react-flow__node.selected {
   transition: box-shadow 0.1s ease-in-out !important;
 }
@@ -84,7 +78,6 @@
   transition: stroke-width 0.1s ease-in-out !important;
 }
 
-/* Force hardware acceleration for better performance */
 .react-flow__viewport,
 .react-flow__renderer,
 .react-flow__node {
@@ -93,7 +86,6 @@
   perspective: 1000px !important;
 }
 
-/* Prevent any CSS that might cause layout recalculations */
 .react-flow {
   box-sizing: border-box !important;
   margin: 0 !important;
@@ -104,26 +96,22 @@
   box-sizing: border-box !important;
 }
 
-/* Ensure stable dimensions */
 .flowArea {
   flex: 1 !important;
   min-width: 0 !important;
   min-height: 0 !important;
 }
 
-/* Prevent any external CSS from affecting ReactFlow */
 .react-flow {
   isolation: isolate !important;
 }
 
-/* Optimize for performance */
 .react-flow__node,
 .react-flow__edge {
   pointer-events: auto !important;
   user-select: none !important;
 }
 
-/* Prevent text selection that might cause layout issues */
 .react-flow {
   -webkit-user-select: none !important;
   -moz-user-select: none !important;

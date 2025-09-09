@@ -118,7 +118,6 @@
 .taxRetentionContainer {
   flex: 1;
   display: flex;
-  /* flex-wrap: wrap; */
   align-items: center;
   gap: 10px;
   margin-bottom: 0.5rem;
@@ -141,7 +140,6 @@
     span {
       font-size: 12px;
       color: var(--black);
-      /* color: var(--_67-color); */
     }
 
     p {
@@ -166,7 +164,6 @@
   .infoLabel,
   .infoLabelIdentification {
     background-color: var(--white-color);
-    /* padding: 10px 20px; */
     padding: 20px;
     border-radius: 16px;
     display: flex;
@@ -340,7 +337,6 @@ margin: 0 !important;
   }
 
   .checkboxContainer{
-    /* margin-bottom: 10px; */
     display:flex;
     align-items:center;
     gap:10px;
@@ -354,7 +350,6 @@ margin: 0 !important;
 
 .formNewProduct {
   width: 98%;
-  /* margin: 0 auto; */
   margin-left: 20px;
   height: 100vh;
   overflow: scroll;
@@ -817,7 +812,6 @@ td{
   display: flex;
   gap: 10px;
   align-items: end;
-  /* opacity: 0; */
   padding: 0;
 
   a {

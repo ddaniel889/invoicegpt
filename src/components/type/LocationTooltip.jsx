@@ -29,7 +29,9 @@ const LocationField = ({ title, address, className }) => {
 };
 
 
+
 const LocationTooltip = ({ className, data, array, left, width }) => {
+
   return (
     <BaseTooltip className={className} left={left} width={width}>
     {array ? (
@@ -44,10 +46,6 @@ const LocationTooltip = ({ className, data, array, left, width }) => {
         title="Ubicación" 
         address="Dirección, Población,  CP, Provincia, País" 
       />
-      // <LocationField 
-      //   title="locationtitle" 
-      //   address="ubicación" 
-      // />
     )
   }
     </BaseTooltip>

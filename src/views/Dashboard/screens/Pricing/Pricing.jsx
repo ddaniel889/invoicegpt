@@ -833,43 +833,51 @@ const Pricing = () => {
       title: t("storage"),
       price: `1,00€/${t("month")}`,
       quantity: t("1GbExtra"),
+      text: `Espacio en la nube donde se guardan tus archivos y datos recopilados`
     },
     {
       title: t("users"),
       price: `5,00€/${t("month")}`,
       quantity: t("extraAccess"),
+      text: `Invita a tu equipo para poder acceder a los datos de tu espacio de trabajo`
     },
     {
       title: t("workspace"),
       price: `10,00€/${t("month")}`,
       quantity: t("extraEnvironment"),
+      text: `Tu proyecto, tu empresa. Lugar donde se gestionan los datos y sus conexiones con terceros`
     },
     {
       title: t("extraction"),
       price: t("from020"),
       quantity: t("perPage"),
       textButton: t("seeMore"),
+      text: ` Reconoce cualquier variable y extrae los datos de interés de tu documentación`
     },
     {
       title: t("automation"),
       price: `2,00€/${t("month")}`,
       quantity: t("anyIntegration"),
       textButton: t("seeMore"),
+      text: `Conjunto de procesos automáticos conectados a diferentes integraciones`
     },
     {
       title: t("dynamicTable"),
       price: `1,00€/${t("month")}`,
       quantity: t("perExtraTable"),
+      text: `Datos estructurados en variables para poder interactuar, relacionar y consultar en cualquier momento`
     },
     {
       title: t("configuration"),
       price: t("tailorMade"),
       quantity: t("byInstitutionCompany"),
+      text: `Consultoría y desarrollo de soluciones a medida para adaptar la herramienta a tus necesidades`
     },
     {
       title: t("training"),
       price: t("tailorMade"),
       quantity: t("byInstitutionCompany"),
+      text: `Sesiones personalizadas para aprender a utilizar la herramienta paso a paso de una forma fácil`
     },
   ];
   const renderRow = (row, index, onSelect) => (
@@ -973,14 +981,14 @@ const Pricing = () => {
   React.useEffect(() => {
     const translationId = localStorage.getItem("translationId");
     document.title = `${translationId
-        ?.replace(
-          translationId?.slice(
-            translationId?.length - 3,
-            translationId?.length
-          ),
-          "GPT"
-        )
-        ?.toUpperCase() || t("facturaGPT")
+      ?.replace(
+        translationId?.slice(
+          translationId?.length - 3,
+          translationId?.length
+        ),
+        "GPT"
+      )
+      ?.toUpperCase() || t("facturaGPT")
       } - ${t("Landing:pricing")}`;
   }, []);
 
@@ -1028,8 +1036,12 @@ const Pricing = () => {
                     <p>
                       {card.textButton || t("hire")} <ArrowDiagonal />
                     </p>
-
-                    <HelpBlackCircleIcon />
+                    <div className={styles.helpButton}>
+                      <HelpBlackCircleIcon />
+                      <div>
+                        {card.text}
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}

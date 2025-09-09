@@ -1,8 +1,6 @@
-// StartIcon.jsx
 import React from 'react';
 
 const StartIcon = ({ primaryColor = '#4DA387', width = 69, height = 69}) => {
-  // Aumentamos un poco el espacio para la sombra
   const filterOffset = 4;
   const filterX = -filterOffset;
   const filterY = -filterOffset;

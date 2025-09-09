@@ -1,25 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import styles from "./Contacts.module.css";
+
+import { useTranslation } from "react-i18next";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import { useDispatch, useSelector } from "react-redux";
+
 
 import plusIcon from "../../assets/Plus Icon.svg";
 import optionDots from "../../assets/optionDots.svg";
-import { useTranslation } from "react-i18next";
-import emptyImage from "../../assets/ImageEmpty.svg";
-import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  createContact,
-  deleteContacts,
-  getAllContacts,
-} from "@src/actions/contacts";
-
-import { clearContact, setContact } from "@src/slices/contactsSlices";
-
-import { useLocation, useNavigate } from "react-router-dom";
-import { clearDoc } from "@src/slices/docsSlices";
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import KIcon from "../../assets/KIcon.svg";
+
+import emptyImage from "../../assets/ImageEmpty.svg";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
+import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
@@ -31,24 +25,33 @@ import CreateParameterPopup from "../../components/CreateParameterPopup/CreatePa
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import { getContactImage, markContactAsSeen } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
+import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
+import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
+import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
+import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
 import {
   setFatherNewContact,
   sliceSetNewContact,
 } from "../../../../slices/contactsSlices";
-import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import { formatAgoDate } from "../../../../utils/agoDateUtil"
-import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
-import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
-import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
-import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
-import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
-import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
 
+import { formatAgoDate } from "../../../../utils/agoDateUtil"
+import { getContactImage, markContactAsSeen } from "../../../../actions/contacts";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
+import { createVariable, getVariable } from "../../../../actions/user";
+import { clearDoc } from "@src/slices/docsSlices";
+
+import {
+  createContact,
+  deleteContacts,
+  getAllContacts,
+} from "@src/actions/contacts";
+
+import { clearContact, setContact } from "@src/slices/contactsSlices";
 
 const Contacts = () => {
-  const { t } = useTranslation(["Contacts","Preview"]);
+  const { t } = useTranslation(["Contacts", "Preview"]);
   const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -74,7 +77,7 @@ const Contacts = () => {
 
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
- const [showPanel, setShowPanel] = useState(false);
+  const [showPanel, setShowPanel] = useState(false);
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -103,11 +106,11 @@ const Contacts = () => {
   const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", 
-    Estado: "Todos", 
-    "Moneda Preferida": "USD", 
-    "# Transacciones": "Mayor a menos", 
-    "Ingresos/Costes": "Ingresos de mayor a menor", 
+    "Orden Alfabético": "A-Z",
+    Estado: "Todos",
+    "Moneda Preferida": "USD",
+    "# Transacciones": "Mayor a menos",
+    "Ingresos/Costes": "Ingresos de mayor a menor",
   });
 
   const options = [
@@ -185,29 +188,29 @@ const Contacts = () => {
 
   const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
 
-  const setOrderedTable = async (orderedColumns,key) => {
-    if(key){
+  const setOrderedTable = async (orderedColumns, key) => {
+    if (key) {
       await dispatch(createVariable({
-                  variableData: {
-                    title: "tableView", type: "tableView",contacts: orderedColumns,
-                    parametersContacts: tableView.parametersContacts.map((item, i) =>
-                   item.name === key
+        variableData: {
+          title: "tableView", type: "tableView", contacts: orderedColumns,
+          parametersContacts: tableView.parametersContacts.map((item, i) =>
+            item.name === key
               ? (() => {
-                  const { hidden, ...rest } = item;
-                  return { ...rest, delete: false };
-                })()
+                const { hidden, ...rest } = item;
+                return { ...rest, delete: false };
+              })()
               : item
           )
-        
-                  }
-                }))
-                 fnTableView()
-    } else    {
+
+        }
+      }))
+      fnTableView()
+    } else {
       await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: orderedColumns } }))
-     fnTableView()
+      fnTableView()
     }
 
-   
+
   }
   const setWidthColumn = async (columnWidths) => {
     await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contactsWidth: columnWidths } }))
@@ -235,7 +238,7 @@ const Contacts = () => {
         ? fecha
         : typeof fecha === 'number'
           ? new Date(fecha)
-          : new Date(fecha); 
+          : new Date(fecha);
 
     if (isNaN(fechaObj.getTime())) {
       return false;
@@ -246,20 +249,20 @@ const Contacts = () => {
   }
 
   const fn = async () => {
-        await dispatch(
-        getAllContacts({
-          search: searchTerm,
-          limit,
-          skip: page * limit,
-          sortAlpha: selectedOption["Orden Alfabético"], 
-          statusFilter: selectedOption.Estado,
-          sortDate: selectedOption.dateFilter,
-          sortQuantity: selectedOption.Generado,
-          dateOrder: selectedOption.dateOrder
-        })
-      );
+    await dispatch(
+      getAllContacts({
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"],
+        statusFilter: selectedOption.Estado,
+        sortDate: selectedOption.dateFilter,
+        sortQuantity: selectedOption.Generado,
+        dateOrder: selectedOption.dateOrder
+      })
+    );
 
-    };
+  };
 
 
   useEffect(() => {
@@ -268,7 +271,7 @@ const Contacts = () => {
         search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], 
+        sortAlpha: selectedOption["Orden Alfabético"],
         statusFilter: selectedOption.Estado,
         sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
@@ -349,7 +352,7 @@ const Contacts = () => {
       setAllAssetsInfo([]);
     } else {
       setSelectedIds(true);
-      const allContactIndexes = contacts.map((contact) => contact._id); 
+      const allContactIndexes = contacts.map((contact) => contact._id);
       setAllAssetsInfo(contacts);
       setContactSelected(allContactIndexes);
     }
@@ -452,7 +455,7 @@ const Contacts = () => {
       const updatedState = {};
       Object.keys(prevState).forEach((key) => {
         if (Array.isArray(prevState[key])) {
-          updatedState[key] = prevState[key]; 
+          updatedState[key] = prevState[key];
         } else {
           updatedState[key] = value;
         }
@@ -484,31 +487,31 @@ const Contacts = () => {
     { label: t("transactions"), key: "transactions" },
   ];
 
-  const [showPopupNewContact,setShowPopupNewContact] = useState(false)
-   const timerRef = useRef(null);
- const longPressTriggeredRef = useRef(false);
+  const [showPopupNewContact, setShowPopupNewContact] = useState(false)
+  const timerRef = useRef(null);
+  const longPressTriggeredRef = useRef(false);
 
   const handleClick = (row) => {
-    if(!(longPressTriggeredRef.current)){
-    dispatch(setContact(row));
-    dispatch(
-      setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
-    );
-    setNewContact(false);
-    setShowPopupNewContact(true)
-    dispatch(setFatherNewContact("contacts"));
-  }
-  dispatch(markContactAsSeen({id:row._id}))
+    if (!(longPressTriggeredRef.current)) {
+      dispatch(setContact(row));
+      dispatch(
+        setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+      );
+      setNewContact(false);
+      setShowPopupNewContact(true)
+      dispatch(setFatherNewContact("contacts"));
+    }
+    dispatch(markContactAsSeen({ id: row._id }))
   };
   const handleDoubleClick = (row) => {
     dispatch(setContact(row));
     dispatch(
-        setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+      setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
     );
     setShowPopupNewContact(false)
     setNewContact(false);
     dispatch(setFatherNewContact("contacts"));
-    navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
+    navigate(`/admin/contacts/${row._id}`, { state: { backgroundLocation: location } });
   };
 
 
@@ -577,13 +580,13 @@ const Contacts = () => {
 
 
 
-  const handleMouseDown = (index,row) => {
-     longPressTriggeredRef.current = false;
+  const handleMouseDown = (index, row) => {
+    longPressTriggeredRef.current = false;
     timerRef.current = setTimeout(() => {
       longPressTriggeredRef.current = true;
       inputRef.current?.click()
       selectContact(index, row);
-    }, 600); 
+    }, 600);
   };
 
   const handleMouseUp = () => {
@@ -600,7 +603,7 @@ const Contacts = () => {
       className={styles.optionsTr}
       onClick={() => handleClick(row)}
       onDoubleClick={() => handleDoubleClick(row)}
-      onMouseDown={() => handleMouseDown(index,row)}
+      onMouseDown={() => handleMouseDown(index, row)}
       onMouseUp={handleMouseUp}
     >
       <td style={{
@@ -614,7 +617,7 @@ const Contacts = () => {
               name="contactSelected"
               onChange={() => { }}
               onClick={(e) => {
-                e.stopPropagation(); 
+                e.stopPropagation();
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
@@ -738,7 +741,7 @@ const Contacts = () => {
                   : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
         return <td key={key} style={{ background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
       })}
-      
+
     </tr>
   );
 
@@ -749,15 +752,15 @@ const Contacts = () => {
 
 
 
-  const saveParameter = async(parameter) => {
-        if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
-          else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter ]}}))
-        await dispatch(getVariable({type:'tableView'}))
-      }
+  const saveParameter = async (parameter) => {
+    if (tableView?.parametersContacts?.length > 0) await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersContacts: [parameter, ...tableView.parametersContacts] } }))
+    else await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersContacts: [parameter] } }))
+    await dispatch(getVariable({ type: 'tableView' }))
+  }
   return (
     <>
       <div className={`${styles.containerMain} ${showPopupNewContact ? styles.sectionTableMore : ""}`}
-       onClick={() => setShowSidebar(false)}>
+        onClick={() => setShowSidebar(false)}>
         <div className={styles.container}>
           <ContactsHeader father={'contacts'}
             title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
@@ -792,7 +795,7 @@ const Contacts = () => {
                   dispatch(setContact(null));
                 },
               },
-           
+
               ...(contactSelected.length >= 1
                 ? [
                   {
@@ -803,7 +806,7 @@ const Contacts = () => {
                       try {
                         await dispatch(
                           deleteContacts({ contactsSelected: contactSelected })
-                        ).unwrap(); 
+                        ).unwrap();
                         setContactSelected([]);
                       } catch (error) {
                         console.error("Error eliminando assets:", error);
@@ -889,35 +892,35 @@ const Contacts = () => {
           </div>
 
         </div>
-    
 
-            <div className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`} style={{height:"91vh"}}>
-              <NewContact
-                type='popup'
-                customStyleOverlay={{width:"100%", height:"100%"}}
-                customStyleNewContactContainer={{position:"relative", height:"100%"}}
-                customStylePopupNewContaier={{  flexDirection: "column",alignItems: "center"}}
-                customStyleContactinfo={{flexDirection: "column",alignItems: "center"}}
-                customStyleColumnRightContactInfo={{alignItems: "center"}}
-                customStyleModalTemplate={{height:"100%"}}
-                customStyleModalTemplateHeader={{padding: "2px 5px 0px"}}
-                customStyleLeftSide={{maxWidth: "96%", height:"min-content",width: "96%",  padding: "0px 20px"}}
-                customStyleContentContainer={{padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none"}}
-                customStyleButtonContainer={{width:"100%"}}
-                customStyleButtonHeader={{width: "100%",  margin: "10px"}}
-                customStyleColumnDirection={{flexDirection:"column"}}
-                customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
-                customStyleSectionContact={{display:"flex",flexDirection:"column",justifyContent: "start",alignItems: "start"}}
 
-                fnContact={fn}
-                setShowNewContact={setShowPopupNewContact}
-                newContactProp={newContactProp}
-                selectedContact={selectedContact}
-                setShowNewBill={setShowNewBill}
-                setShowPopupNewContact={setShowPopupNewContact}
-                setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
-              />
-            </div>
+        <div className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`} style={{ height: "91vh" }}>
+          <NewContact
+            type='popup'
+            customStyleOverlay={{ width: "100%", height: "100%" }}
+            customStyleNewContactContainer={{ position: "relative", height: "100%" }}
+            customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
+            customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
+            customStyleColumnRightContactInfo={{ alignItems: "center" }}
+            customStyleModalTemplate={{ height: "100%" }}
+            customStyleModalTemplateHeader={{ padding: "2px 5px 0px" }}
+            customStyleLeftSide={{ maxWidth: "96%", height: "min-content", width: "96%", padding: "0px 20px" }}
+            customStyleContentContainer={{ padding: "0px", height: "99%", marginTop: "-15px", pointerEvents: "none" }}
+            customStyleButtonContainer={{ width: "100%" }}
+            customStyleButtonHeader={{ width: "100%", margin: "10px" }}
+            customStyleColumnDirection={{ flexDirection: "column" }}
+            customStyleNavigationPopupsContainer={{ overflow: "visible", height: "100%" }}
+            customStyleSectionContact={{ display: "flex", flexDirection: "column", justifyContent: "start", alignItems: "start" }}
+
+            fnContact={fn}
+            setShowNewContact={setShowPopupNewContact}
+            newContactProp={newContactProp}
+            selectedContact={selectedContact}
+            setShowNewBill={setShowNewBill}
+            setShowPopupNewContact={setShowPopupNewContact}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+          />
+        </div>
 
         {showNewContact && (
           <>
@@ -937,16 +940,16 @@ const Contacts = () => {
         {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
 
         {showCreateParameterFromPopup && (
-                  <CreateParameterPopup
-                  saveParameter={saveParameter}
-                    setShowCreateParameter={setShowCreateParameterFromPopup}
-                    setState={setContactData}
-                  />
-                )}
+          <CreateParameterPopup
+            saveParameter={saveParameter}
+            setShowCreateParameter={setShowCreateParameterFromPopup}
+            setState={setContactData}
+          />
+        )}
       </div>
     </>
   );
-  
+
 };
 
 export default Contacts;

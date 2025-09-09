@@ -416,7 +416,7 @@ const DataToSync = ({
                       })
                       ?.map((endpoint, index) => {
                         return (
-                          <React.Fragment key={index}>
+                          <div key={index}>
                             {endpoint.module ? (
                               <div
                                 className={styles.selectorOption}
@@ -466,7 +466,7 @@ const DataToSync = ({
                             ) : (
                               ""
                             )}
-                          </React.Fragment>
+                          </div>
                         );
                       })}
                   </div>

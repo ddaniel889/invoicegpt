@@ -37,11 +37,10 @@ const AccountSettings = ({
   const [showStripeModal, setShowStripeModal] = useState(false);
   const [paymentId, setPaymentId] = useState(null);
   const [invoices,setInvoices] = useState([])
-  console.log('showAccountSettings',showAccountSettings)
+
   useEffect(() => {
     const fetchInvoices = async () => {
       const res = await dispatch(getAllInvoicesById({id:showAccountSettings._id}));
-      console.log('res',res)
       setInvoices(res?.payload?.invoices)
     };
   

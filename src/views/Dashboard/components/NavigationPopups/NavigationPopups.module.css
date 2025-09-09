@@ -9,17 +9,11 @@ z-index: 1;
     }
     >div{
       height: 100vh;
-      /* height: calc(100vh - 50px); */
       overflow-y: scroll;
       overflow-x: hidden;
       &::-webkit-scrollbar{
         display: none;
       }
-      /* scrollbar-width: none;
-  -ms-overflow-style: none;  
-      &::-webkit-scrollbar {
-        display: none; 
-      } */
     }
   }
 
@@ -41,10 +35,6 @@ z-index: 1;
     >div{
       height: 100%;
       overflow-y: visible;
-      /* scrollbar-width: none;
-  -ms-overflow-style: none;  
-      &::-webkit-scrollbar {
-        display: none; 
-      } */
+  
     }
   }

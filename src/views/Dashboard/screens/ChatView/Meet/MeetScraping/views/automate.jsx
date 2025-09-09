@@ -17,7 +17,7 @@ const AutomateView = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showBreadcrumbs, setShowBreadcrumbs] = useState(false);
   const [selectedAutomation, setSelectedAutomation] = useState(null);
-  console.log('userAutomations', userAutomations)
+
   const data = AutomateDataComponent();
   const filteredData = React.useMemo(() => {
     if (!userAutomations || userAutomations.length === 0) {
@@ -40,9 +40,7 @@ const AutomateView = () => {
   };
 
   const handleAutomationClick = (id) => {
-    // Buscar la automatización por ID
     const automation = userAutomations.find(automation => automation.id === id);
-    console.log('automation', automation)
     setSelectedAutomation(automation);
     setShowBreadcrumbs(true);
   };

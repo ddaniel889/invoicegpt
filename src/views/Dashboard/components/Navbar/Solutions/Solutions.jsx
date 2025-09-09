@@ -226,7 +226,7 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile,totalScreen = tru
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (setShowSolutions) {  // ✅ Verifica el valor del estado, no la función
+                    if (setShowSolutions) { 
                       setShowSolutions(false);
                       localStorage.setItem('translationId', solution.name);
                       setShowClass(false)

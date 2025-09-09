@@ -20,9 +20,7 @@ const ValueView = () => {
     }, [dispatch]);
 
     const {tables} = useSelector((state) => state.user);
-    console.log('tables', tables)
 
-    // Filtrar las tablas basándose en el texto de búsqueda
     const filteredTables = tables.filter(table => 
         table.name.toLowerCase().includes(searchFilter.toLowerCase())
     );
@@ -94,7 +92,6 @@ const ValueView = () => {
                             </b>
                             <p>
                                 {item.description}
-                                {/* {item.variables.length} variables */}
                             </p>
                         </div>
                     </div>

@@ -71,17 +71,7 @@ const scalewaySlices = createSlice({
         state.createFolderLoading = true;
       })
       .addCase(createFolder.fulfilled, (state, action) => {
-        // const newFiles = action.payload;
-        // newFiles.forEach((file) => {
-        //   const exists = state?.userFiles.some(
-        //     (existingFile) => existingFile.Key === file.Key
-        //   );
-        //   if (!exists) {
-        //     state.userFiles.push(file);
-        //     state.homeUserFiles.push(file);
-        //   }
-        // });
-        // state.createFolderLoading = false;
+
       })
       .addCase(createFolder.rejected, (state, action) => {
         state.error = action.payload;

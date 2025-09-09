@@ -778,7 +778,7 @@ const BillNavigation = ({
             background: "rgba(255, 255, 255, 0.59)", border: "none"
 
           }}
-          action={console.log()}
+          // action={console.log()}
         >
           <AddBlack />  <span style={{ color: "#666666" }}>{t("addSectionTitle")}</span>
         </Button>

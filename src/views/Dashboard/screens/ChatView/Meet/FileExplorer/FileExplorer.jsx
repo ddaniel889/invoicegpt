@@ -270,7 +270,6 @@ const FileEditorApp = ({
           const newFileMap = objectToMap(appData.files);
           setFileMap(newFileMap);
 
-          console.log('appData.files', appData.files);
           dispatch(setAppFiles(appData.files));
 
           const firstFile = Object.keys(appData.files)[0];
@@ -1169,7 +1168,6 @@ export function capitalize(str) {
                       console.log(`  - ${path}: ${content?.length || 0} chars`);
                     }
                     
-                    console.log('📄 appFiles contents:');
                     for (const [path, content] of Object.entries(appFiles)) {
                       console.log(`  - ${path}: ${content?.length || 0} chars`);
                     }

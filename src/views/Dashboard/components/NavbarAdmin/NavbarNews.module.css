@@ -11,9 +11,6 @@
   -webkit-mask-image: linear-gradient(to right, transparent, var(--_292d32-color) 20%, var(--_292d32-color) 30%, transparent);
   mask-image: linear-gradient(to right, transparent, var(--_292d32-color) 20%, var(--_292d32-color) 30%, transparent);
 
-  /* @media (width<=950px) {
-    display: none;
-  } */
 
   @media (1000px<=width) {
     flex: 2;
@@ -115,7 +112,6 @@
         font-size: 12px;
         font-weight: 600;
         line-height: 10px;
-        /* margin-top: 4px; */
         width: max-content;
         color: #fff;
       }

@@ -1,5 +1,3 @@
-// SubcategoriesList.js
-
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import styles from "./SubcategoriesList.module.css";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +15,6 @@ const SubcategoriesList = ({
 }) => {
   const navigate = useNavigate();
 
-  // Referencias a cada botón
   const itemRefs = useRef({});
 
   const SelectSubcategories = {
@@ -44,7 +41,6 @@ useLayoutEffect(() => {
   }
 }, [activeSubcategoryFromScroll]);;
 
-  // Actualiza cuando cambia la categoría principal
   useEffect(() => {
     setActiveSubcategory(SelectSubcategories[selectedCategory] || "");
   }, [selectedCategory]);
@@ -81,20 +77,16 @@ const indicatorRef = useRef(null);
         {icon} {selectedCategoryName}
       </span>
 
-      {/* Contenedor con barra lateral y lista */}
       <div className={styles.trackContainer} ref={containerRef}>
-        {/* Barra vertical fija (guía) */}
         <div className={styles.track}>
-          {/* Indicador que se mueve */}
           <div className={styles.indicator} ref={indicatorRef}/>
         </div>
 
-        {/* Lista de subcategorías */}
         <div className={styles.subcategoriesList}>
           {subcategories.map((sub) => (
             <button
               key={sub.id}
-              ref={(el) => (itemRefs.current[sub.id] = el)} // Asignamos ref
+              ref={(el) => (itemRefs.current[sub.id] = el)}
               onClick={() => {
                 navigate(`/help/${selectedCategory}`);
                 setSelectedCategory(selectedCategory);

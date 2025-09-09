@@ -201,7 +201,6 @@ const GeneralSettings = ({
         setDefaultPayMethod={setDefaultPayMethod}
       />
     ),
-    // devices: () => (<Device />),
     speech: () => (<Speech userData={userData} setUserData={setUserData} />),
     getPlus: () => (<GetPlus />),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
@@ -219,14 +218,21 @@ const GeneralSettings = ({
         >
           {helpId ? (
             <HelpPopup helpId={helpId}>
-              <>{icon} {label}</>
+              <>
+                <div className={styles.icon}>
+                  {icon}
+                </div>
+                {label}
+              </>
             </HelpPopup>
           ) : (
             <>
-              {icon} {label}
+              <div className={styles.icon}>
+                {icon}
+              </div>
+              {label}
             </>
           )}
-          {/* {icon} {label} */}
         </li>
       )),
     [selectedOption, handleClick, t]
@@ -317,10 +323,10 @@ const GeneralSettings = ({
       }}>
         {currentSetting === 'workspace' ? (
           billingStatus !== 'failed' && (
-          <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
-            setNewWorkspace(true)
-            handleClick('newWorkspace')
-          }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
+            <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
+              setNewWorkspace(true)
+              handleClick('newWorkspace')
+            }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
           )
         ) : currentSetting == 'newWorkspace' ? (
           <Button type="green" action={handleCreateUpdateWorkspaces}>
@@ -356,8 +362,8 @@ const GeneralSettings = ({
           ) : SelectedComponent ? (
             <SelectedComponent />
           ) : selectedOption === "devices" ? (
-            <Device/>
-          ) :(
+            <Device />
+          ) : (
             <div>
               t("selectAnOption")
             </div>

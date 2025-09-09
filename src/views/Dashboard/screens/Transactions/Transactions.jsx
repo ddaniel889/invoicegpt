@@ -17,35 +17,23 @@ import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import Button from "../../components/Button/Button";
+import NewTag from "../../components/NewTag/NewTag";
+import DeleteButton from "../../components/DeleteButton/DeleteButton";
+import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
+
+import { useTranslation } from "react-i18next";
 import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
 import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
 import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GrayTagIcon } from "../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../assets/LocationParamIcon.svg";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
-import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
-import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import { useTranslation } from "react-i18next";
-import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import {
-  selectDocument,
-  setDocsTableLength,
-  setFirstTimeDocs,
-} from "../../../../slices/userSlices";
-import {
-  createVariable,
-  getVariable,
-  updateAccount,
-} from "../../../../actions/user";
-import { formatAgoDate } from "../../../../utils/agoDateUtil";
-import { getOneContact } from "../../../../actions/contacts";
-import Button from "../../components/Button/Button";
-import NewTag from "../../components/NewTag/NewTag";
-import DeleteButton from "../../components/DeleteButton/DeleteButton";
-import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
 import { ReactComponent as EyePassword } from "../../assets/eyePassword.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { ReactComponent as Icon1OfText } from "../../assets/icon1OfText.svg";
@@ -79,6 +67,21 @@ import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderI
 import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
+
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
+import { getOneContact } from "../../../../actions/contacts";
+import {
+  selectDocument,
+  setDocsTableLength,
+  setFirstTimeDocs,
+} from "../../../../slices/userSlices";
+import {
+  createVariable,
+  getVariable,
+} from "../../../../actions/user";
+
 const Docs = () => {
   const [t] = useTranslation(["Transctions","Preview"]);
   const [transactionSelected, setTransactionSelected] = useState([]);
