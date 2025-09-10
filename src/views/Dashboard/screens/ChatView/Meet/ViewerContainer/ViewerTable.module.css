@@ -25,7 +25,6 @@
   height: 100%;
 }
 
-/* Header Section */
 .headerSection {
   position: relative;
   flex-shrink: 0;
@@ -69,7 +68,6 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  /* align-self: stretch; */
   min-width: 40px;
   min-height: 40px;
   width: 40px;
@@ -255,7 +253,6 @@
   white-space: pre;
 }
 
-/* Actions Section */
 .actionsSection {
   box-sizing: border-box;
   display: flex;
@@ -487,7 +484,6 @@
   white-space: nowrap;
 }
 
-/* Data Section */
 .dataSection {
   background-color: #f9fafb;
   position: relative;
@@ -501,14 +497,6 @@
   height: 100%;
 }
 
-/* .dataSectionBorder {
-  position: absolute;
-  border: 1px 0px;
-  border-color: #e5e5e5;
-  border-style: solid;
-  inset: 0;
-  pointer-events: none;
-} */
 
 .dataContent {
   box-sizing: border-box;
@@ -522,7 +510,6 @@
   width: 100%;
 }
 
-/* Stats Section */
 .statsContainer {
   box-sizing: border-box;
   display: flex;
@@ -604,7 +591,6 @@
   letter-spacing: 0.2px;
 }
 
-/* Button Section */
 .buttonSection {
   box-sizing: border-box;
   display: flex;
@@ -695,7 +681,6 @@
   white-space: nowrap;
 }
 
-/* Table Section */
 .tableSection {
   box-sizing: border-box;
   display: flex;
@@ -750,7 +735,6 @@
   width: 100%;
 }
 
-/* Table Header */
 .tableHeader {
   background-color: #f9fafb;
   box-sizing: border-box;
@@ -848,7 +832,6 @@
   white-space: pre;
 }
 
-/* Table Rows */
 .tableRows {
   box-sizing: border-box;
   display: flex;
@@ -1032,7 +1015,6 @@
   white-space: pre;
 }
 
-/* Show More Section */
 .showMoreSection {
   box-sizing: border-box;
   display: flex;
@@ -1106,8 +1088,7 @@
   width: 20px;
   height: 20px;
 }
-
-/* Responsive styles */
+  
 @media (max-width: 1400px) {
   .headerContent {
     flex-direction: column;

@@ -1,5 +1,5 @@
 import styles from "./HomeExplorer.module.css";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
     DndContext,
     closestCenter,
@@ -17,17 +17,6 @@ import { useNavigate } from "react-router-dom";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 
 import SortableItem from '../NavigationPopups/ContactAssetNavigation/SortableItem'
-// import { ReactComponent as IconAddEvent } from "./assets/icon-add-event.svg";
-// import { ReactComponent as IconCalendar } from "./assets/icon-calendar.svg";
-// import { ReactComponent as IconContact } from "./assets/icon-contact.svg";
-// import { ReactComponent as IconDocument } from "./assets/icon-document.svg";
-// import { ReactComponent as IconAsset } from "./assets/icon-asset.svg";
-// import { ReactComponent as IconTable } from "./assets/icon-table.svg";
-// import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
-// import { ReactComponent as IconTables } from "./assets/icon-tables.svg";
-// import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
-// import { ReactComponent as IconTransaction } from "./assets/icon-transaction.svg";
-// import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
 
 import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconAddAsset } from "./assets/icon-add-asset.svg";
@@ -51,6 +40,7 @@ import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transact
 import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 import { ReactComponent as IconDoc } from "./assets/icon-doc.svg";
 import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
 import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
@@ -60,10 +50,10 @@ import { ReactComponent as TableIconAdd } from "../../assets/tableIconAddDefault
 
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
+import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
 import { createTable, getTablesWithCounts, reorderedTable, getTables, getTableDataFiltered } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../slices/scalewaySlices";
-// import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../slices/userSlices";
 
 import { usePermissions } from "../../../../utils/usePermissions";
 import { getUserFiles } from "../../../../actions/scaleway";
@@ -88,8 +78,6 @@ const HomeExplorer = ({
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
-    // Ref para manejar timeouts
-    const timeoutRef = useRef(null);
 
     const { workspaceSelected } = useSelector((state) => state.workspace);
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
@@ -102,7 +90,6 @@ const HomeExplorer = ({
         shallowEqual
     );
 
-    // Usar el custom hook para los permisos
     const {
         shouldShowWorkflows,
         shouldShowBots,
@@ -149,7 +136,6 @@ const HomeExplorer = ({
         setTables(ordered)
     }, [tablesSidebar])
 
-    // useEffect para actualizar menuSections, menuPoints y menuTables cuando cambien los permisos
     useEffect(() => {
         setMenuSections(prevSections =>
             prevSections.map(section => {
@@ -157,7 +143,7 @@ const HomeExplorer = ({
                     return {
                         ...section,
                         disabled: !shouldShowWorkflows,
-                        label: userAutomations.length
+                        label: userAutomations?.length || 0
                     };
                 }
                 if (section.name === t('bots')) {
@@ -170,13 +156,13 @@ const HomeExplorer = ({
                     return {
                         ...section,
                         disabled: !shouldShowConversations,
-                        label: chatList.length
+                        label: chatList?.length || 0
                     };
                 }
                 if (section.name === t('docs')) {
                     return {
                         ...section,
-                        label: userFiles.length
+                        label: userFiles?.length || 0   
                     };
                 }
                 return section;
@@ -194,13 +180,13 @@ const HomeExplorer = ({
                 if (point.name === t('newTable')) {
                     return {
                         ...point,
-                        disabled: !canCreateTables // Necesita permisos de editar para crear
+                        disabled: !canCreateTables
                     };
                 }
                 if (point.name === t('newChat')) {
                     return {
                         ...point,
-                        disabled: !canCreateConversations // Necesita permisos de editar para crear
+                        disabled: !canCreateConversations
                     };
                 }
                 return point;
@@ -238,35 +224,9 @@ const HomeExplorer = ({
             }
         }
     }, {
-        name: t('conversations'),
-        icon: <IconChats />,
-        label: chatList.length,
-        action: () => {
-            setIsOpen(true);
-            setActiveFileExplore(false);
-            navigate("/admin/chats");
-        },
-        disabled: false // Se actualizará en el useEffect
-    }, {
-        name: t('Workflows'),
-        icon: <IconWorkflows />,
-        label: userAutomations.length,
-        helpId: '2-31',
-        action: () => {
-            navigate("/admin/workflow");
-        },
-        disabled: false // Se actualizará en el useEffect
-    }, {
-        name: t('agents'),
-        icon: <IconBots />,
-        action: () => {
-            dispatch(setShowModal('selectAgent'));
-        },
-        disabled: false // Se actualizará en el useEffect
-    }, {
         name: t('docs'),
         icon: <IconDoc />,
-        label: userFiles.length,
+        label: userFiles?.length || 0,
         helpId: '2-30',
         action: (() => {
             let clickTimeout = null;
@@ -286,7 +246,33 @@ const HomeExplorer = ({
                 }
             };
         })()
-    }
+    },  {
+        name: t('Workflows'),
+        icon: <IconWorkflows />,
+        label: userAutomations?.length || 0,
+        helpId: '2-31',
+        action: () => {
+            navigate("/admin/workflow");
+        },
+        disabled: false 
+    }, {
+        name: t('conversations'),
+        icon: <IconChats />,
+        label: chatList?.length || 0,
+        action: () => {
+            setIsOpen(true);
+            setActiveFileExplore(false);
+            navigate("/admin/chats");
+        },
+        disabled: false 
+    },{
+        name: t('agents'),
+        icon: <IconBots />,
+        action: () => {
+            dispatch(setShowModal('selectAgent'));
+        },
+        disabled: false 
+    }, 
     ])
     const [showMoreMenuPoints, setShowMoreMenuPoints] = useState(false);
 
@@ -325,12 +311,12 @@ const HomeExplorer = ({
         action: () => {
             navigate("/admin/tables");
         },
-        disabled: false // Se actualizará en el useEffect
+        disabled: false 
     }, {
         name: t('newFolder'),
         icon: <IconAddFolder />,
         helpId: '2-14',
-        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
+        disabled: false, 
         action: () => {
             dispatch(setShowModal('createFolder'));
         }
@@ -338,7 +324,7 @@ const HomeExplorer = ({
         name: t('newContact'),
         icon: <IconAddContact />,
         helpId: '2-17',
-        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
+        disabled: false, 
         action: () => {
             dispatch(setShowModal('newContact'));
         }
@@ -346,7 +332,7 @@ const HomeExplorer = ({
         name: t('newAsset'),
         helpId: '2-18',
         icon: <IconAddAsset />,
-        disabled: false, // Se mostrará cuando showMoreMenuPoints sea true
+        disabled: false, 
         action: () => {
             dispatch(setShowModal('newAsset'));
         }
@@ -357,7 +343,7 @@ const HomeExplorer = ({
         action: () => {
             navigate("/admin/chats");
         },
-        disabled: false // Se actualizará en el useEffect
+        disabled: false
     }, {
         name: t('newWorkflow'),
         helpId: '2-20',
@@ -365,7 +351,7 @@ const HomeExplorer = ({
         action: () => {
             dispatch(setShowModal('automate'));
         },
-        disabled: false // Se actualizará en el useEffect
+        disabled: false
     }
     ])
     const tablePagination = 5
@@ -392,10 +378,9 @@ const HomeExplorer = ({
         action: () => {
             navigate("/admin/tables");
         },
-        disabled: false // Se actualizará en el useEffect
+        disabled: false
     }])
 
-    // Estado para controlar qué elementos mostrar en menuPoints
 
     const [menuMore, setMenuMore] = useState([{
         name: t('explorerCommunity'),
@@ -509,7 +494,6 @@ const HomeExplorer = ({
         }
     };
 
-
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
@@ -570,26 +554,22 @@ const HomeExplorer = ({
                 </div>
                 <div className={styles.menuSections}>
                     {menuPoints.filter(item => {
-                        // Siempre mostrar las acciones base
                         if (item.name === t('newDocument') || item.name === t('uploadFile')) {
                             return !item.disabled;
                         }
-                        // Mostrar "more" solo cuando está colapsado
                         if (item.name === t('more')) {
                             return !showMoreMenuPoints;
                         }
-                        // Mostrar "less" solo cuando está expandido
                         if (item.name === t('less')) {
                             return showMoreMenuPoints;
                         }
-                        // Para los demás elementos, solo mostrarlos cuando esté expandido
                         if (showMoreMenuPoints) {
                             if (item.name === t('newTable') || item.name === t('newChat') || item.name === t('newWorkflow')) {
-                                return !item.disabled; // Respetar permisos para estos
+                                return !item.disabled;
                             }
-                            return true; // Mostrar siempre los otros elementos (newFolder, newContact, newAsset)
+                            return true;
                         }
-                        return false; // Ocultar cuando está colapsado
+                        return false;
                     }).map((item) => (
                         <div
                             key={item.name}
@@ -622,119 +602,21 @@ const HomeExplorer = ({
 
                 {shouldShowTables && (
                     <div className={styles.menuSections}>
-                        {menuTables.filter(item => !item.disabled).map((item) => (
-                            <div
-                                key={item.name}
-                                className={styles.menuItem}
-                                onClick={() => {
-                                    item.action()
-                                    handleSidebarClose && handleSidebarClose()
-                                }}
-                                onMouseEnter={(e) => isHover(e, item.name)}
-                                onMouseLeave={(e) => isHover(null)}
-                            >
-                                <div className={styles.menuItemIcon} style={{ color: item.color }} >
-                                    {item.icon}
-                                </div>
-                                <span>{item.name}</span>
-                                {item.label && item.label > 0 && (
-                                    <label>{item.label}</label>
-                                )}
-                            </div>
-                        ))}
-
-                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                            <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
-                                <ul>
-
-                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
-                                        <SortableItem
-                                            key={table._id}
-                                            parameter={table}
-                                            tableData={tableDataMap[table._id]?.filter(tab => tab.main == true)[0] || {}}
-                                            index={index}
-                                            action={() => {
-                                                navigate(`/admin/tables/${table._id}`)
-                                                handleSidebarClose && handleSidebarClose()
-                                            }}
-                                            father={'homeExplorerTable'}
-                                            TruncatedText={TruncatedText}
-                                            typeIcons={typeIcons}
-                                            isOpen={isOpen}
-                                            isHover={isHover}
-                                        />
-                                    ))}
-                                </ul>
-                            </SortableContext>
-                        </DndContext>
-
-
-
-                        {menuTable > 0 &&
-                            (less.map((item) => (
-                                <div
-                                    key={item.name}
-                                    className={styles.menuItem}
-                                    onClick={() => {
-                                        item.action()
-                                        handleSidebarClose && handleSidebarClose()
-                                    }}
-                                    style={{
-                                        display: item.disabled ? "none" : "flex"
-                                    }}
-                                    onMouseEnter={(e) => isHover(e, item.name)}
-                                    onMouseLeave={(e) => isHover(null)}
-                                >
-                                    <div className={styles.menuItemIcon}>
-                                        <p style={{ fontSize: "40px" }}>-</p>
-                                    </div>
-                                    <span>{item.name}</span>
-                                    {item.label && item.label > 0 && (
-                                        <label>{item.label}</label>
-                                    )}
-                                </div>
-                            )))}
-                        {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
-                            (more.map((item) => (
-                                <div
-                                    key={item.name}
-                                    className={styles.menuItem}
-                                    onClick={() => {
-                                        item.action()
-                                        handleSidebarClose && handleSidebarClose()
-                                    }}
-                                    style={{
-                                        display: item.disabled ? "none" : "flex"
-                                    }}
-                                    onMouseEnter={(e) => isHover(e, item.name)}
-                                    onMouseLeave={(e) => isHover(null)}
-                                >
-                                    <div className={styles.menuItemIcon}>
-                                        {item.icon}
-                                    </div>
-                                    <span>{item.name}</span>
-                                    {item.label && item.label > 0 && (
-                                        <label>{item.label}</label>
-                                    )}
-                                </div>
-                            )))}
 
                         {canCreateTables && (
 
                             <div
                                 className={styles.menuItem}
                                 onMouseEnter={(e) => {
-                                    clearTimeout(timeoutRef.current)
+                                    dispatch(cancelHoverHideTimer());
                                     dispatch(setShowModal({
                                         name: "add",
-                                        x: 52,
+                                        x: 60,
                                         y: e.target.getBoundingClientRect().y - 360
                                     }))
                                 }}
                                 onMouseLeave={() => {
-                                    timeoutRef.current = setTimeout(() => {
-                                        dispatch(setShowModal(null))
-                                    }, 3000)
+                                    dispatch(startHoverHideTimer(3000));
                                 }}
                                 onClick={async () => {
 
@@ -793,11 +675,109 @@ const HomeExplorer = ({
                                     Nueva tabla
                                 </span>
                                 <label>
-                                    AI ASK
+                                    <IconMagic />
                                 </label>
                             </div>
-
                         )}
+
+                        {menuTables.filter(item => !item.disabled).map((item) => (
+                            <div
+                                key={item.name}
+                                className={styles.menuItem}
+                                onClick={() => {
+                                    item.action()
+                                    handleSidebarClose && handleSidebarClose()
+                                }}
+                                onMouseEnter={(e) => isHover(e, item.name)}
+                                onMouseLeave={(e) => isHover(null)}
+                            >
+                                <div className={styles.menuItemIcon} style={{ color: item.color }} >
+                                    {item.icon}
+                                </div>
+                                <span>{item.name}</span>
+                                {item.label && item.label > 0 && (
+                                    <label>{item.label}</label>
+                                )}
+                            </div>
+                        ))}
+
+                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                            <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+                                <ul>
+
+                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
+                                        <SortableItem
+                                            key={table._id}
+                                            parameter={table}
+                                            tableData={tableDataMap[table._id]?.filter(tab => tab.main == true)[0] || {}}
+                                            index={index}
+                                            action={() => {
+                                                navigate(`/admin/tables/${table._id}`)
+                                                handleSidebarClose && handleSidebarClose()
+                                            }}
+                                            father={'homeExplorerTable'}
+                                            TruncatedText={TruncatedText}
+                                            typeIcons={typeIcons}
+                                            isOpen={isOpen}
+                                            isHover={isHover}
+                                        />
+                                    ))}
+                                </ul>
+                            </SortableContext>
+                        </DndContext>
+
+
+
+
+                        {menuTable > 0 &&
+                            (less.map((item) => (
+                                <div
+                                    key={item.name}
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }}
+                                    style={{
+                                        display: item.disabled ? "none" : "flex"
+                                    }}
+                                    onMouseEnter={(e) => isHover(e, item.name)}
+                                    onMouseLeave={(e) => isHover(null)}
+                                >
+                                    <div className={styles.menuItemIcon}>
+                                        <p style={{ fontSize: "40px" }}>-</p>
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && item.label > 0 && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </div>
+                            )))}
+                        {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
+                            (more.map((item) => (
+                                <div
+                                    key={item.name}
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }}
+                                    style={{
+                                        display: item.disabled ? "none" : "flex"
+                                    }}
+                                    onMouseEnter={(e) => isHover(e, item.name)}
+                                    onMouseLeave={(e) => isHover(null)}
+                                >
+                                    <div className={styles.menuItemIcon}>
+                                        {item.icon}
+                                    </div>
+                                    <span>{item.name}</span>
+                                    {item.label && item.label > 0 && (
+                                        <label>{item.label}</label>
+                                    )}
+                                </div>
+                            )))}
+
                     </div>
                 )}
                 <div className={styles.menuSections}>

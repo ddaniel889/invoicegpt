@@ -1,4 +1,4 @@
-export const agenciaTributariaAgent = {
+  const agenciaTributariaAgent = {
   "overview": "Integración con la Agencia Tributaria (AEAT) para presentación y consulta de facturas/Modelos vía servicios web y certificados.",
   "requirements": [
     "Certificado digital (FNMT) o certificado de sede (firma) válido",
@@ -17,4 +17,7 @@ export const agenciaTributariaAgent = {
   ]
 }
 
+module.exports = {
+  agenciaTributariaAgent
+}
 

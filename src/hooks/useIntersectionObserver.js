@@ -1,4 +1,3 @@
-// hooks/useIntersectionObserver.js
 import { useRef, useLayoutEffect, useCallback } from 'react';
 
 export const useIntersectionObserver = ({ articleIds, onIntersect, setScroll }) => {
@@ -69,7 +68,7 @@ export const useIntersectionObserver = ({ articleIds, onIntersect, setScroll }) 
       return;
     }
 
-    handleScroll(); // Ejecutar inmediatamente
+    handleScroll(); 
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll);

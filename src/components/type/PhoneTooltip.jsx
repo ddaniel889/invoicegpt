@@ -38,7 +38,6 @@ const PhoneTooltip= ({ className, data, array }) => {
       <PhoneField title="Teléfono" number={`${phone.code} ${phone.number}`} />
     )) ) : (
       <PhoneField title="Teléfono" number="999999" />
-      // <PhoneField title="phonetitle" number="999999" /> 
       )}
     </BaseTooltip>
   );

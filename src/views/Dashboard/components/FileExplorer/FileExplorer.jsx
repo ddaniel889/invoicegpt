@@ -8,7 +8,6 @@ import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.sv
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 import { ReactComponent as FilterIconGreen } from "../../assets/filtersIconBarGreen.svg";
-// import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
 
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 
@@ -84,16 +83,15 @@ export default function FileExplorer({
   const [filtersCount, setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const [onChangeColorLabel, SetonChangeColorLabel] = useState(false);
-  // const [presetColors, setPresetColors] = useState([]);
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [colorPk, setColor] = useState("");
   const [selectedFileKey, setSelectedFileKey] = useState(null);
 
   const {
-     presetColors,
-     updatePresetColors: setPresetColors,
-     secondaryColor,
-   } = useColors();
+    presetColors,
+    updatePresetColors: setPresetColors,
+    secondaryColor,
+  } = useColors();
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
     element.isDragging = true;
@@ -250,42 +248,37 @@ export default function FileExplorer({
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
     e.dataTransfer.effectAllowed = "move";
-    console.log('item', item)
-    
-          // Pasar datos del archivo S3 y documento de CouchDB para que ChatView pueda procesarlo
-      const fileData = {
-        type: 's3-file',
-        key: item.Key,
+
+    const fileData = {
+      type: 's3-file',
+      key: item.Key,
+      ETag: item.ETag,
+      lastModified: item.LastModified,
+      size: item.Size,
+      isFolder: item.Key.endsWith("/"),
+      s3Data: {
+        Key: item.Key,
         ETag: item.ETag,
-        lastModified: item.LastModified,
-        size: item.Size,
-        isFolder: item.Key.endsWith("/"),
-        // Información del archivo S3
-        s3Data: {
-          Key: item.Key,
-          ETag: item.ETag,
-          LastModified: item.LastModified,
-          Size: item.Size
-        },
-        // Información completa del documento de CouchDB
-        couchDoc: item.couchDoc ? {
-          _id: item.couchDoc._id,
-          _rev: item.couchDoc._rev,
-          type: item.couchDoc.type,
-          stateStripe: item.couchDoc.stateStripe,
-          documentTitle: item.couchDoc.documentTitle,
-          content_type: item.couchDoc.content_type,
-          ETag: item.couchDoc.ETag,
-          bgColor: item.couchDoc.bgColor,
-          createdAt: item.couchDoc.createdAt,
-          path: item.couchDoc.path,
-          _attachments: item.couchDoc._attachments
-        } : null,
-        // Campos adicionales para compatibilidad
-        name: item.couchDoc?.documentTitle || item.Key.split('/').pop(),
-        fileName: item.couchDoc?.documentTitle || item.Key.split('/').pop()
-      };
-    
+        LastModified: item.LastModified,
+        Size: item.Size
+      },
+      couchDoc: item.couchDoc ? {
+        _id: item.couchDoc._id,
+        _rev: item.couchDoc._rev,
+        type: item.couchDoc.type,
+        stateStripe: item.couchDoc.stateStripe,
+        documentTitle: item.couchDoc.documentTitle,
+        content_type: item.couchDoc.content_type,
+        ETag: item.couchDoc.ETag,
+        bgColor: item.couchDoc.bgColor,
+        createdAt: item.couchDoc.createdAt,
+        path: item.couchDoc.path,
+        _attachments: item.couchDoc._attachments
+      } : null,
+      name: item.couchDoc?.documentTitle || item.Key.split('/').pop(),
+      fileName: item.couchDoc?.documentTitle || item.Key.split('/').pop()
+    };
+
     e.dataTransfer.setData('application/json', JSON.stringify(fileData));
     e.dataTransfer.setData('text/plain', item.Key);
   };
@@ -598,9 +591,8 @@ export default function FileExplorer({
     }
 
     getFilesS3()
-  }, [userFilters,currentPath])
+  }, [userFilters, currentPath])
 
-  // Función para limpiar ETag de archivos S3
   const cleanETag = (etag) => {
     if (!etag) return null;
     return etag.replace(/^"|"$/g, '');
@@ -610,7 +602,6 @@ export default function FileExplorer({
   const linkS3WithCouchDB = (s3Files, couchDocs) => {
     return s3Files.map(s3File => {
       if (s3File.Key.endsWith("/")) {
-        // Es una carpeta, no necesita enlace con CouchDB
         return { ...s3File, couchDoc: null };
       }
 
@@ -619,9 +610,8 @@ export default function FileExplorer({
         return { ...s3File, couchDoc: null };
       }
 
-      // Buscar el documento de CouchDB que coincida con el ETag
       const matchingDoc = couchDocs.find(doc => doc.ETag === cleanS3ETag);
-      
+
       return {
         ...s3File,
         couchDoc: matchingDoc || null
@@ -633,10 +623,7 @@ export default function FileExplorer({
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 
-    // Enlazar archivos S3 con documentos de CouchDB
-    let processedFiles = linkS3WithCouchDB(userFiles, couchDocs); 
-    
-
+    let processedFiles = linkS3WithCouchDB(userFiles, couchDocs);
 
     const {
       keyWord = "",
@@ -1029,57 +1016,50 @@ export default function FileExplorer({
     }
   }, [renameFolder]);
 
-  const [bgDocuments,setBgDocuments] = useState([])
+  const [bgDocuments, setBgDocuments] = useState([])
 
-  // Función optimizada para obtener documentos de CouchDB solo para los ETags necesarios
   const getCouchDocsForFiles = async (files) => {
     if (!files || files.length === 0) return [];
-    
-    // Extraer ETags únicos y limpios de los archivos S3
+
     const cleanETags = files
       .filter(file => !file.Key.endsWith("/") && file.ETag) // Solo archivos, no carpetas
       .map(file => cleanETag(file.ETag))
-      .filter(etag => etag); // Remover nulls/undefined
-    
+      .filter(etag => etag);
+
     if (cleanETags.length === 0) return [];
-    
+
     try {
-      // Aquí deberías llamar a tu API para obtener docs por ETags
-      // Por ahora uso fetchMetadataPDF como ejemplo, pero necesitarás una función que acepte múltiples ETags
       const docsPromises = cleanETags.map(etag => fetchMetadataPDF(etag));
       const docs = await Promise.all(docsPromises);
-      
-      return docs.filter(doc => doc); // Remover docs nulos
+
+      return docs.filter(doc => doc);
     } catch (error) {
       console.error('Error obteniendo documentos de CouchDB:', error);
       return [];
     }
   };
 
-  // Función para enlazar archivos S3 con documentos de CouchDB
-
   const getBGDocs = async () => {
     const res = await dispatch(getDocsBGColor())
     setBgDocuments(res?.payload?.docs)
   }
 
-useEffect(() => {
-  getBGDocs()
-}, [currentPath,userFilters,])
+  useEffect(() => {
+    getBGDocs()
+  }, [currentPath, userFilters,])
 
-// useEffect para obtener documentos de CouchDB cuando cambien los userFiles
-useEffect(() => {
-  const fetchCouchDocs = async () => {
-    if (userFiles && userFiles.length > 0) {
-      const docs = await getCouchDocsForFiles(userFiles);
-      setCouchDocs(docs);
-    } else {
-      setCouchDocs([]);
-    }
-  };
+  useEffect(() => {
+    const fetchCouchDocs = async () => {
+      if (userFiles && userFiles.length > 0) {
+        const docs = await getCouchDocsForFiles(userFiles);
+        setCouchDocs(docs);
+      } else {
+        setCouchDocs([]);
+      }
+    };
 
-  fetchCouchDocs();
-}, [userFiles]);
+    fetchCouchDocs();
+  }, [userFiles]);
 
   const iconToUserFiles = (key, ETag, isFolder) => {
     let matchedDoc = null;
@@ -1160,31 +1140,19 @@ useEffect(() => {
                       justifyContent: "end"
                     }}>
                       <HelpPopup helpId="2-3">
-                      <div onClick={() => setIsFilterOpen(true)}>
-                        {userFilters &&
-                          Object.keys(userFilters).length > 0 &&
-                          hasActiveFilters ? (
+                        <div onClick={() => setIsFilterOpen(true)}>
+                          {userFilters &&
+                            Object.keys(userFilters).length > 0 &&
+                            hasActiveFilters ? (
                             <div className={styles.searchContainerIcon}>
                               <FilterIconGreen />
-                              {/* <img
-                                src={filterIconGreen}
-                                alt="filterIcon"
-                                className={styles.searchContainerIcon}
-                                style={{ width: "auto", height: "auto" }}
-                              /> */}
                             </div>
-                        ) : (
-                          <div className={styles.searchContainerIcon}>
-                            <FilterIcon />
-                            {/* <img
-                            src={filterIcon}
-                            alt="filterIcon"
-                            className={styles.searchContainerIcon}
-                            style={{ width: "auto", height: "auto" }}
-                          /> */}
-                          </div>
-                        )}
-                      </div>
+                          ) : (
+                            <div className={styles.searchContainerIcon}>
+                              <FilterIcon />
+                            </div>
+                          )}
+                        </div>
                       </HelpPopup>
                     </div>
                   </div>
@@ -1445,31 +1413,19 @@ useEffect(() => {
               justifyContent: "end"
             }}>
               <HelpPopup helpId="2-3">
-              <div onClick={() => setIsFilterOpen(true)}>
-                {userFilters &&
-                  Object.keys(userFilters).length > 0 &&
-                  hasActiveFilters ? (
-                  <div className={styles.searchContainerIcon}>
-                    <FilterIconGreen />
-                    {/* <img
-                            src={filterIconGreen}
-                            alt="filterIcon"
-                            className={styles.searchContainerIcon}
-                            style={{ width: "auto", height: "auto" }}
-                          /> */}
-                  </div>
-                ) : (
-                  <div className={styles.searchContainerIcon}>
-                    <FilterIcon />
-                    {/* <img
-                            src={filterIcon}
-                            alt="filterIcon"
-                            className={styles.searchContainerIcon}
-                            style={{ width: "auto", height: "auto" }}
-                          /> */}
-                  </div>
-                )}
-              </div>
+                <div onClick={() => setIsFilterOpen(true)}>
+                  {userFilters &&
+                    Object.keys(userFilters).length > 0 &&
+                    hasActiveFilters ? (
+                    <div className={styles.searchContainerIcon}>
+                      <FilterIconGreen />
+                    </div>
+                  ) : (
+                    <div className={styles.searchContainerIcon}>
+                      <FilterIcon />
+                    </div>
+                  )}
+                </div>
               </HelpPopup>
             </div>
           </div>
@@ -1509,7 +1465,7 @@ useEffect(() => {
             </div>
           )}
         </div>
-        
+
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup
             setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
@@ -1583,16 +1539,16 @@ useEffect(() => {
 
       </div>
       <FilesFilterModal
-          onClose={() => setIsFilterOpen(false)}
-          handleApplyFilters={handleApplyFilters}
-          isFilterOpen={isFilterOpen}
-          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
-          symbolSelected={symbolSelected}
-          selectedTags={selectedTags} setSelectedTags={setSelectedTags}
-          setFiltersCount={setFiltersCount}
-        />
+        onClose={() => setIsFilterOpen(false)}
+        handleApplyFilters={handleApplyFilters}
+        isFilterOpen={isFilterOpen}
+        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+        setSelectedCurrency={setSelectedCurrency}
+        selectedCurrency={selectedCurrency}
+        symbolSelected={symbolSelected}
+        selectedTags={selectedTags} setSelectedTags={setSelectedTags}
+        setFiltersCount={setFiltersCount}
+      />
     </>
   );
 }

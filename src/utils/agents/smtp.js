@@ -1,4 +1,4 @@
-export const smtpAgent = {
+const smtpAgent = {
   "overview": "SMTP permite enviar correos electrónicos desde servidores propios o terceros (p. ej., SendGrid, Mailgun) usando autenticación y TLS.",
   "requirements": [
     "Servidor SMTP o proveedor (host, puerto)",
@@ -16,4 +16,7 @@ export const smtpAgent = {
   ]
 }
 
-
+module.exports = {
+  smtpAgent
+}
+  

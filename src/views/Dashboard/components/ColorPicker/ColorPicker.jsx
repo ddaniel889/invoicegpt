@@ -38,14 +38,11 @@ const ColorPicker = ({
     >
       <div className={styles.NewCategoryContainer}>
         <HeaderCard
-          // title={t('selectColor')}
           setState={() => {
             setShowColorPicker(false);
           }}
         >
-          {/* <Button action={() => setShowColorPicker(false)} type="white">
-            {t('cancel')}
-          </Button> */}
+       
           <Button
             action={() => {
               setShowColorPicker(false);

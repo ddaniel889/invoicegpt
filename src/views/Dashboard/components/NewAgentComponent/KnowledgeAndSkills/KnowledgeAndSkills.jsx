@@ -8,7 +8,7 @@ import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchCom
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 import AutomateDataComponent from "../../Automate/utils/automatesJson";
-import { useDispatch, useSelector,shallowEqual } from "react-redux";
+import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
 import useTables from "../../../../../hooks/useTables";
 import { useParams } from "react-router-dom";
@@ -27,9 +27,9 @@ const initialSwitchStates2 = {
 const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const dispatch = useDispatch()
   const [t] = useTranslation("ChatView");
-  const [totalContacts,setTotalContacts] = useState(0)
-  const [totalDocuments,setTotalDocuments] = useState(0)
-  const [totalAssets,setTotalAssets] = useState(0)
+  const [totalContacts, setTotalContacts] = useState(0)
+  const [totalDocuments, setTotalDocuments] = useState(0)
+  const [totalAssets, setTotalAssets] = useState(0)
   const data = AutomateDataComponent();
   const [dataFilter, setDataFilter] = useState(data);
   const { userAutomations } = useSelector((state) => state.automate);
@@ -46,14 +46,13 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     }),
     shallowEqual
   );
-  console.log(workspaces)
 
   const { id } = useParams();
 
   const {
     tables,
- 
-  
+
+
   } = useTables({ id, styles });
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
@@ -87,8 +86,8 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     };
 
     setLocalAgent(updated);
-    setSelectedWorkspaceId(newWorkspace.id); 
-    setSearchTerm(""); 
+    setSelectedWorkspaceId(newWorkspace.id);
+    setSearchTerm("");
   };
 
   const handleSelectWorkspace = (id) => {
@@ -113,12 +112,12 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
       const updatedWorkspaces = localAgent.workspaces.map((ws) =>
         ws.id === selectedWorkspaceId
           ? {
-              ...ws,
-              switches: {
-                ...ws.switches,
-                [key]: value,
-              },
-            }
+            ...ws,
+            switches: {
+              ...ws.switches,
+              [key]: value,
+            },
+          }
           : ws
       );
 
@@ -138,10 +137,10 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
 
     if (updatedWorkspaces.length > 0) {
-      setSelectedWorkspaceId(updatedWorkspaces[0].id); 
+      setSelectedWorkspaceId(updatedWorkspaces[0].id);
     } else {
-      setSelectedWorkspaceId(null); 
-      }
+      setSelectedWorkspaceId(null);
+    }
   };
 
   const handleAddAutomationToWorkspace = (automation) => {
@@ -150,17 +149,17 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     const updatedWorkspaces = localAgent.workspaces.map((ws) =>
       ws.id === selectedWorkspaceId
         ? {
-            ...ws,
-            automations: [
-              ...(ws.automations || []),
-              {
-                id: automation.id,
-                type: automation.type,
-                inputValue: automation.inputValue || null,
-                image: filteredAutomation?.image || null,
-              },
-            ],
-          }
+          ...ws,
+          automations: [
+            ...(ws.automations || []),
+            {
+              id: automation.id,
+              type: automation.type,
+              inputValue: automation.inputValue || null,
+              image: filteredAutomation?.image || null,
+            },
+          ],
+        }
         : ws
     );
 
@@ -172,9 +171,9 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     const updatedWorkspaces = localAgent.workspaces.map((ws) =>
       ws.id === selectedWorkspaceId
         ? {
-            ...ws,
-            automations: ws.automations.filter((a) => a.id !== automationId),
-          }
+          ...ws,
+          automations: ws.automations.filter((a) => a.id !== automationId),
+        }
         : ws
     );
 
@@ -182,22 +181,22 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   };
 
   useEffect(() => {
-const getTotalContactsAssetsDocumentsFn =async() => {
-  const res =await dispatch(getTotalContactsAssetsDocuments({type:'all'}))
-  if(res && res.payload) {
-    setTotalAssets(res.payload?.counts?.assets)
-    setTotalContacts(res.payload?.counts?.contacts)
-    setTotalDocuments(res.payload?.counts?.docs)
-  }
+    const getTotalContactsAssetsDocumentsFn = async () => {
+      const res = await dispatch(getTotalContactsAssetsDocuments({ type: 'all' }))
+      if (res && res.payload) {
+        setTotalAssets(res.payload?.counts?.assets)
+        setTotalContacts(res.payload?.counts?.contacts)
+        setTotalDocuments(res.payload?.counts?.docs)
+      }
 
-}
-getTotalContactsAssetsDocumentsFn()
+    }
+    getTotalContactsAssetsDocumentsFn()
   }, [])
-  
+
 
   return (
     <div className={styles.newAgentSection}>
- 
+
       {Object.keys(initialSwitchStates2).map((key) => (
         <div key={key} className={styles.agentWorkspaceSection}>
           <p>{t(key)}</p>
@@ -214,175 +213,166 @@ getTotalContactsAssetsDocumentsFn()
           />
         </div>
       ))}
-           <div className={styles.workspaceHeader}>
+      <div className={styles.workspaceHeader}>
         <p>Workspaces</p>
 
-        {/* <div className={styles.addContainer}>
-          <img src={ImageEmpty} alt="" />
-          <Button
-            type="white"
-            headerStyle={{ borderRadius: "999px" }}
-            action={handleAddWorkspace}
-          >
-            {t("add")}
-          </Button>
-        </div> */}
+
       </div>
-        <>
-          <div className={styles.workspacesSearch}>
-            <SearchGray />
-            <input
-              type="text"
-              placeholder={selectedWorkspace?.title || t("selectWorkspace")}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onFocus={() => setShowDropdown(true)}
-              onBlur={() => setShowDropdown(false)}
-            />
-            <ArrowDown />
-            {showDropdown && (
-              <div className={styles.dropdown}>
-                {workspaces.length > 0 ? (
-                  workspaces.map((ws) => (
-                    <div
-                      key={ws._id}
-                      className={styles.dropdownItem}
-                      onMouseDown={() => handleSelectWorkspace(ws._id)}
-                    >
-                      {ws.title}
-                    </div>
-                  ))
-                ) : (
-                  <div className={styles.dropdownItem}>{t("noResults")}</div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {selectedWorkspace && (
-            <>
-              <div className={styles.agentWorkspaceSection}>
-                <div>
-                  <img src={ImageEmpty} alt="" />
-                  <div className={styles.infoWorkspace}>
-                    <div>
-                      <p>{selectedWorkspace.title}</p>
-                      <div className={styles.quantityContactsAssets}>
-                        <span>Workspace ID: {selectedWorkspace._id}</span>
-                        {selectedWorkspace.description && (
-                          <span>Descripción: {selectedWorkspace.description}</span>
-                        )}
-                        {selectedWorkspace.createdAt && (
-                          <span>Creado: {new Date(selectedWorkspace.createdAt).toLocaleDateString()}</span>
-                        )}
-                        {tables.length || 999}
-                      </div>
-                    </div>
-                    <div className={styles.optionsSwitchInfoWorkspace}>
-                      <p>Información básica del workspace seleccionado</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}
-              >
-                <div>
-                  <p>{t("automates")}</p>
-                  <div className={styles.workspacesSearch}>
-                    <SearchGray />
-                    <input
-                      type="text"
-                      placeholder={t("selectAutomation")}
-                      value={searchAutomation}
-                      onChange={(e) => setSearchAutomation(e.target.value)}
-                      onFocus={() => setShowAutomationDropdown(true)}
-                      onBlur={() =>
-                        setTimeout(() => setShowAutomationDropdown(false), 100)
-                      } 
-                    />
-                    <ArrowDown />
-
-                    {showAutomationDropdown && (
-                      <div
-                        className={`${styles.dropdown} ${styles.dropdownAutomate}`}
-                      >
-                        {userAutomations
-                          .filter((automation) =>
-                            (automation?.inputValue || automation?.type || "")
-                              .toLowerCase()
-                              .includes(searchAutomation.toLowerCase())
-                          )
-                          .map((automation) => {
-                            const filteredAutomation = data.find(
-                              (a) => a?.type === automation?.type
-                            );
-
-                            return (
-                              <div
-                                key={automation.id}
-                                className={styles.dropdownItem}
-                                onMouseDown={() =>
-                                  handleAddAutomationToWorkspace(automation)
-                                }
-                              >
-                                <img
-                                  src={filteredAutomation?.image}
-                                  alt=""
-                                  className={styles.automationImage}
-                                />
-                                <span>
-                                  {automation?.inputValue ||
-                                    `${t("withoutNameIn")} ${filteredAutomation?.type}`}
-                                </span>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <Button type="white">{t("add")}</Button>
-              </div>
-
-              {(selectedWorkspace.automations || []).map((automation) => {
-                const filteredAutomation = data.find(
-                  (a) => a?.type === automation?.type
-                );
-
-                return (
+      <>
+        <div className={styles.workspacesSearch}>
+          <SearchGray />
+          <input
+            type="text"
+            placeholder={selectedWorkspace?.title || t("selectWorkspace")}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onFocus={() => setShowDropdown(true)}
+            onBlur={() => setShowDropdown(false)}
+          />
+          <ArrowDown />
+          {showDropdown && (
+            <div className={styles.dropdown}>
+              {workspaces.length > 0 ? (
+                workspaces.map((ws) => (
                   <div
-                    key={automation.id}
-                    className={`${styles.agentWorkspaceSection} `}
+                    key={ws._id}
+                    className={styles.dropdownItem}
+                    onMouseDown={() => handleSelectWorkspace(ws._id)}
                   >
-                    <div className={styles.automatesContent}>
-                      <img
-                        src={filteredAutomation.image}
-                        alt=""
-                        className={styles.automationImage}
-                      />
-                      <div>
-                        <p>
-                          {automation.inputValue ||
-                            `${t("withoutNameIn")} ${automation.type}`}
-                        </p>
-                        <span>
-                          {filteredAutomation?.automateName || t("noName")}
-                        </span>
-                      </div>
-                    </div>
-                    <DeleteButton
-                      action={() =>
-                        handleRemoveAutomationFromWorkspace(automation.id)
-                      }
-                    />
+                    {ws.title}
                   </div>
-                );
-              })}
-            </>
+                ))
+              ) : (
+                <div className={styles.dropdownItem}>{t("noResults")}</div>
+              )}
+            </div>
           )}
-        </>
+        </div>
+
+        {selectedWorkspace && (
+          <>
+            <div className={styles.agentWorkspaceSection}>
+              <div>
+                <img src={ImageEmpty} alt="" />
+                <div className={styles.infoWorkspace}>
+                  <div>
+                    <p>{selectedWorkspace.title}</p>
+                    <div className={styles.quantityContactsAssets}>
+                      <span>Workspace ID: {selectedWorkspace._id}</span>
+                      {selectedWorkspace.description && (
+                        <span>Descripción: {selectedWorkspace.description}</span>
+                      )}
+                      {selectedWorkspace.createdAt && (
+                        <span>Creado: {new Date(selectedWorkspace.createdAt).toLocaleDateString()}</span>
+                      )}
+                      {tables.length || 999}
+                    </div>
+                  </div>
+                  <div className={styles.optionsSwitchInfoWorkspace}>
+                    <p>Información básica del workspace seleccionado</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}
+            >
+              <div>
+                <p>{t("automates")}</p>
+                <div className={styles.workspacesSearch}>
+                  <SearchGray />
+                  <input
+                    type="text"
+                    placeholder={t("selectAutomation")}
+                    value={searchAutomation}
+                    onChange={(e) => setSearchAutomation(e.target.value)}
+                    onFocus={() => setShowAutomationDropdown(true)}
+                    onBlur={() =>
+                      setTimeout(() => setShowAutomationDropdown(false), 100)
+                    }
+                  />
+                  <ArrowDown />
+
+                  {showAutomationDropdown && (
+                    <div
+                      className={`${styles.dropdown} ${styles.dropdownAutomate}`}
+                    >
+                      {userAutomations
+                        .filter((automation) =>
+                          (automation?.inputValue || automation?.type || "")
+                            .toLowerCase()
+                            .includes(searchAutomation.toLowerCase())
+                        )
+                        .map((automation) => {
+                          const filteredAutomation = data.find(
+                            (a) => a?.type === automation?.type
+                          );
+
+                          return (
+                            <div
+                              key={automation.id}
+                              className={styles.dropdownItem}
+                              onMouseDown={() =>
+                                handleAddAutomationToWorkspace(automation)
+                              }
+                            >
+                              <img
+                                src={filteredAutomation?.image}
+                                alt=""
+                                className={styles.automationImage}
+                              />
+                              <span>
+                                {automation?.inputValue ||
+                                  `${t("withoutNameIn")} ${filteredAutomation?.type}`}
+                              </span>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <Button type="white">{t("add")}</Button>
+            </div>
+
+            {(selectedWorkspace.automations || []).map((automation) => {
+              const filteredAutomation = data.find(
+                (a) => a?.type === automation?.type
+              );
+
+              return (
+                <div
+                  key={automation.id}
+                  className={`${styles.agentWorkspaceSection} `}
+                >
+                  <div className={styles.automatesContent}>
+                    <img
+                      src={filteredAutomation.image}
+                      alt=""
+                      className={styles.automationImage}
+                    />
+                    <div>
+                      <p>
+                        {automation.inputValue ||
+                          `${t("withoutNameIn")} ${automation.type}`}
+                      </p>
+                      <span>
+                        {filteredAutomation?.automateName || t("noName")}
+                      </span>
+                    </div>
+                  </div>
+                  <DeleteButton
+                    action={() =>
+                      handleRemoveAutomationFromWorkspace(automation.id)
+                    }
+                  />
+                </div>
+              );
+            })}
+          </>
+        )}
+      </>
     </div>
   );
 };

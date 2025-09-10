@@ -371,8 +371,6 @@ const ContactAssetNavigation = ({
     { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
     { id: "productsOrServicesRelated", label: t('productsOrServicesRelated'), Icon: BillingDetailIcon, ref: productsOrServicesRelatedRef },
     { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
-    // { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute, ref: complementaryRef },
-    // { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref: parameterAssetRef },
   ];
 
   const addParameter = () => {
@@ -1188,22 +1186,7 @@ const ContactAssetNavigation = ({
 
         </div>
       )}
-      {/* {typeContainer !== "popup" &&
-
-        <SearchIconWithIcon>
-          <>
-            <FilterIcon1InExplore />
-            <div onClick={() => searchInputRef.current.focus()}
-              style={{ marginLeft: "7px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={k} alt="kIcon" />
-            </div>
-
-          </>
-        </SearchIconWithIcon>
-      } */}
-
+      
 
 
       <div style={{ pointerEvents: "auto" }}>
@@ -1293,17 +1276,6 @@ const ContactAssetNavigation = ({
           slash={true}
         >
 
-
-          {/* <>
-            <FilterIcon1InExplore />
-            <div onClick={() => searchInputRef.current.focus()}
-              style={{ marginLeft: "7px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={k} alt="kIcon" />
-            </div>
-
-          </> */}
         </SearchIconWithIcon>
       </div>
 
@@ -1452,18 +1424,8 @@ const ContactAssetNavigation = ({
           {t("newParameterLinkeram")}
         </Button>
 
-       
-        {/* <Button
-          type="white"
-          headerStyle={{
-            borderRadius: "4px",
-            padding: "8px",
-            width: "50px",
-            fontSize: "10px"
-          }}
-        >
-          <PencilEditIcon style={{ width: "12px", height: "12px" }} />
-        </Button> */}
+
+
       </div>
 
 
@@ -1480,7 +1442,6 @@ const ContactAssetNavigation = ({
       }
 
       {showDeleteTableModal !== null && (
-        console.log("showDeleteTableModal", showDeleteTableModal),
         <DeleteChatAgents
           user={user}
           variant={'confirm'}

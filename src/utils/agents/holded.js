@@ -1,4 +1,4 @@
-export const holdedAgent = {
+  const holdedAgent = {
   "overview": "Holded API permite gestionar contactos, productos, facturas y contabilidad para automatizar procesos de facturación.",
   "requirements": [
     "Cuenta en Holded con acceso a API",
@@ -16,4 +16,7 @@ export const holdedAgent = {
   ]
 }
 
+module.exports = {
+  holdedAgent
+}
 

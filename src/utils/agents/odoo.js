@@ -1,4 +1,4 @@
-export const odooAgent = {
+const odooAgent = {
   "overview": "Odoo proporciona APIs (RPC/JSON) para gestionar contactos, productos, facturas y órdenes, integrándose con módulos contables.",
   "requirements": [
     "Instancia de Odoo accesible (host, puerto)",
@@ -16,4 +16,7 @@ export const odooAgent = {
   ]
 }
 
+module.exports = {
+  odooAgent
+}
 

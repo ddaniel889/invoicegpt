@@ -86,23 +86,18 @@ export default function HeaderSecondPart({ table,
     "#F6851b",
     "#000000",
     "#d4af37",
-    "#FF6B6B", // Rojo coral vibrante
-    "#4ECDC4", // Turquesa brillante
-    "#45B7D1", // Azul cielo
-    "#96CEB4", // Verde menta
-    "#FFEAA7", // Amarillo suave
-    "#DDA0DD", // Ciruela claro
-    "#98D8C8", // Verde agua
-    "#F7DC6F", // Amarillo dorado
-    "#BB8FCE", // Lavanda
-    "#85C1E9"  // Azul claro
+    "#FF6B6B",  
+    "#4ECDC4",
+    "#45B7D1",
+    "#96CEB4",
+    "#FFEAA7",
+    "#DDA0DD",
+    "#98D8C8",
+    "#F7DC6F",
+    "#BB8FCE",
+    "#85C1E9"
   ]
-  // .map((color, index) => {
-  //   if (index == typeIndex) {
-  //     return table.color || color
-  //   }
-  //   return color
-  // })
+
 )
 
 
@@ -209,29 +204,7 @@ export default function HeaderSecondPart({ table,
           }
           }>
           <SaveIcon /> Guardar</Button> <DeleteButton action={() => setShowDeleteTableModal(index)} /> </div>
-        {/* <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
-          <div className={styles.tagsSection}>
-            {selectedTags.map((tag, index) => (
-              <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
-                <div className={styles.tagText}>
-                  <p style={{ color: tag.color }}>{tag.name}</p>
-                </div>
-                <button style={{ backgroundColor: "transparent" }}
-                  className={styles.tagCloseButton}
-                  onClick={() => handleRemoveTag(index)}
-                >
-                  <div className={styles.tagCloseText}>
-                    <p style={{ color: tag.color }}>×</p>
-                  </div>
-                </button>
-              </div>
-            ))}
-
-            <button onClick={() => setShowAddTags(index)} className={styles.addTagButton}>
-              <HeaderTableIcon1 />
-            </button>
-          </div>
-        </div> */}
+    
       </div>
 
 

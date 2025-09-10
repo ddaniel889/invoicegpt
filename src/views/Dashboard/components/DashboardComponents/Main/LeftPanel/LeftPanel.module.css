@@ -12,13 +12,10 @@
     .buttonsContainer {
         overflow: scroll;
         white-space: nowrap;
-        /* scrollbar-width: none; 
-  -ms-overflow-style: none;  */
+
     }
 
-    /* .buttonsContainer::-webkit-scrollbar {
-  display: none; 
-} */
+
 }
 
 .firstPart {
@@ -42,7 +39,6 @@
 
     .firstPart {
         display: flex;
-        /* flex-direction: column; */
     }
 
     .contactStats {
@@ -83,10 +79,8 @@
     height: 36px;
     display: flex;
     align-items: center;
-    /* padding: 0 10px; */
     border:1px solid var(--db-background) ;
     border-radius: 6px;
-    /* width: 100%; */
     padding: 0px 5px;
     gap: 5px;
 
@@ -115,9 +109,7 @@
     border-radius: 4px;
     font-family: monospace;
     width: 26px;
-    /* min-width: 24px; */
     height: 20px;
-    /* min-height: 20px; */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -125,9 +117,7 @@
 
 
 .contentSection {
-    /* border: 1px solid #e2e8f0; */
     border-radius: 12px;
-    /* overflow: hidden; */
 }
 
 .sectionHeader {
@@ -453,7 +443,6 @@
 }
 
 .progressWrapper {
-    /* margin: 16px 0; */
 }
 
 .progressBar {
@@ -587,8 +576,6 @@
                 height: 5px;
                 border-radius: 50%;
                 background-color: #667085;
-                /* margin: 0px 5px; */
-                /* margin-left:5px; */
 
             }
 
@@ -690,9 +677,6 @@
                 height: 5px;
                 border-radius: 50%;
                 background-color: #667085;
-                /* margin: 0px 5px; */
-                /* margin-left:5px; */
-
             }
 
             .pointsSeparator {
@@ -751,9 +735,7 @@
         -moz-border-radius: 8px;
         -ms-border-radius: 8px;
         -o-border-radius: 8px;
-        /* border: 1px solid transparent !important; */
         border: none !important;
-        /* flex: 1; */
         background-color: transparent;
         max-height: 40px;
         display: flex;
@@ -766,7 +748,6 @@
 
     .selected {
         background-color: var(--gray-100);
-        /* color: var(--black); */
         border-radius: 8px;
         border: none !important;
         box-shadow:
@@ -785,8 +766,6 @@
 }
 
 .pointColor {
-    /* height: 2px;
-    width: 2px; */
     padding: 3.5px;
     border-radius: 100%;
     background-color: var(--_10a37f-background);
@@ -859,7 +838,6 @@
     flex-direction: column;
     padding: 4px;
     box-sizing: border-box;
-    /* height: calc(100vh - 78px); */
     justify-content: space-between;
     .fileListt {
       position: relative;

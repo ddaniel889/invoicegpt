@@ -275,13 +275,12 @@
   opacity: 0.6;
 }
 
-/* Animations */
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
-/* Responsive */
+
 @media (max-width: 768px) {
   .processorContainer {
     padding: 20px;

@@ -153,9 +153,7 @@
 }
 
 .categoryParameter {
-
   display: flex;
-  /* align-items: center; */
   justify-content: space-between;
   flex-direction: column;
   align-items: flex-start;
@@ -408,7 +406,6 @@
     justify-content: space-between;
 
     span {
-      /* width: 100%; */
       padding: 10px 20px;
       border-radius: 10px;
       display: flex;
@@ -489,20 +486,16 @@
   }
 }
 
-/* Triángulo apuntando hacia arriba */
 .statusPopup::before {
   content: "";
   position: absolute;
   top: -6px;
-  /* justo encima del popup */
   left: 12px;
-  /* ajústalo según donde quieras la punta */
   width: 0;
   height: 0;
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
   border-bottom: 6px solid #2C2C2C;
-  /* mismo color del fondo */
 }
 
 
@@ -546,7 +539,6 @@
   width: 100%;
   align-items: center;
   background-color: var(--f5-background);
-  /* width: 300px; */
   padding: 0 8px;
 
   input::placeholder {
@@ -555,7 +547,6 @@
 }
 
 .inputContainer {
-  /* padding: 5px; */
   position: relative;
   box-sizing: border-box;
   border-radius: 6px;
@@ -688,7 +679,6 @@
 
   .parameterInfoContent {
 
-    /* display: flex; */
     p {
       color: #8C8C8C;
       margin: 0px;
@@ -1000,7 +990,6 @@
     background-color: #F4F4F4;
     height: 70%;
     z-index: 3;
-    /* transform: rotate(90deg); */
   }
 }
 
@@ -1232,11 +1221,16 @@ input[type="checkbox"] {
       display: flex;
       align-items: center;
       gap: 5px;
-      color: #717182;
+      color: var(--_4f5660-color);
+      font-size: 14px;
 
       svg {
         color: #717182;
         fill: #717182;
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+        min-height: 20px;
       }
     }
 
@@ -1244,6 +1238,10 @@ input[type="checkbox"] {
       display: flex;
       align-items: center;
       gap: 10px;
+
+      p {
+        margin: 0px;
+      }
     }
   }
 }
@@ -1266,7 +1264,8 @@ input[type="checkbox"] {
 
     p,
     span {
-      color: #064E3B;
+      margin: 0px 0px 10px;
+      color: var(--1e293b-color);
     }
   }
 
@@ -1290,14 +1289,14 @@ input[type="checkbox"] {
     }
 
     svg {
-      height: 15px;
-      width: 15px;
+      height: 30px;
+      width: 30px;
     }
-
+/* 
     svg:nth-child(3) {
       height: 10px;
       width: 10px;
-    }
+    } */
   }
 }
 
@@ -1331,7 +1330,6 @@ input[type="checkbox"] {
 
 .relationship {
   display: flex;
-  /* align-items: center; */
   gap: 10px;
   flex-direction: column;
   margin-left: 30px;
@@ -1341,8 +1339,6 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: 10px;
-  /* justify-content: space-between; */
-  /* width: 100%; */
 }
 
 .addRelationshipContainer {
@@ -1404,6 +1400,14 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: 10px;
+
+  svg {  
+    color: var(--10a37f-color);
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+  }
 }
 
 .phoneContainer {
@@ -1423,7 +1427,6 @@ input[type="checkbox"] {
   }
 }
 
-/* Estilos para los selectores de fecha */
 .dateSelectorDiv {
   position: relative;
   display: flex;
@@ -1475,4 +1478,24 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+
+
+
+@media (width<=768px) {
+
+  .databaseRelationshipContainer {
+    flex-direction: column;
+  }
+
+  .leftSide {
+    max-width: 50px;
+    width: 50px;
+    min-width: 50px;
+  }
+
+  .labelContainer {
+    display: none;
+  }
 }

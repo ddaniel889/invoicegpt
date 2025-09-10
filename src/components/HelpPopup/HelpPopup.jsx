@@ -41,7 +41,6 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       setShowPopup(false);
       setIsFlying(false);
       setIsVisible(true);
-      // Ensure any suppressed tooltips are restored when the popup fully hides
       restoreTooltips();
       if (typeof window !== 'undefined' && window.__activeHelpPopup === instanceIdRef.current) {
         window.__activeHelpPopup = null;
@@ -86,7 +85,6 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
     const handleMouseEnter = () => {
       isOverTriggerRef.current = true;
       clearHideTimer();
-      // Prevent default data-tooltip from showing while HelpPopup is active
       suppressTooltips();
       if (typeof window !== 'undefined') {
         window.__activeHelpPopup = instanceIdRef.current;
@@ -124,10 +122,9 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
           direction = 'bottom';
         }
 
-        // Posicionar la flecha para que apunte al centro del trigger
-        const targetCenterX = rect.left + rect.width / 2;
-        let arrowLeft = targetCenterX - x; // posición dentro del popup
-        const minPad = 16; // evitar bordes redondeados
+        const targetCenterX = rect?.left + rect?.width / 2;
+        let arrowLeft = targetCenterX - x; 
+        const minPad = 16; 
         const maxPad = popupWidth - 16;
         if (arrowLeft < minPad) arrowLeft = minPad;
         if (arrowLeft > maxPad) arrowLeft = maxPad;
@@ -142,7 +139,6 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
       isOverTriggerRef.current = false;
       if (!isOverPopupRef.current) {
         startHideTimer();
-        // Restore tooltips when pointer leaves trigger and not over the popup
         restoreTooltips();
       }
     };
@@ -239,7 +235,6 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
     }
   };
 
-  // Sin desplazamiento suave: solo situar la flecha al abrir
   useEffect(() => {
     if (!showPopup) return;
     if (!elementRef.current || !popupRef.current) return;

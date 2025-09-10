@@ -29,10 +29,16 @@ const OptionContent = React.memo(({
   if (!selectedOption) return null;
 
   const handleOperatorSelect = (optionType, operatorData) => {
-    console.log('operatorData', operatorData)
-    console.log('optionType', optionType)
     if (onOperatorSelect) {
       onOperatorSelect(optionType, operatorData);
+    }
+  };
+
+  const handleVariableSelect = (optionType, variableData) => {
+    console.log('variableData', variableData)
+    console.log('optionType', optionType)
+    if (onOperatorSelect) {
+      onOperatorSelect(optionType, variableData);
     }
   };
 
@@ -58,7 +64,10 @@ const OptionContent = React.memo(({
     switch (selectedOption) {
       case 'variable':
         return (
-         <ValueView/>
+         <ValueView   
+         onOperatorSelect={handleVariableSelect}
+         onClose={onClose}
+         />
         );
       case 'constants':
         return (

@@ -36,7 +36,7 @@ import { createAsset, deleteAssets, markAssetAsSeen } from "../../../../actions/
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil"
-import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
+import { createVariable, getVariable } from "../../../../actions/user";
 import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 

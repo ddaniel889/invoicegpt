@@ -63,14 +63,8 @@ function MiniWordDocs({
 
 
   useEffect(() => {
-    // if (editorRef.current) {
-    //   editorRef.current.innerHTML = configuration?.htmlContent;
-    // }
-    // console.l
-    // og('configuration', configuration);
     if (typeof configuration === 'object') {
       setConfiguration(htmlContent);
-      // editorRef.current.innerHTML = htmlContent;
     }
   }, [htmlContent]); 
 
@@ -79,12 +73,10 @@ function MiniWordDocs({
 
   useEffect(() => {
     if (configuration.description && isFirstRender) {
-      // setConfiguration(configuration);
       setIsFirstRender(false);
       editorRef.current.innerHTML = configuration.description;
     }
   }, [configuration.description]);
-  // }, [configuration.description]);
 
   useEffect(() => {
       setIsFirstRender(true);

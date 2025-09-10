@@ -42,7 +42,6 @@
     counter-reset: item;
     padding-left: 0;
     position: relative;
-    /* Necesario para posicionar la línea */
   }
 }
 
@@ -53,23 +52,17 @@
   font-weight: 600;
 }
 
-/* Línea vertical central - ahora en #f5f5f5 */
 .SteepCategory {
   .olstyle {
     &::before {
       content: '';
       position: absolute;
       left: 14px;
-      /* Centrado con el círculo de 28px */
       top: 14px;
-      /* Comienza justo debajo del primer círculo */
       bottom: 10px;
-      /* Termina antes del final para no llegar al fondo */
       width: 2px;
       background: #f5f5f5;
-      /* ✅ Mismo color gris claro que el fondo del círculo */
       z-index: 0;
-      /* Detrás de los elementos */
     }
   }
 }
@@ -83,7 +76,6 @@
     margin-bottom: 2rem;
     z-index: 1;
 
-    /* Mantiene el contenido del li por encima de la línea */
     &::before {
       content: counter(item);
       position: absolute;
@@ -92,7 +84,6 @@
       width: 28px;
       height: 28px;
       background: #f5f5f5;
-      /* Fondo gris claro */
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -101,9 +92,7 @@
       color: #000;
       font-size: 14px;
       z-index: 2;
-      /* El círculo y número encima de la línea */
       border: 1px solid #e0e0e0;
-      /* Bordes sutiles para definir el círculo */
     }
   }
 
@@ -263,7 +252,6 @@
   font-size: 14px;
 }
 
-/* Responsive: 1 columna en móviles */
 @media (max-width: 768px) {
   .shortcutsContainer {
     grid-template-columns: 1fr;

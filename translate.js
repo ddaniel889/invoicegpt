@@ -5,27 +5,21 @@
  an in-memory ZIP mirroring the structure, saved as translation_bundle.zip at project root.
 */
 
-// console usage is intentional for CLI feedback
 const fsp = require('fs/promises');
 const path = require('path');
 
-// External deps expected to be installed by the user: axios, jszip, p-limit
-// npm i axios jszip p-limit
 const JSZip = require('jszip');
 const pLimit = require('p-limit');
 const axios = require('axios');
 
-// Axios client will be constructed at runtime
 
 const PROJECT_ROOT = process.cwd();
 const SOURCE_DIR = path.join(PROJECT_ROOT, 'src', 'translation');
 const OUTPUT_ZIP_PATH = path.join(PROJECT_ROOT, 'translation_bundle.zip');
 
-// Canonical set of language folder names (as found in the repo)
 const LANGUAGE_FOLDERS = ['ch', 'en', 'es', 'fr', 'ge', 'it', 'jp', 'pt'];
 const SOURCE_LANG_FOLDER = 'es';
 
-// Mapping from folder name to human language name for the prompt
 const FOLDER_TO_LANGUAGE_NAME = {
   ch: 'Chinese',
   en: 'English',
@@ -37,13 +31,10 @@ const FOLDER_TO_LANGUAGE_NAME = {
   pt: 'Portuguese',
 };
 
-// Concurrency limit for API calls
 const CONCURRENCY = Number(process.env.TRANSLATE_CONCURRENCY || 5);
 const limit = pLimit(CONCURRENCY);
 
-/**
- * Utility: Recursively list directories in a path (non-dot dirs only)
- */
+
 async function listDirectories(absoluteDirPath) {
   const entries = await fsp.readdir(absoluteDirPath, { withFileTypes: true });
   return entries
@@ -112,9 +103,7 @@ async function getTargetLanguagesForModule(modulePath) {
       .filter((e) => e.isDirectory() && LANGUAGE_FOLDERS.includes(e.name))
       .map((e) => e.name)
   );
-  // Ensure canonical languages are included
   for (const lang of LANGUAGE_FOLDERS) presentLangs.add(lang);
-  // Exclude source language (es) from targets
   presentLangs.delete(SOURCE_LANG_FOLDER);
   return Array.from(presentLangs).sort();
 }
@@ -123,7 +112,6 @@ async function getTargetLanguagesForModule(modulePath) {
  * Create Axios client for OpenAI REST API
  */
 function createAxiosClient() {
-//   const apiKey = process.env.OPENAI_API_KEY || process.env.openapikey;
   const apiKey = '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'
   if (!apiKey) {
     throw new Error('Missing OPENAI_API_KEY (or openapikey). Please export it before running.');
@@ -143,7 +131,6 @@ function createAxiosClient() {
  * Build a translation prompt for a JSON object
  */
 function buildTranslationPrompt({ sourceJson, targetLanguageName }) {
-  // Provide detailed, strict instructions to preserve placeholders and JSON structure.
   return [
     {
       role: 'system',
@@ -178,7 +165,6 @@ async function translateJsonObject({ http, sourceJson, targetFolder }) {
   try {
     parsed = JSON.parse(text);
   } catch (err) {
-    // Try to salvage by extracting the first JSON block
     const start = text.indexOf('{');
     const end = text.lastIndexOf('}');
     if (start >= 0 && end > start) {
@@ -206,20 +192,15 @@ function reconcileTranslation(sourceObj, translatedObj) {
     }
     return result;
   }
-  // Primitive value
   const sourceVal = sourceObj;
   const translatedVal = typeof translatedObj === 'string' ? translatedObj : sourceVal;
   return translatedVal;
 }
 
-/**
- * Translate a single Spanish JSON file into all target languages
- */
 async function translateFileAcrossLanguages({ http, modulePath, relativePathFromLang, zip, onTaskComplete }) {
   const esFilePath = path.join(modulePath, SOURCE_LANG_FOLDER, relativePathFromLang);
   const sourceJson = await readJson(esFilePath);
 
-  // Add Spanish source as-is into zip
   const zipEsPath = path.join(path.relative(SOURCE_DIR, modulePath), SOURCE_LANG_FOLDER, relativePathFromLang).replace(/\\/g, '/');
   zip.file(zipEsPath, stringifyJsonStable(sourceJson));
   if (typeof onTaskComplete === 'function') onTaskComplete();
@@ -234,7 +215,6 @@ async function translateFileAcrossLanguages({ http, modulePath, relativePathFrom
       zip.file(zipPath, stringifyJsonStable(reconciled));
     } catch (err) {
       console.error(`Translation failed for ${relativePathFromLang} → ${targetFolder}:`, err.message);
-      // Fallback: include Spanish as placeholder for that language to keep structure intact
       const fallbackPath = path.join(path.relative(SOURCE_DIR, modulePath), targetFolder, relativePathFromLang).replace(/\\/g, '/');
       zip.file(fallbackPath, stringifyJsonStable(sourceJson));
     } finally {
@@ -254,7 +234,6 @@ async function processModule({ http, modulePath, zip, onTaskComplete }) {
     const stat = await fsp.stat(esDir);
     if (!stat.isDirectory()) return;
   } catch {
-    // Module without Spanish folder; skip
     return;
   }
 
@@ -281,7 +260,6 @@ async function main() {
   const moduleDirs = await getModuleDirectories();
   console.log(`Found ${moduleDirs.length} module(s).`);
 
-  // Pre-scan to compute total work units and prepare progress
   let totalTasks = 0;
   for (const moduleDir of moduleDirs) {
     const esDir = path.join(moduleDir, SOURCE_LANG_FOLDER);
@@ -293,18 +271,16 @@ async function main() {
     }
     const esJsonFiles = await listJsonFiles(esDir);
     const targets = await getTargetLanguagesForModule(moduleDir);
-    // For each Spanish file: 1 (copy ES) + targets.length translations
     totalTasks += esJsonFiles.length * (1 + targets.length);
   }
 
-  // Simple CLI progress bar
   const startTime = Date.now();
   let completedTasks = 0;
   const barWidth = 30;
   function formatEta(completed, total, startMs) {
     if (completed === 0) return 'estimating...';
-    const elapsed = (Date.now() - startMs) / 1000; // sec
-    const rate = completed / Math.max(elapsed, 0.001); // tasks/sec
+    const elapsed = (Date.now() - startMs) / 1000; 
+    const rate = completed / Math.max(elapsed, 0.001); 
     const remaining = (total - completed) / Math.max(rate, 0.001);
     const minutes = Math.floor(remaining / 60);
     const seconds = Math.floor(remaining % 60);
@@ -320,7 +296,6 @@ async function main() {
     if (process.stdout.isTTY) {
       process.stdout.write(`\r${bar}`);
     } else {
-      // Fallback for non-TTY environments
       if (completedTasks === 0 || completedTasks === totalTasks || completedTasks % 50 === 0) {
         console.log(bar);
       }
@@ -333,7 +308,6 @@ async function main() {
 
   const zip = new JSZip();
 
-  // Include empty directories for structure consistency (optional)
   for (const moduleDir of moduleDirs) {
     const moduleRel = path.relative(SOURCE_DIR, moduleDir).replace(/\\/g, '/');
     for (const lang of LANGUAGE_FOLDERS) {
@@ -341,7 +315,6 @@ async function main() {
     }
   }
 
-  // Start progress display
   renderProgress();
 
   for (let i = 0; i < moduleDirs.length; i++) {
@@ -351,7 +324,6 @@ async function main() {
     await processModule({ http, modulePath: moduleDir, zip, onTaskComplete });
   }
 
-  // Ensure we end at 100%
   if (completedTasks < totalTasks) {
     completedTasks = totalTasks;
     renderProgress();

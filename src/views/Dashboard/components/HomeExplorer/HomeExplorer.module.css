@@ -24,7 +24,6 @@
         width: 100%;
         padding: 10px;
 
-        /* border-bottom: 1px solid #e0e0e0; */
         >div {
             width: 26px;
             height: 26px;
@@ -110,6 +109,12 @@
                 font-size: 8px;
                 border-radius: 10px;
                 font-size: 7px;
+
+                svg {
+                    width: 12px;
+                    height: 12px;
+                    color: var(--white-color);
+                }
             }
 
             .menuItemIcon {
@@ -120,18 +125,13 @@
                 align-items: center;
                 justify-content: center;
                 position: relative;
-                /* background: red; */
                 border-radius: 6px;
 
                 svg {
                     width: 24px;
                     height: 24px;
                     position: relative;
-                    fill: var(--black);
                     color: var(--black);
-
-                    /* fill: var( );
-                    color: var(--black); */
                 }
 
                 svg.noFill {
@@ -151,9 +151,7 @@
                 color: var(--black);
             }
 
-            .iconTable path:last-child {
-                fill: var(--white-color);
-            }
+       
 
         }
     }
@@ -236,14 +234,9 @@
         content: "";
         position: absolute;
         top: calc(50% - 5px);
-        /* transform: translateY(-100%); */
         right: calc(100% - 1px);
         border: 5px solid transparent;
         border-bottom-color: #000000;
-        /* transform: translateX(-50%); */
-        /* border-bottom-color: var(--_00000033-background); */
-        /* opacity: 0; */
-        /* visibility: hidden; */
         transition: all 0.3s ease;
         transform: rotate(-90deg);
         z-index: 111;

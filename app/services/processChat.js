@@ -93,7 +93,7 @@ const sendTextData = async ({
         ...((type == "token") ? { isToken: true } : {}),
       };
 
-      console.log("message", message)
+      // console.log("message", message)
 
       chat.messages.push(message)
 
@@ -107,11 +107,8 @@ const sendTextData = async ({
 
     let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
-    }
-    else if (
-(!text && data)
-
-    ) {
+   
+    } else if (!text && data) {
       textChunk = data
     } else {
       textChunk = text?.replace(/\n/g, '<br/>') || text;
@@ -119,40 +116,48 @@ const sendTextData = async ({
 
     let n = 1
 
+    console.log('🎤 data type', type)
     if (
-      data
-
+      data || type == 'automate' || type == 'script'
     ) {
       n = 2
     }
 
 
+    const sendData = {
+      type: 'info',
+      timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+      data: {
+        id: '1234',
+        type: type,
+        ...(type == 'me' && { user: {
+          id: '1234',
+          name: 'Juan Perez',
+        } }),
+        input: {
+          token: 0,
+          price: 0,
+        },
+        output: {
+          token: tokensOutput.length,
+          price: tokenOutputCost,
+        },
+        text: textChunk,
+        threadId: threadId,
+        docId: docId,
+        appId: appId,
+        scrapId: scrapId,
+        imageId: imageId,
+        timestamp: timestamp,
+        finishedAt: new Date().toISOString(),
+      },
+    }
+
+    console.log('sendData', sendData.data)
+    console.log('data', data)
     for (let i = 0; i < n; i++) {
       res.write(
-        JSON.stringify({
-          type: 'info',
-          timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-          data: {
-            id: '1234',
-            type: type,
-            input: {
-              token: 0,
-              price: 0,
-            },
-            output: {
-              token: tokensOutput.length,
-              price: tokenOutputCost,
-            },
-            text: textChunk,
-            threadId: threadId,
-            docId: docId,
-            appId: appId,
-            scrapId: scrapId,
-            imageId: imageId,
-            timestamp: timestamp,
-            finishedAt: new Date().toISOString(),
-          },
-        }) + '\n'
+        JSON.stringify(sendData) + '\n'
       );
     }
 
@@ -273,8 +278,6 @@ const sendRealTime = async ({
             }
           })
         }
-// el res.end es para que el stream se cierre, lo dejo comentado por si acaso ya que estaba asi
-        // res.end();
         resolve({
           success: true,
           text: text

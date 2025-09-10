@@ -15,11 +15,21 @@ import Button from "../../Button/Button";
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
 
+
+import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
+import { ReactComponent as IconWorflow } from "../../../assets/icon-workflow.svg";
+import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
+
+import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
+import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
+import { createAgent } from "../../../../../actions/chat";
+import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
+
+import { AutomateDataComponent } from "../utils/automatesJson";
+
+import { setIsEditingAutomation } from "../../../../../slices/userSlices";
+
 import {
-  // driveIsAuthenticated,
-  // getMessagesWhatsappAction,
-  // oneDriveIsAuthenticated,
-  // outlookIsAuthenticated,
   driveFiles,
   getAutomatesByIds,
   oneDriveFiles,
@@ -29,18 +39,6 @@ import {
   whatsappFiles,
 } from "../../../../../actions/automate";
 
-import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
-import { ReactComponent as IconWorflow } from "../../../assets/icon-workflow.svg";
-import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
-
-import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
-import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
-// import { set } from "date-fns";
-import { createAgent } from "../../../../../actions/chat";
-import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
-
-import { AutomateDataComponent } from "../utils/automatesJson";
-import { setIsEditingAutomation } from "../../../../../slices/userSlices";
 
 const PanelAutomate = ({
   type,
@@ -475,7 +473,6 @@ const PanelAutomate = ({
                   if (responseCreateAgent?.payload?.agent._id) {
                     navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
                       state: {
-                        // rowId: `${t('automationQuestion', { type })}`,
                         rowId: type,
                         selectedAgentState: responseCreateAgent?.payload?.agent
                       },
@@ -488,7 +485,6 @@ const PanelAutomate = ({
                 } else {
                   navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
                     state: {
-                      // rowId: `${t('automationQuestion', { type })}`,
                       rowId: type,
                       selectedAgentState: responseDefaultAgent?.payload?.agents[0]
                     },
@@ -579,7 +575,7 @@ const PanelAutomate = ({
               />
 
               {filterType === t("all") ? (
-                <React.Fragment key={renderKey}>
+                <div key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                     {`(${categoryInput})`}
                     {" "}
@@ -593,7 +589,7 @@ const PanelAutomate = ({
                         dataFilter
                           .filter((card) => card.role === "input" && card.category == filterCategory)
                           .map((card, index) => (
-                            <React.Fragment key={card.id}>
+                            <div key={card.id}>
                               <CardAutomate
                                 loadingTime={100}
                                 fromPanel={true}
@@ -613,11 +609,11 @@ const PanelAutomate = ({
                                 rol={card.role}
                                 setRoleAutomate={setRoleAutomate}
                               />
-                            </React.Fragment>
+                            </div>
                           )) : dataFilter
                             .filter((card) => card.role === "input")
                             .map((card, index) => (
-                              <React.Fragment key={card.id}>
+                              <div key={card.id}>
                                 <CardAutomate
                                   fromPanel={true}
                                   key={card.id}
@@ -636,7 +632,7 @@ const PanelAutomate = ({
                                   rol={card.role}
                                   setRoleAutomate={setRoleAutomate}
                                 />
-                              </React.Fragment>
+                              </div>
                             ))
                     }
                   </div>
@@ -654,7 +650,7 @@ const PanelAutomate = ({
                         dataFilter
                           .filter((card) => card.role === "output" && card.category == filterCategory)
                           .map((card, index) => (
-                            <React.Fragment key={card.id}>
+                            <div key={card.id}>
                               <CardAutomate
                                 key={card.id}
                                 fromPanel={true}
@@ -673,11 +669,11 @@ const PanelAutomate = ({
                                 rol={card.role}
                                 setRoleAutomate={setRoleAutomate}
                               />
-                            </React.Fragment>
+                            </div>
                           )) : dataFilter
                             .filter((card) => card.role === "output")
                             .map((card, index) => (
-                              <React.Fragment key={card.id}>
+                              <div key={card.id}>
                                 <CardAutomate
                                   key={card.id}
                                   fromPanel={true}
@@ -696,13 +692,13 @@ const PanelAutomate = ({
                                   rol={card.role}
                                   setRoleAutomate={setRoleAutomate}
                                 />
-                              </React.Fragment>
+                              </div>
                             ))
                     }
                   </div>
-                </React.Fragment>
+                </div>
               ) : (
-                <React.Fragment key={renderKey}>
+                <div key={renderKey}>
                   <p style={{ fontWeight: "bold" }}>
                     {filterType === t("input") ? (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
@@ -728,7 +724,7 @@ const PanelAutomate = ({
                     )
                       .map((card, index) => {
                         return (
-                          <React.Fragment key={card.id}>
+                          <div key={card.id}>
                             <CardAutomate
                               key={card.id}
                               fromPanel={true}
@@ -747,7 +743,7 @@ const PanelAutomate = ({
                               rol={card.role}
                               setRoleAutomate={setRoleAutomate}
                             />
-                          </React.Fragment>
+                          </div>
                         );
                       })}
 
@@ -758,7 +754,7 @@ const PanelAutomate = ({
                     )
                       .map((card, index) => {
                         return (
-                          <React.Fragment key={card.id}>
+                          <div key={card.id}>
                             <CardAutomate
                               key={card.id}
                               fromPanel={true}
@@ -777,7 +773,7 @@ const PanelAutomate = ({
                               rol={card.role}
                               setRoleAutomate={setRoleAutomate}
                             />
-                          </React.Fragment>
+                          </div>
                         );
                       })}
 
@@ -788,7 +784,7 @@ const PanelAutomate = ({
                     )
                       .map((card, index) => {
                         return (
-                          <React.Fragment key={card.id}>
+                          <div key={card.id}>
                             <CardAutomate
                               key={card.id}
                               fromPanel={true}
@@ -807,13 +803,13 @@ const PanelAutomate = ({
                               rol={card.role}
                               setRoleAutomate={setRoleAutomate}
                             />
-                          </React.Fragment>
+                          </div>
                         );
                       })}
 
                     {!filterCategory && dataFilter.length <= 0 && (`${t("thereNoAutomationsAvailableType")} ${filterType}`)}
                   </div>
-                </React.Fragment>
+                </div>
               )}
             </div>
             <div

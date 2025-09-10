@@ -78,7 +78,6 @@
 [data-theme="dark"] {
   --black: #ffffff;
 
-  /* Variables de escala de grises para tema oscuro */
   --gray-50: #1f2937;
   --gray-100: #374151;
   --gray-200: #050606;
@@ -149,11 +148,8 @@
 }
 
 
-
-/* Inicialización de indicadores de ayuda */
 [data-help] {
   position: relative;
 }
 
-/* Importar estilos del componente HelpPopup */
 @import url('./components/HelpPopup/HelpPopup.css');

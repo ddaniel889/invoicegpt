@@ -326,7 +326,6 @@ const Tables = () => {
       <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
     )
   }
-  // console.log(stats)
 
   return (
     <div

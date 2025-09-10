@@ -7,13 +7,15 @@
     height: calc(100% - 52px);
     overflow: hidden;
     box-sizing: border-box;
+
     @media (width<=768px) {
 
       flex-direction: column;
       gap: 15px;
     }
+
     .leftGeneralSetting {
-      
+
       min-width: 170px;
       max-width: 200px;
       height: 100%;
@@ -21,6 +23,7 @@
       flex-direction: column;
       margin: 0 10px;
       box-sizing: border-box;
+
       @media (width<=768px) {
         margin: 0 10px;
         width: calc(100% - 20px);
@@ -36,18 +39,20 @@
         list-style: none;
         margin: 0;
         padding: 0;
+
         @media (width<=768px) {
           width: 100%;
           display: flex;
           flex-direction: row;
           overflow: scroll;
         }
+
         li {
           margin: 0;
           padding: 0;
           cursor: pointer;
           display: flex;
-          padding: 8px 8px;
+          padding: 8px 4px;
           gap: 6px;
           align-items: center;
           min-width: 160px;
@@ -58,23 +63,25 @@
             background: var(--white-color);
           }
 
-          svg {
-            color: var(--black);
-/* 
-            path {
-              fill: var(--black);
-            } */
-          }
-          /* svg.noFill {
-            path {
-              fill: none;
-              stroke: var(--black);
-            }
-          } */
+          .icon {
+            min-width: 24px;
+            min-height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white-color);
+            border-radius: 5px;
 
-          /* svg.themed path {
-            fill: var(--_10a37f-background);
-          }  */
+            svg {
+              height: 16px;
+              width: 16px;
+
+              color: var(--black);
+
+            }
+          }
+
+
         }
 
         .disabledOption {
@@ -82,7 +89,7 @@
           opacity: 0.6;
         }
 
-        .getPlusOption{
+        .getPlusOption {
           background-color: var(--_16c09821-background);
         }
       }
@@ -104,6 +111,7 @@
       box-sizing: border-box;
       max-height: 75vh;
       overflow-y: scroll;
+
       @media (width<=768px) {
         margin: 0 10px;
         height: 100vh;

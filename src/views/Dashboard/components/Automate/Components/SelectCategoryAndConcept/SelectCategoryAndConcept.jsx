@@ -28,13 +28,10 @@ const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
   const [fileNameS3, setFileNameS3] = useState("");
   const [selectedFileS3, setSelectedFileS3] = useState({});
   
-  // Estados para las variables seleccionadas
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedConcept, setSelectedConcept] = useState(null);
 
-  // Función para actualizar las variables seleccionadas
   const handleSetSelectedVariable = (variableData) => {
-    console.log('variableData',variableData)
     if (variableData.category) {
       setSelectedCategory(variableData.category);
     }

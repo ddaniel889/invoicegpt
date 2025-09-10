@@ -35,8 +35,6 @@ const AddDiscount = ({
     if (discountName.trim() === "" || discountRate.trim() === "") return;
   
     const newDiscount = {
-      // title: discountName,
-      // quantity: `${discountRate}`,
       title: typeVariable || "discount",
       type: typeVariable || "discount",
       category: typeVariable || "discount",

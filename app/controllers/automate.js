@@ -43,11 +43,11 @@ const importDataController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede importar datos (EDIT permission)
+      
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         return res.status(403).json({ 
           error: "No tienes permisos para importar datos",
@@ -88,11 +88,11 @@ const addAuthController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede crear conexiones de autenticación (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         return res.status(403).json({ 
           error: "No tienes permisos para crear conexiones de autenticación",
@@ -235,11 +235,11 @@ const getAuthController = async (req, res) => {
     const user = req.user;
     const { type } = req.params;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver conexiones de autenticación (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver conexiones de autenticación",
@@ -290,11 +290,11 @@ const deleteAuthController = async (req, res) => {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede eliminar conexiones de autenticación (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.DELETE)) {
         return res.status(403).json({ 
           error: "No tienes permisos para eliminar conexiones de autenticación",
@@ -334,11 +334,12 @@ const createAutomationController = async (req, res) => {
     const { userId, email, automationData } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+    console.log('🎤 userId', user)
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede crear automatizaciones (EDIT permission)
+      console.log('🎤 userPermissions', userPermissions)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         console.log("No tienes permisos para crear workflows");
         return res.status(403).json({ 
@@ -396,11 +397,9 @@ const getAllUserAutomationsController = async (req, res) => {
     const { userId } = req.params;
     const user = req.user;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -439,11 +438,11 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -519,11 +518,11 @@ const updateAutomationController = async (req, res) => {
     const { userId, ...toUpdate } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede editar automatizaciones (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         console.log("No tienes permisos para editar workflows");
         return res.status(403).json({ 
@@ -576,11 +575,11 @@ const deleteAutomationController = async (req, res) => {
     const { userId } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede eliminar automatizaciones (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.DELETE)) {
         return res.status(403).json({ 
           error: "No tienes permisos para eliminar workflows",
@@ -633,11 +632,9 @@ const getAutomatesByIdsController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { ids } = req.body;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver automatizaciones (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -676,11 +673,10 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
     const { userId, inputValue } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -729,11 +725,9 @@ const filterGptController = async (req, res) => {
     const { prompt, token } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede usar filtros GPT (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para usar filtros GPT",
@@ -764,11 +758,9 @@ const filterImageGptController = async (req, res) => {
     const file = req.file;
     const user = req.user;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede usar filtros de imagen GPT (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para usar filtros de imagen GPT",
@@ -805,11 +797,9 @@ const importConnectionAttachmentController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede importar archivos adjuntos (EDIT permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         return res.status(403).json({ 
           error: "No tienes permisos para importar archivos adjuntos",
@@ -912,11 +902,9 @@ const promptAutomateController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede usar prompts de automatización (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para usar prompts de automatización",
@@ -956,11 +944,11 @@ const imageToHtmlController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede convertir imágenes a HTML (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para convertir imágenes a HTML",
@@ -1000,11 +988,11 @@ const getSelectedAutomationsController = async (req, res) => {
     const { ids } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",

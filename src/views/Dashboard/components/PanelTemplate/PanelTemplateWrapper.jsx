@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { geoInfo } from '../../../../actions/user';
-import { updateAccount } from '../../../../actions/user';
+// import { updateAccount } from '../../../../actions/user';
 
 const arrayRoutes = [
     "home",

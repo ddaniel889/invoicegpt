@@ -1,7 +1,6 @@
 .container {
   position: relative;
   display: inline-block;
-  /* min-width: 80; */
 }
 
 .mainButton {
@@ -9,7 +8,6 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  /* border: 1px solid #ddd; */
   border-radius: 6px;
   background-color: white;
   cursor: pointer;
@@ -59,7 +57,6 @@
   padding: 8px 12px;
   cursor: pointer;
   transition: background-color 0.2s ease;
-  /* border-bottom: 1px solid #f0f0f0; */
   color: #868686;
 }
 
@@ -87,7 +84,6 @@
   font-size: 16px;
 }
 
-/* Scrollbar personalizado para el dropdown */
 .dropdown::-webkit-scrollbar {
   width: 6px;
 }

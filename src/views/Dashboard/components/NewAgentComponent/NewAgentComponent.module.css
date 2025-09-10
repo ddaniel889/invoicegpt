@@ -40,11 +40,9 @@
     margin-bottom: 5px;
     margin-top: 0;
     color: var(--_18181b-color) !important;
-    /* background-color: red; */
   }
   .textareaEditableInput::placeholder{
     color: var(--_67-color); 
-    /* color: red ; */
     font-weight: 500;
     
   }

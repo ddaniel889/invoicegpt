@@ -99,7 +99,6 @@
   border-radius: 50%;
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
   .operationCard {
     padding: 0.5rem;

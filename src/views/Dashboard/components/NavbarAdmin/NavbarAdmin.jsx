@@ -1,9 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import styles from "./NavbarAdmin.module.css";
+
+import { v4 as uuidv4 } from 'uuid';
+
+import IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { ReactComponent as Star } from "../../assets/starPlus.svg";
-import styles from "./NavbarAdmin.module.css";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
@@ -14,11 +19,8 @@ import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
-import IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
-
 import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
-
 import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
 
 import { menuOptions } from "./menuOptions.js";
@@ -48,38 +50,48 @@ import SeeHistory from "../SeeHistory/SeeHistory";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
-
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import VariableModal from "../VariableModal/VariableModal";
-
 import NavbarNews from "./NavbarNews";
-
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
-
 import AudioWaves from "../AudioWaves/AudioWaves";
-
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti";
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import MessageDoc from "../MessageDoc/MessageDoc";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
-import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer.jsx";
-import NewTable from "../NewTable/NewTable.jsx";
-import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
-import NewDocument from "../NewDocument/NewDocument.jsx";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer";
+import NewTable from "../NewTable/NewTable";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
+import NewDocument from "../NewDocument/NewDocument";
 
-import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction, getUserInfoInWorkspaceAction } from "../../../../actions/workspaces.js";
+import { 
+  createWorkspacesAction, 
+  getSelectedWorkspace, 
+  getWorkspacesByIdAction, 
+  updateWorkspaceAction, 
+  getUserInfoInWorkspaceAction 
+} from "../../../../actions/workspaces.js";
+
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { setBillingStatus, setFatherNewBill, setGlobalSearch, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+import { 
+  setBillingStatus, 
+  setFatherNewBill, 
+  setGlobalSearch, 
+  setRoleAutomateSlice, 
+  setSelectedAutomationDataSlice, 
+  setShowModal, 
+  setTypeContentAutomateSlice 
+} from "../../../../slices/userSlices";
 
 import {
   createVariable,
@@ -111,6 +123,9 @@ import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js"
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
+import {
+  setConfigurationData
+} from "../../../../slices/automateSlices.js";
 
 
 
@@ -183,7 +198,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     shallowEqual
   );
 
-  // Selector para obtener la información del usuario en el workspace
   const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
     (state) => ({
       currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -194,14 +208,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }),
     shallowEqual
   );
-  // console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
-  // Obtener información del usuario cuando cambie el workspace seleccionado
   useEffect(() => {
     if (selectedWorkspaceId) {
-      // const user = localStorage.getItem("user");
       if (user) {
-        // const userJson = JSON.parse(user);
-        // const userId = userJson._id;
         dispatch(getUserInfoInWorkspaceAction({ userId:user?.id, workspaceId: selectedWorkspaceId }));
       }
     }
@@ -282,8 +291,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     setVariant(translation ? translation : 'Factura')
 
     setThemeStyles(document.documentElement?.getAttribute("data-theme"));
-
-
 
   }, []);
 
@@ -384,8 +391,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               ],
               
             })
-            console.log('hola')
-            // setRoleAutomate && setRoleAutomate("workflow")
             dispatch(setRoleAutomateSlice("workflow"))
           }
         }, 0);
@@ -453,12 +458,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [isHoverMixedTable, setIsHoverMixedTable] = useState(false);
 
   useEffect(() => {
-    if (showModal?.name == "add") {
+    console.log('showModal', showModal)
+    if (showModal?.name == "add" && showModal?.x && showModal?.y) {
       setIsHoverMixedTable(showModal)
+    } else if (showModal?.name == "add" && !showModal?.x && !showModal?.y) {
+      return
     } else {
       setIsHoverMixedTable(false)
     }
-
   }, [showModal])
 
   useEffect(() => {
@@ -545,7 +552,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
   const mixedTableRef = useRef(null);
 
-// console.log('canCreateWorkflows desde panelautomate',canCreateWorkflows)
   useEffect(() => {
     if (showAutomation) {
       openModalAutomate(true)
@@ -567,7 +573,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   useLayoutEffect(() => {
 
     if (showModal == 'automate') {
-      console.log('showModal desde panelautomate',showModal)
       setTypeContentAutomate('workflow')
     }
 
@@ -635,7 +640,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 useEffect(() => {
   const checkBillingStatusFn = async () => {
     const billingResponse = await dispatch(checkBillingStatus({ email:user.email,sendEmail:false }));
-    console.log('billingResponse',billingResponse)
     dispatch(setBillingStatus(billingResponse.payload.billingStatus))
  
   }
@@ -643,7 +647,8 @@ useEffect(() => {
 }, [])
 
   const openModalAutomate = () => {
-    navigate('/admin/workflow')
+    const uuid = uuidv4();
+    navigate(`/admin/workflow?automation=${uuid}`)
     dispatch(setShowModal('automate'))
     handleShowContentAutomate("workflow", {
       labels: [
@@ -675,7 +680,6 @@ useEffect(() => {
       ],
       
     })
-    // setRoleAutomate && setRoleAutomate("workflow")
     dispatch(setRoleAutomateSlice("workflow"))
   };
 
@@ -683,6 +687,7 @@ useEffect(() => {
     setTypeContentAutomate("");
     setIsModalAutomate(false);
   };
+
   const [configuration, setConfiguration] = useState({
     type: "Gmail",
     folderLocation: "/Inicio/",
@@ -766,7 +771,12 @@ useEffect(() => {
       type: typeContentAutomate,
     }));
 
-
+    console.log('setConfigurationData', configuration, typeContentAutomate)
+    dispatch(setConfigurationData({
+      // ...prev,
+      ...configuration,
+      type: typeContentAutomate,
+    }))
   }, [typeContentAutomate])
 
  
@@ -1441,8 +1451,10 @@ useEffect(() => {
             {user?.methodPlan || billingStatus === 'failed' ? (
               <div className={styles.name}>
                 <FacturaGPTSVG />
+                <span>
                 {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
-                <span><strong>Gpt</strong></span>
+                  <strong>Gpt</strong>
+                </span>
               </div>
             ) : (
               <div className={styles.workspaceContainer}>
@@ -1450,7 +1462,15 @@ useEffect(() => {
                   <img src={workspaceSelected?.image || IconWorkspace} alt="" />
                 </div>
                 <b>
-                  {workspaceSelected?.title || 'FacturaGPT'}
+                  {workspaceSelected?.title || (
+                    <span>
+                      {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'} 
+                      <strong>  
+                      GPT
+                      </strong>
+                    </span>
+                  )}
+                  
                 </b>
                 <IconStar />
               </div>
@@ -1505,7 +1525,7 @@ useEffect(() => {
                     width: 'auto'
                   }}>
 
-                  <React.Fragment >
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
                       onClick={() => {
@@ -1516,8 +1536,8 @@ useEffect(() => {
                       {t('allSingular')}
                       {selected == 1 && <span>{(assetsTable.length + contactsTable.length + docsTable.length + filteredMenuOptions.length + tablesFiltered.length) || 0}</span>}
                     </button>
-                  </React.Fragment>
-                  <React.Fragment >
+                  </div>
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
                       onClick={() => {
@@ -1528,8 +1548,8 @@ useEffect(() => {
                       {t('assets')}
                       {selected == 2 && <span>{assetsTable.length || 0}</span>}
                     </button>
-                  </React.Fragment>
-                  <React.Fragment >
+                  </div >
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
                       onClick={() => {
@@ -1540,8 +1560,8 @@ useEffect(() => {
                       {t('contacts')}
                       {selected == 3 && <span>{contactsTable.length || 0}</span>}
                     </button>
-                  </React.Fragment>
-                  <React.Fragment >
+                  </div>
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 4 && styles.selected}`}
                       onClick={() => {
@@ -1552,11 +1572,11 @@ useEffect(() => {
                       {t('otherTables')}
                       {selected == 4 && <span>{tablesFiltered.length || 0}</span>}
                     </button>
-                  </React.Fragment>
+                  </div>
                 </div>
               </div>
 
-              {globalSearch.length > 0 || lastSentMessage && lastSentMessage.length > 0 && (
+              {(selected == 1 && (globalSearch.length > 0 || (lastSentMessage && lastSentMessage.length > 0))) && (
                 <ul key="suggested-messages">
                   <h4>{t('suggested')}</h4>
 
@@ -1574,7 +1594,6 @@ useEffect(() => {
                             e.preventDefault();
                             handleSendMessage(msg.data);
                           }}
-                          // style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
                           role="button"
                           tabIndex={0}
                         >
@@ -1778,7 +1797,6 @@ useEffect(() => {
         {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
           <div className={styles.hiddenTablet}>
             <button
-              // onClick={() => setShowPlusModal(true)}
               onClick={() => {
                 dispatch(setShowModal('plus'))
               }}

@@ -1,11 +1,10 @@
-/* Select Container */
+
 .selectContainer {
   position: relative;
   width: 100%;
   margin-bottom: 16px;
 }
 
-/* Label */
 .label {
   display: block;
   margin-bottom: 8px;
@@ -19,7 +18,6 @@
   margin-left: 4px;
 }
 
-/* Select Input */
 .selectInput {
   position: relative;
   width: 100%;
@@ -59,7 +57,6 @@
   border-color: #d1d5db;
 }
 
-/* Select Value */
 .selectValue {
   flex: 1;
   text-align: left;
@@ -71,7 +68,6 @@
   color: #9ca3af;
 }
 
-/* Select Arrow */
 .selectArrow {
   color: #6b7280;
   font-size: 12px;
@@ -83,14 +79,12 @@
   transform: rotate(180deg);
 }
 
-/* Error Message */
 .errorMessage {
   margin-top: 4px;
   font-size: 12px;
   color: #ef4444;
 }
 
-/* Modal Content */
 .modalContent {
   background: white;
   border-radius: 12px;
@@ -100,7 +94,6 @@
   flex-direction: column;
 }
 
-/* Modal Header */
 .modalHeader {
   display: flex;
   justify-content: space-between;
@@ -138,7 +131,6 @@
   color: #374151;
 }
 
-/* Search Container */
 .searchContainer {
   padding: 16px 24px;
   border-bottom: 1px solid #e5e7eb;
@@ -159,7 +151,6 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* Options Container */
 .optionsContainer {
   overflow-y: auto;
   padding: 8px 0;
@@ -182,7 +173,6 @@
   background: #94a3b8;
 }
 
-/* Option */
 .option {
   display: flex;
   align-items: center;
@@ -210,7 +200,6 @@
   background-color: transparent;
 }
 
-/* Checkbox */
 .checkbox {
   margin-right: 12px;
   width: 16px;
@@ -218,7 +207,6 @@
   accent-color: #3b82f6;
 }
 
-/* Option Content */
 .optionContent {
   display: flex;
   flex-direction: column;
@@ -237,7 +225,6 @@
   color: #6b7280;
 }
 
-/* No Options */
 .noOptions {
   padding: 24px;
   text-align: center;
@@ -246,7 +233,6 @@
   font-style: italic;
 }
 
-/* Modal Footer */
 .modalFooter {
   padding: 16px 24px;
   border-top: 1px solid #e5e7eb;
@@ -274,7 +260,6 @@
   background-color: #1d4ed8;
 }
 
-/* Responsive Design */
 @media (max-width: 640px) {
   .modalHeader,
   .searchContainer,

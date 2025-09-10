@@ -14,25 +14,14 @@ import { apiUrl } from "../../../../apiBackend.js";
 
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
 import ChatMenu from "./ChatMenu.jsx";
-
-
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
-import emptyImage from "../../assets/ImageEmpty.svg";
-
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
 import ChatTags from "./ChatTags/ChatTags";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
-
 import Meet from "./Meet/index.jsx";
-
-import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
-
-import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
-
-// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
@@ -44,8 +33,10 @@ import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
 import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
+import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
 
+import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
@@ -77,13 +68,15 @@ import { ReactComponent as FacturaGPTBlack } from "../../assets/facturaGPTBlackI
 import { ReactComponent as FacturaGPTWhite } from "../../assets/FacturaGPTW.svg";
 
 
+// import { defaultAgents } from "../../../../utils/agents.js";
+const { defaultAgents } = await import("../../../../utils/agentsModule.js");
 
-import { defaultAgents } from "../../../../utils/agents.js";
+import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
-import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
+import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
 
 import {
   fetchByChat,
@@ -96,10 +89,10 @@ import {
 import { setAppFiles } from "../../../../slices/docsSlices";
 
 
-import { 
-getTokens, 
-updateAccount, 
-updateTokens 
+import {
+  getTokens,
+  updateAccount,
+  updateTokens
 } from "../../../../actions/user";
 
 import {
@@ -109,15 +102,15 @@ import {
   setFatherIdNewBill
 } from "../../../../slices/userSlices";
 
-import { 
-setAsset, 
-setFatherNewAsset, 
-setIdFatherNewAsset 
+import {
+  setAsset,
+  setFatherNewAsset,
+  setIdFatherNewAsset
 } from "../../../../slices/assetsSlices";
 
-import { 
-setFatherIdNewContact, 
-setFatherNewContact 
+import {
+  setFatherIdNewContact,
+  setFatherNewContact
 } from "../../../../slices/contactsSlices";
 
 import {
@@ -128,13 +121,12 @@ import {
   createAppFile
 } from "../../../../slices/docsSlices";
 
-import { 
-setChatList, 
-setEmptyChat 
+import {
+  setChatList,
+  setEmptyChat
 } from "../../../../slices/chatSlices.js";
 
 import { getAgents } from "../../../../actions/agents.js";
-
 
 
 
@@ -205,6 +197,7 @@ export const ChatBody = ({
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
+
 
   const { selectedSectionId } = useSelector((state) => state.docs.doc);
 
@@ -594,10 +587,10 @@ export const ChatBody = ({
         );
       }
       return part.split('\n').map((line, lineIndex) => (
-        <React.Fragment key={`${index}-${lineIndex}`}>
+        <div key={`${index}-${lineIndex}`}>
           {lineIndex > 0 && <br />}
           {line}
-        </React.Fragment>
+        </div>
       ));
     });
   };
@@ -698,7 +691,6 @@ export const ChatBody = ({
     }
   };
 
-  // Función auxiliar para obtener el MIME type basado en la extensión
   const getMimeTypeFromExtension = (extension) => {
     const mimeTypes = {
       'pdf': 'application/pdf',
@@ -723,22 +715,15 @@ export const ChatBody = ({
   const handleDrop = async (e, auto) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('handleDrop', e)
-    console.log('auto', auto)
-    console.log('e.dataTransfer.files', e.dataTransfer.files)
 
-    // NUEVA FUNCIONALIDAD: Verificar si es un archivo S3 arrastrado desde FileExplorer
     const s3FileData = e.dataTransfer.getData('application/json');
     if (s3FileData) {
       try {
         const fileData = JSON.parse(s3FileData);
         if (fileData.type === 's3-file') {
-          console.log('Archivo S3 detectado:', fileData);
-          
           const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
           const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
-          
-          // Crear un objeto fileInfo con toda la información del archivo S3 y documento de CouchDB
+
           const fileName = fileData.couchDoc?.documentTitle || fileData.key.split('/').pop();
           const fileExtension = fileName.split('.').pop()?.toLowerCase() || '';
           const fileInfo = {
@@ -746,14 +731,10 @@ export const ChatBody = ({
             size: fileData.size ? (fileData.size / 1024).toFixed(2) + " KB" : "0 KB",
             type: fileData.couchDoc?.content_type || getMimeTypeFromExtension(fileExtension),
             extension: fileExtension,
-            // Información del archivo S3
             s3Data: fileData.s3Data,
-            // Información completa del documento de CouchDB
             couchDoc: fileData.couchDoc,
-            // Campos adicionales para compatibilidad
             fileName: fileName,
             isS3File: true,
-            // Información adicional del documento
             documentId: fileData.couchDoc?._id,
             documentTitle: fileData.couchDoc?.documentTitle,
             documentType: fileData.couchDoc?.type,
@@ -767,12 +748,10 @@ export const ChatBody = ({
             setFilePayload(fileInfo);
             setIsDropping({ success: true, ...auto });
           } else if (isAttachmentArea) {
-            // Para el área de adjuntos, crear un objeto similar a File con toda la información
             const mockFile = {
               name: fileName,
               size: fileData.size || 0,
               type: fileInfo.type,
-              // Incluir toda la información del archivo S3 y documento de CouchDB
               s3Data: fileData.s3Data,
               couchDoc: fileData.couchDoc,
               documentId: fileData.couchDoc?._id,
@@ -784,7 +763,7 @@ export const ChatBody = ({
               documentAttachments: fileData.couchDoc?._attachments,
               isS3File: true
             };
-            
+
             const event = {
               target: { files: [mockFile] },
               preventDefault: () => { },
@@ -794,14 +773,13 @@ export const ChatBody = ({
             setIsDropping(false);
             setIsDragging(false);
           }
-          return; // Salir temprano si se procesó un archivo S3
+          return;
         }
       } catch (error) {
         console.error('Error procesando archivo S3:', error);
       }
     }
 
-    // CÓDIGO ORIGINAL: Procesar archivos nativos del navegador
     if (dragTimeoutRef.current) {
       clearTimeout(dragTimeoutRef.current);
     }
@@ -1498,7 +1476,7 @@ export const ChatBody = ({
                         });
                       }
 
-                    } else {
+                    } else  {
                       insertMessage({ text, threadId, docId, appId, timestamp });
                     }
                   } catch (error) {
@@ -1734,17 +1712,14 @@ export const ChatBody = ({
     const file = e.target.files[0];
     if (!file) return;
 
-    // Verificar si es un archivo S3 (mockFile)
     if (file.isS3File) {
       console.log('Procesando archivo S3:', file);
-      
-      // Para archivos S3, usar la información ya disponible
+
       let fileInfo = {
         name: file.name,
         size: (file.size / 1024).toFixed(2) + " KB",
         type: file.type,
         extension: file.name.split(".").pop().toLowerCase(),
-        // Incluir información del archivo S3 y documento de CouchDB
         s3Data: file.s3Data,
         couchDoc: file.couchDoc,
         documentId: file.documentId,
@@ -1763,7 +1738,6 @@ export const ChatBody = ({
       return;
     }
 
-    // Procesar archivos nativos del navegador
     const fileType = file.type;
     const fileExtension = file.name.split(".").pop().toLowerCase();
 
@@ -2652,13 +2626,7 @@ export const ChatBody = ({
                       <div>
                         <auto.image />
                       </div>
-                      {/* <img
-                        src={
-                          automateData?.find((item) => item.type === auto.type)
-                            ?.image
-                        }
-                        alt="icon"
-                      /> */}
+
                     </div>
                     <div className={styles.messageDragAgentItemHeaderContent}>
                       <b>{auto.inputValue}</b>
@@ -2834,7 +2802,7 @@ export const ChatBody = ({
                 <span>{activeDateLabel}</span>
               </div>
             )}
-            {!agentId ? (
+            {(!agentId && typeChat == 'chat') ? (
               <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
                   <div>{t("testYourGpt")}</div>
@@ -2861,10 +2829,9 @@ export const ChatBody = ({
                   </div>
                 )}
               </div>
-            ) : !chatId ? (
+            ) : (!chatId && typeChat == 'chat') ? (
               <div className={`${styles.initialMessage}`}>
                 <h2>{t("howCanHelpYou")}</h2>
-
               </div>
             ) : (
               messages.length > 0 ? (
@@ -3034,10 +3001,13 @@ export const ChatBody = ({
                               className={`${styles.message} ${styles.botMessage}`}
                             >
                               <div className={styles.message}>
-                                <img
-                                  // src={facturaGPTBlack}
+                                {/* <img
                                   className={styles.avatarBot}
-                                />
+                                  src={message.imageId ? `${apiUrl}/api/chat/image/${message.imageId}` : ''}
+                                /> */}
+                                <div className={styles.avatarBot}>
+                                  <FacturaGPTBlack />
+                                </div>
                                 {message.docId ? (
                                   <Meet
                                     type="doc"
@@ -3053,8 +3023,7 @@ export const ChatBody = ({
                                     type="app"
                                     message={message}
                                   />
-                                ) :
-                                  (message.scrapId && !message.isScript) ? (
+                                ) : (message.scrapId && !message.isScript) ? (
                                     <Meet
                                       type="scraping"
                                       message={message}
@@ -3281,7 +3250,6 @@ export const ChatBody = ({
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
-                {/* <img src={facturaGPTWhite} className={styles.avatar} /> */}
                 <div className={styles.avatar}>
                   <FacturaGPTWhite />
                 </div>
@@ -3290,7 +3258,7 @@ export const ChatBody = ({
             )}
           </div>
 
-          {(messages?.length === 0 || typeChat === 'chat') && (
+          {/* {(messages?.length === 0 || typeChat === 'chat') && (
             <div className={styles.buttonContainer}>
               {(selectedAgent?.instructions?.length > 0
                 ? selectedAgent.instructions
@@ -3309,7 +3277,8 @@ export const ChatBody = ({
                 </button>
               ))}
             </div>
-          )}
+          )} */}
+          typecontent | {typeChat} |
 
           <div
             ref={chatTextContainerRef}
@@ -3468,12 +3437,7 @@ export const ChatBody = ({
                     />
                   </div>
                 )}
-                {/* 
-typingUsers.length > 0
-                      ? `${typingUsers.join(', ')} ${typingUsers.length === 1 ? t('isTyping') : t('areTyping')}`
-                      : selectedAgent
-                        ? t("talkWith") + " " + selectedAgent?.name
-                        : t("talkToFacturaGPT") */}
+
 
                 {typingUsers.length > 0
                   ? `${typingUsers.join(', ')} ${typingUsers.length === 1 ? t('isTyping') : t('areTyping')}`
@@ -3869,9 +3833,10 @@ typingUsers.length > 0
           </div>
 
           {tokens?.tokens?.length > 0 && <div style={{ height: "25px" }}></div>}
-
-          {shouldRenderActions && !hiddeCarousel || typeChat === 'chat' &&
-            (windowWidth >= 768 ? (
+         
+         
+          {(((shouldRenderActions && !hiddeCarousel) && typeChat === 'chat') && windowWidth >= 768 && !(messages.length) > 0 && !(inputValue.length > 0)) ? (
+            <>
               <div className={styles.buttonContainer}>
                 {actions.map((action, index) => (
                   <button
@@ -3885,15 +3850,11 @@ typingUsers.length > 0
                     }
                   >
                     {action.img}
-                    {/* <action.img /> */}
-                    {/* {action.img} */}
-                    {/* <img src={action.img} alt="Icon" /> */}
                     {action.text}
                     <GrayDiagonalArrow />
                   </button>
                 ))}
               </div>
-            ) : (
               <Scroller
                 direction="left"
                 speed="slow"
@@ -3903,14 +3864,39 @@ typingUsers.length > 0
                 selectedAgent={selectedAgent}
                 alone={true}
               />
-            ))}
+              <ChatTags handleChat={handleChat} />
+              <div className={styles.footerChat}>
+                <div className={styles.languageContainer}>
+                  {languageFlags.map((item) => (
+                    <span
+                      key={item.code || item.value}
+                      className={styles.dropdownItem}
+                      onClick={() => {
+                        i18n.changeLanguage(item.label);
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+                <div className={styles.linksContainerFooterChat}>
+                  <a href="/terms">{t("cookies")}</a>
+                  <a href="/terms">{t("privacy")}</a>
+                  <a href="/home">{t("home")}</a>
+                  <a href="/contact">{t("more")}</a>
+                </div>
+              </div>
+            </>
+          ) : (
+            null
+          )}
 
-          {!inputValue && !hiddeCarousel &&
+          {/* {!inputValue && !hiddeCarousel &&
             messages?.length === 0 &&
             !isAgentPopup &&
-            shouldRenderActions || typeChat === 'chat' && <ChatTags handleChat={handleChat} />}
+            shouldRenderActions || typeChat === 'chat' && <ChatTags handleChat={handleChat} />} */}
 
-          {!inputValue && !hiddeCarousel &&
+          {/* {!inputValue && !hiddeCarousel &&
             messages?.length === 0 &&
             !isAgentPopup &&
             shouldRenderActions || typeChat === 'chat' && (
@@ -3935,7 +3921,7 @@ typingUsers.length > 0
                   <a href="/contact">{t("more")}</a>
                 </div>
               </div>
-            )}
+            )} */}
         </div>
       </div>
     </>
@@ -3949,6 +3935,11 @@ const ChatView = ({ typeChat = 'chat' }) => {
   const dispatch = useDispatch();
 
   const { selectedSectionId } = useSelector((state) => state.docs);
+
+  const {
+    automateSelected, configurationData
+  } = useSelector((state) => state.automate);
+
 
   const [menuOpenChat, setMenuOpenChat] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -4166,7 +4157,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const handleSendMessage = async ({
     text = false,
-    type,
+    type = typeChat,
     timestamp,
     agentName,
     agentId,
@@ -4182,7 +4173,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
     }
 
 
-    if (agentName == "" || agentName == undefined) {
+    console.log('🎤 typeChat', typeChat)
+    if ((agentName == "" || agentName == undefined) && typeChat == 'chat') {
       console.log('🎤 agentName está vacío o undefined, mostrando modal de selección de agente');
       setPendingMessage({
         text,
@@ -4216,7 +4208,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
             ...prevMessages,
             {
               text: text || "",
-              type: type || "me",
+              // type: type || "me",
+              type: "me",
               agent: agentName,
               fileName: file?.name,
               fileType: file?.type,
@@ -4237,19 +4230,13 @@ const ChatView = ({ typeChat = 'chat' }) => {
       }
 
 
-
-
-      // Emit WS message with dedupe id
       try {
-        console.log('send message ws111')
-        // const userStr = localStorage.getItem('user');
-        // const user = userStr ? JSON.parse(userStr) : {};
-        // const userId = user?.id || user?._id || user?.userId || undefined;
-        // const userName = user?.name || user?.username || user?.email || 'Usuario';
+        // console.log('send message ws111', automateSelected)
+        console.log('send message configurationData', type, configurationData)
         const messageId = uuidv4();
         if (timestamp) {
           wsMessageIdsRef.current.add(messageId);
-          console.log('send message ws')
+          // console.log('send message ws',)
           ws && wsConnected && chatId && ws.send(JSON.stringify({
             type: 'message',
             roomId: chatId,
@@ -4266,6 +4253,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
               fileName: file?.name,
               fileType: file?.type,
               timestamp: timestamp,
+              // ...(type == 'automate' && {automateSelected: configurationData}),
               ...(isRAG && { isRAG: isRAG }),
               ...(showReply.timestamp && { replyId: showReply }),
               ...(record && { isRecord: record }),
@@ -4285,7 +4273,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
       if (!chatId) selectedChat = new_id;
       else selectedChat = chatId;
 
-      navigate(`/admin/chat/${agentId}/${selectedChat}`);
+      // navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
       let threadId = null
       let apiId = null
@@ -4311,13 +4299,15 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       const startTime = Date.now();
 
-      await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
+      console.log('tye type', type)
+      await fetch(`${apiUrl}/api/chat/${selectedAgent?._id || 'undefined'}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,
           file: file,
           ...(timestamp && { timestamp: timestamp }),
           ...(type && { type: type }),
+          ...(type == 'automate' && {automateSelected: configurationData}),
           ...(record && { record: record }),
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
@@ -4374,6 +4364,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     const { text, type, threadId, docId, appId, scrapId, apiId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output?.token));
 
+                    console.log('🎤 chunk', chunk.data)
                     setShowInfoMessage(true)
 
                     const firstBackendResponseTime = Date.now();
@@ -4392,6 +4383,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     } else if (type === "api") {
                       insertMessage({ text, isApi: true, apiId, timestamp });
                     } else if (type === "script") {
+                      console.log('🎤 scrapid', scrapId)
                       insertMessage({ text, isScript: true, threadId, scrapId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
@@ -4528,6 +4520,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
                       insertMessage({ text, isComingSoon: true, threadId, timestamp });
                     } else if (type == "helper") {
                       insertMessage({ text, isHelper: true, threadId, timestamp });
+                    } else if( type == "me") {
+                      // insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     }
@@ -4555,7 +4549,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const handleChat = (action) => {
     if (action.id == 0) {
-      navigate(`/admin/bot`, { state: { backgroundLocation: location } });
+      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {
@@ -4670,7 +4664,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
   const [wsError, setWsError] = useState(null);
   const [wsMessages, setWsMessages] = useState([]);
 
-  // WebSocket collaboration state
   const wsMessageIdsRef = useRef(new Set());
   const typingUsersMapRef = useRef(new Map());
   const [typingUsers, setTypingUsers] = useState([]);
@@ -4751,7 +4744,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
       if (data.type === 'bot_update') {
         const { payload } = data;
         if (!payload) return;
-        // Avoid rebroadcast loops
         isApplyingRemoteUpdateRef.current = true;
         setMessages(prev => {
           const idx = payload?.timestamp ? prev.findIndex(m => m.timestamp === payload.timestamp) : -1;
@@ -4762,7 +4754,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
           }
           return [...prev, payload];
         });
-        // Let the state settle
         setTimeout(() => { isApplyingRemoteUpdateRef.current = false; }, 0);
         return;
       }
@@ -4772,13 +4763,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
       setWsConnected(true);
       setWsError(null);
       console.log('🔴 WebSocket connection opened');
-      // Join current room if available
       try {
-        // const userStr = localStorage.getItem('user');
-        // const user = userStr ? JSON.parse(userStr) : {};
         console.log('user', user, chatId);
-        // const userId = user?.id || user?._id || user?.userId || undefined;
-        // const userName = user?.name || user?.username || user?.email || 'Usuario';
         if (chatId) {
           currentRoomIdRef.current = chatId;
           console.log('2edeikmi')
@@ -4809,19 +4795,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
     return () => socket.close();
   }, [chatId]);
 
-  // Join room when chatId changes
-  // useEffect(() => {
-  //   if (!ws || !wsConnected || !chatId) return;
-  //   if (currentRoomIdRef.current === chatId) return;
-  //   try {
-  //     const userStr = localStorage.getItem('user');
-  //     const user = userStr ? JSON.parse(userStr) : {};
-  //     const userId = user?.id || user?._id || user?.userId || undefined;
-  //     const userName = user?.name || user?.username || user?.email || 'Usuario';
-  //     currentRoomIdRef.current = chatId;
-  //     ws.send(JSON.stringify({ type: 'join', roomId: chatId, userId, userName }));
-  //   } catch (e) {}
-  // }, [ws, wsConnected, chatId]);
+
 
   const emitTyping = () => {
     if (!ws || !wsConnected || !chatId) return;
@@ -5023,7 +4997,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
 
       let text = ''
-      if(location.state.rowId) {
+      if (location.state.rowId) {
         text = `${defaultAgents?.[location.state.rowId]?.prompt[Math.floor(Math.random() * 5)]} \n${defaultAgents?.[location.state.rowId]?.overview}`
       }
       console.log('🎤 Ejecutando handleSendMessage con:', {

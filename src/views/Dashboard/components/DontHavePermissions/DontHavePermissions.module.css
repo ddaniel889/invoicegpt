@@ -1,5 +1,4 @@
 
-/* Estilos para el mensaje de permisos insuficientes */
 .noPermissionsContainer {
     display: flex;
     flex-direction: column;
@@ -7,7 +6,6 @@
     justify-content: center;
     padding: 60px 20px;
     text-align: center;
-    /* background: #f8f9fa; */
     border-radius: 12px;
     margin: 20px;
     min-height: 300px;

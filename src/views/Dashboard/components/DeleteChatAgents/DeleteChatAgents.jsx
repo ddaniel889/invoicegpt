@@ -184,9 +184,11 @@ const DeleteChatAgents = ({
     }
   };
   const close = () => {
+
     dispatch(setShowModal(false));
    closeModal && closeModal()
     if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact") setDeleteChats(false);
+
 
   };
 

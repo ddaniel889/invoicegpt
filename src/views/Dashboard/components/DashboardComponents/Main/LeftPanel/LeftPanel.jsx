@@ -107,7 +107,6 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, 
             ) : (
               tab.title
             )}
-            {/* {tab.title} */}
           </button>
         ))}
       </div>
@@ -1010,7 +1009,6 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
           <div 
           className={style.secondPart} 
-          // style={{ display: "flex", alignItems: "center", gap: "5px", marginRight: "20px" }}
           >
             {currentIcon == null ? (document?.statusColor == "paid" ? <Paid /> : document?.statusColor == "fail" ? <Fail /> : document?.statusColor == "canceled" ? <Canceled /> :
               document?.statusColor == "draft" ? <Draft /> : document?.statusColor == "defeated" ? <Defeated /> : document?.statusColor == "pending" ? <IconPending /> : <></>) :

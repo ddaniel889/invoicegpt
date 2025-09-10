@@ -164,7 +164,6 @@ const DashboardLogin = () => {
       setIsLoading(true);
 
       try {
-        // Primero verificar el estado de facturación
         const billingResponse = await dispatch(checkBillingStatus({ email }));
         
         if (!billingResponse.payload?.success) {
@@ -173,7 +172,6 @@ const DashboardLogin = () => {
           return;
         }
 
-        // Si el estado de facturación es 'failed', no permitir el inicio de sesión
         if (billingResponse.payload.billingStatus === 'failed') {
           setError(t(billingResponse.payload.message));
           setIsLoading(false);
@@ -235,7 +233,6 @@ const DashboardLogin = () => {
   };
   const verifySecondFactorToken = async (token) => {
     if(secondFactorAuthToken == token) {
-      // Verificar el estado de facturación antes de permitir el inicio de sesión
       const billingResponse = await dispatch(checkBillingStatus({ email }));
       
       if (!billingResponse.payload?.success) {
@@ -244,7 +241,6 @@ const DashboardLogin = () => {
         return;
       }
 
-      // Si el estado de facturación es 'failed', no permitir el inicio de sesión
       if (billingResponse.payload.billingStatus === 'failed') {
         setError(t(billingResponse.payload.message));
         setIsLoading(false);
