@@ -15,6 +15,7 @@
   color: var(--black);
   fill: var(--black);
   height: 35px;
+  width: 100%;
   min-width: 100px;
   background: var(--f5-background);
   padding: 0px 12px;

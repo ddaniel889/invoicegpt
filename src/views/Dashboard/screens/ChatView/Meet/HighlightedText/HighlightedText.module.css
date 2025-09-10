@@ -4,13 +4,13 @@
   }
   
   .highlightedCitation {
-    background-color: rgba(22, 192, 152, 0.1);
+    background-color: var(--_c2f2d33b-background);
     cursor: pointer;
     transition: background-color 0.2s ease;
   }
   
   .highlightedCitation:hover {
-    background-color: rgba(22, 192, 152, 0.2);
+    background-color: var(--_16c09821-background);
   }
   
   .citationPopup {

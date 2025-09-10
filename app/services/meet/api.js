@@ -16,7 +16,8 @@ const meetApi = async ({
         userId,
         agentId,
         chatId,
-        agent
+        agent,
+        selectedWorkspace
       } = conf
 
 
@@ -31,7 +32,8 @@ const meetApi = async ({
           userId,
           agentId,
           chatId,
-          apiId: 'jeidkj'
+          selectedWorkspace,
+          apiId: 'jeidkj',
         }
       })
 

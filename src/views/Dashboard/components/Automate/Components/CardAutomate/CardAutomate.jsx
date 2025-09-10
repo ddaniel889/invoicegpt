@@ -13,13 +13,13 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import { usePermissions } from "../../../../../../utils/usePermissions";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 
-import { 
-  setRoleAutomateSlice, 
+import {
+  setRoleAutomateSlice,
   // setSelectedAutomationDataSlice, 
   // setTypeContentAutomateSlice, 
-  setShowModal, 
-  setSelectedAutomateToDeleteSlice, 
-  setIsEditingAutomation 
+  setShowModal,
+  setSelectedAutomateToDeleteSlice,
+  setIsEditingAutomation
 } from "../../../../../../slices/userSlices";
 
 const CardAutomate = ({
@@ -454,28 +454,28 @@ const CardAutomate = ({
                 <div className={styles.timerText}>{formatTime(currentTime)}</div>
               </div>
             )}
-            <div 
-            className={styles.image}
-            // style={contentTelematel ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
-            style={true ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
-            onLoad={() => setIconSkeleton(true)}
+            <div
+              className={styles.image}
+              // style={contentTelematel ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+              // style={true ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+              onLoad={() => setIconSkeleton(true)}
             >
 
-            {image}
+              {/* {image} */}
+              <img
+                // className={styles.image}
+                src={image}
+                alt="logo"
+                onLoad={() => setIconSkeleton(true)}
+                // style={contentTelematel ? { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+              />
             </div>
-            {/* <img
-              className={styles.image}
-              src={image}
-              alt="logo"
-              onLoad={() => setIconSkeleton(true)}
-              style={contentTelematel ? { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
-            /> */}
           </div>
           <div className={styles.title}>
             {nameTitle ? (
               <div
                 style={{
-                  fontSize: "14px",
+                  fontSize: "18px",
                   margin: "0px",
                   ...customStyles,
                   color: searchTerm ? "gray" : "#222222",

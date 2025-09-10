@@ -17,7 +17,7 @@ import newsSlice from '../slices/newsSlices';
 import qrCodeSlice from '../slices/qrCodeSlice';
 import calendarSlice from '../slices/calendarSlices';
 import kanbanSlice from '../slices/kanbanSlices';
-import workspaceSlice from '../slices/workspaces';
+import workspaceSlice from '../slices/workspacesSlices';
 import updateSlices from '../slices/updateSlices';
 
 const store = configureStore({

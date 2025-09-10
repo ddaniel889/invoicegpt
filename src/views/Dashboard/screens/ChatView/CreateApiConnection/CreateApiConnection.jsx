@@ -41,6 +41,8 @@ import { ReactComponent as HoldedIcon } from "../../../assets/WhiteHoldedCircle.
 import { ReactComponent as EsPublico } from "../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import { ReactComponent as StarsIcon } from "../../../assets/StarsIcon.svg";
 import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
+
+
 const CreateApiConnection = ({selectedAutomate}) => {
   const [step, setStep] = useState(1);
   const [t] = useTranslation();
@@ -158,7 +160,7 @@ const CreateApiConnection = ({selectedAutomate}) => {
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
-                <img src={KIcon} alt="kIcon" />
+                k
               </div>
             </>
           </SearchIconWithIcon>

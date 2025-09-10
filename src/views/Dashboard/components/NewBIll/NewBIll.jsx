@@ -1747,7 +1747,7 @@ const NewBIll = ({ setShowNewBill,
                           style={{ marginLeft: "5px" }}
                           className={styles.searchIconsWrappers}
                         >
-                          <img src={KIcon} alt="kIcon" />
+                          k
                         </div>
                       </>
                     </SearchIconWithIcon>
@@ -1816,7 +1816,7 @@ const NewBIll = ({ setShowNewBill,
                           style={{ marginLeft: "5px" }}
                           className={styles.searchIconsWrappers}
                         >
-                          <img src={KIcon} alt="kIcon" />
+                          k
                         </div>
                       </>
                     </SearchIconWithIcon>

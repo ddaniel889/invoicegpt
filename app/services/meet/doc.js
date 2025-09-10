@@ -18,7 +18,8 @@ const meetDoc = async ({
       chatId,
       docId,
       token,
-      agent
+      agent,
+      selectedWorkspace
     } = conf
 
 
@@ -37,6 +38,7 @@ const meetDoc = async ({
           agentId,
           chatId,
           docId,
+          selectedWorkspace,
           action: {
             text: `Gracias por proporcionar la información. Ahora puedes generar el documento o realizar otras acciones.`,
             view: 'minimized',
@@ -98,8 +100,9 @@ const meetDoc = async ({
           agent,
           prompt: text,
           userId: userId,
+          selectedWorkspace,
           agentId,
-          chatId
+          chatId,
         })
       }
 
@@ -120,7 +123,8 @@ const meetDoc = async ({
         conf: {
           userId: userId,
           agentId: agentId,
-          chatId: chatId
+          chatId: chatId,
+          selectedWorkspace: selectedWorkspace
         }
       })
 

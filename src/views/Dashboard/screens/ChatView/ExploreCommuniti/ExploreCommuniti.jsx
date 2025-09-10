@@ -330,7 +330,7 @@ const ExploreCommuniti = ({ close }) => {
               style={{ marginLeft: "7px" }}
               className={styles.searchIconsWrappers}
             >
-              <img src={k} alt="kIcon" />
+              k
             </div>
           </div>
           <FilterIcon2InExplore style={{ paddingRight: "15px" }} />

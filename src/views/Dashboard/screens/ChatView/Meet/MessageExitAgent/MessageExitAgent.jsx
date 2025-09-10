@@ -10,32 +10,32 @@ const MessageExitAgent = ({ message }) => {
     if (true) {
         return (
             <div className={styles.container}>
-            <div className={styles.messageExitAgent}>
-                <p>
-                    ¿Deseas finalizar con la configuración de [docname] [agentname] [appname] [assetname] [tablename]?
-                </p>
-                <div className={styles.buttons}>
-                    <button>
-                        <IconVerify />
-                        Salir sin guardar
-                    </button>
-                    <button>
-                        <IconSave />
-                        Sí, guardar
-                    </button>
-                    <button>
-                        <IconClose />
-                        No, seguir editando
-                    </button>
+                <div className={styles.messageExitAgent}>
+                    <p>
+                        ¿Deseas finalizar con la configuración de [docname] [agentname] [appname] [assetname] [tablename]?
+                    </p>
+                    <div className={styles.buttons}>
+                        <button>
+                            <IconVerify />
+                            Salir sin guardar
+                        </button>
+                        <button>
+                            <IconSave />
+                            Sí, guardar
+                        </button>
+                        <button>
+                            <IconClose />
+                            No, seguir editando
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <div className={styles.messageExitAgentAlert}>
-                <IconAlert />
-                <p>
-                    Has finalizado tu configuración de [docname] [agentname] [appname] [assetname] [tablename] sastificatoriamente!
-                </p>
-            </div>
+                <div className={styles.messageExitAgentAlert}>
+                    <IconAlert />
+                    <p>
+                        Has finalizado tu configuración de [docname] [agentname] [appname] [assetname] [tablename] sastificatoriamente!
+                    </p>
+                </div>
             </div>
         );
     } else {

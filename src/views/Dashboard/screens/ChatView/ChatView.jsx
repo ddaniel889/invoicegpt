@@ -86,13 +86,16 @@ import {
   validateTokenGPT
 } from "../../../../actions/chat";
 
-import { setAppFiles } from "../../../../slices/docsSlices";
+import {
+  updateAuth,
+  getAuths
+} from "../../../../actions/automate";
 
 
 import {
-  getTokens,
+  // getTokens,
   updateAccount,
-  updateTokens
+  // updateTokens
 } from "../../../../actions/user";
 
 import {
@@ -113,7 +116,11 @@ import {
   setFatherNewContact
 } from "../../../../slices/contactsSlices";
 
+// import { setAppFiles } from "../../../../slices/docsSlices";
+
+
 import {
+  setAppFiles,
   setMessageDocsShow,
   setMessageDocsData,
   setMessageDocsDocId,
@@ -124,9 +131,9 @@ import {
 import {
   setChatList,
   setEmptyChat
-} from "../../../../slices/chatSlices.js";
+} from "../../../../slices/chatSlices";
 
-import { getAgents } from "../../../../actions/agents.js";
+import { getAgents } from "../../../../actions/agents";
 
 
 
@@ -180,7 +187,7 @@ export const ChatBody = ({
   finishedResponseBot,
   setIsPaused,
   isPaused,
-  tokens,
+  auths,
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
@@ -382,13 +389,13 @@ export const ChatBody = ({
     {
       name: t('tokenOpenAI'),
       label: <> <TokenOpenAI height={20} width={20} /> {t("tokenOpenAI")}</>,
-      subOptions: tokens?.tokens?.filter(tok => tok.type === "gpt").map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
+      subOptions: auths?.auths?.filter(tok => tok.type === "gpt").map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
 
     },
     {
       name: t('claudeAnthropic'),
       label: <> <ClaudeAnthropic height={20} width={20} /> {t("claudeAnthropic")}</>,
-      subOptions: tokens?.tokens?.filter(tok => tok.type === "claudeAnthropic").map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
+      subOptions: auths?.auths?.filter(tok => tok.type === "claudeAnthropic").map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
 
 
     },
@@ -402,8 +409,9 @@ export const ChatBody = ({
 
   let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
 
+  console.log('!!auths', auths)
 
-  const currentToken = tokens?.tokens?.find(tok => tok.active)?.token
+  const currentToken = auths?.auths?.find(tok => tok.active)?.token
 
   const [selectedOption, setSelectedOption] = useState({ [t('tokenOpenAI')]: currentToken });
 
@@ -639,7 +647,9 @@ export const ChatBody = ({
 
     if (isTokenValid == "auth") {
       return (
-        <p className={styles.errorAlert}>{t("facturaGPTCanMakeMistakes")}</p>
+        <p className={styles.errorAlert}>
+          {t("facturaGPTCanMakeMistakes")}
+        </p>
       );
     }
   };
@@ -1549,7 +1559,7 @@ export const ChatBody = ({
 
   const tokenSelected = async (tokenText) => {
 
-    if (tokens?.tokens?.find(tok => tok.token == tokenText)) {
+    if (auths?.auths?.find(tok => tok.token == tokenText)) {
 
       await dispatch(updateAccount({
         data: {
@@ -1559,10 +1569,10 @@ export const ChatBody = ({
       }));
 
 
-      await dispatch(updateTokens({
+      await dispatch(updateAuth({
         data: {
-          ...tokens,
-          tokens: [...tokens?.tokens?.map(tok => {
+          ...auths,
+          auths: [...auths?.auths?.map(tok => {
             if (tok.token === tokenText) return { token: tok.token, active: true, type: tok.type }
             else return { token: tok.token, active: false, type: tok.type }
           }).sort((a, b) => {
@@ -2578,7 +2588,10 @@ export const ChatBody = ({
 
   if (!shouldShowConversations) {
     return (
-      <DontHavePermissions text={t("noConversationsPermissions")} description={t("contactAdminForAccess")} />
+      <DontHavePermissions
+        text={t("noConversationsPermissions")}
+        description={t("contactAdminForAccess")}
+      />
     )
   }
   return (
@@ -3278,8 +3291,6 @@ export const ChatBody = ({
               ))}
             </div>
           )} */}
-          typecontent | {typeChat} |
-
           <div
             ref={chatTextContainerRef}
             className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
@@ -3817,7 +3828,7 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
-                {tokens?.tokens?.length > 0 &&
+                {auths?.auths?.length > 0 &&
                   <div ref={filtersDropdownRef} style={{ position: "relative" }}>
                     <div style={{ position: "absolute", right: "-15px", top: "3px" }}>
                       <FiltersDropdownContainer
@@ -3835,7 +3846,7 @@ export const ChatBody = ({
             {!isAgentPopup && renderMessage()}
           </div>
 
-          {tokens?.tokens?.length > 0 && <div style={{ height: "25px" }}></div>}
+          {auths?.auths?.length > 0 && <div style={{ height: "25px" }}></div>}
 
 
           {(((shouldRenderActions && !hiddeCarousel) && typeChat === 'chat') && windowWidth >= 768 && !(messages.length) > 0 && !(inputValue.length > 0)) ? (
@@ -3939,19 +3950,21 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const { selectedSectionId } = useSelector((state) => state.docs);
 
+  // const { selectedWorkspaceId } = useSelector((state) => state.workspace);
+
   const {
-    automateSelected, configurationData
+    automateSelected, configurationData, auths
   } = useSelector((state) => state.automate);
 
+  const { selectedAgent, currentChat, loading, chatList, setChatList, emptyChat } = useSelector((state) => state.chat);
+  const { question, user, totalNotification, showAutomation } = useSelector((state) => state.user, shallowEqual);
 
   const [menuOpenChat, setMenuOpenChat] = useState(false);
   const [messages, setMessages] = useState([]);
   const messageContainerRef = useRef(null);
   const [inputValue, setInputValue] = useState(``);
-  const { selectedAgent, currentChat, loading, chatList, setChatList, emptyChat } = useSelector((state) => state.chat);
 
   const [chatAgentId, setChatAgentId] = useState(null);
-  const { question, user, totalNotification, showAutomation, tokens } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -4160,7 +4173,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const handleSendMessage = async ({
     text = false,
-    type = typeChat,
+    type,
     timestamp,
     agentName,
     agentId,
@@ -4232,11 +4245,25 @@ const ChatView = ({ typeChat = 'chat' }) => {
         }, 100);
       }
 
+      let automate = {};
+      if(typeChat == 'automate' && configurationData){
+        automate = { ...configurationData };
+        console.log('automate', automate)
+        if(!automate._id){
+          const params = new URLSearchParams(window.location.search);
+          const automationId = params.get('automation');
+          if (automationId) {
+            automate._id = automationId;
+          }
+        }
+      }
+
 
       try {
         // console.log('send message ws111', automateSelected)
-        console.log('send message configurationData', type, configurationData)
+        // console.log('send message configurationData', type, configurationData)
         const messageId = uuidv4();
+      
         if (timestamp) {
           wsMessageIdsRef.current.add(messageId);
           // console.log('send message ws',)
@@ -4257,6 +4284,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
               fileType: file?.type,
               timestamp: timestamp,
               // ...(type == 'automate' && {automateSelected: configurationData}),
+              // ...(typeChat == 'automate' && { selectedAutomate: configurationData }),
+              ...(typeChat == 'automate' && { selectedAutomate: automate }),
               ...(isRAG && { isRAG: isRAG }),
               ...(showReply.timestamp && { replyId: showReply }),
               ...(record && { isRecord: record }),
@@ -4302,15 +4331,19 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       const startTime = Date.now();
 
+      
+
       console.log('tye type', type)
       await fetch(`${apiUrl}/api/chat/${selectedAgent?._id || 'undefined'}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,
           file: file,
-          ...(timestamp && { timestamp: timestamp }),
           ...(type && { type: type }),
-          ...(type == 'automate' && { automateSelected: configurationData }),
+          ...(typeChat == 'automate' && { selectedAutomate: automate }),
+
+          // workspaceId: selectedWorkspaceId,
+          ...(timestamp && { timestamp: timestamp }),
           ...(record && { record: record }),
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
@@ -4926,10 +4959,9 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
 
   useEffect(() => {
-    if (currentChat?.messages &&
-
-      !isUpdatingMessagesRef.current &&
+    if (currentChat?.messages && !isUpdatingMessagesRef.current &&
       (messages.length === 0 || JSON.stringify(messages) !== JSON.stringify(currentChat.messages))) {
+      console.log('currentChat.messages', currentChat.messages)
       setMessages(currentChat.messages);
     }
   }, [currentChat, chatId]);
@@ -4940,8 +4972,21 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
     if (chatId) {
       dispatch(fetchByChat({ chatId: chatId }));
+    } else if (configurationData) {
+
+      if (configurationData._id) {
+        console.log('selectedAutomate este funciona', configurationData)
+        dispatch(fetchByChat({ chatId: configurationData._id }));
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        const automationId = params.get('automation');
+        console.log('automationId', automationId)
+        if (automationId) {
+          dispatch(fetchByChat({ chatId: automationId }));
+        }
+      }
     }
-  }, [chatId, dispatch]);
+  }, [chatId, dispatch, configurationData]);
 
   useEffect(() => {
 
@@ -4993,15 +5038,15 @@ const ChatView = ({ typeChat = 'chat' }) => {
   }, [location?.state?.initialMessage, selectedAgent?._id]);
 
   useEffect(() => {
-console.log('se hace esto')
+    console.log('se hace esto')
     if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
       processedTranscriptRef.current = true;
 
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
-console.log('location.state', location.state)
+      console.log('location.state', location.state)
       let text = ''
-      if(location.state.rowId) {
-        if(!location.state.useDefaultAgent) {
+      if (location.state.rowId) {
+        if (!location.state.useDefaultAgent) {
           text = location.state.rowId
         } else {
           text = `${defaultAgents?.[location.state.rowId]?.prompt[Math.floor(Math.random() * 5)]} \n${defaultAgents?.[location.state.rowId]?.overview}`
@@ -5047,7 +5092,7 @@ console.log('location.state', location.state)
   }, []);
 
   useEffect(() => {
-    dispatch(getTokens({ id: user?.id?.split("_").pop() }))
+    dispatch(getAuths({ id: user?.id?.split("_").pop() }))
   }, [])
 
 
@@ -5075,7 +5120,7 @@ console.log('location.state', location.state)
           setItemsSelected={setItemsSelected}
           handleSendMessage={handleSendMessage}
           user={user}
-          tokens={tokens}
+          auths={auths}
           isLoadBot={isLoadBot}
           windowWidth={windowWidth}
           showReply={showReply}

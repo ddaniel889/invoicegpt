@@ -4,22 +4,12 @@ import { FaChevronDown } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import styles from "./CustomDropdown.module.css";
 
-import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
-import {
-  setDeleteAuthData,
-  setDeleteAuthDrive,
-  setSelectedEmailConnection,
-} from "../../../../slices/automateSlices";
-import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
-import { ReactComponent as CheckDropdown } from "../../assets/checkCustomDropdown.svg";
 import english_flag from "../../assets/english_flag.svg";
 import spanish_flag from "../../assets/spain_flag.svg";
-import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
-import Deletebutton from "../DeleteButton/DeleteButton";
-import styles from "./CustomDropdown.module.css";
+import { ReactComponent as CheckDropdown } from "../../assets/checkCustomDropdown.svg";
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
-import { setShowModal } from "../../../../slices/userSlices";
 import { usePermissions } from "../../../../utils/usePermissions";
 import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
 import { ReactComponent as NumberIcon } from "../../assets/NumberIcon.svg";
@@ -60,7 +50,18 @@ import { ReactComponent as DifferentToIcon } from "../../assets/differentToIcon.
 import { ReactComponent as ContainIcon } from "../../assets/containIcon.svg";
 import { ReactComponent as NotContainIcon } from "../../assets/notContainIcon.svg";
 
+import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+import Deletebutton from "../DeleteButton/DeleteButton";
+import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
 
+import { setShowModal } from "../../../../slices/userSlices";
+
+import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
+import {
+  setDeleteAuthData,
+  setDeleteAuthDrive,
+  setSelectedEmailConnection,
+} from "../../../../slices/automateSlices";
 
 const CustomDropdown = ({
   editable = true,

@@ -23,7 +23,8 @@ const meetScraping = async ({
             userId,
             agentId,
             chatId,
-            scrapId: _scrapId
+            scrapId: _scrapId,
+            selectedWorkspace
         } = conf;
 
 
@@ -211,7 +212,8 @@ const meetScraping = async ({
             conf: {
                 userId: conf.userId,
                 agentId: conf.agentId,
-                chatId: conf.chatId
+                chatId: conf.chatId,
+                selectedWorkspace: conf.selectedWorkspace
             }
         });
     }
