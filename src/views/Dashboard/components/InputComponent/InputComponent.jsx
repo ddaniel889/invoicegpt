@@ -17,7 +17,8 @@ const InputComponent = ({
   fromImport,
   fromRemitentes,
   graySelectLocationBtn,
-  whiteSelectLocationBtn
+  whiteSelectLocationBtn,
+  customInputValueDefaultStyle
 }) => {
 
   return (
@@ -49,6 +50,9 @@ const InputComponent = ({
             <input
               readOnly={readOnly}
               className={styles.inputField}
+              style={{
+                ...customInputValueDefaultStyle
+              }}
               value={
                 value === "/Inicio/"
                   ? "/Inicio/"

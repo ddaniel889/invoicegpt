@@ -139,5 +139,8 @@
   "assessment":"Evaluación",
   "public":"Público",
   "private":"Privado",
-  "newTable":"Nueva tabla"
+  "newTable":"Nueva tabla",
+  "onlyState":"Estado",
+  "invalid":"Inválido",
+  "today":"Hoy"
 }

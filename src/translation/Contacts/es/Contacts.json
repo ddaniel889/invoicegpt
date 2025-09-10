@@ -590,7 +590,10 @@
   "companyEmail":"Correo",
   "companyPhoneNumber":"Teléfono",
   "webSite":"Sitio web",
-  "dni":"Documento de identificación"
+  "dni":"Documento de identificación",
+  "preview":"Vista previa",
+  "recurrentDocument":"Documento recurrente",
+  "approveDocument":"Aprobar documento"
 
 
 }

@@ -59,6 +59,7 @@ import { ReactComponent as EqualIcon } from "../../assets/equalIcon.svg";
 import { ReactComponent as DifferentToIcon } from "../../assets/differentToIcon.svg";
 import { ReactComponent as ContainIcon } from "../../assets/containIcon.svg";
 import { ReactComponent as NotContainIcon } from "../../assets/notContainIcon.svg";
+import { ReactComponent as CalendarIcon } from "../../assets/calendarGreyIcon.svg";
 
 
 
@@ -482,6 +483,17 @@ const CustomDropdown = ({
                father == "operators" ? <span style={customSelectedOption} > 
               {selectedOption?.title ? t(selectedOption.title) : placeholder}
                 </span>
+                :
+                father == "dateNewBill" ? <span style={customSelectedOption} > 
+                <div className={styles.dateNewBillContainer}>
+              <CalendarIcon /> {selectedOption ? t(selectedOption) : t(placeholder)} </div>
+                 </span>
+                :
+                father == "stateNewBill" ? <span style={customSelectedOption} > 
+              <div className={styles.quadrateStateContainer} style={{backgroundColor:selectedOption ? "#C92D4520"  : "#4F566020" }}> 
+                <div className={styles.quadrateState} style={{backgroundColor:selectedOption ? "#C92D45" : "#4F5660" }}></div> </div>
+               <span className={styles.quadrateStateText} style={{color:selectedOption ? "#C92D45" : "#4F5660"}}>{selectedOption ? t(selectedOption) :  t(placeholder)}</span>
+                 </span>
                  :
                  father == "phoneCountryCode" ? <span style={customSelectedOption} > 
                 {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}

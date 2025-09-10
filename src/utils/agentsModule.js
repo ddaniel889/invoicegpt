@@ -1,20 +1,42 @@
-const { whatsappAgent } = require("./agents/whatsapp.js");
+const { workflowAgent } = require("./agents/workflow.js")
+
+
+const { facturaGPTAgent } = require("./agents/facturaGPT.js")
 const { gmailAgent } = require("./agents/gmail.js");
 const { outlookAgent } = require("./agents/outlook.js");
-const { telematelAgent } = require("./agents/telematel.js");
 const { smtpAgent } = require("./agents/smtp.js");
 const { googleDriveAgent } = require("./agents/googleDrive.js");
-const { odooAgent } = require("./agents/odoo.js");
+const { neDriveAgent } = require("./agents/oneDrive.js")
+const { whatsappAgent } = require("./agents/whatsapp.js");
+
+o
+
+
+const { ftpAgent } = require("./agents/ftp.js");
+const { a3Agent } = require("./agents/a3.js");
+const { whatsappOutAgent } = require("./agents/whatsappOut.js");
+const { googleSheetAgent } = require("./agents/googleSheet.js");
+const { telematelAgent } = require("./agents/telematel.js");
 const { xmlAgent } = require("./agents/xml.js");
-const { holdedAgent } = require("./agents/holded.js");
 const { agenciaTributariaAgent } = require("./agents/agenciaTributaria.js")
-const { workflowAgent } = require("./agents/workflow.js")
+const { odooAgent } = require("./agents/odoo.js");
+const { holdedAgent } = require("./agents/holded.js");
+
+
+
+
+
 
 
 const defaultAgents = {
     "workflow": {
         ...workflowAgent,
         id: 1,
+    },
+
+    "FacturaGPT": {
+        ...facturaGPTAgent,
+        id: 2,
     },
     "WhatsApp": {
         ...whatsappAgent,
@@ -28,10 +50,6 @@ const defaultAgents = {
         ...outlookAgent,
         id: 3,
     },
-    "Telamatel": {
-        ...telematelAgent,
-        id: 4,
-    },
     "SMTP": {
         ...smtpAgent,
         id: 5,
@@ -39,6 +57,11 @@ const defaultAgents = {
     "Google Drive": {
         ...googleDriveAgent,
         id: 6,
+    },
+
+    "Telamatel": {
+        ...telematelAgent,
+        id: 4,
     },
     "Odoo": {
         ...odooAgent,
@@ -51,6 +74,22 @@ const defaultAgents = {
     "Holded": {
         ...holdedAgent,
         id: 9,
+    },
+    "FTP": {
+        ...ftpAgent,
+        id: 10,
+    },
+    "A3": {
+        ...a3Agent,
+        id: 11,
+    },
+    "WhatsappOut": {
+        ...whatsappOutAgent,
+        id: 12,
+    },
+    "GoogleSheet": {
+        ...googleSheetAgent,
+        id: 13,
     },
     "Agencia Tributaria": {
         ...agenciaTributariaAgent,

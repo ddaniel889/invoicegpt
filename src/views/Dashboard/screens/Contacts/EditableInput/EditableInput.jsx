@@ -67,6 +67,8 @@ const EditableInput = ({
   showEditButton = true,
   onBlur,
   onKeyDown,
+  placeholderCustom,
+  purchaseOrder,
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
@@ -93,7 +95,7 @@ const EditableInput = ({
   };
 
   return (
-    <label className={styles.labelEditableInput}>
+    <label className={`${styles.labelEditableInput} ${purchaseOrder && styles.purchaseOrder}`} >
       <div className={styles.row}>
         <p style={{ fontSize: containerType === 'popup' &&  "12px" }}>
           <strong>{label} </strong>
@@ -303,7 +305,7 @@ const EditableInput = ({
               </div>
 
             ):  (containerType !== 'popup' && (!isEditing ? (
-              <span>{value || placeholderInput}</span>
+              <span className={placeholderCustom && styles.placeholderCustom}>{value || placeholderInput}</span>
             ) : (
               <input
                 type={type}
@@ -312,7 +314,7 @@ const EditableInput = ({
                 disabled={!isEditing}
                 name={nameInput}
                 onChange={onChange}
-                className={newFormat && styles.newFormatInputTextarea}
+                className={`${newFormat && styles.newFormatInputTextarea} ${placeholderCustom && styles.placeholderCustom}`}
                 onBlur={onBlur}
                 onKeyDown={onKeyDown}
               />

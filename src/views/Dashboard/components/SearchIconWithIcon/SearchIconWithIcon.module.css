@@ -144,3 +144,45 @@
 
   
 }
+
+
+
+.clientSearchContainer{
+
+  .searchInputWrapper{
+    background-color: var(--f5-background);
+
+    .searchIcon{
+      
+      img{
+        color: var(--_71717a-color);
+      }
+    }
+
+
+  }
+
+  .searchInput{
+    font-size: 14px;
+    font-weight: 600;
+  
+    .searchInput::placeholder{
+      color: var(--_71717a-color);
+      font-size: 14px;
+    font-weight: 600;
+    }
+  }
+}
+
+.invoiceNewBillSearchContainer{
+  .searchInput{
+    font-size: 14px;
+    font-weight: 600;
+  
+    .searchInput::placeholder{
+      color: var(--_71717a-color);
+      font-size: 14px;
+    font-weight: 600;
+    }
+  }
+}

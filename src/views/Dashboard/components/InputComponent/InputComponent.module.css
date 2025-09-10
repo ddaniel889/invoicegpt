@@ -65,7 +65,7 @@
 }
 
 .graySelectLocationBtn{
-  background-color: #4F5660;
+  background-color: #666;
   color: var(--white-color);
   border-radius: 12px;
   font-weight: 400;

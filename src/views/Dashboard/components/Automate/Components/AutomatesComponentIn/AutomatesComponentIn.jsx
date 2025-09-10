@@ -1,24 +1,28 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import styles from "./AutomatesComponentIn.module.css";
+
+// import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+// import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
+// import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
+// import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
+// import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+// import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
+import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+
+import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import VariableModal from "../../../VariableModal/VariableModal";
+
+import { usePermissions } from "../../../../../../utils/usePermissions";
+
 import {
   createAutomation,
   getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
-import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
-import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
-import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
-import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
-import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
-import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
-import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import styles from "./AutomatesComponentIn.module.css";
-import { useTranslation } from "react-i18next";
-import VariableModal from "../../../VariableModal/VariableModal";
-import { usePermissions } from "../../../../../../utils/usePermissions";
 
 const AutomatesComponentIn = ({
   type,
@@ -38,9 +42,9 @@ const AutomatesComponentIn = ({
   setToggleChatSettings
 }) => {
   const [t] = useTranslation("AutomatesComponent");
-
+  
   const dispatch = useDispatch();
-
+  
   const { user } = useSelector((state) => state.user);
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
   const { canCreateWorkflows } = usePermissions();
