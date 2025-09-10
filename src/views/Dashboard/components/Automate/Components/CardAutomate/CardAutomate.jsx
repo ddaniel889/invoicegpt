@@ -456,7 +456,8 @@ const CardAutomate = ({
             )}
             <div 
             className={styles.image}
-            style={contentTelematel ? { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+            // style={contentTelematel ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
+            style={true ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
             onLoad={() => setIconSkeleton(true)}
             >
 
@@ -514,13 +515,13 @@ const CardAutomate = ({
             ) : (
               <p
                 style={{
-                  marginBottom: !fromPanel && "4px",
-                  marginTop: nameTitle && "4px",
+                  // marginBottom: !fromPanel && "4px",
+                  // marginTop: nameTitle && "4px",
                   ...customStyles,
                   fontWeight: searchTerm ? "300" : "400",
-                  margin: "4px 0px",
-                  fontSize: description ? "12px" : "13px",
-                  color: "#717171"
+                  // margin: "4px 0px",
+                  // fontSize: description ? "12px" : "13px",
+                  // color: "#717171"
                 }}
                 className={styles.automate_name}
               >
@@ -529,7 +530,7 @@ const CardAutomate = ({
             )}
 
             {description && (
-              <div style={{ fontSize: "10px" }}>{description}</div>
+              <div style={{ fontSize: "10px", color: "var(--_4f5660-color)" }}>{description}</div>
             )}
           </div>
         </div>

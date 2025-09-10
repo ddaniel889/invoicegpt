@@ -1,4 +1,4 @@
-export const googleDriveAgent = {
+const googleDriveAgent = {
   "overview": "La Google Drive API permite almacenar, compartir y gestionar archivos, con control de permisos y búsquedas avanzadas.",
   "requirements": [
     "Proyecto en Google Cloud con Drive API habilitada",
@@ -15,5 +15,10 @@ export const googleDriveAgent = {
     "Necesito webhooks o notificaciones de cambios (Drive Changes API)"
   ]
 }
+
+module.exports = {
+  googleDriveAgent
+}
+
 
 

@@ -14,23 +14,14 @@ import { apiUrl } from "../../../../apiBackend.js";
 
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
 import ChatMenu from "./ChatMenu.jsx";
-
-
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
-
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
 import ChatTags from "./ChatTags/ChatTags";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
-
 import Meet from "./Meet/index.jsx";
-
-import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
-
-import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
-
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
@@ -42,6 +33,7 @@ import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
 import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
+import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
 
 
 import emptyImage from "../../assets/ImageEmpty.svg";
@@ -76,13 +68,15 @@ import { ReactComponent as FacturaGPTBlack } from "../../assets/facturaGPTBlackI
 import { ReactComponent as FacturaGPTWhite } from "../../assets/FacturaGPTW.svg";
 
 
+// import { defaultAgents } from "../../../../utils/agents.js";
+const { defaultAgents } = await import("../../../../utils/agentsModule.js");
 
-import { defaultAgents } from "../../../../utils/agents.js";
+import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
-import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
+import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
 
 import {
   fetchByChat,
@@ -133,7 +127,6 @@ import {
 } from "../../../../slices/chatSlices.js";
 
 import { getAgents } from "../../../../actions/agents.js";
-
 
 
 
@@ -204,6 +197,7 @@ export const ChatBody = ({
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
+
 
   const { selectedSectionId } = useSelector((state) => state.docs.doc);
 
@@ -2808,7 +2802,7 @@ export const ChatBody = ({
                 <span>{activeDateLabel}</span>
               </div>
             )}
-            {!agentId ? (
+            {(!agentId && typeChat == 'chat') ? (
               <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
                   <div>{t("testYourGpt")}</div>
@@ -2835,10 +2829,9 @@ export const ChatBody = ({
                   </div>
                 )}
               </div>
-            ) : !chatId ? (
+            ) : (!chatId && typeChat == 'chat') ? (
               <div className={`${styles.initialMessage}`}>
                 <h2>{t("howCanHelpYou")}</h2>
-
               </div>
             ) : (
               messages.length > 0 ? (
@@ -3030,8 +3023,7 @@ export const ChatBody = ({
                                     type="app"
                                     message={message}
                                   />
-                                ) :
-                                  (message.scrapId && !message.isScript) ? (
+                                ) : (message.scrapId && !message.isScript) ? (
                                     <Meet
                                       type="scraping"
                                       message={message}
@@ -3944,6 +3936,11 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const { selectedSectionId } = useSelector((state) => state.docs);
 
+  const {
+    automateSelected, configurationData
+  } = useSelector((state) => state.automate);
+
+
   const [menuOpenChat, setMenuOpenChat] = useState(false);
   const [messages, setMessages] = useState([]);
   const messageContainerRef = useRef(null);
@@ -4160,7 +4157,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const handleSendMessage = async ({
     text = false,
-    type,
+    type = typeChat,
     timestamp,
     agentName,
     agentId,
@@ -4177,7 +4174,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
 
     console.log('🎤 typeChat', typeChat)
-    if ((agentName == "" || agentName == undefined) && typeChat !== 'chat') {
+    if ((agentName == "" || agentName == undefined) && typeChat == 'chat') {
       console.log('🎤 agentName está vacío o undefined, mostrando modal de selección de agente');
       setPendingMessage({
         text,
@@ -4211,7 +4208,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
             ...prevMessages,
             {
               text: text || "",
-              type: type || "me",
+              // type: type || "me",
+              type: "me",
               agent: agentName,
               fileName: file?.name,
               fileType: file?.type,
@@ -4233,11 +4231,12 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
 
       try {
-        console.log('send message ws111')
+        // console.log('send message ws111', automateSelected)
+        console.log('send message configurationData', type, configurationData)
         const messageId = uuidv4();
         if (timestamp) {
           wsMessageIdsRef.current.add(messageId);
-          console.log('send message ws')
+          // console.log('send message ws',)
           ws && wsConnected && chatId && ws.send(JSON.stringify({
             type: 'message',
             roomId: chatId,
@@ -4254,6 +4253,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
               fileName: file?.name,
               fileType: file?.type,
               timestamp: timestamp,
+              // ...(type == 'automate' && {automateSelected: configurationData}),
               ...(isRAG && { isRAG: isRAG }),
               ...(showReply.timestamp && { replyId: showReply }),
               ...(record && { isRecord: record }),
@@ -4273,7 +4273,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
       if (!chatId) selectedChat = new_id;
       else selectedChat = chatId;
 
-      navigate(`/admin/chat/${agentId}/${selectedChat}`);
+      // navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
       let threadId = null
       let apiId = null
@@ -4299,13 +4299,15 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       const startTime = Date.now();
 
-      await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
+      console.log('tye type', type)
+      await fetch(`${apiUrl}/api/chat/${selectedAgent?._id || 'undefined'}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,
           file: file,
           ...(timestamp && { timestamp: timestamp }),
           ...(type && { type: type }),
+          ...(type == 'automate' && {automateSelected: configurationData}),
           ...(record && { record: record }),
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
@@ -4362,6 +4364,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     const { text, type, threadId, docId, appId, scrapId, apiId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output?.token));
 
+                    console.log('🎤 chunk', chunk.data)
                     setShowInfoMessage(true)
 
                     const firstBackendResponseTime = Date.now();
@@ -4380,6 +4383,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     } else if (type === "api") {
                       insertMessage({ text, isApi: true, apiId, timestamp });
                     } else if (type === "script") {
+                      console.log('🎤 scrapid', scrapId)
                       insertMessage({ text, isScript: true, threadId, scrapId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
@@ -4545,7 +4549,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const handleChat = (action) => {
     if (action.id == 0) {
-      navigate(`/admin/bot`, { state: { backgroundLocation: location } });
+      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {

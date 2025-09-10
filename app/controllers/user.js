@@ -556,7 +556,7 @@ const updateAccountController = async (req, res) => {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
     let updatedDoc;
-    console.log('actualizando esto:', data)
+    // console.log('actualizando esto:', data)
     if (data?.id) {
       try {
         const existingDoc = await db.get(data.id);

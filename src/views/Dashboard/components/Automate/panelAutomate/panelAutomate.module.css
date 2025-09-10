@@ -27,7 +27,7 @@
 .cardsContainer {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 2px;
   width: 100%;
   overflow: hidden;
 }

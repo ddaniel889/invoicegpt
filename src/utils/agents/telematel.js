@@ -1,4 +1,4 @@
-export const telematelAgent = {
+const telematelAgent = {
   "overview": "Telematel ofrece catálogos, tarifas y datos de materiales para sectores como construcción e instalaciones, accesibles vía API.",
   "requirements": [
     "Cuenta y credenciales de Telematel",
@@ -14,6 +14,10 @@ export const telematelAgent = {
     "Necesito aplicar tarifas y descuentos automáticamente",
     "¿Cómo gestiono grandes volúmenes de datos y paginación?"
   ]
+}
+
+module.exports = {
+  telematelAgent
 }
 
 

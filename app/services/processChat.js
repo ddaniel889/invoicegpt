@@ -93,7 +93,7 @@ const sendTextData = async ({
         ...((type == "token") ? { isToken: true } : {}),
       };
 
-      console.log("message", message)
+      // console.log("message", message)
 
       chat.messages.push(message)
 
@@ -107,8 +107,8 @@ const sendTextData = async ({
 
     let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
-    }
-    else if (!text && data) {
+   
+    } else if (!text && data) {
       textChunk = data
     } else {
       textChunk = text?.replace(/\n/g, '<br/>') || text;
@@ -116,12 +116,12 @@ const sendTextData = async ({
 
     let n = 1
 
+    console.log('🎤 data type', type)
     if (
-      data
+      data || type == 'automate' || type == 'script'
     ) {
       n = 2
     }
-
 
 
     const sendData = {
@@ -153,7 +153,7 @@ const sendTextData = async ({
       },
     }
 
-    console.log('sendData', sendData)
+    console.log('sendData', sendData.data)
     console.log('data', data)
     for (let i = 0; i < n; i++) {
       res.write(

@@ -1,10 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="50" height="51" viewBox="0 0 50 51" fill="none">
-<mask id="path-1-inside-1_1781_7929" fill="white">
-<path d="M0 25.5C0 11.6929 11.1929 0.5 25 0.5C38.8071 0.5 50 11.6929 50 25.5C50 39.3071 38.8071 50.5 25 50.5C11.1929 50.5 0 39.3071 0 25.5Z"/>
-</mask>
-<path d="M0 25.5C0 11.6929 11.1929 0.5 25 0.5C38.8071 0.5 50 11.6929 50 25.5C50 39.3071 38.8071 50.5 25 50.5C11.1929 50.5 0 39.3071 0 25.5Z" fill="white"/>
-<path d="M0 0.5H50H0ZM50 50.5H0H50ZM0 50.5V0.5V50.5ZM26 0.5C39.8071 0.5 51 11.6929 51 25.5C51 39.3071 39.8071 50.5 26 50.5H25C38.2548 50.5 49 39.3071 49 25.5C49 11.6929 38.2548 0.5 25 0.5H26Z" fill="white" mask="url(#path-1-inside-1_1781_7929)"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M16.314 36.4125L20.3909 29.175H36.7001L32.6227 36.4125H16.314Z" fill="#3777E3"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M28.5455 29.175H36.6998L28.5455 14.7H20.3906L28.5455 29.175Z" fill="#FFCF63"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M12.2363 29.175L16.3138 36.4125L24.4681 21.9375L20.3908 14.7L12.2363 29.175Z" fill="#11A861"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="55" height="55" fill="none" viewBox="0 0 55 55">
+  <g clip-path="url(#a)">
+    <path fill="#fff" d="M33 1.1H22C10.457 1.1 1.1 10.457 1.1 22v11c0 11.542 9.357 20.9 20.9 20.9h11c11.543 0 20.9-9.358 20.9-20.9V22c0-11.543-9.357-20.9-20.9-20.9Z"/>
+    <path stroke="#ECECF1" d="M33 1.1H22C10.457 1.1 1.1 10.457 1.1 22v11c0 11.542 9.357 20.9 20.9 20.9h11c11.543 0 20.9-9.358 20.9-20.9V22c0-11.543-9.357-20.9-20.9-20.9Z"/>
+    <path fill="#3777E3" fill-rule="evenodd" d="m18.299 39.95 4.318-8.257h17.276l-4.319 8.256H18.299Z" clip-rule="evenodd"/>
+    <path fill="#FFCF63" fill-rule="evenodd" d="M31.256 31.694h8.637l-8.637-16.512h-8.638l8.638 16.512Z" clip-rule="evenodd"/>
+    <path fill="#11A861" fill-rule="evenodd" d="m13.98 31.694 4.319 8.256 8.638-16.512-4.32-8.256-8.637 16.512Z" clip-rule="evenodd"/>
+  </g>
+  <defs>
+    <clipPath id="a">
+      <path fill="#fff" d="M0 0h55v55H0z"/>
+    </clipPath>
+  </defs>
 </svg>
