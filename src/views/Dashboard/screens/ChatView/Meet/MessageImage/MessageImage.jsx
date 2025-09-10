@@ -12,6 +12,9 @@ import ViewImage from "./ViewImage.jsx";
 import { downloadImage, formatSimpleDate } from "./util.js";
 import useImageChat from "./hooks/useImageChat.js";
 import MessageVideo from "./MessageVideo.jsx";
+import MessageImageAIEstudio from "./MessageImageAIEstudio.jsx";
+import useTableMedia from "./hooks/useTableMedia.js";
+import { useParams } from "react-router-dom";
 
 const MessageImage = ({ message, insertMessage }) => {
 	console.log("MessageImage render", message);
@@ -19,6 +22,8 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [model, setModel] = useState("dall-e-2");
 	const [prompt, setPrompt] = useState("");
 	const { sendMessage, isLoading } = useImageChat(insertMessage, imageId);
+	const { chatId } = useParams();
+	const { insertMediaRow } = useTableMedia({ id: chatId ?? "table-images" });
 
 	const [isOpenImageView, setIsOpenImageView] = useState(false);
 	const [messageType, setMessageType] = useState("");
@@ -29,6 +34,7 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
 	const [imageFileName, setImageFileName] = useState("");
+	
 
 	useEffect(() => {
 		if (message?.text) {
@@ -47,8 +53,34 @@ const MessageImage = ({ message, insertMessage }) => {
 					//setUrl(`data:image/png;base64,${imageUrl}`);
 					setUrl(imageUrl);
 				}
+
 				setMessageType("image");
 				setImageId(imageId);
+
+				console.log("data", data);
+
+				const newRow = {
+					imageId,
+					prompt,
+					model,
+					fecha: new Date().toISOString(),
+					costo: data.cost || "0",
+				};
+
+				console.log("newRow", newRow);
+
+				// Envolvemos la lógica asíncrona en una función autoejecutable
+				(async () => {
+					await insertMediaRow({
+						imageId,
+						prompt,
+						model,
+						fecha: new Date().toISOString(),
+						costo: data.cost || "0",
+					});
+					console.log("Fila insertada para la imagen:", imageId);
+				})();
+
 			} else if (type === "image-improve") {
 				const { imageId, model, prompt } = message.text;
 
@@ -81,23 +113,11 @@ const MessageImage = ({ message, insertMessage }) => {
 		);
 	};
 
+
+
 	const handleDownload = () => {
 		downloadImage(url, imageFileName);
 	};
-
-	// const handleEdit = (improveOption) => {
-	// 	setIsPanelOpen(!isPanelOpen);
-	// 	sendMessage(
-	// 		{
-	// 			action: "edit-image",
-	// 			mask: improveOption.mask,
-	// 			option: improveOption.option,
-	// 			prompt: improveOption.prompt,
-	// 			model: improveOption.model,
-	// 		},
-	// 		null,
-	// 	);
-	// };
 
 	const handleSave = () => {
 		sendMessage(
@@ -220,7 +240,19 @@ const MessageImage = ({ message, insertMessage }) => {
 		<MessageVideo
 			videoUrl={url}
 		/>
+	) : messageType === "image-ai-studio" ? (
+		<MessageImageAIEstudio
+		sendMessage={async (data) => {
+			// This will be handled by your chat context
+			// Example:
+			// await sendMessage({
+			//   type: 'image-generation',
+			//   data: data
+			// });
+		  }}
+		/>
 	) : (
+		
 		<div style={{ color: "green", fontSize: "14px" }}>
 			Estamos procesando tu solicitud...
 		</div>

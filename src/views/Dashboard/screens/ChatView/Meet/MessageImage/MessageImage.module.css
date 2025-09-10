@@ -285,11 +285,84 @@
 	flex-direction: column; /* botón + opciones en columna */
 }
 
+/* Table Wrapper */
+.tableWrapper {
+  margin: 16px 0;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+/* Control buttons container */
+.controls {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.controlButton {
+  background: none;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.controlButton:hover {
+  background-color: #f5f5f5;
+}
+
+/* Active state for control buttons */
+.controlButton.active {
+  background-color: #e8f5e9;
+  border-color: #c8e6c9;
+  color: #2e7d32;
+}
+
+.controlButton.active svg {
+  fill: #2e7d32;
+}
+
+/* Table styles */
+.tableWrapper table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableWrapper th,
+.tableWrapper td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.tableWrapper th {
+  background-color: #f9f9f9;
+  font-weight: 500;
+  color: #555;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tableWrapper tr:hover {
+  background-color: #f9f9f9;
+}
+
 .actionButton {
-	width: 100%;
-	height: 32px;
-	background-color: #10a37f;
-	color: white;
+  width: 100%;
+  height: 32px;
+  background-color: #10a37f;
+  color: white;
 	border: none;
 	border-radius: 8px;
 	padding: 10px 15px;

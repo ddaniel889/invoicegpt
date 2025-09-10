@@ -23,7 +23,7 @@ const IMAGE_DOC_TYPE = "image";
 const IMAGE_STATE_DB_PREFIX = "db_img_state_";
 const IMAGE_STATE_DOC_ID = "last_image_state";
 
-let globalSendImageToChat = null;
+
 
 const meetImage = async ({ res, token, prompt, type, conf }) => {
 	try {
@@ -42,18 +42,18 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			prompt,
 		);
 
-		globalSendImageToChat = sendNewImage;
 
-		console.log("43", type, prompt);
+		console.log("meetImage",{type: type, prompt: prompt});
 
 		const targetImageId =
 			type === "image" ||
 			type === "image-generate" ||
-			type === "regenerate-image"
+			type === "regenerate-image" ||
+			type==="media"
 				? providedImageId
 				: await getImageState(userId, agentId, chatId);
 
-		if (!targetImageId && type !== "image" && type !== "image-generate") {
+		if (!targetImageId && type !== "image" && type !== "image-generate" && type !== "media") {
 			// TODO: Modificar por image-generate en vez de image
 			throw new Error(
 				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
@@ -194,9 +194,11 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "bytedance/seedance-1-lite": {
-								const {imageUrl: image} = prompt
-								const videoUrl =
-									await generateVideoWithBytedanceSeedance1Lite(systemPrompt,  image);
+								const { imageUrl: image } = prompt;
+								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
+									systemPrompt,
+									image,
+								);
 								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
 								break;
 							}
@@ -209,8 +211,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			}
 		} else {
 			switch (type) {
-				case "image":
-				case "image-generate": {
+				case "image": {
 					// Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 					return await generateNewImage({
 						token,
@@ -219,18 +220,16 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					});
 				}
 
-				// biome-ignore lint/suspicious/noDuplicateCase: <explanation>
-				case "image-generate":
-					{
-						// Generar nueva imagen con gpt-image-1 de Replicate
-						//console.log("Generando imagen con prompt:", prompt);
-						//const imageData = await getImageFromGPTImage1(token, prompt);
-						const imageData = await getImageFromGoogleImagen4Fast(prompt);
-						//const imageData = await getImageFromPrunaaiWanImage(prompt);
-
-						await sendNewImage(imageData, "google/imagen-4-fast");
-					}
-					break;
+				case "media": {
+					return await sendTextData({
+						res,
+						data: {
+							type: "image-ai-studio",
+						},
+						type: "image",
+					});
+				}
+				break;
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
@@ -675,6 +674,63 @@ const removeBackgroundBase64 = async (base64Image) => {
 
 // TODO: Funciones Utiles, se recomienda mover esto
 
+async function storeVideo({
+	videoUrl,
+	agentId,
+	chatId,
+	userId,
+	prompt,
+	model,
+}) {
+	try {
+		if (!videoUrl) throw new Error("Se requiere la URL del video");
+
+		const response = await axios.get(videoUrl, { responseType: "stream" });
+
+		const videoId = `vid_${uuidv4()}`;
+
+		const key = `videos/${agentId}/${chatId}/${videoId}.mp4`;
+
+		await s3
+			.upload({
+				Bucket: "factura-gpt",
+				Key: key,
+				Body: response.data,
+				ContentType: "video/mp4",
+			})
+			.promise();
+
+		const s3Url = `${s3.endpoint.href}${"factura-gpt"}/${key}`;
+
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_videos`;
+		const db = await connectDB(dbName);
+
+		const doc = {
+			_id: videoId,
+			type: "video",
+			agentId,
+			chatId,
+			model,
+			prompt,
+			url: s3Url,
+			createdAt: new Date().toISOString(),
+		};
+
+		await db.insert(doc);
+
+		console.log("✅ Video almacenado correctamente:", s3Url);
+
+		return {
+			success: true,
+			videoId,
+			url: s3Url,
+		};
+	} catch (err) {
+		console.error("❌ Error en storeVideo:", err);
+		return { success: false, error: err.message };
+	}
+}
+
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
@@ -831,7 +887,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 	};
 
 	const sendNewImage = async (imageData, model) => {
-		console.log("image-message", { image: imageData });
+		const sysPrompt = typeof prompt === "object" ? prompt.prompt : prompt;
 
 		if (typeof imageData === "object" && imageData.success === false) {
 			return sendTextData({
@@ -851,7 +907,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 		}
 
 		const { imageId: newImageId } = await storeImage(userId, imageData, {
-			prompt,
+			sysPrompt,
 			type: "generated",
 			agentId,
 			chatId,
@@ -867,7 +923,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 					imageUrl: imageData,
 					imageId: newImageId,
 					action: "image",
-					prompt: prompt,
+					prompt: sysPrompt,
 					model: model,
 				},
 			},
@@ -882,16 +938,25 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 		});
 	};
 
-	const sendVideo = (videoUrl, model) => {
+	const sendVideo = async (videoUrl, model) => {
 		const newImageId = `vid_${uuidv4()}`;
+		const sysPrompt = typeof prompt === "object" ? prompt.prompt : prompt;
+		const {success, videoId, url} = await storeVideo({
+			videoUrl,
+			agentId,
+			chatId,
+			userId,
+			prompt: sysPrompt,
+			model: model,
+		});
 
 		return sendTextData({
 			res,
 			data: {
 				type: "video",
 				data: {
-					videoUrl: videoUrl,
-					imageId: newImageId,
+					videoUrl: success ? url : videoUrl ,
+					imageId: success ? videoId : newImageId,
 					action: "video",
 					prompt: prompt,
 					model: model,
@@ -985,7 +1050,6 @@ async function convertMaskToPNGBase64(inputUrl) {
 				.toBuffer();
 		});
 
-	globalSendImageToChat(outputBuffer.toString("base64"));
 
 	return outputBuffer.toString("base64");
 }
@@ -1120,7 +1184,7 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 		auth: replicate_token,
 	});
 
-	console.log({image:image})
+	console.log({ image: image });
 
 	const input = {
 		prompt: prompt,
@@ -1128,7 +1192,6 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 		duration: 5, // Duración en segundos
 		resolution: "480p", // Opciones: "480p", "720p", "1080p"
 		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
-		
 	};
 
 	try {
