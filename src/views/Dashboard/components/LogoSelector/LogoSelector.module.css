@@ -123,3 +123,24 @@ label:hover,
     }
   }
 }
+
+.flexBetWeen{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: none;
+  padding-bottom: 0;	
+  margin-bottom: 0;
+  gap: 10px;
+
+  p{
+   font-size: 14px;
+   font-weight: 600;
+  }
+
+  button {
+    font-size: 14px;
+    font-weight: 600;
+    background-color: #FAFAFA;
+  }
+}
