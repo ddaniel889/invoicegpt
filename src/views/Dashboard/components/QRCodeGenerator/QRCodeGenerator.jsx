@@ -10,7 +10,7 @@ import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBla
 
 import { ReactComponent as IconCopy } from '../../assets/icon-copy.svg';
 
-const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const dispatch = useDispatch();
+const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize }) => {  const dispatch = useDispatch();
   const { user, loading } = useAuth();
   const { savedConfigs } = useSelector(state => state.qrCode);
   const [isHovered, setIsHovered] = useState(false);
@@ -73,7 +73,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
 
   return (
     <div 
-      className={styles.container}
+      className={`${styles.container} ${littleSize && styles.littleSize}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -104,7 +104,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
             Edit
           </button>
         )}
-        <div>
+        <div className={ littleSize && styles.littleSizeCopyContainer}>
           <IconCopy />
           <b>
           ····

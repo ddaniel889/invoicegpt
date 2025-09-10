@@ -239,3 +239,37 @@
     }
   }
 }
+
+.approveDocumentIcon{
+  display: flex;
+  align-items: center;
+  gap: 5px; 
+
+  svg{
+    width: 15px;
+    height: 15px;
+    fill:white
+  }
+}
+
+
+.dotsVerticalContainer{
+
+  transform: rotate(90deg);
+  -webkit-transform: rotate(90deg);
+  -moz-transform: rotate(90deg);
+  -ms-transform: rotate(90deg);
+  -o-transform: rotate(90deg);
+}
+
+.xContainer{
+  font-size: 20px;
+  color: white
+}
+
+.buttonXContainer{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+}

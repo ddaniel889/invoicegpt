@@ -48,9 +48,13 @@
   -webkit-border-radius: 10px;
 
   .type {
+    flex: 1;
     p {
+      font-size: 14px;
       color: #18181b;
-      font-weight: 500;
+      font-weight: 600;
+      margin-top: 3px;
+      margin-bottom: 6px;
     }
   }
   .infoSpan {
@@ -200,8 +204,9 @@
   }
 }
 .logoSelectorContainer{
+  flex: 6;
   display: flex;
-  align-items: center;
+  /* align-items: center; */
   gap: 20px;
   >label{
     width: 100%;
@@ -311,6 +316,14 @@
     h3 {
       color: var(--_10a37f-background);
       margin: 20px 0;
+    }
+
+    h5 {
+      color: #666;
+    }
+
+    h4 {
+      color: #666;
     }
 
 
@@ -461,11 +474,19 @@ box-sizing: border-box;
   flex-direction: column;
 }
 .titleContentInput {
-  color: #1f184b;
-  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1;
-  margin-top: 15px;
-  margin-bottom: 8px;
+  margin: 4px 0 8px 0;
+
+  p{
+    font-size: 12px;
+    font-weight: 600;
+    color: #8C90A2;
+  }
 }
 .contentInputInputs {
   display: flex;
@@ -588,3 +609,182 @@ box-sizing: border-box;
   background-color: var(--f5-background);
   outline: none;
 }
+
+.documentTitleIcon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg{
+    width: 20px;
+    height: 20px;
+    fill: var(--black-color);
+  }
+}
+.rowContainer{
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.contentInnerContainer{
+  flex: 1;
+}
+
+.stateContainer{
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
+  flex: 1;
+
+  p{
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.inputOptional{
+  width: 100%;
+  height: 20px;
+  border-radius: 8px;
+  padding: 6px;
+  border: none;
+  background-color: var(--f5-background);
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+
+}
+
+.inputOptional::placeholder{
+  font-size: 12px;
+  font-weight: 600;
+  color: #757575;
+}
+
+.qrCodeContainer{
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.qrCodeHeader{
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 10px;
+  p{
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.ClientRow1{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ClientRow1Buttons{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+
+}
+
+.ClientRow3{
+  font-size: 12px;
+  font-weight: 600;
+  color:#8C90A2;
+}
+
+.ClientRow4{
+  textarea{
+
+  }
+
+  textarea::placeholder{
+    font-size: 14px;
+    font-weight: 600;
+    color: #71717A;
+  }
+}
+
+.ClientRow5{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+}
+
+.invoicesLinesHeader{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+
+  width: 100%;
+}
+.invoicesLinesButtons{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.invoicesLinesContainer{
+  display: flex;
+  flex-direction: column;
+
+  h4{
+    color: #666;
+  }
+
+  .invoiceRow1{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    p{
+      font-size: 14px;
+      color: #71717A;
+    }
+
+    .invoiceRow1Search{
+      width: 40%;
+    }
+  
+    .slash{
+      background-color: #ECECF1;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+  }
+}
+
+
+      .infoParameterItem{
+        display: flex;
+        align-items: center;
+        max-width: 80%;
+
+        .textContainer{
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+      }
+
+

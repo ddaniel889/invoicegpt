@@ -453,3 +453,30 @@
     color: var(--_67-color);
   }
 }
+
+.quadrateState{
+  padding: 4px;
+  border-radius: 1.5px;
+}
+
+.quadrateStateContainer{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 1.5px;
+}
+
+.quadrateStateText{
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dateNewBillContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #757575;
+}

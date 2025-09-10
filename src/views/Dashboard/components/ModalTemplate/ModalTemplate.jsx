@@ -9,11 +9,14 @@ import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/con
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
 import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
 import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
+import { ReactComponent as OpenEyeNewBill } from "../../assets/openEyeNewBill.svg";
+import { ReactComponent as PadlockIcon } from "../../assets/padlockIcon.svg";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 import { deleteContacts } from "@src/actions/contacts";
 import { deleteRowTable, getTableData } from "../../../../actions/user";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const ModalTemplate = ({
   children,
@@ -42,7 +45,10 @@ const ModalTemplate = ({
   setShowPopupNewContact,
   setShowPopupNewAsset,
   saveDraft,
-  setSeeBill, tableId, docId
+  setSeeBill, tableId, docId,
+  stateOptions,
+  selectedOptionState,
+  setSelectedOptionState
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -52,7 +58,7 @@ const ModalTemplate = ({
   const [currentScroll, setCurrentScroll] = useState()
   const [showOptionsPopup, setShowOptionsPopup] = useState(false)
   const popupButtonRef = useRef(null)
-
+  const dotsButtonRef = useRef(null)
 
 
   const scrollRef = useRef();
@@ -131,15 +137,49 @@ const ModalTemplate = ({
 
             {type !== "popup" && bill ? (
               <>
-                <Button type="white" action={saveDraft}>
+                <CustomDropdown
+                  options={stateOptions}
+                  placeholder={'onlyState'}
+                  setSelectedOption={setSelectedOptionState}
+                  selectedOption={selectedOptionState}
+                  father={"stateNewBill"}
+                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
+                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", borderRadius:"8px"}}
+                  arrowColorCustom={"#757575"}
+                />
+                {/* <Button type="white" action={saveDraft}>
                   {t('saveDraft')}
+                </Button> */}
+                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setSeeBill(true)}>
+                  <OpenEyeNewBill />
+                  {t('preview')}
                 </Button>
-                <Button action={() => setSeeBill(true)}>
-                  {t('previewData')}
+                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                  <input type="checkbox" />
+                  {t('recurrentDocument')}
                 </Button>
-                <Button action={() => saveDocument('pending')}>
-                  {t('saveAndSend')}
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument('pending')}>
+                  <SaveIcon />
+                  {t('save')}
                 </Button>
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                  <div className={styles.approveDocumentIcon}>
+                    <PadlockIcon />
+                  </div>
+                  {t('approveDocument')}
+                </Button>
+                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                <div ref={dotsButtonRef} className={styles.dotsVerticalContainer} >
+                <HorizontalDots />
+              </div>
+                </Button>
+                <div className={styles.buttonXContainer}>
+                <Button headerStyle={{padding: "2px 8px", backgroundColor: "#9C9E9D", borderRadius:"10px", display:"flex", alignItems:"center", justifyContent:"center"}} >
+                  <div className={styles.xContainer}>
+                    x
+                  </div>
+                </Button>
+                </div>
               </>
             ) : (
               type !== "popup" &&
