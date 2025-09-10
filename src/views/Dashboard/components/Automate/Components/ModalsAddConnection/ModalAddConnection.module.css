@@ -18,7 +18,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 440px; 
+  width: 340px; 
   background: var(--f5-background);
   border-radius: 8px;
 }
@@ -34,6 +34,22 @@
   font-weight: 500;
   font-family: Inter;
   cursor: pointer;
+}
+
+
+.buttonUpdate {
+  background: var(--_10a37f-background);
+  color: var(--white-color);
+  font-weight: 500;
+  font-family: Inter;
+  cursor: pointer;
+  height: 35px;
+  width: 100%;
+  border-radius: 6px;
+  border: none;
+  &:hover {
+    background: var(--_10a37f-background);
+  }
 }
 
 .containerCustom {
@@ -54,13 +70,13 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 420px; 
+  max-width: 320px; 
   overflow: hidden;
 }
 
 .children_content {
   padding: 10px 14px;
-  width: "100%";
+  width: 94%;
   background-color: var(--white-color);
   border-radius: 8px;
 }
@@ -83,6 +99,13 @@
 .gridContainer {
   display: grid;
   gap: 13px;
+}
+
+.grid2 {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px 0px;
 }
 
 .signInOption {
@@ -110,7 +133,15 @@
 .dropdownContainer {
   display: flex;
   flex-direction: column;
+  label {
+    color: #292a2b;
+    font-family: Inter;
+    font-weight: 500;
+  }
 }
+
+
+
 
 
 
@@ -126,6 +157,13 @@
   color: #292a2b;
   font-family: Inter;
   font-weight: 500;
+
+  span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #292a2b;
+    margin: 0px;
+  }
 }
 
 .inputContainer {
@@ -136,7 +174,8 @@
   border-radius: 6px;
 }
 
-.input {
+.input, .textarea {
+  width: 100%;
   padding: 0px;
   margin: 0px;
   height: 20px;
@@ -227,5 +266,28 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   column-gap: 24px;
+}
+
+
+
+.errorContainer {
+  background-color: #FEF5E5;
+  border-left: 1px solid #7C5400;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px 5px 10px;
+  gap: 10px;
+  font-weight: 300;
+  
+  svg {
+    width: 22px;
+    height: 22px;
+    margin: 0px;
+  }
+  p {
+    margin: 0px;
+  }
 }
 

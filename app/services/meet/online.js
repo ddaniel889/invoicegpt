@@ -14,7 +14,8 @@ const meetOnline = async ({
         const {
             userId,
             agentId,
-            chatId
+            chatId,
+            selectedWorkspace
         } = conf
 
         const systemPrompt = `
@@ -62,7 +63,8 @@ const meetOnline = async ({
           conf: {
             userId,
             agentId,
-            chatId
+            chatId,
+            selectedWorkspace
           }
         })
     } catch (error) {

@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="55" height="55" fill="none" viewBox="0 0 55 55">
-  <rect width="54" height="54" x=".5" y=".5" fill="#fff" rx="9.5"/>
-  <rect width="54" height="54" x=".5" y=".5" stroke="#ECECF1" rx="9.5"/>
-  <path fill="url(#a)" d="M7 22.5h41v10H7z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="41" height="11" fill="none" viewBox="0 0 41 11">
+  <path fill="url(#a)" d="M0 .5h41v10H0z"/>
   <defs>
     <pattern id="a" width="1" height="1" patternContentUnits="objectBoundingBox">
       <use href="#b" transform="matrix(.00105 0 0 .0043 0 -.024)"/>

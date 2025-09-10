@@ -19,24 +19,27 @@ const meetWorkflow = async ({
             agentId,
             chatId,
             token,
-            automateSelected
+            selectedAutomate
         } = conf
 
-        console.log('🎤 automateSelected', automateSelected)
+        console.log('🎤 selectedAutomate', selectedAutomate)
 
 
-        const agent = defaultAgents[automateSelected?.type || 'workflow'] || []
+        const agent = defaultAgents[selectedAutomate?.type || 'workflow'] || []
+
+        console.log('🎤 agent', agent)
 
         let prompt = {
             num: 4,
             interlocutors: [
-                agent.name,
+                selectedAutomate?.type,
                 // '[name] api', 
-                'FacturaGPT',
-                'Workflow',
+                'facturagpt',
+                // 'Workflow',
             ],
             kpis: [
-                ...agent?.kpis || []
+                ...agent?.automater || [],
+                ...selectedAutomate?.kpis || []
             ]
         }
 

@@ -15,6 +15,7 @@ const meetAction = async ({
             userId,
             agentId,
             chatId,
+            selectedWorkspace
         } = conf
 
 
@@ -32,7 +33,8 @@ const meetAction = async ({
             systemPrompt: systemPrompt1,
             userId,
             agentId,
-            chatId
+            chatId,
+            selectedWorkspace
         })
 
 
@@ -99,7 +101,8 @@ const meetAction = async ({
             conf: {
                 userId,
                 agentId,
-                chatId
+                chatId,
+                selectedWorkspace
             }
         })
 

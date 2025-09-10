@@ -25,7 +25,7 @@ const IMAGE_STATE_DOC_ID = "last_image_state";
 
 const meetImage = async ({ res, token, prompt, type, conf }) => {
 	try {
-		const { userId, agentId, chatId, imageId: providedImageId } = conf;
+		const { userId, agentId, chatId, imageId: providedImageId, selectedWorkspace } = conf;
 
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
@@ -37,6 +37,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			userId,
 			agentId,
 			chatId,
+			selectedWorkspace,
 			prompt,
 		);
 
@@ -45,7 +46,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		const targetImageId =
 			type === "image" || type === "image-generate"
 				? providedImageId
-				: await getImageState(userId, agentId, chatId);
+				: await getImageState(userId, agentId, chatId, selectedWorkspace);
 
 		if (!targetImageId && type !== "image" && type !== "image-generate") {
 			throw new Error(
@@ -54,7 +55,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		}
 
 		if (targetImageId) {
-			const imageDoc = await getImage(userId, targetImageId);
+			const imageDoc = await getImage(userId, targetImageId, selectedWorkspace);
 
 			switch (type) {
 				case "analyze-image":
@@ -157,6 +158,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				userId: conf.userId,
 				agentId: conf.agentId,
 				chatId: conf.chatId,
+				selectedWorkspace: conf.selectedWorkspace,
 			},
 		});
 		return { success: false, error: error.message };
@@ -596,7 +598,7 @@ async function updateImageMetadata(userId, imageId, updates) {
 	}
 }
 
-const getImageState = async (userId, agentId, chatId) => {
+const getImageState = async (userId, agentId, chatId, selectedWorkspace) => {
 	try {
 		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;
 
@@ -654,7 +656,7 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	}
 };
 
-const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
+const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace, prompt) => {
 	const sendText = (text) => {
 		return sendTextData({
 			res,
@@ -664,6 +666,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 				userId,
 				agentId,
 				chatId,
+				selectedWorkspace,
 			},
 		});
 	};
@@ -674,6 +677,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 			type: "generated",
 			agentId,
 			chatId,
+			selectedWorkspace,
 		});
 
 		await setLastImageId(userId, agentId, chatId, newImageId);
@@ -689,6 +693,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, prompt) => {
 				userId,
 				agentId,
 				chatId,
+				selectedWorkspace,
 				imageId: newImageId,
 			},
 			imageId: newImageId,

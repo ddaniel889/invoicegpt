@@ -1,22 +1,25 @@
 import React, { useEffect, useRef, useState } from "react";
+
+import styles from "./ModalAddConnection.module.css";
+
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+
 import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
 import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
 import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
-import Button from "../../../Button/Button";
-import styles from "./ModalAddConnection.module.css";
 
-import { addAuth } from "@src/actions/automate";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { getTelematelToken } from "../../../../../../actions/automate";
-import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
-import { setShowModal } from "../../../../../../slices/userSlices";
+import Button from "../../../Button/Button";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import SMTPModalAddConnection from "./SMTPModalAddConnection";
 
+import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
+import { setShowModal } from "../../../../../../slices/userSlices";
+import { addAuth } from "@src/actions/automate";
+import { getTelematelToken } from "../../../../../../actions/automate";
 import { setQuestion } from "../../../../../../slices/userSlices";
 import { apiUrl } from "../../../../../../apiBackend";
 

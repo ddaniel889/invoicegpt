@@ -29,7 +29,7 @@ import DataToSync from "../DataToSync/DataToSync";
 // import CustomNotify from "../SectionsAutomate/CustomNotify/CustomNotify";
 // import CustomAgent from "../SectionsAutomate/CustomAgent/CustomAgent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
-import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
+// import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
@@ -177,13 +177,13 @@ const AutomateCreateOut = ({
   };
 
 
-  const handleModalAddConnection = (modalType) => {
-    if (modalType === "Gmail") {
-      setShowGmailModalAddConnection(true);
-    } else if (modalType === "Outlook") {
-      setShowOutlookModalAddConnection(true);
-    }
-  };
+  // const handleModalAddConnection = (modalType) => {
+  //   if (modalType === "Gmail") {
+  //     setShowGmailModalAddConnection(true);
+  //   } else if (modalType === "Outlook") {
+  //     setShowOutlookModalAddConnection(true);
+  //   }
+  // };
 
 
   const searchInputRef = useRef(null);
@@ -344,7 +344,7 @@ const AutomateCreateOut = ({
 
       {toggleChatSettings == 'setting' ? (
         <>
-        
+
           <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
@@ -375,7 +375,7 @@ const AutomateCreateOut = ({
             setShowVariableModal={setShowVariableModal}
             setTypeVariableModal={setTypeVariableModal}
           />
-        
+
 
         </>
       ) : (
@@ -392,7 +392,7 @@ const AutomateCreateOut = ({
           }}
         />
       )}
-      
+
       {showAddConnection && (() => {
         const sharedProps = {
           close: () => setShowAddConnection(false),
@@ -404,15 +404,21 @@ const AutomateCreateOut = ({
         };
 
         const componentsMap = {
-          "esPúblico Gestiona": OutDefaultModalAddConnection,
-          "XML": OutDefaultModalAddConnection,
-          "Odoo": OutDefaultModalAddConnection,
-          "Wolters": OutDefaultModalAddConnection,
-          "Notificaciones Whatsapp": OutDefaultModalAddConnection,
-          "Holded": OutDefaultModalAddConnection,
+          // "esPúblico Gestiona": OutDefaultModalAddConnection,
+          // "XML": OutDefaultModalAddConnection,
+          // "Odoo": OutDefaultModalAddConnection,
+          // "Wolters": OutDefaultModalAddConnection,
+          // "Notificaciones Whatsapp": OutDefaultModalAddConnection,
+          // "Holded": OutDefaultModalAddConnection,
+          "esPúblico Gestiona": ModalAddConnection,
+          "XML": ModalAddConnection,
+          "Odoo": ModalAddConnection,
+          "Wolters": ModalAddConnection,
+          "Notificaciones Whatsapp": ModalAddConnection,
+          "Holded": ModalAddConnection,
           "Google Sheets": ModalAddConnection,
-          "Agencia Tributaria": LeyAntifraudeModalAddConnection,
-          "FTP": FTPModalAddConnection,
+          // "Agencia Tributaria": LeyAntifraudeModalAddConnection,
+          "FTP": ModalAddConnection,
           "Telematel": ModalAddConnection,
         };
 
@@ -431,7 +437,22 @@ const AutomateCreateOut = ({
           extraProps.IconType = iconType;
         }
 
-        return <Component {...sharedProps} {...extraProps} />;
+
+
+        return <Component
+          // {...sharedProps} 
+          // {...extraProps}
+          type={"Outlook"}
+          IconHeader={CircleOutlook}
+          IconLogin={MicrosoftLogo}
+          textLogin={t("signinWithMicrosoft")}
+          IconLogin2={EmailGray}
+          TextLogin2={t("emailConnectionImapSmtp")}
+          close={() => setShowOutlookModalAddConnection(false)}
+          addType={t("imapSmtp")}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
+        />;
       })()}
 
 

@@ -17,8 +17,8 @@ const checkUserPermissions = async (user) => {
      
     const workspacesDb = await connectDB("db_workspaces");
 
-    console.log('🎤 selectedWorkspace', selectedWorkspace)
-    console.log('🎤 user', userId)
+    // console.log('🎤 selectedWorkspace', selectedWorkspace)
+    // console.log('🎤 user', userId)
 
     const workspace = await workspacesDb.get(selectedWorkspace).catch((err) => {
       if (err.statusCode === 404) return null;

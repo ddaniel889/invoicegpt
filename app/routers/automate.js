@@ -41,6 +41,13 @@ const { outlookAuthController, outlookRedirectController, outlookIsAuthenticated
 const { driveAuthController, driveRedirectController, driveIsAuthenticatedController, driveLogOutController, driveFiles } = require("../services/automate/api/drive");
 const { getTelematelTokenController,telematelIsAuthenticatedController,telematelFilesController } = require("../services/automate/api/telematel");
 
+const { 
+  uploadAuthsController, 
+  downloadAuthsController, 
+  getAuthsController, 
+  updateAuthController 
+} = require("../controllers/automate");
+
 automationsRouter
 .get("/status/polling", authenticateToken, getStatsPolling)
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
@@ -68,11 +75,17 @@ automationsRouter
 
 .post("/addAuth", authenticateToken, addAuthController)
 .get("/getAuth/:type", authenticateToken, getAuthController)
+.post("/getAuths", authenticateToken, getAuthsController)
+.post("/updateAuth", authenticateToken, updateAuthController)
 .delete("/deleteAuth/:authId", authenticateToken, deleteAuthController) 
 .post("/getAutomatesByIds", authenticateToken, getAutomatesByIdsController)
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
 .post("/filtergpt", authenticateToken, filterGptController)
 .post("/filterImageGpt", authenticateToken, upload.single("file"), filterImageGptController)
+
+// Upload/Download auths
+.post("/uploadAuths", authenticateToken, upload.single("file"), uploadAuthsController)
+.get("/downloadAuths", authenticateToken, downloadAuthsController)
 
 .get("/oneDriveAuth", oneDriveAuthController)
 .get("/oneDriveRedirect", oneDriveRedirectController)
