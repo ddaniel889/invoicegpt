@@ -1,24 +1,15 @@
 import React, { useState, useEffect } from "react";
-import styles from "./AutomateCreateIn.module.css";
-import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-import SelectLocation from "../../../SelectLocation/SelectLocation";
+import { useTranslation } from "react-i18next";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
-import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
-import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
-import EditableInput from "../FileInput/Input";
 
-import FileInputNotification from "../FileInput/Notification";
-import FileInputImport from "../FileInput/Import";
-import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
-import { promptAutomate } from "@src/actions/automate";
-import {
-  cleanTryConnectionAutomate,
-  setAutomateNameTitleIn,
-  setSelectedEmailConnection,
-} from "../../../../../../slices/automateSlices";
+import styles from "./AutomateCreateIn.module.css";
+// import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
+// import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
+// import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
+// import EditableInput from "../FileInput/Input";
 
-import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
+// import FileInputNotification from "../FileInput/Notification";
+// import FileInputImport from "../FileInput/Import";
 
 import { ReactComponent as IconMagic } from "../../../../assets/icon-magic.svg";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
@@ -37,13 +28,26 @@ import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.s
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
+import { ReactComponent as FacturagptIcon } from "../../../../assets/logo-facturagpt.svg";
+
+import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
+import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
+import SelectLocation from "../../../SelectLocation/SelectLocation";
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
-import { useTranslation } from "react-i18next";
 import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
 import StatsAutomate from "../StatsAutomate/StatsAutomate";
 import ChatAutomate from "./ChatAutomate/ChatAutomate";
-import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as FacturagptIcon } from "../../../../assets/logo-facturagpt.svg";
+// import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
+
+
+import { promptAutomate } from "@src/actions/automate";
+import {
+  cleanTryConnectionAutomate,
+  setAutomateNameTitleIn,
+  setSelectedEmailConnection,
+} from "../../../../../../slices/automateSlices";
+
 
 const AutomateCreateIn = ({
   type,

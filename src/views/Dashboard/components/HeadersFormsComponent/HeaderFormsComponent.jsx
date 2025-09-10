@@ -1,9 +1,11 @@
 import React from "react";
-import styles from "./HeaderFormsComponent.module.css";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { useSelector, shallowEqual } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
-import { shallowEqual } from "react-redux";
+// import { shallowEqual } from "react-redux";
+
+import styles from "./HeaderFormsComponent.module.css";
+
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const HeaderFormsComponent = ({
   icon,

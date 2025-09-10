@@ -36,7 +36,7 @@ const meetWorkflow = async ({
                 'Workflow',
             ],
             kpis: [
-                ...agent.kpis
+                ...agent?.kpis || []
             ]
         }
 

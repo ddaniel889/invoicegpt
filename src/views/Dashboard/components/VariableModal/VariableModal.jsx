@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+
 import styles from "./VariableModal.module.css";
+
+import { ReactComponent as PlusIcon } from "../../assets/addBlack.svg";
+
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import { useDispatch, useSelector } from "react-redux";
-import { ReactComponent as PlusIcon } from "../../assets/addBlack.svg";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+
 import {
   createVariable,
   deleteVariable,
   getVariable,
   updateSelectedVariable,
 } from "../../../../actions/user";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const VariableModal = ({ setShowVariableModal, type, VariableModal, configuration, setConfiguration, uniqueVariable, bgCustom = {} }) => {
   const dispatch = useDispatch();
