@@ -8,7 +8,7 @@
     overflow: hidden;
     position: relative;
     border-radius: 0px !important;
-    margin-left: -50px;
+    margin-left: -60px;
 }
 
 .chatContainer {
@@ -44,7 +44,7 @@
 
 .progressFill {
     height: 100%;
-    background: linear-gradient(90deg, #25D366, #4285F4);
+    background: linear-gradient(90deg, var(--16C097-fill), var(--8a0300-color));
     border-radius: 3px;
     transition: width 0.5s ease;
     position: relative;

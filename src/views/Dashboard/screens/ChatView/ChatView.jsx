@@ -1476,7 +1476,7 @@ export const ChatBody = ({
                         });
                       }
 
-                    } else  {
+                    } else {
                       insertMessage({ text, threadId, docId, appId, timestamp });
                     }
                   } catch (error) {
@@ -2788,14 +2788,14 @@ export const ChatBody = ({
       </div>
       <div
         ref={containerRef}
-        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${chatAutomate && styles.chatAutomate} ${isDragging && styles.hidden} `}
+        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden} `}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
       >
-        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}  ${chatAutomate && styles.chatAutomate} ${statusApp === 'expanded' ? 'expandedApp' : ''}`} >
+        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}   ${statusApp === 'expanded' ? 'expandedApp' : ''}`} >
           <div
             ref={messageContainerRef}
-            className={`${styles.messageContainer} ${chatAutomate && styles.messageAutomateContainer}`}
+            className={`${styles.messageContainer} ${typeChat == 'automate' && styles.typeChatAutomate}`}
           >
             {activeDateLabel && (
               <div className={styles.stickyDateSeparator}>
@@ -3024,155 +3024,155 @@ export const ChatBody = ({
                                     message={message}
                                   />
                                 ) : (message.scrapId && !message.isScript) ? (
-                                    <Meet
-                                      type="scraping"
-                                      message={message}
-                                    />
-                                  ) : message.isGraph ? (
-                                    <Meet
-                                      type="graph"
-                                      message={message}
-                                      insertMessage={insertMessage}
-                                      conf={{
-                                        agentId: selectedAgent?._id,
-                                        chatId: chatId,
-                                      }}
-                                    />
-                                  ) : message.isComingSoon ? (
-                                    <Meet
-                                      type="coming-soon"
-                                      message={message}
-                                    />
-                                  ) : message.isApiDelete ? (
-                                    <div className={styles.isApi}>
-                                      <div className={styles.message}>
-                                        <p>
-                                          {t("followTheSteps")} {safeText(message.text)}.
-                                        </p>
-                                      </div>
-                                      {renderApi(message.text)}
+                                  <Meet
+                                    type="scraping"
+                                    message={message}
+                                  />
+                                ) : message.isGraph ? (
+                                  <Meet
+                                    type="graph"
+                                    message={message}
+                                    insertMessage={insertMessage}
+                                    conf={{
+                                      agentId: selectedAgent?._id,
+                                      chatId: chatId,
+                                    }}
+                                  />
+                                ) : message.isComingSoon ? (
+                                  <Meet
+                                    type="coming-soon"
+                                    message={message}
+                                  />
+                                ) : message.isApiDelete ? (
+                                  <div className={styles.isApi}>
+                                    <div className={styles.message}>
+                                      <p>
+                                        {t("followTheSteps")} {safeText(message.text)}.
+                                      </p>
                                     </div>
-                                  ) : message.isLocation ? (
+                                    {renderApi(message.text)}
+                                  </div>
+                                ) : message.isLocation ? (
+                                  <Meet
+                                    type="location"
+                                    message={message}
+                                  />
+                                ) : message.isWatch ? (
+                                  <Meet
+                                    type="watch"
+                                    message={message}
+                                  />
+                                ) : message.isBluetooth ? (
+                                  <Meet
+                                    type="bluetooth"
+                                    message={message}
+                                  />
+                                ) : message.isScript ? (
+                                  <>
                                     <Meet
-                                      type="location"
+                                      type="script"
                                       message={message}
+                                      messageContainerRef={messageContainerRef}
                                     />
-                                  ) : message.isWatch ? (
-                                    <Meet
-                                      type="watch"
-                                      message={message}
-                                    />
-                                  ) : message.isBluetooth ? (
-                                    <Meet
-                                      type="bluetooth"
-                                      message={message}
-                                    />
-                                  ) : message.isScript ? (
-                                    <>
-                                      <Meet
-                                        type="script"
-                                        message={message}
-                                        messageContainerRef={messageContainerRef}
-                                      />
 
-                                    </>
-                                  ) : message.isAutomate ? (
+                                  </>
+                                ) : message.isAutomate ? (
+                                  <Meet
+                                    type="automate"
+                                    message={message}
+                                  />
+                                ) : message.isAutomate1 ? (
+                                  <Meet
+                                    type="automate1"
+                                    message={message}
+                                  />
+                                ) : message.isAction ? (
+                                  <Meet
+                                    type="action"
+                                    message={message}
+                                  />
+                                ) : message.isToken ? (
+                                  <Meet
+                                    type="token"
+                                    message={message}
+                                  />
+                                ) : message.isTable ? (
+                                  <Meet
+                                    type="table"
+                                    message={message}
+                                  />
+                                ) : message.isImage ? (
+                                  <Meet
+                                    type="image"
+                                    message={message}
+                                    insertMessage={insertMessage}
+                                  />
+                                ) : message.isAudio ? (
+                                  <Meet
+                                    type="audio"
+                                    message={message}
+                                  />
+                                ) : message.isOnline ? (
+                                  <>
                                     <Meet
-                                      type="automate"
+                                      type="online"
                                       message={message}
                                     />
-                                  ) : message.isAutomate1 ? (
-                                    <Meet
-                                      type="automate1"
-                                      message={message}
-                                    />
-                                  ) : message.isAction ? (
-                                    <Meet
-                                      type="action"
-                                      message={message}
-                                    />
-                                  ) : message.isToken ? (
-                                    <Meet
-                                      type="token"
-                                      message={message}
-                                    />
-                                  ) : message.isTable ? (
-                                    <Meet
-                                      type="table"
-                                      message={message}
-                                    />
-                                  ) : message.isImage ? (
-                                    <Meet
-                                      type="image"
-                                      message={message}
-                                      insertMessage={insertMessage}
-                                    />
-                                  ) : message.isAudio ? (
-                                    <Meet
-                                      type="audio"
-                                      message={message}
-                                    />
-                                  ) : message.isOnline ? (
-                                    <>
-                                      <Meet
-                                        type="online"
-                                        message={message}
-                                      />
 
-                                    </>
-                                  ) : message.isViewer ? (
-                                    <>
-                                      <Meet
-                                        type="viewer"
-                                        message={message}
-                                      />
-                                    </>
-                                  ) : message.isDeliver ? (
-                                    <>
-                                      <Meet
-                                        type="deliver"
-                                        message={message}
-                                      />
-                                    </>
-                                  ) : message.isGym ? (
-                                    <>
-                                      <Meet
-                                        type="gym"
-                                        message={message}
-                                      />
-                                    </>
-                                  ) : message.isTimer ? (
+                                  </>
+                                ) : message.isViewer ? (
+                                  <>
                                     <Meet
-                                      type="timer"
+                                      type="viewer"
                                       message={message}
                                     />
-                                  ) : message.isClock ? (
+                                  </>
+                                ) : message.isDeliver ? (
+                                  <>
                                     <Meet
-                                      type="clock"
+                                      type="deliver"
                                       message={message}
                                     />
-                                  ) : message.isExitAgent ? (
+                                  </>
+                                ) : message.isGym ? (
+                                  <>
                                     <Meet
-                                      type="exit-agent"
+                                      type="gym"
                                       message={message}
                                     />
-                                  ) : message.isHelper ? (
-                                    <Meet
-                                      type="helper"
-                                      message={message}
-                                      setMessages={setMessages}
-                                      conf={{
-                                        agentId: selectedAgent?._id,
-                                        chatId: chatId,
-                                      }}
-                                    />
-                                  ) : (
-                                    <div
-                                      dangerouslySetInnerHTML={{
-                                        __html: formatWhatsAppText(message.text),
-                                      }}
-                                    />
-                                  )}
+                                  </>
+                                ) : message.isTimer ? (
+                                  <Meet
+                                    type="timer"
+                                    message={message}
+                                  />
+                                ) : message.isClock ? (
+                                  <Meet
+                                    type="clock"
+                                    message={message}
+                                  />
+                                ) : message.isExitAgent ? (
+                                  <Meet
+                                    type="exit-agent"
+                                    message={message}
+                                  />
+                                ) : message.isHelper ? (
+                                  <Meet
+                                    type="helper"
+                                    message={message}
+                                    setMessages={setMessages}
+                                    conf={{
+                                      agentId: selectedAgent?._id,
+                                      chatId: chatId,
+                                    }}
+                                  />
+                                ) : (
+                                  <div
+                                    dangerouslySetInnerHTML={{
+                                      __html: formatWhatsAppText(message.text),
+                                    }}
+                                  />
+                                )}
                               </div>
                               <div className={styles.optionsBtnMessage}>
                                 <BtnOPtionsMessage
@@ -3577,176 +3577,179 @@ export const ChatBody = ({
                   </div>
                 )}
 
-                <div className={styles.optionsChat}>
-                  <div>
-                    <button
-                      data-tooltip={t("moreOptionsHere")}
-                      onClick={() => setIsOpen((prev) => !prev)}
-                    >
-                      <AddPlus
-                        style={{
-                          height: "14px",
-                          width: "14px",
-                        }}
-                      />
-                    </button>
-                    {isOpen && (
-                      <ChatMenu setOpen={setIsOpen} />
-                    )}
+                {typeChat !== 'automate' && (
+                  <div className={styles.optionsChat}>
+                    <div>
+                      <button
+                        data-tooltip={t("moreOptionsHere")}
+                        onClick={() => setIsOpen((prev) => !prev)}
+                      >
+                        <AddPlus
+                          style={{
+                            height: "14px",
+                            width: "14px",
+                          }}
+                        />
+                      </button>
 
-                    {inputValue && !isAgentPopup && (
-                      <>
-                        <button
-                          data-tooltip={t("searchTheWeb")}
-                          onClick={searchInWebFn}
-                        >
-                          <InternetIconChat
-                            className={searchInWeb && styles.activeIcon}
-                          />
-                        </button>
-                      </>
-                    )}
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf, .jpg, .jpeg, .xlsx, .xls, .csv, .png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
-                      style={{ display: "none" }}
-                      onChange={handleFileChange}
-                    />
-
-                    <button
-                      data-tooltip={t("attachFile")}
-                      onClick={handleButtonClick}
-                    >
-                      <BlackClip />
-                    </button>
-                    <button
-                      data-tooltip={
-                        !isListening ? t("speakByVoice") : t("stopVoice")
-                      }
-                      onClick={handleClick}
-                      onMouseLeave={() => {
-                        if (voiceChat) startCountdown();
-                      }}
-                      onMouseEnter={cancelCountdown}
-                    >
-                      <AudioWaves
-                        isRecording={voiceChat}
-                        setIsRecording={setVoiceChat}
-                      />
-                      {countdownNumber && (
-                        <span className={styles.notificationTotal}>
-                          {countdownNumber}
-                        </span>
+                      {isOpen && (
+                        <ChatMenu setOpen={setIsOpen} />
                       )}
-                    </button>
 
-                    <HelpPopup helpId="2-4">
-                      <button
-                        data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
-                        onClick={handleToggleSound}
-                      >
-                        {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
-                      </button>
-                    </HelpPopup>
-
-                    <HelpPopup helpId="2-4">
-                      <button
-                        onClick={() => {
-
-                          setShowVoiceRecorder((v) => !v)
-                        }}
-                        data-tooltip={t('voiceWave')}
-                      >
-                        <BlackMicrophone />
-                      </button>
-                    </HelpPopup>
-
-                    {showVoiceRecorder && (
-                      <>
-                        {!hasStoppedRecording && (
-                          <button onClick={() => {
-                            recorderRef.current?.stopRecording()
-                          }} data-tooltip={t('stop')}>⏹️</button>
-                        )}
-
-                        {hasStoppedRecording && (
-                          isPlaying ? (
-                            <button onClick={() => {
-                              recorderRef.current?.handlePause()
-                            }} data-tooltip={t('pause')}>⏸️ </button>
-                          ) : (
-                            <button onClick={() => {
-                              recorderRef.current?.handlePlay()
-                            }} data-tooltip={t('play')}>▶️ </button>
-                          )
-                        )}
-
-                        <button onClick={() => {
-                          recorderRef.current?.handleCancel()
-                        }} data-tooltip={t('delete')}>🗑️ </button>
-
-                        {hasStoppedRecording && (
+                      {inputValue && !isAgentPopup && (
+                        <>
                           <button
-                            onClick={async () => {
-                              const recorder = recorderRef.current;
-                              if (!recorder) return;
-
-                              if (isRecording) {
-                                recorder.stopRecording();
-                              }
-
-                              await recorder.sendRecording();
-                            }} data-tooltip={t('send')}
+                            data-tooltip={t("searchTheWeb")}
+                            onClick={searchInWebFn}
                           >
-                            📤
+                            <InternetIconChat
+                              className={searchInWeb && styles.activeIcon}
+                            />
                           </button>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  <div>
-                    {messages?.length >= 1 && (
-                      <div
-                        onClick={restartLastMessageFn}
-                        className={styles.restartButton}
-                        style={{
-                          color: autoClear && "black",
-                        }}
+                        </>
+                      )}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".pdf, .jpg, .jpeg, .xlsx, .xls, .csv, .png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
+                        style={{ display: "none" }}
+                        onChange={handleFileChange}
+                      />
+
+                      <button
+                        data-tooltip={t("attachFile")}
+                        onClick={handleButtonClick}
                       >
-                        Auto-clear
-                      </div>
-                    )}
-                    {(showReply?.text ||
-                      inputValue.length >= 1 ||
-                      (isLoadBot && !finishedResponseBot)) && (
+                        <BlackClip />
+                      </button>
+                      <button
+                        data-tooltip={
+                          !isListening ? t("speakByVoice") : t("stopVoice")
+                        }
+                        onClick={handleClick}
+                        onMouseLeave={() => {
+                          if (voiceChat) startCountdown();
+                        }}
+                        onMouseEnter={cancelCountdown}
+                      >
+                        <AudioWaves
+                          isRecording={voiceChat}
+                          setIsRecording={setVoiceChat}
+                        />
+                        {countdownNumber && (
+                          <span className={styles.notificationTotal}>
+                            {countdownNumber}
+                          </span>
+                        )}
+                      </button>
+
+                      <HelpPopup helpId="2-4">
                         <button
-                          data-tooltip={
-                            !isLoadBot ? t("sendMessage") : isPaused ? t("resumeChat") : t("pauseChat")
-                          }
-                          className={`${styles.sendMessageBtn}`}
+                          data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
+                          onClick={handleToggleSound}
+                        >
+                          {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
+                        </button>
+                      </HelpPopup>
+
+                      <HelpPopup helpId="2-4">
+                        <button
                           onClick={() => {
-                            if (!isLoadBot) {
-                              handleChat({
-                                text: inputValue,
-                                agent: selectedAgent?.name,
-                                agentId: selectedAgent?._id,
-                                file: filePayload,
-                              });
-                            } else {
-                              setIsPaused((prev) => !prev);
-                            }
+
+                            setShowVoiceRecorder((v) => !v)
+                          }}
+                          data-tooltip={t('voiceWave')}
+                        >
+                          <BlackMicrophone />
+                        </button>
+                      </HelpPopup>
+
+                      {showVoiceRecorder && (
+                        <>
+                          {!hasStoppedRecording && (
+                            <button onClick={() => {
+                              recorderRef.current?.stopRecording()
+                            }} data-tooltip={t('stop')}>⏹️</button>
+                          )}
+
+                          {hasStoppedRecording && (
+                            isPlaying ? (
+                              <button onClick={() => {
+                                recorderRef.current?.handlePause()
+                              }} data-tooltip={t('pause')}>⏸️ </button>
+                            ) : (
+                              <button onClick={() => {
+                                recorderRef.current?.handlePlay()
+                              }} data-tooltip={t('play')}>▶️ </button>
+                            )
+                          )}
+
+                          <button onClick={() => {
+                            recorderRef.current?.handleCancel()
+                          }} data-tooltip={t('delete')}>🗑️ </button>
+
+                          {hasStoppedRecording && (
+                            <button
+                              onClick={async () => {
+                                const recorder = recorderRef.current;
+                                if (!recorder) return;
+
+                                if (isRecording) {
+                                  recorder.stopRecording();
+                                }
+
+                                await recorder.sendRecording();
+                              }} data-tooltip={t('send')}
+                            >
+                              📤
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    <div>
+                      {messages?.length >= 1 && (
+                        <div
+                          onClick={restartLastMessageFn}
+                          className={styles.restartButton}
+                          style={{
+                            color: autoClear && "black",
                           }}
                         >
-                          {(!isLoadBot || isPaused) ? (
-                            <ArrowUp className={styles.ArrowUp} />
-                          ) : (
-                            <PauseIcon className={styles.PauseIcon} />
-                          )}
-                        </button>
+                          Auto-clear
+                        </div>
                       )}
+                      {(showReply?.text ||
+                        inputValue.length >= 1 ||
+                        (isLoadBot && !finishedResponseBot)) && (
+                          <button
+                            data-tooltip={
+                              !isLoadBot ? t("sendMessage") : isPaused ? t("resumeChat") : t("pauseChat")
+                            }
+                            className={`${styles.sendMessageBtn}`}
+                            onClick={() => {
+                              if (!isLoadBot) {
+                                handleChat({
+                                  text: inputValue,
+                                  agent: selectedAgent?.name,
+                                  agentId: selectedAgent?._id,
+                                  file: filePayload,
+                                });
+                              } else {
+                                setIsPaused((prev) => !prev);
+                              }
+                            }}
+                          >
+                            {(!isLoadBot || isPaused) ? (
+                              <ArrowUp className={styles.ArrowUp} />
+                            ) : (
+                              <PauseIcon className={styles.PauseIcon} />
+                            )}
+                          </button>
+                        )}
+                    </div>
                   </div>
-                </div>
+                )}
                 {messages?.length === 0 &&
                   inputValue &&
                   isFocused &&
@@ -3833,8 +3836,8 @@ export const ChatBody = ({
           </div>
 
           {tokens?.tokens?.length > 0 && <div style={{ height: "25px" }}></div>}
-         
-         
+
+
           {(((shouldRenderActions && !hiddeCarousel) && typeChat === 'chat') && windowWidth >= 768 && !(messages.length) > 0 && !(inputValue.length > 0)) ? (
             <>
               <div className={styles.buttonContainer}>
@@ -4307,7 +4310,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
           file: file,
           ...(timestamp && { timestamp: timestamp }),
           ...(type && { type: type }),
-          ...(type == 'automate' && {automateSelected: configurationData}),
+          ...(type == 'automate' && { automateSelected: configurationData }),
           ...(record && { record: record }),
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
@@ -4520,7 +4523,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
                       insertMessage({ text, isComingSoon: true, threadId, timestamp });
                     } else if (type == "helper") {
                       insertMessage({ text, isHelper: true, threadId, timestamp });
-                    } else if( type == "me") {
+                    } else if (type == "me") {
                       // insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
