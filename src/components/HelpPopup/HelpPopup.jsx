@@ -118,13 +118,14 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
         if (x < 20) x = 20;
         if (x + popupWidth > window.innerWidth - 20) x = window.innerWidth - popupWidth - 20 - 25;
         if (y < 20) {
-          y = rect.bottom + 10;
+          y = rect?.bottom + 10;
           direction = 'bottom';
         }
 
+        // Posicionar la flecha para que apunte al centro del trigger
         const targetCenterX = rect?.left + rect?.width / 2;
-        let arrowLeft = targetCenterX - x; 
-        const minPad = 16; 
+        let arrowLeft = targetCenterX - x; // posición dentro del popup
+        const minPad = 16; // evitar bordes redondeados
         const maxPad = popupWidth - 16;
         if (arrowLeft < minPad) arrowLeft = minPad;
         if (arrowLeft > maxPad) arrowLeft = maxPad;
@@ -238,9 +239,9 @@ const HelpPopup = ({ children, helpId, title, description, width }) => {
   useEffect(() => {
     if (!showPopup) return;
     if (!elementRef.current || !popupRef.current) return;
-    const targetRect = elementRef.current.getBoundingClientRect();
-    const popupRect = popupRef.current.getBoundingClientRect();
-    let offset = targetRect.left + targetRect.width / 2 - popupRect.left;
+    const targetRect = elementRef.current?.getBoundingClientRect();
+    const popupRect = popupRef.current?.getBoundingClientRect();
+    let offset = targetRect?.left + targetRect?.width / 2 - popupRect?.left;
     const padding = 16;
     offset = Math.max(padding, Math.min(popupRect.width - padding, offset));
     setArrowOffset(offset);

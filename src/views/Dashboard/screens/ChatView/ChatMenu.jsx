@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import styles from "./ChatMenu.module.css";
 
@@ -36,12 +36,23 @@ import { ReactComponent as IconAddTable } from "./assets/menu/icon-add-table.svg
 
 import { ReactComponent as IconAgent } from "./assets/menu/icon-agent.svg";
 import { ReactComponent as IconOrchestrator } from "./assets/menu/icon-orchestrator.svg";
+import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import { ReactComponent as IconEditAgent } from "./assets/menu/icon-edit-agent.svg";
+import { useVariableTablesSelector } from "../../../../hooks/useVariableTablesSelector";
+import { useDispatch, useSelector } from "react-redux";
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson";
+import { useNavigate, useParams } from "react-router-dom";
+import { updateAgent } from "../../../../actions/chat";
+import { setSelectedAgent } from "../../../../slices/chatSlices";
+import { v4 as uuidv4 } from "uuid";
 
 
 const ChatMenu = ({ setOpen, setIsOpen }) => {
 
-    const [state, setState] = useState('create');
+    const [state, setState] = useState('');
     const menuRef = useRef(null);
 
     useEffect(() => {
@@ -80,6 +91,25 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
 export default ChatMenu;
 
 const ChatMenuHome = ({ setState }) => {
+    const { agentId, chatId } = useParams();
+    console.log('agentId', agentId)
+    const { userAutomations } = useSelector((state) => state.automate);
+    const data = AutomateDataComponent();
+    const { selectedAgent } = useSelector((state) => state.chat);
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const filteredData = useMemo(() => {
+      if (!userAutomations || userAutomations.length === 0) {
+        return [];
+      }
+  
+      let result = [...userAutomations];
+      
+      // Filtrar solo los elementos que tienen role "workflow"
+      result = result.filter(item => item.role === "workflow");
+  
+      return result;
+    }, [userAutomations]);
     return (
         <ul className={styles.menu}>
             <li onClick={() => setState('create')}>
@@ -99,9 +129,9 @@ const ChatMenuHome = ({ setState }) => {
                     <IconAutomate />
                 </div>
                 Automatizaciones
-                {true && (
+                {filteredData.length > 0 && (
                     <label className={styles.label}>
-                        3
+                        {filteredData.length}
                     </label>
                 )}
             </li>
@@ -117,62 +147,144 @@ const ChatMenuHome = ({ setState }) => {
                 </div>
                 Gráficas
             </li>
-            <li onClick={() => setState('scrap')}>
+            <li onClick={() => false && setState('scrap')} className={styles.disabled}>
                 <div className={styles.icon}>
                     <IconWeb />
                 </div>
                 Extracción Web
             </li>
-            <li onClick={() => setState('app')}>
+            <li onClick={() => false && setState('app')} className={styles.disabled}>
                 <div className={styles.icon}>
                     <IconApp />
                 </div>
                 Apps
             </li>
-            <li onClick={() => setState('agent')}>
+            {agentId && (
+                <li onClick={() => setState('agent')}>
                 <div className={styles.icon}>
                     <IconAgent />
                 </div>
                 Agente
             </li>
+            )}
         </ul>
     )
 }
 
 
 const ChatMenuCreate = ({ setState }) => {
+    const navigate = useNavigate();
+    const { selectedAgent } = useSelector((state) => state.chat);
+    const { agentId, chatId } = useParams();
+
+    // Configuración de elementos de creación optimizada
+    const createItems = [
+        {
+            id: 'contact',
+            icon: IconAddContact,
+            label: 'Nuevo Contacto',
+            prompt: 'crea un nuevo contacto'
+        },
+        {
+            id: 'document',
+            icon: IconAddDoc,
+            label: 'Nuevo Documento',
+            prompt: 'crea un nuevo documento'
+        },
+        {
+            id: 'asset',
+            icon: IconAddAsset,
+            label: 'Nuevo Activo',
+            prompt: 'crea un nuevo activo'
+        },
+        {
+            id: 'graph',
+            icon: IconAddGraph,
+            label: 'Nueva Gráfica',
+            prompt: 'crea una nueva gráfica'
+        },
+        {
+            id: 'automate',
+            icon: IconAddAutomate,
+            label: 'Nueva Automatización',
+            prompt: 'crea una nueva automatización'
+        },
+        {
+            id: 'app',
+            icon: IconAddApp,
+            label: 'Nueva App',
+            prompt: 'crea una nueva app'
+        }
+    ];
+
+    const handleCreateItem = (item) => {
+        if (selectedAgent && agentId) {
+            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                state: {
+                    rowId: item.prompt,
+                    useDefaultAgent: false,
+                    action: 'create',
+                    itemType: item.id
+                },
+            });
+        }
+    };
+
     return (
         <ul className={`${styles.menu} ${styles.create}`}>
-            <li onClick={() => setState('contact')}>
-                <IconAddContact />
-                Nuevo Contacto
-            </li>
-            <li onClick={() => setState('document')}>
-                <IconAddDoc />
-                Nuevo Documento
-            </li>
-            <li onClick={() => setState('asset')}>
-                <IconAddAsset />
-                Nuevo Activo
-            </li>
-            <li onClick={() => setState('graph')}>
-                <IconAddGraph />
-                Nueva Gráfica
-            </li>
-            <li onClick={() => setState('automate')}>
-                <IconAddAutomate />
-                Nueva Automatización
-            </li>
-            <li onClick={() => setState('app')}>
-                <IconAddApp />
-                Nueva App
-            </li>
+            {createItems.map((item) => {
+                const IconComponent = item.icon;
+                return (
+                    <li 
+                        key={item.id}
+                        onClick={() => handleCreateItem(item)}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        <IconComponent />
+                        {item.label}
+                    </li>
+                );
+            })}
         </ul>
-    )
-}
+    );
+};
 
 
 const ChatMenuAgent = ({ setState }) => {
+ const navigate = useNavigate();
+ const { agentId, chatId } = useParams();
+ const dispatch = useDispatch();
+ const { selectedAgent } = useSelector((state) => state.chat);
+ const [localSelectedAgent, setLocalSelectedAgent] = useState(selectedAgent);
+
+ // Función para manejar el cambio de configuración del agente
+ const handleAgentConfigChange = async (field, value) => {
+   if (!localSelectedAgent || !agentId) return;
+   
+   const updatedAgentData = {
+     ...localSelectedAgent,
+     [field]: value
+   };
+   setLocalSelectedAgent(updatedAgentData);
+   try {
+     const result = await dispatch(updateAgent({ agentId: agentId, agentData: updatedAgentData }));
+     
+     console.log('result',result)
+     if(result.payload.success){
+        
+     }
+ 
+   } catch (error) {
+     console.error('Error updating agent:', error);
+   }
+ };
+
+ // Función para manejar el toggle de los switches
+ const handleToggle = (field) => {
+   const currentValue = localSelectedAgent?.[field] || false;
+   handleAgentConfigChange(field, !currentValue);
+ };
+
     return (
         <ul className={`${styles.menu} ${styles.agent}`}>
 
@@ -181,42 +293,62 @@ const ChatMenuAgent = ({ setState }) => {
                     <IconOrchestrator />
                 </div>
                 Orquestador
-                <label className={styles.switch}>
-                    <input type="checkbox" />
+                <label className={styles.switch} onClick={() => handleToggle('orchestrator')}>
+                    <input 
+                        type="checkbox" 
+                        checked={localSelectedAgent?.orchestrator || false}
+                        onChange={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                    />
                     <span className={styles.slider}></span>
                 </label>
             </li>
-            <li>
+            <li >
                 <div className={styles.icon}>
                     <IconImage />
                 </div>
                 Generacion de imagenes
-                <label className={styles.switch}>
-                    <input type="checkbox" />
+                <label className={styles.switch} onClick={() => handleToggle('imageGeneration')}>
+                    <input 
+                        type="checkbox" 
+                        checked={localSelectedAgent?.imageGeneration || false}
+                        onChange={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                    />
                     <span className={styles.slider}></span>
                 </label>
             </li>
-            <li>
+            <li >
                 <div className={styles.icon}>
                     <IconWeb />
                 </div>
                 Navegacion Web
-                <label className={styles.switch}>
-                    <input type="checkbox" />
+                <label className={styles.switch} onClick={() => handleToggle('webNavigation')}>
+                    <input 
+                        type="checkbox" 
+                        checked={localSelectedAgent?.webNavigation || false}
+                        onChange={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                    />
                     <span className={styles.slider}></span>
                 </label>
             </li>
-            <li>
+            <li >
                 <div className={styles.icon}>
                     <IconBluetooth />
                 </div>
                 Conexión Bluetooth
-                <label className={styles.switch}>
-                    <input type="checkbox" />
+                <label className={styles.switch} onClick={() => handleToggle('bluetoothConnection')}>
+                    <input 
+                        type="checkbox" 
+                        checked={localSelectedAgent?.bluetoothConnection || false}
+                        onChange={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                    />
                     <span className={styles.slider}></span>
                 </label>
             </li>
-            <li>
+            <li onClick={() => navigate(`/admin/bot/${agentId}`)}>
                 <div className={styles.icon}>
                     <IconEditAgent />
                 </div>
@@ -228,70 +360,178 @@ const ChatMenuAgent = ({ setState }) => {
 
 
 const ChatMenuContact = ({ setState }) => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const { agentId, chatId } = useParams();
+    const navigate = useNavigate();
+    // Datos de ejemplo para contactos (en un proyecto real vendrían de una API o estado global)
+    const [contacts] = useState([
+        {
+            id: 1,
+            name: 'Juan Pérez',
+            email: 'juan.perez@email.com',
+            address: 'Calle Mayor 123, Madrid, 28001, España',
+            phone: '+34 600 123 456'
+        },
+        {
+            id: 2,
+            name: 'María García',
+            email: 'maria.garcia@email.com',
+            address: 'Avenida de la Paz 45, Barcelona, 08001, España',
+            phone: '+34 600 789 012'
+        },
+        {
+            id: 3,
+            name: 'Carlos López',
+            email: 'carlos.lopez@email.com',
+            address: 'Plaza España 78, Sevilla, 41001, España',
+            phone: '+34 600 345 678'
+        }
+    ]);
+
+    // Filtrar contactos basado en el término de búsqueda
+    const filteredContacts = contacts.filter(contact => 
+        contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact.phone.includes(searchTerm)
+    );
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar contactos..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredContacts.length}
                 </div>
                 <ul>
-                    <li>
-                        <div className={styles.image}>
-                            <ImageDefault />
-                        </div>
-                        <div className={styles.info}>
-                            <b>
-                                Nombre de la Cuenta
-                            </b>
-                            <span>
-                                Email adress, Dirección, Población, Provincia, Código Postal, País
-                            </span>
-                        </div>
-                    </li>
+                    {filteredContacts.map(contact => (
+                        <li key={contact.id}>
+                            <div className={styles.image}>
+                                <ImageDefault />
+                            </div>
+                            <div className={styles.info}>
+                                <b>{contact.name}</b>
+                                <span>{contact.email}, {contact.address}</span>
+                            </div>
+                        </li>
+                    ))}
+                    {filteredContacts.length === 0 && searchTerm && (
+                        <li className={styles.noResults}>
+                            <span>No se encontraron contactos</span>
+                        </li>
+                    )}
                 </ul>
-                <button>
+                <button onClick={() => {
+                    navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                        state: {
+                            rowId: 'crea un nuevo contacto',
+                            useDefaultAgent: false
+                        },
+                    });
+                }}>
                     <IconAddContact />
                     Nuevo Contacto
                 </button>
             </div>
         </div>
-
     )
 }
 
 
 const ChatMenuAsset = ({ setState }) => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const { agentId, chatId } = useParams();
+    const navigate = useNavigate();
+    // Datos de ejemplo para activos
+    const [assets] = useState([
+        {
+            id: 1,
+            name: 'Laptop Dell XPS 13',
+            description: 'Portátil de alta gama para desarrollo',
+            category: 'Hardware',
+            status: 'Activo'
+        },
+        {
+            id: 2,
+            name: 'Monitor Samsung 27"',
+            description: 'Monitor 4K para diseño gráfico',
+            category: 'Hardware',
+            status: 'Activo'
+        },
+        {
+            id: 3,
+            name: 'Licencia Adobe Creative Suite',
+            description: 'Suite completa de diseño',
+            category: 'Software',
+            status: 'Activo'
+        },
+        {
+            id: 4,
+            name: 'Mesa de trabajo ergonómica',
+            description: 'Mesa ajustable para oficina',
+            category: 'Mobiliario',
+            status: 'Activo'
+        }
+    ]);
+
+    // Filtrar activos basado en el término de búsqueda
+    const filteredAssets = assets.filter(asset => 
+        asset.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        asset.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        asset.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        asset.status.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar activos..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredAssets.length}
                 </div>
             </div>
             <ul>
-                <li>
-                    <div className={styles.image}>
-                        <ImageDefault />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Activo
-                        </b>
-                        <span>
-                            Descripción
-                        </span>
-                    </div>
-                </li>
+                {filteredAssets.map(asset => (
+                    <li key={asset.id}>
+                        <div className={styles.image}>
+                            <ImageDefault />
+                        </div>
+                        <div className={styles.info}>
+                            <b>{asset.name}</b>
+                            <span>{asset.description} - {asset.category}</span>
+                        </div>
+                    </li>
+                ))}
+                {filteredAssets.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron activos</span>
+                    </li>
+                )}
             </ul>
-            <button>
+            <button onClick={() => {
+                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                    state: {
+                        rowId: 'crea un nuevo activo',
+                        useDefaultAgent: false
+                    },
+                });
+            }}>
                 <IconAddAsset />
                 Nuevo Activo
             </button>
@@ -304,184 +544,317 @@ const ChatMenuAsset = ({ setState }) => {
 
 
 const ChatMenuTable = ({ setState }) => {
+    const { mainTables, currentVariables } = useVariableTablesSelector();
+    const {selectedAgent} = useSelector((state) => state.chat);
+    const {agentId,chatId} = useParams();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [searchTerm, setSearchTerm] = useState('');
+    console.log('mainTables desde el chat', mainTables);
+    const typeIcons = {
+        contacts: <ContactIconColor />,
+        docs: <DocIconColor />,
+        assets: <AssetIconColor />,
+        blank: <TableIconColor />,
+    };
+
+    // Filtrar tablas basado en el término de búsqueda
+    const filteredTables = mainTables.filter(table => 
+        table.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        table.type.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar tablas..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredTables.length}
                 </div>
             </div>
             <ul>
-                <li>
-                    <div className={styles.image}>
-                        <ImageDefault />
+                {filteredTables.map((table) => (
+                <li key={table._id || table.id} onClick={() => {
+                    navigate(`/admin/chat/${selectedAgent._id}/${chatId || uuidv4()}`, {
+                        state: {
+                            rowId: 'dame informacion de esta tabla: ' + table.name,
+                            useDefaultAgent: false
+                        },
+                      });
+                }}>
+                    <div className={styles.image} style={{ color: table.color }}>
+                        {typeIcons[table.type]}
                     </div>
                     <div className={styles.info}>
                         <b>
-                            TableName
+                            {table.name}
                         </b>
                         <span>
                             Privada
                         </span>
                     </div>
                 </li>
+                ))}
+                {filteredTables.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron tablas</span>
+                    </li>
+                )}
             </ul>
-            <button>
+            <button onClick={() => {
+                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                    state: {
+                        rowId: 'crea una nueva tabla',
+                        useDefaultAgent: false
+                    },
+                });
+            }}>
                 <IconAddTable />
                 Nueva Tabla
             </button>
         </div>
-
     )
 }
 
 
 const ChatMenuGraph = ({ setState }) => {
+    const { agentId, chatId } = useParams();
+    const navigate = useNavigate();
+    const { selectedAgent } = useSelector(state => state.chat);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    // Datos de gráficos optimizados
+    const graphTypes = [
+        {
+            id: 'circular',
+            name: 'Gráfico Circular',
+            description: 'Visualización de datos en formato circular',
+            icon: IconGraphCircle,
+            prompt: 'crea un gráfico circular con los siguientes datos'
+        },
+        {
+            id: 'area',
+            name: 'Gráfico de Área',
+            description: 'Visualización de tendencias en área',
+            icon: IconGraphArea,
+            prompt: 'crea un gráfico de área con los siguientes datos'
+        },
+        {
+            id: 'radar',
+            name: 'Gráfico de Radar',
+            description: 'Visualización multidimensional en radar',
+            icon: IconGraphRadar,
+            prompt: 'crea un gráfico de radar con los siguientes datos'
+        },
+        {
+            id: 'lineal',
+            name: 'Gráfico Lineal',
+            description: 'Visualización de tendencias lineales',
+            icon: IconGraphLineal,
+            prompt: 'crea un gráfico lineal con los siguientes datos'
+        },
+        {
+            id: 'dispersion',
+            name: 'Gráfico de Dispersión',
+            description: 'Visualización de correlaciones',
+            icon: IconGraphDispersion,
+            prompt: 'crea un gráfico de dispersión con los siguientes datos'
+        },
+        {
+            id: 'dona',
+            name: 'Gráfico de Dona',
+            description: 'Visualización circular con centro vacío',
+            icon: IconGraphDona,
+            prompt: 'crea un gráfico de dona con los siguientes datos'
+        }
+    ];
+
+    // Filtrar gráficos basado en el término de búsqueda
+    const filteredGraphs = graphTypes.filter(graph => 
+        graph.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        graph.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const handleGraphClick = (graphType) => {
+        if (selectedAgent && agentId) {
+            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                state: {
+                    rowId: graphType.prompt,
+                    useDefaultAgent: false,
+                    graphType: graphType.id
+                },
+            });
+        }
+    };
+
+    const handleNewGraph = () => {
+        if (selectedAgent && agentId) {
+            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                state: {
+                    rowId: 'ayúdame a crear un nuevo gráfico personalizado',
+                    useDefaultAgent: false,
+                    action: 'createGraph'
+                },
+            });
+        }
+    };
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar gráficos..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredGraphs.length}
                 </div>
             </div>
-            < ul >
-                <li>
-                    <div className={styles.image}>
-                        <IconGraphCircle />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Gráfico
-                        </b>
-                        <span>
-                            Gráfico Circular
-                        </span>
-                    </div>
-                </li>
-                <li>
-                    <div className={styles.image}>
-                        <IconGraphArea />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Gráfico
-                        </b>
-                        <span>
-                            Gráfico de Área
-                        </span>
-                    </div>
-                </li>
-                <li>
-                    <div className={styles.image}>
-                        <IconGraphRadar />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Gráfico
-                        </b>
-                        <span>
-                            Gráfico de Radar
-                        </span>
-                    </div>
-                </li>
-                <li>
-                    <div className={styles.image}>
-                        <IconGraphLineal />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Gráfico
-                        </b>
-                        <span>
-                            Gráfico Lineal
-                        </span>
-                    </div>
-                </li>
-                <li>
-                    <div className={styles.image}>
-                        <IconGraphDona />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Gráfico
-                        </b>
-                        <span>
-                            Gráfico de Dispersión
-                        </span>
-                    </div>
-                </li>
-                <li>
-                    <div className={styles.image}>
-                        <IconGraphRadar />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre del Gráfico
-                        </b>
-                        <span>
-                            Gráfico de Dona
-                        </span>
-                    </div>
-                </li>
-            </ul >
-            <button>
+            <ul className={styles.listGraph}>
+                {filteredGraphs.map((graph) => {
+                    const IconComponent = graph.icon;
+                    return (
+                        <li 
+                            key={graph.id}
+                            onClick={() => handleGraphClick(graph)}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            <div className={styles.image}>
+                                <IconComponent />
+                            </div>
+                            <div className={styles.info}>
+                                <b>{graph.name}</b>
+                                <span>{graph.description}</span>
+                            </div>
+                        </li>
+                    );
+                })}
+                {filteredGraphs.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron gráficos</span>
+                    </li>
+                )}
+            </ul>
+            <button onClick={handleNewGraph}>
                 <IconAddGraph />
                 Nueva Gráfica
             </button>
         </div>
-    )
-}
+    );
+};
 
 
 
 
 
 const ChatMenuDocument = ({ setState }) => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const { agentId, chatId } = useParams();
+    const navigate = useNavigate();
+    // Datos de ejemplo para documentos
+    const [documents] = useState([
+        {
+            id: 1,
+            name: 'Manual de Usuario',
+            location: '/documentos/manual',
+            pages: 25,
+            lastModified: 'Hace 1 hora',
+            type: 'PDF'
+        },
+        {
+            id: 2,
+            name: 'Especificaciones Técnicas',
+            location: '/docs/especificaciones',
+            pages: 12,
+            lastModified: 'Hace 3 horas',
+            type: 'DOCX'
+        },
+        {
+            id: 3,
+            name: 'Contrato de Servicio',
+            location: '/contratos/servicio',
+            pages: 8,
+            lastModified: 'Ayer',
+            type: 'PDF'
+        },
+        {
+            id: 4,
+            name: 'Presentación Proyecto',
+            location: '/presentaciones/proyecto',
+            pages: 15,
+            lastModified: 'Hace 2 días',
+            type: 'PPTX'
+        }
+    ]);
+
+    // Filtrar documentos basado en el término de búsqueda
+    const filteredDocuments = documents.filter(doc => 
+        doc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        doc.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        doc.type.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar documentos..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredDocuments.length}
                 </div>
             </div>
             <ul>
-                <li>
-                    <div className={styles.image}>
-                        <ImageDefault />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre de la automatización
-                        </b>
-                        <div>
-                            <label>
-                                /ubicacion
-                            </label>
-                            <span>
-                                15 páginas
-                            </span>
-                            <span>
-                                Hace 2 horas
-                            </span>
+                {filteredDocuments.map(doc => (
+                    <li key={doc.id}>
+                        <div className={styles.image}>
+                            <ImageDefault />
                         </div>
-                    </div>
-                </li>
+                        <div className={styles.info}>
+                            <b>{doc.name}</b>
+                            <div>
+                                <label>{doc.location}</label>
+                                <span>{doc.pages} páginas</span>
+                                <span>{doc.lastModified}</span>
+                            </div>
+                        </div>
+                    </li>
+                ))}
+                {filteredDocuments.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron documentos</span>
+                    </li>
+                )}
             </ul>
-            <button>
-                <IconAddAutomate />
-                Nueva Automatización
+            <button onClick={() => {
+                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                    state: {
+                        rowId: 'crea un nuevo documento',
+                        useDefaultAgent: false
+                    },
+                });
+            }}>
+                <IconAddDoc />
+                Nuevo Documento
             </button>
         </div>
     )
@@ -489,33 +862,114 @@ const ChatMenuDocument = ({ setState }) => {
 
 
 const ChatMenuAutomate = ({ setState }) => {
+    const { userAutomations } = useSelector((state) => state.automate);
+    const data = AutomateDataComponent();
+    const { selectedAgent } = useSelector((state) => state.chat);
+    const { agentId, chatId } = useParams();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [searchTerm, setSearchTerm] = useState('');
+    
+    const filteredData = useMemo(() => {
+      if (!userAutomations || userAutomations.length === 0) {
+        return [];
+      }
+  
+      let result = [...userAutomations];
+      
+      // Filtrar solo los elementos que tienen role "workflow"
+      result = result.filter(item => item.role === "workflow");
+  
+      return result;
+    }, [userAutomations]);
+
+    // Filtrar automatizaciones basado en el término de búsqueda
+    const filteredAutomations = useMemo(() => {
+        if (!filteredData || filteredData.length === 0) {
+            return [];
+        }
+
+        return filteredData.filter(card => {
+            const filteredAutomation = data.find(
+                (automation) => automation?.type === card?.type
+            );
+            const name = card.inputValue || filteredAutomation?.automateName || 'Sin nombre';
+            const description = filteredAutomation?.description || 'Descripción';
+            
+            return name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                   description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                   card.type.toLowerCase().includes(searchTerm.toLowerCase());
+        });
+    }, [filteredData, searchTerm, data]);
+
+    console.log('userAutomations',userAutomations)
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar automatizaciones..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredAutomations.length}
                 </div>
             </div>
             <ul>
-                <li>
-                    <div className={styles.image}>
-                        <ImageDefault />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre de la automatización
-                        </b>
-                        <span>
-                            Descripción
-                        </span>
-                    </div>
-                </li>
+                {filteredAutomations.map((card, i) => {
+                    const filteredAutomation = data.find(
+                        (automation) => automation?.type === card?.type
+                    );
+                    return (
+                        <li key={card._id || i} onClick={() => {
+                            navigate(`/admin/chat/${selectedAgent._id}/${chatId || uuidv4()}`, {
+                                state: {
+                                    rowId: 'dame informacion de esta automatizacion: ' + card.inputValue,
+                                    useDefaultAgent: false
+                                },
+                            });
+                        }}>
+                            <div className={styles.image}>
+                                <img
+                                    src={filteredAutomation?.image}
+                                    alt="automation icon"
+                                    style={{ 
+                                        width: "34px", 
+                                        height: "34px", 
+                                        borderRadius: "100%",
+                                        border: "1px solid var(--f0-border)"
+                                    }}
+                                />
+                            </div>
+                            <div className={styles.info}>
+                                <b>
+                                    {card.inputValue || filteredAutomation?.automateName || 'Sin nombre'}
+                                </b>
+                                <span>
+                                    {filteredAutomation?.description || 'Descripción'}
+                                </span>
+                            </div>
+                        </li>
+                    );
+                })}
+                {filteredAutomations.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron automatizaciones</span>
+                    </li>
+                )}
             </ul>
-            <button>
+            <button onClick={() => {
+                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                    state: {
+                        rowId: 'crea una nueva automatizacion',
+                        useDefaultAgent: false
+                    },
+                });
+            }}>
                 <IconAddAutomate />
                 Nueva Automatización
             </button>
@@ -529,40 +983,88 @@ const ChatMenuAutomate = ({ setState }) => {
 
 
 const ChatMenuApp = ({ setState }) => {
+    const [searchTerm, setSearchTerm] = useState('');
+    
+    // Datos de ejemplo para apps
+    const [apps] = useState([
+        {
+            id: 1,
+            name: 'Gestor de Tareas',
+            category: 'Productividad',
+            pages: 15,
+            lastModified: 'Hace 2 horas',
+            description: 'Aplicación para gestionar tareas y proyectos'
+        },
+        {
+            id: 2,
+            name: 'Calculadora Financiera',
+            category: 'Finanzas',
+            pages: 8,
+            lastModified: 'Ayer',
+            description: 'Herramienta para cálculos financieros'
+        },
+        {
+            id: 3,
+            name: 'Editor de Imágenes',
+            category: 'Diseño',
+            pages: 22,
+            lastModified: 'Hace 3 días',
+            description: 'Editor básico de imágenes y fotos'
+        },
+        {
+            id: 4,
+            name: 'Cliente de Email',
+            category: 'Comunicación',
+            pages: 12,
+            lastModified: 'Hace 1 semana',
+            description: 'Cliente de correo electrónico integrado'
+        }
+    ]);
+
+    // Filtrar apps basado en el término de búsqueda
+    const filteredApps = apps.filter(app => 
+        app.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar apps..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredApps.length}
                 </div>
             </div>
             <ul>
-                <li>
-                    <div className={styles.image}>
-                        <ImageDefault />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre de la app
-                        </b>
-                        <div>
-                            <label>
-                                Categoría
-                            </label>
-                            <span>
-                                15 páginas
-                            </span>
-                            ·
-                            <span>
-                                Hace 2 horas
-                            </span>
+                {filteredApps.map(app => (
+                    <li key={app.id}>
+                        <div className={styles.image}>
+                            <ImageDefault />
                         </div>
-                    </div>
-                </li>
+                        <div className={styles.info}>
+                            <b>{app.name}</b>
+                            <div>
+                                <label>{app.category}</label>
+                                <span>{app.pages} páginas</span>
+                                <span>{app.lastModified}</span>
+                            </div>
+                        </div>
+                    </li>
+                ))}
+                {filteredApps.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron apps</span>
+                    </li>
+                )}
             </ul>
             <button>
                 <IconAddApp />
@@ -576,37 +1078,92 @@ const ChatMenuApp = ({ setState }) => {
 
 
 const ChatMenuScrap = ({ setState }) => {
+    const [searchTerm, setSearchTerm] = useState('');
+    
+    // Datos de ejemplo para scraping
+    const [scrapingJobs] = useState([
+        {
+            id: 1,
+            name: 'Noticias El Periódico',
+            website: 'elperiodico.es',
+            lastRun: 'Hace 2 horas',
+            status: 'Activo',
+            description: 'Extracción de noticias principales'
+        },
+        {
+            id: 2,
+            name: 'Productos Amazon',
+            website: 'amazon.es',
+            lastRun: 'Ayer',
+            status: 'Pausado',
+            description: 'Monitoreo de precios de productos'
+        },
+        {
+            id: 3,
+            name: 'Ofertas de Trabajo',
+            website: 'infojobs.net',
+            lastRun: 'Hace 3 días',
+            status: 'Activo',
+            description: 'Extracción de ofertas laborales'
+        },
+        {
+            id: 4,
+            name: 'Precios de Viviendas',
+            website: 'idealista.com',
+            lastRun: 'Hace 1 semana',
+            status: 'Error',
+            description: 'Monitoreo de precios inmobiliarios'
+        }
+    ]);
+
+    // Filtrar trabajos de scraping basado en el término de búsqueda
+    const filteredScrapingJobs = scrapingJobs.filter(job => 
+        job.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.website.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.status.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div className={styles.list}>
             <div className={styles.search}>
                 <div className={styles.icon}>
                     <IconSearch />
                 </div>
-                <input type="text" placeholder="Buscar..." />
+                <input 
+                    type="text" 
+                    placeholder="Buscar scraping..." 
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
                 <div className={styles.label}>
-                    /
+                    {filteredScrapingJobs.length}
                 </div>
             </div>
-            < ul >
-                <li>
-                    <div className={styles.image}>
-                        <ImageDefault />
-                    </div>
-                    <div className={styles.info}>
-                        <b>
-                            Nombre de la automatización
-                        </b>
-                        <div>
-                            <label>
-                                elperiodico.es
-                            </label>
-                            <span>
-                                Hace 2 horas
-                            </span>
+            <ul>
+                {filteredScrapingJobs.map(job => (
+                    <li key={job.id}>
+                        <div className={styles.image}>
+                            <ImageDefault />
                         </div>
-                    </div>
-                </li>
-            </ul >
+                        <div className={styles.info}>
+                            <b>{job.name}</b>
+                            <div>
+                                <label>{job.website}</label>
+                                <span>{job.lastRun}</span>
+                                <span className={styles[`status-${job.status.toLowerCase()}`]}>
+                                    {job.status}
+                                </span>
+                            </div>
+                        </div>
+                    </li>
+                ))}
+                {filteredScrapingJobs.length === 0 && searchTerm && (
+                    <li className={styles.noResults}>
+                        <span>No se encontraron trabajos de scraping</span>
+                    </li>
+                )}
+            </ul>
             <button>
                 <IconAddDoc />
                 Nuevo Documento

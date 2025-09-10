@@ -20,6 +20,7 @@ const OptionContent = React.memo(({
   customContent,
   position = { top: 0, left: 0 }, 
   onOperatorSelect 
+
 }) => {
   const { t } = useTranslation();
   const [searchOption, setSearchOption] = useState("");

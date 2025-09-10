@@ -1421,15 +1421,35 @@ const updateAgentController = async (req, res) => {
       });
     }
     const previousAgentName = existingAgent.name;
+    
+    // Quitar _rev de updatedFields para evitar conflictos
+    const { _rev, ...fieldsWithoutRev } = updatedFields;
+    
+    // Crear updatedAgent para la base privada
     const updatedAgent = {
       ...existingAgent,
-      ...updatedFields, 
+      ...fieldsWithoutRev, 
       updatedAt: new Date().toISOString(),
     };
 
-
+    // Actualizar la base privada
     const result = await dbAgent.insert(updatedAgent);
-    const resultPublic = await dbPlubicAgent.insert(updatedAgent);
+    
+    // Solo actualizar la base pública si el agente ya existe en ella
+    let resultPublic = null;
+    try {
+      const existingPublicAgent = await dbPlubicAgent.get(agentId);
+      // Si existe, actualizarlo
+      const updatedPublicAgent = {
+        ...existingPublicAgent,
+        ...fieldsWithoutRev,
+        updatedAt: new Date().toISOString(),
+      };
+      resultPublic = await dbPlubicAgent.insert(updatedPublicAgent);
+    } catch (publicError) {
+      // Si no existe en la base pública, no hacer nada
+      console.log('Agente no encontrado en base pública, no se actualizará');
+    }
     if (updatedFields.image && updatedFields.image.startsWith("data:image")) {
       const matches = updatedFields.image.match(/^data:(.+);base64,(.+)$/);
       if (matches) {
@@ -1445,13 +1465,17 @@ const updateAgentController = async (req, res) => {
             contentType,
             { rev: result.rev }
           );
-          await dbPlubicAgent.attachment.insert(
-            result.id,
-            "profile.jpg",
-            buffer,
-            contentType,
-            { rev: result.rev }
-          );
+          
+          // Solo insertar attachment en base pública si el agente existe allí
+          if (resultPublic) {
+            await dbPlubicAgent.attachment.insert(
+              resultPublic.id,
+              "profile.jpg",
+              buffer,
+              contentType,
+              { rev: resultPublic.rev }
+            );
+          }
         } catch (err) {
           console.error("Error al guardar la imagen como adjunto:", err);
         }

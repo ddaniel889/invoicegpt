@@ -4990,15 +4990,20 @@ const ChatView = ({ typeChat = 'chat' }) => {
   }, [location?.state?.initialMessage, selectedAgent?._id]);
 
   useEffect(() => {
-
+console.log('se hace esto')
     if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
       processedTranscriptRef.current = true;
 
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
-
+console.log('location.state', location.state)
       let text = ''
-      if (location.state.rowId) {
-        text = `${defaultAgents?.[location.state.rowId]?.prompt[Math.floor(Math.random() * 5)]} \n${defaultAgents?.[location.state.rowId]?.overview}`
+      if(location.state.rowId) {
+        if(!location.state.useDefaultAgent) {
+          text = location.state.rowId
+        } else {
+          text = `${defaultAgents?.[location.state.rowId]?.prompt[Math.floor(Math.random() * 5)]} \n${defaultAgents?.[location.state.rowId]?.overview}`
+        }
+        console.log('text', text)
       }
       console.log('🎤 Ejecutando handleSendMessage con:', {
         text: text,
@@ -5016,6 +5021,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
       });
 
       window.history.replaceState({}, document.title, location.pathname);
+      processedTranscriptRef.current = false;
     } else {
 
     }
