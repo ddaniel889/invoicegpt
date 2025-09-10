@@ -1,4 +1,4 @@
-export const xmlAgent = {
+const xmlAgent = {
   "overview": "Procesamiento de XML para facturas (Facturae/UBL/PEPPOL), validación XSD, firma y transformación XSLT.",
   "requirements": [
     "Esquemas XSD de los formatos objetivo (Facturae, UBL)",
@@ -14,6 +14,10 @@ export const xmlAgent = {
     "¿Cómo extraigo metadatos clave de un XML de factura?",
     "Necesito verificar integridad y detectar discrepancias"
   ]
+}
+
+module.exports = {
+  xmlAgent
 }
 
 

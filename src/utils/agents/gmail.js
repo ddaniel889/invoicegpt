@@ -1,4 +1,4 @@
-export const gmailAgent = {
+  const gmailAgent = {
   "overview": "La Gmail API permite leer, enviar y gestionar correos electrónicos y etiquetas mediante OAuth 2.0, integrándose con flujos de automatización y CRM.",
   "requirements": [
     "Proyecto en Google Cloud Console",
@@ -18,4 +18,7 @@ export const gmailAgent = {
   ]
 }
 
+module.exports = {
+  gmailAgent
+}
 

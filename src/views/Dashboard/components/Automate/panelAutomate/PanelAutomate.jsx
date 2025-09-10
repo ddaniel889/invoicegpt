@@ -15,15 +15,6 @@ import Button from "../../Button/Button";
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
 
-import {
-  driveFiles,
-  getAutomatesByIds,
-  oneDriveFiles,
-  outlookEmails,
-  telematelFiles,
-  tryConnectionAutomate,
-  whatsappFiles,
-} from "../../../../../actions/automate";
 
 import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
 import { ReactComponent as IconWorflow } from "../../../assets/icon-workflow.svg";
@@ -35,7 +26,19 @@ import { createAgent } from "../../../../../actions/chat";
 import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
 
 import { AutomateDataComponent } from "../utils/automatesJson";
+
 import { setIsEditingAutomation } from "../../../../../slices/userSlices";
+
+import {
+  driveFiles,
+  getAutomatesByIds,
+  oneDriveFiles,
+  outlookEmails,
+  telematelFiles,
+  tryConnectionAutomate,
+  whatsappFiles,
+} from "../../../../../actions/automate";
+
 
 const PanelAutomate = ({
   type,

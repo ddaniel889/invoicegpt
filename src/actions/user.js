@@ -1,5 +1,7 @@
 import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { apiUrl } from "../apiBackend";
+
 
 
 export const getBackup = createAsyncThunk(
@@ -715,7 +717,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 export const logout = async (_) => {
   try {
 
-    if (apiUrl === 'https://facturagpt.com') {
+    if (apiUrl === 'https://facturagpt.com1') {
       localStorage.removeItem("user");
       localStorage.removeItem("lastPath");
       localStorage.removeItem("token");

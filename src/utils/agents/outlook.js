@@ -1,4 +1,4 @@
-export const outlookAgent = {
+const outlookAgent = {
   "overview": "Microsoft Graph permite acceder a Outlook para leer/enviar correos, gestionar buzones y suscribirse a notificaciones con OAuth 2.0.",
   "requirements": [
     "Aplicación registrada en Azure AD (App Registration)",
@@ -17,5 +17,10 @@ export const outlookAgent = {
     "¿Cómo configuro webhooks de notificación para nuevos correos?"
   ]
 }
+
+module.exports = {
+  outlookAgent
+}
+
 
 
