@@ -25,6 +25,7 @@ const {
   meetApp,
   meetExitAgent,
   meetAudio,
+  meetWorkflow,
   meetAutomate,
   meetDoc,
   meetGraph,
@@ -64,7 +65,8 @@ const meetGPT = async ({
   replyId,
   isRAG,
   isHelper,
-  type
+  type,
+  automateSelected
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -272,8 +274,23 @@ const meetGPT = async ({
       }
 
 
-      if(true) {
+      console.log('🎤 type', type, automateSelected)
+      if(type == 'automate' && automateSelected) {
         console.log('🎤 gpt-meet', prompt)
+
+        await meetWorkflow({
+          res,
+          text: prompt,
+          type: 'workflow',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+            token: token,
+            automateSelected: automateSelected
+          }
+        })
+        return false
       } else if (!replyId && typeof prompt !== 'object') {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {

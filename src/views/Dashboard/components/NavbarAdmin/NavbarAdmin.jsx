@@ -1,9 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import styles from "./NavbarAdmin.module.css";
+
+import { v4 as uuidv4 } from 'uuid';
+
+import IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { ReactComponent as Star } from "../../assets/starPlus.svg";
-import styles from "./NavbarAdmin.module.css";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
@@ -17,7 +22,6 @@ import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
 import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
 import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
-import IconWorkspace from "../../assets/icon-workspace.svg";
 
 import { menuOptions } from "./menuOptions.js";
 import { MdLightMode } from "react-icons/md";
@@ -46,38 +50,48 @@ import SeeHistory from "../SeeHistory/SeeHistory";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
-
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import VariableModal from "../VariableModal/VariableModal";
-
 import NavbarNews from "./NavbarNews";
-
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
-
 import AudioWaves from "../AudioWaves/AudioWaves";
-
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti";
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import MessageDoc from "../MessageDoc/MessageDoc";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
-import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer.jsx";
-import NewTable from "../NewTable/NewTable.jsx";
-import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
-import NewDocument from "../NewDocument/NewDocument.jsx";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer";
+import NewTable from "../NewTable/NewTable";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
+import NewDocument from "../NewDocument/NewDocument";
 
-import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction, getUserInfoInWorkspaceAction } from "../../../../actions/workspaces.js";
+import { 
+  createWorkspacesAction, 
+  getSelectedWorkspace, 
+  getWorkspacesByIdAction, 
+  updateWorkspaceAction, 
+  getUserInfoInWorkspaceAction 
+} from "../../../../actions/workspaces.js";
+
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { setBillingStatus, setFatherNewBill, setGlobalSearch, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+import { 
+  setBillingStatus, 
+  setFatherNewBill, 
+  setGlobalSearch, 
+  setRoleAutomateSlice, 
+  setSelectedAutomationDataSlice, 
+  setShowModal, 
+  setTypeContentAutomateSlice 
+} from "../../../../slices/userSlices";
 
 import {
   createVariable,
@@ -109,6 +123,9 @@ import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js"
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
+import {
+  setConfigurationData
+} from "../../../../slices/automateSlices.js";
 
 
 
@@ -630,7 +647,8 @@ useEffect(() => {
 }, [])
 
   const openModalAutomate = () => {
-    navigate('/admin/workflow')
+    const uuid = uuidv4();
+    navigate(`/admin/workflow?automation=${uuid}`)
     dispatch(setShowModal('automate'))
     handleShowContentAutomate("workflow", {
       labels: [
@@ -669,6 +687,7 @@ useEffect(() => {
     setTypeContentAutomate("");
     setIsModalAutomate(false);
   };
+
   const [configuration, setConfiguration] = useState({
     type: "Gmail",
     folderLocation: "/Inicio/",
@@ -752,7 +771,12 @@ useEffect(() => {
       type: typeContentAutomate,
     }));
 
-
+    console.log('setConfigurationData', configuration, typeContentAutomate)
+    dispatch(setConfigurationData({
+      // ...prev,
+      ...configuration,
+      type: typeContentAutomate,
+    }))
   }, [typeContentAutomate])
 
  

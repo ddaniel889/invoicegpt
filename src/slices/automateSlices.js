@@ -103,18 +103,19 @@ const automationsSlices = createSlice({
       state.selectedEmailConnection = action.payload;
     },
     setConfigurationData: (state, action) => {
-      function clearObject(obj) {
-        return Object.fromEntries(
-          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
-        );
-      }
-      const newConfigurationData = clearObject(action.payload);
-      delete newConfigurationData._rev;
-      delete newConfigurationData._id;
-      delete newConfigurationData.id;
-      delete newConfigurationData.userId;
-      delete newConfigurationData.email;
-      state.userAutomations = [newConfigurationData];
+      state.configurationData = action.payload;
+      // function clearObject(obj) {
+      //   return Object.fromEntries(
+      //     Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+      //   );
+      // }
+      // const newConfigurationData = clearObject(action.payload);
+      // delete newConfigurationData._rev;
+      // delete newConfigurationData._id;
+      // delete newConfigurationData.id;
+      // delete newConfigurationData.userId;
+      // delete newConfigurationData.email;
+      // state.userAutomations = [newConfigurationData];
     },
     setAutomateSelected: (state, action) => {
       const type = action?.payload?.type;

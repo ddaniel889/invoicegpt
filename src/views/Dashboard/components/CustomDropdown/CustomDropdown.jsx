@@ -813,7 +813,6 @@ const CustomDropdown = ({
                             </div>
 
 
-        </div> 
      
       : father == "columns" ? <div className={styles.columnOption}> 
       <div className={styles.columnOptionIcon}>

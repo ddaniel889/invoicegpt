@@ -26,6 +26,8 @@ const {
 updateTokensController,
 getTokensController,
   updateAccountController,
+  uploadHistorySearchNews,
+  getHistorySearchNews,
   generateAndSendOtpController,
   verifyOTPController,
   sendNewsletter,
@@ -135,10 +137,11 @@ userManagerRouter
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .post("/checkPinExists", authenticateToken, checkPinExists)
   .put("/updateAccount", authenticateToken, updateAccountController)
+  .post("/historySearchNews", authenticateToken, uploadHistorySearchNews)
+  .get("/fetchHistoryNews", authenticateToken, getHistorySearchNews)
   .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
   .put("/updateTokens", authenticateToken, updateTokensController)
     .post("/getTokens", authenticateToken, getTokensController)
-  
   
   .put("/finishTutorial", authenticateToken, setFinishTutorialTrueController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)

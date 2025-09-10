@@ -480,6 +480,7 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
 
+  console.log('🎤 user sendmenssage', user)
   try {
     const userPermissions = await checkUserPermissions(user);
     
@@ -514,29 +515,35 @@ const sendMessageController = async (req, res) => {
     docId,
     appId,
     scrapId,
+    automateSelected,
     // typeChat
   } = JSON.parse(req.body);
 
+  console.log('🎤 automateSelected', automateSelected)
+
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+  let agent = {}
 
-  const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
-
-  let agent = await dbAgent.find({
-    selector: {
-      _id: agentId,
-    },
-  });
-
-  if (agent.docs.length === 0 && !typeChat) {
-    return res.status(404).json({
-      success: false,
-      error: "Agent no encontrado",
+  if(type !== 'automate'){
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
+  
+    agent = await dbAgent.find({
+      selector: {
+        _id: agentId,
+      },
     });
+  
+    if (agent.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Agent no encontrado",
+      });
+    }
+  
+    agent = agent.docs[0];
   }
 
-  agent = agent.docs[0];
-
-  if(type !== 'fn'){
+  if(type !== 'fn' && type !== 'automate'){
     await sendTextData({
       res,
       text: text,
@@ -545,7 +552,7 @@ const sendMessageController = async (req, res) => {
         userId: id,
         agentId: agent?._id || agentId,
         selectedWorkspace,
-        typeChat,
+        // typeChat,
         chatId: chatId,
         ...(threadId && { threadId: threadId }),
         ...(isRAG && { isRAG: isRAG }),
@@ -776,7 +783,8 @@ const sendMessageController = async (req, res) => {
     isRAG: isRAG,
     isHelper: isHelper,
     // typeChat
-    type
+    type,
+    automateSelected
   });
 
 };
