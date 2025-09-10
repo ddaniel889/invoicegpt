@@ -42,6 +42,32 @@
     }
 }
 
+.noResults {
+    padding: 16px;
+    text-align: center;
+    color: var(--gray-500);
+    font-style: italic;
+    border: 1px dashed var(--gray-300);
+    border-radius: 8px;
+    margin: 8px 0;
+    background: var(--gray-50);
+}
+
+.status-activo {
+    color: var(--green-600);
+    font-weight: 600;
+}
+
+.status-pausado {
+    color: var(--yellow-600);
+    font-weight: 600;
+}
+
+.status-error {
+    color: var(--red-600);
+    font-weight: 600;
+}
+
 
 .menu {
     position: absolute;
@@ -87,6 +113,7 @@
         border-radius: 5px;
         font-size: 12px;
         cursor: pointer;
+        box-sizing: border-box;
 
         .icon {
             width: 20px;
@@ -95,11 +122,8 @@
             align-items: center;
             justify-content: center;
 
-            svg {
-                width: 16px;
-                height: 16px;
-            }
         }
+     
         .switch {
             position: relative;
             display: inline-block;
@@ -167,12 +191,21 @@
             margin-left: auto;
         }
     }
-
+li.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
     li:hover {
         background-color: #f0f0f0;
     }
 }
+.create{
 
+    svg {
+        color: #000;
+        fill: #000;
+    }
+}
 .list {
     display: flex;
     flex-direction: column;
@@ -190,7 +223,7 @@
         list-style: none;
         padding: 0;
         margin: 0;
-        min-height: 200px;
+        max-height: 200px;
 
         &::-webkit-scrollbar {
             display: none;
@@ -210,7 +243,7 @@
                 height: 30px;
                 border-radius: 5px;
                 overflow: hidden;
-                background-color: #f0f0f0;
+                /* background-color: #f0f0f0; */
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -283,6 +316,19 @@
             width: 20px;
             height: 20px;
             fill: #fff;
+        }
+    }
+}
+
+
+.listGraph{
+    .image{
+        background-color: #10A37F;
+        svg{
+            color: #fff;
+            fill: #fff;
+            height: 20px !important;
+            width: 20px !important;
         }
     }
 }

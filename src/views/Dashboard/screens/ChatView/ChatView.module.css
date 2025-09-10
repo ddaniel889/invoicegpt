@@ -389,7 +389,7 @@
     position: relative;
 
 
-    svg {
+   >   svg {
       fill: var(--_292d32-color);
       color: var(--_292d32-color);
     }
@@ -431,9 +431,10 @@
       font-weight: 500;
       background: transparent;
 
-      svg {
+      > svg {
         fill: var(--_67-color);
         color: var(--_67-color);
+
       }
 
       &:hover {

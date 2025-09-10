@@ -1,5 +1,5 @@
 import styles from './index.module.css'
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 import { getTables } from '../../../../../../../actions/user';
 import { useDispatch } from 'react-redux';
@@ -20,10 +20,34 @@ const ValueView = ({
     const [showBreadcrumbs, setShowBreadcrumbs] = useState(false);
     const [selectedTable, setSelectedTable] = useState(null);
     const [searchFilter, setSearchFilter] = useState('');
+    const hasSelectedVariableRef = useRef(false);
     
     useEffect(() => {
         dispatch(getTables());
     }, [dispatch]);
+
+    // Efecto para detectar cuando se cierra el componente
+    useEffect(() => {
+        return () => {
+            // Solo ejecutar si hay una tabla seleccionada y no se ha seleccionado una variable
+            if (selectedTable && !hasSelectedVariableRef.current) {
+                const tableData = {
+                    type: 'variable',
+                    tableName: selectedTable.name || selectedTable.title,
+                    table: selectedTable,
+                    icon: typeIcons[selectedTable.type],
+                    tableIcon: typeIcons[selectedTable.type],
+                    color: selectedTable.color,
+                };
+                console.log('creandola desde el useEffect')
+
+                if (onOperatorSelect) {
+                    onOperatorSelect('variable', tableData);
+                }
+            }
+        };
+    }, [selectedTable, onOperatorSelect]);
+
   
     
   const selectedTableIds = selectedTable?.tableId
@@ -72,6 +96,8 @@ const ValueView = ({
     };
 
     const handleVariableSelect = (variable, table) => {
+        hasSelectedVariableRef.current = true;
+        console.log('creandola desde el handleVariableSelect')
         const variableData = {
             type: 'variable',
             name: table.name || table.title,
