@@ -31,7 +31,6 @@
   color: var(--gray-500);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .defaultMessage {
     padding: 20px;

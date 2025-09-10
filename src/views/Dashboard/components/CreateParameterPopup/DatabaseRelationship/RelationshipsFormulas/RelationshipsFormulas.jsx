@@ -82,7 +82,6 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
     
     closeButtonOptions();
     
-    // Limpiar la bandera cuando se abre desde otros lugares (no desde operatorDisplay)
     window.isUpdatingOperator = false;
     openOptionContent(relationshipId);
     
@@ -268,7 +267,6 @@ const SortableRelationship = React.memo(({
   }, [showButtonsOptions, closeButtonsOptions]);
   
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
-    console.log('selectedValue', selectedValue)
     const isUpdatingOperator = window.isUpdatingOperator || false;
     const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
     console.log('isUpdatingOperator', isUpdatingOperator)
@@ -322,6 +320,7 @@ const SortableRelationship = React.memo(({
           setLocalData(updatedData);
           onDataChange(updatedData);
         }
+
       } else {
         // Solo crear rightOperatorData para operadores y acciones
         if (optionType === 'operator' || optionType === 'action') {
@@ -461,20 +460,18 @@ const SortableRelationship = React.memo(({
     }
   }, [id, isFirstLevel, onMoveRelationship]);
 
-  // Lógica para determinar el estado de los opencloseoperation
   const isFirstInLevel = isFirstSibling;
   const isLastInLevel = isLastSibling;
   const hasMultipleSiblings = totalSiblingsInLevel > 1;
   const hasChildren = localData.children && localData.children.length > 0;
   
-  // firstOpenCloseOperation: activo si es el primero del nivel Y no tiene children, disabled si no
   const firstOpenCloseOperationActive = isFirstInLevel ;
   
-  // secondOpenCloseOperation: activo si (hay 1 relationship en el nivel o si es el último) Y no tiene children
   const secondOpenCloseOperationActive = (totalSiblingsInLevel === 1 || isLastInLevel) && !hasChildren;
   
-  // thirdOpenCloseOperation: visible si hay más de 1 relationship en el nivel y si el último tiene children
+
   const thirdOpenCloseOperationVisible = hasMultipleSiblings && lastSiblingHasChildren || hasChildren;
+
 
   return (
     <div 
@@ -509,7 +506,6 @@ const SortableRelationship = React.memo(({
                     className={styles.relationshipDropdownContainer}
                     onClick={() => {
                       setSelectedOptionType(localData.operatorData.type || 'operator');
-                      // Marcar que estamos actualizando un operador existente
                       window.isUpdatingOperator = true;
                       openOptionContent(data.id);
                     }}
@@ -536,7 +532,6 @@ const SortableRelationship = React.memo(({
                     className={styles.operatorPlaceholder}
                     onClick={() => {
                       setSelectedOptionType(localData.operatorData.type || 'operator');
-                      // Marcar que estamos actualizando un operador existente
                       window.isUpdatingOperator = true;
                       openOptionContent(data.id);
                     }}
@@ -729,7 +724,6 @@ const Relationship = React.memo(({
 
   
   const headerRef = useRef(null);
-  console.log('localData', localData)
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
@@ -752,7 +746,6 @@ const Relationship = React.memo(({
 
 
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
-    console.log('selectedValue', selectedValue)
     const isUpdatingOperator = window.isUpdatingOperator || false;
     const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
     console.log('isUpdatingOperator', isUpdatingOperator)
@@ -806,6 +799,7 @@ const Relationship = React.memo(({
           setLocalData(updatedData);
           onDataChange(updatedData);
         }
+
       } else {
         // Solo crear rightOperatorData para operadores y acciones
         if (optionType === 'operator' || optionType === 'action') {
@@ -919,19 +913,15 @@ const Relationship = React.memo(({
     }
   }, [localData, onDataChange]);
 
-  // Lógica para determinar el estado de los opencloseoperation
   const isFirstInLevel = isFirstSibling;
   const isLastInLevel = isLastSibling;
   const hasMultipleSiblings = totalSiblingsInLevel > 1;
   const hasChildren = localData.children && localData.children.length > 0;
   
-  // firstOpenCloseOperation: activo si es el primero del nivel Y no tiene children, disabled si no
   const firstOpenCloseOperationActive = isFirstInLevel && !hasChildren;
   
-  // secondOpenCloseOperation: activo si (hay 1 relationship en el nivel o si es el último) Y no tiene children
   const secondOpenCloseOperationActive = (totalSiblingsInLevel === 1 || isLastInLevel) && !hasChildren;
   
-  // thirdOpenCloseOperation: visible si hay más de 1 relationship en el nivel y si el último tiene children
   const thirdOpenCloseOperationVisible = hasMultipleSiblings ;
 
   return (
@@ -963,7 +953,6 @@ const Relationship = React.memo(({
                     className={styles.relationshipDropdownContainer}
                     onClick={() => {
                       setSelectedOptionType(localData.operatorData.type || 'operator');
-                      // Marcar que estamos actualizando un operador existente
                       window.isUpdatingOperator = true;
                       openOptionContent(data.id);
                     }}
@@ -987,7 +976,6 @@ const Relationship = React.memo(({
                     className={styles.operatorPlaceholder}
                     onClick={() => {
                       setSelectedOptionType(localData.operatorData.type || 'operator');
-                      // Marcar que estamos actualizando un operador existente
                       window.isUpdatingOperator = true;
                       openOptionContent(data.id);
                     }}

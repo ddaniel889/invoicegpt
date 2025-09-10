@@ -28,9 +28,9 @@ const WebField = ({ title, url }) => {
 };
 
 
-const WebTooltip = ({ className, data, array }) => {
+const WebTooltip = ({ className, data, array, left }) => {
   return (
-    <BaseTooltip className={className}>
+    <BaseTooltip className={className} left={left}>
       {array ? (
         data?.length > 0 && data.map((url, index) => (
           <WebField title="Web" url={url} />

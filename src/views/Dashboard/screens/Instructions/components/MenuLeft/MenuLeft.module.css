@@ -39,7 +39,6 @@
   border-radius: 3px;
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
   .menuLeft {
     width: 100%;

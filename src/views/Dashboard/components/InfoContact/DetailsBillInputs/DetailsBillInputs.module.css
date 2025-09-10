@@ -48,3 +48,13 @@
   align-items: center;
   justify-content: end;
 }
+.spanOfTypeBill{
+  font-size: 14px;
+  color: black !important;
+  font-weight: 500;
+}
+
+.inputOfTypeBill{
+  height: 30px;
+  padding: 8px !important;
+}

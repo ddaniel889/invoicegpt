@@ -96,9 +96,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       ),
       text: 'Tus Agentes',
       action: () => {
-        // navigate('/admin/agents')
         dispatch(setShowModal('selectAgent'));
-        // onClose()
       }
     },
     {
@@ -108,7 +106,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       ),
       text: 'Explore Community',
       action: () => {
-        onClose()
+        navigate('/admin/marketplace')
       }
     },
     {
@@ -146,7 +144,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       text: 'Ayuda',
       action: () => {
         navigate('/admin/help')
-        // onClose()
       }
     },
     {

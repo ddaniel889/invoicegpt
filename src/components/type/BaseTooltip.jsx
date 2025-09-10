@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
 import styles from './Tooltip.module.css';
 
-const BaseTooltip = forwardRef(({ children, className, wide = false, style }, ref) => {
-  console.log("className", className)
+
+const BaseTooltip = forwardRef(({ children, className, wide = false, style, left, width, minWidth }, ref) => {
   return (
     <div 
       ref={ref}
@@ -14,7 +14,7 @@ const BaseTooltip = forwardRef(({ children, className, wide = false, style }, re
           <div className={styles.arrowBox} />
         </div>
       </div>
-      <div className={`${styles.popup} ${wide ? styles.popupWide : ''}`}>
+      <div className={`${styles.popup} ${wide ? styles.popupWide : ''}`} style={{ left: left, width: width, minWidth: minWidth }}>
         {children}
       </div>
     </div>

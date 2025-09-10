@@ -28,6 +28,12 @@ import ProgressBar from './components/ProgressBar.jsx'
 import EventOptionsDropdown from './components/EventOptionsDropdown.jsx'
 
 export const Menu = ({ handleCalendarCreation }) => {
+
+	const handleNotification = (type) => {
+		alert(1)
+	}
+
+	
 	const dispatch = useDispatch()
 	const [hideNotSelectedCalendars, setHideNotSelectedCalendars] =
 		useState(false)
@@ -95,6 +101,20 @@ export const Menu = ({ handleCalendarCreation }) => {
 			</div>
 			<div className={styles.miniMap}>
 				<MiniCalendar year={currentYear} month={currentMonth} />
+			</div>
+			<div>
+				<button onClick={() => handleNotification('push')}>
+					Push Not.
+				</button>
+				<button onClick={() => handleNotification('pay5')}>
+					Not. 5$
+				</button>
+				<button onClick={() => handleNotification('pay10')}>
+					Not. 10$
+				</button>
+				<button onClick={() => handleNotification('normal')}>
+					Not. Normal
+				</button>
 			</div>
 			<div className={styles.hour}>
 				<div>{`${selectedCalendarData.timezone ? selectedCalendarData.timezone.split(') ')[1] : ''}`}</div>

@@ -176,7 +176,6 @@
       height: 100%;
       width: 100%;
       object-fit: cover;
-      /* border-radius: 50%; */
     }
     svg {
       color: var(--white-color);
@@ -249,16 +248,11 @@
         color: #233f39;
         border-radius: 5px;
         padding: 6px;
-        /* height: 20px; */
-        /* width: 20px; */
         display: flex;
-        /* height: 40px; */
-        /* width: 40px; */
 
         svg {
           width: 15px;
           height: 15px;
-          /* fill: #233f39; */
           color: #666666;
         }
       }

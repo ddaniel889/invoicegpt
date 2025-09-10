@@ -9,7 +9,6 @@ import {
 
 } from "../actions/update";
 
-// Ensure notes are consistently ordered: fixed first, then newest by date
 const sortNotes = (notes = []) => {
     return (notes || []).slice().sort((a, b) => {
         const aFixed = Boolean(a?.fixed);
@@ -19,7 +18,7 @@ const sortNotes = (notes = []) => {
         }
         const aDate = new Date(a?.createdAt || a?.updatedAt || 0).getTime();
         const bDate = new Date(b?.createdAt || b?.updatedAt || 0).getTime();
-        return bDate - aDate; // newest first
+        return bDate - aDate; 
     });
 };
 
@@ -43,12 +42,7 @@ const updateSlices = createSlice({
     extraReducers: (builder) => {
         builder
             .addCase(updateNote.fulfilled, (state, action) => {
-                // if (action.payload && action.payload.category && action.payload.category.ref) {
-                //     const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
-                //     if (index == -1) {
-                //         state.categories.push(action.payload.category)
-                //     }
-                // }
+
 
                 console.log('action.payload', action.payload)
                 if (action.payload && action.payload.data) {
@@ -61,7 +55,6 @@ const updateSlices = createSlice({
                     } else {
                         state.notes.push(action.payload.data)
                     }
-                    // state.notes.push(action.payload.data)
                     state.notes = sortNotes(state.notes)
                 }
             })

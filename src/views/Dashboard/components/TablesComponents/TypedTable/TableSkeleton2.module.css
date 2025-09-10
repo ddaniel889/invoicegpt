@@ -1,7 +1,6 @@
-/* Contenedor principal */
+
 .container {
     position: relative;
-    /* background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); */
     background: linear-gradient(135deg, var(--_10a37f-background) 0%, var(--_10a37f-background) 50%, var(--009f7a-color) 100%);
     overflow: hidden;
     display: flex;
@@ -10,33 +9,16 @@
     width: 100%;
     animation: backgroundDiffusion 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
     border-radius: 10px;
-    /* height: 100%; */
-    /* padding: 2rem; */
-    /* min-height: 100vh; */
 }
-
-/* --_10a37f-background
---10b981-background
---_0b745a-background
---_10a37f-background-2
---_10a37f-background-4
---_10a37f-background-5
---_10a37f-background-6
---_10a37f-background-8
---_16c098-background
---e6fff9-background
---_16c09821-background */
 
 @keyframes backgroundDiffusion {
     0% {
-        /* background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); */
         background: linear-gradient(135deg, var(--_10a37f-background) 0%, var(--_10a37f-background) 50%, var(--009f7a-color) 100%);
         background-size: 400% 400%;
         background-position: 0% 0%;
     }
     
     25% {
-        /* background: linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 60%, rgba(255, 255, 255, 0.3) 100%); */
         background: linear-gradient(135deg, var(--_10a37f-background-2) 0%, var(--_10a37f-background-4) 30%, var(--_10a37f-background-5) 60%, var(--_10a37f-background-6) 100%);
         background-size: 300% 300%;
         background-position: 50% 25%;
@@ -61,7 +43,6 @@
     }
 }
 
-/* Efecto de difusión desde arriba */
 .diffusionOverlay {
     position: absolute;
     top: 0;
@@ -99,7 +80,7 @@
     }
 }
 
-/* Efecto de ondas de difusión */
+
 .waveEffect {
     position: absolute;
     top: 0;
@@ -143,7 +124,6 @@
     }
 }
 
-/* Fondo radial que se expande */
 .radialBackground {
     position: absolute;
     top: 50%;
@@ -188,7 +168,6 @@
     box-shadow: 0 0 200px rgba(255, 255, 255, 0.5);
 }
 
-/* Contenido principal */
 .content {
     transform: scale(0.8) !important;
 
@@ -198,10 +177,8 @@
     max-width: 800px;
     background: rgba(255, 255, 255, 0.95);
     border-radius: 8px;
-    /* padding: 2rem; */
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
     backdrop-filter: blur(15px);
-    /* border: 1px solid rgba(255, 255, 255, 0.3); */
     animation: contentAppear 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1.5s both;
 }
 
@@ -225,15 +202,12 @@
     }
 }
 
-/* Título */
 
 
-/* Contenedor de skeletons */
 .skeletonContainer {
     width: 100%;
 }
 
-/* Header skeleton */
 .skeletonHeader {
     display: grid;
     grid-template-columns: 80px 1fr 1fr 120px;
@@ -279,7 +253,6 @@
     animation: shimmer 2.5s infinite;
 }
 
-/* Rows skeleton */
 .skeletonRow {
     display: grid;
     grid-template-columns: 80px 1fr 1fr 120px;
@@ -355,7 +328,6 @@
     }
 }
 
-/* Contenedor de tabla real */
 .tableContainer {
     opacity: 0;
     transform: translateY(30px) scale(0.9);
@@ -369,7 +341,6 @@
     filter: blur(0px);
 }
 
-/* Tabla */
 .table {
     width: 100%;
     border-collapse: collapse;
@@ -444,7 +415,6 @@
     }
 }
 
-/* Estados */
 .status {
     padding: 0.4rem 0.8rem;
     border-radius: 20px;
@@ -486,7 +456,6 @@
     }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
     .container {
         padding: 1rem;

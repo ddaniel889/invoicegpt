@@ -19,7 +19,6 @@ const CalendarPopup = ({
 
 	const handleClickOutside = (event) => {
 		if (calendarRef.current && !calendarRef.current.contains(event.target)) {
-			console.log('cerrando calendar popup')
 			onClose()
 		}
 	}

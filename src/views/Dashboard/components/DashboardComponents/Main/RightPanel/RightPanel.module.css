@@ -14,8 +14,6 @@
 
 .chartCard {
     background: var(--white-color);
-    /* border: 1px solid #e2e8f0; */
-    /* box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); */
     border-radius: 12px;
     padding: 10px;
     display: flex;
@@ -27,7 +25,6 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    /* margin-bottom: 20px; */
 }
 
 
@@ -70,7 +67,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    /* margin-right: 18%; */
 }
 
 

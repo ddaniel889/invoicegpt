@@ -45,7 +45,6 @@ const updateNote = async (req, res) => {
     let dataToInsert = {
       ...data,
       ...(category && { category: category }),
-      // ...(category && { ref: category.ref }),
       lan: lan,
       id: id,
       ref: id,
@@ -94,7 +93,6 @@ const updateNote = async (req, res) => {
 
     const categoryToInsertExists = await db.find({
       selector: {
-        // ref: category.ref,
         type: "category",
         lan: lan,
       },
@@ -113,7 +111,6 @@ const updateNote = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Note added successfully",
-      // category: categoryToInsert,
       data: dataToInsert,
     });
   } catch (error) {
@@ -184,13 +181,8 @@ const getUpdateNotes = async (req, res) => {
     let conditions = [
       { lan: lan },
       { id: { $exists: true } },
-      // { $or: [ { type: { $ne: "category" } }, { type: { $exists: false } } ] }
     ];
 
-
-    // if (id) {
-    //   conditions.push({ $or: [{ ref: id }, { id: id }] });
-    // }else 
     if (search) {
       conditions.push({
         $or: [
@@ -198,7 +190,6 @@ const getUpdateNotes = async (req, res) => {
           { description: { $regex: `(?i)${search}` } },
           { note: { $regex: `(?i)${search}` } },
           { commit: { $regex: `(?i)${search}` } },
-          // { data: { $regex: `(?i)${search}` } },
           { ref: { $regex: `(?i)${search}` } }
         ]
       });
@@ -210,23 +201,12 @@ const getUpdateNotes = async (req, res) => {
     if (id) {
       selector = { id: id, lan: lan };
     }
-    // selector = {}
-
     console.log('selector note', selector)
-
-    // console.log('selector note', selector["$and"][1])
 
     const responseData = await db.find({
       selector: selector,
       limit: 100000,
     });
-
-
-    console.log('responseData note', responseData)
-    // for (item of responseData.docs) {
-    //   db.destroy(item._id, item._rev);
-    // }
-
 
 
     const responseCategory = await db.find({
@@ -237,7 +217,6 @@ const getUpdateNotes = async (req, res) => {
       limit: 100000,
     });
 
-    // Build global info statistics across all updates using lightweight Couch queries (only _id)
     let info = {};
     try {
       const now = new Date();
@@ -374,15 +353,9 @@ const deleteUpdateNote = async (req, res) => {
           lan: lan,
           id: id,
           id: { $exists: true },
-          // $or: [
-          //   { ref: id },
-          //   { _id: id }
-          // ],
-          // type: { $ne: "category" }
         },
       })
 
-      console.log('doc3443', doc)
       if (doc.docs.length === 0) {
         return res.status(404).json({
           success: false,
@@ -390,7 +363,6 @@ const deleteUpdateNote = async (req, res) => {
         });
       }
 
-      console.log('doc.docs[0].id', doc.docs[0]);
       const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
       return res.status(200).json({
@@ -469,12 +441,10 @@ const translateNote = async (req, res) => {
         $or: [
           { ref: id },
           { id: id },
-          // { category: { $exists: true } }
         ],
       },
     });
 
-    // console.log('result translae', result)
 
     if (result.docs.length === 0) {
       return res.status(404).json({
@@ -483,7 +453,6 @@ const translateNote = async (req, res) => {
       });
     }
 
-    // const languages = ['spanish','english','portuguese','italian','french','german','chinese','japanese']
 
     const resultData = result.docs[0];
     console.log('resultData', resultData)
@@ -544,7 +513,6 @@ const translateNote = async (req, res) => {
       data: {
         id: result.docs[0].id,
       }
-      // data: result.docs[0],
     });
   } catch (error) {
     console.error("Error:", error);
@@ -573,7 +541,6 @@ const updateReactionNote = async (req, res) => {
       },
     });
 
-    console.log('result3333333', result)
 
 
     if (result.docs.length === 0) {
@@ -587,7 +554,6 @@ const updateReactionNote = async (req, res) => {
     const resultData = result.docs[0];
 
 
-    console.log('resultData3333333', resultData)
     await db.insert({
       ...resultData,
       info: {

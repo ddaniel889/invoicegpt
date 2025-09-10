@@ -212,7 +212,6 @@
   cursor: not-allowed;
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
   .chatContainer {
     width: 100%;

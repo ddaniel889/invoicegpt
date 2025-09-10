@@ -30,8 +30,6 @@ const OptionContent = React.memo(({
   if (!selectedOption) return null;
 
   const handleOperatorSelect = (optionType, operatorData) => {
-    console.log('operatorData', operatorData)
-    console.log('optionType', optionType)
     if (onOperatorSelect) {
       onOperatorSelect(optionType, operatorData);
     }

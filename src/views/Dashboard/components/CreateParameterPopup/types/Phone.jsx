@@ -21,7 +21,6 @@ const Phone = ({
 }) => {
   const [t] = useTranslation("Contacts");
   const [phoneData, setPhoneData] = useState({
-    // phone: [{ id: Date.now(), code: "", number: "", default: true }]
   });
   const [currentCode, setCurrentCode] = useState("");
   const [currentNumber, setCurrentNumber] = useState("");
@@ -29,7 +28,6 @@ const Phone = ({
   const [showCountrySelector, setShowCountrySelector] = useState(false);
   const [selectedCountryOption, setSelectedCountryOption] = useState("");
 
-  console.log('parameterData', parameterData)
   useEffect(() => {
     if (parameterData.phone && parameterData.phone.length > 0) {
       setPhoneData({ phone: parameterData.phone });
@@ -152,7 +150,6 @@ const Phone = ({
   ]
 
   const renderRow = (item, index) => {
-    // Buscar la bandera del país basándose en el código o nombre del país
     const countryInfo = countryFlags.find(flag =>
       flag.value === item.code || flag.country === item.country
     );
@@ -173,7 +170,6 @@ const Phone = ({
       </tr>
     );
   };
-  console.log('phoneData', phoneData)
 
   return (
     <>
@@ -199,7 +195,6 @@ const Phone = ({
               onChange={handleNumberChange}
             />
             <Button
-              // type='white'
               headerStyle={{ borderRadius: "999px" }}
               action={handleAddPhone}
             >
@@ -207,14 +202,7 @@ const Phone = ({
             </Button>
           </div>
 
-          {/*       
-       <Button 
-     type='white' 
-     headerStyle={{borderRadius:"999px"}}
-     action={handleAddPhone}
-   >
-     {t('aceptar')}
-   </Button> */}
+      
           <DynamicTable
             columns={tableHeaders}
             data={phoneData.phone || []}
@@ -228,7 +216,6 @@ const Phone = ({
         {parameterData.mode !== "basic" && (
           <div>
             <p className={styles.textContent}>{t("countryAvailable")}</p>
-            {/* Renderizar los países seleccionados */}
             {getSelectedCountriesArray().length > 0 && (
               <div className={styles.selectedCountriesContainer}>
                 {getSelectedCountriesArray().map((country, idx) => (
@@ -245,7 +232,6 @@ const Phone = ({
                       }}
                       colorIcon={'#fff'}
                       action={() => {
-                        // Elimina el país del estado
                         const newCountries = getSelectedCountriesArray().filter((c, i) => i !== idx);
                         handleChange({
                           target: {

@@ -1,23 +1,23 @@
 .newTableContainer {
-  padding: 10px;
-  height: calc(100% - 55px);
-  box-sizing: border-box;
+    padding: 10px;
+    height: calc(100% - 55px);
+    box-sizing: border-box;
 }
 
 .newTableContent {
-  background-color: white;
-  height: 100%;
-  width: 100%;
-  border-radius: 20px;
-  padding: 20px;
-  box-sizing: border-box;
-  overflow-y: auto;
+    background-color: white;
+    height: 100%;
+    width: 100%;
+    border-radius: 20px;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
 }
 
 
-.fieldContainer{
+.fieldContainer {
 
-    input{
+    input {
         border: none;
         outline: none;
         font-size: 14px;
@@ -31,32 +31,35 @@
         width: 100%;
         field-sizing: content;
         min-height: 21px !important;
-        padding: 8px 4px;   
+        padding: 8px 4px;
     }
-    p{
+
+    p {
         margin: 10px 0;
         color: #000000;
         font-weight: 500;
     }
-    
-    .typeContainer{
+
+    .typeContainer {
         display: flex;
         align-items: center;
         gap: 10px;
-        >div{
+
+        >div {
             display: flex;
             align-items: center;
             gap: 10px;
         }
     }
 
-    .dropdownTypeContainer{
+    .dropdownTypeContainer {
         display: flex;
         align-items: center;
         padding: 4px 8px;
         background-color: var(--f5-background);
         flex: 1;
-       > svg{
+
+        >svg {
             color: #030303;
             fill: #030303;
         }
@@ -64,129 +67,143 @@
     }
 }
 
-.addTagsContainer{
+.addTagsContainer {
     display: flex;
     align-items: center;
     gap: 10px;
-    button{
+
+    button {
         min-height: 40px;
         min-width: 40px;
         padding: 5px;
     }
-    .tagIcon{
+
+    .tagIcon {
         color: #0E1318;
         fill: #0E1318;
     }
-    .tagsContainer{
+
+    .tagsContainer {
         display: flex;
         align-items: center;
         gap: 10px;
-        .tagItem{
+
+        .tagItem {
             padding: 5px 10px;
             border-radius: 4px;
-            p{
+
+            p {
                 margin: 0;
                 display: inline-block;
                 font-weight: bold;
             }
-            span{
+
+            span {
                 cursor: pointer;
             }
         }
     }
 }
 
-.columnsContainer{
+.columnsContainer {
     overflow: hidden;
-    .columnItem{
+
+    .columnItem {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
         margin-bottom: 6px;
-        >div{
+
+        >div {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-        span{
+
+        span {
             color: #717171;
         }
-        input{
+
+        input {
             width: fit-content;
             accent-color: #10A37F;
         }
     }
 }
 
-.columnsContainer.expanded{
+.columnsContainer.expanded {
     max-height: 1000px;
 }
 
-.showMoreContainer{
+.showMoreContainer {
     margin: 0 auto;
     display: flex;
     align-items: center;
     gap: 10px;
     cursor: pointer;
-    p{
+
+    p {
         color: #10A37F;
     }
 }
+
 .showMoreContainer::before,
 .showMoreContainer::after {
     content: "";
     flex: 1;
     border-bottom: 1px solid #10A37F;
-    /* height: 1px; */
 }
 
-.AccessPermitContainer{
+.AccessPermitContainer {
     padding: 10px 0;
     border-bottom: 1px solid #EEEEEE;
 }
 
-.accessPermitHeader{
+.accessPermitHeader {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    >div{
+
+    >div {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
         width: 100%;
     }
-    .AccessPermitType{
+
+    .AccessPermitType {
         display: flex;
         align-items: center;
         gap: 10px;
-        
+
     }
 }
 
-.projectLinkContainer{
+.projectLinkContainer {
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    .projectLinkLeft{
+    .projectLinkLeft {
         display: flex;
         align-items: center;
         gap: 10px;
 
-        .projectLinkText{
-            p{
+        .projectLinkText {
+            p {
                 margin: 0;
                 color: #666666;
             }
-            span{
+
+            span {
                 color: #AAAAAA;
             }
         }
 
-        .projectLinkIconContainer{
+        .projectLinkIconContainer {
             border-radius: 6px;
             background-color: #F5F5F5;
             height: 40px;
@@ -194,14 +211,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            svg{
-                fill: #10A37F;
-                color: #10A37F;
+
+            svg {
+                fill: var(--10a37f-color);
+                color: var(--10a37f-color);
             }
         }
     }
 
-    .copyButton{
+    .copyButton {
         background-color: #F3F3F3;
         display: flex;
         align-items: center;
@@ -209,19 +227,21 @@
         padding: 6px 10px;
         border-radius: 6px;
         cursor: pointer;
-        svg{
+
+        svg {
             height: 16px;
             width: 16px;
             color: #666666;
         }
-        p{
+
+        p {
             margin: 0;
             color: #666666;
         }
     }
 }
 
-.copyButton{
+.copyButton {
     background-color: #F3F3F3;
     display: flex;
     align-items: center;
@@ -229,12 +249,14 @@
     padding: 6px 10px;
     border-radius: 6px;
     cursor: pointer;
-    svg{
+
+    svg {
         height: 16px;
         width: 16px;
         color: #666666;
     }
-    p{
+
+    p {
         margin: 0;
         color: #666666;
     }
@@ -242,7 +264,7 @@
 
 
 
-.copyButton{
+.copyButton {
     background-color: #F3F3F3;
     display: flex;
     align-items: center;
@@ -250,91 +272,93 @@
     padding: 6px 10px;
     border-radius: 6px;
     cursor: pointer;
-    svg{
+
+    svg {
         height: 16px;
         width: 16px;
         color: #666666;
     }
-    p{
+
+    p {
         margin: 0;
         color: #666666;
     }
 }
 
 
-/* Estilos para el selector de workspaces */
 .workspaceSelector {
-position: relative;
-display: inline-block;
+    position: relative;
+    display: inline-block;
 }
 
 .workspaceSelectorTrigger {
-display: flex;
-align-items: center;
-gap: 8px;
-cursor: pointer;
-color: #AAAAAA;
-transition: color 0.2s ease;
-padding: 4px 8px;
-border-radius: 4px;
-border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #AAAAAA;
+    transition: color 0.2s ease;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
 }
 
 .workspaceSelectorTrigger:hover {
-color: #666666;
-background-color: #F5F5F5;
+    color: #666666;
+    background-color: #F5F5F5;
 }
 
 .chevronIcon {
-width: 12px;
-height: 12px;
-transition: transform 0.2s ease;
-fill: currentColor;
+    width: 12px;
+    height: 12px;
+    transition: transform 0.2s ease;
+    fill: currentColor;
 }
 
 .workspaceSelectorTrigger:hover .chevronIcon {
-transform: rotate(180deg);
+    transform: rotate(180deg);
 }
 
 .workspaceDropdown {
-position: absolute;
-top: 100%;
-left: 0;
-right: 0;
-background-color: white;
-border: 1px solid #E0E0E0;
-border-radius: 8px;
-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-z-index: 1000;
-max-height: 200px;
-overflow-y: auto;
-margin-top: 4px;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 4px;
 }
 
 .workspaceOption {
-padding: 10px 12px;
-cursor: pointer;
-color: #333333;
-font-size: 14px;
-border-bottom: 1px solid #F0F0F0;
-transition: background-color 0.2s ease;
+    padding: 10px 12px;
+    cursor: pointer;
+    color: #333333;
+    font-size: 14px;
+    border-bottom: 1px solid #F0F0F0;
+    transition: background-color 0.2s ease;
 }
 
 .workspaceOption:last-child {
-border-bottom: none;
+    border-bottom: none;
 }
 
 .workspaceOption:hover {
-background-color: #F8F9FA;
+    background-color: #F8F9FA;
 }
 
 .noWorkspaces {
-padding: 12px;
-color: #999999;
-font-style: italic;
-text-align: center;
-font-size: 14px;
+    padding: 12px;
+    color: #999999;
+    font-style: italic;
+    text-align: center;
+    font-size: 14px;
 }
+
 .inputContainer {
     display: flex;
     align-items: center;
@@ -344,7 +368,6 @@ font-size: 14px;
     font-size: 14px;
     font-weight: 400;
     color: var(--_67-color);
-    /* min-height: 21px !important; */
     background-color: var(--f5-background);
     border-radius: 5px;
     font-family: "Inter", sans-serif;
@@ -352,30 +375,37 @@ font-size: 14px;
     field-sizing: content;
     padding: 2px 8px;
     gap: 5px;
-    input {
-      background-color: transparent;
-      border: none;
-      outline: none;
-    }
-    input::placeholder {
-      color: var(--_67-color);
-    }
-  }
 
-  .invitationContainer{
+    svg { 
+        color: red;
+    }
+
+    input {
+        background-color: transparent;
+        border: none;
+        outline: none;
+    }
+
+    input::placeholder {
+        color: var(--_67-color);
+    }
+}
+
+.invitationContainer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 15px;
     margin: 10px 0;
-  }
+}
 
-  .activateAlertsContainer{
+.activateAlertsContainer {
     display: flex;
     align-items: center;
     gap: 10px;
-    p{
+
+    p {
         color: #222222;
         font-weight: 600;
     }
-  }
+}

@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import styles from "./ViewImage.module.css";
 
 const ViewImage = ({ url, isOpen, onClose }) => {
-	// Bloquear el scroll del body cuando el modal está abierto
 	useEffect(() => {
 		if (isOpen) {
 			document.body.style.overflow = "hidden";

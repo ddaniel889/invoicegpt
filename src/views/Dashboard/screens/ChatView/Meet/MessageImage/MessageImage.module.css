@@ -9,10 +9,8 @@
 	background: #eff1f4;
 	border: 1px solid #e0e0e0;
 	border-radius: 12px;
-	/*box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);*/
 	width: 100%;
 	max-width: 360px;
-	/* margin: 16px auto; */
 	overflow: hidden;
 }
 
@@ -20,7 +18,6 @@
 	text-decoration: none;
 }
 
-/* Barra superior */
 .topBar {
 	display: flex;
 	justify-content: space-between;
@@ -102,20 +99,16 @@
 	height: 16px;
 }
 
-/* Contenedor de imagen */
 .imageContainer {
 	position: relative;
 	padding: 8px;
 	display: flex;
 	justify-content: end;
 	align-items: end;
-	/* min-height: 320px; */
 }
 
 .mainImage {
 	width: 100%;
-	/* max-width: 100%; */
-	/* max-height: auto; */
 	border-radius: 8px;
 	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 	object-fit: contain;
@@ -151,7 +144,6 @@
 	color: black;
 }
 
-/* Sección inferior */
 .bottomSection {
 	padding: 20px 8px;
 }
@@ -256,13 +248,12 @@
 	transition: background-color 0.2s;
 }
 
-/*ImprovePanel styles*/
 .improvePanelContainer {
 	margin-top: 16px;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px; /* separación entre botones */
-	align-items: flex-start; /* mantiene alineados arriba */
+	gap: 8px; 
+	align-items: flex-start;
 }
 
 .gridContainer {
@@ -271,7 +262,6 @@
 	grid-template-columns: repeat(2, 1fr);
 	gap: 5px;
 	padding: 16px;
-	/* grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); */
 }
 
 .section h4 {
@@ -282,7 +272,7 @@
 
 .buttonGroup {
 	display: flex;
-	flex-direction: column; /* botón + opciones en columna */
+	flex-direction: column; 
 }
 
 .actionButton {
@@ -315,7 +305,6 @@
 	background-color: #0f8b6c;
 }
 
-/*Masking Canvas styles*/
 
 .maskingOverlay {
 	position: absolute;
@@ -371,7 +360,6 @@
 	border-color: #0a84ff;
 }
 
-/* Loading state styles */
 .loadingState {
 	display: flex;
 	justify-content: center;
@@ -412,7 +400,6 @@
 	}
 }
 
-/* Animación para el estado de carga 'Analizando' */
 .analyzingWrapper {
 	display: flex;
 	justify-content: center;

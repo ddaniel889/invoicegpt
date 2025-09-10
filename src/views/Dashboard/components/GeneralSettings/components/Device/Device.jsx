@@ -13,8 +13,84 @@ import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 import { deviceInformation } from '../../../../../../actions/user';
+import { registerPushNotifications } from './utils/pushNotifications';
+
+const device = () => {
+  const { user } = useSelector(state => state.user);
+  const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    if (user && token) {
+      console.log('🚀 Llamando a registerPushNotifications'); // ← Agrega este log
+      registerPushNotifications(user._id, token);
+    }
+  }, [user, token]);
+
+  return <div>...</div>;
+};
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/\-/g, '+')
+    .replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
 
 
+export const registerPushNotifications = async (userId, token) => {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      console.warn('Notificaciones push no soportadas');
+      return null;
+    }
+
+    const workerRegistration = await navigator.serviceWorker.register('/worker.js');
+
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      console.log('Permiso denegado');
+      return null;
+    }
+
+    const subscription = await workerRegistration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(
+        'BDULC8Zkoa2EVdJZn-CMkJAYbPWDzAhON8l00yvhOIQLyx7auPzCptaVZFz9ZabWq7SFT_oIWbTWe3Cj31bbENQ'
+      )
+    });
+
+    console.log('✅ Token generado:', subscription);
+
+    
+    const response = await fetch('/user/geoInfoController', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        pushSubscription: subscription
+      })
+    });
+
+    if (response.ok) {
+      console.log('✅ Token guardado en el backend');
+      return subscription;
+    } else {
+      console.error('Error al guardar token en backend');
+      return null;
+    }
+  } catch (err) {
+    console.error('Error en registerPushNotifications:', err);
+    return null;
+  }
+};
 
 const Device = ({
 
@@ -103,7 +179,7 @@ const Device = ({
                         type: 'GET_LOGS'
                     });
                 });
-
+                
 
                 const res = await fetch('/api/notifications/vapidPublicKey');
                 const vapidPublicKey = await res.text();
@@ -119,12 +195,11 @@ const Device = ({
 
 
                 if (!subscription || !isVapidKeyMatch(subscription, convertedVapidKey)) {
-                    if (subscription) await subscription.unsubscribe(); // Cancelar vieja
+                    if (subscription) await subscription.unsubscribe();
                     const newSubscription = await registration.pushManager.subscribe({
                         userVisibleOnly: true,
                         applicationServerKey: convertedVapidKey
                     });
-                    // Assign new subscription to variable
                     subscription = newSubscription;
                 }
 
@@ -158,9 +233,7 @@ const Device = ({
                     deviceInfo
                 }));
 
-                // if (response.payload?.success) {
-                //     setDevices([...devices, { keys: subscription, deviceInfo }]);
-                // }
+ 
             }
         } catch (error) {
             console.error('Error registrando SW:', error);
@@ -212,18 +285,10 @@ const Device = ({
         }
     };
 
-    // navigator.serviceWorker.getRegistration().then(reg => {
-    //     console.log('Service Worker registrado:', reg);
-    // });
-
-
 
     const handleDeleteSubscription = async (endpoint) => {
         const response = await dispatch(deleteSubscription(endpoint))
 
-        // if (response.payload.success) {
-        //     setDevices(devices.filter(device => device.keys.endpoint !== endpoint))
-        // }
     }
 
       const languageMap = {
@@ -380,50 +445,6 @@ const Device = ({
                 </div>
             </div>
 
-            {/*{devices.map((device, index) => (
-                <div key={index}>
-                    <h2>{device?.deviceInfo?.type}</h2>
-                    <p>{device?.deviceInfo?.brand}</p>
-                    <p>{device?.deviceInfo?.browser}</p>
-                    <div>
-                        <p>Endpoint: {device?.keys?.endpoint}</p>
-                        <p>P256DH: {device?.keys?.p256dh}</p>
-                        <p>Auth: {device?.keys?.auth}</p>
-                    </div>
-                    <button onClick={() =>
-                        handleDeleteSubscription(device?.keys?.endpoint)
-                    }>
-                        Eliminar
-                    </button>
-                </div>
-            ))}
-*/}
-
-           
-            {/* 
-             <h2>Demo de Notificaciones</h2>
-            {permission} ||| permission?·?$
-            {true && (
-                <div className={styles.demoSection}>
-                    <p>!!Haz clic en cualquier ejemplo para ver la notificación:</p>
-                    <div className={styles.notificationGrid}>
-                        {demoNotifications.map((notification, index) => (
-                            <button
-                                key={index}
-                                onClick={() => showNotification(notification)}
-                                disabled={loading}
-                                className={styles.demoButton}
-                            >
-                                <img src={notification.icon} alt="" className={styles.demoIcon} />
-                                <h3>{notification.title}</h3>
-                                <p>{notification.body}</p>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-             
-:)*/}
         </div>
     );
 }

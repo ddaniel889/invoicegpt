@@ -26,14 +26,10 @@ require("dotenv").config();
 
 const serverws = http.createServer(app);
 const WebSocket = require("ws");
-const wss = new WebSocket.Server({ server: serverws }); // WebSocket server
+const wss = new WebSocket.Server({ server: serverws }); 
 
-// --- WebSocket rooms and events protocol ---
-// roomId -> Set<ws>
 const wsRooms = new Map();
-// ws -> { userId, userName, rooms: Set<string> }
 const wsClientState = new WeakMap();
-// roomId -> Set<messageId> for basic dedup (bounded)
 const roomSeenMessageIds = new Map();
 
 const MAX_SEEN_IDS_PER_ROOM = 2000;
@@ -48,7 +44,6 @@ function trackSeenMessage(roomId, messageId) {
   const set = roomSeenMessageIds.get(roomId);
   set.add(messageId);
   if (set.size > MAX_SEEN_IDS_PER_ROOM) {
-    // crude bound: clear half by recreating from last half of entries
     const trimmed = Array.from(set).slice(Math.floor(MAX_SEEN_IDS_PER_ROOM / 2));
     roomSeenMessageIds.set(roomId, new Set(trimmed));
   }
@@ -475,10 +470,9 @@ wss.on("connection", (ws) => {
     const text = raw.toString();
     const data = safeJsonParse(text);
 
-    console.log('data', data);
+    // console.log('data', data);
 
     if (!data || typeof data !== "object" || !data.type) {
-      // Fallback: echo for non-JSON legacy messages
       return;
     }
 
@@ -494,7 +488,6 @@ wss.on("connection", (ws) => {
       state.rooms.add(roomId);
       state.userId = user.id || state.userId;
       state.userName = user.name || state.userName;
-      // Ack join
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "joined", roomId }));
       }
@@ -503,7 +496,6 @@ wss.on("connection", (ws) => {
 
     if (type === "typing" || type === "stop_typing") {
       if (!roomId) return;
-      // Broadcast typing state to room without echoing back to sender
       broadcastToRoom(roomId, {
         type,
         roomId,
@@ -516,7 +508,7 @@ wss.on("connection", (ws) => {
 
     if (type === "message") {
       if (!roomId || !messageId) return;
-      if (hasSeenMessage(roomId, messageId)) return; // dedupe
+      if (hasSeenMessage(roomId, messageId)) return; 
       trackSeenMessage(roomId, messageId);
 
       const enriched = {
@@ -528,14 +520,12 @@ wss.on("connection", (ws) => {
         serverTimestamp: Date.now(),
         payload,
       };
-      // Broadcast to all (including sender's other sessions, but not this ws)
       broadcastToRoom(roomId, enriched, ws);
       return;
     }
 
     if (type === "bot_update") {
       if (!roomId || !payload) return;
-      // payload should contain an identifier to dedupe on client (e.g., timestamp)
       broadcastToRoom(roomId, {
         type: "bot_update",
         roomId,

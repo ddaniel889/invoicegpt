@@ -292,7 +292,6 @@ const VariableModal = ({ setShowVariableModal, type, VariableModal, configuratio
                     </div>
                     <DeleteButton
                       action={() => {
-                        console.log('entra en el action de deleteButton')
                         handleDeleteVariable(variable)}}
                     />
                   </label>

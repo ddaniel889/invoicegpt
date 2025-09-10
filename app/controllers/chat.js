@@ -19,11 +19,9 @@ const getChatListController = async (req, res) => {
   const search = req.query.search || "";
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver chats (VIEW permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver chats",
@@ -110,11 +108,9 @@ const getChatMessagesController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver mensajes de chat (VIEW permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver mensajes de chat",
@@ -171,11 +167,9 @@ const getChatAgentsController = async (req, res) => {
   const { agentName, type = "agentConfiguration" } = req.params;
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver agentes de chat (VIEW permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver agentes de chat",
@@ -221,11 +215,10 @@ const deleteChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede eliminar chats (DELETE permission)
+
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
       return res.status(403).json({ 
         error: "No tienes permisos para eliminar chats",
@@ -279,11 +272,9 @@ const emptyChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede vaciar chats (EDIT permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
       return res.status(403).json({ 
         error: "No tienes permisos para vaciar chats",
@@ -340,11 +331,9 @@ const restartLastMessageController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede reiniciar mensajes (EDIT permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
       return res.status(403).json({ 
         error: "No tienes permisos para reiniciar mensajes",
@@ -405,11 +394,9 @@ const searchInWebController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede configurar búsqueda web (EDIT permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para configurar búsqueda web",
@@ -493,11 +480,9 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede enviar mensajes (EDIT permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para enviar mensajes",
@@ -529,7 +514,7 @@ const sendMessageController = async (req, res) => {
     docId,
     appId,
     scrapId,
-    typeChat
+    // typeChat
   } = JSON.parse(req.body);
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -787,11 +772,11 @@ const sendMessageController = async (req, res) => {
     docId: docId,
     appId: appId,
     scrapId: scrapId,
-    //imageId: imageId,
     replyId: replyId,
     isRAG: isRAG,
     isHelper: isHelper,
-    typeChat
+    // typeChat
+    type
   });
 
 };
@@ -802,11 +787,11 @@ const updateChatsAgentsController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { automationId, userId, agents } = req.body;
 
-  // Verificar permisos del usuario
+
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede actualizar chats y agentes (EDIT permission)
+
     if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT) ) {
       return res.status(403).json({ 
         error: "No tienes permisos para actualizar chats y agentes",
@@ -880,11 +865,11 @@ const createAgentController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agent } = req.body;
 
-  // Verificar permisos del usuario
+
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede crear agentes (EDIT permission)
+
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para crear agentes",
@@ -991,11 +976,10 @@ const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  // Verificar permisos del usuario
+
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver agentes (VIEW permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver agentes",
@@ -1136,11 +1120,11 @@ const getAgentsByIdsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  // Verificar permisos del usuario
+
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver agentes (VIEW permission)
+
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver agentes",
@@ -1188,11 +1172,9 @@ const getPublicAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver agentes públicos (VIEW permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver agentes públicos",
@@ -1271,11 +1253,9 @@ const getAgentByIdController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver agentes (VIEW permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver agentes",
@@ -1329,11 +1309,9 @@ const updateAgentPinnedController = async (req, res) => {
   const { agentId } = req.params; 
   const { pinned } = req.body; 
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede actualizar estado de agente (EDIT permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para actualizar estado de agente",
@@ -1387,11 +1365,9 @@ const updateAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede editar agentes (EDIT permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para editar agentes",
@@ -1541,11 +1517,9 @@ const updateChatPinnedController = async (req, res) => {
   const { chatId } = req.params; 
   const { pinned } = req.body; 
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede actualizar estado de chat (EDIT permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para actualizar estado de chat",
@@ -1607,11 +1581,9 @@ const updateMessagePinLikeController = async (req, res) => {
   const { chatId } = req.params;
   const { timestamp, field } = req.body; 
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
-    
-    // Verificar si puede actualizar mensajes (EDIT permission)
+
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para actualizar mensajes",
@@ -1686,11 +1658,11 @@ const updateChatNameController = async (req, res) => {
   const { chatId } = req.params; 
   const { name } = req.body; 
 
-  // Verificar permisos del usuario
+ 
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede editar nombres de chat (EDIT permission)
+   
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.EDIT)) {
       return res.status(403).json({ 
         error: "No tienes permisos para editar nombres de chat",
@@ -1753,11 +1725,11 @@ const deleteAgentController = async (req, res) => {
   const { agentId } = req.params;
   const { agentName } = req.body;
 
-  // Verificar permisos del usuario
+ 
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede eliminar agentes (DELETE permission)
+    
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.DELETE)) {
       return res.status(403).json({ 
         error: "No tienes permisos para eliminar agentes",
@@ -1869,11 +1841,9 @@ const deleteMessageController = async (req, res) => {
   const { chatId } = req.params;
   const { timestamp } = req.body; 
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede eliminar mensajes (DELETE permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE)) {
       return res.status(403).json({ 
         error: "No tienes permisos para eliminar mensajes",
@@ -1942,11 +1912,9 @@ const deleteAllChatsAgentsController = async (req, res) => {
   const user = req.user;
   const { type } = req.params;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede eliminar todos los chats y agentes (DELETE permission)
     if (!hasPermission(userPermissions, 'manageConversations', PERMISSIONS.DELETE) || 
         !hasPermission(userPermissions, 'manageBots', PERMISSIONS.DELETE)) {
       return res.status(403).json({ 
@@ -2011,11 +1979,9 @@ const getAgentImagesController = async (req, res) => {
   const id = user._id.split("_").pop();
   let { agentIds } = req.body;
 
-  // Verificar permisos del usuario
   try {
     const userPermissions = await checkUserPermissions(user);
     
-    // Verificar si puede ver imágenes de agentes (VIEW permission)
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver imágenes de agentes",
@@ -2106,11 +2072,9 @@ const getAllAgentsWithCreatorController = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver agentes con creador (VIEW permission)
       if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver agentes con creador",
@@ -2348,10 +2312,9 @@ const getRecommendedAgentsController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
 
-    // Conectar a la base de datos de agentes públicos
     const dbPublicAgents = await connectDB('db_agents');
 
-    // Buscar agentes con campo recommended en true
+
     const result = await dbPublicAgents.find({
       selector: {
         recommended: true
@@ -2367,10 +2330,9 @@ const getRecommendedAgentsController = async (req, res) => {
       });
     }
 
-    // Procesar los agentes para eliminar campos sensibles
     const recommendedAgents = result.docs.map(agent => {
       const cleanAgent = { ...agent };
-      delete cleanAgent.image; // Eliminar imagen para reducir tamaño de respuesta
+      delete cleanAgent.image; 
       return cleanAgent;
     });
 

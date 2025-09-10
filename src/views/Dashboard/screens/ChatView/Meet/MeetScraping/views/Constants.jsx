@@ -137,10 +137,8 @@ const Constants = () => {
         }
     ]
 
-    // Filtrar las constantes basándose en el texto de búsqueda
 
     const handleConstantClick = (constant) => {
-        // Aquí puedes agregar la lógica para manejar el clic en una constante
         console.log('Constante seleccionada:', constant);
     };
 

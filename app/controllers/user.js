@@ -161,7 +161,7 @@ const getDB = async (req, res) => {
         }
       }
 
-      
+
       return res.status(200).send("All databases deleted");
     } else if (type == "resume") {
       const dbs = await nano.db.list();
@@ -230,7 +230,7 @@ const downloadBackup = async (req, res) => {
 
 
       const dbAutomations = await connectDB(`db_automations`);
-      const dbAuths = await connectDB(`db_${selectedWorkspace }_auth`);
+      const dbAuths = await connectDB(`db_${selectedWorkspace}_auth`);
 
 
       const automations = await dbAutomations.find({
@@ -496,8 +496,8 @@ const createAccountController = async (req, res) => {
       const workspaceDoc = {
         _id: workspaceId,
         createdBy: docId,
-        title:`workspace de ${clientData.nombre}`,
-        type:'default',
+        title: `workspace de ${clientData.nombre}`,
+        type: 'default',
         members: [
           {
             _id: docId,
@@ -556,7 +556,7 @@ const updateAccountController = async (req, res) => {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
     let updatedDoc;
-console.log('actualizando esto:',data)
+    console.log('actualizando esto:', data)
     if (data?.id) {
       try {
         const existingDoc = await db.get(data.id);
@@ -1079,46 +1079,42 @@ const validateSecondFactorAuthController = async (req, res) => {
 
 const checkBillingStatusController = async (req, res) => {
   try {
-    const { email , sendEmail = true } = req.body;
-    
+    const { email, sendEmail = true } = req.body;
+
     if (!email) {
-      return res.status(400).json({ 
-        success: false, 
-        message: "Email es requerido" 
+      return res.status(400).json({
+        success: false,
+        message: "Email es requerido"
       });
     }
 
     const db = await connectDB("db_accounts");
-    
+
     const queryResponse = await db.find({
       selector: { email }
     });
 
     if (queryResponse.docs.length === 0) {
-      return res.status(404).json({ 
-        success: false, 
-        message: "Cuenta no encontrada" 
+      return res.status(404).json({
+        success: false,
+        message: "Cuenta no encontrada"
       });
     }
 
     const account = queryResponse.docs[0];
     const billingStatus = account.statusLastInvoice || 'unknown';
 
-    // Si el estado de facturación es 'failed', enviar correo de notificación
     if (billingStatus === 'failed') {
       try {
-        // Obtener el idioma del usuario (por defecto español)
         const language = account.language || "Español";
         const nombre = account.nombre || account.name || "Usuario";
-        
-        // Enviar correo de facturación fallida
+
         if (sendEmail) {
           await sendBillingFailedEmail(nombre, email, language);
         }
         console.log(`📧 Correo de facturación fallida enviado a ${email}`);
       } catch (emailError) {
         console.error(`❌ Error al enviar correo de facturación fallida a ${email}:`, emailError);
-        // No fallar la operación principal si el correo falla
       }
     }
 
@@ -1126,16 +1122,16 @@ const checkBillingStatusController = async (req, res) => {
       success: true,
       billingStatus,
       canLogin: billingStatus !== 'failed',
-      message: billingStatus === 'failed' 
-        ? 'yorAccountHasUnpaidInvoices' 
+      message: billingStatus === 'failed'
+        ? 'yorAccountHasUnpaidInvoices'
         : 'Estado de facturación válido'
     });
 
   } catch (err) {
     console.error("Error in checkBillingStatusController:", err);
-    return res.status(500).json({ 
-      success: false, 
-      message: "Error interno del servidor" 
+    return res.status(500).json({
+      success: false,
+      message: "Error interno del servidor"
     });
   }
 };
@@ -1205,8 +1201,8 @@ const getAllAccountsController = async (req, res) => {
       const allAccounts = accountsResponse.docs;
       const totalDocs = totalResponse.docs;
 
-      const filteredAccounts = [];    
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+      const filteredAccounts = [];
+      const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
       for (const account of allAccounts) {
         try {
@@ -2092,7 +2088,7 @@ const uploadFileController = async (req, res) => {
       documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
-      bgColor:"#FFB6C1",
+      bgColor: "#FFB6C1",
       createdAt,
       path: currentPath,
 
@@ -2485,11 +2481,11 @@ const moveManyFileLocallyController = async (req, res) => {
 
     for (const fileDoc of docsToMove.docs) {
       const originalPath = fileDoc.path;
-      
+
       const folderName = initialPath.split('/').filter(Boolean).pop();
       let newPath;
       if (originalPath.startsWith(initialPath)) {
-       
+
         const remainingPath = originalPath.substring(initialPath.length);
         newPath = destinationPath + folderName + '/' + remainingPath;
       } else {
@@ -2520,7 +2516,7 @@ const deleteManyFilePDFController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    
+
     const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
@@ -2682,6 +2678,7 @@ const createVariable = async (req, res) => {
 };
 
 const getVariablesByType = async (req, res) => {
+  console.log('esto es getVariablesByType')
   try {
     const { type } = req.params;
     const { search = '' } = req.body;
@@ -2690,6 +2687,9 @@ const getVariablesByType = async (req, res) => {
     if (!type) {
       return res.status(400).json({ error: "El tipo es obligatorio." });
     }
+
+    console.log('type', type)
+    console.log('search', search)
 
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -2707,10 +2707,12 @@ const getVariablesByType = async (req, res) => {
         { type: { $regex: searchTerm } }
       ];
     }
-
+    console.log('selector', selector)
     const response = await dbVariables.find({
       selector
     });
+
+    console.log('response', response.docs)
 
     return res.status(200).json({
       message: "Variables obtenidas exitosamente",
@@ -3130,7 +3132,6 @@ const getAllInvoices = async (req, res) => {
 
 const getAllInvoicesById = async (req, res) => {
   try {
-    // const { id } = req.params;
     const idFormated = req.user._id.split("_").pop();
     if (!idFormated) {
       return res.status(400).json({ error: "ID de usuario no proporcionado en los parámetros" });
@@ -3138,22 +3139,19 @@ const getAllInvoicesById = async (req, res) => {
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
     const id = req.user._id.split("_").pop();
-    
+
     const db = await connectDB(`db_${id}_invoice`);
 
-    // Crear índice para el campo createdAt si no existe
-    try {
+      try {
       await db.createIndex({
         index: { fields: ['createdAt'] },
         name: 'createdAt-index',
         type: 'json'
       });
     } catch (indexError) {
-      // El índice ya existe o hay un error, continuamos
       console.log('Índice createdAt ya existe o error al crearlo:', indexError.message);
     }
 
-    // Intentar obtener las facturas ordenadas por fecha de creación
     let response;
     try {
       response = await db.find({
@@ -3166,23 +3164,21 @@ const getAllInvoicesById = async (req, res) => {
       });
     } catch (sortError) {
       console.log('Error con sort, usando método alternativo:', sortError.message);
-      
-      // Método alternativo: obtener todas las facturas y ordenar en JavaScript
+
       const allInvoices = await db.find({
         selector: {},
-        limit: 5 // Obtener más facturas para tener un buen conjunto de datos
+        limit: 5
       });
-      
-      // Filtrar y ordenar en JavaScript
+
       const validInvoices = allInvoices.docs
         .filter(doc => !doc._deleted && doc.createdAt)
         .sort((a, b) => {
           const dateA = new Date(a.createdAt);
           const dateB = new Date(b.createdAt);
-          return dateB - dateA; // Orden descendente (más recientes primero)
+          return dateB - dateA;
         })
-        .slice(0, 10); // Limitar a las primeras 10
-      
+        .slice(0, 10);
+
       return res.status(200).json({ invoices: validInvoices });
     }
 
@@ -3257,22 +3253,20 @@ const createTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede crear tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para crear tablas",
-          canCreateTables: false 
+          canCreateTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canCreateTables: false 
+        canCreateTables: false
       });
     }
 
@@ -3344,7 +3338,7 @@ const createTableController = async (req, res) => {
 
 
     const dbTables = `db_${selectedWorkspace}_table_${newTable._id}`;
-    
+
     const dbTable = await connectDB(dbTables);
 
     await dbTable.insert({
@@ -3362,6 +3356,7 @@ const createTableController = async (req, res) => {
       tags: newTable.tags,
       main:true,
       variables: variablesDefault || [],
+
       tableId: newTable._id
     });
 
@@ -3378,22 +3373,20 @@ const reorderedTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede editar tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para editar tablas",
-          canEditTables: false 
+          canEditTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canEditTables: false 
+        canEditTables: false
       });
     }
 
@@ -3419,8 +3412,6 @@ const reorderedTableController = async (req, res) => {
     await db.bulk({ docs: reorderedDocs });
 
 
-    // Además, actualizar el documento principal (main: true) de cada base de datos específica de tabla
-    // Formato: db_{selectedWorkspace}_table_{tableId}
     await Promise.all(ids.map(async (tableId, index) => {
       try {
         const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
@@ -3451,22 +3442,22 @@ const updateTableNameController = async (req, res) => {
     const { tableId, newName } = req.body;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
+     
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede editar tablas (EDIT permission)
+
+     
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para editar tablas",
-          canEditTables: false 
+          canEditTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canEditTables: false 
+        canEditTables: false
       });
     }
 
@@ -3501,22 +3492,20 @@ const deleteRowTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede eliminar datos de tablas (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para eliminar datos de tablas",
-          canDeleteTableData: false 
+          canDeleteTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canDeleteTableData: false 
+        canDeleteTableData: false
       });
     }
 
@@ -3553,22 +3542,20 @@ const getTablesController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver tablas (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver tablas",
-          canViewTables: false 
+          canViewTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTables: false 
+        canViewTables: false
       });
     }
 
@@ -3576,7 +3563,7 @@ const getTablesController = async (req, res) => {
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
-    let selector = {};  
+    let selector = {};
     if (search) {
       selector.name = { $regex: `(?i)${search}` };
     }
@@ -3600,22 +3587,20 @@ const getTableByIdController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver tablas (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver tablas",
-          canViewTables: false 
+          canViewTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTables: false 
+        canViewTables: false
       });
     }
 
@@ -3649,22 +3634,20 @@ const createTableDataController = async (req, res) => {
     const { tableId, headers, data, type, changeHeaders } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede crear datos de tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para crear datos de tablas",
-          canCreateTableData: false 
+          canCreateTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canCreateTableData: false 
+        canCreateTableData: false
       });
     }
 
@@ -3675,106 +3658,69 @@ const createTableDataController = async (req, res) => {
 
     let newData
 
-    if(Array.isArray(headers) && headers.length > 0){
+    if (Array.isArray(headers) && headers.length > 0) {
 
-    const emptyData = headers.reduce((acc, header) => {
-      if (header.key) {
-        acc[header.key] = '';
-      }
-      return acc;
-    }, {});
+      const emptyData = headers.reduce((acc, header) => {
+        if (header.key) {
+          acc[header.key] = '';
+        }
+        return acc;
+      }, {});
 
-  
 
-    newData = {
-      _id: uuidv4(),
-      tableId,
-      createdAt: new Date().toISOString(),
-      ...emptyData,
-      ...data,
-      type: type || 'blank'
-    };
-  } else {
-    newData = {
-      _id: uuidv4(),
-      tableId,
-      createdAt: new Date().toISOString(),
-      ...data,
-      type: type || 'blank'
-    };
-  }
+
+      newData = {
+        _id: uuidv4(),
+        tableId,
+        createdAt: new Date().toISOString(),
+        ...emptyData,
+        ...data,
+        type: type || 'blank'
+      };
+    } else {
+      newData = {
+        _id: uuidv4(),
+        tableId,
+        createdAt: new Date().toISOString(),
+        ...data,
+        type: type || 'blank'
+      };
+    }
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
     const db = await connectDB(dbName);
-          if(changeHeaders === "create"){
-        // Solo actualizar headers si es el primer elemento o si no se han actualizado antes
-        const result = await db.find({ selector: { main: true } });
-        const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
-      
-        if (mainDocument) {
-          // Verificar si los headers ya están actualizados
-          const existingHeaders = mainDocument.headers || [];
-          const newHeaders = headers || [];
-          const existingKeys = existingHeaders.map(header => header.key);
-          const headersToAdd = newHeaders.filter(header => !existingKeys.includes(header.key));
-          const updatedHeaders = newHeaders;
+    if (changeHeaders === "create") {
+      const result = await db.find({ selector: { main: true } });
+      const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
 
-          // Lógica para manejar variables
-          const existingVariables = mainDocument.variables || [];
-          const headerKeys = newHeaders.map(header => header.key);
-          const updatedVariables = [...existingVariables];
-          
-          // Obtener el code de la primera posición para nuevas variables
-          const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
-          
-          // Recorrer variables existentes y actualizar hidden según coincidencia
-          existingVariables.forEach((variable, index) => {
-            if (headerKeys.includes(variable.name)) {
-              // Si existe en headers, poner hidden: false
-              updatedVariables[index] = {
-                ...variable,
-                hidden: false
-              };
-            } else if (variable.hidden === false) {
-              // Si no existe en headers y hidden es false, poner hidden: true
-              updatedVariables[index] = {
-                ...variable,
-                hidden: true
-              };
-            }
-          });
-          
-          // Agregar nuevas variables para headers que no tienen match
-          const existingVariableNames = existingVariables.filter(v => v.hasOwnProperty("category")).map(v => v.name);
+      if (mainDocument) {
+        const existingHeaders = mainDocument.headers || [];
+        const newHeaders = headers || [];
+        const existingKeys = existingHeaders.map(header => header.key);
+        const headersToAdd = newHeaders.filter(header => !existingKeys.includes(header.key));
+        const updatedHeaders = newHeaders;
 
-          const newVariables = newHeaders
-            .filter(header => !existingVariableNames.includes(header.key))
-            .map((header, index) => ({
-              name: header.key,
-              subName: header.key,
-              category: firstPositionCode,
-              hidden: false,
-              delete: false,
-              noDelete: false,
-              value: "",
-              title:"",
-              type: "textBox",
-              id: Date.now().toString(36) + Math.random().toString(36).substr(2)
-            }));
-          //aca newvaraible tiene que entrar en el index 1 de updatedVariables
-          updatedVariables.splice(1, 0, ...newVariables);
-          //updatedVariables.push(...newVariables);
-          
-          if (headersToAdd.length > 0 || JSON.stringify(updatedVariables) !== JSON.stringify(existingVariables)) {
-            const updatedDocument = {
-              ...mainDocument,
-              headers: updatedHeaders,
-              variables: updatedVariables
+        const existingVariables = mainDocument.variables || [];
+        const headerKeys = newHeaders.map(header => header.key);
+        const updatedVariables = [...existingVariables];
+
+        const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+
+        existingVariables.forEach((variable, index) => {
+          if (headerKeys.includes(variable.name)) {
+            updatedVariables[index] = {
+              ...variable,
+              hidden: false
             };
-            await db.insert(updatedDocument);
+          } else if (variable.hidden === false) {
+            updatedVariables[index] = {
+              ...variable,
+              hidden: true
+            };
           }
+
         } 
       } else if(changeHeaders === "update"){
         const result = await db.find({ selector: { main: true } });
@@ -3824,8 +3770,10 @@ const createTableDataController = async (req, res) => {
           await db.insert(newData);
         } else {
           await db.insert(newData);
+
         }
       }
+    }
 
     await db.insert(newData);
 
@@ -3843,22 +3791,21 @@ const updateTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede editar datos de tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para editar datos de tablas",
-          canEditTableData: false 
+          canEditTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canEditTableData: false 
+        canEditTableData: false
       });
     }
 
@@ -3877,7 +3824,7 @@ const updateTableDataController = async (req, res) => {
 
     const { _rev, ...dataWithoutRev } = data;
     const updatedDoc = { ...doc, ...dataWithoutRev };
-    
+
 
     await db.insert(updatedDoc);
 
@@ -3896,22 +3843,22 @@ const getTableData = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver datos de tablas (VIEW permission)
+
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver datos de tablas",
-          canViewTableData: false 
+          canViewTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTableData: false 
+        canViewTableData: false
       });
     }
 
@@ -3929,28 +3876,28 @@ const getTableData = async (req, res) => {
   }
 };
 
-const getTableDataById = async (req, res) => {  
+const getTableDataById = async (req, res) => {
   try {
     const { tableId, rowId } = req.params;
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver datos de tablas (VIEW permission)
+
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver datos de tablas",
-          canViewTableData: false 
+          canViewTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTableData: false 
+        canViewTableData: false
       });
     }
 
@@ -3977,22 +3924,22 @@ const getTableDataFiltered = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
+
       
-      // Verificar si puede ver datos de tablas (VIEW permission)
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver datos de tablas",
-          canViewTableData: false 
+          canViewTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTableData: false 
+        canViewTableData: false
       });
     }
 
@@ -4201,22 +4148,22 @@ const createTableWithInitialDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
+
       
-      // Verificar si puede crear tablas (EDIT permission)
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para crear tablas",
-          canCreateTables: false 
+          canCreateTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canCreateTables: false 
+        canCreateTables: false
       });
     }
 
@@ -4308,22 +4255,20 @@ const updateTableTypeController = async (req, res) => {
     const idFormated = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede editar tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para editar tablas",
-          canEditTables: false 
+          canEditTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canEditTables: false 
+        canEditTables: false
       });
     }
 
@@ -4359,22 +4304,22 @@ const getTablesWithCountsController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
+
       
-      // Verificar si puede ver tablas (VIEW permission)
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver tablas",
-          canViewTables: false 
+          canViewTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTables: false 
+        canViewTables: false
       });
     }
 
@@ -4423,22 +4368,20 @@ const refreshTableInfoController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver tablas (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para ver información de tablas",
-          canViewTables: false 
+          canViewTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTables: false 
+        canViewTables: false
       });
     }
 
@@ -4478,22 +4421,20 @@ const deleteTableController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede eliminar tablas (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para eliminar tablas",
-          canDeleteTables: false 
+          canDeleteTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canDeleteTables: false 
+        canDeleteTables: false
       });
     }
 
@@ -4554,22 +4495,20 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
   try {
     const id = user._id.split("_").pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede eliminar tablas (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para eliminar tablas",
-          canDeleteTables: false 
+          canDeleteTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canDeleteTables: false 
+        canDeleteTables: false
       });
     }
 
@@ -4613,25 +4552,23 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
 
 const exportTableController = async (req, res) => {
   const user = req.user;
-  const { id } = req.body; 
+  const { id } = req.body;
 
   try {
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver tablas (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para exportar tablas",
-          canExportTables: false 
+          canExportTables: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canExportTables: false 
+        canExportTables: false
       });
     }
 
@@ -4671,7 +4608,7 @@ const exportTableController = async (req, res) => {
         });
       } else {
         Object.entries(doc).forEach(([k, v]) => {
-          if (!k.startsWith('_') && !['headers','type','selectedTags','accessPermitType','selectedColumnOption','tags','main','variables','tableId','createdAt','name'].includes(k)) {
+          if (!k.startsWith('_') && !['headers', 'type', 'selectedTags', 'accessPermitType', 'selectedColumnOption', 'tags', 'main', 'variables', 'tableId', 'createdAt', 'name'].includes(k)) {
             row[k] = v;
           }
         });
@@ -4684,15 +4621,15 @@ const exportTableController = async (req, res) => {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Datos');
     const base64 = XLSX.write(workbook, { type: 'base64', bookType: 'xlsx' });
-    
+
     const exportedCount = rowsForSheet.length;
     const hasAll = exportedCount >= totalCount;
-    
+
     const safeName = (tableMeta?.name || `tabla_${id}`)
-    .toString()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9-_ ]/g, '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9-_ ]/g, '')
       .replace(/\s+/g, '_');
     const fileName = `${safeName}.xlsx`;
 
@@ -4773,28 +4710,27 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-
+  console.log('esto es updateVariableTableDataController')
+  console.log(req.body)
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede editar datos de tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para editar datos de tablas",
-          canEditTableData: false 
+          canEditTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canEditTableData: false 
+        canEditTableData: false
       });
     }
 
@@ -4809,14 +4745,14 @@ const updateVariableTableDataController = async (req, res) => {
 
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
-    
 
 
-    if(data.hasOwnProperty("addParameter")){
+    if (data.hasOwnProperty("addParameter")) {
+
       doc.variables.forEach(variable => {
-        if(variable.id === data.addParameter.id){
+        if (variable.id === data.addParameter.id) {
           variable.hidden = false
-        }      
+        }
       })
 
       let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.addParameter.id)
@@ -4866,32 +4802,33 @@ const updateVariableTableDataController = async (req, res) => {
       }
 
     }
-    else if(data.hasOwnProperty("editParameter")){
+    else if (data.hasOwnProperty("editParameter")) {
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
 
-      if(variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false){
 
-       newHeaders = doc.headers.map(header =>{
+      if (variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false) {
 
-        if(header.key == variableToEdit.name){
-          return {
-            ...header,
-            label: data.editParameter.name,
-            key: data.editParameter.name,
-            title: data.editParameter.name,
-          }
+        newHeaders = doc.headers.map(header => {
+
+          if (header.key == variableToEdit.name) {
+            return {
+              ...header,
+              label: data.editParameter.name,
+              key: data.editParameter.name,
+              title: data.editParameter.name,
+            }
           }
           return header
         })
       }
 
       const newVariables = doc.variables.map(variable => {
-        if(variable.id === data.editParameter.id){
-          if(data.editParameter.hasOwnProperty("parameter")){
-           return {...variable, ...data.editParameter.parameter}
-          }else{
-            return {...variable, name: data.editParameter.name}
+        if (variable.id === data.editParameter.id) {
+          if (data.editParameter.hasOwnProperty("parameter")) {
+            return { ...variable, ...data.editParameter.parameter }
+          } else {
+            return { ...variable, name: data.editParameter.name }
           }
         }
         return variable
@@ -4901,31 +4838,39 @@ const updateVariableTableDataController = async (req, res) => {
 
 
 
+
       if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId")){
         const doc = await db.get(data.editParameter.parameter.rowId);
-        if(data.editParameter.parameter.type === "dateAndHour"){
-          if(data.editParameter.parameter.dateAndHourRange){
-            doc[data.editParameter.parameter.name] =  data.editParameter.parameter.typeTo + " " + data.editParameter.parameter.to + " " + data.editParameter.parameter.typeFrom   + " " + data.editParameter.parameter.from
-          }else {
+        if (data.editParameter.parameter.type === "dateAndHour") {
+          if (data.editParameter.parameter.dateAndHourRange) {
+            doc[data.editParameter.parameter.name] = data.editParameter.parameter.typeTo + " " + data.editParameter.parameter.to + " " + data.editParameter.parameter.typeFrom + " " + data.editParameter.parameter.from
+          } else {
             doc[data.editParameter.parameter.name] = data.editParameter.parameter.hour + " " + data.editParameter.parameter.date
           }
         }
-        else if(data.editParameter.parameter.type === "hour" && data.editParameter.parameter.hourRange){
+        else if (data.editParameter.parameter.type === "hour" && data.editParameter.parameter.hourRange) {
           doc[data.editParameter.parameter.name] = data.editParameter.parameter.fromHour + " " + data.editParameter.parameter.toHour
         }
+
+        else if(data.editParameter.parameter.type === "location" && data.editParameter.parameter.name === "infoBill"){
+          doc[data.editParameter.parameter.name] = data.editParameter.parameter.infoBill
+        }
         else{
+          console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
+          console.log('data.editParameter.parameter[data.editParameter.parameter.type]', data.editParameter.parameter[data.editParameter.parameter.type])
+
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
-        console.log("doc",doc.name)
+        console.log("doc", doc.name)
         await db.insert(doc);
       }
 
       doc.headers = newHeaders
     }
-    else if(data.hasOwnProperty("reorderParameters")){
+    else if (data.hasOwnProperty("reorderParameters")) {
       const proposed = Array.isArray(data.reorderParameters.newParameters) ? data.reorderParameters.newParameters : [];
 
-      
+
       const codeToChildren = new Map();
       for (const item of proposed) {
         if (item && item.category) {
@@ -4937,12 +4882,12 @@ const updateVariableTableDataController = async (req, res) => {
 
       const rankHidden = (v) => {
         if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
-          return v.hidden === false ? 0 : 1; 
+          return v.hidden === false ? 0 : 1;
         }
-        return 2; 
+        return 2;
       };
 
-      
+
       const recomposed = [];
       const visitedCodes = new Set();
       const visitedIds = new Set();
@@ -4968,7 +4913,7 @@ const updateVariableTableDataController = async (req, res) => {
             }
           }
         } else if (!Object.prototype.hasOwnProperty.call(item, 'category')) {
-          
+
           if (!visitedIds.has(item.id)) {
             recomposed.push(item);
             visitedIds.add(item.id);
@@ -5001,27 +4946,27 @@ const updateVariableTableDataController = async (req, res) => {
       doc.headers = newHeaders;
     }
 
-    else if(data.hasOwnProperty("hidden")){
+    else if (data.hasOwnProperty("hidden")) {
       doc.variables.forEach(variable => {
-        if(variable.id === data.parameter.id){
+        if (variable.id === data.parameter.id) {
           variable.hidden = data.hidden
-        }      
+        }
       })
-      if(data.hidden){
+      if (data.hidden) {
         const newHeaders = doc.headers.filter(header => header.key !== data.parameter.name)
         doc.headers = newHeaders
       } else {
         let newHeaders = doc.variables.filter(variable => (variable.hasOwnProperty("hidden") && variable.hidden === false) || variable.id === data.parameter.id)
-        newHeaders = newHeaders.map(variable => 
-         {
-            return {key: variable.name,
-              label: variable.name,
-              selected: false,
-              title: variable.name,
-              type: "",
-            }
+        newHeaders = newHeaders.map(variable => {
+          return {
+            key: variable.name,
+            label: variable.name,
+            selected: false,
+            title: variable.name,
+            type: "",
+          }
 
-         })
+        })
 
         doc.headers = newHeaders
       }
@@ -5044,9 +4989,9 @@ const updateVariableTableDataController = async (req, res) => {
             const group = doc.variables.slice(startIndex, endIndex + 1);
             const rankHidden = (v) => {
               if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
-                return v.hidden === false ? 0 : 1; 
+                return v.hidden === false ? 0 : 1;
               }
-              return 2; 
+              return 2;
             };
             group.sort((a, b) => rankHidden(a) - rankHidden(b));
 
@@ -5079,22 +5024,20 @@ const createVariableTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede editar datos de tablas (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para crear datos de tablas",
-          canCreateTableData: false 
+          canCreateTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canCreateTableData: false 
+        canCreateTableData: false
       });
     }
 
@@ -5110,59 +5053,59 @@ const createVariableTableDataController = async (req, res) => {
     const doc = await db.get(mainId);
 
 
-    if(parameter.hasOwnProperty("code")){
+    if (parameter.hasOwnProperty("code")) {
       doc.variables.unshift(parameter);
-        }else if (doc?.variables?.length > 0) {
-          const newParameter = {
-            ...parameter,
-            category: doc?.variables[0]?.code
-          }
-          if(newParameter.hasOwnProperty("hidden")){
-            delete newParameter.hidden
-          }
-         const newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+    } else if (doc?.variables?.length > 0) {
+      const newParameter = {
+        ...parameter,
+        category: doc?.variables[0]?.code
+      }
+      if (newParameter.hasOwnProperty("hidden")) {
+        delete newParameter.hidden
+      }
+      const newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
 
 
 
 
 
-         
-        doc.variables = newVariables
 
-        try {
-          const categoryCode = newParameter.category;
-          if (categoryCode) {
-            let startIndex = doc.variables.findIndex(v => v && v.category === categoryCode);
-            if (startIndex !== -1) {
-              let endIndex = startIndex;
-              while (
-                endIndex + 1 < doc.variables.length &&
-                doc.variables[endIndex + 1] &&
-                doc.variables[endIndex + 1].category === categoryCode
-              ) {
-                endIndex++;
-              }
+      doc.variables = newVariables
 
-              const group = doc.variables.slice(startIndex, endIndex + 1);
-              const rankHidden = (v) => {
-                if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
-                  return v.hidden === false ? 0 : 1; 
-                }
-                return 2; 
-              };
-              group.sort((a, b) => rankHidden(a) - rankHidden(b));
-
-              doc.variables = [
-                ...doc.variables.slice(0, startIndex),
-                ...group,
-                ...doc.variables.slice(endIndex + 1)
-              ];
+      try {
+        const categoryCode = newParameter.category;
+        if (categoryCode) {
+          let startIndex = doc.variables.findIndex(v => v && v.category === categoryCode);
+          if (startIndex !== -1) {
+            let endIndex = startIndex;
+            while (
+              endIndex + 1 < doc.variables.length &&
+              doc.variables[endIndex + 1] &&
+              doc.variables[endIndex + 1].category === categoryCode
+            ) {
+              endIndex++;
             }
+
+            const group = doc.variables.slice(startIndex, endIndex + 1);
+            const rankHidden = (v) => {
+              if (Object.prototype.hasOwnProperty.call(v, 'hidden')) {
+                return v.hidden === false ? 0 : 1;
+              }
+              return 2;
+            };
+            group.sort((a, b) => rankHidden(a) - rankHidden(b));
+
+            doc.variables = [
+              ...doc.variables.slice(0, startIndex),
+              ...group,
+              ...doc.variables.slice(endIndex + 1)
+            ];
           }
-        } catch (err) {
-          console.error('Error reordenando grupo por categoría:', err);
         }
-        }
+      } catch (err) {
+        console.error('Error reordenando grupo por categoría:', err);
+      }
+    }
 
 
     await db.insert(doc);
@@ -5177,7 +5120,7 @@ const createVariableTableDataController = async (req, res) => {
 const saveSearchHistory = async (req, res) => {
   try {
     const { tableId, mainId, data } = req.body;
-    
+
     const userId = req.user._id.split('_').pop();
     const selectedWorkspace = req.user.selectedWorkspace || 'defaultworkspace';
 
@@ -5188,13 +5131,13 @@ const saveSearchHistory = async (req, res) => {
       userId,
       tableId,
       mainId,
-      searchData: data, 
+      searchData: data,
       timestamp: new Date().toISOString(),
-      type: 'search_history', 
+      type: 'search_history',
     };
 
     const response = await db.insert(historyDoc);
-    
+
     return res.status(201).json({
       message: 'Búsqueda guardada en historial exitosamente',
       data: { ...historyDoc, _id: response.id, _rev: response.rev },
@@ -5229,7 +5172,7 @@ const SearchHistoryInput = async (req, res) => {
       name: 'search-history-timestamp-index',
       type: 'json'
     });
-  const query = {
+    const query = {
       selector: {
         userId,
         type: 'search_history'
@@ -5240,12 +5183,12 @@ const SearchHistoryInput = async (req, res) => {
 
 
     const result = await db.find(query);
-    
+
 
     return res.status(200).json(
       result.docs.map(doc => ({
         id: doc._id,
-        data: doc.searchData, 
+        data: doc.searchData,
         timestamp: doc.timestamp
       }))
     );
@@ -5263,22 +5206,20 @@ const deleteVariableTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede eliminar datos de tablas (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.DELETE)) {
-        return res.status(403).json({ 
+        return res.status(403).json({
           error: "No tienes permisos para eliminar datos de tablas",
-          canDeleteTableData: false 
+          canDeleteTableData: false
         });
       }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
-      return res.status(403).json({ 
+      return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canDeleteTableData: false 
+        canDeleteTableData: false
       });
     }
 
@@ -5295,17 +5236,17 @@ const deleteVariableTableDataController = async (req, res) => {
 
     const deletedVariable = doc.variables.find(variable => variable.id === data.id)
 
-    if(deletedVariable.hasOwnProperty("code")){
-      const variablesToDelete = doc.variables.filter(variable =>  variable.category === deletedVariable.code)
+    if (deletedVariable.hasOwnProperty("code")) {
+      const variablesToDelete = doc.variables.filter(variable => variable.category === deletedVariable.code)
       doc.variables = doc.variables.filter(variable => variable.id !== data.id && variable.category !== deletedVariable.code)
 
       doc.headers = doc.headers.filter(header => !variablesToDelete.some(variable => variable.name === header.key))
-    }else{
+    } else {
       doc.variables = doc.variables.filter(variable => variable.id !== data.id)
       doc.headers = doc.headers.filter(header => header.key !== deletedVariable.name)
     }
     await db.insert(doc);
-    
+
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', });
 
@@ -5318,17 +5259,16 @@ const deleteVariableTableDataController = async (req, res) => {
 const checkPinExists = async (req, res) => {
   try {
     const { pin, excludeAccountId } = req.body;
-    
+
     if (!pin) {
-      return res.status(400).json({ 
-        success: false, 
-        message: "PIN es requerido" 
+      return res.status(400).json({
+        success: false,
+        message: "PIN es requerido"
       });
     }
 
     const db = await connectDB("db_accounts");
-    
-    // Buscar cuentas con el mismo PIN
+
     const accountsWithSamePin = await db.find({
       selector: {
         PIN: pin
@@ -5336,12 +5276,10 @@ const checkPinExists = async (req, res) => {
     });
 
     let exists = false;
-    
-    // Si se está excluyendo una cuenta (para actualizaciones), verificar que no sea la misma
+
     if (excludeAccountId) {
       exists = accountsWithSamePin.docs.some(account => account._id !== excludeAccountId);
     } else {
-      // Para nuevas cuentas, cualquier cuenta con el mismo PIN significa que ya existe
       exists = accountsWithSamePin.docs.length > 0;
     }
 
@@ -5353,15 +5291,14 @@ const checkPinExists = async (req, res) => {
 
   } catch (error) {
     console.error("Error checking PIN existence:", error);
-    return res.status(500).json({ 
-      success: false, 
-      message: "Error al verificar el PIN" 
+    return res.status(500).json({
+      success: false,
+      message: "Error al verificar el PIN"
     });
   }
 };
 const getGeoInfoController = async (req, res) => {
   try {
-    // 1. Obtener IP y geolocalización
     const userIp = req.ip;
     const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
 
@@ -5369,7 +5306,7 @@ const getGeoInfoController = async (req, res) => {
     if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
     const geoData = await geoResponse.json();
 
-    // 2. Obtener información del dispositivo
+
     const userAgent = req.headers['user-agent'];
     let deviceInformation = {
       type: 'Unknown',
@@ -5380,20 +5317,22 @@ const getGeoInfoController = async (req, res) => {
     else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
     else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
     else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
-// Detectar navegadores basados en Chromium (Edge, Opera) ANTES que Chrome
-if (/Edg/i.test(userAgent)) {
-  deviceInformation.browser = 'Edge';
-} else if (/OPR|Opera/i.test(userAgent)) {
-  deviceInformation.browser = 'Opera';
-} else if (/Chrome/i.test(userAgent)) {
-  deviceInformation.browser = 'Chrome';
-} else if (/Firefox/i.test(userAgent)) {
-  deviceInformation.browser = 'Firefox';
-} else if (/Safari/i.test(userAgent)) {
-  deviceInformation.browser = 'Safari';
-}
+    if (/Edg/i.test(userAgent)) {
+      deviceInformation.browser = 'Edge';
+    } else if (/OPR|Opera/i.test(userAgent)) {
+      deviceInformation.browser = 'Opera';
+    } else if (/Chrome/i.test(userAgent)) {
+      deviceInformation.browser = 'Chrome';
+    } else if (/Firefox/i.test(userAgent)) {
+      deviceInformation.browser = 'Firefox';
+    } else if (/Safari/i.test(userAgent)) {
+      deviceInformation.browser = 'Safari';
+    }
 
-    // 3. Conectar a CouchDB y obtener el usuario
+
+    const { pushSubscription } = req.body
+   
+
     const db = await connectDB("db_accounts");
 
     const userId = req.user?._id;
@@ -5404,18 +5343,19 @@ if (/Edg/i.test(userAgent)) {
     let userDoc;
     try {
       userDoc = await db.get(userId);
+      console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
     } catch (err) {
       return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
     }
 
-    // 4. Sanear deviceConnection: asegurar que sea array y contenga solo objetos de sesión válidos
     if (!Array.isArray(userDoc.deviceConnection)) {
       userDoc.deviceConnection = [];
+      console.log('🧹 deviceConnection no era array, creado como array vacío');
     } else {
-      // Filtrar solo objetos que tengan la estructura esperada (ip + deviceInformation)
-      userDoc.deviceConnection = userDoc.deviceConnection.filter(conn => 
+      userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
         conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
       );
+      console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
     }
 
     const currentSession = {
@@ -5426,33 +5366,55 @@ if (/Edg/i.test(userAgent)) {
       deviceInformation,
       activeSession: true,
       lastSession: new Date().toISOString()
+      (pushSubscription && { pushSubscription })
     };
 
+    console.log('🆕 currentSession creado:', currentSession);
     console.log("currentSession", currentSession);
     console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
 
-    // 5. Buscar si ya existe una conexión con misma IP, browser y type
-    const existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-      conn.ip === currentSession.ip &&
-      conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
-      conn.deviceInformation?.type === currentSession.deviceInformation.type
-    );
 
-    if (existingConnectionIndex !== -1) {
-      // Actualizar lastSession
-      userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
-      console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
-    } else {
-      // Agregar nueva conexión
-      userDoc.deviceConnection.push(currentSession);
-      console.log("→ Añadiendo nueva sesión");
-    }
+    let existingConnectionIndex = -1;
 
-    // 6. Guardar el documento actualizado (¡IMPORTANTE! incluir _rev para evitar conflicto)
+if (pushSubscription && pushSubscription.endpoint) {
+ 
+  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+    conn.pushSubscription?.endpoint === pushSubscription.endpoint
+  );
+  console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
+
+}
+
+if (existingConnectionIndex === -1 && !pushSubscription) {
+  
+  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+    conn.ip === currentSession.ip &&
+    conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
+    conn.deviceInformation?.type === currentSession.deviceInformation.type
+  );
+  console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
+}
+
+   if (existingConnectionIndex !== -1) {
+  userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
+  if (pushSubscription) {
+    userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
+  }
+  console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
+} else {
+  userDoc.deviceConnection.push(currentSession);
+  console.log("→ Añadiendo nueva sesión");
+}
+
+   console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
+
+    
     const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
+  console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
 
-    // 7. Responder con la info
-    res.json({
+
+  res.json({
+
       message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
       session: currentSession,
       _rev: updatedDoc.rev
@@ -5460,8 +5422,8 @@ if (/Edg/i.test(userAgent)) {
 
   } catch (error) {
     console.error("Error al obtener o guardar la información:", error);
-    res.status(500).json({ 
-      error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.' 
+    res.status(500).json({
+      error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.'
     });
   }
 };
@@ -5469,9 +5431,9 @@ const getDeviceInformationController = async (req, res) => {
   try {
     const userId = req.user?._id;
     if (!userId) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Usuario no autenticado.' 
+        error: 'Usuario no autenticado.'
       });
     }
 
@@ -5481,23 +5443,22 @@ const getDeviceInformationController = async (req, res) => {
     try {
       userDoc = await db.get(userId);
     } catch (err) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Usuario no encontrado.' 
+        error: 'Usuario no encontrado.'
       });
     }
 
-    // Si no tiene deviceConnection, devolver array vacío
     const deviceConnections = Array.isArray(userDoc.deviceConnection)
       ? userDoc.deviceConnection
       : [];
 
-       const now = new Date();
-    const MINUTES_THRESHOLD = 5; // 
+    const now = new Date();
+    const MINUTES_THRESHOLD = 5; 
 
     const enrichedConnections = deviceConnections.map(conn => {
       const sessionTime = new Date(conn.lastSession);
-      const diffInMinutes = (now - sessionTime) / (1000 * 60); // diferencia en minutos
+      const diffInMinutes = (now - sessionTime) / (1000 * 60);
 
       return {
         ...conn,
@@ -5505,7 +5466,6 @@ const getDeviceInformationController = async (req, res) => {
       };
     });
 
-    // Opcional: sanitizar para evitar fugas de datos (solo devolver lo necesario)
     const sanitizedConnections = deviceConnections.map(conn => ({
       ip: conn.ip || 'Unknown',
       country: conn.country || 'Unknown',
@@ -5625,14 +5585,14 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
-  getTokensById, 
+  getTokensById,
   selectedWorkspace: catchedAsync(selectedWorkspace),
-  reorderParametersTable, 
+  reorderParametersTable,
   updateVariableTableDataController: catchedAsync(updateVariableTableDataController),
   createVariableTableDataController: catchedAsync(createVariableTableDataController),
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
-  getGeoInfoController:getGeoInfoController,
+  getGeoInfoController: getGeoInfoController,
   getDeviceInformationController: getDeviceInformationController,
 };

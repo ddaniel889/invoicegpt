@@ -247,11 +247,7 @@ const SortableItem = ({ parameter,
         <div className={styles.contentParameterItemContainer}>
           <div
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
-            // onMouseMove={(e) => {
-            //   e.stopPropagation()
-            //   console.log("parameter", parameter.type)
-            //   setShowVariableTooltip(parameter.type)
-            // }}
+
             onMouseEnter={() => {
               setShowVariableTooltip(parameter.type)
             }}
@@ -388,7 +384,10 @@ const SortableItem = ({ parameter,
                   +
                 </div>
               )}
-            {canDelete && (
+            {
+            canDelete && 
+            
+            (
               <DeleteButton
                 action={(e) => {
                   e.stopPropagation()
@@ -404,28 +403,28 @@ const SortableItem = ({ parameter,
         </div>
         {showVariableTooltip &&
           showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip
-            data={parameter.infoBill}
+            data={parameter.infoBill || data.infoBill}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip
-            data={parameter.phone || parameter.companyPhoneNumber}
+            data={data.companyPhoneNumber}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip
-            data={parameter.url}
+            data={parameter.url || [data.webSite]}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip
-            data={parameter.email}
+            data={parameter.email || [{email: data.companyEmail}]}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}

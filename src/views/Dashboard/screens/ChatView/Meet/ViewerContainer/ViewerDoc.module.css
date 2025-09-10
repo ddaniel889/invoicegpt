@@ -1,22 +1,7 @@
-/* .container {
-
-}
 
 
 
-.documentCard {
-  background-color: #eff1f4;
-  position: relative;
-  border-radius: 8px 8px 8px 0;
-  max-width: 56rem;
-  margin: 0 auto;
-} */
 
-/* .cardInner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-} */
 
 .cardContent {
   box-sizing: border-box;
@@ -25,7 +10,6 @@
   gap: 0.625rem;
   align-items: flex-start;
   justify-content: flex-start;
-  /* padding: 0.4375rem; */
   position: relative;
   width: 100%;
 }
@@ -52,7 +36,6 @@
   gap: 0.625rem;
   align-items: center;
   justify-content: flex-start;
-  /* padding: 0.6875rem 0.625rem; */
   position: relative;
   width: 100%;
 }

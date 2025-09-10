@@ -962,12 +962,8 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const handleEvent = () => {
-		dispatch(
-			setModal({
-				component: <Event />,
-				option: { close: false },
-			})
-		)
+		alert(1)
+
 	}
 
 	const [selectedOption, setSelectedOption] = useState('Evento')
