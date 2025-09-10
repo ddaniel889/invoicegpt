@@ -10,7 +10,27 @@ export const syncNews = createAsyncThunk(
         const userJson = JSON.parse(user);
         const token = userJson.accessToken;
         
-        const response = await apiBackend.get(`/news/sync`, {
+         const response = await apiBackend.post(`/news/sync`, data, {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      });
+        return response.data;
+      } catch (error) {
+        throw error;
+      }
+    }
+  );
+export const getNews = createAsyncThunk(
+    "news/getNews",
+    async (data, { dispatch }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+        
+        const response = await apiBackend.get(`/news/getNews`, {
             headers: {
                 "Authorization": `Bearer ${token}`
             }

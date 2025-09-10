@@ -860,14 +860,16 @@
 
         >div {
             display: flex;
-            flex-direction: column;
+            flex-direction: column !important;
             gap: 20px;
         }
     }
 }
 
 
-
+.selectedButton{
+    border:1px solid #10A37F!important;
+}
 .items.itemsList {
     [class^="section"] {
         flex-direction: column;
