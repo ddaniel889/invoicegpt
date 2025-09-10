@@ -1,10 +1,9 @@
-import { useEffect, useState, useRef, use } from "react";
+import { useEffect, useState, useRef, use, forwardRef, useImperativeHandle } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styles from "./NewsViewer.module.css";
 
 import ImageExample from "./assets/example-image.png";
-import { syncNews } from "../../../../actions/news";
-
+import { getNews, syncNews } from "../../../../actions/news";
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./assets/icon-category-health.svg";
@@ -13,7 +12,8 @@ import { ReactComponent as IconCategorySport } from "./assets/icon-category-spor
 import { ReactComponent as IconCategoryTech } from "./assets/icon-category-tech.svg";
 import { ReactComponent as IconCategoryTravel } from "./assets/icon-category-travel.svg";
 import { ReactComponent as IconCategoryVehicle } from "./assets/icon-category-vehicle.svg";
-
+import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
+import { v4 as uuidv4 } from 'uuid';
 import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
@@ -34,6 +34,7 @@ import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stoc
 import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
 import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
 
+import { apiUrl } from "../../../../apiBackend.js";
 
 import ImageComponent from "./components/image";
 import NewComponent from "./components/new";
@@ -42,20 +43,135 @@ import StockComponent from "./components/stock";
 import VideoComponent from "./components/video";
 import WebComponent from "./components/web";
 import e from "cors";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import { useTranslation } from "react-i18next";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
-
+  const [t] = useTranslation(["ChatView", "Preview"]);
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [ShowGradientNews, setShowGradientNews] = useState(true);
+    const [isLoadBot, setIsLoadBot] = useState(false);
+  
   const [filters, setFilters] = useState([
     "Para ti",
     "Noticias destacadas"
   ]);
+  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
+const {
+    selectedAgent, searchTerm: searchTermState
+  } = useSelector((state) => state.chat);
 
-  const categories = [
+  
+
+const handleSendVoice = async ({ audioBlob, samples }) => {
+  setShowVoiceRecorder(false);
+
+  try {
+    const transcribedText = await transcribeAudioOnly(audioBlob);
+
+    if (transcribedText !== null) {
+      setSearchValueTextArea(transcribedText);
+    } else {
+      alert("No se recibió ninguna transcripción del servidor.");
+    }
+
+  } catch (error) {
+    console.error("❌ Error en handleSendVoice:", error);
+    alert("Hubo un problema al procesar tu audio: " + (error.message || "Error desconocido"));
+  }
+};
+
+const transcribeAudioOnly = async (audioBlob) => {
+  const userStorage = localStorage.getItem("user");
+  if (!userStorage) {
+    alert("No estás autenticado. Por favor, inicia sesión.");
+    return null;
+  }
+
+  let userJson;
+  try {
+    userJson = JSON.parse(userStorage);
+  } catch (e) {
+    alert("Error al leer tus datos de sesión. Por favor, vuelve a iniciar sesión.");
+    return null;
+  }
+
+  const token = userJson?.accessToken;
+  if (!token) {
+    alert("Token de autenticación no encontrado. Por favor, inicia sesión.");
+    return null;
+  }
+
+  const DEFAULT_AGENT_ID = "60a7c5b9d8f1a2001b7c9f1a"; 
+  const agentId = selectedAgent?._id || DEFAULT_AGENT_ID;
+  const agentName = selectedAgent?.name || "Asistente General";
+
+  const timestamp = Date.now();
+  const chatId = uuidv4();
+
+  try {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'recording.webm');
+    formData.append('record', 'true');
+    formData.append('timestamp', timestamp.toString());
+    formData.append('type', 'me');
+    formData.append('agent', agentName);
+
+    const response = await fetch(`${apiUrl}/api/chat/${agentId}/${chatId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        // NO pongas Content-Type — el navegador lo establece automáticamente
+      },
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error del servidor: ${response.status} ${response.statusText}`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let accumulatedChunks = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value, { stream: true });
+      accumulatedChunks += chunk;
+
+      let lines = accumulatedChunks.split("\n");
+      accumulatedChunks = lines.pop();
+
+      for (const line of lines) {
+        if (line.trim()) {
+          try {
+            const parsed = JSON.parse(line);
+            const { text, type } = parsed.data || {};
+
+            if (type === "voice" || type === "text" || !type) {
+              return text || "";
+            }
+          } catch (error) {
+            console.warn("Chunk no es JSON válido, ignorando:", line);
+          }
+        }
+      }
+    }
+
+    return null;
+
+  } catch (error) {
+    console.error("❌ Error al transcribir audio:", error);
+    alert("No se pudo transcribir el audio: " + (error.message || "Error desconocido"));
+    return null;
+  }
+};
+  const categories = [ 
     { name: "Noticias", icon: <IconCategoryNews />, color: "#FF6B6B" },
     { name: "Vehículos", icon: <IconCategoryVehicle />, color: "#4ECDC4" },
     { name: "Tecnología", icon: <IconCategoryTech />, color: "#45B7D1" },
@@ -197,21 +313,49 @@ const PopUpNews = ({ }) => {
   });
 
   useEffect(() => {
-    const getNews = async () => {
-      try {
-        const res = await dispatch(syncNews());
-        if (res.payload && res.payload.data?.length > 0) {
-          setNews(res.payload.data.slice(0, 20));
-        } else {
-          setNews(fallbackNews);
+  const getNewsSet = async () => {
+    try {
+      const res = await dispatch(getNews());
+      if (res.payload?.allNews?.length > 0) {
+        setNews(res.payload.allNews.slice(0, 20));
+      } else {
+
+        const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
+        const response = await fetch(
+          `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=20&apiKey=${API_KEY}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-      } catch (error) {
-        console.error("Error getting news:", error);
-        setNews(fallbackNews);
+
+        const data = await response.json();
+        const articles = data?.articles?.results || [];
+        const newsFromApi = articles.map((article, i) => ({
+          _id: `api_news_${i}`,
+          title: article.title?.slice(0, 100) || "Sin título",
+          description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
+          source: article.source?.title || "newsapi.ai",
+          publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
+          url: article.url,
+          image: article.image || "",
+          language: article.lang || "es",
+          category: (article.categories?.[0]?.label) || "General",
+        }));
+
+        dispatch(syncNews(newsFromApi.slice(0, 20)));
+        setNews(newsFromApi.slice(0, 20));
       }
-    };
-    getNews();
-  }, [dispatch]);
+    } catch (error) {
+      console.error("Error getting news:", error);
+      setNews(fallbackNews);
+    }
+  };
+
+
+  getNewsSet();
+}, []);
+  console.log(news)
 
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
@@ -348,6 +492,8 @@ const PopUpNews = ({ }) => {
     return arr;
   };
 
+const [carouselRows, setCarouselRows] = useState([]);
+useEffect(() => {
   const createCarouselRows = () => {
     const rows = [];
     const itemsPerRow = 15;
@@ -373,7 +519,8 @@ const PopUpNews = ({ }) => {
     return rows;
   };
 
-  const carouselRows = createCarouselRows();
+  setCarouselRows(createCarouselRows());
+}, []);
     return (
       <div className={styles.categoryCarouselContainer}>
         <div className={styles.carouselWrapper} ref={carouselRef}>
@@ -616,14 +763,27 @@ const PopUpNews = ({ }) => {
     const [lista, setLista]=useState()
     const loadHistory = async () => {
       const lista = await dispatch(getHistorySearchNews());
-      console.log("SOY LA LISTAAA",lista.payload.doc)
       setLista(lista.payload.doc)
   };
     useEffect(() => {
         loadHistory();
     }, [])
-const [searchValueTextArea, setSearchValueTextArea] = useState('');
+  const [searchValueTextArea, setSearchValueTextArea] = useState('');
+  const recorderRef = useRef();
+  const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+useEffect(() => {
+    const interval = setInterval(() => {
+      if (!recorderRef.current) return;
+      setHasStoppedRecording(!recorderRef.current.isRecording());
+      setIsPlaying(recorderRef.current.isPlaying());
+      setIsRecording(recorderRef.current.isRecording());
+    }, 200);
 
+    return () => clearInterval(interval);
+  }, []);
+  const [btnActive,setBtnActive] = useState()
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -726,21 +886,90 @@ const [searchValueTextArea, setSearchValueTextArea] = useState('');
                 }
               }}
             />
+            {showVoiceRecorder && (
+              <VoiceRecorderWave
+                onSend={handleSendVoice}
+                onCancel={() => setShowVoiceRecorder(false)}
+                ref={recorderRef}
+
+              />
+            )}
           <div className={styles.itemsSearchButtons}>
-            <button>
+            <button
+              className={btnActive =="sound" ? styles.selectedButton : ""}
+              onClick={()=> setBtnActive("sound")}
+            >
               <IconSound />
             </button>
-            <button>
-              <IconNoSound />
+            <button
+              className={btnActive =="nosound" ? styles.selectedButton : ""}
+            >
+              
+              <IconNoSound onClick={()=> setBtnActive("nosound")}/>
             </button>
-            <button>
-              <IconMicro />
-            </button>
-            <button>
+          
+            <HelpPopup helpId="2-4">
+              <button
+                className={btnActive =="voiceWave" ? styles.selectedButton : ""}
+                onClick={() => {
+                  setBtnActive("voiceWave")
+                  setShowVoiceRecorder((v) => !v)
+                }}
+                data-tooltip={t('voiceWave')}
+              >
+                <BlackMicrophone />
+              </button>
+            </HelpPopup>
+             {showVoiceRecorder && (
+                <>
+                  {!hasStoppedRecording && (
+                    <button onClick={() => {
+                      recorderRef.current?.stopRecording()
+                    }} data-tooltip={t('stop')}>⏹️</button>
+                  )}
+
+                  {hasStoppedRecording && (
+                    isPlaying ? (
+                      <button onClick={() => {
+                        recorderRef.current?.handlePause()
+                      }} data-tooltip={t('pause')}>⏸️ </button>
+                    ) : (
+                      <button onClick={() => {
+                        recorderRef.current?.handlePlay()
+                      }} data-tooltip={t('play')}>▶️ </button>
+                    )
+                  )}
+
+                  <button onClick={() => {
+                    recorderRef.current?.handleCancel()
+                  }} data-tooltip={t('delete')}>🗑️ </button>
+
+                  {hasStoppedRecording && (
+                    <button
+                      onClick={async () => {
+                        const recorder = recorderRef.current;
+                        if (!recorder) return;
+
+                        if (isRecording) {
+                          recorder.stopRecording();
+                        }
+
+                        await recorder.sendRecording();
+                      }} data-tooltip={t('send')}
+                    >
+                      📤
+                    </button>
+                  )}
+                </>
+              )}
+            <button className={btnActive =="waves" ? styles.selectedButton : ""}
+              onClick={()=> setBtnActive("waves")}>
               <IconWaves />
             </button>
             <button>
-              <IconArrowUp />
+              <IconArrowUp 
+              className={btnActive =="arrowup" ? styles.selectedButton : ""}
+              onClick={()=> setBtnActive("arrowup")}/>
             </button>
           </div>
         </div>
@@ -825,16 +1054,14 @@ const [searchValueTextArea, setSearchValueTextArea] = useState('');
                 </ul>
               </div>
               <div className={styles.section}>
-                {item.data.map((element, index) => (
-                  <>
-                    {item.type === 'web' && <WebComponent element={element} />}
-                    {item.type === 'new' && <NewComponent element={element} />}
-                    {item.type === 'image' && <ImageComponent element={element} />}
-                    {item.type === 'video' && <VideoComponent element={element} />}
-                    {item.type === 'stock' && <StockComponent element={element} />}
-                    {item.type === 'opportunity' && <OpportunityComponent element={element} />}
-                  </>
-                ))}
+               
+                {item.type === 'web' && <WebComponent />}
+                {item.type === 'new' && <NewComponent  news={news}  />}
+                {item.type === 'image' && <ImageComponent />}
+                {item.type === 'video' && <VideoComponent />}
+                {item.type === 'stock' && <StockComponent />}
+                {item.type === 'opportunity' && <OpportunityComponent />}
+                 
               </div>
             </div>
           ))}
@@ -849,3 +1076,323 @@ const [searchValueTextArea, setSearchValueTextArea] = useState('');
 };
 
 export default PopUpNews;
+
+
+const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
+  const [recording, setRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [samples, setSamples] = useState([]);
+  const [mediaRecorder, setMediaRecorder] = useState(null);
+  const [audioChunks, setAudioChunks] = useState([]);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef(null);
+  const analyserRef = useRef(null);
+  const dataArrayRef = useRef([]);
+  const animationRef = useRef(null);
+  const [visualSamples, setVisualSamples] = useState([]);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [hoverBar, setHoverBar] = useState(null);
+  const recordingRef = useRef(recording);
+  const playingRef = useRef(playing);
+  const audioUrlRef = useRef(audioUrl);
+
+
+  const startRecording = async () => {
+    setSamples([]);
+    setVisualSamples([]);
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setAudioChunks([]);
+    setCurrentTime(0);
+    setDuration(0);
+    setPlaying(false);
+    setRecordingTime(0);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new window.MediaRecorder(stream);
+      setMediaRecorder(mediaRecorder);
+      let localChunks = [];
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) localChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(localChunks, { type: "audio/webm" });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        setDuration(blob.duration);
+      };
+
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      analyserRef.current = analyser;
+      dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount);
+      let lastSampleTime = 0;
+      let tempSamples = [];
+      let tempMax = 0;
+      let startTimestamp = Date.now();
+
+      const capture = () => {
+        analyser.getByteTimeDomainData(dataArrayRef.current);
+
+        const max = Math.max(...dataArrayRef.current.map(v => Math.abs(v - 128)));
+
+        const scaled = Math.min(1, max / 64);
+        tempMax = Math.max(tempMax, scaled);
+        const now = Date.now();
+        if (now - lastSampleTime >= 250) {
+          tempSamples.push(tempMax);
+          setVisualSamples([...tempSamples]);
+          tempMax = 0;
+          lastSampleTime = now;
+        }
+        if (mediaRecorder.state === "recording") {
+          setRecordingTime(((now - startTimestamp) / 1000));
+          animationRef.current = requestAnimationFrame(capture);
+        } else {
+          setSamples([...tempSamples]);
+        }
+      };
+      mediaRecorder.onstart = () => {
+        setRecording(true);
+        animationRef.current = requestAnimationFrame(capture);
+      };
+      mediaRecorder.onstop = () => {
+        setRecording(false);
+        cancelAnimationFrame(animationRef.current);
+        setSamples([...tempSamples]);
+        setVisualSamples([...tempSamples]);
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(localChunks, { type: "audio/webm" });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+      };
+      mediaRecorder.start();
+    } catch (err) {
+      alert("No se pudo acceder al micrófono");
+      setRecording(false);
+    }
+  };
+
+
+  const stopRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+  };
+
+
+  const handleCancel = () => {
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setSamples([]);
+    setVisualSamples([]);
+    setAudioChunks([]);
+    setRecording(false);
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (onCancel) onCancel();
+  };
+
+
+  const handlePlay = () => {
+    if (!audioUrl) return;
+    setPlaying(true);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+    }
+  };
+  const handlePause = () => {
+    setPlaying(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  };
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    const onEnded = () => {
+      setPlaying(false);
+      setCurrentTime(0);
+    };
+    const onTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+    };
+    const onLoadedMetadata = () => {
+
+      if (!isFinite(audio.duration) || audio.duration === 0) {
+        const fixDuration = () => {
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            setDuration(audio.duration);
+            audio.removeEventListener('timeupdate', fixDuration);
+            audio.currentTime = 0;
+          }
+        };
+        audio.addEventListener('timeupdate', fixDuration);
+        audio.currentTime = 1e101;
+      } else {
+        setDuration(audio.duration);
+      }
+    };
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    return () => {
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+    };
+  }, [audioUrl]);
+
+
+  const bars = audioUrl ? samples : visualSamples;
+
+  let currentBar = 0;
+  if (audioUrl && duration > 0 && bars.length > 0) {
+    currentBar = Math.floor((currentTime / duration) * bars.length);
+    if (currentBar < 0) currentBar = 0;
+    if (currentBar > bars.length - 1) currentBar = bars.length - 1;
+  }
+
+
+  useEffect(() => {
+    let raf;
+    if (playing) {
+      const update = () => {
+        setCurrentTime(audioRef.current.currentTime);
+        raf = requestAnimationFrame(update);
+      };
+      raf = requestAnimationFrame(update);
+    }
+    return () => raf && cancelAnimationFrame(raf);
+  }, [playing]);
+
+
+  const handleBarClick = (i) => {
+    if (!audioRef.current || !duration || !audioUrl) return;
+    const newTime = (i / bars.length) * duration;
+    audioRef.current.currentTime = newTime;
+    setCurrentTime(newTime);
+
+    if (!playing) {
+      setTimeout(() => setCurrentTime(audioRef.current.currentTime), 10);
+    } else {
+      setPlaying(true);
+      audioRef.current.play();
+    }
+  };
+
+
+  const formatTime = (s) => {
+    if (!isFinite(s) || isNaN(s) || s < 0) return "00:00";
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  };
+
+  useEffect(() => {
+    startRecording()
+  }, [])
+  const audioBlobRef = useRef(null);
+  const samplesRef = useRef([]);
+
+  const audioBlobReadyRef = useRef(null);
+
+  useEffect(() => {
+    if (audioBlob && audioBlobReadyRef.current) {
+      audioBlobReadyRef.current(audioBlob);
+      audioBlobReadyRef.current = null;
+    }
+  }, [audioBlob]);
+  useEffect(() => {
+    audioBlobRef.current = audioBlob;
+    samplesRef.current = samples;
+  }, [audioBlob, samples]);
+
+
+  useEffect(() => {
+    recordingRef.current = recording;
+  }, [recording]);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  useEffect(() => {
+    audioUrlRef.current = audioUrl;
+  }, [audioUrl]);
+
+  useImperativeHandle(ref, () => ({
+    startRecording,
+    stopRecording,
+    handlePlay,
+    handlePause,
+    handleCancel,
+    sendRecording: async () => {
+
+      if (audioBlobRef.current) {
+        onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+        return;
+      }
+
+
+      await new Promise((resolve) => {
+        audioBlobReadyRef.current = resolve;
+      });
+
+      onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+    },
+
+    isRecording: () => recordingRef.current,
+    isPlaying: () => playingRef.current,
+    hasAudio: () => !!audioUrlRef.current,
+  }));
+  return (
+    <div className={styles.chatRecorder}>
+      <div className={styles.chatRecorderPlay}>
+
+        <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
+      </div>
+      <div className={styles.chatRecorderBars}>
+        {bars.map((amp, i) => {
+          let color = "#bbb";
+          if (audioUrl && duration > 0 && i <= currentBar) color = "rgb(16 163 127)";
+          if (hoverBar === i) color = "#81c784";
+          return (
+            <div
+              key={i}
+              style={{
+                width: 6,
+                height: Math.max(amp * 40, 4),
+                background: color,
+                borderRadius: 2,
+                transition: "background 0.1s, height 0.1s",
+              }}
+              onClick={() => handleBarClick(i)}
+              onMouseEnter={() => setHoverBar(i)}
+              onMouseLeave={() => setHoverBar(null)}
+            />
+          );
+        })}
+      </div>
+      <div className={styles.chatRecorderBarsBar}>
+        {recording && !audioUrl && (
+          <span>{formatTime(recordingTime)}</span>
+        )}
+        {audioUrl && (
+          <span style={{ marginLeft: 8 }}>
+            {formatTime(currentTime)} / {formatTime(isFinite(duration) && !isNaN(duration) && duration > 0 ? duration : (audioRef.current && !isNaN(audioRef.current.duration) && isFinite(audioRef.current.duration) && audioRef.current.duration > 0 ? audioRef.current.duration : 0))}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+});
