@@ -2,9 +2,12 @@ import React, { useState } from 'react'
 import styles from './index.module.css'
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
+import Button from '../../../../../components/Button/Button';
 
-const Constants = () => {
+const Constants = ({ onOperatorSelect, onClose }) => {
     const [searchFilter, setSearchFilter] = useState('');
+    const [constantName, setConstantName] = useState('');
+    const [constantValue, setConstantValue] = useState('');
     
     const constants = [
         {
@@ -139,7 +142,31 @@ const Constants = () => {
 
 
     const handleConstantClick = (constant) => {
-        console.log('Constante seleccionada:', constant);
+        setConstantName(constant.title);
+        setConstantValue(constant.value);
+    };
+
+    const handleAddConstant = () => {
+        if (constantName.trim() === '' || constantValue.trim() === '') {
+            return;
+        }
+
+        const constantData = {
+            type: 'constant',
+            name: constantName,
+            displayName: constantName,
+            value: constantValue,
+            title: constantName,
+            description: `Constante: ${constantName} = ${constantValue}`
+        };
+
+        if (onOperatorSelect) {
+            onOperatorSelect('constant', constantData);
+        }
+
+        if (onClose) {
+            onClose();
+        }
     };
 
     return (
@@ -156,9 +183,33 @@ const Constants = () => {
                 />
                 <div>/</div>
             </div>
-
+<div className={styles.inputsContainer}>
+    <input 
+        type="text" 
+        placeholder='Nombre de la constante' 
+        value={constantName}
+        onChange={(e) => setConstantName(e.target.value)}
+        className={styles.input}
+    />
+    <input 
+        type="text" 
+        placeholder='Valor de la constante' 
+        value={constantValue}
+        onChange={(e) => setConstantValue(e.target.value)}
+        className={styles.input}
+    />
+    <Button action={handleAddConstant}>Añadir constante</Button>
+</div>
             <div className={styles.list}>
-                {constants.map((constant, index) => (
+                {constants
+                    .filter(constant => {
+                        if (!searchFilter.trim()) return true;
+                        const searchTerm = searchFilter.toLowerCase();
+                        const title = constant.title.toLowerCase();
+                        const value = constant.value.toLowerCase();
+                        return title.includes(searchTerm) || value.includes(searchTerm);
+                    })
+                    .map((constant, index) => (
                     <div 
                         key={index} 
                         className={styles.item}

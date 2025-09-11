@@ -9,7 +9,7 @@ import OperatorView from "../../../../screens/ChatView/Meet/MeetScraping/views/o
 import ActionsView from "../../../../screens/ChatView/Meet/MeetScraping/views/actions";
 import AutomateView from "../../../../screens/ChatView/Meet/MeetScraping/views/automate";
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
-import ValueView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
+import VariableView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
 import ConstantsView from "../../../../screens/ChatView/Meet/MeetScraping/views/Constants";
 
 
@@ -36,8 +36,6 @@ const OptionContent = React.memo(({
   };
 
   const handleVariableSelect = (optionType, variableData) => {
-    console.log('variableData', variableData)
-    console.log('optionType', optionType)
     if (onOperatorSelect) {
       onOperatorSelect(optionType, variableData);
     }
@@ -65,14 +63,17 @@ const OptionContent = React.memo(({
     switch (selectedOption) {
       case 'variable':
         return (
-         <ValueView   
+         <VariableView   
          onOperatorSelect={handleVariableSelect}
          onClose={onClose}
          />
         );
-      case 'constants':
+      case 'constant':
         return (
-         <ConstantsView/>
+         <ConstantsView
+           onOperatorSelect={handleOperatorSelect}
+           onClose={onClose}
+         />
         );
       
       case 'operator':

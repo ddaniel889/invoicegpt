@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import styles from './ResponsesGrab.module.css'
 import Button from '../../../Button/Button'
 import ActionDropdown from '../../../ActionDropdown/ActionDropdown'
@@ -8,6 +8,7 @@ import DeleteButton from '../../../DeleteButton/DeleteButton'
 
 const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) => {
     const [t] = useTranslation("Contacts");
+    const [selectedVariable, setSelectedVariable] = useState(null);
 
     const handleTypeChange = (newType) => {
         if (onUpdateResponse) {
@@ -27,9 +28,26 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
         }
     };
 
+    const handleVariableSelect = (type, variableData) => {
+        setSelectedVariable(variableData);
+        
+        // Crear el texto a mostrar en el ActionDropdown
+        let displayText = '';
+        if (variableData.tableName && variableData.variableName) {
+            displayText = `${variableData.tableName}.${variableData.variableName}`;
+        } else if (variableData.tableName) {
+            displayText = variableData.tableName;
+        }
+        
+        if (onUpdateResponse) {
+            onUpdateResponse(displayText, 'action');
+        }
+    };
+
     const getOptionsByType = (type) => {
         switch (type) {
-            case 'chat':
+            case 'newChat':
+            case 'searchChat':
                 return [
                     t("newConversation"),
                     t("continueChat"),
@@ -77,8 +95,9 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
 
     const getPlaceholderByType = (type) => {
         switch (type) {
-            case 'chat':
-                return t("chatAction");
+            case 'newChat':
+            case 'searchChat':
+                return t("table/Variable");
             case 'table':
                 return t("tableAction");
             case 'search':
@@ -93,7 +112,7 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
     };
 
     const renderActionDropdown = () => {
-        const type = response?.type || 'chat';
+        const type = response?.type || 'newChat';
         const options = getOptionsByType(type);
         const placeholder = getPlaceholderByType(type);
 
@@ -114,6 +133,8 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
                     handleOptionChange={handleActionChange}
                     placeholder={placeholder}
                     options={options}
+                    showVariableModal={type === 'newChat' || type === 'searchChat'}
+                    onVariableSelect={handleVariableSelect}
                 />
             </div>
         );

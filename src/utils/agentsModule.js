@@ -6,10 +6,9 @@ const { gmailAgent } = require("./agents/gmail.js");
 const { outlookAgent } = require("./agents/outlook.js");
 const { smtpAgent } = require("./agents/smtp.js");
 const { googleDriveAgent } = require("./agents/googleDrive.js");
-const { neDriveAgent } = require("./agents/oneDrive.js")
+// const { neDriveAgent } = require("./agents/oneDrive.js")
 const { whatsappAgent } = require("./agents/whatsapp.js");
 
-o
 
 
 const { ftpAgent } = require("./agents/ftp.js");

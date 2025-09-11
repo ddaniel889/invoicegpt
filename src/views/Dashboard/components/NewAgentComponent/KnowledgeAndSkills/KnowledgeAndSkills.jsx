@@ -12,6 +12,11 @@ import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
 import useTables from "../../../../../hooks/useTables";
 import { useParams } from "react-router-dom";
+import { ReactComponent as ContactIconColor } from "../../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
+import { useVariableTablesSelector } from '../../../../../hooks/useVariableTablesSelector';
 
 
 const initialSwitchStates = {
@@ -20,8 +25,12 @@ const initialSwitchStates = {
   assets: false,
 };
 const initialSwitchStates2 = {
-  webSearch: false,
+  webNavigation: false,
+  canvas: false,
   imageGeneration: false,
+  orchestrator: false,
+  bluetoothConnection: false,
+  codeInterpreter: false,
 };
 
 const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
@@ -39,6 +48,10 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(null);
   const [searchAutomation, setSearchAutomation] = useState("");
   const [showAutomationDropdown, setShowAutomationDropdown] = useState(false);
+  const [searchTable, setSearchTable] = useState("");
+  const [showTableDropdown, setShowTableDropdown] = useState(false);
+  const { mainTables } = useVariableTablesSelector();
+
 
   const { workspaces } = useSelector(
     (state) => ({
@@ -46,9 +59,8 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     }),
     shallowEqual
   );
-
   const { id } = useParams();
-
+console.log('workspaces',workspaces)
   const {
     tables,
 
@@ -94,11 +106,78 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     setSelectedWorkspaceId(id);
     setShowDropdown(false);
     setSearchTerm("");
+    
+    // Buscar el workspace en workspaces globales
+    const selectedWs = workspaces.find(ws => ws._id === id);
+    if (selectedWs) {
+      const existingWorkspace = localAgent.workspaces?.find(ws => ws._id === id);
+      
+      if (existingWorkspace) {
+        // El workspace ya existe en localAgent, actualizar con la información más reciente del workspace global
+        const updatedWorkspace = {
+          ...existingWorkspace,
+          title: selectedWs.title,
+          description: selectedWs.description,
+          createdAt: selectedWs.createdAt,
+          image: selectedWs.image,
+          currentMember: selectedWs.currentMember,
+          // Mantener las configuraciones específicas del agente (switches, automations, tables)
+          switches: existingWorkspace.switches || { ...initialSwitchStates },
+          automations: existingWorkspace.automations || [],
+          tables: existingWorkspace.tables || []
+        };
+        
+        const updatedWorkspaces = localAgent.workspaces?.map(ws => 
+          ws._id === id ? updatedWorkspace : ws
+        ) || [];
+        
+        setLocalAgent({
+          ...localAgent,
+          workspaces: updatedWorkspaces,
+          selectedWorkspaceId: id
+        });
+      } else {
+        // Crear nuevo workspace en localAgent.workspaces con toda la información
+        const newWorkspace = {
+          _id: selectedWs._id,
+          title: selectedWs.title,
+          description: selectedWs.description,
+          createdAt: selectedWs.createdAt,
+          image: selectedWs.image,
+          currentMember: selectedWs.currentMember,
+          switches: { ...initialSwitchStates },
+          automations: [],
+          tables: []
+        };
+        
+        setLocalAgent({
+          ...localAgent,
+          workspaces: [...(localAgent.workspaces || []), newWorkspace],
+          selectedWorkspaceId: id
+        });
+      }
+    }
   };
 
   const selectedWorkspace = useMemo(() => {
-    return workspaces?.find((ws) => ws._id === selectedWorkspaceId);
-  }, [workspaces, selectedWorkspaceId]);
+    // Primero buscar en localAgent.workspaces (información específica del agente)
+    const localWorkspace = localAgent.workspaces?.find((ws) => ws._id === selectedWorkspaceId);
+    if (localWorkspace) {
+      console.log('selectedWorkspace desde localAgent:', localWorkspace);
+      console.log('currentMember:', localWorkspace.currentMember);
+      return localWorkspace;
+    }
+    // Si no existe en localAgent, buscar en workspaces globales
+    const globalWorkspace = workspaces?.find((ws) => ws._id === selectedWorkspaceId);
+    console.log('selectedWorkspace desde workspaces globales:', globalWorkspace);
+    console.log('currentMember global:', globalWorkspace?.currentMember);
+    return globalWorkspace;
+  }, [localAgent.workspaces, workspaces, selectedWorkspaceId]);
+
+  // Obtener el workspace actual del agente (con toda su información)
+  const currentAgentWorkspace = useMemo(() => {
+    return localAgent.workspaces?.find((ws) => ws._id === selectedWorkspaceId);
+  }, [localAgent.workspaces, selectedWorkspaceId]);
 
   const agentLevelSwitchKeys = Object.keys(initialSwitchStates2);
 
@@ -109,35 +188,39 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
         [key]: value,
       });
     } else {
-      const updatedWorkspaces = localAgent.workspaces.map((ws) =>
-        ws.id === selectedWorkspaceId
+      // Actualizar switches del workspace actual en localAgent.workspaces
+      const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
+        ws._id === selectedWorkspaceId
           ? {
-            ...ws,
-            switches: {
-              ...ws.switches,
-              [key]: value,
-            },
-          }
+              ...ws,
+              switches: {
+                ...ws.switches,
+                [key]: value,
+              }
+            }
           : ws
-      );
+      ) || [];
 
-      setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
+      setLocalAgent({
+        ...localAgent,
+        workspaces: updatedWorkspaces
+      });
     }
   };
 
   const filteredWorkspaces = (localAgent?.workspaces || []).filter((ws) =>
-    ws.name.toLowerCase().includes(searchTerm.toLowerCase())
+    ws?.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleDeleteWorkspace = () => {
     const updatedWorkspaces = localAgent.workspaces.filter(
-      (ws) => ws.id !== selectedWorkspaceId
+      (ws) => ws?.id !== selectedWorkspaceId
     );
 
     setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
 
     if (updatedWorkspaces.length > 0) {
-      setSelectedWorkspaceId(updatedWorkspaces[0].id);
+      setSelectedWorkspaceId(updatedWorkspaces[0]?.id);
     } else {
       setSelectedWorkspaceId(null);
     }
@@ -146,38 +229,123 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const handleAddAutomationToWorkspace = (automation) => {
     const filteredAutomation = data.find((a) => a?.type === automation?.type);
 
-    const updatedWorkspaces = localAgent.workspaces.map((ws) =>
-      ws.id === selectedWorkspaceId
-        ? {
-          ...ws,
-          automations: [
-            ...(ws.automations || []),
-            {
-              id: automation.id,
-              type: automation.type,
-              inputValue: automation.inputValue || null,
-              image: filteredAutomation?.image || null,
-            },
-          ],
-        }
-        : ws
+    // Verificar si la automatización ya existe en el workspace actual
+    const currentWorkspace = localAgent.workspaces?.find(ws => ws._id === selectedWorkspaceId);
+    const automationExists = currentWorkspace?.automations?.some(
+      existingAutomation => existingAutomation.id === automation.id
     );
 
-    setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
+    if (automationExists) {
+      console.log('La automatización ya existe en este workspace');
+      setSearchAutomation("");
+      setShowAutomationDropdown(false);
+      return;
+    }
+
+    // Agregar automatización al workspace actual en localAgent.workspaces
+    const newAutomation = {
+      id: automation.id,
+      type: automation.type,
+      inputValue: automation.inputValue || null,
+      // image: filteredAutomation?.image || null,
+    };
+
+    const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
+      ws._id === selectedWorkspaceId
+        ? {
+            ...ws,
+            automations: [...(ws.automations || []), newAutomation]
+          }
+        : ws
+    ) || [];
+
+    setLocalAgent({
+      ...localAgent,
+      workspaces: updatedWorkspaces
+    });
+    
     setSearchAutomation("");
     setShowAutomationDropdown(false);
   };
   const handleRemoveAutomationFromWorkspace = (automationId) => {
-    const updatedWorkspaces = localAgent.workspaces.map((ws) =>
-      ws.id === selectedWorkspaceId
+    const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
+      ws._id === selectedWorkspaceId
         ? {
-          ...ws,
-          automations: ws.automations.filter((a) => a.id !== automationId),
-        }
+            ...ws,
+            automations: (ws.automations || []).filter((a) => a?.id !== automationId)
+          }
         : ws
+    ) || [];
+
+    setLocalAgent({
+      ...localAgent,
+      workspaces: updatedWorkspaces
+    });
+  };
+
+  const handleAddTableToWorkspace = (table) => {
+    // Verificar si la tabla ya existe en el workspace actual
+    const currentWorkspace = localAgent.workspaces?.find(ws => ws._id === selectedWorkspaceId);
+    const tableId = table.id || table._id;
+    const tableExists = currentWorkspace?.tables?.some(
+      existingTable => existingTable.id === tableId
     );
 
-    setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
+    if (tableExists) {
+      console.log('La tabla ya existe en este workspace');
+      setSearchTable("");
+      setShowTableDropdown(false);
+      return;
+    }
+
+    // Agregar tabla al workspace actual en localAgent.workspaces
+    const newTable = {
+      id: tableId,
+      name: table.name || table.title,
+      type: table.type || 'table',
+      description: table.description || null,
+      color: table.color || null,
+    };
+
+    const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
+      ws._id === selectedWorkspaceId
+        ? {
+            ...ws,
+            tables: [...(ws.tables || []), newTable]
+          }
+        : ws
+    ) || [];
+
+    setLocalAgent({
+      ...localAgent,
+      workspaces: updatedWorkspaces
+    });
+    
+    setSearchTable("");
+    setShowTableDropdown(false);
+  };
+ 
+  const typeIcons = {
+    contacts: <ContactIconColor />,
+    docs: <DocIconColor />,
+    assets: <AssetIconColor />,
+    blank: <TableIconColor />,
+};
+
+  const handleRemoveTableFromWorkspace = (tableId) => {
+    const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
+      ws._id === selectedWorkspaceId
+        ? {
+            ...ws,
+            tables: (ws.tables || []).filter((t) => t?.id !== tableId)
+          }
+        : ws
+    ) || [];
+
+    setLocalAgent({
+      ...localAgent,
+      workspaces: updatedWorkspaces
+    });
   };
 
   useEffect(() => {
@@ -193,6 +361,79 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     getTotalContactsAssetsDocumentsFn()
   }, [])
 
+  // Sincronizar selectedWorkspaceId con localAgent.selectedWorkspaceId
+  useEffect(() => {
+    if (localAgent.selectedWorkspaceId && localAgent.selectedWorkspaceId !== selectedWorkspaceId) {
+      setSelectedWorkspaceId(localAgent.selectedWorkspaceId);
+    }
+  }, [localAgent.selectedWorkspaceId, selectedWorkspaceId]);
+
+  // Cargar automáticamente el workspace si localAgent ya tiene selectedWorkspaceId
+  useEffect(() => {
+    if (localAgent.selectedWorkspaceId && workspaces.length > 0) {
+      const workspaceExists = workspaces.find(ws => ws._id === localAgent.selectedWorkspaceId);
+      if (workspaceExists) {
+        // Verificar si el workspace ya existe en localAgent.workspaces
+        const existingWorkspace = localAgent.workspaces?.find(ws => ws._id === localAgent.selectedWorkspaceId);
+        
+        if (!existingWorkspace) {
+          // Si no existe en localAgent.workspaces, crearlo con la información del workspace global
+          const newWorkspace = {
+            _id: workspaceExists._id,
+            title: workspaceExists.title,
+            description: workspaceExists.description,
+            createdAt: workspaceExists.createdAt,
+            image: workspaceExists.image,
+            currentMember: workspaceExists.currentMember,
+            switches: { ...initialSwitchStates },
+            automations: [],
+            tables: []
+          };
+          
+          setLocalAgent({
+            ...localAgent,
+            workspaces: [...(localAgent.workspaces || []), newWorkspace]
+          });
+        }
+        
+        // Establecer el workspace como seleccionado
+        setSelectedWorkspaceId(localAgent.selectedWorkspaceId);
+      }
+    }
+  }, [localAgent.selectedWorkspaceId, workspaces.length]);
+
+  // Sincronizar información de workspaces cuando cambien los workspaces globales
+  useEffect(() => {
+    if (workspaces.length > 0 && localAgent.workspaces?.length > 0) {
+      const updatedWorkspaces = localAgent.workspaces.map(localWs => {
+        const globalWs = workspaces.find(ws => ws._id === localWs._id);
+        if (globalWs) {
+          // Actualizar información básica del workspace global, manteniendo configuraciones específicas del agente
+          return {
+            ...localWs,
+            title: globalWs.title,
+            description: globalWs.description,
+            createdAt: globalWs.createdAt,
+            image: globalWs.image,
+            currentMember: globalWs.currentMember
+          };
+        }
+        return localWs;
+      });
+      
+      // Solo actualizar si hay cambios
+      const hasChanges = updatedWorkspaces.some((ws, index) => 
+        JSON.stringify(ws) !== JSON.stringify(localAgent.workspaces[index])
+      );
+      
+      if (hasChanges) {
+        setLocalAgent({
+          ...localAgent,
+          workspaces: updatedWorkspaces
+        });
+      }
+    }
+  }, [workspaces]);
 
   return (
     <div className={styles.newAgentSection}>
@@ -253,28 +494,117 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
           <>
             <div className={styles.agentWorkspaceSection}>
               <div>
-                <img src={ImageEmpty} alt="" />
+                <img src={selectedWorkspace.image || ImageEmpty} alt="" />
                 <div className={styles.infoWorkspace}>
                   <div>
-                    <p>{selectedWorkspace.title}</p>
+                    <p>{selectedWorkspace.title} {(selectedWorkspace?.currentMember?.role?.type === 'admin' || selectedWorkspace?.currentMember?.role?.type === 'owner' || selectedWorkspace?.currentMember?.role?.permissions === '7777') ? <span style={{color:"#10A37F"}}>Acceso completo</span> : <span>Acceso Restringido</span>}</p>
                     <div className={styles.quantityContactsAssets}>
-                      <span>Workspace ID: {selectedWorkspace._id}</span>
-                      {selectedWorkspace.description && (
-                        <span>Descripción: {selectedWorkspace.description}</span>
-                      )}
-                      {selectedWorkspace.createdAt && (
-                        <span>Creado: {new Date(selectedWorkspace.createdAt).toLocaleDateString()}</span>
-                      )}
-                      {tables.length || 999}
+                  <span>00 Accessos</span>
+                  <span>{tables.length} Tablas</span>
+                  <span>99 Registros</span>
+                  <span>{userAutomations.length} Automatizaciones</span>
+                      
                     </div>
                   </div>
-                  <div className={styles.optionsSwitchInfoWorkspace}>
-                    <p>Información básica del workspace seleccionado</p>
-                  </div>
+                 
+                </div>
+              </div>
+            </div>
+            {Object.keys(initialSwitchStates).map((key) => (
+               <div key={key} className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}>
+               <p>{t(key)}</p>
+               <OptionsSwitchComponent
+                 border="none"
+                 marginLeft="auto"
+                  isChecked={
+                    agentLevelSwitchKeys.includes(key)
+                      ? localAgent?.[key]
+                      : currentAgentWorkspace?.switches?.[key]
+                  }
+                 blackBg={true}
+                 setIsChecked={(val) => handleToggleSwitch(key, val)}
+               />
+             </div>
+            ))}
+
+<div
+              className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}
+            >
+              <div>
+                <p>Tablas</p>
+                <div className={styles.workspacesSearch}>
+                  <SearchGray />
+                  <input
+                    type="text"
+                    placeholder="Seleccionar tabla"
+                    value={searchTable}
+                    onChange={(e) => setSearchTable(e.target.value)}
+                    onFocus={() => setShowTableDropdown(true)}
+                    onBlur={() =>
+                      setTimeout(() => setShowTableDropdown(false), 100)
+                    }
+                  />
+                  <ArrowDown />
+
+                  {showTableDropdown && (
+                    <div
+                      className={`${styles.dropdown} ${styles.dropdownAutomate}`}
+                    >
+                      {mainTables
+                        .filter((table) =>
+                          (table?.name || table?.title || "")
+                            .toLowerCase()
+                            .includes(searchTable.toLowerCase())
+                        )
+                        .map((table) => {
+                          return (
+                            <div
+                              key={table.id || table._id}
+                              className={styles.dropdownItem}
+                              onMouseDown={() =>
+                                handleAddTableToWorkspace(table)
+                              }
+                            >
+                              <span>
+                                {table?.name || table?.title || "Sin nombre"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
+            {(currentAgentWorkspace?.tables || []).map((table) => {
+              return (
+                <div
+                  key={table.id}
+                  className={`${styles.agentWorkspaceSection} `}
+                >
+                  <div className={styles.automatesContent}>
+                    <div style={{color: table.color}}>
+                    {typeIcons[table.type]}
+                    </div>
+                    <div>
+                      <p>{table.name}</p>
+                      <span>{table.type}</span>
+                      {table.description && (
+                        <span className={styles.tableDescription}>
+                          {table.description}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <DeleteButton
+                    action={() =>
+                      handleRemoveTableFromWorkspace(table?.id)
+                    }
+                  />
+                </div>
+              );
+            })}
             <div
               className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}
             >
@@ -317,11 +647,7 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                                 handleAddAutomationToWorkspace(automation)
                               }
                             >
-                              <img
-                                src={filteredAutomation?.image}
-                                alt=""
-                                className={styles.automationImage}
-                              />
+                              {filteredAutomation?.image}
                               <span>
                                 {automation?.inputValue ||
                                   `${t("withoutNameIn")} ${filteredAutomation?.type}`}
@@ -333,10 +659,9 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                   )}
                 </div>
               </div>
-              <Button type="white">{t("add")}</Button>
             </div>
 
-            {(selectedWorkspace.automations || []).map((automation) => {
+             {(currentAgentWorkspace?.automations || []).map((automation) => {
               const filteredAutomation = data.find(
                 (a) => a?.type === automation?.type
               );
@@ -347,11 +672,7 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                   className={`${styles.agentWorkspaceSection} `}
                 >
                   <div className={styles.automatesContent}>
-                    <img
-                      src={filteredAutomation.image}
-                      alt=""
-                      className={styles.automationImage}
-                    />
+                    {filteredAutomation.image}
                     <div>
                       <p>
                         {automation.inputValue ||
@@ -364,12 +685,13 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                   </div>
                   <DeleteButton
                     action={() =>
-                      handleRemoveAutomationFromWorkspace(automation.id)
+                      handleRemoveAutomationFromWorkspace(automation?.id)
                     }
                   />
                 </div>
               );
             })}
+
           </>
         )}
       </>

@@ -877,7 +877,7 @@ const FiltersAndVariablesOut2 = ({
                   )}
                 </div>
 
-                <div className={styles.filtersLabelOptions}>
+                <div className={`${styles.filtersLabelOptions} ${styles.relationshipsContainer}`}>
                   {promptIncorrect && (
                     <div
                       style={{ margin: "-5% 0% 0% 40%", position: "absolute" }}

@@ -639,7 +639,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   };
 useEffect(() => {
   const checkBillingStatusFn = async () => {
-    const billingResponse = await dispatch(checkBillingStatus({ email:user.email,sendEmail:false }));
+    const billingResponse = await dispatch(checkBillingStatus({ email:user?.email,sendEmail:false }));
     dispatch(setBillingStatus(billingResponse.payload.billingStatus))
  
   }
