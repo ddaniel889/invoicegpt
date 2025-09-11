@@ -66,10 +66,10 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
   const allButtonOptions = [
     { key: 'variable', label: t('variable'), icon: <IconVariable />, description: t('Add a variable to the formula') },
     { key: 'operator', label: t('operator'), icon: <IconOperator />, description: t('Add an operator to the formula') },
-    { key: 'value', label: t('value'), icon: <IconValue />, description: t('Add a specific value') },
+    // { key: 'value', label: t('value'), icon: <IconValue />, description: t('Add a specific value') },
     // { key: 'action', label: t('action'), icon: <IconAction />, description: t('Add an action or function') },
-    { key: 'automate', label: t('automate'), icon: <IconAutomate />, description: t('Add automation logic') },
-    { key: 'constants', label: t('constants'), icon: <IconConstants />, description: t('Add a constant') }
+    // { key: 'automate', label: t('automate'), icon: <IconAutomate />, description: t('Add automation logic') },
+    { key: 'constant', label: t('constants'), icon: <IconConstants />, description: t('Add a constant') }
   ];
 
   // Filtrar la opción de operator si ya existe rightOperatorData
@@ -272,7 +272,7 @@ const SortableRelationship = React.memo(({
     console.log('isUpdatingOperator', isUpdatingOperator)
     console.log('isUpdatingRightOperator', isUpdatingRightOperator)
     
-    if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable') && selectedValue) {
+    if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable' || optionType === 'constant') && selectedValue) {
       if (isUpdatingRightOperator) {
         // Actualizar el operador a la derecha
         const updatedData = {
@@ -472,7 +472,6 @@ const SortableRelationship = React.memo(({
 
   const thirdOpenCloseOperationVisible = hasMultipleSiblings && lastSiblingHasChildren || hasChildren;
 
-
   return (
     <div 
       ref={setNodeRef} 
@@ -563,10 +562,10 @@ const SortableRelationship = React.memo(({
               }}
               style={{ cursor: 'pointer' }}
             >
-              <div className={styles.relationshipDropdownIcon} style={{color: localData?.operatorData?.tableColor || localData?.operatorData?.color}}>
+              <div className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.icon ? styles.defaultIcon : styles.customIcon}`} style={{color: localData?.operatorData?.tableColor || localData?.operatorData?.color}}>
                 {localData?.operatorData?.tableIcon || <IconClock />}
               </div>
-              {localData?.operatorData?.tableName || 'table/Variable'} {localData?.operatorData?.variableName && `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
+              {localData?.operatorData?.tableName || localData?.operatorData?.name || 'table/Variable'} {localData?.operatorData?.variableName && `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
             </div>
 
             {/* Operador a la derecha del secondOpenCloseOperation */}
@@ -721,6 +720,7 @@ const Relationship = React.memo(({
     setSelectedOptionType,
     openOptionContent
   } = useButtonOptions(data.id, !!localData?.rightOperatorData);
+  console.log('localData',localData);
 
   
   const headerRef = useRef(null);
@@ -751,7 +751,7 @@ const Relationship = React.memo(({
     console.log('isUpdatingOperator', isUpdatingOperator)
     console.log('isUpdatingRightOperator', isUpdatingRightOperator)
     
-    if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable') && selectedValue) {
+    if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable' || optionType === 'constant') && selectedValue) {
       if (isUpdatingRightOperator) {
         // Actualizar el operador a la derecha
         const updatedData = {
@@ -1008,10 +1008,10 @@ const Relationship = React.memo(({
               }}
               style={{ cursor: 'pointer' }}
             >
-              <div className={styles.relationshipDropdownIcon} style={{color: localData?.operatorData?.color}}>
-               {localData?.operatorData?.icon}
+              <div className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.icon ? styles.defaultIcon : styles.customIcon}`} style={{color: localData?.operatorData?.color}}>
+               {localData?.operatorData?.icon || <IconClock />}
               </div>
-              {localData?.operatorData?.displayName || localData?.operatorData?.name || 'table/Variable'} / {localData?.operatorData?.variableName || localData?.operatorData?.name}
+              {localData?.operatorData?.tableName || localData?.operatorData?.name || 'table/Variable'} {localData?.operatorData?.variableName && `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
             </div>
 
             {/* Operador a la derecha del secondOpenCloseOperation */}
@@ -1149,7 +1149,7 @@ const RelationshipsFormulas = ({
 
   const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
     
-    if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable') && selectedValue) {
+    if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable' || optionType === 'constant') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
         level: 2,
@@ -1308,7 +1308,7 @@ const RelationshipsFormulas = ({
         } else {
           return operatorData.tableName;
         }
-      } else if (operatorData.type === 'constants') {
+      } else if (operatorData.type === 'constant') {
         return operatorData.name || operatorData.displayName || 'constante';
       } else if (operatorData.type === 'value') {
         return operatorData.name || operatorData.displayName || 'valor';

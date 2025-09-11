@@ -17,7 +17,6 @@ width: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* background-color: var(--16C097-fill); */
     height: 30px;
     min-width: 30px;
     border-radius: 6px;
@@ -27,6 +26,18 @@ width: 20px;
       height: 20px;
       width: 20px;
     }
+  }
+  .defaultIcon{
+    background-color: var(--16C097-fill);
+    svg{
+      fill: #fff;
+    }
+  }
+}
+.customIcon{
+  svg{
+    height: 100% !important;
+    width: 100% !important;
   }
 }
 .relationshipMain {

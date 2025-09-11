@@ -3855,13 +3855,14 @@ export const ChatBody = ({
                 {actions.map((action, index) => (
                   <button
                     key={index}
-                    onClick={() =>
+                    onClick={() =>{
+                      console.log('action', action)
                       handleChat({
                         text: action.text,
                         agent: selectedAgent?.name,
                         id: action?.id,
                       })
-                    }
+                    }}
                   >
                     {action.img}
                     {action.text}
@@ -4585,7 +4586,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
   const handleChat = (action) => {
     if (action.id == 0) {
-      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+      navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {

@@ -407,7 +407,9 @@
   }
 }
 
-
+.relationshipsContainer{
+  align-items: normal;
+}
 
 .changeTypeContainerButton {
   display: flex;

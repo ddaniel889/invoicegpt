@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 import { getTables } from '../../../../../../../actions/user';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
 import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
@@ -36,7 +36,7 @@ const ValueView = ({
                     type: 'variable',
                     tableName: selectedTable.name || selectedTable.title,
                     table: selectedTable,
-                    icon: typeIcons[selectedTable.type],
+                    // icon: typeIcons[selectedTable.type],
                     tableIcon: typeIcons[selectedTable.type],
                     color: selectedTable.color,
                 };

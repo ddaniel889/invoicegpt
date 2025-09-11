@@ -669,14 +669,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       navigate("/admin/home");
     }
   };
-  useEffect(() => {
-    const checkBillingStatusFn = async () => {
-      const billingResponse = await dispatch(checkBillingStatus({ email: user.email, sendEmail: false }));
-      dispatch(setBillingStatus(billingResponse.payload.billingStatus))
 
-    }
-    checkBillingStatusFn();
-  }, [])
+useEffect(() => {
+  const checkBillingStatusFn = async () => {
+    const billingResponse = await dispatch(checkBillingStatus({ email:user?.email,sendEmail:false }));
+    dispatch(setBillingStatus(billingResponse.payload.billingStatus))
+ 
+  }
+  checkBillingStatusFn();
+}, [])
+
 
   const openModalAutomate = () => {
     const uuid = uuidv4();

@@ -48,20 +48,51 @@ import { useNavigate, useParams } from "react-router-dom";
 import { updateAgent } from "../../../../actions/chat";
 import { setSelectedAgent } from "../../../../slices/chatSlices";
 import { v4 as uuidv4 } from "uuid";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal";
 
 
 const ChatMenu = ({ setOpen, setIsOpen }) => {
 
     const [state, setState] = useState('');
+    const [showSelectAgentModal, setShowSelectAgentModal] = useState(false);
+    const [messageToSend, setMessageToSend] = useState('');
     const menuRef = useRef(null);
+    const { selectedAgent } = useSelector((state) => state.chat);
+    const { agentId, chatId } = useParams();
+    const navigate = useNavigate();
+
+    // Función para cerrar el menú
+    const closeMenu = () => {
+        const closeSetter = setOpen || setIsOpen;
+        if (typeof closeSetter === 'function') {
+            closeSetter(false);
+        }
+    };
+
+    // Función para verificar si hay agente seleccionado y manejar la navegación
+    const handleNavigationWithAgent = (message, additionalState = {}) => {
+        if (!selectedAgent || !selectedAgent._id) {
+            // No hay agente seleccionado, mostrar modal
+            setMessageToSend(message);
+            setShowSelectAgentModal(true);
+            // No llamamos closeMenu() aquí para mantener el componente renderizado
+        } else {
+            // Hay agente seleccionado, navegar directamente
+            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
+                state: {
+                    rowId: message,
+                    useDefaultAgent: false,
+                    ...additionalState
+                },
+            });
+            closeMenu();
+        }
+    };
 
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
-                const closeSetter = setOpen || setIsOpen;
-                if (typeof closeSetter === 'function') {
-                    closeSetter(false);
-                }
+                closeMenu();
             }
         };
         document.addEventListener('mousedown', handleClickOutside, true);
@@ -72,18 +103,36 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
 
     return (
         <div ref={menuRef} style={{ position: 'relative' }}>
-            <ChatMenuHome setState={setState} />
-            {state == 'create' && <ChatMenuCreate setState={setState} />}
-            {state == 'agent' && <ChatMenuAgent setState={setState} />}
-            {state == 'contact' && <ChatMenuContact setState={setState} />}
-            {state == 'asset' && <ChatMenuAsset setState={setState} />}
-            {state == 'table' && <ChatMenuTable setState={setState} />}
-            {state == 'graph' && <ChatMenuGraph setState={setState} />}
-            {state == 'automate' && <ChatMenuAutomate setState={setState} />}
-            {state == 'document' && <ChatMenuDocument setState={setState} />}
-            {state == 'app' && <ChatMenuApp setState={setState} />}
-            {state == 'image' && <ChatMenuImage setState={setState} />}
-            {state == 'scrap' && <ChatMenuScrap setState={setState} />}
+            <div style={{ display: showSelectAgentModal ? 'none' : 'block' }}>
+                <ChatMenuHome setState={setState} />
+                {state == 'create' && <ChatMenuCreate setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'agent' && <ChatMenuAgent setState={setState} closeMenu={closeMenu} />}
+                {state == 'contact' && <ChatMenuContact setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'asset' && <ChatMenuAsset setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'table' && <ChatMenuTable setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'graph' && <ChatMenuGraph setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'automate' && <ChatMenuAutomate setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'document' && <ChatMenuDocument setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'app' && <ChatMenuApp setState={setState} closeMenu={closeMenu} />}
+                {state == 'image' && <ChatMenuImage setState={setState} closeMenu={closeMenu} />}
+                {state == 'scrap' && <ChatMenuScrap setState={setState} closeMenu={closeMenu} />}
+            </div>
+            
+            {showSelectAgentModal && (
+                <SelectAgentModal
+                    close={() => {
+                        setShowSelectAgentModal(false);
+                        closeMenu(); // Cerrar el menú principal cuando se cierra el modal
+                    }}
+                    setState={() => {
+                        setShowSelectAgentModal(false);
+                        closeMenu(); // Cerrar el menú principal cuando se cierra el modal
+                    }}
+                    finalTranscript={messageToSend}
+                    globalSearch={messageToSend}
+                    globalSearchValidate={true}
+                />
+            )}
         </div>
     )
 }
@@ -172,11 +221,7 @@ const ChatMenuHome = ({ setState }) => {
 }
 
 
-const ChatMenuCreate = ({ setState }) => {
-    const navigate = useNavigate();
-    const { selectedAgent } = useSelector((state) => state.chat);
-    const { agentId, chatId } = useParams();
-
+const ChatMenuCreate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     // Configuración de elementos de creación optimizada
     const createItems = [
         {
@@ -218,16 +263,10 @@ const ChatMenuCreate = ({ setState }) => {
     ];
 
     const handleCreateItem = (item) => {
-        if (selectedAgent && agentId) {
-            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                state: {
-                    rowId: item.prompt,
-                    useDefaultAgent: false,
-                    action: 'create',
-                    itemType: item.id
-                },
-            });
-        }
+        handleNavigationWithAgent(item.prompt, {
+            action: 'create',
+            itemType: item.id
+        });
     };
 
     return (
@@ -250,7 +289,7 @@ const ChatMenuCreate = ({ setState }) => {
 };
 
 
-const ChatMenuAgent = ({ setState }) => {
+const ChatMenuAgent = ({ setState, closeMenu }) => {
  const navigate = useNavigate();
  const { agentId, chatId } = useParams();
  const dispatch = useDispatch();
@@ -348,7 +387,7 @@ const ChatMenuAgent = ({ setState }) => {
                     <span className={styles.slider}></span>
                 </label>
             </li>
-            <li onClick={() => navigate(`/admin/bot/${agentId}`)}>
+            <li onClick={() => { navigate(`/admin/bot/${agentId}`); closeMenu(); }}>
                 <div className={styles.icon}>
                     <IconEditAgent />
                 </div>
@@ -359,10 +398,8 @@ const ChatMenuAgent = ({ setState }) => {
 }
 
 
-const ChatMenuContact = ({ setState }) => {
+const ChatMenuContact = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    const { agentId, chatId } = useParams();
-    const navigate = useNavigate();
     // Datos de ejemplo para contactos (en un proyecto real vendrían de una API o estado global)
     const [contacts] = useState([
         {
@@ -413,7 +450,7 @@ const ChatMenuContact = ({ setState }) => {
                 </div>
                 <ul>
                     {filteredContacts.map(contact => (
-                        <li key={contact.id}>
+                        <li key={contact.id} onClick={() => closeMenu()}>
                             <div className={styles.image}>
                                 <ImageDefault />
                             </div>
@@ -430,12 +467,7 @@ const ChatMenuContact = ({ setState }) => {
                     )}
                 </ul>
                 <button onClick={() => {
-                    navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                        state: {
-                            rowId: 'crea un nuevo contacto',
-                            useDefaultAgent: false
-                        },
-                    });
+                    handleNavigationWithAgent('crea un nuevo contacto');
                 }}>
                     <IconAddContact />
                     Nuevo Contacto
@@ -446,10 +478,8 @@ const ChatMenuContact = ({ setState }) => {
 }
 
 
-const ChatMenuAsset = ({ setState }) => {
+const ChatMenuAsset = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    const { agentId, chatId } = useParams();
-    const navigate = useNavigate();
     // Datos de ejemplo para activos
     const [assets] = useState([
         {
@@ -508,7 +538,7 @@ const ChatMenuAsset = ({ setState }) => {
             </div>
             <ul>
                 {filteredAssets.map(asset => (
-                    <li key={asset.id}>
+                    <li key={asset.id} onClick={() => closeMenu()}>
                         <div className={styles.image}>
                             <ImageDefault />
                         </div>
@@ -525,12 +555,7 @@ const ChatMenuAsset = ({ setState }) => {
                 )}
             </ul>
             <button onClick={() => {
-                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                    state: {
-                        rowId: 'crea un nuevo activo',
-                        useDefaultAgent: false
-                    },
-                });
+                handleNavigationWithAgent('crea un nuevo activo');
             }}>
                 <IconAddAsset />
                 Nuevo Activo
@@ -543,12 +568,9 @@ const ChatMenuAsset = ({ setState }) => {
 
 
 
-const ChatMenuTable = ({ setState }) => {
+const ChatMenuTable = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const { mainTables, currentVariables } = useVariableTablesSelector();
     const {selectedAgent} = useSelector((state) => state.chat);
-    const {agentId,chatId} = useParams();
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
     console.log('mainTables desde el chat', mainTables);
     const typeIcons = {
@@ -583,12 +605,7 @@ const ChatMenuTable = ({ setState }) => {
             <ul>
                 {filteredTables.map((table) => (
                 <li key={table._id || table.id} onClick={() => {
-                    navigate(`/admin/chat/${selectedAgent._id}/${chatId || uuidv4()}`, {
-                        state: {
-                            rowId: 'dame informacion de esta tabla: ' + table.name,
-                            useDefaultAgent: false
-                        },
-                      });
+                    handleNavigationWithAgent('dame informacion de esta tabla: ' + table.name);
                 }}>
                     <div className={styles.image} style={{ color: table.color }}>
                         {typeIcons[table.type]}
@@ -610,12 +627,7 @@ const ChatMenuTable = ({ setState }) => {
                 )}
             </ul>
             <button onClick={() => {
-                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                    state: {
-                        rowId: 'crea una nueva tabla',
-                        useDefaultAgent: false
-                    },
-                });
+                handleNavigationWithAgent('crea una nueva tabla');
             }}>
                 <IconAddTable />
                 Nueva Tabla
@@ -625,9 +637,7 @@ const ChatMenuTable = ({ setState }) => {
 }
 
 
-const ChatMenuGraph = ({ setState }) => {
-    const { agentId, chatId } = useParams();
-    const navigate = useNavigate();
+const ChatMenuGraph = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const { selectedAgent } = useSelector(state => state.chat);
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -684,27 +694,15 @@ const ChatMenuGraph = ({ setState }) => {
     );
 
     const handleGraphClick = (graphType) => {
-        if (selectedAgent && agentId) {
-            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                state: {
-                    rowId: graphType.prompt,
-                    useDefaultAgent: false,
-                    graphType: graphType.id
-                },
-            });
-        }
+        handleNavigationWithAgent(graphType.prompt, {
+            graphType: graphType.id
+        });
     };
 
     const handleNewGraph = () => {
-        if (selectedAgent && agentId) {
-            navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                state: {
-                    rowId: 'ayúdame a crear un nuevo gráfico personalizado',
-                    useDefaultAgent: false,
-                    action: 'createGraph'
-                },
-            });
-        }
+        handleNavigationWithAgent('ayúdame a crear un nuevo gráfico personalizado', {
+            action: 'createGraph'
+        });
     };
 
     return (
@@ -760,10 +758,8 @@ const ChatMenuGraph = ({ setState }) => {
 
 
 
-const ChatMenuDocument = ({ setState }) => {
+const ChatMenuDocument = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    const { agentId, chatId } = useParams();
-    const navigate = useNavigate();
     // Datos de ejemplo para documentos
     const [documents] = useState([
         {
@@ -825,7 +821,7 @@ const ChatMenuDocument = ({ setState }) => {
             </div>
             <ul>
                 {filteredDocuments.map(doc => (
-                    <li key={doc.id}>
+                    <li key={doc.id} onClick={() => closeMenu()}>
                         <div className={styles.image}>
                             <ImageDefault />
                         </div>
@@ -846,12 +842,7 @@ const ChatMenuDocument = ({ setState }) => {
                 )}
             </ul>
             <button onClick={() => {
-                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                    state: {
-                        rowId: 'crea un nuevo documento',
-                        useDefaultAgent: false
-                    },
-                });
+                handleNavigationWithAgent('crea un nuevo documento');
             }}>
                 <IconAddDoc />
                 Nuevo Documento
@@ -861,13 +852,10 @@ const ChatMenuDocument = ({ setState }) => {
 }
 
 
-const ChatMenuAutomate = ({ setState }) => {
+const ChatMenuAutomate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const { userAutomations } = useSelector((state) => state.automate);
     const data = AutomateDataComponent();
     const { selectedAgent } = useSelector((state) => state.chat);
-    const { agentId, chatId } = useParams();
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
     
     const filteredData = useMemo(() => {
@@ -902,7 +890,6 @@ const ChatMenuAutomate = ({ setState }) => {
         });
     }, [filteredData, searchTerm, data]);
 
-    console.log('userAutomations',userAutomations)
     return (
         <div className={styles.list}>
             <div className={styles.search}>
@@ -926,16 +913,12 @@ const ChatMenuAutomate = ({ setState }) => {
                     );
                     return (
                         <li key={card._id || i} onClick={() => {
-                            navigate(`/admin/chat/${selectedAgent._id}/${chatId || uuidv4()}`, {
-                                state: {
-                                    rowId: 'dame informacion de esta automatizacion: ' + card.inputValue,
-                                    useDefaultAgent: false
-                                },
-                            });
+                            handleNavigationWithAgent('dame informacion de esta automatizacion: ' + card.inputValue);
                         }}>
                             <div className={styles.image}>
-                                <img
-                                    src={filteredAutomation?.image}
+                                {filteredAutomation?.image}
+                                {/* <img
+                                    src={}
                                     alt="automation icon"
                                     style={{ 
                                         width: "34px", 
@@ -943,7 +926,7 @@ const ChatMenuAutomate = ({ setState }) => {
                                         borderRadius: "100%",
                                         border: "1px solid var(--f0-border)"
                                     }}
-                                />
+                                /> */}
                             </div>
                             <div className={styles.info}>
                                 <b>
@@ -963,12 +946,7 @@ const ChatMenuAutomate = ({ setState }) => {
                 )}
             </ul>
             <button onClick={() => {
-                navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
-                    state: {
-                        rowId: 'crea una nueva automatizacion',
-                        useDefaultAgent: false
-                    },
-                });
+                handleNavigationWithAgent('crea una nueva automatizacion');
             }}>
                 <IconAddAutomate />
                 Nueva Automatización
