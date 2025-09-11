@@ -312,55 +312,9 @@ const transcribeAudioOnly = async (audioBlob) => {
     month: 'long'
   });
 
-  useEffect(() => {
-  const getNewsSet = async () => {
-    try {
-      const res = await dispatch(getNews());
-      if (res.payload?.allNews?.length > 0) {
-        setNews(res.payload.allNews.slice(0, 20));
-      } else {
-
-        const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-        const response = await fetch(
-          `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=20&apiKey=${API_KEY}`
-        );
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        const articles = data?.articles?.results || [];
-        const newsFromApi = articles.map((article, i) => ({
-          _id: `api_news_${i}`,
-          title: article.title?.slice(0, 100) || "Sin título",
-          description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
-          source: article.source?.title || "newsapi.ai",
-          publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
-          url: article.url,
-          image: article.image || "",
-          language: article.lang || "es",
-          category: (article.categories?.[0]?.label) || "General",
-        }));
-
-        dispatch(syncNews(newsFromApi.slice(0, 20)));
-        setNews(newsFromApi.slice(0, 20));
-      }
-    } catch (error) {
-      console.error("Error getting news:", error);
-      setNews(fallbackNews);
-    }
-  };
-
-
-  getNewsSet();
-}, []);
-  console.log(news)
-
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
   };
-
   const generateGradientFromColor = (baseColor, intensity = 0.3) => {
     const hex = baseColor.replace('#', '');
     const r = parseInt(hex.substr(0, 2), 16);
@@ -459,7 +413,6 @@ const transcribeAudioOnly = async (audioBlob) => {
       }
     }, 2500);
   };
-
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
 
@@ -611,7 +564,7 @@ useEffect(() => {
     icon: <IconCategoryNew />,
     type: 'new',
     name: 'Noticias',
-    data: [1, 2],
+    data: [],
     stats: [{
       value: '1.2M',
       label: 'Noticias seguidas'
@@ -718,6 +671,236 @@ useEffect(() => {
       value: 'electrico'
     }]
   }])
+const urlToBlob = async (url) => {
+  const proxyUrl = 'https://corsproxy.io/?';
+
+  try {
+    const response = await fetch(proxyUrl + encodeURIComponent(url));
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return await response.blob();
+  } catch (error) {
+    console.error(`❌ Error al obtener la imagen a través del proxy: ${url}`, error);
+    throw error;
+  }
+};
+  const resizeImage = (
+    file,
+    maxWidth = 500,
+    maxHeight = 500,
+    quality = 0.7
+  ) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result;
+
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+
+          const aspectRatio = width / height;
+          if (width > height) {
+            width = maxWidth;
+            height = maxWidth / aspectRatio;
+          } else {
+            height = maxHeight;
+            width = maxHeight * aspectRatio;
+          }
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+
+          canvas.width = width;
+          canvas.height = height;
+
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const base64Image = canvas.toDataURL("image/jpeg", quality);
+          resolve(base64Image);
+        };
+      };
+    });
+  };
+const getNewsSet = async () => {
+  try {
+    const res = await dispatch(getNews({ category: selectedCategory.name }));
+
+    let processedNews = [];
+    let searchStats = {
+      totalResults: 0,
+      searchTime: "0.00",
+      followedNews: "0" // Este valor lo tendrías que obtener de tu propia base de datos
+    };
+
+    if (res.payload?.allNews?.length > 0) {
+      // Procesamos las noticias de la BD
+      processedNews = await Promise.all(
+        res.payload.allNews.slice(0, 20).map(async (newsItem) => {
+          if (newsItem.image && !newsItem.image.startsWith('data:image')) {
+            try {
+              const imageBlob = await urlToBlob(newsItem.image);
+              const base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+              return { ...newsItem, image: base64Image };
+            } catch (error) {
+              console.error(`❌ Error al procesar imagen de BD: ${newsItem.image}`, error);
+              return { ...newsItem, image: "" };
+            }
+          }
+          return newsItem; 
+        })
+      );
+      
+      // Estadísticas para noticias de la BD (valores aproximados o por defecto)
+      searchStats = {
+        totalResults: res.payload.allNews.length,
+        searchTime: "0.15", // Tiempo estimado para BD
+        followedNews: "1.2M" // Valor por defecto o de tu BD
+      };
+    } else {
+      // Medimos el tiempo de la búsqueda
+      const startTime = performance.now();
+      
+      const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
+      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&apiKey=${API_KEY}`;
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const articles = data?.articles?.results || [];
+      
+      // Calculamos el tiempo que tomó la búsqueda
+      const endTime = performance.now();
+      const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
+
+      console.log("PRUEBAA", articles);
+      console.log("METADATA COMPLETA", data); // <-- Verifica toda la estructura aquí
+
+      if (articles.length === 0) {
+        console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
+        setNews(fallbackNews);
+        _setCategories(prev =>
+          prev.map(cat =>
+            cat.type === 'new'
+              ? { 
+                ...cat, 
+                data: fallbackNews,
+                stats: [{
+                  value: '0',
+                  label: 'Noticias seguidas'
+                }, {
+                  value: '0',
+                  label: 'resultados'
+                }]
+              }
+              : cat
+          )
+        );
+        return;
+      }
+
+      // Extraemos las estadísticas de la respuesta de NewsAPI.ai
+      searchStats = {
+        totalResults: data.articles?.totalResults || articles.length,
+        searchTime: searchTimeSeconds,
+        followedNews: "1.2M" // Este valor no lo proporciona la API, es un valor por defecto
+      };
+
+      // Procesamos las noticias
+      processedNews = await Promise.all(
+        articles.slice(0, 20).map(async (article) => {
+          let base64Image = "";
+          if (article.image) {
+            try {
+              const imageBlob = await urlToBlob(article.image);
+              base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+            } catch (error) {
+              console.error(`❌ Error al procesar la imagen: ${article.image}`, error);
+              base64Image = "";
+            }
+          }
+
+          return {
+            _id: article.uri,
+            title: article.title?.slice(0, 100) || "Sin título",
+            description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
+            source: article.source?.title || "newsapi.ai",
+            publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
+            url: article.url,
+            image: base64Image,
+            language: article.lang || "es",
+            category: selectedCategory.name,
+            type: "new",
+          };
+        })
+      );
+    }
+    
+    dispatch(syncNews(processedNews));
+    setNews(processedNews);
+    
+    // Actualizamos _categories con los datos Y las estadísticas
+    _setCategories(prev =>
+      prev.map(cat =>
+        cat.type === 'new'
+          ? { 
+              ...cat, 
+              data: processedNews,
+              stats: [{
+                value: searchStats.followedNews,
+                label: 'Noticias seguidas'
+              }, {
+                value: searchStats.totalResults.toString(),
+                label: 'resultados'
+              }],
+              // También puedes agregar el tiempo de búsqueda como una propiedad separada
+              searchTime: searchStats.searchTime
+            }
+          : cat
+      )
+    );
+
+  } catch (error) {
+    console.error("❌ Error getting news:", error);
+    setNews(fallbackNews);
+    _setCategories(prev =>
+      prev.map(cat =>
+        cat.type === 'new'
+          ? { 
+              ...cat, 
+              data: fallbackNews,
+              stats: [{
+                value: '0',
+                label: 'Noticias seguidas'
+              }, {
+                value: '0',
+                label: 'resultados'
+              }],
+              searchTime: "0.00"
+            }
+          : cat
+      )
+    );
+  }
+};
+console.log("AQUII",_categories)
+  useEffect(() => {
+    if (selectedCategory?.name) {
+      getNewsSet();
+    }
+  }, [selectedCategory]);
+  useEffect(() => {
+    if (selectedCategory?.name) {
+      getNewsSet();
+    }
+  }, []);
 
   const [activeCategory, setActiveCategory] = useState('new');
   const initialCategoriesRef = useRef([]);
@@ -1039,7 +1222,7 @@ useEffect(() => {
                 ))}
               </div>
               <span className={styles.results}>
-                Aproximadamente 44.444 resultados (0.23s)
+                Aproximadamente 44.444 resultados ({item.searchTime}s)
               </span>
               <div className={styles.labels}>
                 <ul>
@@ -1054,15 +1237,42 @@ useEffect(() => {
                 </ul>
               </div>
               <div className={styles.section}>
-               
-                {item.type === 'web' && <WebComponent />}
-                {item.type === 'new' && <NewComponent  news={news}  />}
-                {item.type === 'image' && <ImageComponent />}
-                {item.type === 'video' && <VideoComponent />}
-                {item.type === 'stock' && <StockComponent />}
-                {item.type === 'opportunity' && <OpportunityComponent />}
-                 
-              </div>
+                  {item.data.length === 0 ? (
+                    <div className={styles.loadingMessage}>
+                      Cargando noticias...
+                    </div>
+                  ) : (
+                    item.data.map((itemData, index) => {
+                      let ComponentToRender = null;
+
+                      if (item.type === 'web') {
+                        ComponentToRender = WebComponent;
+                      } else if (item.type === 'new') {
+                        ComponentToRender = NewComponent;
+                      } else if (item.type === 'image') {
+                        ComponentToRender = ImageComponent;
+                      } else if (item.type === 'video') {
+                        ComponentToRender = VideoComponent;
+                      } else if (item.type === 'stock') {
+                        ComponentToRender = StockComponent;
+                      } else if (item.type === 'opportunity') {
+                        ComponentToRender = OpportunityComponent;
+                      }
+
+                      // Solo pasamos `loading` a NewComponent. Para los demás, lo dejamos en `false`.
+                      const isLoading = item.type === 'new' && item.data.length === 0;
+
+                      return ComponentToRender ? (
+                        <ComponentToRender
+                          key={index}
+                          loading={isLoading} // <-- Aquí se pasa la prop `loading`
+                          news={itemData}
+                          data={itemData}
+                        />
+                      ) : null;
+                    })
+                  )}
+                </div>
             </div>
           ))}
         </div>

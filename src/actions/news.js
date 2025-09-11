@@ -23,22 +23,23 @@ export const syncNews = createAsyncThunk(
     }
   );
 export const getNews = createAsyncThunk(
-    "news/getNews",
-    async (data, { dispatch }) => {
-      try {
-        const user = localStorage.getItem("user");
-        const userJson = JSON.parse(user);
-        const token = userJson.accessToken;
-        
-        const response = await apiBackend.get(`/news/getNews`, {
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
-        });
-        return response.data;
-      } catch (error) {
-        throw error;
-      }
+  "news/getNews",
+  async ({ category }, { dispatch }) => { // 👈 Destructura el parámetro
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      // 👇 Agrega el parámetro 'category' a la URL como query string
+      const response = await apiBackend.get(`/news/getNews?category=${encodeURIComponent(category)}`, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+      return response.data;
+    } catch (error) {
+      throw error;
     }
-  );
+  }
+);
   
