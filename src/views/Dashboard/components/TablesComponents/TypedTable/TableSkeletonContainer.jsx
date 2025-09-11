@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
 import TableSkeleton from "./TableSkeleton2";
 import { useRef } from "react";
@@ -6,6 +6,11 @@ import { useRef } from "react";
 import { createTable, getTables, getTableDataFiltered, getTablesWithCounts } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
 import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../../slices/userSlices";
+
+import { ReactComponent as IconArrowLeft } from "./assets/icon-arrow-left.svg";
+import { ReactComponent as IconArrowRight } from "./assets/icon-arrow-right.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+// import { ReactComponent as IconClose } from "./assets/icon-close.svg";
 
 import styles from "./TableSkeletonContainer.module.css";
 
@@ -81,10 +86,14 @@ const TableSkeletonContainer = ({
 }) => {
   const dispatch = useDispatch();
   const timeoutRef = useRef(null);
-
-  const randomOperation = useMemo(() => {
-    return operationIdeas[Math.floor(Math.random() * operationIdeas.length)];
-  }, [isHoverMixedTable?.name]);
+  const [currentIdeaIndex, setCurrentIdeaIndex] = useState(0);
+  const currentOperation = operationIdeas[currentIdeaIndex];
+  const goNext = () => {
+    setCurrentIdeaIndex((index) => (index + 1) % operationIdeas.length);
+  };
+  const goPrev = () => {
+    setCurrentIdeaIndex((index) => (index - 1 + operationIdeas.length) % operationIdeas.length);
+  };
 
   return (
     <div
@@ -156,23 +165,33 @@ const TableSkeletonContainer = ({
               }
             }
             await dispatch(getTablesWithCounts())
-          }}>
-            Button Ai
+          }}
+          >
+            AI Assistant
+            <IconMagic />
           </button>
-          <button
+          {/* <button
             className={styles.mixedTableContentButtonAi}
             onClick={() => dispatch(setShowModal(false))}
           >
             Cancelar
-          </button>
+          </button> */}
+          <div className={styles.navTab}>
+            <button onClick={goPrev}>
+              <IconArrowLeft />
+            </button>
+            <button onClick={goNext}>
+              <IconArrowRight />
+            </button>
+          </div>
           <small>
             {`Creado el ${new Date().getDate()} de ${new Date().toLocaleString('es-ES', { month: 'long' })} de ${new Date().getFullYear()}`}
           </small>
         </div>
-        {randomOperation && (
+        {currentOperation && (
           <>
-            <h3>{randomOperation.title}</h3>
-            <p>{randomOperation.description}</p>
+            <h3>{currentOperation.title}</h3>
+            <p>{currentOperation.description}</p>
           </>
         )}
       </div>

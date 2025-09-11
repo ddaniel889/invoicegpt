@@ -390,63 +390,63 @@ export const selectedWorkspaceUserId = createAsyncThunk(
   }
 );
 
-export const updateTokens = createAsyncThunk(
-  "user/updateTokens",
-  async ({
-    data, id
-  }) => {
-    try {
+// export const updateTokens = createAsyncThunk(
+//   "user/updateTokens",
+//   async ({
+//     data, id
+//   }) => {
+//     try {
 
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-      const res = await apiBackend.put(
-        `/user/updateTokens`,
-        {
-          data, id
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.error("Error updating account:", error);
-      if (error.response.status === 501) logout();
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
+//       const res = await apiBackend.put(
+//         `/user/updateTokens`,
+//         {
+//           data, id
+//         },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error updating account:", error);
+//       if (error.response.status === 501) logout();
 
-      throw new Error("Failed to update account");
-    }
-  }
-);
+//       throw new Error("Failed to update account");
+//     }
+//   }
+// );
 
-export const getTokens = createAsyncThunk(
-  "user/getTokens",
-  async ({ id }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const getTokens = createAsyncThunk(
+//   "user/getTokens",
+//   async ({ id }) => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/user/getTokens?`,
-        { id },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+//       const res = await apiBackend.post(
+//         `/user/getTokens?`,
+//         { id },
+//         {
+//           headers: { Authorization: `Bearer ${token}` },
+//         }
+//       );
 
 
-      return res.data;
-    } catch (error) {
-      console.error("Error fetching user automations:", error);
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error fetching user automations:", error);
 
-      if (error.response.status === 501) logout();
-      throw error;
-    }
-  }
-);
+//       if (error.response.status === 501) logout();
+//       throw error;
+//     }
+//   }
+// );
 
 export const deleteAccount = createAsyncThunk(
   "user/deleteAccount",

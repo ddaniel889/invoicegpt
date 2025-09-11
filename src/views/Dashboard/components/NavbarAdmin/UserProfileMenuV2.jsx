@@ -14,19 +14,18 @@ import { ReactComponent as IconCommunity } from "../../assets/iconCommunity.svg"
 import { ReactComponent as IconBotss } from "../../assets/iconBotss.svg";
 import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg";
 
-import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
 import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
 import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
 import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 
-import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
+// import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
 import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
 
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
-import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
+import { setSelectedWorkspaceId } from '../../../../slices/workspacesSlices';
 import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
 
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
@@ -296,7 +295,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
 
         <div className={styles.userHeaderSeparator}></div>
 
-        <div className={styles.workspaceSection}>
+        {/* <div className={styles.workspaceSection}>
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
 
@@ -343,7 +342,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
             </div>
             )}
           </div>
-        </div>
+        </div> */}
 
         <div className={styles.menuSection}>
           {allMenuOptions.map((option) => (

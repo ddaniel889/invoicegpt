@@ -1,14 +1,13 @@
 const { workflowAgent } = require("./agents/workflow.js")
 
-
 const { facturaGPTAgent } = require("./agents/facturaGPT.js")
 const { gmailAgent } = require("./agents/gmail.js");
 const { outlookAgent } = require("./agents/outlook.js");
 const { smtpAgent } = require("./agents/smtp.js");
 const { googleDriveAgent } = require("./agents/googleDrive.js");
-// const { neDriveAgent } = require("./agents/oneDrive.js")
-const { whatsappAgent } = require("./agents/whatsapp.js");
 
+const { oneDriveAgent } = require("./agents/oneDrive.js")
+const { whatsappAgent } = require("./agents/whatsapp.js");
 
 
 const { ftpAgent } = require("./agents/ftp.js");
@@ -20,9 +19,6 @@ const { xmlAgent } = require("./agents/xml.js");
 const { agenciaTributariaAgent } = require("./agents/agenciaTributaria.js")
 const { odooAgent } = require("./agents/odoo.js");
 const { holdedAgent } = require("./agents/holded.js");
-
-
-
 
 
 
@@ -55,6 +51,10 @@ const defaultAgents = {
     },
     "Google Drive": {
         ...googleDriveAgent,
+        id: 6,
+    },
+    "One Drive": {
+        ...oneDriveAgent,
         id: 6,
     },
 

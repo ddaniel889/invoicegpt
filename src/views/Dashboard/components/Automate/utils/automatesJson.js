@@ -1,54 +1,69 @@
-import { ReactComponent as IconMail } from "../../../assets/gmail.svg";
-import { ReactComponent as IconOutlook } from "../../../assets/outlook.svg";
-import { ReactComponent as IconEmail } from "../../../assets/email.svg";
-import { ReactComponent as IconDrive } from "../../../assets/drive.svg";
-import { ReactComponent as IconTelematel }   from "../../../assets/telematel.svg";
-import { ReactComponent as IconDropbox } from "../../../assets/droopbox.svg";
-import { ReactComponent as IconWhatsApp } from "../../../assets/whatsappIcon.svg";
-import { ReactComponent as IconEsPublico } from "../../../assets/WhiteGestionaEsPublicoCircle.svg";
-import { ReactComponent as IconGoogleSheets } from "../../../assets/excelCircle.svg";
-import { ReactComponent as IconXml } from "../../../assets/XmlsCircle.svg";
-import { ReactComponent as IconStripe } from "../../../assets/WhiteStripeCircle.svg";
-import { ReactComponent as IconOdoo } from "../../../assets/WhiteOddoCircle.svg";
-import { ReactComponent as IconWolters } from "../../../assets/wolters-icon.svg";
-import { ReactComponent as IconHolded } from "../../../assets/WhiteHoldedCircle.svg";
-import { ReactComponent as IconAgencyTribut } from "../../../assets/agencia.svg";
-import { ReactComponent as IconAcrobat } from "../../../assets/acrobat.svg";
-import { ReactComponent as IconFtp } from "../../../assets/WhiteFTPCircle.svg";
-import { ReactComponent as IconOnedrive } from "../../../assets/oneDriveCircle.svg";
-import { ReactComponent as IconSharepoint } from "../../../assets/sharePointCircle.svg";
-import { ReactComponent as IconHubspot } from "../../../assets/HubSportCircleWhite.svg";
-import { ReactComponent as IconEmailRecurrent } from "../../../assets/emailRecurrente.svg";
-import { ReactComponent as IconFichaje } from "../../../assets/fichajeRecurrente.svg";
-import { ReactComponent as IconEmailDoc } from "../../../assets/emailDocIcon.svg";
-import { ReactComponent as IconChatGPT } from "../../../assets/chatGPTForAutomate.svg"
-import { ReactComponent as IconLinkedIn } from "../../../assets/linkedInIcon.svg"
-import { ReactComponent as IconJustCall } from "../../../assets/justCallIcon.svg"
-import { ReactComponent as IconSendDiferentMail } from "../../../assets/sendDiferentMailIcon.svg"
-import { ReactComponent as IconGoogleMaps } from "../../../assets/googleMapsIcon.svg"
-import { ReactComponent as IconCircleWhite } from "../../../assets/circleWhiteIcon.svg"
-import { ReactComponent as IconSlack } from "../../../assets/slackIcon.svg"
-import { ReactComponent as IconGoogleCalendar } from "../../../assets/googleCalendar.svg"
-import { ReactComponent as IconGoogleMeet } from "../../../assets/googleMeetIcon.svg"
-import { ReactComponent as IconMicrosoftTeams } from "../../../assets/microsoftTeamsIcon.svg"
-import { ReactComponent as IconZyteApi } from "../../../assets/zyteApiIcon.svg"
-import { ReactComponent as IconBrightData } from "../../../assets/brightData.svg"
-import { ReactComponent as IconPerfios } from "../../../assets/perfios.svg"
-import { ReactComponent as IconCVScraper } from "../../../assets/CVScraper.svg"
-import { ReactComponent as IconShipOverseas } from "../../../assets/shipOverseas.svg"
-import { ReactComponent as IconDHL } from "../../../assets/DHL.svg"
-import { ReactComponent as IconFedEx } from "../../../assets/fedEx.svg"
-import { ReactComponent as IconShopify } from "../../../assets/shopify.svg"
-import { ReactComponent as IconFacturagpt } from "../../../assets/logo-facturagpt.svg"
+import IconMail from "../../../assets/icon/gmail.png";
+import IconOutlook from "../../../assets/icon/outlook.png";
+// import IconEmail from "../../../assets/icon/email.png";
+import IconEmail from "../../../assets/icon/emailRecurrente.png";
+import IconDrive from "../../../assets/icon/drive.png";
+import IconTelematel from "../../../assets/icon/telematel.png";
+import IconDropbox from "../../../assets/icon/droopbox.png";
+import IconWhatsApp from "../../../assets/icon/whatsappIcon.png";
+import IconEsPublico from "../../../assets/icon/WhiteGestionaEsPublicoCircle.png";
+import IconGoogleSheets from "../../../assets/icon/excelCircle.png";
+import IconXml from "../../../assets/icon/XmlsCircle.png";
+import IconStripe from "../../../assets/icon/WhiteStripeCircle.png";
+import IconOdoo from "../../../assets/icon/WhiteOddoCircle.png";
+import IconWolters from "../../../assets/icon/wolters-icon.png";
+import IconHolded from "../../../assets/icon/WhiteHoldedCircle.png";
+import IconAgencyTribut from "../../../assets/icon/agencia.png";
+import IconAcrobat from "../../../assets/icon/acrobat.png";
+import IconFtp from "../../../assets/icon/WhiteFTPCircle.png";
+import IconOnedrive from "../../../assets/icon/oneDriveCircle.png";
+import IconSharepoint from "../../../assets/icon/sharePointCircle.png";
+import IconHubspot from "../../../assets/icon/HubSportCircleWhite.png";
+import IconEmailRecurrent from "../../../assets/icon/emailRecurrente.png";
+import IconFichaje from "../../../assets/icon/fichajeRecurrente.png";
+import IconEmailDoc from "../../../assets/icon/emailRecurrente.png";
+import IconChatGPT from "../../../assets/icon/chatGPTForAutomate.png";
+import IconLinkedIn from "../../../assets/icon/linkedInIcon.png";
+import IconJustCall from "../../../assets/icon/justCallIcon.png";
+import IconSendDiferentMail from "../../../assets/icon/emailRecurrente.png";
+import IconGoogleMaps from "../../../assets/icon/googleMapsIcon.png";
+import IconTrello from "../../../assets/icon/trello.png";
+import IconSlack from "../../../assets/icon/slackIcon.png";
+import IconGoogleCalendar from "../../../assets/icon/googleCalendar.png";
+import IconGoogleMeet from "../../../assets/icon/googleMeetIcon.png";
+import IconMicrosoftTeams from "../../../assets/icon/microsoftTeamsIcon.png";
+import IconZyteApi from "../../../assets/icon/zyteApiIcon.png";
+import IconBrightData from "../../../assets/icon/brightData.png";
+import IconPerfios from "../../../assets/icon/perfios.png";
+import IconCVScraper from "../../../assets/icon/CVScraper.png";
+import IconShipOverseas from "../../../assets/icon/shipOverseas.png";
+import IconDHL from "../../../assets/icon/DHL.png";
+import IconFedEx from "../../../assets/icon/fedEx.png";
+import IconShopify from "../../../assets/icon/shopify.png";
+import IconFacturagpt from "../../../assets/icon/shopify.png";
+
 import { useTranslation } from "react-i18next";
 export const AutomateDataComponent = () => {
 
   const [t] = useTranslation('Automate')
   return [
+    // {
+    //   id: 0,
+    //   automateName: t('uploadYourFacturagptDocuments'),
+    //   image: <IconFacturagpt />,
+    //   color: '#007bff',
+    //   contactType: "example@gmail.com",
+    //   type: "workflow",
+    //   role: "input",
+    //   available: true,
+    //   category: 'Import',
+    //   description: t('importFilesViaFacturagpt'),
+    // },
     {
       id: 0,
       automateName: t('uploadYourFacturagptDocuments'),
-      image: <IconFacturagpt />,
+      image: IconFacturagpt,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "facturagpt",
       role: "input",
@@ -59,7 +74,8 @@ export const AutomateDataComponent = () => {
     {
       id: 1,
       automateName: t('uploadYourGmailDocuments'),
-      image: <IconMail />,
+      image: IconMail,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "Gmail",
       role: "input",
@@ -70,7 +86,8 @@ export const AutomateDataComponent = () => {
     {
       id: 2,
       automateName: t('uploadYourOutlookDocuments'),
-      image: <IconOutlook />,
+      image: IconOutlook,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "Outlook",
       role: "input",
@@ -81,7 +98,8 @@ export const AutomateDataComponent = () => {
     {
       id: 22,
       automateName: 'Sube tus documentos de Email',
-      image: <IconEmailDoc />,
+      image: IconEmailDoc,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "SMTP",
       role: "input",
@@ -92,7 +110,8 @@ export const AutomateDataComponent = () => {
     {
       id: 3,
       automateName: t('uploadYourGoogleDriveDocuments'),
-      image: <IconDrive />,
+      image: IconDrive,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "Google Drive",
       role: "input",
@@ -103,7 +122,8 @@ export const AutomateDataComponent = () => {
     {
       id: 5,
       automateName: t('receiveFilesFromWhatsapp'),
-      image: <IconWhatsApp />,
+      image: IconWhatsApp,
+      color: '#007bff',
       contactType: "+00000000",
       type: "WhatsApp",
       role: "input",
@@ -114,7 +134,8 @@ export const AutomateDataComponent = () => {
     {
       id: 18,
       automateName: t('automateTelematel'),
-      image: <IconTelematel />,
+      image: IconTelematel,
+      color: '#007bff',
       contactType: t('directToTelematel'),
       type: "Telematel",
       role: "output",
@@ -126,7 +147,8 @@ export const AutomateDataComponent = () => {
     {
       id: 7,
       automateName: t('updateGoogleSheets'),
-      image: <IconGoogleSheets />,
+      image: IconGoogleSheets,
+      color: '#007bff',
       contactType: t('sheetTitle'),
       type: "Google Sheets",
       role: "output",
@@ -137,7 +159,8 @@ export const AutomateDataComponent = () => {
     {
       id: 16,
       automateName: t('exportToYourFtpServer'),
-      image: <IconFtp />,
+      image: IconFtp,
+      color: '#007bff',
       contactType: "682",
       type: "FTP",
       role: "output",
@@ -148,7 +171,8 @@ export const AutomateDataComponent = () => {
     {
       id: 8,
       automateName: t('generateXmlFiles'),
-      image: <IconXml />,
+      image: IconXml,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "XML",
       role: "output",
@@ -159,7 +183,8 @@ export const AutomateDataComponent = () => {
     {
       id: 11,
       automateName: t('antiFraudLaw'),
-      image: <IconAgencyTribut />,
+      image: IconAgencyTribut,
+      color: '#007bff',
       contactType: "example@gmail.com ",
       type: "Agencia Tributaria",
       role: "output",
@@ -170,7 +195,8 @@ export const AutomateDataComponent = () => {
     {
       id: 9,
       automateName: t('exportToOdoo'),
-      image: <IconOdoo />,
+      image: IconOdoo,
+      color: '#007bff',
       contactType: "example@gmail.com ",
       type: "Odoo",
       role: "output",
@@ -181,7 +207,8 @@ export const AutomateDataComponent = () => {
     {
       id: 10,
       automateName: t('exportWoltersA3'),
-      image: <IconWolters />,
+      image: IconWolters,
+      color: '#007bff',
       contactType: "example@gmail.com ",
       type: "Wolters",
       role: "output",
@@ -193,7 +220,8 @@ export const AutomateDataComponent = () => {
     {
       id: 12,
       automateName: t('whatsappMessages'),
-      image: <IconWhatsApp />,
+      image: IconWhatsApp,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('whatsAppNotifications'),
       role: "output",
@@ -204,7 +232,8 @@ export const AutomateDataComponent = () => {
     {
       id: 14,
       automateName: t('connectToHolded'),
-      image: <IconHolded />,
+      image: IconHolded,
+      color: '#007bff',
       contactType: "+00000000",
       type: "Holded",
       role: "output",
@@ -215,7 +244,8 @@ export const AutomateDataComponent = () => {
     {
       id: 6,
       automateName: t('automateEsPublico'),
-      image: <IconEsPublico />,
+      image: IconEsPublico,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "esPúblico Gestiona",
       role: "output",
@@ -226,7 +256,8 @@ export const AutomateDataComponent = () => {
     {
       id: 17,
       automateName: t('uploadDocumentsOneDrive'),
-      image: <IconOnedrive />,
+      image: IconOnedrive,
+      color: '#007bff',
       contactType: "+00000000",
       type: "One Drive",
       role: "input",
@@ -237,7 +268,8 @@ export const AutomateDataComponent = () => {
     {
       id: 4,
       automateName: t('uploadYourDropboxDocuments'),
-      image: <IconDropbox />,
+      image: IconDropbox,
+      color: '#007bff',
       contactType: "example@gmail.com",
       type: "Dropbox",
       role: "input",
@@ -248,7 +280,8 @@ export const AutomateDataComponent = () => {
     {
       id: 13,
       automateName: t('processPaymentsStripe'),
-      image: <IconStripe />,
+      image: IconStripe,
+      color: '#007bff',
       contactType: "+00000000",
       type: "Stripe",
       role: "output",
@@ -259,7 +292,8 @@ export const AutomateDataComponent = () => {
     {
       id: 15,
       automateName: t('generatePdfFiles'),
-      image: <IconAcrobat />,
+      image: IconAcrobat,
+      color: '#007bff',
       contactType: "+00000000",
       type: "Acrobat",
       role: "output",
@@ -270,7 +304,8 @@ export const AutomateDataComponent = () => {
     {
       id: 16,
       automateName: t('uploadSharepointDocuments'),
-      image: <IconSharepoint />,
+      image: IconSharepoint,
+      color: '#007bff',
       contactType: "+00000000",
       type: "Sharepoint",
       role: "input",
@@ -282,7 +317,8 @@ export const AutomateDataComponent = () => {
     {
       id: 23,
       automateName: t('exportHubspot'),
-      image: <IconHubspot />,
+      image: IconHubspot,
+      color: '#007bff',
       contactType: "+00000000",
       type: "HubSpot",
       role: "output",
@@ -293,7 +329,8 @@ export const AutomateDataComponent = () => {
     {
       id: 18,
       automateName: t('sendRecurringEmail'),
-      image: <IconEmailRecurrent />,
+      image: IconEmailRecurrent,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('recurringEmail'),
       role: "output",
@@ -304,7 +341,8 @@ export const AutomateDataComponent = () => {
     {
       id: 19,
       automateName: t('hrTimeClockSystem'),
-      image: <IconFichaje />,
+      image: IconFichaje,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('hrSignin'),
       role: "output",
@@ -315,7 +353,8 @@ export const AutomateDataComponent = () => {
     {
       id: 24,
       automateName: 'Nombre de la automatizacion',
-      image: <IconEmail />,
+      image: IconEmail,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('ReplyToEmails'),
       role: "output",
@@ -326,7 +365,8 @@ export const AutomateDataComponent = () => {
     {
       id: 25,
       automateName: 'Nombre de la automatizacion',
-      image: <IconChatGPT />,
+      image: IconChatGPT,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('ChatGPT'),
       role: "output",
@@ -337,7 +377,8 @@ export const AutomateDataComponent = () => {
     {
       id: 26,
       automateName: t('LinkedInContactsAPI'),
-      image: <IconLinkedIn />,
+      image: IconLinkedIn,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('LinkedIn'),
       role: "output",
@@ -348,7 +389,8 @@ export const AutomateDataComponent = () => {
     {
       id: 27,
       automateName: 'Nombre de la automatizacion',
-      image: <IconJustCall />,
+      image: IconJustCall,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('JustCall'),
       role: "output",
@@ -359,7 +401,8 @@ export const AutomateDataComponent = () => {
     {
       id: 28,
       automateName: t('exportHubspot'),
-      image: <IconHubspot />,
+      image: IconHubspot,
+      color: '#007bff',
       contactType: "+00000000",
       type: "HubSpot",
       role: "output",
@@ -370,7 +413,8 @@ export const AutomateDataComponent = () => {
     {
       id: 29,
       automateName: 'Nombre de la automatizacion',
-      image: <IconSendDiferentMail />,
+      image: IconSendDiferentMail,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('differentEmailProviders'),
       role: "output",
@@ -381,7 +425,8 @@ export const AutomateDataComponent = () => {
     {
       id: 30,
       automateName: 'Nombre de la automatizacion',
-      image: <IconGoogleMaps />,
+      image: IconGoogleMaps,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('GoogleMaps'),
       role: "output",
@@ -392,7 +437,8 @@ export const AutomateDataComponent = () => {
     {
       id: 31,
       automateName: t('Trello'),
-      image: <IconCircleWhite />,
+      image: IconTrello,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('Trello'),
       role: "output",
@@ -403,7 +449,8 @@ export const AutomateDataComponent = () => {
     {
       id: 32,
       automateName: t('Slack'),
-      image: <IconSlack />,
+      image: IconSlack,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('Slack'),
       role: "output",
@@ -414,7 +461,8 @@ export const AutomateDataComponent = () => {
     {
       id: 33,
       automateName: t('MicrosoftList'),
-      image: <IconCircleWhite />,
+      image: IconMicrosoftTeams,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('MicrosoftList'),
       role: "output",
@@ -425,7 +473,8 @@ export const AutomateDataComponent = () => {
     {
       id: 34,
       automateName: 'Nombre de la automatizacion',
-      image: <IconGoogleCalendar />,
+      image: IconGoogleCalendar,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('googleCalendar'),
       role: "output",
@@ -436,7 +485,8 @@ export const AutomateDataComponent = () => {
     {
       id: 35,
       automateName: 'Nombre de la automatizacion',
-      image: <IconGoogleMeet />,
+      image: IconGoogleMeet,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('googleMeet'),
       role: "output",
@@ -447,7 +497,8 @@ export const AutomateDataComponent = () => {
     {
       id: 36,
       automateName: 'Nombre de la automatizacion',
-      image: <IconMicrosoftTeams />,
+      image: IconMicrosoftTeams,
+      color: '#007bff',
       contactType: "+00000000",
       type: t('microsoftTeams'),
       role: "output",
@@ -458,7 +509,8 @@ export const AutomateDataComponent = () => {
     {
       id: 37,
       automateName: 'Nombre de la automatizacion',
-      image: <IconZyteApi />,
+      image: IconZyteApi,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'ZyteAPI',
       role: "output",
@@ -469,7 +521,8 @@ export const AutomateDataComponent = () => {
     {
       id: 38,
       automateName: 'Nombre de la automatizacion',
-      image: <IconBrightData />,
+      image: IconBrightData,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'brightData',
       role: "output",
@@ -480,7 +533,8 @@ export const AutomateDataComponent = () => {
     {
       id: 39,
       automateName: 'Nombre de la automatizacion',
-      image: <IconPerfios />,
+      image: IconPerfios,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'perfios',
       role: "output",
@@ -491,7 +545,8 @@ export const AutomateDataComponent = () => {
     {
       id: 40,
       automateName: 'Nombre de la automatizacion',
-      image: <IconCVScraper />,
+      image: IconCVScraper,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'CVScraper',
       role: "output",
@@ -502,8 +557,9 @@ export const AutomateDataComponent = () => {
     {
       id: 41,
       automateName: 'Nombre de la automatizacion',
-      image: <IconCVScraper />,
+      image: IconCVScraper,
       contactType: "+00000000",
+      color: '#007bff',
       type: 'CVScraper',
       role: "output",
       available: false,
@@ -513,7 +569,8 @@ export const AutomateDataComponent = () => {
     {
       id: 42,
       automateName: t('exportToYourFtpServer'),
-      image: <IconFtp />,
+      image: IconFtp,
+      color: '#007bff',
       contactType: "682",
       type: "FTP",
       role: "output",
@@ -525,7 +582,8 @@ export const AutomateDataComponent = () => {
     {
       id: 43,
       automateName: 'Nombre de la automatizacion',
-      image: <IconShipOverseas />,
+      image: IconShipOverseas,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'shipOverseasAPI',
       role: "output",
@@ -537,7 +595,8 @@ export const AutomateDataComponent = () => {
     {
       id: 44,
       automateName: 'Nombre de la automatizacion',
-      image: <IconDHL />,
+      image: IconDHL,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'DHL',
       role: "output",
@@ -549,7 +608,8 @@ export const AutomateDataComponent = () => {
     {
       id: 45,
       automateName: 'Nombre de la automatizacion',
-      image: <IconFedEx />,
+      image: IconFedEx,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'fedEx',
       role: "output",
@@ -560,7 +620,8 @@ export const AutomateDataComponent = () => {
     {
       id: 46,
       automateName: 'Nombre de la automatizacion',
-      image: <IconPerfios />,
+      image: IconPerfios,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'perfios',
       role: "output",
@@ -571,7 +632,8 @@ export const AutomateDataComponent = () => {
     {
       id: 47,
       automateName: 'Nombre de la automatizacion',
-      image: <IconShopify />,
+      image: IconShopify,
+      color: '#007bff',
       contactType: "+00000000",
       type: 'shopify',
       role: "output",

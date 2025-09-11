@@ -1,5 +1,6 @@
 import styles from './index.module.css'
 import { useEffect, useState, useRef } from 'react';
+import { useSelector } from 'react-redux';
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 import { getTables } from '../../../../../../../actions/user';
 import { useDispatch, useSelector } from 'react-redux';

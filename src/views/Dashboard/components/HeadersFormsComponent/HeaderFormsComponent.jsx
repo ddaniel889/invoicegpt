@@ -7,13 +7,18 @@ import styles from "./HeaderFormsComponent.module.css";
 
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
+import { ReactComponent as IconSetting } from "../../assets/icon-settings.svg";
+import { ReactComponent as IconChat } from "../../assets/icon-chat.svg";
+import { ReactComponent as IconAuth } from "../../assets/icon-auth.svg";
+
+
 const HeaderFormsComponent = ({
   icon,
   action,
   emailConnections = [],
   selectedEmailConnection,
-  setSelectedEmailConnection = () => {},
-  placeholder ,
+  setSelectedEmailConnection = () => { },
+  placeholder,
   headerStyle = {},
   emailConnectionsId = [],
   handleConfigurationChange,
@@ -25,7 +30,7 @@ const HeaderFormsComponent = ({
   toggleChatSettings,
   roleAutomate
 }) => {
-  const {t} = useTranslation('Preview')
+  const { t } = useTranslation('Preview')
   const { workspaces, selectedWorkspaceId } = useSelector(
     (state) => ({
       workspaces: state.workspace.workspaces,
@@ -37,36 +42,55 @@ const HeaderFormsComponent = ({
   return (
     <div className={styles.header} style={headerStyle}>
       {roleAutomate !== 'workflow' && (
-      <div className={styles.headerMail}>
-        <div className={styles.iconContainer}>{icon}</div>
-        <CustomDropdown
-          options={emailConnections}
-          isEmail={true}
-          height="27px"
-          borderRadius="0px 8px 8px 0px"
-          placeholder={placeholder ||  t('addAnEmailAccount')}
-          selectedOption={selectedEmailConnection}
-          setSelectedOption={setSelectedEmailConnection}
-          emailsDropdown={true}
-          emailConnectionsId={emailConnectionsId}
-          fromHeader={true}
-          handleConfigurationChange={handleConfigurationChange}
-          customStylesOptions={CustomDropdownOptionStyles}
-          type={type}
-        />
-      </div>
+        <div className={styles.headerMail}>
+          <div className={styles.iconContainer}>{icon}</div>
+          <CustomDropdown
+            options={emailConnections}
+            isEmail={true}
+            height="27px"
+            borderRadius="0px 8px 8px 0px"
+            placeholder={placeholder || t('addAnEmailAccount')}
+            selectedOption={selectedEmailConnection}
+            setSelectedOption={setSelectedEmailConnection}
+            emailsDropdown={true}
+            emailConnectionsId={emailConnectionsId}
+            fromHeader={true}
+            handleConfigurationChange={handleConfigurationChange}
+            customStylesOptions={CustomDropdownOptionStyles}
+            type={type}
+          />
+        </div>
       )}
       <div className={styles.addConnection} >
-      <p onClick={() => setToggleChatSettings(toggleChatSettings === 'setting' ? 'chat' : 'setting')}>
-        {toggleChatSettings === 'setting' ? 'setting' : 'chat'}
-      </p>
-      {(type !== 'facturagpt' && roleAutomate !== 'workflow') && (
-        <p className={styles.active} onClick={() => type !== "XML" && action()}>
-          {type !== "XML" ? t('addConnection') : ""}
-        </p>
-      )}
+        <div>
+          <button
+            onClick={() => setToggleChatSettings('setting')}
+            className={toggleChatSettings === 'setting' ? styles.active : ''}
+          >
+            <IconSetting />
+            <p>setting</p>
+          </button>
+          <button
+            onClick={() => setToggleChatSettings('chat')}
+            className={toggleChatSettings === 'chat' ? styles.active : ''}
+          >
+            <IconChat />
+            <p>chat</p>
+          </button>
+
+        </div>
+        {(type !== 'facturagpt' && roleAutomate !== 'workflow') && (
+          <div>
+            {/* {t('addConnection')}  */}
+            {type !== "XML" ? (
+              <button className={styles.iconAuth} onClick={() => type !== "XML" && action()}>
+                <IconAuth />
+              </button>
+            ) : ""}
+          </div>
+        )}
       </div>
-        
+
     </div>
   );
 };

@@ -515,16 +515,19 @@ const sendMessageController = async (req, res) => {
     docId,
     appId,
     scrapId,
-    automateSelected,
+    selectedAutomate,
+    // workspaceId,
     // typeChat
   } = JSON.parse(req.body);
 
-  console.log('🎤 automateSelected', automateSelected)
+  console.log('🎤 selectedAutomate', selectedAutomate)
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+  console.log('🎤 uu selectedWorkspace', selectedWorkspace)
   let agent = {}
 
-  if(type !== 'automate'){
+  // if(type !== 'automate'){
+  if(!selectedAutomate){
     const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
   
     agent = await dbAgent.find({
@@ -543,7 +546,8 @@ const sendMessageController = async (req, res) => {
     agent = agent.docs[0];
   }
 
-  if(type !== 'fn' && type !== 'automate'){
+  // if(type !== 'fn' && type !== 'automate'){
+  if(type !== 'fn'){
     await sendTextData({
       res,
       text: text,
@@ -551,9 +555,10 @@ const sendMessageController = async (req, res) => {
       conf: {
         userId: id,
         agentId: agent?._id || agentId,
-        selectedWorkspace,
+        selectedWorkspace: selectedWorkspace,
         // typeChat,
         chatId: chatId,
+        ...(selectedAutomate && { selectedAutomate: selectedAutomate }),
         ...(threadId && { threadId: threadId }),
         ...(isRAG && { isRAG: isRAG }),
         ...(replyId && { replyId: replyId }),
@@ -772,6 +777,8 @@ const sendMessageController = async (req, res) => {
     token: user.tokenGPT,
     id: id,
     agentId: agent?._id || agentId,
+    selectedWorkspace: selectedWorkspace,
+    selectedAutomate: selectedAutomate,
     agent: agent,
     chatId: chatId,
     timestamp: timestamp,
@@ -784,7 +791,6 @@ const sendMessageController = async (req, res) => {
     isHelper: isHelper,
     // typeChat
     type,
-    automateSelected
   });
 
 };

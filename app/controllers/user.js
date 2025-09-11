@@ -735,72 +735,72 @@ const selectedWorkspace = async (req, res) => {
   }
 };
 
-const updateTokensController = async (req, res) => {
-  try {
-    const { data, id } = req.body;
+// const updateTokensController = async (req, res) => {
+//   try {
+//     const { data, id } = req.body;
 
-    const db = await connectDB(`db_${id}_auth`);
-    let updatedDoc;
+//     const db = await connectDB(`db_${id}_auth`);
+//     let updatedDoc;
 
-    if (data?.id) {
-      try {
-        const existingDoc = await db.get(data.id);
-        updatedDoc = {
-          ...existingDoc,
-          ...data,
-          _rev: existingDoc._rev,
-        };
-      } catch (error) {
-        console.error(`No user found with ID: ${data.id}`);
-        return res
-          .status(404)
-          .json({ success: false, message: "User not found." });
-      }
-    } else {
-      const accountId = uuidv4();
+//     if (data?.id) {
+//       try {
+//         const existingDoc = await db.get(data.id);
+//         updatedDoc = {
+//           ...existingDoc,
+//           ...data,
+//           _rev: existingDoc._rev,
+//         };
+//       } catch (error) {
+//         console.error(`No user found with ID: ${data.id}`);
+//         return res
+//           .status(404)
+//           .json({ success: false, message: "User not found." });
+//       }
+//     } else {
+//       const accountId = uuidv4();
 
-      updatedDoc = {
-        ...data,
-        _id: accountId,
-        id: accountId,
-        bucketCreated: false,
+//       updatedDoc = {
+//         ...data,
+//         _id: accountId,
+//         id: accountId,
+//         bucketCreated: false,
 
-      }
-    }
+//       }
+//     }
 
-    const resp = await db.insert(updatedDoc);
+//     const resp = await db.insert(updatedDoc);
 
-    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
-    return res.status(200).send(sanitizedDoc);
-  } catch (error) {
-    console.error("Error updating/creating token:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: "Failed to update/create token" });
-  }
-};
+//     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+//     return res.status(200).send(sanitizedDoc);
+//   } catch (error) {
+//     console.error("Error updating/creating token:", error);
+//     return res
+//       .status(500)
+//       .json({ success: false, message: "Failed to update/create token" });
+//   }
+// };
 
-const getTokensById = async (id) => {
-  const db = await connectDB(`db_${id}_auth`);
-  const result = await db.find({
-    selector: {},
-    limit: 999999,
-  });
-  return result.docs[0];
-}
+// const getTokensById = async (id) => {
+//   const db = await connectDB(`db_${id}_auth`);
+//   const result = await db.find({
+//     selector: {},
+//     limit: 999999,
+//   });
+//   return result.docs[0];
+// }
 
-const getTokensController = async (req, res) => {
-  try {
-    const { id } = req.body;
-    const tokenData = await getTokensById(id);
-    return res.status(200).send(tokenData);
-  } catch (error) {
-    console.error("Error getToken/getToken:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: "Failed to getToken" });
-  }
-};
+// const getTokensController = async (req, res) => {
+//   try {
+//     const { id } = req.body;
+//     const tokenData = await getTokensById(id);
+//     return res.status(200).send(tokenData);
+//   } catch (error) {
+//     console.error("Error getToken/getToken:", error);
+//     return res
+//       .status(500)
+//       .json({ success: false, message: "Failed to getToken" });
+//   }
+// };
 
 const setFinishTutorialTrueController = async (req, res) => {
   try {
@@ -5605,8 +5605,8 @@ module.exports = {
   uploadHistorySearchNews: catchedAsync(uploadHistorySearchNews),
   getHistorySearchNews: catchedAsync(getHistorySearchNews),
   checkPinExists: catchedAsync(checkPinExists),
-  updateTokensController: catchedAsync(updateTokensController),
-  getTokensController: catchedAsync(getTokensController),
+  // updateTokensController: catchedAsync(updateTokensController),
+  // getTokensController: catchedAsync(getTokensController),
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   getProfileImageById: catchedAsync(getProfileImageById),
@@ -5670,7 +5670,7 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
-  getTokensById,
+  // getTokensById,
   selectedWorkspace: catchedAsync(selectedWorkspace),
   reorderParametersTable,
   updateVariableTableDataController: catchedAsync(updateVariableTableDataController),

@@ -140,8 +140,8 @@ userManagerRouter
   .post("/historySearchNews", authenticateToken, uploadHistorySearchNews)
   .get("/fetchHistoryNews", authenticateToken, getHistorySearchNews)
   .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
-  .put("/updateTokens", authenticateToken, updateTokensController)
-    .post("/getTokens", authenticateToken, getTokensController)
+  // .put("/updateTokens", authenticateToken, updateTokensController)
+    // .post("/getTokens", authenticateToken, getTokensController)
   
   .put("/finishTutorial", authenticateToken, setFinishTutorialTrueController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)

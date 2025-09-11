@@ -24,7 +24,7 @@ import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import {
   selectedWorkspaceUserId,
 } from "../../../../../../actions/user";
-import { setSelectedWorkspaceId, setSelectWorkspace } from "../../../../../../slices/workspaces";
+import { setSelectedWorkspaceId, setSelectWorkspace } from "../../../../../../slices/workspacesSlices";
 import { useMatch, useNavigate } from "react-router-dom";
 import SkeletonScreen from "../../../SkeletonScreen/SkeletonScreen";
 import { setShowModal } from "../../../../../../slices/userSlices";

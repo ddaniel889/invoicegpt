@@ -7,7 +7,8 @@ const {
 } = require("./automate/utils");
 
 
-const { sendTextData, sendRealTime, getTokensById, getUserById, updateAccount, updateTokens } = require('./processChat.js');
+const { sendTextData, sendRealTime, getUserById, updateAccount, updateAuth } = require('./processChat.js');
+
 const {
   createApiScraping,
   cancelApiScraping,
@@ -56,6 +57,8 @@ const meetGPT = async ({
   prompt,
   agentId,
   chatId,
+  selectedWorkspace,
+  selectedAutomate,
   timestamp,
   threadId,
   docId,
@@ -66,7 +69,6 @@ const meetGPT = async ({
   isRAG,
   isHelper,
   type,
-  automateSelected
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -83,17 +85,19 @@ const meetGPT = async ({
           : tokenObject = { token: prompt, type: "claudeAnthropic" }
         let text
 
-        const tokens = await getTokensById(id)
+        // const tokens = await getTokensById(id)
 
+        const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
+        const auths = await dbAuth.find({ selector: { userId: id } });
 
-        if (!tokens?.tokens?.find(tok => tok.token == tokenObject.token)) {
+        if (!auths?.auths?.find(tok => tok.token == tokenObject.token)) {
 
-          await updateTokens({
+          await updatAuth({
             data: {
-              ...tokens,
-              tokens: [{ token: tokenObject.token, active: true, type: tokenObject.type }, ...(tokens?.tokens?.map(tok => { return { token: tok.token, active: false, type: tok.type } }) || [])],
+              ...auths,
+              auths: [{ token: tokenObject.token, active: true, type: tokenObject.type }, ...(auths?.auths?.map(tok => { return { token: tok.token, active: false, type: tok.type } }) || [])],
             },
-            id
+            id: selectedWorkspace
           })
 
 
@@ -266,7 +270,8 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
-            token: token
+            selectedWorkspace: selectedWorkspace,
+            token: token,
           }
         })
 
@@ -274,8 +279,8 @@ const meetGPT = async ({
       }
 
 
-      console.log('🎤 type', type, automateSelected)
-      if(type == 'automate' && automateSelected) {
+      console.log('🎤 type', type, selectedAutomate)
+      if(type == 'automate' && selectedAutomate) {
         console.log('🎤 gpt-meet', prompt)
 
         await meetWorkflow({
@@ -287,7 +292,7 @@ const meetGPT = async ({
             agentId: agentId,
             chatId: chatId,
             token: token,
-            automateSelected: automateSelected
+            selectedAutomate: selectedAutomate
           }
         })
         return false
@@ -331,7 +336,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace,
           }
         })
 
@@ -350,7 +356,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace,
           }
         })
       }
@@ -372,6 +379,7 @@ const meetGPT = async ({
           userId: id,
           agentId,
           chatId,
+          selectedWorkspace,
         })
 
         resolve({
@@ -388,6 +396,7 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
+            selectedWorkspace: selectedWorkspace,
             docId: docId,
             token: token,
             agent: agent,
@@ -403,6 +412,7 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
+            selectedWorkspace: selectedWorkspace,
             appId: appId || 'new-app'
           }
         })
@@ -417,6 +427,7 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
@@ -428,7 +439,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'location') {
@@ -439,7 +451,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'helper') {
@@ -450,7 +463,8 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
-            token: token
+            token: token,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'timer') {
@@ -461,7 +475,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'clock') {
@@ -472,7 +487,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type == 'script') {
@@ -485,7 +501,8 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
-            agent: agent
+            agent: agent,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type == 'api') {
@@ -498,7 +515,8 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
-            agent: agent
+            agent: agent,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'online') {
@@ -511,7 +529,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
@@ -529,7 +548,8 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
-            scrapId: scrapId
+            scrapId: scrapId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
@@ -553,6 +573,7 @@ const meetGPT = async ({
             agentId: agentId,
             chatId: chatId,
             imageId: imageId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
@@ -567,7 +588,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
@@ -580,7 +602,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'automate') {
@@ -591,7 +614,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
@@ -606,7 +630,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'table') {
@@ -618,7 +643,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'token') {
@@ -631,7 +657,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'other') {
@@ -644,7 +671,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
@@ -668,7 +696,8 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
       } else if (isRAG && (json_response?.type === 'edit-docs' || json_response?.type === 'edit-assets' || json_response?.type === 'edit-contacts' || json_response?.type === 'edit-agents')) {

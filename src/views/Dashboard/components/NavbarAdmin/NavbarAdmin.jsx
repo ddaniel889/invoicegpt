@@ -5,6 +5,11 @@ import styles from "./NavbarAdmin.module.css";
 
 import { v4 as uuidv4 } from 'uuid';
 
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
+
+import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
+
+
 import IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
@@ -71,26 +76,26 @@ import NewTable from "../NewTable/NewTable";
 import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
 import NewDocument from "../NewDocument/NewDocument";
 
-import { 
-  createWorkspacesAction, 
-  getSelectedWorkspace, 
-  getWorkspacesByIdAction, 
-  updateWorkspaceAction, 
-  getUserInfoInWorkspaceAction 
+import {
+  createWorkspacesAction,
+  getSelectedWorkspace,
+  getWorkspacesByIdAction,
+  updateWorkspaceAction,
+  getUserInfoInWorkspaceAction
 } from "../../../../actions/workspaces.js";
 
-import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
+import { setSelectedWorkspaceId } from "../../../../slices/workspacesSlices.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { 
-  setBillingStatus, 
-  setFatherNewBill, 
-  setGlobalSearch, 
-  setRoleAutomateSlice, 
-  setSelectedAutomationDataSlice, 
-  setShowModal, 
-  setTypeContentAutomateSlice 
+import {
+  setBillingStatus,
+  setFatherNewBill,
+  setGlobalSearch,
+  setRoleAutomateSlice,
+  setSelectedAutomationDataSlice,
+  setShowModal,
+  setTypeContentAutomateSlice
 } from "../../../../slices/userSlices";
 
 import {
@@ -184,7 +189,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
-  const { shouldShowWorkflows,canCreateWorkflows, isLoadingPermissions } = usePermissions();
+  const { shouldShowWorkflows, canCreateWorkflows, isLoadingPermissions } = usePermissions();
   const { canDeleteWorkflows } = usePermissions();
 
   const [elapsedTime, setElapsedTime] = useState(0);
@@ -211,7 +216,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   useEffect(() => {
     if (selectedWorkspaceId) {
       if (user) {
-        dispatch(getUserInfoInWorkspaceAction({ userId:user?.id, workspaceId: selectedWorkspaceId }));
+        dispatch(getUserInfoInWorkspaceAction({ userId: user?.id, workspaceId: selectedWorkspaceId }));
       }
     }
   }, [selectedWorkspaceId, dispatch]);
@@ -359,7 +364,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
-          if(canCreateWorkflows && !isLoadingPermissions){
+          if (canCreateWorkflows && !isLoadingPermissions) {
             dispatch(setShowModal('automate'))
             handleShowContentAutomate("workflow", {
               labels: [
@@ -389,14 +394,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                   ],
                 },
               ],
-              
+
             })
             dispatch(setRoleAutomateSlice("workflow"))
           }
         }, 0);
       }
     }
-  }, [location.search,canCreateWorkflows,isLoadingPermissions]);
+  }, [location.search, canCreateWorkflows, isLoadingPermissions]);
 
   useEffect(() => {
     let path = location.pathname.split("/");
@@ -551,6 +556,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const popupRef = useRef(null);
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
   const mixedTableRef = useRef(null);
+  const workspaceImageRef = useRef(null);
+  const workspaceSectionRef = useRef(null);
+  const [isWorkspaceSectionOpen, setIsWorkspaceSectionOpen] = useState(false);
 
   useEffect(() => {
     if (showAutomation) {
@@ -582,6 +590,30 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
     }
   }, [showModal, isOpen]);
+
+  useEffect(() => {
+    const handleClickOutsideWorkspace = (event) => {
+      if (!isWorkspaceSectionOpen) return;
+      const clickedInsideSection = workspaceSectionRef.current && workspaceSectionRef.current.contains(event.target);
+      const clickedOnImage = workspaceImageRef.current && workspaceImageRef.current.contains(event.target);
+      if (!clickedInsideSection && !clickedOnImage) {
+        setIsWorkspaceSectionOpen(false);
+      }
+    };
+
+    const handleEscWorkspace = (event) => {
+      if (event.key === 'Escape' && isWorkspaceSectionOpen) {
+        setIsWorkspaceSectionOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutsideWorkspace);
+    document.addEventListener('keydown', handleEscWorkspace);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutsideWorkspace);
+      document.removeEventListener('keydown', handleEscWorkspace);
+    };
+  }, [isWorkspaceSectionOpen]);
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
@@ -637,6 +669,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       navigate("/admin/home");
     }
   };
+
 useEffect(() => {
   const checkBillingStatusFn = async () => {
     const billingResponse = await dispatch(checkBillingStatus({ email:user?.email,sendEmail:false }));
@@ -645,6 +678,7 @@ useEffect(() => {
   }
   checkBillingStatusFn();
 }, [])
+
 
   const openModalAutomate = () => {
     const uuid = uuidv4();
@@ -678,7 +712,7 @@ useEffect(() => {
           ],
         },
       ],
-      
+
     })
     dispatch(setRoleAutomateSlice("workflow"))
   };
@@ -779,7 +813,7 @@ useEffect(() => {
     }))
   }, [typeContentAutomate])
 
- 
+
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
@@ -1452,27 +1486,92 @@ useEffect(() => {
               <div className={styles.name}>
                 <FacturaGPTSVG />
                 <span>
-                {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
+                  {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
                   <strong>Gpt</strong>
                 </span>
               </div>
             ) : (
               <div className={styles.workspaceContainer}>
-                <div className={styles.workspaceImage}>
+                <div
+                  className={styles.workspaceImage}
+                  ref={workspaceImageRef}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsWorkspaceSectionOpen(true);
+                  }}
+                >
                   <img src={workspaceSelected?.image || IconWorkspace} alt="" />
                 </div>
                 <b>
                   {workspaceSelected?.title || (
                     <span>
-                      {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'} 
-                      <strong>  
-                      GPT
+                      {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
+                      <strong>
+                        GPT
                       </strong>
                     </span>
                   )}
-                  
+
                 </b>
                 <IconStar />
+
+                {isWorkspaceSectionOpen && (
+                  <div
+                    className={styles.workspaceSection}
+                    ref={workspaceSectionRef}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                  >
+                    <h4 className={styles.sectionTitle}>Switch Workspace</h4>
+                    <div className={styles.workspaceList}>
+
+                    {workspaces && workspaces.length > 0 ? [...workspaces]
+                      .sort((a, b) =>
+                        a._id === selectedWorkspaceId
+                          ? -1
+                          : b._id === selectedWorkspaceId
+                            ? 1
+                            : 0
+                      ).map((workspace) => (
+                        <div
+                          className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                          onClick={() => workspace?.currentMember?.status !== "pending" &&
+                            handleSaveUpgrade(workspace, workspace._id)}
+                        >
+                          <div className={styles.workspaceIcon}>
+                            <img src={workspace?.image || ImageEmpty} alt="" />
+                          </div>
+                          <div className={styles.workspaceInfo}>
+                            <span className={styles.workspaceName}>{workspace.title || t('workspaceName')}</span>
+                            <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
+                          </div>
+                          {selectedWorkspaceId === workspace._id && (
+                            <div className={styles.checkmark}>
+                              <IconVerify />
+                            </div>
+                          )}
+                        </div>
+                      )) : (
+                      <div className={styles.SkeletonScreenContainer}>
+                        <SkeletonScreen
+                          labelText={t("workspacesNotFound")}
+                          helperText={t("workspacesListedHere")}
+                          showInput={true}
+                          enableLabelClick={false}
+                        />
+                      </div>)}
+                    {billingStatus !== 'failed' && (
+                      <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+
+                        <div className={styles.workspaceIcon}>+</div>
+                        <span className={styles.workspaceName}>{t('newWorkspace')}</span>
+                      </div>
+                    )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </a>
@@ -1582,9 +1681,9 @@ useEffect(() => {
 
                   {lastSentMessage.length > 0 ? (
                     lastSentMessage.toReversed().map((msg, index) => (
-                      <li 
-                      className={`${styles.NavarSearchExpandItem} ${styles.searchItem}`} 
-                      key="last-sent-message"
+                      <li
+                        className={`${styles.NavarSearchExpandItem} ${styles.searchItem}`}
+                        key="last-sent-message"
                       >
                         <div
                           className={styles.NavarSearchExpandItemContent}
@@ -1600,9 +1699,9 @@ useEffect(() => {
                           <div className={styles.NavarSearchExpandItemIcon}>
                             <IconSearch />
                           </div>
-                          <div 
-                          className={styles.NavarSearchExpandItemContentText} 
-                          style={{ alignItems: 'baseline' }}
+                          <div
+                            className={styles.NavarSearchExpandItemContentText}
+                            style={{ alignItems: 'baseline' }}
                           >
                             <p className={styles.NavarSearchExpandItemContentTextDescription}>
                               {msg.data}
@@ -1625,12 +1724,12 @@ useEffect(() => {
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent} 
-                      onClick={() => {
-                        dispatch(setFatherNewAsset(getCurrentSection()))
-                        navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
-                        dispatch(setGlobalSearch(""))
-                      }}
+                      <div className={styles.NavarSearchExpandItemContent}
+                        onClick={() => {
+                          dispatch(setFatherNewAsset(getCurrentSection()))
+                          navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
+                          dispatch(setGlobalSearch(""))
+                        }}
                       >
                         <div className={`${styles.NavarSearchExpandItemIcon}`} >
                           <ProfileModalTemplate
@@ -1811,16 +1910,16 @@ useEffect(() => {
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
-              <a
-                ref={buttonRef}
-                data-tooltip={t("deployOptions")}
-                onClick={() => dispatch(setShowModal('floatingMenu'))}
-                className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
-                style={{ marginBottom: "3px" }}
-              >
-                <AddPlus />
-              </a>
-              <HelpPopup helpId="2-2"> 
+            <a
+              ref={buttonRef}
+              data-tooltip={t("deployOptions")}
+              onClick={() => dispatch(setShowModal('floatingMenu'))}
+              className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
+              style={{ marginBottom: "3px" }}
+            >
+              <AddPlus />
+            </a>
+            <HelpPopup helpId="2-2">
               <a
                 onClick={() => {
                   setFromPath("chat");
@@ -1834,25 +1933,25 @@ useEffect(() => {
               >
                 <ChatIcon />
               </a>
-              </HelpPopup>
+            </HelpPopup>
             {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
-                <a
-                  href="#!"
-                  onClick={handleClick}
+              <a
+                href="#!"
+                onClick={handleClick}
 
-                  onMouseLeave={() => {
-                    if (voiceChat) startCountdown();
-                  }}
-                  onMouseEnter={cancelCountdown}
-                  className={voiceChat ? "active" : ""}
-                  data-tooltip="Voice Chat"
-                  style={{ cursor: "pointer" }}
-                >
-                  <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
-                  {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
-                </a>
+                onMouseLeave={() => {
+                  if (voiceChat) startCountdown();
+                }}
+                onMouseEnter={cancelCountdown}
+                className={voiceChat ? "active" : ""}
+                data-tooltip="Voice Chat"
+                style={{ cursor: "pointer" }}
+              >
+                <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+                {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+              </a>
             )}
-              <HelpPopup helpId="2-22">
+            <HelpPopup helpId="2-22">
               <a
                 onClick={() => {
                   setFromPath("news");
@@ -1863,9 +1962,9 @@ useEffect(() => {
               >
                 <IconNews />
               </a>
-              </HelpPopup>
+            </HelpPopup>
 
-              <HelpPopup helpId="2-23">
+            <HelpPopup helpId="2-23">
               <a
                 data-tooltip={t("notifications")}
                 className={`${styles.number} 
@@ -1883,64 +1982,64 @@ useEffect(() => {
                 {numNotification !== 0 && <span>{numNotification}</span>}
                 {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
               </a>
-              </HelpPopup>
-              
-              <div
-                ref={profileIconRef}
-                onClick={handleProfileClick}
-                className={styles.profileContainer}
-              >
-                <div className={styles.profileText}>
-                  {user?.nombre?.length >= 23 && (
-                    <p style={{ width: "auto", fontSize: "15px" }}
-                      className={styles.pWithTooltip}
-                      data-tooltip={user?.nombre}
-                      onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
-                    </p>)}
-                  {user?.nombre?.length <= 22 && (
-                    <p
-                      className={styles.pWithTooltip}
-                      data-tooltip={user?.nombre}
-                      onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
-                    </p>
+            </HelpPopup>
+
+            <div
+              ref={profileIconRef}
+              onClick={handleProfileClick}
+              className={styles.profileContainer}
+            >
+              <div className={styles.profileText}>
+                {user?.nombre?.length >= 23 && (
+                  <p style={{ width: "auto", fontSize: "15px" }}
+                    className={styles.pWithTooltip}
+                    data-tooltip={user?.nombre}
+                    onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
+                  </p>)}
+                {user?.nombre?.length <= 22 && (
+                  <p
+                    className={styles.pWithTooltip}
+                    data-tooltip={user?.nombre}
+                    onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
+                  </p>
+                )}
+                <span
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation()
+                    handleClickRole(e)
+                  }}
+                >
+                  {(user?.role === "superadmin" && isWorkBackend) && (
+                    <>
+                      👑
+                    </>
                   )}
-                  <span
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation()
-                      handleClickRole(e)
-                    }}
-                  >
-                    {(user?.role === "superadmin" && isWorkBackend) && (
-                      <>
-                        👑
-                      </>
-                    )}
 
-                    {user?.role || t("noFound")}
-                  </span>
-                </div>
-
-                <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
-                  {user?.profileImage && !imageError ? (
-                    <img
-                      className={styles.profileImage}
-                      src={user.profileImage}
-                      onError={() => setImageError(true)}
-                    />
-                  ) : (
-                    <div className={styles.initials}>
-                      {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
-
-                      {elapsedTime > 0 && location.pathname !== '/admin/home' && (
-                        <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
-                          {formatTime(elapsedTime)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
+                  {user?.role || t("noFound")}
+                </span>
               </div>
+
+              <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
+                {user?.profileImage && !imageError ? (
+                  <img
+                    className={styles.profileImage}
+                    src={user.profileImage}
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className={styles.initials}>
+                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
+
+                    {elapsedTime > 0 && location.pathname !== '/admin/home' && (
+                      <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
+                        {formatTime(elapsedTime)}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
 

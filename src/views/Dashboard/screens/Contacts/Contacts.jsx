@@ -835,7 +835,7 @@ const Contacts = () => {
                   style={{ marginLeft: "5px" }}
                   className={styles.searchIconsWrappers}
                 >
-                  <img src={KIcon} alt="kIcon" />
+                  k
                 </div>
 
                 <FiltersDropdownContainer

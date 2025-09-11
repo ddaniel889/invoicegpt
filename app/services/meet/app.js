@@ -15,6 +15,7 @@ const meetApp = async ({ res, prompt, type, conf }) => {
       userId: id,
       agentId: agentId,
       chatId: chatId,
+      selectedWorkspace: selectedWorkspace,
       appId: appId || 'new-app',
       action: {
         text: 'Aplicación React creada exitosamente',
