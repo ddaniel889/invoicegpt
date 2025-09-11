@@ -19,12 +19,19 @@ const getNews = async (req, res) => {
   const db = await connectDB(dbName);
   try {
     const response = await db.list({ include_docs: true });
-    const allNews = response.rows.map(row => row.doc);
-    console.log("ALLNEWS",allNews)
+    console.log("soy la respuesta",response)
+    let allNews = response.rows.map(row => row.doc);
+
+    // const { category } = req.query;
+    // if (category) {
+    //   allNews = allNews.filter(news => 
+    //     news.category && news.category.toLowerCase() === category.toLowerCase()
+    //   );
+    // }
     return res.status(200).json({
       success: true,
       message: "Noticias obtenidas correctamente",
-       allNews
+      allNews
     });
   } catch (err) {
     console.error("❌ Error al leer noticias:", err.message);
@@ -58,11 +65,8 @@ const syncNews = async (req, res) => {
     const dbName = `db_${getFormattedDate()}_notices`;
     const db = await connectDB(dbName);
 
-    const user_category =  "General";
-
     const newsArray = req.body;
 
-    // Si el array está vacío
     if (newsArray.length === 0) {
       return res.status(200).json({
         success: true,
@@ -74,7 +78,7 @@ const syncNews = async (req, res) => {
     }
     const docsToInsert = newsArray.map((item, index) => {
       return {
-        _id: item._id || `news_${Date.now()}_${index}_${Math.floor(Math.random() * 1000)}`,
+        _id: item._id,
         type: item.type || "news",
         ...item
       };
@@ -87,6 +91,7 @@ const syncNews = async (req, res) => {
         })
       )
     );
+    console.log("DOCUMENTOS PARA INSERT", docsToInsert);
 
     const successfulInserts = insertedResults.filter(r => r !== null);
     const failedCount = docsToInsert.length - successfulInserts.length;
