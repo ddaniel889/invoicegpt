@@ -1,4 +1,3 @@
-
 import Odoo from "../../../../assets/WhiteOddoCircle.svg";
 
 export const json = [

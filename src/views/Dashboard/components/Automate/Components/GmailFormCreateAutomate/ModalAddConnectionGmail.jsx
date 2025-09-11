@@ -1,22 +1,21 @@
-import React, { useEffect, useState } from "react";
-import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import { ReactComponent as GmailIcon } from "../../../../assets/gmail.svg";
-import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
-import { ReactComponent as EmailIcon } from "../../../../assets/email-icon-connection.svg";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-import styles from "./ModalAddConnectionGmail.module.css";
-import { ReactComponent as Gmail } from "../../../../assets/gmail-icon.svg";
-import Button from "../../../Button/Button";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./ModalAddConnectionGmail.module.css";
+import { ReactComponent as EmailIcon } from "../../../../assets/email-icon-connection.svg";
 import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
-
+import { ReactComponent as Gmail } from "../../../../assets/gmail-icon.svg";
+import { ReactComponent as GmailIcon } from "../../../../assets/gmail.svg";
+import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import Advertency from "../Advertency/Advertency";
+import Button from "../../../Button/Button";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
 import { addAuth } from "@src/actions/automate";
 import { addConnectionAutomationsByGmail } from "../../../../../../actions/automate";
-import Advertency from "../Advertency/Advertency";
 import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
 
 const ModalAddConnectionGmail = ({ close }) => {
   const [t] = useTranslation("Preview");

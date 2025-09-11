@@ -1,9 +1,9 @@
 import React from 'react';
 import styles from './LogoSettings.module.css';
-import LogoSizeSelector from '../LogoSizeSelector/LogoSizeSelector';
-import LogoPositionSelector from '../LogoPositionSelector/LogoPositionSelector';
-import RemoveButton from '../../../components/shared/RemoveButton/RemoveButton';
 import uploadIcon from '../../assets/upload-icon.svg';
+import LogoPositionSelector from '../LogoPositionSelector/LogoPositionSelector';
+import LogoSizeSelector from '../LogoSizeSelector/LogoSizeSelector';
+import RemoveButton from '../../../components/shared/RemoveButton/RemoveButton';
 
 const LogoUploadBox = ({ onChange }) => {
   const [dragActive, setDragActive] = React.useState(false);

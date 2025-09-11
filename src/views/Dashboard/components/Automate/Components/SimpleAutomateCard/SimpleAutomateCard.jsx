@@ -1,9 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./SimpleAutomateCard.module.css";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
-import { useTranslation } from "react-i18next";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
 
 const SimpleAutomateCard = ({
   name,

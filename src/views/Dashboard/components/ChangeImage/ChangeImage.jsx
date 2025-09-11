@@ -1,12 +1,13 @@
+import { useDispatch } from "react-redux";
 import React, { useRef, useState } from "react";
-import emptyImage from "../../assets/ImageEmpty.svg";
+import styles from "./ChangeImage.module.css";
 import { ReactComponent as CamIconBW } from "../../assets/camIconWhiteFill.svg";
 import { ReactComponent as Eye } from "../../assets/eyeIconNew.svg";
 import { ReactComponent as EyeIconNewSlashed } from "../../assets/eyeIconNewSlashed.svg";
-import { resizeImage } from "../../../../utils/resizeImage";
-import styles from "./ChangeImage.module.css";
-import { useDispatch } from "react-redux";
+import emptyImage from "../../assets/ImageEmpty.svg";
 import { createAsset, getAsset, updateAsset } from "../../../../actions/assets";
+import { resizeImage } from "../../../../utils/resizeImage";
+
 const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article,customStyle }) => {
   const [showImage, setShowImage] = useState(true);
   const [currentImageId, setCurrentImageId] = useState(false)

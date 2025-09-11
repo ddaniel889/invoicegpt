@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, useCallback } from 'react';
 import { ReactFlow } from 'reactflow';
+import React, { useRef, useEffect, useCallback } from 'react';
 
 const StableReactFlow = ({ 
   nodes, 

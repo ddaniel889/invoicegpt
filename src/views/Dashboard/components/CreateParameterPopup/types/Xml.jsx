@@ -1,8 +1,8 @@
+import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import React from 'react'
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import Button from '../../Button/Button'
-import { useRef } from 'react'
-import { useTranslation } from 'react-i18next'
 import CodeEditor from '../../CodeEditor/CodeEditor'
 
 const Xml = ({parameterData, handleChange}) => {

@@ -1,8 +1,7 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import ratingStyles from './RatingTooltip.module.css';
-
+import styles from './Tooltip.module.css';
+import BaseTooltip from './BaseTooltip';
 
 const Star = ({ filled, partial = false }) => {
   return (

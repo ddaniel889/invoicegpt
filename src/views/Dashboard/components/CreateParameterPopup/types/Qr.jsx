@@ -1,9 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react'
+import ReactQRCode from 'react-qr-code';
 import styles from '../CreateParameterPopup.module.css';
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
-import ReactQRCode from 'react-qr-code';
 import EditableField from '../components/EditableField';
-import { useTranslation } from 'react-i18next';
 
 const Qr = ({parameterData, handleChange}) => {
     const { t } = useTranslation("Contacts");

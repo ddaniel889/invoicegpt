@@ -1,29 +1,25 @@
-import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-
-import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import React, { useEffect, useState } from "react";
 import styles from "./SaveProcessDocument.module.css";
-
 import { ReactComponent as FileDir } from "../../assets/FileCarpet.svg";
 import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
+import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
 import { ReactComponent as SearchSVG } from "../../assets/searchGray.svg";
-import { ReactComponent as TtGreen } from "../../assets/TtGreen.svg";
-import { ReactComponent as TtWhite } from "../../assets/TtWhite.svg";
 import { ReactComponent as SettingsGreen } from "../../assets/SettingsGreen.svg";
 import { ReactComponent as SettingsWhite } from "../../assets/SettingsWhite.svg";
-import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
-
+import { ReactComponent as TtGreen } from "../../assets/TtGreen.svg";
+import { ReactComponent as TtWhite } from "../../assets/TtWhite.svg";
+import Advertency from "../Automate/Components/Advertency/Advertency";
+import ColorPicker from "../ColorPicker/ColorPicker";
+import CreateNote from "../Automate/Components/CreateNote/CreateNote";
+import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import InputComponent from "../InputComponent/InputComponent";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import Advertency from "../Automate/Components/Advertency/Advertency";
-import SelectLocation from "../SelectLocation/SelectLocation";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";
-import CreateNote from "../Automate/Components/CreateNote/CreateNote";
-import ColorPicker from "../ColorPicker/ColorPicker";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-
+import SelectLocation from "../SelectLocation/SelectLocation";
 
 const SaveProcessDocument = ({
   configuration,

@@ -1,21 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./AutomatesComponentIn.module.css";
-
-// import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
-// import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
-// import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
-// import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
-// import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
-// import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-
-import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import AutomateCreateIn from "../AutomateCreateIn/AutomateCreateIn";
 import VariableModal from "../../../VariableModal/VariableModal";
-
 import { usePermissions } from "../../../../../../utils/usePermissions";
 
 import {

@@ -1,8 +1,7 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import statusStyles from './StatusTooltip.module.css';
-
+import styles from './Tooltip.module.css';
+import BaseTooltip from './BaseTooltip';
 
 const StatusField = ({ status, text }) => {
   const getStatusClasses = () => {

@@ -1,7 +1,7 @@
+import {useTranslation} from "react-i18next";
 import React from 'react';
 import styles from './contactIdentification.module.css';
 import EditableInput from "../../views/Dashboard/screens/Contacts/EditableInput/EditableInput";
-import {useTranslation} from "react-i18next";
 
 const ContactIdentification = (
     {

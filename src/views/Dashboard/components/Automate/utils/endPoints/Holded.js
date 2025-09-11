@@ -1,4 +1,3 @@
-
 import Holded from "../../../../assets/WhiteHoldedCircle.svg";
 
 export const json = [

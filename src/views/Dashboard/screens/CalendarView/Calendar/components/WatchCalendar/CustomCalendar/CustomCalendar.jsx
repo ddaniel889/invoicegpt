@@ -1,6 +1,6 @@
+import { useDispatch } from 'react-redux'
 import React, { useContext, useEffect } from 'react'
 import styles from './CustomCalendar.module.css'
-import { useDispatch } from 'react-redux'
 import { CalendarContext } from '../../../../CalendarContext'
 import { generateDayHours, generateWeekDays } from '../../../utils'
 

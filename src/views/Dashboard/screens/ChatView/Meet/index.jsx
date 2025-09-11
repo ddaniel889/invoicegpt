@@ -1,34 +1,29 @@
 import React from 'react';
-
 import ApiPage from './ApiPage/ApiPage';
 import FileExplorer from './FileExplorer/FileExplorer';
 import HighlightedText from './HighlightedText/HighlightedText';
-import ViewerContainer from './ViewerContainer/ViewerContainer';
-
-import MeetScraping from './MeetScraping/bot';
-import MessageBluetooth from './MessageBluetooth/MessageBluetooth';
-import MessageWatch from './MessageWatch/MessageWatch';
-import MessageLocation from './MessageLocation/MessageLocation';
-import MessageGraph from './MessageGraph/MessageGraph';
-import MessageDoc from './MessageDoc/MessageDoc';
+import MessageAction from './MessageAction/MessageAction';
+import MessageAudio from './MessageAudio/MessageAudio';
 import MessageAutomate from './MessageAutomate/MessageAutomate';
 import MessageAutomate1 from './MessageAutomate1/MessageAutomate1';
-import MessageAction from './MessageAction/MessageAction';
-import MessageTable from './MessageTable/MessageTable';
-import MessageImage from './MessageImage/MessageImage';
-import MessageAudio from './MessageAudio/MessageAudio';
-import MessageDeliver from './MessageDeliver/MessageDeliver';
-import MessageGym from './MessageGym/MessageGym';
-import MessageTimer from './MessageTimer/MessageTimer';
+import MessageBluetooth from './MessageBluetooth/MessageBluetooth';
 import MessageClock from './MessageClock/MessageClock';
-
-import MessageToken from './MessageToken/MessageToken';
-import MessageExitAgent from './MessageExitAgent/MessageExitAgent';
-import MessageScript from './MessageScript/MessageScript';
-
-import MessageHelper from './MessageHelper/MessageHelper';
 import MessageComingSoon from './MessageComingSoon/MessageComingSoon';
-
+import MessageDeliver from './MessageDeliver/MessageDeliver';
+import MessageDoc from './MessageDoc/MessageDoc';
+import MessageExitAgent from './MessageExitAgent/MessageExitAgent';
+import MessageGraph from './MessageGraph/MessageGraph';
+import MessageGym from './MessageGym/MessageGym';
+import MessageHelper from './MessageHelper/MessageHelper';
+import MessageImage from './MessageImage/MessageImage';
+import MessageLocation from './MessageLocation/MessageLocation';
+import MessageScript from './MessageScript/MessageScript';
+import MessageTable from './MessageTable/MessageTable';
+import MessageTimer from './MessageTimer/MessageTimer';
+import MessageToken from './MessageToken/MessageToken';
+import MessageWatch from './MessageWatch/MessageWatch';
+import ViewerContainer from './ViewerContainer/ViewerContainer';
+import MeetScraping from './MeetScraping/bot';
 
 const Meet = ({ 
   type, 

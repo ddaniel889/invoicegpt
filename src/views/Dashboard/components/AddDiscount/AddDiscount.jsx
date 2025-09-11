@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from "react";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./AddDiscount.module.css";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import Button from "../Button/Button";
-import DiscardChange from "../DiscardChange/DiscardChange";
-import useCloseOnEsc from "../../../../utils/useClose";
 import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable,deleteVariable} from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./AddDiscount.module.css";
+import Button from "../Button/Button";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import DiscardChange from "../DiscardChange/DiscardChange";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import { createVariable, getVariable,deleteVariable} from "../../../../actions/user";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const AddDiscount = ({
   setShowDiscountModal,

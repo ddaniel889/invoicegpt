@@ -1,11 +1,12 @@
-import styles from "./PaginationTables.module.css"; 
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
-import Button from "../Button/Button";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
-import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { useLocation, useNavigate } from "react-router-dom";
+import styles from "./PaginationTables.module.css"; 
+import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
+import Button from "../Button/Button";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
+
 const PaginationTables = ({
   totalData,
   limit,

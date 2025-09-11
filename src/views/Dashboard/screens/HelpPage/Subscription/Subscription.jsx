@@ -1,10 +1,10 @@
-import React from 'react';
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import styles from "../HelpCenter.module.css";
-import TemplateArticleHelp from '../TemplateArticleHelp/TemplateArticleHelp';
 import { useTranslation } from "react-i18next";
+import React from 'react';
+import styles from "../HelpCenter.module.css";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import { ReactComponent as Star } from "../../../assets/star-alt.svg";
 import RedirectionCategoryHelp from '../RedirectionCategoryHelp';
+import TemplateArticleHelp from '../TemplateArticleHelp/TemplateArticleHelp';
 
 export default function Subscription({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) {
   const { t } = useTranslation(["helpPage", "ChatView"]);

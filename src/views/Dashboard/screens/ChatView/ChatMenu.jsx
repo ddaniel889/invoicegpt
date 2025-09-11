@@ -1,7 +1,12 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-
 import styles from "./ChatMenu.module.css";
-
+import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
+import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as IconAdd } from "./assets/menu/icon-add.svg";
 import { ReactComponent as IconAddApp } from "./assets/menu/icon-add-app.svg";
 import { ReactComponent as IconAddAsset } from "./assets/menu/icon-add-asset.svg";
 import { ReactComponent as IconAddAutomate } from "./assets/menu/icon-add-automate.svg";
@@ -9,6 +14,8 @@ import { ReactComponent as IconAddContact } from "./assets/menu/icon-add-contact
 import { ReactComponent as IconAddDoc } from "./assets/menu/icon-add-doc.svg";
 import { ReactComponent as IconAddFolder } from "./assets/menu/icon-add-folder.svg";
 import { ReactComponent as IconAddGraph } from "./assets/menu/icon-add-graph.svg";
+import { ReactComponent as IconAddTable } from "./assets/menu/icon-add-table.svg";
+import { ReactComponent as IconAgent } from "./assets/menu/icon-agent.svg";
 import { ReactComponent as IconApp } from "./assets/menu/icon-app.svg";
 import { ReactComponent as IconAsset } from "./assets/menu/icon-asset.svg";
 import { ReactComponent as IconAutomate } from "./assets/menu/icon-automate.svg";
@@ -16,40 +23,29 @@ import { ReactComponent as IconBluetooth } from "./assets/menu/icon-bluetooth.sv
 import { ReactComponent as IconContact } from "./assets/menu/icon-contact.svg";
 import { ReactComponent as IconData } from "./assets/menu/icon-data.svg";
 import { ReactComponent as IconDocument } from "./assets/menu/icon-document.svg";
-import { ReactComponent as IconMore } from "./assets/menu/icon-more.svg";
+import { ReactComponent as IconEditAgent } from "./assets/menu/icon-edit-agent.svg";
 import { ReactComponent as IconGraph } from "./assets/menu/icon-graph.svg";
-import { ReactComponent as IconImage } from "./assets/menu/icon-image.svg";
-import { ReactComponent as IconPeriodico } from "./assets/menu/icon-periodico.svg";
-import { ReactComponent as IconScrap } from "./assets/menu/icon-scrap.svg";
-import { ReactComponent as IconSearch } from "./assets/menu/icon-search.svg";
-import { ReactComponent as IconTable } from "./assets/menu/icon-table.svg";
-import { ReactComponent as IconWeb } from "./assets/menu/icon-web.svg";
-import { ReactComponent as ImageDefault } from "./assets/menu/image-default.svg";
 import { ReactComponent as IconGraphArea } from "./assets/menu/icon-graph-area.svg";
 import { ReactComponent as IconGraphCircle } from "./assets/menu/icon-graph-circle.svg";
 import { ReactComponent as IconGraphDispersion } from "./assets/menu/icon-graph-dispersion.svg";
 import { ReactComponent as IconGraphDona } from "./assets/menu/icon-graph-dona.svg";
 import { ReactComponent as IconGraphLineal } from "./assets/menu/icon-graph-lineal.svg";
 import { ReactComponent as IconGraphRadar } from "./assets/menu/icon-graph-radar.svg";
-import { ReactComponent as IconAdd } from "./assets/menu/icon-add.svg";
-import { ReactComponent as IconAddTable } from "./assets/menu/icon-add-table.svg";
-
-import { ReactComponent as IconAgent } from "./assets/menu/icon-agent.svg";
+import { ReactComponent as IconImage } from "./assets/menu/icon-image.svg";
+import { ReactComponent as IconMore } from "./assets/menu/icon-more.svg";
 import { ReactComponent as IconOrchestrator } from "./assets/menu/icon-orchestrator.svg";
-import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
-import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
-import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as IconPeriodico } from "./assets/menu/icon-periodico.svg";
+import { ReactComponent as IconScrap } from "./assets/menu/icon-scrap.svg";
+import { ReactComponent as IconSearch } from "./assets/menu/icon-search.svg";
+import { ReactComponent as IconTable } from "./assets/menu/icon-table.svg";
+import { ReactComponent as IconWeb } from "./assets/menu/icon-web.svg";
+import { ReactComponent as ImageDefault } from "./assets/menu/image-default.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
-import { ReactComponent as IconEditAgent } from "./assets/menu/icon-edit-agent.svg";
-import { useVariableTablesSelector } from "../../../../hooks/useVariableTablesSelector";
-import { useDispatch, useSelector } from "react-redux";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson";
-import { useNavigate, useParams } from "react-router-dom";
-import { updateAgent } from "../../../../actions/chat";
-import { setSelectedAgent } from "../../../../slices/chatSlices";
-import { v4 as uuidv4 } from "uuid";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal";
-
+import { setSelectedAgent } from "../../../../slices/chatSlices";
+import { updateAgent } from "../../../../actions/chat";
+import { useVariableTablesSelector } from "../../../../hooks/useVariableTablesSelector";
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson";
 
 const ChatMenu = ({ setOpen, setIsOpen }) => {
 

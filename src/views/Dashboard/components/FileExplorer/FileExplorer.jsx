@@ -1,24 +1,23 @@
+import { MutatingDots } from "react-loader-spinner";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import styles from "./FileExplorer.module.css";
-import folderIcon from "../../assets/folderClosed.svg";
-import imageIcon from "../../assets/S3/imageIcon.svg";
-import codeIcon from "../../assets/S3/codeIcon.svg";
-import fileIcon from "../../assets/S3/fileIcon.svg";
+import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
-import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 import { ReactComponent as FilterIconGreen } from "../../assets/filtersIconBarGreen.svg";
-
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-
-import { MutatingDots } from "react-loader-spinner";
 import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
-import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
-import pdfIcon2 from "../../assets/pdfIcon2.svg";
+import codeIcon from "../../assets/S3/codeIcon.svg";
+import fileIcon from "../../assets/S3/fileIcon.svg";
+import folderIcon from "../../assets/folderClosed.svg";
+import horizontalDots from "../../assets/S3/horizontalDots.svg";
+import imageIcon from "../../assets/S3/imageIcon.svg";
 import imageIcon2 from "../../assets/imageIcon2.svg";
-import { useNavigate, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import pdfIcon2 from "../../assets/pdfIcon2.svg";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import {
+
   setCurrentPath,
   setFromHome,
   setUserFiles,

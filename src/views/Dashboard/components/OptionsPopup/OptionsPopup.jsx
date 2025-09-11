@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import styles from "./OptionsPopup.module.css";
-import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { ReactComponent as DraftIcon } from "../../assets/draffIcon.svg";
+import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
+
 const OptionsPopup = ({ options, close, style, father }) => {
   const popupRef = useRef(null);
 

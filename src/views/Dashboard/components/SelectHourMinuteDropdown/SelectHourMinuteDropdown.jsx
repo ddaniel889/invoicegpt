@@ -1,9 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react'
-import styles from './SelectHourMinuteDropdown.module.css'
-import {ReactComponent as ClockIcon} from '../../assets/GrayClock.svg'
-import {ReactComponent as BlackCheckboxIcon} from '../../assets/blackCheckboxIcon.svg'
 import { FaChevronDown } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import React, { useState, useRef, useEffect } from 'react'
+import styles from './SelectHourMinuteDropdown.module.css'
+import {ReactComponent as BlackCheckboxIcon} from '../../assets/blackCheckboxIcon.svg'
+import {ReactComponent as ClockIcon} from '../../assets/GrayClock.svg'
 
 const SelectHourMinuteDropdown = ({type="hour", value, onChange}) => {
     const [t] = useTranslation("Contacts");

@@ -1,21 +1,22 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./NewUserInformation.module.css";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { ReactComponent as BudgerNewUserIcon } from "../../assets/BudgerNewUserIcon.svg";
 import { ReactComponent as ContactNewUserIcon } from "../../assets/ContactNewUserIcon.svg";
-import { ReactComponent as PurschaseInvoiceNewUserIcon } from "../../assets/PurschaseInvoiceNewUserIcon.svg";
 import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import { useTranslation } from "react-i18next";
+import { ReactComponent as PurschaseInvoiceNewUserIcon } from "../../assets/PurschaseInvoiceNewUserIcon.svg";
 import Button from "../Button/Button";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { finishTutorial } from "../../../../actions/user";
-import { setTutorialAgain } from "../../../../slices/userSlices";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
 import Step2YourWorkspace from "./Step2YourWorkspace";
 import Step3 from "./Step3";
+import { finishTutorial } from "../../../../actions/user";
+import { setTutorialAgain } from "../../../../slices/userSlices";
+
 const NewUserInformation = () => {
   const { user, tutorialAgain } = useSelector((state) => state.user);
   const dispatch = useDispatch();

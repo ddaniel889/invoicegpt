@@ -1,19 +1,19 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "../CreateParameterPopup.module.css";
-import EditableField from "../components/EditableField";
-import Button from "../../Button/Button";
-import { ReactComponent as IconHelp } from "../../../assets/HelpExclamationIcon.svg";
 import { ReactComponent as IconAdvertency } from "../../../assets/GreenExclamationIcon.svg";
-import { ReactComponent as IconGmailCircle } from "../../../assets/gmailwithoutbg.svg";
-import { ReactComponent as IconOutlookCircle } from "../../../assets/outlook-icon.svg";
-import { ReactComponent as IconWhatsappCircle } from "../../../assets/whatsapp-icon-green.svg";
-import { ReactComponent as IconRelationFieldToField } from "../../../assets/RelationFieldToFieldIcon.svg";
 import { ReactComponent as IconClock } from "../../../assets/ClockTimerIcon.svg";
+import { ReactComponent as IconGmailCircle } from "../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as IconHelp } from "../../../assets/HelpExclamationIcon.svg";
+import { ReactComponent as IconOutlookCircle } from "../../../assets/outlook-icon.svg";
+import { ReactComponent as IconRelationFieldToField } from "../../../assets/RelationFieldToFieldIcon.svg";
+import { ReactComponent as IconWhatsappCircle } from "../../../assets/whatsapp-icon-green.svg";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
+import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import EditableField from "../components/EditableField";
 import ManyToManyRelationship from "./ManyToManyRelationship/ManyToManyRelationship";
 import OneToMany from "./OneToMany/OneToMany";
-import { useTranslation } from "react-i18next";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("Contacts");

@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./CurrencyDropdownBtn.module.css";
 import { ReactComponent as GrayArrow } from "../../assets/arrowDownBold.svg";
+
 const CurrencyDropdownBtn = ({
   selectedCurrency,
   setShowSelectCurrencyPopup,

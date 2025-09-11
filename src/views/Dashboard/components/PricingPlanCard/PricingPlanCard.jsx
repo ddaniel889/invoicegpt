@@ -1,7 +1,8 @@
+import { useNavigate } from "react-router-dom";
 import React from "react";
 import styles from "./PricingPlanCard.module.css";
 import tick from "../../assets/pricingCardTick.svg";
-import { useNavigate } from "react-router-dom";
+
 const PricingPlanCard = ({
   title,
   price,

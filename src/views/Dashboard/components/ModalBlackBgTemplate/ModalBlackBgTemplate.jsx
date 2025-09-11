@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./ModalBlackBgTemplate.module.css";
+
 const ModalBlackBgTemplate = ({
   children,
   isAnimating,

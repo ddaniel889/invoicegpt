@@ -1,32 +1,26 @@
-import React, { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-
+import React, { useState, useRef, useEffect } from "react";
 import styles from "./ConnectedApps.module.css";
-
-import KIcon from "../../../../assets/KIcon.svg";
-import { ReactComponent as OpenaiIcon } from "../../../../assets/openaiIcon.svg";
+import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
+import { ReactComponent as ClaudeAnthropic } from "../../../../assets/claudeAnthropic.svg";
+import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
+import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import { ReactComponent as LittleCopy } from "../../../../assets/littleCopy.svg";
 import { ReactComponent as LittleCopyCheck } from "../../../../assets/littleCopyCheck.svg";
+import { ReactComponent as OpenaiIcon } from "../../../../assets/openaiIcon.svg";
 import { ReactComponent as TokenDeepSeek } from "../../../../assets/tokenDeepSeek.svg";
 import { ReactComponent as TokenOpenAI } from "../../../../assets/tokenOpenAI.svg";
-import { ReactComponent as ClaudeAnthropic } from "../../../../assets/claudeAnthropic.svg";
-import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
-import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
-import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-
-
-import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
+import KIcon from "../../../../assets/KIcon.svg";
+import { usePermissions } from "../../../../../../utils/usePermissions.js";
 import Button from "../../../Button/Button";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import PaginationTables from "../../../PaginationTables/PaginationTables";
+import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+import PaginationTables from "../../../PaginationTables/PaginationTables";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import TokenModal from "./tokenModal/tokenModal.jsx";
 import { AutomateDataComponent } from "../../../Automate/utils/automatesJson";
-
-
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
-import { usePermissions } from "../../../../../../utils/usePermissions.js";
 
 import { 
   deleteAutomation, 

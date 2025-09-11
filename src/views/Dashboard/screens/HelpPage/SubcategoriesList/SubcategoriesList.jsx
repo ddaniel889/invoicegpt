@@ -1,6 +1,6 @@
+import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import styles from "./SubcategoriesList.module.css";
-import { useNavigate } from "react-router-dom";
 
 const SubcategoriesList = ({
   subcategories,

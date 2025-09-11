@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { Elements } from "@stripe/react-stripe-js";
-import SetupCheckoutForm from "./SetupCheckoutForm";
-import { loadStripe } from "@stripe/stripe-js";
 import { useDispatch } from "react-redux";
+import { useEffect, useState } from "react";
 import styles from "./Payment.module.css";
+import SetupCheckoutForm from "./SetupCheckoutForm";
 import { createSetupIntent } from "../../../../../actions/stripe";
+import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 
 const publicKey =
   "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";

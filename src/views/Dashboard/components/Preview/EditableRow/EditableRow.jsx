@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
-import Button from "../../Button/Button";
-import styles from "./EditableRow.module.css";
 import { useTranslation } from "react-i18next";
-
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./EditableRow.module.css";
+import Button from "../../Button/Button";
 
 const EditableRow = ({
   name,

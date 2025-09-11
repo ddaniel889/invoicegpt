@@ -1,17 +1,13 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./cardAutomate.module.css";
-// import CircleDeleteSVG from "../../svgs/CircleDeleteSVG";
-// import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
-// import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
 import OptionsPopup from "../../../OptionsPopup/OptionsPopup";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-
-import { usePermissions } from "../../../../../../utils/usePermissions";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
+import { usePermissions } from "../../../../../../utils/usePermissions";
 
 import {
   setRoleAutomateSlice,

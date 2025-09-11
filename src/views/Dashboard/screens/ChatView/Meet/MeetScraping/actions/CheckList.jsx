@@ -1,14 +1,11 @@
 import React from 'react';
-
+import styles from './index.module.css';
+import { ReactComponent as IconChecklist } from '../assets/icon-checklist.svg';
+import ActionHeader from '../components/actionHeader';
+import Checklist from '../components/checklist';
 import Input from '../components/input';
 import Select from '../components/select';
 import Upload from '../components/upload';
-import ActionHeader from '../components/actionHeader';
-import Checklist from '../components/checklist';
-
-import { ReactComponent as IconChecklist } from '../assets/icon-checklist.svg';
-
-import styles from './index.module.css';
 
 const ChecklistView = () => {
   return (

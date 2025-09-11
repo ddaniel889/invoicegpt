@@ -1,13 +1,12 @@
 import React from 'react'
 import styles from './index.module.css'
-
-import { ReactComponent as IconDelete } from '../assets/icon-delete.svg'
-import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
-import { ReactComponent as IconDownload } from '../assets/icon-download.svg'
-import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconAlert } from '../assets/icon-alert.svg'
-import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
 import { ReactComponent as IconCog } from '../assets/icon-cog.svg'
+import { ReactComponent as IconDelete } from '../assets/icon-delete.svg'
+import { ReactComponent as IconDownload } from '../assets/icon-download.svg'
+import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
+import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
+import { ReactComponent as IconView } from '../assets/icon-view.svg'
 
 const Stock = () => {
   return (

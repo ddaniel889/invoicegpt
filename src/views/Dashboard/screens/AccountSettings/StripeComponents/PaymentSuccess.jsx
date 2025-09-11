@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./PaymentSuccess.module.css";
-import { useTranslation } from "react-i18next";
 
 const PaymentSuccess = ({ onClose }) => {
   const [t] = useTranslation('dashboard')

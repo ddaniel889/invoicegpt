@@ -1,15 +1,14 @@
-import React from 'react';
-import stylesBilling from './billingDetails.module.css';
-import styles from "../../views/Dashboard/components/NewContact/NewContact.module.css";
 import { useTranslation } from "react-i18next";
+import React from 'react';
+import styles from "../../views/Dashboard/components/NewContact/NewContact.module.css";
+import stylesBilling from './billingDetails.module.css';
+import { ReactComponent as AddBlack } from "../../views/Dashboard/assets/addBlack.svg";
+import { ReactComponent as BlackCheckboxIcon } from "../../views/Dashboard/assets/blackCheckboxIcon.svg";
+import { ReactComponent as Pencil } from "../../views/Dashboard/assets/pencilEdit.svg";
 import Button, { ButtonDiferentContentScreen } from "../../views/Dashboard/components/Button/Button";
 import DeleteButton from "../../views/Dashboard/components/DeleteButton/DeleteButton";
 import DetailsBillInputs from "../../views/Dashboard/components/InfoContact/DetailsBillInputs/DetailsBillInputs";
 import PayMethod from "../../views/Dashboard/components/PayMethod/PayMethod";
-import { ReactComponent as AddBlack } from "../../views/Dashboard/assets/addBlack.svg";
-import { ReactComponent as Pencil } from "../../views/Dashboard/assets/pencilEdit.svg";
-import { ReactComponent as BlackCheckboxIcon } from "../../views/Dashboard/assets/blackCheckboxIcon.svg";
-
 
 const BillingDetails = ({
     contactData,

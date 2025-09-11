@@ -1,48 +1,36 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AutomateCreateOut.module.css";
-import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
-
-import KIcon from "../../../../assets/KIcon.svg";
-import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
-import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
-import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
 import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
-import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
-import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
-import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
-import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-
-
-import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-// import EditableInput from "../FileInput/Input";
+import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
+import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
+import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
+import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
+import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
+import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
+import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
+import KIcon from "../../../../assets/KIcon.svg";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
+import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
 import ConfigDataKey from "../SectionsAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
-// import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-// import CustomNotify from "../SectionsAutomate/CustomNotify/CustomNotify";
-// import CustomAgent from "../SectionsAutomate/CustomAgent/CustomAgent";
-import SelectLocation from "../../../SelectLocation/SelectLocation";
-// import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
-import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
+import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
-import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
-// import VariableModal from "../../../VariableModal/VariableModal";
-import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
+import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-// import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
-
-
-
+import SelectLocation from "../../../SelectLocation/SelectLocation";
 import {
+
   cleanTryConnectionAutomate,
   setAutomateNameTitleOut,
   setSelectedEmailConnection,

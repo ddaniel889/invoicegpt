@@ -1,66 +1,67 @@
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import style from "./LeftPanel.module.css";
-import ActionButtons from "../ActionButtons/ActionButtons";
-import { useTranslation } from "react-i18next";
-import { getAllContacts } from "@src/actions/contacts"
-import { getAllAssets } from "@src/actions/assets"
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-import { formatAgoDate } from "../../../../../../utils/agoDateUtil"
-import { ReactComponent as IconSearch } from '../assets/icon-search.svg';
-import { ReactComponent as DocumentsDontFound } from '../assets/documentsDontFound.svg';
-import { ReactComponent as Folder } from '../assets/folder.svg';
-import { ReactComponent as LittleClock } from '../assets/littleClock.svg';
+import { ReactComponent as Canceled } from '../assets/canceled.svg';
 import { ReactComponent as CheckCircleBlack } from '../assets/checkCircleBlack.svg';
-import { ReactComponent as Padlock } from '../assets/padlock.svg';
 import { ReactComponent as CheckGreen } from '../assets/checkGreen.svg';
 import { ReactComponent as Defeated } from '../assets/defeated.svg';
-import { ReactComponent as Draft } from '../assets/draft.svg';
-import { ReactComponent as Fail } from '../assets/fail.svg';
-import { ReactComponent as Canceled } from '../assets/canceled.svg';
-import { ReactComponent as Paid } from '../assets/paid.svg';
 import { ReactComponent as DocumentIcon } from '../assets/documentIcon.svg';
-import { ReactComponent as ImageIcon } from '../assets/imageIcon.svg';
-import { ReactComponent as HouseIcon } from '../../../../assets/HouseIcon.svg';
-import { ReactComponent as StarExplore } from "../../../../assets/starExplore.svg"
-import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
-import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
-import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
-import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
-import { ReactComponent as WebIcon } from '../assets/webIcon.svg';
-import { ReactComponent as PhoneIcon } from '../assets/phoneIcon.svg';
+import { ReactComponent as DocumentsDontFound } from '../assets/documentsDontFound.svg';
+import { ReactComponent as Draft } from '../assets/draft.svg';
 import { ReactComponent as EmailIcon } from '../assets/emailIcon.svg';
-import { ReactComponent as TagIcon } from '../assets/tagIcon.svg';
-import { ReactComponent as ImageDefaultAsset } from '../assets/imageDefaultAsset.svg';
-import imageDefaultAsset from '../assets/imageDefaultAsset.svg';
-import { ReactComponent as ThreeVerticalPoints } from '../assets/threeVerticalPoints.svg';
-import { ReactComponent as MapIcon } from '../assets/mapIcon.svg';
+import { ReactComponent as Fail } from '../assets/fail.svg';
 import { ReactComponent as FilterIcon1InExplore } from "../../../../assets/filterIcon1InExplore.svg"
-import { ReactComponent as ImageDefaultContact } from "../../../../assets/imageDefaultContact.svg"
-import { ReactComponent as GreenMailIcon } from "../../../../assets/greenMailIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../../../assets/greenWebIcon.svg";
-import { ReactComponent as GreenPhoneIcon } from "../../../../assets/greenPhoneIcon.svg";
+import { ReactComponent as Folder } from '../assets/folder.svg';
 import { ReactComponent as GrayTagIcon } from "../../../../assets/tagNewIcon.svg";
+import { ReactComponent as GreenMailIcon } from "../../../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../../../assets/greenWebIcon.svg";
+import { ReactComponent as HouseIcon } from '../../../../assets/HouseIcon.svg';
+import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
+import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
+import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
+import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
+import { ReactComponent as IconSearch } from '../assets/icon-search.svg';
+import { ReactComponent as ImageDefaultAsset } from '../assets/imageDefaultAsset.svg';
+import { ReactComponent as ImageDefaultContact } from "../../../../assets/imageDefaultContact.svg"
+import { ReactComponent as ImageIcon } from '../assets/imageIcon.svg';
+import { ReactComponent as LittleClock } from '../assets/littleClock.svg';
+import { ReactComponent as MapIcon } from '../assets/mapIcon.svg';
 import { ReactComponent as NoData } from '../../../../assets/noData.svg';
-import pdfIcon2 from "../../../../assets/pdfIcon2.svg";
-import imageIcon2 from "../../../../assets/imageIcon2.svg";
+import { ReactComponent as Padlock } from '../assets/padlock.svg';
+import { ReactComponent as Paid } from '../assets/paid.svg';
+import { ReactComponent as PhoneIcon } from '../assets/phoneIcon.svg';
+import { ReactComponent as StarExplore } from "../../../../assets/starExplore.svg"
+import { ReactComponent as TagIcon } from '../assets/tagIcon.svg';
+import { ReactComponent as ThreeVerticalPoints } from '../assets/threeVerticalPoints.svg';
+import { ReactComponent as WebIcon } from '../assets/webIcon.svg';
 import codeIcon from "../../../../assets/S3/codeIcon.svg";
 import fileIcon from "../../../../assets/S3/fileIcon.svg";
 import folderIcon from "../../../../assets/folderClosed.svg";
-import imageEmpty from "../../../../assets/ImageEmpty.svg";
+import imageDefaultAsset from '../assets/imageDefaultAsset.svg';
 import imageDefaultContact from "../../../../assets/imageDefaultContact.svg"
-import { useSelector, useDispatch } from "react-redux";
-import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
-import { setTab } from "../../../../../../slices/dashboardSlices";
-import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
-import PaginationTables from "../../..//PaginationTables/PaginationTables";
-import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+import imageEmpty from "../../../../assets/ImageEmpty.svg";
+import imageIcon2 from "../../../../assets/imageIcon2.svg";
+import pdfIcon2 from "../../../../assets/pdfIcon2.svg";
 import { FileOptionsPopup, FolderOptionsPopup } from "../../../FileExplorer/FileOptionsPopup";
-import DeleteChatAgents from "../../../DeleteChatAgents/DeleteChatAgents";
 import { getAgents } from "../../../../../../actions/agents.js";
+import ActionButtons from "../ActionButtons/ActionButtons";
+import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import DeleteChatAgents from "../../../DeleteChatAgents/DeleteChatAgents";
+import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+import PaginationTables from "../../..//PaginationTables/PaginationTables";
 import { clearCurrentChat } from "@src/slices/chatSlices";
+import { getAllAssets } from "@src/actions/assets"
+import { getAllContacts } from "@src/actions/contacts"
+import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
+import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
+import { setTab } from "../../../../../../slices/dashboardSlices";
+import { formatAgoDate } from "../../../../../../utils/agoDateUtil"
+
 import {
   deleteAgent,
   getAgentById,

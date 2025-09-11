@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
-import LabelParameters from '../LabelParameters'
-import styles from '../CreateParameterPopup.module.css'
-import EditableField from '../components/EditableField'
-import Button from '../../Button/Button'
 import { useTranslation } from 'react-i18next'
+import React, { useState } from 'react'
+import styles from '../CreateParameterPopup.module.css'
+import Button from '../../Button/Button'
 import DynamicTable from '../../DynamicTable/DynamicTable'
+import EditableField from '../components/EditableField'
+import LabelParameters from '../LabelParameters'
 
 const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) => {
   const [t] = useTranslation("Contacts");

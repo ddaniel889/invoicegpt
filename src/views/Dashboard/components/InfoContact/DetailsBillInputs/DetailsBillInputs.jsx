@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./DetailsBillInputs.module.css";
-import { useTranslation } from "react-i18next";
 import {ReactComponent as LocationParamIcon} from '../../../assets/LocationParamIcon.svg'
+
 const DetailsBillInputs = ({
   email,
   address,

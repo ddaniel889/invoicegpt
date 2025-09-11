@@ -1,6 +1,5 @@
 import React from 'react';
 import styles from './MessageExitAgent.module.css';
-
 import { ReactComponent as IconAlert } from './assets/icon-alert.svg';
 import { ReactComponent as IconClose } from './assets/icon-close.svg';
 import { ReactComponent as IconSave } from './assets/icon-save.svg';

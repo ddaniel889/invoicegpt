@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
+import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from "@dnd-kit/sortable";
 
 const SortableItemList = ({ item, handleDeleteItem, index,setParameterData }) => {
   const [editing, setEditing] = useState(false);

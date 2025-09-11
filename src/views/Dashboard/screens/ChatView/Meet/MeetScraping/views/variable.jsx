@@ -1,16 +1,16 @@
-import styles from './index.module.css'
-import { useEffect, useState, useRef } from 'react';
-import { ReactComponent as IconSearch } from './assets/icon-search.svg'
-import { getTables } from '../../../../../../../actions/user';
+
 import { useDispatch, useSelector } from 'react-redux';
-import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
-import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
-import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
-import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
-import { ReactComponent as TableIconDefault } from "../../../../../assets/tableIconDefault.svg";
-import { ReactComponent as TableIconAdd } from "../../../../../assets/tableIconAddDefault.svg";
+import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import styles from './index.module.css'
+import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
+import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
+import { ReactComponent as IconSearch } from './assets/icon-search.svg'
+import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
+import { getTables } from '../../../../../../../actions/user';
 import { useVariableTablesSelector } from '../../../../../../../hooks/useVariableTablesSelector';
+
 const ValueView = ({
     onOperatorSelect,
     onClose,

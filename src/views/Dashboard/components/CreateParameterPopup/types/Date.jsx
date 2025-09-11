@@ -1,13 +1,14 @@
-import React, { useRef, useState, useEffect, useContext } from "react";
-import { useTranslation } from "react-i18next";
-import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
-import styles from "../CreateParameterPopup.module.css";
-import LabelParameters from "../LabelParameters";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import CalendarPopup from "../../../screens/CalendarView/Calendar/components/CalendarPopup";
-import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
 import { FaChevronDown } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import React, { useRef, useState, useEffect, useContext } from "react";
+import styles from "../CreateParameterPopup.module.css";
+import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
+import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
+import CalendarPopup from "../../../screens/CalendarView/Calendar/components/CalendarPopup";
+import LabelParameters from "../LabelParameters";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+
 const Date = ({
   parameterData,
   handleChange,

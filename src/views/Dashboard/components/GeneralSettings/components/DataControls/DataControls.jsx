@@ -1,14 +1,14 @@
-import React, { useState } from "react";
-import styles from "./DataControls.module.css";
-import Button from "../../../Button/Button";
-import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
-
-import HeaderCard from "../../../HeaderCard/HeaderCard";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useDispatch } from "react-redux";
+import React, { useState } from "react";
+import styles from "./DataControls.module.css";
+import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
+import Button from "../../../Button/Button";
+import HeaderCard from "../../../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { setShowModal } from "../../../../../../slices/userSlices";
+
 const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setShowSidebar }) => {
   const [t] = useTranslation('accountSetting')
   const dispatch = useDispatch()

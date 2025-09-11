@@ -1,8 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
-import { useGoogleLogin } from '@react-oauth/google';
 import styles from './LoginButton.module.css'
 import { ReactComponent as GoogleLogo } from "../../../assets/googleLogo.svg";
-import { useTranslation } from 'react-i18next';
+import { useGoogleLogin } from '@react-oauth/google';
+
 const LoginButton = ({ setNombre, nombre, setStoredEmail,setEmail, storedEmail, handleSignup,handleSignin,mode, setStoredPassword,setPassword }) => {
   const [user, setUser] = useState(null);
   const [readyToSignup, setReadyToSignup] = useState(false);

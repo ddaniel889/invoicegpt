@@ -1,15 +1,15 @@
+import { FaChevronDown } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./FiltersLabelOptionsTemplate.module.css";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
-import { FaChevronDown } from "react-icons/fa";
-import { useTranslation } from "react-i18next";
 import { ReactComponent as SearchGray } from "../../../../assets/searchGray.svg";
+import CarouselSelector from "../FileInput/selectInfoToProcces/CarouselSelector";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import MentionInput from "../MentionInput/MentionInput";
-import { getVariable } from "../../../../../../actions/user";
-import { useDispatch, useSelector } from "react-redux";
-import { setShowModal } from "../../../../../../slices/userSlices";
 import RelationshipsFormulas from "../../../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas";
+import { getVariable } from "../../../../../../actions/user";
+import { setShowModal } from "../../../../../../slices/userSlices";
 
 const FiltersLabelOptionsTemplate = ({
   conditionOperator,

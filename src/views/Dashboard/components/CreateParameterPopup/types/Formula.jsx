@@ -1,8 +1,8 @@
-import React from "react";
-import LabelParameters from "../LabelParameters";
 import { useTranslation } from "react-i18next";
+import React from "react";
 import styles from '../CreateParameterPopup.module.css'
 import DatabaseRelationship from "../DatabaseRelationship/DatabaseRelationship";
+import LabelParameters from "../LabelParameters";
 
 const Formula = ({
     parameterData,

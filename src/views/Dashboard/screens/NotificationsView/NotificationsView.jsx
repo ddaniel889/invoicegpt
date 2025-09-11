@@ -1,17 +1,15 @@
-
-import React, { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./NotificationsView.module.css";
 import Button from "../../components/Button/Button";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NotificationComponent from "../../components/NotificationComponent/NotificationComponent";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import styles from "./NotificationsView.module.css";
-
 import { getAllNotifications, deleteNotification } from "@src/actions/notifications";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const ButtonsOptions = ({ option, index }) => {
   const { t } = useTranslation("ArticlesTransactions");

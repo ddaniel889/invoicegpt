@@ -1,7 +1,7 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./PayMethod.module.css";
 import { ReactComponent as Minus } from "../../assets/minus.svg";
-import { useTranslation } from "react-i18next";
 
 const PayMethod = ({ method, onChange,containerType }) => {
   const [t] = useTranslation("InfoContact");

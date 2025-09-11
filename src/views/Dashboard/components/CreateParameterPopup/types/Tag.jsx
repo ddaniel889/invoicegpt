@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
-import LabelParameters from "../LabelParameters";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import Button from "../../Button/Button";
-import { useTranslation } from "react-i18next";
-import DeleteButton from "../../DeleteButton/DeleteButton";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import LabelParameters from "../LabelParameters";
 
 const Tag = ({
   parameterData,

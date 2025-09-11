@@ -2,25 +2,23 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styles from "./Tables.module.css";
-
 import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
-
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import Button from "../../components/Button/Button";
-import NewContact from "../../components/NewContact/NewContact";
-import NewAsset from "../../components/NewAsset/NewAsset";
-import NewBIll from "../../components/NewBIll/NewBIll";
-import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
-import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
-import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
-
-import useTables from "../../../../hooks/useTables";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import NewAsset from "../../components/NewAsset/NewAsset";
+import NewBIll from "../../components/NewBIll/NewBIll";
+import NewContact from "../../components/NewContact/NewContact";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
+import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { usePermissions } from "../../../../utils/usePermissions";
+import useTables from "../../../../hooks/useTables";
+
 import {
   setCurrentTableNew,
 } from "../../../../slices/userSlices";

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import styles from './MessageHelper.module.css';
-
 import { ReactComponent as IconAccount } from './assets/icon-account.svg';
 import { ReactComponent as IconActivity } from './assets/icon-activity.svg';
 import { ReactComponent as IconAgent } from './assets/icon-agent.svg';
@@ -10,9 +9,7 @@ import { ReactComponent as IconFirstSteps } from './assets/icon-first-step.svg';
 import { ReactComponent as IconSuscription } from './assets/icon-suscription.svg';
 import { ReactComponent as IconTables } from './assets/icon-tables.svg';
 import { ReactComponent as IconWorkflow } from './assets/icon-workflow.svg';
-
 import { apiUrl } from '../../../../../../apiBackend';
-
 
 const MessageHelper = ({ message, setMessages, conf }) => {
     const {

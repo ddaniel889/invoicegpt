@@ -1,45 +1,43 @@
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import React from 'react'
 import styles from './SaaS.module.css'
-
-
-import { ReactComponent as Automation } from "../../../assets/AutomationProductSectionIcon.svg";
-import { ReactComponent as YourLibrary } from "../../../assets/YourLibraryProductSectionIcon.svg";
-import { ReactComponent as DynamicTables } from "../../../assets/DynamicTableProductSectionIcon.svg";
-import { ReactComponent as PrivateEnviroment } from "../../../assets/PrivateEnviromentProductSectionIcon.svg";
-import { ReactComponent as GenerativeAnalysis } from "../../../assets/GenerativeAnalysisProductSectionIcon.svg";
-
-import { ReactComponent as Documents } from "../../../assets/DocumentsProductSectionIcon.svg";
-import { ReactComponent as ShieldIcon } from "../../../assets/ShieldIcon.svg";
-import { ReactComponent as Calendar } from "../../../assets/CalendarProductSectionIcon.svg";
 import { ReactComponent as Activity } from "../../../assets/icon-activity.svg";
-import { ReactComponent as Task } from "../../../assets/TasksProductSectionIcon.svg";
-import { ReactComponent as Notifications } from "../../../assets/NotificationsProductSectionIcon.svg";
-import { ReactComponent as DataSecurity } from "../../../assets/DataSecurityProductSectionIcon.svg";
-import { ReactComponent as HelpcenterCircleIcon } from "../../../assets/HelpcenterCircleIcon.svg";
-import { ReactComponent as Configuration } from "../../../assets/configurationPersonalIcon.svg";
-import { ReactComponent as FileIcon } from "../../../assets/fileIconProduct.svg";
 import { ReactComponent as ActivityPlus } from "../../../assets/activityPlus.svg";
-import { ReactComponent as ProfileIcon } from "../../../assets/ProfileIconProduct.svg";
-import { ReactComponent as SupportIcon } from "../../../assets/SupportAndComunityIcon.svg";
-import { ReactComponent as Digital } from "../../../assets/DigitalBibliotec.svg";
-import { ReactComponent as InteligentVariable } from "../../../assets/InteligentVariable.svg";
-import { ReactComponent as Sincronization } from "../../../assets/SincronizationComplete.svg";
-import { ReactComponent as ModePanelIntegration } from "../../../assets/ModePanelIntegration.svg";
-import { ReactComponent as GlobalPlus } from "../../../assets/GlobalPlus.svg";
-import { ReactComponent as ImagePlusIcon } from "../../../assets/ImagePlusIcon.svg";
-import { ReactComponent as Micro } from "../../../assets/microWhite.svg";
-import { ReactComponent as Tecnic } from "../../../assets/TecSupportIcon.svg";
-import { ReactComponent as GlobalIcon } from "../../../assets/GlobalIcon.svg";
+import { ReactComponent as Automation } from "../../../assets/AutomationProductSectionIcon.svg";
+import { ReactComponent as Calendar } from "../../../assets/CalendarProductSectionIcon.svg";
+import { ReactComponent as Configuration } from "../../../assets/configurationPersonalIcon.svg";
 import { ReactComponent as Cube } from "../../../assets/CubeIcon.svg";
+import { ReactComponent as DataSecurity } from "../../../assets/DataSecurityProductSectionIcon.svg";
+import { ReactComponent as Digital } from "../../../assets/DigitalBibliotec.svg";
+import { ReactComponent as Documents } from "../../../assets/DocumentsProductSectionIcon.svg";
+import { ReactComponent as DynamicTables } from "../../../assets/DynamicTableProductSectionIcon.svg";
+import { ReactComponent as FileIcon } from "../../../assets/fileIconProduct.svg";
+import { ReactComponent as GenerativeAnalysis } from "../../../assets/GenerativeAnalysisProductSectionIcon.svg";
+import { ReactComponent as GlobalIcon } from "../../../assets/GlobalIcon.svg";
+import { ReactComponent as GlobalPlus } from "../../../assets/GlobalPlus.svg";
+import { ReactComponent as HelpcenterCircleIcon } from "../../../assets/HelpcenterCircleIcon.svg";
 import { ReactComponent as IconGraphics1 } from "../../../assets/iconGraphics1.svg";
 import { ReactComponent as IconGraphics2 } from "../../../assets/iconGraphics2.svg";
 import { ReactComponent as IconGraphics3 } from "../../../assets/iconGraphics3.svg";
 import { ReactComponent as IconGraphics4 } from "../../../assets/iconGraphics4.svg";
 import { ReactComponent as IconGraphics5 } from "../../../assets/iconGraphics5.svg";
 import { ReactComponent as IconGraphics6 } from "../../../assets/iconGraphics6.svg";
-import { useTranslation } from 'react-i18next';
+import { ReactComponent as ImagePlusIcon } from "../../../assets/ImagePlusIcon.svg";
+import { ReactComponent as InteligentVariable } from "../../../assets/InteligentVariable.svg";
+import { ReactComponent as Micro } from "../../../assets/microWhite.svg";
+import { ReactComponent as ModePanelIntegration } from "../../../assets/ModePanelIntegration.svg";
+import { ReactComponent as Notifications } from "../../../assets/NotificationsProductSectionIcon.svg";
+import { ReactComponent as PrivateEnviroment } from "../../../assets/PrivateEnviromentProductSectionIcon.svg";
+import { ReactComponent as ProfileIcon } from "../../../assets/ProfileIconProduct.svg";
+import { ReactComponent as ShieldIcon } from "../../../assets/ShieldIcon.svg";
+import { ReactComponent as Sincronization } from "../../../assets/SincronizationComplete.svg";
+import { ReactComponent as SupportIcon } from "../../../assets/SupportAndComunityIcon.svg";
+import { ReactComponent as Task } from "../../../assets/TasksProductSectionIcon.svg";
+import { ReactComponent as Tecnic } from "../../../assets/TecSupportIcon.svg";
+import { ReactComponent as YourLibrary } from "../../../assets/YourLibraryProductSectionIcon.svg";
 import HeaderCard from '../../HeaderCard/HeaderCard';
-import { useNavigate } from 'react-router-dom';
+
 const SaaS = ({ showSaas, setShowSaas, isMobile, setShowSolutions }) => {
   const [t] = useTranslation("Products");
   const navigate = useNavigate();

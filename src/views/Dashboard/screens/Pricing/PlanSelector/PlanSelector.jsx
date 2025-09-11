@@ -1,14 +1,15 @@
-import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
 import styles from "./PlanSelector.module.css";
-import { ReactComponent as FreelancePeopleIcon } from "../../../assets/FreelancePeopleIcon.svg";
-import { ReactComponent as ProfesionalPeopleIcon } from "../../../assets/ProfesionalPeopleIcon.svg";
-import { ReactComponent as CorporationPeopleIcon } from "../../../assets/CorporationPeopleIcon.svg";
-import { ReactComponent as PartnersPeopleIcon } from "../../../assets/PartnersPeopleIcon.svg";
-import { ReactComponent as CheckCircleFeatures } from "../../../assets/checkCircleFeatures.svg";
-import { ReactComponent as GrayDiagonalArrow } from "../../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as ArrowDiagonal } from "../../../assets/diagonalArrowWhite.svg";
+import { ReactComponent as CheckCircleFeatures } from "../../../assets/checkCircleFeatures.svg";
+import { ReactComponent as CorporationPeopleIcon } from "../../../assets/CorporationPeopleIcon.svg";
+import { ReactComponent as FreelancePeopleIcon } from "../../../assets/FreelancePeopleIcon.svg";
+import { ReactComponent as GrayDiagonalArrow } from "../../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as GreenCheck } from "../../../assets/GreenCheckCircle.svg";
+import { ReactComponent as PartnersPeopleIcon } from "../../../assets/PartnersPeopleIcon.svg";
+import { ReactComponent as ProfesionalPeopleIcon } from "../../../assets/ProfesionalPeopleIcon.svg";
+
 const PlanSelector = () => {
   const { t } = useTranslation(["pricingCard", "Landing"]);
 

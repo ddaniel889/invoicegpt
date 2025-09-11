@@ -1,14 +1,8 @@
-import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import Button from "../../Button/Button";
-
+import { useTranslation } from "react-i18next";
 import { ReactComponent as AddTableIcon } from "../../../assets/addTableIcon.svg";
 import { ReactComponent as TableDefaultIcon } from "../../../assets/tableDefaultIcon.svg";
-
-import { getTables } from "../../../../../actions/user";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 
 export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTablesFiltered }) => {
   const { t } = useTranslation(["Contacts", "Assets"]);

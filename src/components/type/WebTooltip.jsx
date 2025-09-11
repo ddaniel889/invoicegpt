@@ -1,9 +1,8 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import webStyles from './WebTooltip.module.css';
 import { ReactComponent as UrlIcon } from "../../views/Dashboard/assets/UrlIcon.svg";
-
+import BaseTooltip from './BaseTooltip';
 
 const WebField = ({ title, url }) => {
   return (

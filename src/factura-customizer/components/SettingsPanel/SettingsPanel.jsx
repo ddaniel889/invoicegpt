@@ -1,14 +1,14 @@
 import React from 'react';
 import styles from './SettingsPanel.module.css';
-import Section from '../Section/Section';
-import StyleSelector from '../StyleSelector/StyleSelector';
-import DotsShape from '../DotsShape/DotsShape';
-import CornersStyle from '../CornersStyle/CornersStyle';
-import ColorSettings from '../ColorSettings/ColorSettings';
-import LogoSettings from './LogoSettings';
-import ColorPaletteSelector from '../ColorPaletteSelector/ColorPaletteSelector';
 import AdvancedOptions from '../AdvancedOptions/AdvancedOptions';
 import Button from '../Button/Button';
+import ColorPaletteSelector from '../ColorPaletteSelector/ColorPaletteSelector';
+import ColorSettings from '../ColorSettings/ColorSettings';
+import CornersStyle from '../CornersStyle/CornersStyle';
+import DotsShape from '../DotsShape/DotsShape';
+import LogoSettings from './LogoSettings';
+import Section from '../Section/Section';
+import StyleSelector from '../StyleSelector/StyleSelector';
 
 const SettingsPanel = ({
   config,

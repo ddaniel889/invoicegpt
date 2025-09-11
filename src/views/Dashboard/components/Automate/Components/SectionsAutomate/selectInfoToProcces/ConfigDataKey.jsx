@@ -1,29 +1,28 @@
+import { useDispatch, useSelector } from "react-redux";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ConfigDataKey.module.css";
-import InputComponent from "../../../../InputComponent/InputComponent";
-import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
-import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
-import { ReactComponent as ConectarTablas } from "../../../../../assets/ConectarTablas.svg";
-import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
-import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
-import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
+import { ReactComponent as AdvertencyIcon } from "../../../../../assets/AdvertencyIcon.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
-import lIcon from "../../../../../assets/lIcon.svg";
+import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
+import { ReactComponent as ConectarTablas } from "../../../../../assets/ConectarTablas.svg";
+import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
+import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
+import { ReactComponent as SearchGray } from "../../../../../assets/searchGray.svg";
+import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
+import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
+import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
 import { ReactComponent as WindMagic } from "../../../../../assets/StarMagic.svg";
-import SearchSVG from "../../../svgs/SearchSVG";
+import lIcon from "../../../../../assets/lIcon.svg";
+import CardAutomate from "../../CardAutomate/CardAutomate";
+import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
+import InputComponent from "../../../../InputComponent/InputComponent";
+import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
+import SearchSVG from "../../../svgs/SearchSVG";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
 import { AutomateDataComponent } from "../../../utils/automatesJson";
 
-import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
-import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
-import { ReactComponent as SearchGray } from "../../../../../assets/searchGray.svg";
-import { ReactComponent as AdvertencyIcon } from "../../../../../assets/AdvertencyIcon.svg";
-
-import CardAutomate from "../../CardAutomate/CardAutomate";
-import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
-import { useDispatch, useSelector } from "react-redux";
 import {
   setFilteredAutomateSelected,
   setVariables,

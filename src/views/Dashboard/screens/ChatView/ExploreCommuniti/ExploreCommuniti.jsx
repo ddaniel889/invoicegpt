@@ -1,29 +1,23 @@
-import React, { useEffect, useRef, useState } from "react";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import styles from "./ExploreCommuniti.module.css";
 import { useTranslation } from "react-i18next";
-
-// import { ReactComponent as StarExploreWhite } from "../../../assets/starExploreWhite.svg";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./ExploreCommuniti.module.css";
+import { ReactComponent as AgentMarketplace } from "../../../assets/agentMarketplace.svg";
+import { ReactComponent as CircleInternetIcon } from "../../../assets/InternetWhiteMarketplace.svg";
+import { ReactComponent as CommunityDocIcon } from "../../../assets/communityDocIcon.svg";
+import { ReactComponent as CubeMarketplace } from "../../../assets/cubeMarketplace.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg";
 import { ReactComponent as FilterIcon2InExplore } from "../../../assets/filterIcon2InExplore.svg";
-import { ReactComponent as AgentMarketplace } from "../../../assets/agentMarketplace.svg";
-import { ReactComponent as CubeMarketplace } from "../../../assets/cubeMarketplace.svg";
-import { ReactComponent as CommunityDocIcon } from "../../../assets/communityDocIcon.svg";
-import { ReactComponent as CircleInternetIcon } from "../../../assets/InternetWhiteMarketplace.svg";
 import { ReactComponent as HomeClock } from "../../../assets/homeClock.svg";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import searchMagnify from "../../../assets/searchMagnify.svg";
 import k from "../../../assets/k.svg";
-
-// import HeaderCard from "../../../components/HeaderCard/HeaderCard";
-// import PaginationTables from "../../../components/PaginationTables/PaginationTables";
-import CardExplore from "./CardExplore/CardExplore";
+import searchMagnify from "../../../assets/searchMagnify.svg";
+import AppsCard from "./AppsCard/AppsCard";
 import Button from "../../../components/Button/Button";
-import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import CardExplore from "./CardExplore/CardExplore";
 import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
 import DocumentCard from "./DocumentCard/DocumentCard";
-import AppsCard from "./AppsCard/AppsCard";
-
+import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAllAgentsWithCreator } from "../../../../../actions/chat";
 
 const ExploreCommuniti = ({ close }) => {

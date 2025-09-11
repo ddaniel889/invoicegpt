@@ -1,5 +1,4 @@
 import React from "react"
-
 import styles from "./NoneKanban.module.css"
 
 const NoneKanban = () => {

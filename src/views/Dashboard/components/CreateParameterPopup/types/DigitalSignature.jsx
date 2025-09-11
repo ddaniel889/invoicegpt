@@ -1,9 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import React, { useRef, useEffect, useState } from 'react'
 import styles from '../CreateParameterPopup.module.css'
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
-import { useTranslation } from 'react-i18next'
-import EditableField from '../components/EditableField'
 import Button from '../../Button/Button'
+import EditableField from '../components/EditableField'
 
 const DigitalSignature = ({ parameterData, handleChange }) => {
   const { t } = useTranslation("Contacts");

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styles from "./Button.module.css";
 
-
-
 const Button = ({
   children,
   type = "green",

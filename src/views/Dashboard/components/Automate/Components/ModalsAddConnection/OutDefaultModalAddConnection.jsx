@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
-import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import styles from "./TelematelModalAddConnection.module.css";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./TelematelModalAddConnection.module.css";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
 
 const OutDefaultModalAddConnection = ({
   close,

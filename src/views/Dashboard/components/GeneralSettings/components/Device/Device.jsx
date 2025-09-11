@@ -1,33 +1,15 @@
+import { useDispatch, useSelector } from 'react-redux';
 import React, { useState, useEffect } from 'react';
 import styles from './Device.module.css';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { updateSubscription, deleteSubscription, addSubscription, geoInfo } from '../../../../../../actions/notifications';
-
-import i18n from "../../../../../../i18";
-
 import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
 import { ReactComponent as IconDesktop } from './assets/icon-desktop.svg';
 import { ReactComponent as IconLaptop } from './assets/icon-laptop.svg';
-import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
+import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 import { deviceInformation } from '../../../../../../actions/user';
-// import { registerPushNotifications } from './utils/pushNotifications';
-
-// const device = () => {
-//   const { user } = useSelector(state => state.user);
-//   const token = localStorage.getItem('token');
-
-//   useEffect(() => {
-//     if (user && token) {
-//       console.log('🚀 Llamando a registerPushNotifications'); // ← Agrega este log
-//       registerPushNotifications(user._id, token);
-//     }
-//   }, [user, token]);
-
-//   return <div>...</div>;
-// };
+import { updateSubscription, deleteSubscription, addSubscription, geoInfo } from '../../../../../../actions/notifications';
+import i18n from "../../../../../../i18";
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);

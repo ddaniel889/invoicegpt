@@ -1,14 +1,14 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
 import styles from "./ApproveDocument.module.css";
-import wolters from "../../assets/wolters-icon.svg";
 import { ReactComponent as BlackLock } from "../../assets/LockIcon.svg";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
-import OptionsPopup from "../OptionsPopup/OptionsPopup";
+import wolters from "../../assets/wolters-icon.svg";
+import Button from "../Button/Button";
 import DeleteButton from "../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import OptionsPopup from "../OptionsPopup/OptionsPopup";
 
 const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
   const [t] = useTranslation("Preview");

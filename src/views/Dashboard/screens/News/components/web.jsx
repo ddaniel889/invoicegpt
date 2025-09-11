@@ -1,13 +1,12 @@
 import React from 'react'
 import styles from './index.module.css'
-
-import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
 import { ReactComponent as IconCog } from '../assets/icon-cog.svg'
-import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
-import { ReactComponent as IconView } from '../assets/icon-view.svg'
-import { ReactComponent as IconLocation } from '../assets/icon-location.svg'
 import { ReactComponent as IconEmail } from '../assets/icon-email.svg'
+import { ReactComponent as IconLocation } from '../assets/icon-location.svg'
+import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
+import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
 import { ReactComponent as IconPhone } from '../assets/icon-phone.svg'
+import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconWeb } from '../assets/icon-web.svg'
 
 const Web = () => {

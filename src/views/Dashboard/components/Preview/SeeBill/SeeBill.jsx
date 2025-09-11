@@ -1,13 +1,11 @@
-import React ,{ useEffect, useRef,useState  } from "react";
-import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../../HeaderCard/HeaderCard";
-import styles from './SeeBill.module.css';
 import { useTranslation } from "react-i18next";
-import useCloseOnEsc from "../../../../../utils/useClose";
-import Button from "../../Button/Button";
-
-
 import * as pdfjsLib from 'pdfjs-dist/build/pdf';
+import React ,{ useEffect, useRef,useState  } from "react";
+import styles from './SeeBill.module.css';
+import Button from "../../Button/Button";
+import HeaderCard from "../../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import useCloseOnEsc from "../../../../../utils/useClose";
 
 const workerUrl = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',

@@ -1,18 +1,18 @@
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './DocSection.module.css'
-import LogoSelector from '../../LogoSelector/LogoSelector'
-import { uploadFiles } from '@src/actions/scaleway';
-import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from 'react-i18next';
-import QRCodeGenerator from '../../QRCodeGenerator/QRCodeGenerator';
-import { useParams } from 'react-router-dom';
-import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
+import { CalendarContext, CalendarContextProvider } from '../../../screens/CalendarView/CalendarContext';
+import { InputCalendar } from '../../../screens/CalendarView/Calendar/components/InputCalendar';
 import DateInput from '../../Calendar/Calendar';
+import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
+import LogoSelector from '../../LogoSelector/LogoSelector'
+import QRCodeGenerator from '../../QRCodeGenerator/QRCodeGenerator';
 import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
 import { updateDoc } from '../../../../../actions/docs';
-import { InputCalendar } from '../../../screens/CalendarView/Calendar/components/InputCalendar';
-import { CalendarContext, CalendarContextProvider } from '../../../screens/CalendarView/CalendarContext';
+import { uploadFiles } from '@src/actions/scaleway';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");

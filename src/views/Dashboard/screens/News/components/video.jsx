@@ -1,14 +1,13 @@
 import React from 'react'
 import styles from './index.module.css'
-
-import { ReactComponent as IconPlay } from '../assets/icon-play.svg'
-import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconAlert } from '../assets/icon-alert.svg'
-import { ReactComponent as IconDownload } from '../assets/icon-download.svg'
-import { ReactComponent as IconUpload } from '../assets/icon-upload.svg'
-import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
-import { ReactComponent as IconYoutube } from '../assets/icon-youtube.svg'
 import { ReactComponent as IconCog } from '../assets/icon-cog.svg'
+import { ReactComponent as IconDownload } from '../assets/icon-download.svg'
+import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
+import { ReactComponent as IconPlay } from '../assets/icon-play.svg'
+import { ReactComponent as IconUpload } from '../assets/icon-upload.svg'
+import { ReactComponent as IconView } from '../assets/icon-view.svg'
+import { ReactComponent as IconYoutube } from '../assets/icon-youtube.svg'
 
 const Video = () => {
   return (

@@ -1,6 +1,6 @@
+import { useParams } from "react-router-dom";
 import { useState } from "react";
 import { apiUrl } from "../../../../../../../apiBackend";
-import { useParams } from "react-router-dom";
 
 const useImageChat = (insertMessage, imageId) => {
 	const [isLoading, setIsLoading] = useState(false);

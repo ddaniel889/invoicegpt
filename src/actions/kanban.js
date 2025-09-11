@@ -1,9 +1,6 @@
 import apiBackend from '@src/apiBackend.js'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 
-
-
-
 export const fetchsKanban = createAsyncThunk(
 	'kanban/fetchsKanban',
 	async ({ workspaceId, kanbanId = null, filter }) => {

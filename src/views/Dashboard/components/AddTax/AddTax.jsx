@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from "react";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./AddTax.module.css";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import Button from "../Button/Button";
-import DiscardChange from "../DiscardChange/DiscardChange";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./AddTax.module.css";
+import Button from "../Button/Button";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import DiscardChange from "../DiscardChange/DiscardChange";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import { createVariable, getVariable } from "../../../../actions/user";
+import useCloseOnEsc from "../../../../utils/useClose";
+
 const AddTax = ({
   setShowTaxModal,
   isAnimating,

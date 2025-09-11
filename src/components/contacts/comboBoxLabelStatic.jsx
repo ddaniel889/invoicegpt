@@ -1,17 +1,17 @@
-import React, { useState, useRef, useEffect } from 'react';
 import { Pencil, ChevronDown, Check, X } from 'lucide-react';
+import { useTranslation } from "react-i18next";
+import React, { useState, useRef, useEffect } from 'react';
 import styles from './EditableLabel.module.css';
-import {useTranslation} from "react-i18next";
 
 const EditableLabel = ({
-                           value,
-                           options = [],
-                           onChange,
-                           placeholder = "Seleccionar opción...",
-                           className = "",
-                           labelClassName = "",
-                           comboboxClassName = ""
-                       }) => {
+    value,
+    options = [],
+    onChange,
+    placeholder = "Seleccionar opción...",
+    className = "",
+    labelClassName = "",
+    comboboxClassName = ""
+}) => {
 
     const [t] = useTranslation("Contacts");
     const [isEditing, setIsEditing] = useState(false);

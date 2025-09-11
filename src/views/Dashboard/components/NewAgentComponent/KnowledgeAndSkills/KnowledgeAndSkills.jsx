@@ -1,23 +1,22 @@
+import { useDispatch, useSelector, shallowEqual } from "react-redux";
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useMemo, useState } from "react";
 import styles from "../NewAgentComponent.module.css";
+import { ReactComponent as ArrowDown } from "../../../assets/arrowDownBold.svg";
+import { ReactComponent as AssetIconColor } from "../../../assets/assetIconColor.svg";
+import { ReactComponent as ContactIconColor } from "../../../assets/contactIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg";
+import { ReactComponent as SearchGray } from "../../../assets/searchGray.svg";
+import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
 import Button from "../../Button/Button";
-import { ReactComponent as SearchGray } from "../../../assets/searchGray.svg";
-import { ReactComponent as ArrowDown } from "../../../assets/arrowDownBold.svg";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
-import AutomateDataComponent from "../../Automate/utils/automatesJson";
-import { useDispatch, useSelector, shallowEqual } from "react-redux";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
-import useTables from "../../../../../hooks/useTables";
-import { useParams } from "react-router-dom";
-import { ReactComponent as ContactIconColor } from "../../../assets/contactIconColor.svg";
-import { ReactComponent as AssetIconColor } from "../../../assets/assetIconColor.svg";
-import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg";
-import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import { useVariableTablesSelector } from '../../../../../hooks/useVariableTablesSelector';
-
+import AutomateDataComponent from "../../Automate/utils/automatesJson";
+import useTables from "../../../../../hooks/useTables";
 
 const initialSwitchStates = {
   documents: false,

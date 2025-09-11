@@ -1,9 +1,10 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./VariableListModal.module.css";
-import { useDispatch, useSelector } from "react-redux";
-import { getVariable } from "../../../../actions/user";
 import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
-import { useTranslation } from "react-i18next";
+import { getVariable } from "../../../../actions/user";
+
 const VariableListModal = ({
   type,
   setShowVariableListModal,

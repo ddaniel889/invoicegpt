@@ -1,6 +1,6 @@
+import { FaChevronDown } from 'react-icons/fa';
 import React, { useState, useRef, useEffect } from 'react';
 import styles from './Dropdown.module.css';
-import { FaChevronDown } from 'react-icons/fa';
 
 const Dropdown = ({ options, selectedOption, onSelect }) => {
   const [isOpen, setIsOpen] = useState(false);

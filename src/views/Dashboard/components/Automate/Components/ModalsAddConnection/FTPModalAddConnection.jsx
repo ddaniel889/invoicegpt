@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
-import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import { ReactComponent as FTPIcon } from "../../../../assets/ftpWhite.svg";
-import styles from "./FTPModalAddConnection.module.css";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./FTPModalAddConnection.module.css";
+import { ReactComponent as FTPIcon } from "../../../../assets/ftpWhite.svg";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
 
 const FTPModalAddConnection = ({
   close,

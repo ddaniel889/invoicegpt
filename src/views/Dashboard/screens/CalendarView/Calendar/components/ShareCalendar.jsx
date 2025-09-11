@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react'
 import { AiOutlineCaretDown } from 'react-icons/ai'
-import styles from './ShareCalendar.module.css'
-import { useSelector } from 'react-redux'
 import { IoMdCheckmark } from 'react-icons/io'
-import CalendarUsersPopUp from './CalendarUsersPopUp'
 import { useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
+import React, { useState, useRef, useEffect } from 'react'
+import styles from './ShareCalendar.module.css'
+import CalendarUsersPopUp from './CalendarUsersPopUp'
 import { updateCalendar } from '@src/actions/calendar'
 
 const Dropdown = ({ currentRole, onSelectRole }) => {

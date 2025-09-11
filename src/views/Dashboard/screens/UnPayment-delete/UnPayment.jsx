@@ -1,10 +1,8 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from 'react';
 import styles from "./UnPayment.module.css";
-
-import { languageFlags } from "../../../../utils/flags.js";
-import { useTranslation } from "react-i18next";
-
 import facturaGPT from "../../assets/FacturaGPTBlack.svg";
+import { languageFlags } from "../../../../utils/flags.js";
 
 const UnPayment = () => {
     const [t] = useTranslation("ChatView");

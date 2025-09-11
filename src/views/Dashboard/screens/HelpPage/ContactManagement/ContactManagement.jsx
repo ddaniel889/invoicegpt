@@ -1,18 +1,18 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
+import styles from "../HelpCenter.module.css";
 import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
 import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
 import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as DownloadButtonIcon } from "../../../assets/DownloadButtonIcon.svg";
-import { useTranslation } from "react-i18next";
+import { ReactComponent as FilterIconBars } from "../../../assets/S3/filterIconBars.svg";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as Micro } from "../../../assets/icon-micro.svg";
 import { ReactComponent as NewChat } from "../../../assets/NewChatHelpCenterIcon.svg";
 import { ReactComponent as OndaIcon } from "../../../assets/ondaIcon.svg";
 import { ReactComponent as UpAndDowmVolume } from "../../../assets/UpAndDowmVolume.svg";
-import { ReactComponent as Micro } from "../../../assets/icon-micro.svg";
-import styles from "../HelpCenter.module.css";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const ContactManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

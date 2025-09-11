@@ -1,22 +1,21 @@
-import { updateTableType } from "../../../../../actions/user";
-import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
-
+import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as TableLockClose } from "../../../assets/tableLockClose.svg";
 import { ReactComponent as TableLockOpen } from "../../../assets/tableLockOpen.svg";
+import App from "./firstPartHeader/App";
 import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import TypedTable from "../TypedTable/TypedTable";
-import App from "./firstPartHeader/App";
-import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
-import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
-import PaginationTables from "../../PaginationTables/PaginationTables";
-import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
-import { useEffect, useState } from "react";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import { useSelector } from "react-redux";
 import NewTag from "../../NewTag/NewTag";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+import PaginationTables from "../../PaginationTables/PaginationTables";
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import TypedTable from "../TypedTable/TypedTable";
+import { updateTableType } from "../../../../../actions/user";
+import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
+import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
 
 export default function TablesContainer({
   tables,

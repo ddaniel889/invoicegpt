@@ -1,23 +1,24 @@
+import { useTranslation } from 'react-i18next'
 import React from 'react'
 import styles from '../SaaS/SaaS.module.css'
-import HeaderCard from '../../HeaderCard/HeaderCard'
-import { useTranslation } from 'react-i18next'
-import { ReactComponent as DynamicTables } from "../../../assets/DynamicTablesProductSectionIcon.svg";
-import { ReactComponent as Connection } from "../../../assets/ConnectionProductSectionIcon.svg";
-import { ReactComponent as PrivateEnviroment } from "../../../assets/PrivateEnviromentProductSectionIcon.svg";
-import { ReactComponent as Clock } from "../../../assets/clockTwoIcon.svg";
-import { ReactComponent as GitDiff } from "../../../assets/GitDiff.svg";
-import { ReactComponent as Object } from "../../../assets/objectivesIcon.svg";
-import { ReactComponent as Mission } from "../../../assets/vissionIcon.svg";
-import { ReactComponent as Vission } from "../../../assets/missionIcon.svg";
-import { ReactComponent as Sincronization } from "../../../assets/SincronizationComplete.svg";
-import { ReactComponent as Command } from "../../../assets/Command.svg";
 import { ReactComponent as Adn } from "../../../assets/adnIcon.svg";
-import { ReactComponent as Subtract } from "../../../assets/Subtract.svg";
-import { ReactComponent as Code } from "../../../assets/Code.svg";
-import { ReactComponent as Lupe} from "../../../assets/lupeIcon.svg";
 import { ReactComponent as Click} from "../../../assets/ClickIndicator.svg";
+import { ReactComponent as Clock } from "../../../assets/clockTwoIcon.svg";
+import { ReactComponent as Code } from "../../../assets/Code.svg";
+import { ReactComponent as Command } from "../../../assets/Command.svg";
+import { ReactComponent as Connection } from "../../../assets/ConnectionProductSectionIcon.svg";
+import { ReactComponent as DynamicTables } from "../../../assets/DynamicTablesProductSectionIcon.svg";
+import { ReactComponent as GitDiff } from "../../../assets/GitDiff.svg";
 import { ReactComponent as GitFork} from "../../../assets/GitFork.svg";
+import { ReactComponent as Lupe} from "../../../assets/lupeIcon.svg";
+import { ReactComponent as Mission } from "../../../assets/vissionIcon.svg";
+import { ReactComponent as Object } from "../../../assets/objectivesIcon.svg";
+import { ReactComponent as PrivateEnviroment } from "../../../assets/PrivateEnviromentProductSectionIcon.svg";
+import { ReactComponent as Sincronization } from "../../../assets/SincronizationComplete.svg";
+import { ReactComponent as Subtract } from "../../../assets/Subtract.svg";
+import { ReactComponent as Vission } from "../../../assets/missionIcon.svg";
+import HeaderCard from '../../HeaderCard/HeaderCard'
+
 const AboutUs = ({setShowAboutUs, showAboutUs, isMobile, setShowSolutions}) => {
     const [t] = useTranslation("AboutUs");
     const solutionsPlatform2 = [

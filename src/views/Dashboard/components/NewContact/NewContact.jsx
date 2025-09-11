@@ -1,14 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./NewContact.module.css";
 import { ReactComponent as Phone } from "../../assets/phoneIcon.svg";
+import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
-import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import styles from "./NewContact.module.css";
-import { useTranslation } from "react-i18next";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
 import {
   createContact,
   deleteContacts,

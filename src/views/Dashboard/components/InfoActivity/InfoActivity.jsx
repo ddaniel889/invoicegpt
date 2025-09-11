@@ -1,9 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./InfoActivity.module.css";
-import fileIcon from "../../assets/fileIcon.svg";
 import codeIcon from "../../assets/codeIcon.svg";
+import fileIcon from "../../assets/fileIcon.svg";
 import NotificationComponent from "../NotificationComponent/NotificationComponent";
-import { useTranslation } from "react-i18next";
 
 const activities = [
   {

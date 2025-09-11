@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import React, { useState, useEffect } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import LabelParameters from "../LabelParameters";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import FlagPhoneDropdown from "../../FlagPhoneDropdown/FlagPhoneDropdown";
-import Button from "../../Button/Button";
-import DynamicTable from "../../DynamicTable/DynamicTable";
-import { countryFlags } from "../../../../../utils/flags";
-import DeleteButton from "../../DeleteButton/DeleteButton";
 import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
-
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import DynamicTable from "../../DynamicTable/DynamicTable";
+import FlagPhoneDropdown from "../../FlagPhoneDropdown/FlagPhoneDropdown";
+import LabelParameters from "../LabelParameters";
+import { countryFlags } from "../../../../../utils/flags";
 
 const Phone = ({
   parameterData,

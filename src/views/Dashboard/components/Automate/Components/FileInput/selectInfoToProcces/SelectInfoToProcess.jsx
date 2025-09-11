@@ -1,33 +1,29 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./selectInfoToProcces.module.css";
-import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as ArrowSquare } from "../../../../../assets/whiteArrowSquareIn.svg";
-import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as ArrowSquareInGreen } from "../../../../../assets/ArrowSquareInGreen.svg";
-import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
-import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
-import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
-import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
+import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as DragDrop } from "../../../../../assets/DragAndDrop3.svg";
+import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
+import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as IconCamera } from "../../../../../assets/camera-solid.svg";
 import { ReactComponent as LittleCheck } from "../../../../../assets/LittleCheck.svg";
+import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
+import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
 import Button from "../../../../Button/Button";
+import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
+import FilterDocs from "./FilterDocs.jsx";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
-import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
-import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
-
-
-import { setNotification } from "@src/slices/notificationsSlices";
-
 import { filterImageGpt } from "@src/actions/automate";
-
-import FilterDocs from "./FilterDocs.jsx";
+import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
+import { setNotification } from "@src/slices/notificationsSlices";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 const SelectInfoToProcess = ({
   configuration,

@@ -1,10 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react'
 import styles from './LanguagesPopup.module.css'
-import { languageFlags } from "../../../../utils/flags";
 import HeaderCard from '../HeaderCard/HeaderCard';
-import { useTranslation } from 'react-i18next';
+import { languageFlags } from "../../../../utils/flags";
 import i18n from '../../../../i18';
-
 
 const LanguagesPopup = ({ setShowlanguageMobile }) => {
     const [t] = useTranslation("Landing");

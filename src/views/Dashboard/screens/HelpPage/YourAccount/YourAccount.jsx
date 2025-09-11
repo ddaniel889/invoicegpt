@@ -1,27 +1,25 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-
 import styles from "../HelpCenter.module.css";
-import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
-import { ReactComponent as Flag_of_UnitedStates } from "../../../assets/Flag_of_UnitedStates.svg";
-import { ReactComponent as Flag_of_Spain } from "../../../assets/Flag_of_Spain.svg";
-import { ReactComponent as Flag_of_Portugal } from "../../../assets/Flag_of_Portugal.svg";
-import { ReactComponent as Flag_of_Italy } from "../../../assets/Flag_of_Italy.svg";
-import { ReactComponent as Flag_of_French } from "../../../assets/Flag_of_French.svg";
-import { ReactComponent as Flag_of_German } from "../../../assets/Flag_of_German.svg";
-import { ReactComponent as MoonIcon } from "../../../assets/moonIconHelpCenter.svg";
-import { ReactComponent as SunIcon } from "../../../assets/sunIconHelpCenter.svg";
-import { ReactComponent as BlackIcon } from "../../../assets/BlackCuadrado.svg";
-import { ReactComponent as SemiCircleIcon } from "../../../assets/SemiCircle.svg";
 import { ReactComponent as BlackCircleIcon } from "../../../assets/BlackCircle.svg";
+import { ReactComponent as BlackIcon } from "../../../assets/BlackCuadrado.svg";
 import { ReactComponent as CLassyIcon } from "../../../assets/CLassyIcon.svg";
 import { ReactComponent as CLassyRounded } from "../../../assets/CLassyRounded.svg";
 import { ReactComponent as ExtraRounded } from "../../../assets/ExtraRoundedIcon.svg";
-import { ReactComponent as IconInvteUser } from "../../../assets/ProfileIconInvite.svg";
-
-import { useTranslation } from "react-i18next";
+import { ReactComponent as Flag_of_French } from "../../../assets/Flag_of_French.svg";
+import { ReactComponent as Flag_of_German } from "../../../assets/Flag_of_German.svg";
+import { ReactComponent as Flag_of_Italy } from "../../../assets/Flag_of_Italy.svg";
+import { ReactComponent as Flag_of_Portugal } from "../../../assets/Flag_of_Portugal.svg";
+import { ReactComponent as Flag_of_Spain } from "../../../assets/Flag_of_Spain.svg";
+import { ReactComponent as Flag_of_UnitedStates } from "../../../assets/Flag_of_UnitedStates.svg";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as IconInvteUser } from "../../../assets/ProfileIconInvite.svg";
+import { ReactComponent as MoonIcon } from "../../../assets/moonIconHelpCenter.svg";
+import { ReactComponent as SemiCircleIcon } from "../../../assets/SemiCircle.svg";
+import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
+import { ReactComponent as SunIcon } from "../../../assets/sunIconHelpCenter.svg";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const YourAccount = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

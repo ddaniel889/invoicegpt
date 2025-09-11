@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./MessageImage.module.css";
-import { ReactComponent as Sparck } from "./assets/sparck.svg";
-import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
-import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
+import { ReactComponent as ArrowDown } from "./assets/arrowDown.svg";
+import { ReactComponent as ArrowUp } from "./assets/arrowUp.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIcon.svg";
 import { ReactComponent as Edit } from "./assets/editor.svg";
-import { ReactComponent as ArrowUp } from "./assets/arrowUp.svg";
-import { ReactComponent as ArrowDown } from "./assets/arrowDown.svg";
-import MessageImageImprove from "./MessageImageImprove.jsx";
-import ViewImage from "./ViewImage.jsx";
+import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
+import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
+import { ReactComponent as Sparck } from "./assets/sparck.svg";
 import { downloadImage, formatSimpleDate } from "./util.js";
+import MessageImageImprove from "./MessageImageImprove.jsx";
 import useImageChat from "./hooks/useImageChat.js";
+import ViewImage from "./ViewImage.jsx";
 
 const MessageImage = ({ message, insertMessage }) => {
 	const [imageId, setImageId] = useState();

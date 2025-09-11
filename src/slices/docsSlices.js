@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
+
 import {
-  deleteAssetFromDocs,
+deleteAssetFromDocs,
   deleteDocs,
   getAllDocsByContact,
   getOneDocsById,

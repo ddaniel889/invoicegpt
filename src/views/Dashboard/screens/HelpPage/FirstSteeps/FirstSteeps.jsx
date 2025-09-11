@@ -1,20 +1,20 @@
-import React, { useEffect, useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import styles from "../HelpCenter.module.css";
-import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
-import { ReactComponent as SettingGrayIcon } from "../../../assets/SettingGrayIcon.svg";
-import { ReactComponent as GrayDotsAppIcon } from "../../../assets/GrayDotsAppIcon.svg";
-import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as ShortCutIcon } from "../../../assets/ShortcutsIcon.svg";
-import { ReactComponent as DataPersonalOne } from "../../../assets/DataPersonalOne.svg";
-import { ReactComponent as DataPersonalTwo } from "../../../assets/DataPersonaltwo.svg";
-import { ReactComponent as DataPersonalThree } from "../../../assets/DataPersonalThree.svg";
-import { ReactComponent as DataPersonalFour } from "../../../assets/DataPersonalFOur.svg";
 import { useTranslation } from "react-i18next";
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 import { validate } from "uuid";
+import React, { useEffect, useState } from "react";
+import styles from "../HelpCenter.module.css";
+import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
+import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
+import { ReactComponent as DataPersonalFour } from "../../../assets/DataPersonalFOur.svg";
+import { ReactComponent as DataPersonalOne } from "../../../assets/DataPersonalOne.svg";
+import { ReactComponent as DataPersonalThree } from "../../../assets/DataPersonalThree.svg";
+import { ReactComponent as DataPersonalTwo } from "../../../assets/DataPersonaltwo.svg";
+import { ReactComponent as GrayDotsAppIcon } from "../../../assets/GrayDotsAppIcon.svg";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as SettingGrayIcon } from "../../../assets/SettingGrayIcon.svg";
+import { ReactComponent as SettingGreenIcon } from "../../../assets/SettingGreenIcon.svg";
+import { ReactComponent as ShortCutIcon } from "../../../assets/ShortcutsIcon.svg";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const YourAccount = ({ setSelectedCategory, setSelectedSubCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

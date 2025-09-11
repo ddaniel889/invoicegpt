@@ -1,27 +1,25 @@
-import React, { useState, useRef, useEffect } from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import styles from "./NewTable.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
-import { useTranslation } from "react-i18next";
-import EditableInput from "../AccountSettings/EditableInput/EditableInput";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { useDispatch } from "react-redux";
-
-import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
-import { ReactComponent as IconDocs } from "../HomeExplorer/assets/icon-doc.svg";
-import { setShowModal } from "../../../../slices/userSlices";
-import NewTag from "../NewTag/NewTag";
+import { useTranslation } from "react-i18next";
+import React, { useState, useRef, useEffect } from "react";
+import styles from "./NewTable.module.css";
 import { ReactComponent as GrayTagIcon } from "../../assets/tagNewIcon.svg";
-import { ReactComponent as TwoPeopleGreen } from "../../assets/TwoPeopleGreen.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocs } from "../HomeExplorer/assets/icon-doc.svg";
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import Columns from "./Columns";
+import { ReactComponent as TwoPeopleGreen } from "../../assets/TwoPeopleGreen.svg";
 import AccessPermit from "./AccessPermit";
+import Button from "../Button/Button";
+import Columns from "./Columns";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import EditableInput from "../AccountSettings/EditableInput/EditableInput";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import NewTag from "../NewTag/NewTag";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import { createTable, getTableDataFiltered, getTables, getTablesWithCounts } from "../../../../actions/user";
-
+import { setShowModal } from "../../../../slices/userSlices";
 
 const NewTable = () => {
   const { t } = useTranslation("navbarAdmin");

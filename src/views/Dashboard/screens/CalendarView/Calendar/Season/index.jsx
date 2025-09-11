@@ -1,16 +1,9 @@
-
 import React, { useState } from 'react'
-
 import styles from './index.module.css'
-
-
+import Home from './home'
+import Item from './item'
 import Promo from './promo'
 import Season from './season'
-import Item from './item'
-import Home from './home'
-
-
-
 
 const SeasonPass = () => {
     const [showSeason, setShowSeason] = useState('season')

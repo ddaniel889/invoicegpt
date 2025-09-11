@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
 import { Send, Bot, User, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import React, { useState, useRef, useEffect } from 'react';
 import styles from './Chat.module.css';
 
 const Chat = ({ selectedNode, updateNodeData, deleteNode, nodes = [], edges = [] }) => {

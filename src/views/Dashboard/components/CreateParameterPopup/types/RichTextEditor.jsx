@@ -1,13 +1,11 @@
-import React from "react";
 import { useTranslation } from "react-i18next";
+import React from "react";
 import styles from "../CreateParameterPopup.module.css";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-
-import MiniWordDocs from "../../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
-
-
 import Button from "../../Button/Button";
 import EditableField from "../components/EditableField";
+import MiniWordDocs from "../../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
+
 const RichTextEditor = ({
   parameterData,
   handleChange,

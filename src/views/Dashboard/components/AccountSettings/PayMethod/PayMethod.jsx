@@ -1,21 +1,19 @@
-import { useDispatch } from "react-redux";
-import React, { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import styles from "./PayMethod.module.css";
 import { FaChevronDown } from "react-icons/fa";
-import visa from "../../../assets/visaPayment.png";
-import mastercard from "../../../assets/mastercardPayment.png";
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./PayMethod.module.css";
 import americanexpress from "../../../assets/americanExpressPayment.png";
-import paypal from "../../../assets/paypalPayment.png";
-import gpay from "../../../assets/gPayment.png";
-import metamask from "../../../assets/metamaskPayment.png";
 import coinbase from "../../../assets/coinbasePayment.png";
 import creditCard from "../../../assets/creditCardIcon.png";
+import gpay from "../../../assets/gPayment.png";
+import mastercard from "../../../assets/mastercardPayment.png";
+import metamask from "../../../assets/metamaskPayment.png";
+import paypal from "../../../assets/paypalPayment.png";
+import visa from "../../../assets/visaPayment.png";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-
 import HelpPopup from "../../../../../components/HelpPopup/HelpPopup";
-
 
 const defaultPaymentMethods = [
   {

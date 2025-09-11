@@ -1,55 +1,32 @@
-import React, { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+import React, { useEffect, useState } from 'react'
 import styles from './WorkflowComponent.module.css';
-
-
-// import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-// import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
-// import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
-import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
-import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
 import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
-import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
-import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-// import { ReactComponent as IconMagic } from "../../../../assets/icon-magic.svg";
-// import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
-// import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
-// import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
-// import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
-// import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
-// import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.svg";
-// import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
-// import { ReactComponent as OneDrive } from "../../../../assets/oneDriveCircle.svg";
-import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
-import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
-import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
 import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
-import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
+import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
+import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
+import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
+import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
 import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
-
-
-// import CustomAutomationsWrapper from '../../../CustomAutomationsWrapper/CustomAutomationsWrapper';
-// import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
-// import SelectInfoToProcessWorkflow from '../SelectInfoToProcessWorkflow/SelectInfoToProcessWorkflow';
+import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
+import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
+import ChatAutomate from '../AutomateCreateIn/ChatAutomate/ChatAutomate';
 import ConfigDataKey from '../SectionsAutomate/selectInfoToProcces/ConfigDataKey';
 import CustomAgent from '../SectionsAutomate/CustomAgent/CustomAgent'
-// import FileInputNotification from '../FileInput/Notification'
-import SaveProcessDocument from '../../../SaveProcessDocument/SaveProcessDocument';
-import HeaderFormsComponent from '../../../HeadersFormsComponent/HeaderFormsComponent';
-import ChatAutomate from '../AutomateCreateIn/ChatAutomate/ChatAutomate';
-// import DataToSync from '../DataToSync/DataToSync';
 import CustomNotify from '../SectionsAutomate/CustomNotify/CustomNotify';
-
-import { usePermissions } from '../../../../../../utils/usePermissions';
-
+import HeaderFormsComponent from '../../../HeadersFormsComponent/HeaderFormsComponent';
+import SaveProcessDocument from '../../../SaveProcessDocument/SaveProcessDocument';
 import { createAutomation, updateAutomation } from '../../../../../../actions/automate';
+import { usePermissions } from '../../../../../../utils/usePermissions';
 
 const WorkflowComponent = ({
   type,

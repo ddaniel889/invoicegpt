@@ -1,20 +1,20 @@
+import { useDispatch } from "react-redux";
 import { useState, useRef, useEffect } from "react";
-import { ReactComponent as Negrita } from "../../../../../assets/Negrita.svg";
-import { ReactComponent as Cursive } from "../../../../../assets/Cursive.svg";
-import { ReactComponent as Subrayado } from "../../../../../assets/Subrayado.svg";
-import { ReactComponent as MiddleLine } from "../../../../../assets/MiddleLine.svg";
-import { ReactComponent as LeftSentence } from "../../../../../assets/LeftSentence.svg";
-import { ReactComponent as CenterSentence } from "../../../../../assets/CenterSentence.svg";
-import { ReactComponent as RightSentence } from "../../../../../assets/RightSentence.svg";
-import { ReactComponent as ViñetaNumerica } from "../../../../../assets/ViñetaNumerica.svg";
-import { ReactComponent as ViñetaSimple } from "../../../../../assets/ViñetaSimple.svg";
-import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
-import { ReactComponent as EmojiSimbol } from "../../../../../assets/EmojiSimbol.svg";
-import { ReactComponent as StarMagic } from "../../../../../assets/StarMagic.svg";
+import styles from "./MiniWordDocs.module.css";
 import { ReactComponent as A } from "../../../../../assets/A.svg";
 import { ReactComponent as ArrowDownGray } from "../../../../../assets/arrowDownGray.svg";
-import styles from "./MiniWordDocs.module.css";
-import { useDispatch } from "react-redux";
+import { ReactComponent as CenterSentence } from "../../../../../assets/CenterSentence.svg";
+import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
+import { ReactComponent as Cursive } from "../../../../../assets/Cursive.svg";
+import { ReactComponent as EmojiSimbol } from "../../../../../assets/EmojiSimbol.svg";
+import { ReactComponent as LeftSentence } from "../../../../../assets/LeftSentence.svg";
+import { ReactComponent as MiddleLine } from "../../../../../assets/MiddleLine.svg";
+import { ReactComponent as Negrita } from "../../../../../assets/Negrita.svg";
+import { ReactComponent as RightSentence } from "../../../../../assets/RightSentence.svg";
+import { ReactComponent as StarMagic } from "../../../../../assets/StarMagic.svg";
+import { ReactComponent as Subrayado } from "../../../../../assets/Subrayado.svg";
+import { ReactComponent as ViñetaNumerica } from "../../../../../assets/ViñetaNumerica.svg";
+import { ReactComponent as ViñetaSimple } from "../../../../../assets/ViñetaSimple.svg";
 import { sendEmailNotify, imageToHtml } from "../../../../../../../actions/automate";
 
 function MiniWordDocs({

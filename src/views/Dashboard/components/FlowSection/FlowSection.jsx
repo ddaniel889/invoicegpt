@@ -1,11 +1,11 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./FlowSection.module.css";
 import { ReactComponent as IntegrationIcon } from "../../assets/IntegrationIcon.svg";
+import { ReactComponent as InteractionIcon } from "../../assets/InteractionIcon.svg";
 import { ReactComponent as RecognitionIcon } from "../../assets/RecognitionIcon.svg";
 import { ReactComponent as StructuringIcon } from "../../assets/StructuringIcon.svg";
-import { ReactComponent as InteractionIcon } from "../../assets/InteractionIcon.svg";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
-import { useTranslation } from "react-i18next";
 
 const FlowSection = ({primaryColor}) => {
   const { t } = useTranslation("Landing"); 

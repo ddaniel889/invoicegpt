@@ -1,25 +1,23 @@
-import React, { useEffect, useState, useRef } from "react";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { getAgents, getRecommendedAgents } from "../../../../../actions/agents";
-import { getImagesAgents } from "../../../../../actions/chat";
-import { formatAgoDate } from "../../../../../utils/agoDateUtil";
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from "uuid";
+import React, { useEffect, useState, useRef } from "react";
+import styles from "./SelectAgentModal.module.css";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
+import KIcon from "../../../assets/KIcon.svg";
 import Button from "../../../components/Button/Button";
+import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import HeaderCard from "../../../components/HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate";
-import styles from "./SelectAgentModal.module.css";
 import PaginationTables from "../../../components/PaginationTables/PaginationTables";
 import SearchIconWithIcon from "../../../components/SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import { setSelectedAgent } from "../../../../../slices/chatSlices";
-import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import { getAgents, getRecommendedAgents } from "../../../../../actions/agents";
+import { getImagesAgents } from "../../../../../actions/chat";
 import { setGlobalSearch } from "../../../../../slices/userSlices";
-
-import KIcon from "../../../assets/KIcon.svg";
-
-import { v4 as uuidv4 } from "uuid";
+import { setSelectedAgent } from "../../../../../slices/chatSlices";
+import { formatAgoDate } from "../../../../../utils/agoDateUtil";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 
 const SelectAgentModal = ({
   close,

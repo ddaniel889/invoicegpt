@@ -1,9 +1,10 @@
+import { useDispatch, useSelector } from "react-redux";
 import React, { useEffect, useRef, useState } from "react";
+import styles from "./Security.module.css";
 import Advertency from "../../../Automate/Components/Advertency/Advertency";
 import Button from "../../../Button/Button";
-import styles from "./Security.module.css";
-import { useDispatch, useSelector } from "react-redux";
 import {
+
   sendOTP,
   sendRecoveryCode,
   updateAccountPassword,

@@ -1,13 +1,13 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "../CreateParameterPopup.module.css";
-import LabelParameters from "../LabelParameters";
-import Button from "../../Button/Button";
-
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
-import { useTranslation } from "react-i18next";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import LabelParameters from "../LabelParameters";
 import {
+
   DndContext,
   closestCenter,
   PointerSensor,

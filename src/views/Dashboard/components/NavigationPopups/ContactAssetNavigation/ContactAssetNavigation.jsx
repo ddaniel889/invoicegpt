@@ -1,7 +1,10 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./ContactAssetNavigation.module.css";
-import Button from "../../Button/Button";
 import {
+
   DndContext,
   closestCenter,
   useSensor,
@@ -14,33 +17,17 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from '@dnd-kit/utilities';
-import { useTranslation } from "react-i18next";
-import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import { clearDoc } from "@src/slices/docsSlices";
+
 import lIcon from "../../../assets/lIcon.svg";
-import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
-import { ReactComponent as Phone } from "../../../assets/phoneIcon.svg";
 import { ReactComponent as GreenMailIcon } from "../../../assets/greenMailIcon.svg";
 import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg";
 import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
-import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
 import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
-import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
-import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
-import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import { ReactComponent as AddAssetIcon } from "../../../assets/addAssetIcon.svg";
-import k from "../../../assets/k.svg";
-import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import { ReactComponent as CharacterParamIcon } from "../../../assets/CharacterParamIcon.svg";
-import { ReactComponent as TextBoxParamIcon } from "../../../assets/TextBoxParamIcon.svg";
-import { ReactComponent as UnitMeasureParamIcon } from "../../../assets/UnitMeasureParamIcon.svg";
-import { ReactComponent as DateParamIcon } from "../../../assets/DateParamIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
@@ -48,7 +35,6 @@ import { ReactComponent as NumberIcon } from "../../../assets/NumberIcon.svg";
 import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
 import { ReactComponent as AmountIcon } from "../../../assets/AmountIcon.svg";
 import { ReactComponent as CheckCircleFeatures } from "../../../assets/checkCircleFeatures.svg";
-import { ReactComponent as DiscountIcon } from "../../../assets/DiscountIcon.svg";
 import { ReactComponent as PercentageIcon } from "../../../assets/PercentageIcon.svg";
 import { ReactComponent as DateIcon } from "../../../assets/DateIcon.svg";
 import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
@@ -69,24 +55,24 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
-import { ReactComponent as PencilEditIcon } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as NewTagsIcon } from '../../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
+
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
-import { useLocation, useNavigate } from "react-router-dom";
-
-import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
+import Button from "../../Button/Button";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import { deleteRowTable } from "../../../../../actions/user";
 import LocationTooltip from "../../../../../components/type/LocationTooltip";
 import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
 import WebTooltip from "../../../../../components/type/WebTooltip";
 import EmailTooltip from "../../../../../components/type/EmailTooltip";
 
+import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
+import { clearDoc } from "@src/slices/docsSlices";
 
 const ContactAssetNavigation = ({
   type,

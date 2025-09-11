@@ -1,8 +1,6 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import fileStyles from './FileTooltip.module.css';
-
-
+import BaseTooltip from './BaseTooltip';
 
 const FileItem = ({ extension, type, selected = false }) => {
   const renderIcon = () => {

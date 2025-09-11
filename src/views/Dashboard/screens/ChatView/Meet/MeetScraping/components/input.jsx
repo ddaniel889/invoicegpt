@@ -1,5 +1,5 @@
-import React, { useState, forwardRef } from 'react';
 import PropTypes from 'prop-types';
+import React, { useState, forwardRef } from 'react';
 import styles from './input.module.css';
 
 const DynamicInput = forwardRef(({

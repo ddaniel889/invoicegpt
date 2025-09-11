@@ -1,21 +1,20 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./ResponsesGrab.module.css";
-import { useSortable } from "@dnd-kit/sortable";
+import { ReactComponent as AddGreen } from "../../../../assets/addPlus.svg";
+import { ReactComponent as ArrowDown } from "../../../../assets/arrowDownBold.svg";
+import { ReactComponent as BlackDeleteButton } from "../../../../assets/BlackDeleteButton.svg";
+import { ReactComponent as GrabIcon } from "../../../../assets/grabIcon.svg";
+import { ReactComponent as GrayClock } from "../../../../assets/GrayClock.svg";
+import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
+import Actions from "./Actions";
+import Button from "../../../Button/Button";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
+import { CSS } from "@dnd-kit/utilities";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ReactComponent as GrabIcon } from "../../../../assets/grabIcon.svg";
-import { ReactComponent as AddGreen } from "../../../../assets/addPlus.svg";
-import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
-import { ReactComponent as BlackDeleteButton } from "../../../../assets/BlackDeleteButton.svg";
-import { ReactComponent as ArrowDown } from "../../../../assets/arrowDownBold.svg";
-import { ReactComponent as GrayClock } from "../../../../assets/GrayClock.svg";
-import { CSS } from "@dnd-kit/utilities";
-
-import { useTranslation } from "react-i18next";
-import Button from "../../../Button/Button";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-import Actions from "./Actions";
+import { useSortable } from "@dnd-kit/sortable";
 
 const generateId = () => `id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
