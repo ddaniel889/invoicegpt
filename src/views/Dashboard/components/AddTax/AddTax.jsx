@@ -14,7 +14,9 @@ const AddTax = ({
   isAnimating,
   setTaxQuantity,
   setEditingTax,
-  fatherSelectedTax
+  fatherSelectedTax,
+  customStyleBg,
+  customAddTaxContainer
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -87,7 +89,7 @@ const AddTax = ({
 
   return (
     <div className={styles.overlay}>
-      <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
+      <div className={styles.bg} style={customStyleBg} onClick={() => handleCloseNewClient()}></div>
       {showDiscardChange && (
         <DiscardChange
           actionSave={() => handleCloseNewClient()}
@@ -99,6 +101,7 @@ const AddTax = ({
       )}
       <div
         className={`${styles.addTaxContainer}  ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        style={customAddTaxContainer}
       >
         <HeaderCard title={t('selectTax')} setState={setShowTaxModal}>
           <Button type="white" action={() => handleCloseNewClient()}>
