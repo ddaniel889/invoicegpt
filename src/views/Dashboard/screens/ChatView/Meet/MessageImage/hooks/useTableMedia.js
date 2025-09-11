@@ -1,6 +1,9 @@
 import useTables from "../../../../../../../hooks/useTables";
 import useTableCreator from './useTableCreator';
 
+
+
+
 const useTableMedia = ({ id }) => {
   // Hook original para interactuar con tablas existentes (leer, insertar datos)
   const { createData, tables } = useTables({ id });
@@ -25,7 +28,8 @@ const useTableMedia = ({ id }) => {
           { key: "fecha", label: "Fecha" },
           { key: "costo", label: "Costo" }
         ],
-        type: "media"
+        type: "media",
+        color: "#160ea5"
       });
     }
   };
@@ -36,14 +40,49 @@ const useTableMedia = ({ id }) => {
   const insertMediaRow = async ({ imageId, prompt, model, fecha, costo }) => {
     // Primero nos aseguramos de que la tabla esté lista
     await ensureMediaTable();
+
+    const tableId = tableName;
+    const headers = [
+      { key: "imageId", label: "Image ID" },
+      { key: "prompt", label: "Prompt" },
+      { key: "model", label: "Modelo" },
+      { key: "fecha", label: "Fecha" },
+      { key: "costo", label: "Costo" }
+    ];
+
+    const data = { imageId, prompt, model, fecha, costo };
+
+    const type = "media";
+
+    console.log("tableId", tableId);
+    console.log("headers", headers);
+    console.log("data", data);
+    console.log("type", type);
+
+    await createData(
+      tableId,
+      headers,
+      data,
+      type
+    );
+
+
+  //   const tableId = tableName;
+  //   const headers = [
+  //     { key: "imageId", label: "Image ID" },
+  //     { key: "prompt", label: "Prompt" },
+  //     { key: "model", label: "Modelo" },
+  //     { key: "fecha", label: "Fecha" },
+  //     { key: "costo", label: "Costo" }
+  //   ];
+  //   const data = [
+  //     { imageId, prompt, model, fecha, costo }
+  //   ];
     
-    // Luego insertamos los datos
-    createData({
-      tableId: tableName, // El back-end puede buscar la tabla por nombre
-      tableType: "media",
-      data: { imageId, prompt, model, fecha, costo }
-    });
+  //   // Luego insertamos los datos
+  //   createData(tableId, headers, data, "media");
   };
+
 
   return {
     tableName,
