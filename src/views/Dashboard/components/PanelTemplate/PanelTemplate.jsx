@@ -1,13 +1,13 @@
-import styles from "./PanelTemplate.module.css";
-import FileExplorer from "../../components/FileExplorer/FileExplorer.jsx";
-import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { useEffect } from "react";
-import HomeExplorer from "../HomeExplorer/HomeExplorer.jsx";
+import styles from "./PanelTemplate.module.css";
 import ChatExplorer from "../ChatExplorer/ChatExplorer.jsx";
+import FileExplorer from "../../components/FileExplorer/FileExplorer.jsx";
+import HomeExplorer from "../HomeExplorer/HomeExplorer.jsx";
+import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
 
 const PanelTemplate = ({
   isOpenChat,

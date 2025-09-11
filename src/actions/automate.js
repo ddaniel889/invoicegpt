@@ -1,8 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-
-
 export const promptAutomate = createAsyncThunk(
   "automate/promptAutomate",
   async ({ prompt }, { rejectWithValue }) => {

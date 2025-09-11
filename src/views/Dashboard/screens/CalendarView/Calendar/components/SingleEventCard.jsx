@@ -1,10 +1,10 @@
+import { useDispatch, useSelector } from 'react-redux'
 import React, { useContext, useMemo } from 'react'
 import styles from './SingleEventCard.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import { useDispatch, useSelector } from 'react-redux'
-import { setModal } from '@src/slices/calendarSlices'
-import EventCreationPopUp from './EventCreationPopUp'
 import DraggableEvent from './DraggableEvent'
+import EventCreationPopUp from './EventCreationPopUp'
+import { setModal } from '@src/slices/calendarSlices'
 
 const SingleEventCard = ({ date, events, last, onEventDropOutside }) => {
 	const dispatch = useDispatch()

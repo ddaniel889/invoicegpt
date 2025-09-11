@@ -1,7 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-
 export const getAllAssets = createAsyncThunk(
     "assets/getAllAssets",
     async ({ search = "", limit = 20, skip = 0,sortAlpha, statusFilter, sortQuantity,sortDate,dateOrder }, { rejectWithValue }) => {

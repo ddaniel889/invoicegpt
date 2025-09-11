@@ -1,13 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./CreateNotePopup.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import Toolbar from "../Toolbar/Toolbar";
 import CircleTagsComponent from "../CircleTagsComponent/CircleTagsComponent";
-
+import HeaderCard from "../HeaderCard/HeaderCard";
 import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
+import Toolbar from "../Toolbar/Toolbar";
 
-import { useTranslation } from "react-i18next";
 const CreateNotePopup = ({
   hasNote,
   setHasNote,

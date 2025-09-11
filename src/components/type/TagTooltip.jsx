@@ -1,7 +1,6 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import tagStyles from './TagTooltip.module.css';
-
+import BaseTooltip from './BaseTooltip';
 
 const Tag = ({ text, variant }) => {
   return (

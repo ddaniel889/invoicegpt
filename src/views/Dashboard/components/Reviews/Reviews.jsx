@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./Reviews.module.css";
-import Carousel from "../Carousel/Carousel";
-import FAQ from "../Faqs/Faqs";
 import diagonalArrow from "../../assets/diagonalArrow.svg";
-import { useTranslation } from "react-i18next";
+import Carousel from "../Carousel/Carousel";
+import CircleProgressBar from "../CircleProgressBar/CircleProgressBar";
+import FAQ from "../Faqs/Faqs";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import TagsLanding from "../TagsLanding/TagsLanding";
-import CircleProgressBar from "../CircleProgressBar/CircleProgressBar";
 
 const Reviews = ({primaryColor}) => {
   const { t } = useTranslation("Landing");

@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
-import CustomAutomationsWrapper from '../../../CustomAutomationsWrapper/CustomAutomationsWrapper'
-import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
-import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
-import styles from './SelectInfoToProcessWorkflow.module.css';
 import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react'
+import styles from './SelectInfoToProcessWorkflow.module.css';
+import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
+import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
+import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
+import CustomAutomationsWrapper from '../../../CustomAutomationsWrapper/CustomAutomationsWrapper'
 import FilterInfoDateKey from '../FilterInfoDateKey/FilterInfoDateKey';
 
 const SelectInfoToProcessWorkflow = ({

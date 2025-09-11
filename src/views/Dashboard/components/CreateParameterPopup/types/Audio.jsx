@@ -1,9 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useRef } from "react";
-import Button from "../../Button/Button";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
-import { useTranslation } from "react-i18next";
+import Button from "../../Button/Button";
 import {
+
   FaUpload,
   FaLink,
   FaTrash,

@@ -26,8 +26,6 @@ import WaitTime from './WaitTime';
 import WebHook from './WebHook';
 import Zoom from './Zoom';
 
-
-
 const Meet = ({
     type = 'checklist',
     message,

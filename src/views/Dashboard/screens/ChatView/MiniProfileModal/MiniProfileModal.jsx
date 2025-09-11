@@ -1,9 +1,9 @@
+import { useDispatch } from 'react-redux';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import React from 'react';
 import styles from './MiniProfileModal.module.css';
 import { setAsset,setFatherNewAsset, setIdFatherNewAsset } from '../../../../../slices/assetsSlices';
 import { setContact, setFatherIdNewContact, setFatherNewContact } from '../../../../../slices/contactsSlices';
-import { useDispatch } from 'react-redux';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 const MiniProfileModal = ({ name, email, imageUrl, index,showMiniProfileModal,item}) => {
 

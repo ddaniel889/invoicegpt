@@ -1,23 +1,19 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-
-import { useSelector, useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
-
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { GoTriangleDown } from 'react-icons/go'
-import { MdCheckBoxOutlineBlank, MdCheckBox } from 'react-icons/md'
 import { IoMdAdd, IoMdCalendar } from 'react-icons/io'
-
+import { MdCheckBoxOutlineBlank, MdCheckBox } from 'react-icons/md'
+import { useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './event.module.css'
-
-import MenuWorkspace from './MenuWorkspace.jsx'
-
-import { daysOfWeek } from './utils.jsx'
 import { CalendarContext } from '../CalendarContext.jsx'
-import EventCreationPopUp from './components/EventCreationPopUp.jsx'
+import { daysOfWeek } from './utils.jsx'
 import CalendarUsersPopUp from './components/CalendarUsersPopUp.jsx'
 import CreateCalendarPopUp from './components/CreateCalendarPopUp.jsx'
+import EventCreationPopUp from './components/EventCreationPopUp.jsx'
+import MenuWorkspace from './MenuWorkspace.jsx'
 import {
+
 	setModal,
 
 	setSecondaryCalendars,

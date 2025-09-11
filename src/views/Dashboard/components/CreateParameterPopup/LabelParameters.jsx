@@ -1,6 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import styles from './CreateParameterPopup.module.css';
-import { useTranslation } from 'react-i18next';
 import { ReactComponent as PencilEdit } from '../../assets/pencilEdit.svg';
 
 const LabelParameters = ({

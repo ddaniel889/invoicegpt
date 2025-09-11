@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
-import { useTranslation } from "react-i18next";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from "@dnd-kit/sortable";
 
 const CategorySortableItem = ({
   item,

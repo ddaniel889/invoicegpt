@@ -1,39 +1,34 @@
-import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import i18n from "../../../../i18";
-
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import styles from "./GeneralSettings.module.css";
-
-import { ReactComponent as GeneralIcon } from "../../assets/GeneralSettingIcon.svg";
 import { ReactComponent as AccountSettingIcon } from "../../assets/AccountSettingIcon.svg";
-import { ReactComponent as TeamSettingIcon } from "../../assets/TeamSettingIcon.svg";
-import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
-import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
-import { ReactComponent as TeamIcon } from "../../assets/TeamIcon.svg";
-import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
-import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
-import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
+import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
+import { ReactComponent as GeneralIcon } from "../../assets/GeneralSettingIcon.svg";
 import { ReactComponent as NotificationIcon } from "../../assets/notificationIcon.svg";
-
-import HeaderCard from "../HeaderCard/HeaderCard";
-import General from "./components/General";
-import Team from "./components/Team/Team";
+import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
+import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
+import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
+import { ReactComponent as TeamIcon } from "../../assets/TeamIcon.svg";
+import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
 import AccountSettings from "../AccountSettings/AccountSettings";
-import DataControls from "./components/DataControls/DataControls";
+import Button from "../Button/Button";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
+import DataControls from "./components/DataControls/DataControls";
+import Device from "./components/Device/Device.jsx";
+import General from "./components/General";
+import GetPlus from "./components/GetPlus/GetPlus";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import Security from "./components/Security/Security";
 import Speech from "./components/Speech/Speech"
-import Button from "../Button/Button";
-import GetPlus from "./components/GetPlus/GetPlus";
+import Team from "./components/Team/Team";
 import Workspace from "./components/Workspace/Workspace";
-import Device from "./components/Device/Device.jsx";
 import WorkspaceSection from "../NewWorkspace/WorkspaceSection/WorkspaceSection.jsx";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-
 import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
+import i18n from "../../../../i18";
 
 import { 
   createWorkspacesAction, 

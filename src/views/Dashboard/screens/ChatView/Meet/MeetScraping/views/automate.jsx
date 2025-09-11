@@ -1,16 +1,15 @@
-import styles from './index.module.css'
-import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 import { useSelector } from 'react-redux';
-import CardAutomate from '../../../../../components/Automate/Components/CardAutomate/CardAutomate';
 import React, { useState } from 'react';
-import AutomateDataComponent from '../../../../../components/Automate/utils/automatesJson';
-import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
+import styles from './index.module.css'
 import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
+import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
+import { ReactComponent as IconSearch } from './assets/icon-search.svg'
+import { ReactComponent as TableIconAdd } from "../../../../../assets/tableIconAddDefault.svg";
 import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../../../../assets/tableIconDefault.svg";
-import { ReactComponent as TableIconAdd } from "../../../../../assets/tableIconAddDefault.svg";
-
+import CardAutomate from '../../../../../components/Automate/Components/CardAutomate/CardAutomate';
+import AutomateDataComponent from '../../../../../components/Automate/utils/automatesJson';
 
 const AutomateView = () => {
   const { userAutomations } = useSelector((state) => state.automate);

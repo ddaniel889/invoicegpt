@@ -1,14 +1,13 @@
-import React, { useRef, useState } from "react";
-import LabelParameters from "../LabelParameters";
-import ContactsPopup from "../../ContactsPopup/ContactsPopup";
-import { useTranslation } from "react-i18next";
-import styles from "../CreateParameterPopup.module.css";
-import imageEmpty from '../../../assets/ImageEmpty.svg'
-import {ReactComponent as SearchGray} from '../../../assets/searchGray.svg'
 import { FaChevronDown } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import React, { useRef, useState } from "react";
+import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import {ReactComponent as SearchGray} from '../../../assets/searchGray.svg'
+import imageEmpty from '../../../assets/ImageEmpty.svg'
+import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-
+import LabelParameters from "../LabelParameters";
 
 const Asset = ({
     parameterData,

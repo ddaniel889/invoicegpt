@@ -1,9 +1,7 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import assetStyles from './AssetTooltip.module.css';
-
-
+import styles from './Tooltip.module.css';
+import BaseTooltip from './BaseTooltip';
 
 const AssetItem = ({ name, description, price, highlighted = false }) => {
   return (

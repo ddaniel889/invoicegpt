@@ -1,11 +1,11 @@
-import React from 'react'
 import { useTranslation } from 'react-i18next'
+import React from 'react'
 import styles from '../CreateParameterPopup.module.css'
-import CustomDropdown from '../../CustomDropdown/CustomDropdown'
+import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import Button from '../../Button/Button'
+import CustomDropdown from '../../CustomDropdown/CustomDropdown'
 import DeleteButton from '../../DeleteButton/DeleteButton'
-import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
 
 const Currency = ({ parameterData, handleChange }) => {
 

@@ -1,11 +1,11 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import LabelParameters from "../LabelParameters";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import { useTranslation } from "react-i18next";
-import EditableField from "../components/EditableField";
 import Button from "../../Button/Button";
 import DynamicTable from "../../DynamicTable/DynamicTable";
+import EditableField from "../components/EditableField";
+import LabelParameters from "../LabelParameters";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 
 const Email = ({

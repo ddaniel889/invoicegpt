@@ -1,9 +1,6 @@
-import React, { useState, useEffect } from 'react'
-
-import styles from './KanbanGPT.module.css'
-
 import { useSelector, useDispatch } from 'react-redux'
-
+import React, { useState, useEffect } from 'react'
+import styles from './KanbanGPT.module.css'
 import { initial } from './initial'
 
 import {

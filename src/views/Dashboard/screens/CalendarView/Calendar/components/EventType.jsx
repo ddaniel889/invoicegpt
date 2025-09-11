@@ -1,12 +1,12 @@
+import { IoClose } from 'react-icons/io5'
+import { MdOutlinePeopleAlt } from 'react-icons/md'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './EventTypes.module.css'
-import { MdOutlinePeopleAlt } from 'react-icons/md'
-import { CalendarContext } from '../../CalendarContext'
-import CalendarUsersPopUp from './CalendarUsersPopUp'
-import { IoClose } from 'react-icons/io5'
-import CustomDescriptionInput from './CustomDescriptionInput'
-import AdditionalCalendarInfoBlock from './AdditionalCalendarInfoBlock'
 import { ReactComponent as IconFacturaGPT } from "../../../../assets/FacturaLogoIconGreen.svg";
+import { CalendarContext } from '../../CalendarContext'
+import AdditionalCalendarInfoBlock from './AdditionalCalendarInfoBlock'
+import CalendarUsersPopUp from './CalendarUsersPopUp'
+import CustomDescriptionInput from './CustomDescriptionInput'
 import DateHourInfo from './DateHourInfo'
 
 const EventType = ({

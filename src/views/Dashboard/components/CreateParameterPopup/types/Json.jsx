@@ -1,9 +1,9 @@
-import React from 'react'
-import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
-import CodeEditor from '../../CodeEditor/CodeEditor'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import React from 'react'
+import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import Button from '../../Button/Button'
+import CodeEditor from '../../CodeEditor/CodeEditor'
 
 const Json = ({parameterData, handleChange}) => {
     const [t] = useTranslation("Contacts");

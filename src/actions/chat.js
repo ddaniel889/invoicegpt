@@ -1,6 +1,6 @@
+import { logout } from "./user.js";
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { logout } from "./user.js";
 
 export const fetchByMenu = createAsyncThunk(
   "chat/fetchByMenu",

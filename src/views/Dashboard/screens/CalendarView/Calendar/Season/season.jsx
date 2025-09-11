@@ -1,5 +1,4 @@
 import React, { useState }  from 'react'
-
 import styles from './season.module.css'
 
 const Season = ({setShowSeason}) => {

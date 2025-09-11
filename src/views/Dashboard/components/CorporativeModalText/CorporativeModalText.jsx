@@ -1,11 +1,11 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect } from "react";
 import styles from "./CorporativeModalText.module.css";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
-import { useTranslation } from "react-i18next";
-import facturaGPT from "../../assets/FacturaGPTBlack.svg";
 import circleLock from "../../assets/circleLock.svg"
+import facturaGPT from "../../assets/FacturaGPTBlack.svg";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 
 const CorporativeModalText = ({ title, message, setState, action, setAction, father }) => {
   const { t } = useTranslation("navbarAdmin");

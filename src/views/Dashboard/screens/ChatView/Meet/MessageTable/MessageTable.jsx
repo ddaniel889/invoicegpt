@@ -1,9 +1,7 @@
+import { useRef, useEffect, useState } from 'react';
 import React from 'react';
 import styles from './MessageTable.module.css';
-import { useRef, useEffect, useState } from 'react';
-
 import DynamicTable from '../../../../components/DynamicTable/DynamicTable';
-
 import TableSkeleton from '../../../../components/TablesComponents/TypedTable/TableSkeleton2';
 
 const MessageTable = ({ message }) => {

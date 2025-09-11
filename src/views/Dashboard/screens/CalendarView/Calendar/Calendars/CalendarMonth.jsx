@@ -1,10 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 import styles from '../index.module.css'
-import { daysOfWeek, formatDate } from '../utils'
 import { CalendarContext } from '../../CalendarContext'
 import DroppableCell from './DroppableCell'
+import { daysOfWeek, formatDate } from '../utils'
 
 const CalendarMonth = ({ fromPreview, previewSettings }) => {
 	const dispatch = useDispatch()

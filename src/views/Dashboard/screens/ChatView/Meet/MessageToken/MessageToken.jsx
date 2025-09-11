@@ -1,10 +1,7 @@
 import React from 'react';
 import styles from './MessageToken.module.css';
-import svgPaths from './imports/svg-le9x65twvt.ts';
-
-
-
 import { ReactComponent as IconAnthropic } from './assets/icon-anthropic.svg';
+import { ReactComponent as IconCircle } from './assets/icon-circle.svg';
 import { ReactComponent as IconClaude } from './assets/icon-claude.svg';
 import { ReactComponent as IconClose } from './assets/icon-close.svg';
 import { ReactComponent as IconCohere } from './assets/icon-cohere.svg';
@@ -15,18 +12,7 @@ import { ReactComponent as IconLock } from './assets/icon-lock.svg';
 import { ReactComponent as IconOpenAI } from './assets/icon-openai.svg';
 import { ReactComponent as IconPerplexity } from './assets/icon-perplexity.svg';
 import { ReactComponent as IconSuccess } from './assets/icon-success.svg';
-import { ReactComponent as IconCircle } from './assets/icon-circle.svg';
-
-
-
-
-
-
-
-
-
-
-
+import svgPaths from './imports/svg-le9x65twvt.ts';
 
 const ModelBadge = ({ text, width }) => (
   <div

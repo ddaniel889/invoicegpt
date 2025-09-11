@@ -1,6 +1,6 @@
-import styles from "./ErrorPage.module.css";
 import { FiAlertCircle } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import styles from "./ErrorPage.module.css";
 
 const ErrorPage = () => {
   const navigate = useNavigate();

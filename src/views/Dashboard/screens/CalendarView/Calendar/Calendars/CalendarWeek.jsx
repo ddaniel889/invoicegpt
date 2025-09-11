@@ -1,12 +1,12 @@
+import { useDispatch, useSelector } from 'react-redux'
+import { useDrag, useDrop } from 'react-dnd'
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './CalendarWeek.module.css'
-import { useDispatch, useSelector } from 'react-redux'
 import { CalendarContext } from '../../CalendarContext'
-import { getCurrentDay, generateWeekDays, generateDayHours } from '../utils'
-import { setModal } from '@src/slices/calendarSlices'
 import EventEditPopup from '../components/EventEditPopup'
+import { setModal } from '@src/slices/calendarSlices'
 import { updateEvent } from '@src/actions/calendar'
-import { useDrag, useDrop } from 'react-dnd'
+import { getCurrentDay, generateWeekDays, generateDayHours } from '../utils'
 
 const ITEM_TYPE = 'event'
 

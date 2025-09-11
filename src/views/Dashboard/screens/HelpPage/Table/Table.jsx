@@ -1,17 +1,15 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-
 import styles from "../HelpCenter.module.css";
+import { ReactComponent as AddTag } from "../../../assets/AddTagIcon.svg";
 import { ReactComponent as GreenDotsAppIcon } from "../../../assets/GreenDotsAppIcon.svg";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import { ReactComponent as Lockicon } from "../../../assets/LockIconHelp.svg";
 import { ReactComponent as LockiconOpen } from "../../../assets/LockOpenIcon.svg";
 import { ReactComponent as MenuNavigationIcon } from "../../../assets/MenuNavigationIcon.svg";
-import { ReactComponent as AddTag } from "../../../assets/AddTagIcon.svg";
-
-import { useTranslation } from "react-i18next";
 import ParameterNavigation from "../../../components/NavigationPopups/ParameterNavigation/ParameterNavigation";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const Table = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

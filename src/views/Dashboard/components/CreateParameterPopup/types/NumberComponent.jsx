@@ -1,11 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import styles from '../CreateParameterPopup.module.css'
-import { useTranslation } from 'react-i18next';
 import { ReactComponent as PencilEdit } from '../../../assets/pencilEdit.svg'
-import LabelParameters from '../LabelParameters';
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
-import EditableField from '../components/EditableField';
 import Button from '../../Button/Button';
+import EditableField from '../components/EditableField';
+import LabelParameters from '../LabelParameters';
 
 const NumberComponent = ({ parameterData, handleChange, editingInput, setEditingInput }) => {
   const [t] = useTranslation("Contacts");

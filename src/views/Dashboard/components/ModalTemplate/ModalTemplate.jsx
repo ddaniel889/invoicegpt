@@ -1,22 +1,22 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./ModalTemplate.module.css";
-import Button from "../Button/Button";
-import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
-import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/contactsSlices";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./ModalTemplate.module.css";
+import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
-import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
-import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
 import { ReactComponent as OpenEyeNewBill } from "../../assets/openEyeNewBill.svg";
 import { ReactComponent as PadlockIcon } from "../../assets/padlockIcon.svg";
+import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
+import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
+import Button from "../Button/Button";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
-import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 import { deleteContacts } from "@src/actions/contacts";
 import { deleteRowTable, getTableData } from "../../../../actions/user";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/contactsSlices";
 
 const ModalTemplate = ({
   children,

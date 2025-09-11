@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./EditableInput.module.css";
-import { useTranslation } from "react-i18next";
 
 const EditableInput = ({
   label,

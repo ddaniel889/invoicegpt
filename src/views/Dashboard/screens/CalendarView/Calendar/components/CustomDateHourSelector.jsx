@@ -1,9 +1,9 @@
+import { useSelector } from 'react-redux'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './CustomDateHourSelector.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import { generateDayHours } from '../utils'
-import { useSelector } from 'react-redux'
 import CalendarPopup from './CalendarPopup'
+import { generateDayHours } from '../utils'
 
 const CustomDateHourSelector = ({ allDay }) => {
 	const {

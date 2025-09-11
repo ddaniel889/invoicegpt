@@ -1,6 +1,6 @@
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import React, { useEffect, useRef } from 'react'
 import styles from './CalendarPopup.module.css'
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { MiniCalendar } from '../event'
 
 const CalendarPopup = ({

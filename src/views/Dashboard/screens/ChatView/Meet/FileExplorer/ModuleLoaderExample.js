@@ -1,7 +1,6 @@
-
+import ModuleFederationLoader from './ModuleFederationLoader';
 import SystemJSModuleLoader from './SystemJSModuleLoader';
 import ViteModuleLoader from './ViteModuleLoader';
-import ModuleFederationLoader from './ModuleFederationLoader';
 
 export const useSystemJSLoader = (files) => {
   const loader = new SystemJSModuleLoader();

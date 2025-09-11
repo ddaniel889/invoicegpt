@@ -1,5 +1,5 @@
-import { createSlice } from "@reduxjs/toolkit";
 import { changeLocation, createFolder, duplicateFolderFiles, getUserFiles, uploadFiles } from "../actions/scaleway";
+import { createSlice } from "@reduxjs/toolkit";
 
 const scalewaySlices = createSlice({
   name: "scaleway",

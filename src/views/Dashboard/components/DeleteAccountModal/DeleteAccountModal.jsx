@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import styles from "./DeleteAccountModal.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import { useTranslation } from "react-i18next";
-import Button from "../Button/Button";
-import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import { useDispatch } from "react-redux";
-
+import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "./DeleteAccountModal.module.css";
+import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import {
+
     deleteAccount,
 
   } from "../../../../actions/user";

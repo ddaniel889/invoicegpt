@@ -2,7 +2,6 @@ import { useContext, useEffect, createContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { loginToManager } from '../actions/user';
 
-
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {

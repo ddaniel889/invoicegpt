@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import React, { useState, useCallback, useEffect, useRef, createContext, useContext } from "react";
 import {
   DndContext,
@@ -8,32 +10,28 @@ import {
   useSensors,
   DragOverlay,
 } from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import {
-  useSortable,
+// import {
+  //   arrayMove,
+  //   SortableContext,
+  // } from "@dnd-kit/sortable";
+  import {
+    verticalListSortingStrategy,
+    useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+
 import styles from "./RelationshipsFormulas.module.css";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+
 import { ReactComponent as IconClock } from "../../../../assets/ClockTimerIcon.svg";
 import { ReactComponent as IconPlus } from "../../../../assets/addPlus.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as IconGrab } from "../../../../assets/grabIcon.svg";
 import { ReactComponent as IconVariable } from "../../../../assets/VariableIcon.svg";
 import { ReactComponent as IconOperator } from "../../../../assets/OperatorIcon.svg";
-import { ReactComponent as IconValue } from "../../../../assets/ValueIcon.svg";
-import { ReactComponent as IconAction } from "../../../../assets/ActionIcon.svg";
-import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
-import { ReactComponent as IconAutomate } from "../../../../assets/AutomationIcon.svg";
 import { ReactComponent as IconConstants } from "../../../../assets/ConstantIcon.svg";
-import { useTranslation } from "react-i18next";
+
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Button from "../../../Button/Button";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import OptionContent from "./OptionContent";
 
 

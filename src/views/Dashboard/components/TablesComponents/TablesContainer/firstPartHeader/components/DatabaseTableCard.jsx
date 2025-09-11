@@ -1,23 +1,17 @@
 import { useState, useEffect } from 'react';
 import styles from './DatabaseTableCard.module.css';
-import { ReactComponent as ManyCoinIcon } from '../assets/manyCoinIcon.svg';
-import { ReactComponent as HeaderTableIcon1 } from '../assets/headerTableIcon1.svg';
-import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
-
-import { exportTable } from '../../../../../../../actions/user'
-import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
-import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
-import { ReactComponent as AddFilterIcon } from '../../../../../assets/addFilterIcon.svg';
 import { ReactComponent as AddContentIcon } from '../assets/addContentIcon.svg';
-import { usePermissions } from '../../../../../../../utils/usePermissions';
-import { updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
-import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
-import { createTableData, refreshTableInfo } from '../../../../../../../actions/user';
-
+import { ReactComponent as AddFilterIcon } from '../../../../../assets/addFilterIcon.svg';
 import { ReactComponent as EqualIcon } from "../../../../../assets/equalIcon.svg";
-
-
+import { ReactComponent as HeaderTableIcon1 } from '../assets/headerTableIcon1.svg';
+import { ReactComponent as ManyCoinIcon } from '../assets/manyCoinIcon.svg';
+import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
+import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
+import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
 import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+import { createTableData, refreshTableInfo, exportTable, updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
+import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
+import { usePermissions } from '../../../../../../../utils/usePermissions';
 import useExcelFile from "../../../../../../../hooks/useExcelFile";
 
 export default function DatabaseTableCard({

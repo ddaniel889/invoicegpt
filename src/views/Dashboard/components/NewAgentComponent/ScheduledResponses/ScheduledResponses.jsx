@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./ScheduledResponses.module.css";
-import { useTranslation } from "react-i18next";
-import Button from "../../Button/Button";
-import { closestCenter, DndContext } from "@dnd-kit/core";
-import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import arrowDown from "../../../assets/arrowDownBold.svg";
+import Button from "../../Button/Button";
 import ResponsesGrab from "./ResponsesGrab/ResponsesGrab";
 import Title from "../Ttitle";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { closestCenter, DndContext } from "@dnd-kit/core";
 import { useDebounce } from "../../../../../utils/useDebounce";
 
 const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeResponses, handleAddScheduledResponse }) => {

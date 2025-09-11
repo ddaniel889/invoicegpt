@@ -1,17 +1,18 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import styles from "./DashboardLogin.module.css";
-import Navbar from "../../components/Navbar/Navbar";
-import CookiePopup from "../../components/CookiePopup/CookiePopup";
-import { GoogleOAuthProvider } from "@react-oauth/google";
-import { useLocation, useNavigate } from "react-router-dom";
-import facturaLogo from "../../assets/newFacturaGPTGreenIcon.svg";
-import { useDispatch, useSelector } from "react-redux";
-import { OTPInput } from "../../components/OtpInput/OtpInput";
-import { ReactComponent as OpenAiLogo } from "../../assets/openai.svg";
-import { ReactComponent as GoogleLogo } from "../../assets/googleLogo.svg";
-import { ReactComponent as KeyIcon } from "../../assets/key-icon.svg";
 import { ReactComponent as EyePassword } from "../../assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "../../assets/eyePasswordSlash.svg";
+import { ReactComponent as GoogleLogo } from "../../assets/googleLogo.svg";
+import { ReactComponent as KeyIcon } from "../../assets/key-icon.svg";
+import { ReactComponent as OpenAiLogo } from "../../assets/openai.svg";
+import facturaLogo from "../../assets/newFacturaGPTGreenIcon.svg";
+import { OTPInput } from "../../components/OtpInput/OtpInput";
+import CookiePopup from "../../components/CookiePopup/CookiePopup";
+import Navbar from "../../components/Navbar/Navbar";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+
 import {
   createAccount,
   loginToManager,

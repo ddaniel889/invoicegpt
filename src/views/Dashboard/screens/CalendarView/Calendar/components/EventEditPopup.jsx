@@ -1,13 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react'
 import styles from './EventCreationPopUp.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import EventType from './EventType'
-import ConcentrationType from './ConcentrationType'
-import OffOfficeType from './OffOfficeType'
-import LocationType from './LocationType'
-import TasksType from './TasksType'
 import AppointmentType from './AppointmentType'
+import ConcentrationType from './ConcentrationType'
+import EventType from './EventType'
+import LocationType from './LocationType'
+import OffOfficeType from './OffOfficeType'
+import TasksType from './TasksType'
 import {
+
 	createEvent,
 	createSharedEvent,
 	getUserSharedEvents,

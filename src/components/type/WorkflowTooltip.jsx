@@ -1,8 +1,6 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import workflowStyles from './WorkflowTooltip.module.css';
-
-
+import BaseTooltip from './BaseTooltip';
 
 const StatusItem = ({ label, type }) => {
   return (

@@ -1,25 +1,19 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./CustomAgent.module.css";
-import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
-import { ReactComponent as AutomateBlack } from "../../../../../assets/automateBlack.svg";
-import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-
-import { getAgents, getAgentsByIds } from "../../../../../../../actions/agents";
-import { getImagesAgents } from "../../../../../../../actions/chat";
-
-
-import { ReactComponent as IconStar } from "../../../../../assets/icon-star.svg";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./CustomAgent.module.css";
+import { ReactComponent as AutomateBlack } from "../../../../../assets/automateBlack.svg";
+import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
 import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
 import { ReactComponent as IconSearch } from "../../../../../assets/searchGray.svg";
-
-import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
-
-
+import { ReactComponent as IconStar } from "../../../../../assets/icon-star.svg";
+import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
+import { getAgents, getAgentsByIds } from "../../../../../../../actions/agents";
+import { getImagesAgents } from "../../../../../../../actions/chat";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 const CustomAgent = ({
   configuration = {},

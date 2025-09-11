@@ -1,12 +1,13 @@
+import { useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import React, { useContext, useState } from 'react'
 import styles from './CreateCalendarPopUp.module.css'
-import { useSelector } from 'react-redux'
-import { useDispatch } from 'react-redux'
+import { CalendarContext } from '../../CalendarContext'
+import CustomDropDown from './CustomDropDown'
 import { createCalendar, getUserCalendars } from '@src/actions/calendar'
 import { setModal } from '@src/slices/calendarSlices'
-import CustomDropDown from './CustomDropDown'
-import { CalendarContext } from '../../CalendarContext'
 import { timezones } from '../utils/constants'
+
 const CreateCalendarPopUp = () => {
 	const dispatch = useDispatch()
 	const { generateInvitationId, getRandomColor } = useContext(CalendarContext)

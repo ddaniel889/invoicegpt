@@ -1,18 +1,19 @@
+import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./CreateFolderModal.module.css";
-import { useSelector, useDispatch } from "react-redux";
-import { createFolder, getUserFiles } from "../../../../actions/scaleway";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
-import InputComponent from "../InputComponent/InputComponent";
-import SearchSVG from "../Automate/svgs/SearchSVG";
-import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as TwoPeople } from "../../assets/twoPeopleWhite.svg";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { useTranslation } from "react-i18next";
+import Button from "../Button/Button";
+import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import InputComponent from "../InputComponent/InputComponent";
+import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import SearchSVG from "../Automate/svgs/SearchSVG";
+import { createFolder, getUserFiles } from "../../../../actions/scaleway";
 import { setShowModal } from "../../../../slices/userSlices";
+import useCloseOnEsc from "../../../../utils/useClose";
+
 const CreateFolderModal = ({
   onClose,
   location,

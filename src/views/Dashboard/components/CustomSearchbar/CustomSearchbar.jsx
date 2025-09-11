@@ -1,9 +1,9 @@
 import React, { useRef, useState } from "react";
 import styles from "./CustomSearchbar.module.css";
-import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
+import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 import k from "../../assets/k.svg";
 import searchMagnify from "../../assets/searchMagnify.svg";
-import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
+import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const CustomSearchbar = ({

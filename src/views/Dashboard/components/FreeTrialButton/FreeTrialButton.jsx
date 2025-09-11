@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import diagonalArrow from "../../assets/diagonalArrow.svg";
+import React, { useEffect, useState } from "react";
 import styles from "./FreeTrialButton.module.css";
+import diagonalArrow from "../../assets/diagonalArrow.svg";
 
 const FreeTrialButton = () => {
   const { t } = useTranslation("Landing");

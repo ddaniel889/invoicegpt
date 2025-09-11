@@ -1,6 +1,6 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import userStyles from './UserTooltip.module.css';
+import BaseTooltip from './BaseTooltip';
 
 const UserItem = ({ name, details, highlighted = false }) => {
   return (

@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './ColorPaletteSelector.module.css';
-import { SHARED_COLOR_PALETTES, colorPaletteUtils } from '../../../components/shared';
 import ColorPicker from '../../../views/Dashboard/components/ColorPicker/ColorPicker';
+import { SHARED_COLOR_PALETTES, colorPaletteUtils } from '../../../components/shared';
 
 const palettes = SHARED_COLOR_PALETTES.QR_PALETTES;
 const paletteNames = Object.keys(palettes);

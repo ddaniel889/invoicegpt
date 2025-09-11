@@ -1,9 +1,9 @@
-import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import styles from "./Team.module.css";
-import { ReactComponent as SettingGreenIcon } from "../../../assets/TeamWithHearthGreenIcon.svg";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
 import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "./Team.module.css";
+import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
+import { ReactComponent as SettingGreenIcon } from "../../../assets/TeamWithHearthGreenIcon.svg";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const Team = ({setSelectedCategory}) => {
   const { t } = useTranslation("helpPage");

@@ -1,20 +1,20 @@
+import { useDispatch, useSelector, shallowEqual } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState, useEffect } from "react";
 import styles from "./Workspace.module.css";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
-import KIcon from "../../../../assets/KIcon.svg";
-import { ReactComponent as FilterIconBars } from "../../../../assets/S3/filterIconBars.svg";
 import { ReactComponent as BlackCircleChecked } from "../../../../assets/blackCircleChecked.svg";
+import { ReactComponent as FilterIconBars } from "../../../../assets/S3/filterIconBars.svg";
 import { ReactComponent as GreenStarIcon } from "../../../../assets/GreenStarIcon.svg";
-import { ReactComponent as Star } from "../../../../assets/StarYellowIcon.svg";
 import { ReactComponent as OptionsDots } from "../../../../assets/S3/horizontalDots.svg";
+import { ReactComponent as Star } from "../../../../assets/StarYellowIcon.svg";
 import ImageEmpty from "../../../../assets/ImageEmpty.svg";
-import { useDispatch, useSelector, shallowEqual } from "react-redux";
-
-import { useTranslation } from "react-i18next";
+import KIcon from "../../../../assets/KIcon.svg";
 import Button from "../../../Button/Button";
+import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
 import NewWorkspace from "../../../NewWorkspace/NewWorkspace";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import {
+
   deleteWorkspace,
   getSelectedWorkspace,
   getWorkspacesByIdAction,

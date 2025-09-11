@@ -1,12 +1,11 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./FooterLanding.module.css";
+import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { ReactComponent as BlackInstagramIcon } from "../../assets/BlackInstagramIcon.svg";
 import { ReactComponent as BlackLinkedinIcon } from "../../assets/BlackLinkedinIcon.svg";
-import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { languageFlags } from "../../../../utils/flags";
-
 import i18n from "../../../../i18";
-import { useTranslation } from "react-i18next";
 
 const FooterLanding = ({variant}) => {
   const currentYear = new Date().getFullYear(); 

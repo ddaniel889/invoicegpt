@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import React, { useState, useEffect } from 'react';
 
 const RealTimeExample = () => {
   const appFiles = useSelector(state => state.docs.app.files);

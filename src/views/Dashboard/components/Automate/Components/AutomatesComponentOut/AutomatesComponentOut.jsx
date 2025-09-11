@@ -1,24 +1,13 @@
-import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { usePermissions } from "../../../../../../utils/usePermissions";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
 import styles from "./AutomatesComponentOut.module.css";
-
-
-// import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-// import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-// import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
-// import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
-// import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
-// import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-// import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
-// import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
 import VariableModal from "../../../VariableModal/VariableModal";
+import { usePermissions } from "../../../../../../utils/usePermissions";
 
 import {
   createAutomation,

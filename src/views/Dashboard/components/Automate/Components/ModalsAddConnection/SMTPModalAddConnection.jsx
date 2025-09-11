@@ -1,14 +1,6 @@
-import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-// import styles from "./SMTPModalAddConnection.module.css";
+import React, { useState } from "react";
 import styles from "./ModalAddConnection.module.css";
-
-// import { ReactComponent as EmailIcon } from "../../../../assets/email-icon-connection.svg";
-// import { ReactComponent as Outlook } from "../../../../assets/outlook-icon.svg";
-
-// import LabelInputComponent from "../../../LabelInputComponent/LabelInputComponent";
-// import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import Button from "../../../Button/Button";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 

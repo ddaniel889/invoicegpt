@@ -1,50 +1,46 @@
-import { useEffect, useState, useRef, use, forwardRef, useImperativeHandle } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState, useRef, use, forwardRef, useImperativeHandle } from "react";
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from 'uuid';
+import e from "cors";
 import styles from "./NewsViewer.module.css";
-
-import ImageExample from "./assets/example-image.png";
-import { getNews, syncNews } from "../../../../actions/news";
+import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
+import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
+import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./assets/icon-category-health.svg";
+import { ReactComponent as IconCategoryImage } from "./assets/icon-category-image.svg";
+import { ReactComponent as IconCategoryNew } from "./assets/icon-category-news.svg";
 import { ReactComponent as IconCategoryNews } from "./assets/icon-category-newss.svg";
+import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
 import { ReactComponent as IconCategorySport } from "./assets/icon-category-sport.svg";
+import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stock.svg";
 import { ReactComponent as IconCategoryTech } from "./assets/icon-category-tech.svg";
 import { ReactComponent as IconCategoryTravel } from "./assets/icon-category-travel.svg";
 import { ReactComponent as IconCategoryVehicle } from "./assets/icon-category-vehicle.svg";
-import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
-import { v4 as uuidv4 } from 'uuid';
+import { ReactComponent as IconCategoryVideo } from "./assets/icon-category-video.svg";
+import { ReactComponent as IconCategoryWeb } from "./assets/icon-category-web.svg";
+import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
 import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
 import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
 import { ReactComponent as IconNoSound } from "./assets/icon-no-sound.svg";
 import { ReactComponent as IconSound } from "./assets/icon-sound.svg";
-import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
 import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
-import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
-import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
-import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
-
-import { ReactComponent as IconCategoryWeb } from "./assets/icon-category-web.svg";
-import { ReactComponent as IconCategoryNew } from "./assets/icon-category-news.svg";
-import { ReactComponent as IconCategoryImage } from "./assets/icon-category-image.svg";
-import { ReactComponent as IconCategoryVideo } from "./assets/icon-category-video.svg";
-import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stock.svg";
-import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
-import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
-
+import ImageExample from "./assets/example-image.png";
 import { apiUrl } from "../../../../apiBackend.js";
-
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
+import { getNews, syncNews } from "../../../../actions/news";
 import ImageComponent from "./components/image";
 import NewComponent from "./components/new";
 import OpportunityComponent from "./components/opportunity";
 import StockComponent from "./components/stock";
 import VideoComponent from "./components/video";
 import WebComponent from "./components/web";
-import e from "cors";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-import { useTranslation } from "react-i18next";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();

@@ -1,7 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react'
 import styles from './NewUserInformation.module.css'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
-import { useTranslation } from 'react-i18next';
 
 const Step1 = () => {
   const { t } = useTranslation("navbarAdmin");

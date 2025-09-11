@@ -1,29 +1,21 @@
-import { updateEvent } from '@src/actions/calendar'
-import React, { useContext, useEffect, useRef, useState } from 'react'
 import { DndProvider, useDrop } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { useDispatch, useSelector } from 'react-redux'
-import { CalendarContext } from '../../CalendarContext'
-import SingleEventCard from '../components/SingleEventCard'
-import styles from '../index.module.css'
-import { getAdjacentDay } from '../utils'
 import { useTranslation } from "react-i18next";
-
-import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
-
-import { deleteNotification, getAllNotifications } from '@src/actions/notifications'
-
-
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import styles from '../index.module.css'
+import { CalendarContext } from '../../CalendarContext'
 import Button from "../../../../components/Button/Button"
 import ClientsHeader from "../../../../components/ClientsHeader/ClientsHeader"
 import FiltersDropdownContainer from "../../../../components/FiltersDropdownContainer/FiltersDropdownContainer"
 import NotificationComponent from "../../../../components/NotificationComponent/NotificationComponent"
 import PaginationTables from "../../../../components/PaginationTables/PaginationTables"
+import SingleEventCard from '../components/SingleEventCard'
 import SkeletonScreen from "../../../../components/SkeletonScreen/SkeletonScreen"
-
-
-
-
+import { deleteNotification, getAllNotifications } from '@src/actions/notifications'
+import { updateEvent } from '@src/actions/calendar'
+import { getAdjacentDay } from '../utils'
+import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
 const CalendarSchedule = () => {
 	const dispatch = useDispatch()

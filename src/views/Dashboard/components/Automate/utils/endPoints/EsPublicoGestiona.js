@@ -1,6 +1,5 @@
 import EsPublico from "../../../../assets/WhiteGestionaEsPublicoCircle.svg";
 
-
 export const json = [
   {
     endpoint: "url1/url2",

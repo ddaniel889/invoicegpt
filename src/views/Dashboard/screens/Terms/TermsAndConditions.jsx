@@ -1,9 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./TermsAndConditions.module.css";
-import Navbar from "../../components/Navbar/Navbar";
-import { useTranslation } from "react-i18next";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import Navbar from "../../components/Navbar/Navbar";
 
 const TermsAndConditions = () => {
   const { t } = useTranslation("termsAndCondition");

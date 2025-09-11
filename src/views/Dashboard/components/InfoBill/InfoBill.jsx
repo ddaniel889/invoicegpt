@@ -1,28 +1,28 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState } from "react";
 import styles from "./InfoBill.module.css";
-import NewAsset from "../NewAsset/NewAsset";
-import InfoClientBill from "./InfoClientBill/InfoClientBill";
-import profileImage from "../../assets/profileIcon.svg";
-import { DndContext, closestCenter } from "@dnd-kit/core";
-import { SortableContext, arrayMove } from "@dnd-kit/sortable";
-import ContactsPopup from "../ContactsPopup/ContactsPopup";
-import AssetLine from "../AssetLine/AssetLine";
 import { ReactComponent as AssettSectionIcon } from "../../assets/AssettSectionIcon.svg";
 import { ReactComponent as ContactSectionIcon } from "../../assets/ContactSectionIcon.svg";
 import { ReactComponent as DocSectionIcon } from "../../assets/DocSectionIcon.svg";
-import { ReactComponent as Lupa } from "../../assets/searchGray.svg";
-import { deleteAssets, setDocIdInAsset } from "../../../../actions/assets";
-import { useDispatch, useSelector } from "react-redux";
-import { getOneDocsById } from "../../../../actions/docs";
-import { useTranslation } from "react-i18next";
-import DocSection from "./DocSection/DocSection";
-import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
-import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
-import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { ReactComponent as LIcon } from "../../assets/lIcon.svg";
+import { ReactComponent as Lupa } from "../../assets/searchGray.svg";
 import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
+import profileImage from "../../assets/profileIcon.svg";
+import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
+import AssetLine from "../AssetLine/AssetLine";
 import Button from "../Button/Button";
+import ContactsPopup from "../ContactsPopup/ContactsPopup";
+import DocSection from "./DocSection/DocSection";
+import InfoClientBill from "./InfoClientBill/InfoClientBill";
+import NewAsset from "../NewAsset/NewAsset";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
+import { deleteAssets, setDocIdInAsset } from "../../../../actions/assets";
+import { getOneDocsById } from "../../../../actions/docs";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { SortableContext, arrayMove } from "@dnd-kit/sortable";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const InfoBill = ({
   stateAsset,

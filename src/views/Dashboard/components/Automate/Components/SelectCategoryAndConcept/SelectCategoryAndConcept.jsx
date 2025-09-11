@@ -1,18 +1,11 @@
+import { FaChevronDown } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./SelectCategoryAndConcept.module.css";
 import { ReactComponent as AddnoteGray } from "../../../../assets/addNoteGray.svg";
 import AiIcon2 from "../../../../assets/AIcon.svg";
-import { FaChevronDown } from "react-icons/fa";
-import imageIcon from "../../../../assets/imageIcon.svg";
-import { useTranslation } from "react-i18next";
 import VariableListModal from "../../../VariableListModal/VariableListModal";
-import VariableModal from "../../../VariableModal/VariableModal";
-import CurrencyDropdownBtn from "../../../CurrencyDropdownBtn/CurrencyDropdownBtn";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  getUserFiles,
-  updateNameFileS3,
-} from "../../../../../../actions/scaleway";
 
 const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,

@@ -1,80 +1,71 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-
-import styles from "./NavbarAdmin.module.css";
-
-import { v4 as uuidv4 } from 'uuid';
-
-import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
-
-import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
-
-
-import IconWorkspace from "../../assets/icon-workspace.svg";
-import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
-import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
-import { ReactComponent as Star } from "../../assets/starPlus.svg";
-import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
-import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
-import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
-import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
-import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
-import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
-import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
-import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
-import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
-import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
-import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
-
-import { menuOptions } from "./menuOptions.js";
 import { MdLightMode } from "react-icons/md";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from 'uuid';
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import styles from "./NavbarAdmin.module.css";
+import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
-
-import UserProfileMenuV2 from "./UserProfileMenuV2";
-import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
+import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
+import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
+import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
+import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
+import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
+import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
+import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
+import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
+import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
+import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
+import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
+import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
+import { ReactComponent as Star } from "../../assets/starPlus.svg";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import IconWorkspace from "../../assets/icon-workspace.svg";
+import { menuOptions } from "./menuOptions.js";
+import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
+import AudioWaves from "../AudioWaves/AudioWaves";
 import Automate from "../Automate/Automate";
-import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
 import ColorPicker from "../ColorPicker/ColorPicker";
+import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
+import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti";
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import GeneralSettings from "../GeneralSettings/GeneralSettings";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
+import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
+import MessageDoc from "../MessageDoc/MessageDoc";
+import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import NavbarNews from "./NavbarNews";
 import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
 import NewContact from "../NewContact/NewContact";
+import NewDocument from "../NewDocument/NewDocument";
+import NewTable from "../NewTable/NewTable";
 import NewTag from "../NewTag/NewTag";
+import NewUserInformation from "../NewUserInformation/NewUserInformation";
+import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import Notification from "../Notification/Notification";
+import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import SeeHistory from "../SeeHistory/SeeHistory";
+import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SelectLocation from "../SelectLocation/SelectLocation";
-import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
-import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
-import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
-import NewUserInformation from "../NewUserInformation/NewUserInformation";
-import VariableModal from "../VariableModal/VariableModal";
-import NavbarNews from "./NavbarNews";
-import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
-import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
-import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
-import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
-import NewWorkspace from "../NewWorkspace/NewWorkspace";
-import AudioWaves from "../AudioWaves/AudioWaves";
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-import MessageDoc from "../MessageDoc/MessageDoc";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer";
-import NewTable from "../NewTable/NewTable";
-import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
-import NewDocument from "../NewDocument/NewDocument";
+import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
+import UserProfileMenuV2 from "./UserProfileMenuV2";
+import VariableModal from "../VariableModal/VariableModal";
+import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 
 import {
   createWorkspacesAction,

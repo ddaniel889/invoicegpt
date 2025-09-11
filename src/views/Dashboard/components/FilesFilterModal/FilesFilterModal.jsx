@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getVariable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
+import React, { useState, useEffect } from "react";
 import styles from "./FilesFilterModal.module.css";
-
 import minusIcon from "../../assets/minusIcon.svg";
 import searchGray from "../../assets/searchGray.svg";
-
-import InputWithTitle from "../InputWithTitle/InputWithTitle";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
+import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import InputWithTitle from "../InputWithTitle/InputWithTitle";
+import { getVariable } from "../../../../actions/user";
 import useCloseOnEsc from "../../../../utils/useClose";
 
 const FilesFilterModal = ({

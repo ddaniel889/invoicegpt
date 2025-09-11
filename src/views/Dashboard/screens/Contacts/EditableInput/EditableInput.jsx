@@ -1,9 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./EditableInput.module.css";
 import { ReactComponent as Minus } from "../../../assets/minus.svg";
 import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
-import { useTranslation } from "react-i18next";
 import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
+
 const PhoneNumberInput = ({ isEditing, onDelete, onChange }) => {
   return (
     <div className={styles.phoneContainer}>

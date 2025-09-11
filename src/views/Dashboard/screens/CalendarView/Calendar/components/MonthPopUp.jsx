@@ -1,8 +1,8 @@
+import { IoMdClose } from 'react-icons/io'
+import { useSelector } from 'react-redux'
 import React, { useContext, useEffect, useRef } from 'react'
 import styles from './MonthPopUp.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import { useSelector } from 'react-redux'
-import { IoMdClose } from 'react-icons/io'
 
 const MonthPopUp = ({ day, date, events, onClose }) => {
 	const popupRef = useRef()

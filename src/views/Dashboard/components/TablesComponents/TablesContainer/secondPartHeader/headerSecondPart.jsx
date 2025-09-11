@@ -1,18 +1,18 @@
-import styles from './headerSecondPart.module.css';
-import Button from '../../../Button/Button';
-import DeleteButton from '../../../DeleteButton/DeleteButton';
-import { ReactComponent as SaveIcon } from '../../../../assets/saveIcon.svg';
-import { ReactComponent as HeaderTableIcon1 } from '../firstPartHeader/assets/headerTableIcon1.svg';
-import { useState, useEffect } from 'react';
-import { ReactComponent as TableLockOpen } from '../../../../assets/tableLockOpen.svg';
-import { ReactComponent as TableLockClose } from '../../../../assets/tableLockClose.svg';
-import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
-import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
-import { useTranslation } from 'react-i18next';
-import { ReactComponent as PencilEdit } from '../../../../assets/pencilEdit.svg';
-import NewTag from '../../../NewTag/NewTag';
-import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
 import { useDispatch } from 'react-redux';
+import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import styles from './headerSecondPart.module.css';
+import { ReactComponent as HeaderTableIcon1 } from '../firstPartHeader/assets/headerTableIcon1.svg';
+import { ReactComponent as PencilEdit } from '../../../../assets/pencilEdit.svg';
+import { ReactComponent as SaveIcon } from '../../../../assets/saveIcon.svg';
+import { ReactComponent as TableLockClose } from '../../../../assets/tableLockClose.svg';
+import { ReactComponent as TableLockOpen } from '../../../../assets/tableLockOpen.svg';
+import Button from '../../../Button/Button';
+import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
+import DeleteButton from '../../../DeleteButton/DeleteButton';
+import NewTag from '../../../NewTag/NewTag';
+import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
+import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
 
 export default function HeaderSecondPart({ table,
   handleTableAccessPermitTypeUpdate,

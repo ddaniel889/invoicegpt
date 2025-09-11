@@ -1,15 +1,16 @@
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./InfoContact.module.css";
-import check from "../../assets/checkProgram.svg";
 import { ReactComponent as Phone } from "../../assets/phoneIcon.svg";
-import PayMethod from "../PayMethod/PayMethod";
+import check from "../../assets/checkProgram.svg";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import DetailsBillInputs from "./DetailsBillInputs/DetailsBillInputs";
-import { useNavigate } from "react-router-dom";
-import ProfileImage from "../ProfileImage/ProfileImage";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
-import { useTranslation } from "react-i18next";
+import PayMethod from "../PayMethod/PayMethod";
+import ProfileImage from "../ProfileImage/ProfileImage";
+
 const InfoContact = ({ 
   stateContact, 
   setStateContact 

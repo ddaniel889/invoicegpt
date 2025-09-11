@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./InputComponent.module.css";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as CloseVector } from "../../assets/CloseVector.svg";
+import DeleteButton from "../DeleteButton/DeleteButton";
 
 const InputComponent = ({
   icon,

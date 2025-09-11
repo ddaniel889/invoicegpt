@@ -1,36 +1,33 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./Dashboard.module.css";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
 import * as XLSX from "xlsx";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./Dashboard.module.css";
+import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
+import { ReactComponent as IconAnalytics } from "./assets/analyticsIcon.svg";
+import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
+import { ReactComponent as IconPerformance } from "./assets/icon-performance.svg";
+import { ReactComponent as IconProcess } from "./assets/icon-process.svg";
 import { ReactComponent as IconProfilePlus } from "./assets/profilePlus.svg";
 import { ReactComponent as IconProfiles } from "./assets/profiles.svg";
-import { ReactComponent as IconAnalytics } from "./assets/analyticsIcon.svg";
-import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
-import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-import Button from "./components/Button/Button";
-import KIcon from "./assets/KIcon.svg";
-import greenArrow from "./assets/greenArrow.svg";
-import redArrow from "./assets/redArrow.svg";
-
-import { createSetupIntent } from "../../actions/stripe";
-import { getStatsPolling } from "../../actions/automate";
-
-import { ReactComponent as IconProcess } from "./assets/icon-process.svg";
 import { ReactComponent as IconTask } from "./assets/icon-tasks.svg";
 import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
-import { ReactComponent as IconPerformance } from "./assets/icon-performance.svg";
-
-import IconVisa from "./assets/visaPayment.png";
-import IconMastercard from "./assets/mastercardPayment.png";
+import greenArrow from "./assets/greenArrow.svg";
 import IconAmericanexpress from "./assets/americanExpressPayment.png";
-import IconPaypal from "./assets/paypalPayment.png";
-import IconGpay from "./assets/gPayment.png";
-import IconMetamask from "./assets/metamaskPayment.png";
 import IconCoinbase from "./assets/coinbasePayment.png";
 import IconCreditCard from "./assets/creditCardIcon.png";
+import IconGpay from "./assets/gPayment.png";
+import IconMastercard from "./assets/mastercardPayment.png";
+import IconMetamask from "./assets/metamaskPayment.png";
+import IconPaypal from "./assets/paypalPayment.png";
+import IconVisa from "./assets/visaPayment.png";
+import KIcon from "./assets/KIcon.svg";
+import redArrow from "./assets/redArrow.svg";
+import Button from "./components/Button/Button";
+import { createSetupIntent } from "../../actions/stripe";
+import { getStatsPolling } from "../../actions/automate";
 import {
+
   deleteAccount,
   getAllAccounts,
   getBackup,

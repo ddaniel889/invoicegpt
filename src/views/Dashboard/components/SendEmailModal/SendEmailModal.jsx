@@ -1,22 +1,21 @@
-import apiBackend from "@src/apiBackend.js";
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./SendEmailModal.module.css";
-import adjuntar from "../../assets/share.svg";
 import { ReactComponent as OutlookIcon } from "../../assets/outlook.svg";
-import FolderIcon from "../../assets/folderIcon.svg";
-import FileIcon from "../../assets/fileIcon.svg";
+import adjuntar from "../../assets/share.svg";
 import CodeIcon from "../../assets/codeIcon.svg";
+import FileIcon from "../../assets/fileIcon.svg";
+import FolderIcon from "../../assets/folderIcon.svg";
 import ImageIcon from "../../assets/imageIcon.svg";
+import apiBackend from "@src/apiBackend.js";
 import Button from "../Button/Button";
-import HeaderFormsComponent from "../HeadersFormsComponent/HeaderFormsComponent";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import HeaderFormsComponent from "../HeadersFormsComponent/HeaderFormsComponent";
 import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
-
 import ModalAddConnectionGmail from "../Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
 import { getAuth } from "../../../../actions/automate";
-import { useDispatch } from "react-redux";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { useTranslation } from "react-i18next";
 
 const SendEmailModal = ({
   mailModal,

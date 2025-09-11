@@ -1,16 +1,15 @@
-import React, { useContext, useState, useEffect } from "react";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import { FaChevronDown } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
+import React, { useContext, useState, useEffect } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
+import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import Button from "../../Button/Button";
 import CalendarPopup from "../../../screens/CalendarView/Calendar/components/CalendarPopup";
-import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
-import { FaChevronDown } from "react-icons/fa";
-import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import SelectHourMinuteDropdown from "../../SelectHourMinuteDropdown/SelectHourMinuteDropdown";
-
 
 const DateAndHour = ({
   parameterData,

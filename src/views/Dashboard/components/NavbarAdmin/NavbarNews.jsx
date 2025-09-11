@@ -1,15 +1,10 @@
-import React, { useState, useEffect } from 'react'
-import { syncNews } from "../../../../actions/news";
 import { useDispatch } from 'react-redux';
-
+import React, { useState, useEffect } from 'react'
 import styles from "./NavbarNews.module.css";
-
-import { setTheme } from "../../../../slices/themeSlices";
-
-
 import { ReactComponent as IconArrowDown } from "../../screens/News/assets/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../../screens/News/assets/icon-arrow-up.svg";
-
+import { setTheme } from "../../../../slices/themeSlices";
+import { syncNews } from "../../../../actions/news";
 
 const NavbarNews = () => {
 

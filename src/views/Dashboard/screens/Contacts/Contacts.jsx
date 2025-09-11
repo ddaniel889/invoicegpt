@@ -1,35 +1,32 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import styles from "./Contacts.module.css";
-
-import { useTranslation } from "react-i18next";
-import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { useDispatch, useSelector } from "react-redux";
-
-
-import plusIcon from "../../assets/Plus Icon.svg";
-import optionDots from "../../assets/optionDots.svg";
-import KIcon from "../../assets/KIcon.svg";
-
-import emptyImage from "../../assets/ImageEmpty.svg";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./Contacts.module.css";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import ContactsHeader from "../../components/ClientsHeader/ClientsHeader";
-import NewContact from "../../components/NewContact/NewContact";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
-import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
-import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
-import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import NewBIll from "../../components/NewBIll/NewBIll";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import emptyImage from "../../assets/ImageEmpty.svg";
+import KIcon from "../../assets/KIcon.svg";
+import optionDots from "../../assets/optionDots.svg";
+import plusIcon from "../../assets/Plus Icon.svg";
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
+import ContactsHeader from "../../components/ClientsHeader/ClientsHeader";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
+import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
+import NewBIll from "../../components/NewBIll/NewBIll";
+import NewContact from "../../components/NewContact/NewContact";
+import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
+import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
+
 import {
   setFatherNewContact,
   sliceSetNewContact,

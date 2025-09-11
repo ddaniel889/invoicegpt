@@ -1,8 +1,6 @@
 import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
-import { createAsyncThunk } from "@reduxjs/toolkit";
 import { apiUrl } from "../apiBackend";
-
-
+import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const getBackup = createAsyncThunk(
   "user/getBackup",

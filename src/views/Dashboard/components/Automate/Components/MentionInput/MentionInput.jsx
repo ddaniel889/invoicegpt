@@ -1,32 +1,29 @@
-import React, { useState, useRef, useEffect } from 'react';
-import CarouselSelector from '../FileInput/selectInfoToProcces/CarouselSelector';
-import ReactDOMServer from 'react-dom/server';
-
-
-import  IgualA from "../../../../assets/IgualA.svg";
-import  DistintoDe from "../../../../assets/DistintoDe.svg";
-import  MayorA from "../../../../assets/MayorA.svg";
-import  MenorA from "../../../../assets/MenorA.svg";
-import  MayorOIGualQue from "../../../../assets/MayorOIgualQue.svg";
-import  MenorOIGualQue from "../../../../assets/MenorOIgualQue.svg";
-import  Entre from "../../../../assets/Entre.svg";
-import  NoEntre from "../../../../assets/NoEntre.svg";
-import  In from "../../../../assets/En.svg";
-import  NoEn from "../../../../assets/NoEn.svg";
-import  Contiene from "../../../../assets/Contiene.svg";
-import  NoContiene from "../../../../assets/NoContiene.svg";
-import  ComienzaCon from "../../../../assets/EmpiezaCon.svg";
-import  TerminaCon from "../../../../assets/TerminaCon.svg";
-import  CoincideConRegex from "../../../../assets/CoincideConLaExpresionRegular.svg";
-import  Antes from "../../../../assets/Antes.svg";
-import  Despues from "../../../../assets/Despues.svg";
-import  EnFechaEspecifica from "../../../../assets/EnFechaEspecifica.svg";
-import  EntreFechas from "../../../../assets/EntreFechas.svg";
-import  DiaDeLaSemana from "../../../../assets/DiaDeLaSemana.svg";
-import  EsNulo from "../../../../assets/EsNulo.svg";
-import  NoEsNulo from "../../../../assets/NoEsNulo.svg";
 import { useTranslation } from 'react-i18next';
-
+import React, { useState, useRef, useEffect } from 'react';
+import ReactDOMServer from 'react-dom/server';
+import  Antes from "../../../../assets/Antes.svg";
+import  CoincideConRegex from "../../../../assets/CoincideConLaExpresionRegular.svg";
+import  ComienzaCon from "../../../../assets/EmpiezaCon.svg";
+import  Contiene from "../../../../assets/Contiene.svg";
+import  Despues from "../../../../assets/Despues.svg";
+import  DiaDeLaSemana from "../../../../assets/DiaDeLaSemana.svg";
+import  DistintoDe from "../../../../assets/DistintoDe.svg";
+import  EnFechaEspecifica from "../../../../assets/EnFechaEspecifica.svg";
+import  Entre from "../../../../assets/Entre.svg";
+import  EntreFechas from "../../../../assets/EntreFechas.svg";
+import  EsNulo from "../../../../assets/EsNulo.svg";
+import  IgualA from "../../../../assets/IgualA.svg";
+import  In from "../../../../assets/En.svg";
+import  MayorA from "../../../../assets/MayorA.svg";
+import  MayorOIGualQue from "../../../../assets/MayorOIgualQue.svg";
+import  MenorA from "../../../../assets/MenorA.svg";
+import  MenorOIGualQue from "../../../../assets/MenorOIgualQue.svg";
+import  NoContiene from "../../../../assets/NoContiene.svg";
+import  NoEn from "../../../../assets/NoEn.svg";
+import  NoEntre from "../../../../assets/NoEntre.svg";
+import  NoEsNulo from "../../../../assets/NoEsNulo.svg";
+import  TerminaCon from "../../../../assets/TerminaCon.svg";
+import CarouselSelector from '../FileInput/selectInfoToProcces/CarouselSelector';
 
 const MentionInput = ({
     mentionOptions = [],

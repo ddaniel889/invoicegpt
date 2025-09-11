@@ -1,17 +1,16 @@
-import React, { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import Button from "../../../Button/Button";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
+import React, { useState, useRef, useEffect } from "react";
 import styles from "./RelationshipsFormulas.module.css";
+import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
+import Button from "../../../Button/Button";
+import ConstantsView from "../../../../screens/ChatView/Meet/MeetScraping/views/Constants";
 import OperatorOption from "./OperatorOption";
-import OperatorView from "../../../../screens/ChatView/Meet/MeetScraping/views/operator";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import ActionsView from "../../../../screens/ChatView/Meet/MeetScraping/views/actions";
 import AutomateView from "../../../../screens/ChatView/Meet/MeetScraping/views/automate";
+import OperatorView from "../../../../screens/ChatView/Meet/MeetScraping/views/operator";
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
 import VariableView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
-import ConstantsView from "../../../../screens/ChatView/Meet/MeetScraping/views/Constants";
-
 
 const OptionContent = React.memo(({ 
   selectedOption, 

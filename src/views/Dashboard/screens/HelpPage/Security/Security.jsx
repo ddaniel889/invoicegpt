@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as SecurityGreenIcon } from "../../../assets/SecurityGreenIcon.svg";
-import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarningIcon.svg";
 import { useTranslation } from "react-i18next";
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import React, { useState } from "react";
 import styles from "../HelpCenter.module.css";
+import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
+import { ReactComponent as BlackWarningIcon } from "../../../assets/BlackWarningIcon.svg";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as SecurityGreenIcon } from "../../../assets/SecurityGreenIcon.svg";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const Security = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

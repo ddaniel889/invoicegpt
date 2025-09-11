@@ -1,19 +1,18 @@
-import { sum } from './sum';
-import { substract } from './substract';
-import { subtract } from './subtract';
-import { multiply } from './multiply';
 import { average } from './average';
-import { percentage } from './percentage';
+import { concat } from './concat';
 import { difference } from './difference';
-import { min } from './min';
+import { matching } from './matching';
 import { max } from './max';
 import { median } from './median';
+import { min } from './min';
 import { mode } from './mode';
+import { multiply } from './multiply';
+import { percentage } from './percentage';
 import { stddev } from './stddev';
+import { substract } from './substract';
+import { subtract } from './subtract';
+import { sum } from './sum';
 import { variance } from './variance';
-import { concat } from './concat';
-import { matching } from './matching';
-
 
 const fn = {
     sum,

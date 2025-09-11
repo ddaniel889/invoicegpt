@@ -1,10 +1,8 @@
 import React, { useState } from 'react'
 import styles from './StatsAutomate.module.css'
-
 import { ReactComponent as IconError } from './assets/icon-error.svg'
-import { ReactComponent as IconSucces } from './assets/icon-succes.svg'
 import { ReactComponent as IconPendent } from './assets/icon-pendent.svg'
-
+import { ReactComponent as IconSucces } from './assets/icon-succes.svg'
 
 const StatsAutomate = () => {
 

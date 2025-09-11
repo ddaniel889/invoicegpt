@@ -1,9 +1,10 @@
-import React from 'react';
 import { useTranslation } from "react-i18next";
+import React from 'react';
+import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as CircleLock } from '../../../assets/GrayClock.svg';
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import styles from "../CreateParameterPopup.module.css";
 import LabelParameters from "../LabelParameters";
+
 const DateRanges = ({
   parameterData,
   handleChange,

@@ -1,10 +1,11 @@
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./ConfirmationWithPasswordPopup.module.css";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+
 const ConfirmationWithPasswordPopup = ({ setState, confirmatedPassword,titlePopup,descPopup,acceptBtn }) => {
   const [t] = useTranslation("navbarAdmin");
   const { user } = useSelector((state) => state.user);

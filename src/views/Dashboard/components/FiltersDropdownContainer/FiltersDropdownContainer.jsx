@@ -1,11 +1,11 @@
+import { FaChevronDown } from "react-icons/fa";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState, useEffect } from "react";
 import styles from "./FiltersDropdownContainer.module.css";
-import { FaChevronDown } from "react-icons/fa";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
-import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
-import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
+import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
 
 const FiltersDropdownContainer = ({
   selectedFilters = {},

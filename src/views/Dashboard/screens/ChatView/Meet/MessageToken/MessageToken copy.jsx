@@ -1,7 +1,5 @@
 import React from 'react'
-
 import Alert from '../components/Alert/Alert'
-
 
 const MessageToken = () => {
     return (

@@ -1,17 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
 import styles from "./VariableModal.module.css";
-
 import { ReactComponent as PlusIcon } from "../../assets/addBlack.svg";
-
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
-
+import DeleteButton from "../DeleteButton/DeleteButton";
+import HeaderCard from "../HeaderCard/HeaderCard";
 import {
+
   createVariable,
   deleteVariable,
   getVariable,

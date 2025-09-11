@@ -1,5 +1,6 @@
 import React from 'react'
 import styles from '../InfoExploreCommunity.module.css'
+
 const Document = ({data}) => {
   return (
     <div className={styles.documentImageHeaderContainer}>

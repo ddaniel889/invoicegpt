@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "../../DashboardComponents/Main/RightPanel/RightPanel.module.css";
-import { ReactComponent as IconPlay } from "../../DashboardComponents/Main/assets/icon-play.svg";
-import { ReactComponent as IconPause } from "../../DashboardComponents/Main/assets/icon-pause.svg";
-import { ReactComponent as IconRestart } from "../../../assets/RestartIcon.svg";
 import { ReactComponent as IconFinishLap } from "../../../assets/FinishLapIcon.svg";
+import { ReactComponent as IconPause } from "../../DashboardComponents/Main/assets/icon-pause.svg";
+import { ReactComponent as IconPlay } from "../../DashboardComponents/Main/assets/icon-play.svg";
+import { ReactComponent as IconRestart } from "../../../assets/RestartIcon.svg";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { useTranslation } from "react-i18next";
 
 const Chronometer = ({
   parameterData,

@@ -1,28 +1,26 @@
+import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
+import { useDispatch, useSelector } from "react-redux";
 import React, { useState, useRef, useEffect } from "react";
-import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import styles from "./DataToSync.module.css";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as GreenTable } from "../../../../assets/TableGreen.svg";
-import { ReactComponent as WhiteTable } from "../../../../assets/WhiteTable.svg";
 import { ReactComponent as LIcon } from "../../../../assets/lIcon.svg";
-
 import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg";
-import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
-import CardAutomate from "../CardAutomate/CardAutomate";
-
-import { json as Telematel } from "../../utils/endPoints/Telematel";
-import { json as GoogleSheets } from "../../utils/endPoints/GoogleSheets";
-import { json as Ftp } from "../../utils/endPoints/Ftp";
-import { json as Xml } from "../../utils/endPoints/Xml";
-import { json as EsPublico } from "../../utils/endPoints/EsPublicoGestiona";
+import { ReactComponent as WhiteTable } from "../../../../assets/WhiteTable.svg";
 import { json as AgencyTribut } from "../../utils/endPoints/LeyAntifraude";
-import { json as Odoo } from "../../utils/endPoints/Odoo";
-import { json as Wolters } from "../../utils/endPoints/Wolters";
-import { json as Whatsapp } from "../../utils/endPoints/Whatsapp";
+import { json as EsPublico } from "../../utils/endPoints/EsPublicoGestiona";
+import { json as Ftp } from "../../utils/endPoints/Ftp";
+import { json as GoogleSheets } from "../../utils/endPoints/GoogleSheets";
 import { json as Holded } from "../../utils/endPoints/Holded";
-
-import { useDispatch, useSelector } from "react-redux";
+import { json as Odoo } from "../../utils/endPoints/Odoo";
+import { json as Telematel } from "../../utils/endPoints/Telematel";
+import { json as Whatsapp } from "../../utils/endPoints/Whatsapp";
+import { json as Wolters } from "../../utils/endPoints/Wolters";
+import { json as Xml } from "../../utils/endPoints/Xml";
+import CardAutomate from "../CardAutomate/CardAutomate";
+import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import {
+
   setShowEndPointVariables,
   setVariableSelectedToEnpoint,
 } from "../../../../../../slices/automateSlices";

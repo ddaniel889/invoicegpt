@@ -1,11 +1,9 @@
 import React from 'react';
-
+import ActionHeader from '../components/actionHeader';
+import Checklist from '../components/checklist';
 import Input from '../components/input';
 import Select from '../components/select';
 import Upload from '../components/upload';
-import ActionHeader from '../components/actionHeader';
-import Checklist from '../components/checklist';
-
 
   const ValidateElement = () => {
   return (

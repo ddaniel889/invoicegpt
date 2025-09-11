@@ -1,5 +1,6 @@
-import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import React, { useRef } from "react";
+import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import { ReactComponent as AdobeAcrobatIcon } from "../../../assets/AdobeAcrobatIcon.svg";
 import { ReactComponent as CodeIconGreen } from "../../../assets/CodeIconGreen2.svg";
@@ -7,11 +8,11 @@ import { ReactComponent as ExcelIconGreen } from "../../../assets/ExcelIconGreen
 import { ReactComponent as ImageIconOrange } from "../../../assets/ImageIconOrange.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as WordIconBlue } from "../../../assets/WordIconBlue.svg";
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import styles from "../CreateParameterPopup.module.css";
 import LabelParameters from "../LabelParameters";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
+
 const FilesMedia = ({
   parameterData,
   setParameterData,

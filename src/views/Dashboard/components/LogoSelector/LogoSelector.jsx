@@ -1,9 +1,9 @@
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./LogoSelector.module.css";
-import Button from "../Button/Button";
-import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
 import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
+import Button from "../Button/Button";
 
 const LogoSelector = ({
   logos = [],

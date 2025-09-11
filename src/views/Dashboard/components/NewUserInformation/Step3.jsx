@@ -1,8 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react'
 import styles from "./NewUserInformation.module.css";
-import Button from '../Button/Button';
 import {ReactComponent as HelpcenterCircleIcon} from '../../assets/HelpcenterCircleIcon.svg'
-import { useTranslation } from 'react-i18next';
+import Button from '../Button/Button';
+
 const Step3 = () => {
   const { t } = useTranslation("navbarAdmin");
   return (

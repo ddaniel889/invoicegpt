@@ -1,10 +1,10 @@
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { useContext, useState } from 'react'
 import styles from '../WatchCalendar.module.css'
-import CustomMonthCalendar from './../CustomMonthCalendar/CustomMonthCalendar'
-import CustomWeekCalendar from '../CustomWeekCalendar/CustomWeekCalendar'
-import CustomScheduleCalendar from './../CustomScheduleCalendar/CustomScheduleCalendar'
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { CalendarContext } from '../../../../CalendarContext'
+import CustomMonthCalendar from './../CustomMonthCalendar/CustomMonthCalendar'
+import CustomScheduleCalendar from './../CustomScheduleCalendar/CustomScheduleCalendar'
+import CustomWeekCalendar from '../CustomWeekCalendar/CustomWeekCalendar'
 
 const CustomCalendarPreview = ({ selectedCalendarData }) => {
 	const [selectedOption, setSelectedOption] = useState('Mes')

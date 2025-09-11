@@ -1,25 +1,23 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState } from 'react'
 import styles from './AgentNavigation.module.css'
-import Button from "../../Button/Button";
-import { useTranslation } from "react-i18next";
-import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import lIcon from "../../../assets/lIcon.svg";
-import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
-import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
-import ItemNavigation from "../ItemNavigation/ItemNavigation";
-
-import { useLocation } from "react-router-dom";
-
-import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable } from "../../../../../actions/user";
+import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
+import { ReactComponent as CapabilitiesIcon } from "../../../assets/CapabilitiesIcon.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as InstructionsIcon } from "../../../assets/instructionsIcon.svg";
-import { ReactComponent as TemperatureIcon } from "../../../assets/temperatureIcon.svg";
+import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
 import { ReactComponent as ProgrammedResponsesIcon } from "../../../assets/ProgrammedResponsesIcon.svg";
-import { ReactComponent as CapabilitiesIcon } from "../../../assets/CapabilitiesIcon.svg";
+import { ReactComponent as TemperatureIcon } from "../../../assets/temperatureIcon.svg";
+import lIcon from "../../../assets/lIcon.svg";
+import Button from "../../Button/Button";
+import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import ProfileModalTemplate from '../../ProfileModalTemplate/ProfileModalTemplate';
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import { createVariable, getVariable } from "../../../../../actions/user";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 
 const AgentNavigation = ({ type,
   setParameters,

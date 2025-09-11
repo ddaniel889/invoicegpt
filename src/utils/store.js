@@ -1,24 +1,24 @@
-import { configureStore } from '@reduxjs/toolkit';
-import menuAutomateSlices from '../slices/menuAutomateSlices';
-import automateSlices from '../slices/automateSlices';
-import scalewaySlices from '../slices/scalewaySlices';
-import contactsSlices from '../slices/contactsSlices';
-import assetsSlices from '../slices/assetsSlices';
-import notificationsSlices from '../slices/notificationsSlices';
-import userSlices from '../slices/userSlices';
-import docsSlices from '../slices/docsSlices';
-import chatSlices from '../slices/chatSlices';
 import agentsSlices from '../slices/agentSlices';
-import variableSlice from '../slices/variableSlice';
-import paginationSlices from '../slices/paginationSlices';
-import themeSlices from '../slices/themeSlices';
-import dashboardSlice from '../slices/dashboardSlices';
-import newsSlice from '../slices/newsSlices';
-import qrCodeSlice from '../slices/qrCodeSlice';
+import assetsSlices from '../slices/assetsSlices';
+import automateSlices from '../slices/automateSlices';
 import calendarSlice from '../slices/calendarSlices';
+import chatSlices from '../slices/chatSlices';
+import contactsSlices from '../slices/contactsSlices';
+import dashboardSlice from '../slices/dashboardSlices';
+import docsSlices from '../slices/docsSlices';
 import kanbanSlice from '../slices/kanbanSlices';
-import workspaceSlice from '../slices/workspacesSlices';
+import menuAutomateSlices from '../slices/menuAutomateSlices';
+import newsSlice from '../slices/newsSlices';
+import notificationsSlices from '../slices/notificationsSlices';
+import paginationSlices from '../slices/paginationSlices';
+import qrCodeSlice from '../slices/qrCodeSlice';
+import scalewaySlices from '../slices/scalewaySlices';
+import themeSlices from '../slices/themeSlices';
 import updateSlices from '../slices/updateSlices';
+import userSlices from '../slices/userSlices';
+import variableSlice from '../slices/variableSlice';
+import workspaceSlice from '../slices/workspacesSlices';
+import { configureStore } from '@reduxjs/toolkit';
 
 const store = configureStore({
   reducer: {

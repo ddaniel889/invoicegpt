@@ -1,9 +1,9 @@
 import React from 'react';
+import styles from './index.module.css';
 import ActionButtons from './ActionButtons/ActionButtons';
-import StatsHeader from './StatsHeader/StatsHeader';
 import LeftPanel from './LeftPanel/LeftPanel';
 import RightPanel from './RightPanel/RightPanel';
-import styles from './index.module.css';
+import StatsHeader from './StatsHeader/StatsHeader';
 
 const NewDashboard = ({ 
     statistics,

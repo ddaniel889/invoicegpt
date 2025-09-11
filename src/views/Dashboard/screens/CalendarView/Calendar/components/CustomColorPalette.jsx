@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
 import { GoDotFill } from 'react-icons/go'
 import { MdCheck } from 'react-icons/md'
+import React, { useState } from 'react'
 import styles from './CustomColorPalette.module.css'
 import { colors } from './colors'
 

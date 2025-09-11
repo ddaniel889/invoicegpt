@@ -1,17 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
-
-import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-
 import styles from "./FileInput.module.css";
+import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
+import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
+import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import EmailConfiguration from "../SectionsAutomate/EmailConfiguration/EmailConfiguration";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { AutomateDataComponent } from "../../utils/automatesJson";
-import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
-import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
-
-import EmailConfiguration from "../SectionsAutomate/EmailConfiguration/EmailConfiguration";
-
-
-import { useTranslation } from "react-i18next";
 
 const FileInputNotification = ({
   handleConfigurationChange,

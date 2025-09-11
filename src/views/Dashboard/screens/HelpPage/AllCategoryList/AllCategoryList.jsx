@@ -1,15 +1,15 @@
+import { validate } from "uuid";
 import React from "react";
-import FirstSteeps from "../FirstSteeps/FirstSteeps";
-import YourAccount from "../YourAccount/YourAccount";
-import Table from "../Table/Table";
-import DocumentManagement from "../DocumentManagement/DocumentManagement";
-import ContactManagement from "../ContactManagement/ContactManagement";
 import AssetManagement from "../AssetManagement/AssetManagement";
-import Transactions from "../Transactions/Transactions";
+import ContactManagement from "../ContactManagement/ContactManagement";
 import ControlPanel from "../ControlPanel/ControlPanel";
+import DocumentManagement from "../DocumentManagement/DocumentManagement";
+import FirstSteeps from "../FirstSteeps/FirstSteeps";
 import Security from "../Security/Security";
 import Subscription from "../Subscription/Subscription";
-import { validate } from "uuid";
+import Table from "../Table/Table";
+import Transactions from "../Transactions/Transactions";
+import YourAccount from "../YourAccount/YourAccount";
 
 const AllCategoryList = React.forwardRef(({ setSelectedCategory = () => {} }, ref) => {
     return (
