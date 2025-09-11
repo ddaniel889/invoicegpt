@@ -27,7 +27,9 @@ const SearchIconWithIcon = memo(
         count,
         customShadowContainer,
         readOnly = false,
-        slash = false
+        slash = false,
+        customSearchInputWrapper,
+        customInputStyle
       },
       ref
     ) => {
@@ -91,7 +93,7 @@ useEffect(() => {
         ${father === "clientNewBill" && styles.clientSearchContainer} 
         ${father === "InvoiceNewBill" && styles.invoiceNewBillSearchContainer}
         ` } style={{ ...stylesComponent }}>
-          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper}`}>
+          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper}`} style={customSearchInputWrapper}>
             <div className={styles.searchIcon}>
              {slash ? <SearchRed style={{width: "16px", height: "16px"}}/> : <img src={searchMagnify} alt="searchMagnify" />}
             </div>
@@ -102,6 +104,7 @@ useEffect(() => {
               readOnly={readOnly}
               placeholder={placeholder || t('placeholder')}
               className={`${styles.searchInput}`}
+              style={customInputStyle}
               value={searchTerm}
               onChange={(e) => {setSearchTerm(e.target.value)
                 if(father === "contacts" || father === "assets" || father === "notifications" || father === "docs") addFilterPath(e.target.value)

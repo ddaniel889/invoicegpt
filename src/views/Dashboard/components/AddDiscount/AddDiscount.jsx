@@ -15,7 +15,10 @@ const AddDiscount = ({
   setDiscountQuantity,
   fatherSelectedDiscount,
   setEditingDiscount,
-  typeVariable
+  typeVariable,
+  customStyleBg,
+  customAddTaxContainer
+
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -56,7 +59,7 @@ const AddDiscount = ({
 
   useEffect(() => {
     if(typeVariable) setDiscounts(Array.isArray(variables.data?.[0]?.[typeVariable]) ? variables.data?.[0]?.[typeVariable] : []);
-    else setDiscounts(Array.isArray(variables.data?.[0]?.discounts) ? variables.data?.[0]?.discounts : []);
+    else setDiscounts(Array.isArray(variables.data?.[0]?.discount) ? variables.data?.[0]?.discount : []);
   }, [variables]);
 
   useEffect(() => {
@@ -86,9 +89,11 @@ const AddDiscount = ({
     dispatch(deleteVariable({variableId:discount._id}))}
   }
 
+  console.log(discounts)
+
   return (
     <div className={styles.overlay}>
-      <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
+      <div className={styles.bg} style={customStyleBg} onClick={() => handleCloseNewClient()}></div>
       {showDiscardChange && (
         <DiscardChange
           actionSave={() => handleCloseNewClient()}
@@ -100,6 +105,7 @@ const AddDiscount = ({
       )}
       <div
         className={`${styles.addTaxContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        style={customAddTaxContainer}
       >
         <HeaderCard
           title={t('select') + " " + t(typeVariable || "discount")}

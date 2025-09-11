@@ -595,7 +595,7 @@ const NewBIll = ({ setShowNewBill,
   const handleInputChange = (id, field, value) => {
     setInfoBill((prev) => ({
       ...prev,
-      assetLines: prev.assetLines.map((article) =>
+      localAssets: prev?.localAssets?.map((article) =>
         article.id === id ? { ...article, [field]: value } : article
       ),
     }));
@@ -603,11 +603,14 @@ const NewBIll = ({ setShowNewBill,
 
   const handleInputChangeDiscount = (id, value) => {
     setInfoBill((prev) =>
-      prev.map((article) =>
-        article._id === id
-          ? { ...article, DiscountQuantity: { quantity: value } }
-          : article
-      )
+      ({
+        ...prev,
+        localAssets: prev.localAssets.map((article) =>
+          article._id === id
+            ? { ...article, DiscountQuantity: { quantity: value } }
+            : article
+        ),
+      })
     );
   };
 
@@ -870,6 +873,30 @@ const NewBIll = ({ setShowNewBill,
   };
 
   console.log(infoBill)
+
+  const handleContactPopupClick = (asset) => {
+    console.log(asset)
+    // setInfoBill((prev) => ({
+    //   ...prev,
+    //   localAssets: prev.localAssets.map((item) =>
+    //     item.id === contact.id ? { ...item, contact: contact } : item
+    //   ),
+    // }));
+  };
+
+  const handleAddAsset = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      localAssets: [{ id: uuidv4(),type: "asset", asset: "load" }, ...(prev.localAssets || [])],
+    }));
+  };
+
+  const handleAddTitle = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4(), type: "title" }, ...(prev.localAssets || [])],
+    }));
+  };
 
 
   return (
@@ -1682,14 +1709,12 @@ const NewBIll = ({ setShowNewBill,
                   <div className={styles.invoicesLinesButtons}>
                   <Button type="white" 
                   headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}} action={() => {
-                    console.log("addSectionTitle2")
-                    setInfoBill((prev) => ({
-                      ...prev,
-                      localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4() }, ...(prev.localAssets || [])],
-                    }));
+                    handleAddTitle();
                   }}> 
                   <AddBlack /> {t("addSectionTitle2")}</Button>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
+                  <Button action={() => {
+                    handleAddAsset();
+                  }} type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
                   </div>
                   </div>
                   <div className={styles.infoLabelIdentification}>
@@ -1711,13 +1736,22 @@ const NewBIll = ({ setShowNewBill,
                   </div>
                   <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
-            <ul>
+            <ul className={styles.displayList}>
               {infoBill?.localAssets?.map((item, index) =>
                 (
                 <NewBillSortableItem
                   key={item.id}
                   parameter={item}
                   index={index}
+                  setInputsEditing ={setInputsEditing}
+                  inputsEditing={inputsEditing}
+                  setInfoBill={setInfoBill}
+                  infoBill={infoBill}
+                  setShowDiscountModal={setShowDiscountModal}
+                  showDiscountModal={showDiscountModal}
+                  setShowTaxModal={setShowTaxModal}
+                  showTaxModal={showTaxModal}
+                  setSelectedAssetLine={setSelectedAssetLine}
               
                 />
               ))}
@@ -2295,12 +2329,15 @@ const NewBIll = ({ setShowNewBill,
         {showDiscountModal && (
           <AddDiscount
             setShowDiscountModal={setShowDiscountModal}
+            customStyleBg={{top: "-50vh", left: "-50vw"}}
+            customAddTaxContainer={{width: "550px"}}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setEditingDiscount={setEditingDiscount}
             setDiscountQuantity={(value) => {
-              handleInputChange(selectedAssetLine, "DiscountQuantity", value);
+              handleInputChange(selectedAssetLine, "discountQuantity", value);
             }}
+            fatherSelectedDiscount={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.discountQuantity}
           />
 
 
@@ -2308,12 +2345,16 @@ const NewBIll = ({ setShowNewBill,
         {showTaxModal && (
           <AddTax
             setShowTaxModal={setShowTaxModal}
+            customStyleBg={{top: "-50vh", left: "-50vw"}}
+            customAddTaxContainer={{width: "550px"}}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setTaxQuantity={(value) => {
               handleInputChange(selectedAssetLine, "taxQuantity", value);
             }}
+            fatherSelectedTax={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.taxQuantity}
             setEditingTax={setEditingTax}
+            
           />
         )}
 
