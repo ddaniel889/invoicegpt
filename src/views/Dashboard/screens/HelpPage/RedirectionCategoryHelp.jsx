@@ -1,7 +1,7 @@
-import React from 'react'
-import { useTranslation } from 'react-i18next';
 import { redirect } from 'react-router-dom';
 import { useNavigate} from "react-router-dom";
+import { useTranslation } from 'react-i18next';
+import React from 'react'
 import styles from "./RedirectionCategoryHelp.module.css";
 import { ReactComponent as LikeIcon } from "../../assets/likeIcon.svg";
 import { ReactComponent as NotLike } from "../../assets/notLike.svg";

@@ -1,29 +1,28 @@
 import { useState, useRef, useEffect } from "react";
-import styles from "./CarouselSelector.module.css";
-import { ReactComponent as IgualA } from "../../../../../assets/IgualA.svg";
-import { ReactComponent as DistintoDe } from "../../../../../assets/DistintoDe.svg";
-import { ReactComponent as MayorA } from "../../../../../assets/MayorA.svg";
-import { ReactComponent as MenorA } from "../../../../../assets/MenorA.svg";
-import { ReactComponent as MayorOIGualQue } from "../../../../../assets/MayorOIgualQue.svg";
-import { ReactComponent as MenorOIGualQue } from "../../../../../assets/MenorOIgualQue.svg";
-import { ReactComponent as Entre } from "../../../../../assets/Entre.svg";
-import { ReactComponent as NoEntre } from "../../../../../assets/NoEntre.svg";
-import { ReactComponent as In } from "../../../../../assets/En.svg";
-import { ReactComponent as NoEn } from "../../../../../assets/NoEn.svg";
-import { ReactComponent as Contiene } from "../../../../../assets/Contiene.svg";
-import { ReactComponent as NoContiene } from "../../../../../assets/NoContiene.svg";
-import { ReactComponent as ComienzaCon } from "../../../../../assets/EmpiezaCon.svg";
-import { ReactComponent as TerminaCon } from "../../../../../assets/TerminaCon.svg";
-import { ReactComponent as CoincideConRegex } from "../../../../../assets/CoincideConLaExpresionRegular.svg";
-import { ReactComponent as Antes } from "../../../../../assets/Antes.svg";
-import { ReactComponent as Despues } from "../../../../../assets/Despues.svg";
-import { ReactComponent as EnFechaEspecifica } from "../../../../../assets/EnFechaEspecifica.svg";
-import { ReactComponent as EntreFechas } from "../../../../../assets/EntreFechas.svg";
-import { ReactComponent as DiaDeLaSemana } from "../../../../../assets/DiaDeLaSemana.svg";
-import { ReactComponent as EsNulo } from "../../../../../assets/EsNulo.svg";
-import { ReactComponent as NoEsNulo } from "../../../../../assets/NoEsNulo.svg";
 import { useTranslation } from "react-i18next";
-
+import styles from "./CarouselSelector.module.css";
+import { ReactComponent as Antes } from "../../../../../assets/Antes.svg";
+import { ReactComponent as CoincideConRegex } from "../../../../../assets/CoincideConLaExpresionRegular.svg";
+import { ReactComponent as ComienzaCon } from "../../../../../assets/EmpiezaCon.svg";
+import { ReactComponent as Contiene } from "../../../../../assets/Contiene.svg";
+import { ReactComponent as Despues } from "../../../../../assets/Despues.svg";
+import { ReactComponent as DiaDeLaSemana } from "../../../../../assets/DiaDeLaSemana.svg";
+import { ReactComponent as DistintoDe } from "../../../../../assets/DistintoDe.svg";
+import { ReactComponent as EnFechaEspecifica } from "../../../../../assets/EnFechaEspecifica.svg";
+import { ReactComponent as Entre } from "../../../../../assets/Entre.svg";
+import { ReactComponent as EntreFechas } from "../../../../../assets/EntreFechas.svg";
+import { ReactComponent as EsNulo } from "../../../../../assets/EsNulo.svg";
+import { ReactComponent as IgualA } from "../../../../../assets/IgualA.svg";
+import { ReactComponent as In } from "../../../../../assets/En.svg";
+import { ReactComponent as MayorA } from "../../../../../assets/MayorA.svg";
+import { ReactComponent as MayorOIGualQue } from "../../../../../assets/MayorOIgualQue.svg";
+import { ReactComponent as MenorA } from "../../../../../assets/MenorA.svg";
+import { ReactComponent as MenorOIGualQue } from "../../../../../assets/MenorOIgualQue.svg";
+import { ReactComponent as NoContiene } from "../../../../../assets/NoContiene.svg";
+import { ReactComponent as NoEn } from "../../../../../assets/NoEn.svg";
+import { ReactComponent as NoEntre } from "../../../../../assets/NoEntre.svg";
+import { ReactComponent as NoEsNulo } from "../../../../../assets/NoEsNulo.svg";
+import { ReactComponent as TerminaCon } from "../../../../../assets/TerminaCon.svg";
 
 export default function CarouselSelector({
   itemsOptions,

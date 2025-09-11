@@ -1,16 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import styles from "./Dashboard.module.css";
-import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
-import { ReactComponent as Dots } from "./assets/optionDots.svg";
-import { ReactComponent as ChatGPTWhiteOutline } from "./assets/ChatGPTWhiteOutline.svg";
-import { ReactComponent as GrayClock } from "./assets/GrayClock.svg";
-import { ReactComponent as ChatIcon } from "./assets/chatIconGray.svg";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./Dashboard.module.css";
+import { ReactComponent as ChatGPTWhiteOutline } from "./assets/ChatGPTWhiteOutline.svg";
+import { ReactComponent as ChatIcon } from "./assets/chatIconGray.svg";
+import { ReactComponent as Dots } from "./assets/optionDots.svg";
+import { ReactComponent as GrayClock } from "./assets/GrayClock.svg";
 import NewAsset from "./components/NewAsset/NewAsset";
-
+import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 import {
+
   getResumeAccount,
   addRandom,
   deleteRandom

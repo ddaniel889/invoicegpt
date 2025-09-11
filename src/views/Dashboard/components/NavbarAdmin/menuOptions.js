@@ -1,18 +1,21 @@
 import { ReactComponent as IconAddAsset } from "../HomeExplorer/assets/icon-add-asset.svg";
 import { ReactComponent as IconAddBot } from "../HomeExplorer/assets/icon-add-bot.svg";
+import { ReactComponent as IconAddChat } from "../HomeExplorer/assets/icon-add-chat.svg";
 import { ReactComponent as IconAddContact } from "../HomeExplorer/assets/icon-add-contact.svg";
 import { ReactComponent as IconAddEvent } from "../HomeExplorer/assets/icon-add-event.svg";
 import { ReactComponent as IconAddFolder } from "../HomeExplorer/assets/icon-add-folder.svg";
 import { ReactComponent as IconAddTable } from "../HomeExplorer/assets/icon-add-table.svg";
+import { ReactComponent as IconAddTransaction } from "../HomeExplorer/assets/icon-add-transaction.svg";
 import { ReactComponent as IconAddWorkflow } from "../HomeExplorer/assets/icon-add-workflow.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconBots } from "../HomeExplorer/assets/icon-bots.svg";
 import { ReactComponent as IconCalendar } from "../HomeExplorer/assets/icon-calendar.svg";
 import { ReactComponent as IconChats } from "../HomeExplorer/assets/icon-chats.svg";
 import { ReactComponent as IconConf } from "../HomeExplorer/assets/icon-conf.svg";
 import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDoc } from "../HomeExplorer/assets/icon-doc.svg";
 import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconExploreCommunity } from "../HomeExplorer/assets/icon-explore-community.svg";
-import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconHelp } from "../HomeExplorer/assets/icon-help.svg";
 import { ReactComponent as IconMore } from "../HomeExplorer/assets/icon-more.svg";
 import { ReactComponent as IconPanel } from "../HomeExplorer/assets/icon-panel.svg";
@@ -23,12 +26,7 @@ import { ReactComponent as IconTables } from "../HomeExplorer/assets/icon-tables
 import { ReactComponent as IconTransaction } from "../HomeExplorer/assets/icon-transaction.svg";
 import { ReactComponent as IconUpload } from "../HomeExplorer/assets/icon-upload.svg";
 import { ReactComponent as IconWorkflows } from "../HomeExplorer/assets/icon-workflows.svg";
-import { ReactComponent as IconAddTransaction } from "../HomeExplorer/assets/icon-add-transaction.svg";
 import { ReactComponent as IconWorkspace } from "../HomeExplorer/assets/icon-workspace.svg";
-import { ReactComponent as IconDoc } from "../HomeExplorer/assets/icon-doc.svg";
-import { ReactComponent as IconAddChat } from "../HomeExplorer/assets/icon-add-chat.svg";
-
-
 
 export const menuOptions = [
     {

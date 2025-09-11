@@ -1,25 +1,24 @@
-import React, { useState } from "react";
-import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import styles from "./SelectLocation.module.css";
-import folderIcon from "../../assets/S3/folderIcon.svg";
-import curvedLine from "../../assets/S3/curvedLine.svg";
-import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";
-import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
-import blackChevron from "../../assets/blackChevron.svg";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import { ReactComponent as HouseContainer } from "../../assets/blackHouse.svg";
-import FolderClosed from "../../assets/folderClosed.svg";
-import Button from "../Button/Button";
-
-import { setNotification } from "@src/slices/notificationsSlices";
-import { getUserFiles } from "../../../../actions/scaleway";
-import useCloseOnEsc from "../../../../utils/useClose";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { handleFileUpload } from "../../../../utils/pdfUtils";
-import { setShowModal } from "../../../../slices/userSlices";
+import React, { useState } from "react";
+import styles from "./SelectLocation.module.css";
+import { ReactComponent as HouseContainer } from "../../assets/blackHouse.svg";
+import blackChevron from "../../assets/blackChevron.svg";
+import curvedLine from "../../assets/S3/curvedLine.svg";
+import FolderClosed from "../../assets/folderClosed.svg";
+import folderIcon from "../../assets/S3/folderIcon.svg";
+import Button from "../Button/Button";
+import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
+import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import { getUserFiles } from "../../../../actions/scaleway";
 import { setFromHome } from "../../../../slices/scalewaySlices";
+import { setNotification } from "@src/slices/notificationsSlices";
+import { setShowModal } from "../../../../slices/userSlices";
+import { handleFileUpload } from "../../../../utils/pdfUtils";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const SelectLocation = ({
   onClose,

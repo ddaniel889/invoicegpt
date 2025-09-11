@@ -1,9 +1,9 @@
 import React from "react";
 import styles from "./CancelDocument.module.css";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
 import wolters from "../../assets/wolters-icon.svg";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import useCloseOnEsc from "../../../../utils/useClose";
 
 const CancelDocument = ({ setCancelDocument }) => {

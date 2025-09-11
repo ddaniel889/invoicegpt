@@ -1,10 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import styles from './StatsHeader.module.css';
-
-import { ReactComponent as IconArrowUp } from '../assets/icon-arrow-up.svg';
 import { ReactComponent as IconArrowDown } from '../assets/icon-arrow-down.svg';
+import { ReactComponent as IconArrowUp } from '../assets/icon-arrow-up.svg';
 import { ReactComponent as IconInfo } from '../assets/icon-info.svg';
-
 import ModalContent from './ModalContent';
 
 const StatCard = ({ id, title, value, subtitle, color, border, container, end, miniFont, grey }) => {

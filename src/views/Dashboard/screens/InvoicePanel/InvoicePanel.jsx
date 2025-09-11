@@ -1,18 +1,16 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./InvoicePanel.module.css";
+import Factura from "../../assets/facturaEjemplo.png";
+import { updateContactId } from "../../../../actions/docs.js";
+import CreateNotePopup from "../../components/CreateNotePopup/CreateNotePopup.jsx";
 import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
 import Preview from "../../components/Preview/Preview.jsx";
-import { useState, useEffect, useRef } from "react";
-import Factura from "../../assets/facturaEjemplo.png";
-import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen.jsx";
 import SelectLocation from "../../components/SelectLocation/SelectLocation.jsx";
-
-import CreateNotePopup from "../../components/CreateNotePopup/CreateNotePopup.jsx";
-
+import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen.jsx";
 import { getOneDocsById } from "@src/actions/docs";
-import { updateContactId } from "../../../../actions/docs.js";
-import { useTranslation } from "react-i18next";
 
 const company = {
   email: "coolmail@mail.com",

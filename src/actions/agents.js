@@ -1,6 +1,6 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import apiBackend from "@src/apiBackend.js";
 import { logout } from "./user.js";
+import apiBackend from "@src/apiBackend.js";
+import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const updateChatsAgents = createAsyncThunk(
   "/chat/updateChatsAgents",

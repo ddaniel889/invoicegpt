@@ -1,12 +1,12 @@
+import { useDispatch } from "react-redux";
+import { useNavigate,useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./TeamListSimple.module.css";
 import EmptyImage from "../../../assets/ImageEmpty.svg";
-import { useDispatch } from "react-redux";
 import {  setAsset } from "@src/slices/assetsSlices";
-import { useTranslation } from "react-i18next";
-import { useNavigate,useLocation } from "react-router-dom";
-import { setFatherNewAsset } from "../../../../../slices/assetsSlices";
 import { setContact, setFatherNewContact } from "../../../../../slices/contactsSlices";
+import { setFatherNewAsset } from "../../../../../slices/assetsSlices";
 import { setTab } from "../../../../../slices/dashboardSlices";
 
 const TeamListSimple = ({ teams, type,setShowNewAsset }) => {

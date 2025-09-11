@@ -1,17 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./UpdatePage.module.css";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import i18n from "../../../../i18";
-
-
-import MiniWordDocs from '../../components/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs';
-
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import MiniWordDocs from '../../components/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs';
 import Navbar from "../../components/Navbar/Navbar";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
+import i18n from "../../../../i18";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
 import {
   deleteCategoryNote,
   deleteUpdateNote,

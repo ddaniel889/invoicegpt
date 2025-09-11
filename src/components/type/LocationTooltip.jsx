@@ -1,8 +1,7 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import { ReactComponent as LocationIcon } from "../../views/Dashboard/assets/LocationIcon.svg";
-
+import BaseTooltip from './BaseTooltip';
 
 const LocationField = ({ title, address, className }) => {
   return (

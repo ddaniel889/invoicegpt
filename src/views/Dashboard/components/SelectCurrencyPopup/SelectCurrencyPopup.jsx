@@ -1,9 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./SelectCurrencyPopup.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
 import { ReactComponent as Check } from "../../assets/grayCheck.svg";
-import { useTranslation } from "react-i18next";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 
 const SelectCurrencyPopup = ({

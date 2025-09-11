@@ -1,31 +1,30 @@
+import { useDispatch, useSelector } from "react-redux";
 import React, { useEffect, useRef, useState } from "react";
-
 import styles from "./NewAsset.module.css";
-import ModalTemplate from "../ModalTemplate/ModalTemplate";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
-import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import Button from "../Button/Button";
-import NewTag from "../NewTag/NewTag";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
-import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
+import { ReactComponent as AcceptedIcon } from "../../assets/acceptedIcon.svg";
+import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
 import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
-import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
-import { ReactComponent as AcceptedIcon } from "../../assets/acceptedIcon.svg";
+import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
+import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as StripePaidIcon } from "../../assets/stripePaidIcon.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
-import optionDots from "../../assets/optionDots.svg";
-
 import ImageEmpty from "../../assets/ImageEmpty.svg";
-import { getOneContact } from "../../../../actions/contacts";
-import { useDispatch, useSelector } from "react-redux";
-import ContactsPopup from "../ContactsPopup/ContactsPopup";
-import AddTax from "../AddTax/AddTax";
+import optionDots from "../../assets/optionDots.svg";
+import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import AddDiscount from "../AddDiscount/AddDiscount";
+import AddTax from "../AddTax/AddTax";
+import Button from "../Button/Button";
+import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import ModalTemplate from "../ModalTemplate/ModalTemplate";
+import NewTag from "../NewTag/NewTag";
+import { getOneContact } from "../../../../actions/contacts";
 import {
+
   createAsset,
   deleteAssets,
   updateAsset,
@@ -43,18 +42,19 @@ import AddLocation from "../AddLocation/AddLocation";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import NewAsset from "../NewAsset/NewAsset";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+
 import {
   createTable, createTableData, createVariable,
   getTableDataById, getTableDataFiltered, getTables,
   getVariable, refreshTableInfo, updateTableData,
   createVariableTableData, deleteRowTable, updateVariableTableData
 } from "../../../../actions/user";
-import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import { setContactTableId } from "../../../../slices/contactsSlices";
-import VariableListModal from "../VariableListModal/VariableListModal";
-import NewAsset from "../NewAsset/NewAsset";
 import { setShowModal } from "../../../../slices/userSlices";
 
 

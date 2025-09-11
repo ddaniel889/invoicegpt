@@ -1,31 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
-
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./panelAutomate.module.css";
-
-import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
-import { ReactComponent as IconWorflow } from "../../../assets/icon-workflow.svg";
 import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
-
-import CardAutomate from "../Components/CardAutomate/CardAutomate";
-import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
-import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
-import HeaderCard from "../../HeaderCard/HeaderCard";
-import Button from "../../Button/Button";
-import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
+import { ReactComponent as IconWorflow } from "../../../assets/icon-workflow.svg";
+import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
+import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
+import Button from "../../Button/Button";
+import CardAutomate from "../Components/CardAutomate/CardAutomate";
+import CustomSearchbar from "../../CustomSearchbar/CustomSearchbar";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
+import HeaderCard from "../../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
-
-import { AutomateDataComponent } from "../utils/automatesJson";
-
-import { setIsEditingAutomation } from "../../../../../slices/userSlices";
-import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
 import { createAgent } from "../../../../../actions/chat";
+import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
+import { setIsEditingAutomation } from "../../../../../slices/userSlices";
+import { AutomateDataComponent } from "../utils/automatesJson";
 
 import {
   driveFiles,

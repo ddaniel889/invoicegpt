@@ -1,16 +1,15 @@
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from 'react';
 import styles from "./NewDocument.module.css";
-import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from "react-i18next";
-
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as Camera } from "../../assets/cameraSolidDoc.svg";
 import { ReactComponent as ClipIcon } from "../../assets/clipSolid.svg";
 import { ReactComponent as GenerateIcon } from "../../assets/generateDoc.svg";
 import { ReactComponent as GenerateIconFacturable } from "../../assets/documentFacturable.svg";
-import { useNavigate } from 'react-router-dom';
-
 import {
+
     getUserFiles,
     uploadFiles,
 } from "../../../../actions/scaleway";

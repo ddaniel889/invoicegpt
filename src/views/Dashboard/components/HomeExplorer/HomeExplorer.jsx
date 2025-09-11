@@ -1,6 +1,7 @@
-import styles from "./HomeExplorer.module.css";
 import { useEffect, useState } from "react";
+import styles from "./HomeExplorer.module.css";
 import {
+
     DndContext,
     closestCenter,
     useSensor,

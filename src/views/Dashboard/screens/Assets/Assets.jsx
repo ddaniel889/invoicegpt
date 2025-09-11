@@ -1,44 +1,40 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./Assets.module.css";
-import plusIcon from "../../assets/Plus Icon.svg";
-import optionDots from "../../assets/optionDots.svg";
-import { useTranslation } from "react-i18next";
-import KIcon from "../../assets/KIcon.svg";
-import imageEmpty from "../../assets/ImageEmpty.svg";
-import ModalTemplate from "../../components/ModalTemplate/ModalTemplate";
-import EditableInput from "../Contacts/EditableInput/EditableInput";
-import ProfileModalTemplate from "../../components/ProfileModalTemplate/ProfileModalTemplate";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
-
+import imageEmpty from "../../assets/ImageEmpty.svg";
+import KIcon from "../../assets/KIcon.svg";
+import optionDots from "../../assets/optionDots.svg";
+import plusIcon from "../../assets/Plus Icon.svg";
 import { ParametersLabel } from "../../components/ParametersLabel/ParametersLabel";
-import Tags from "../../components/Tags/Tags";
-import { useDispatch, useSelector } from "react-redux";
-
-import { deleteAssetFromDocs, getOneDocsById } from "@src/actions/docs";
-
-import { getAllAssets } from "@src/actions/assets";
-
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import ImportContactsAndAssets from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
-import NewAsset from "../../components/NewAsset/NewAsset";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
-import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
+import EditableInput from "../Contacts/EditableInput/EditableInput";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import ImportContactsAndAssets from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
+import ModalTemplate from "../../components/ModalTemplate/ModalTemplate";
+import NewAsset from "../../components/NewAsset/NewAsset";
 import NewContact from "../../components/NewContact/NewContact";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import { setAsset } from "@src/slices/assetsSlices";
-import { createAsset, deleteAssets, markAssetAsSeen } from "../../../../actions/assets";
-import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import { setFatherNewAsset } from "../../../../slices/assetsSlices";
-import { formatAgoDate } from "../../../../utils/agoDateUtil"
-import { createVariable, getVariable } from "../../../../actions/user";
-import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
+import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
+import ProfileModalTemplate from "../../components/ProfileModalTemplate/ProfileModalTemplate";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
+import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
+import Tags from "../../components/Tags/Tags";
+import { createAsset, deleteAssets, markAssetAsSeen } from "../../../../actions/assets";
+import { createVariable, getVariable } from "../../../../actions/user";
+import { deleteAssetFromDocs, getOneDocsById } from "@src/actions/docs";
+import { getAllAssets } from "@src/actions/assets";
+import { setAsset } from "@src/slices/assetsSlices";
+import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { formatAgoDate } from "../../../../utils/agoDateUtil"
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const Assets = () => {
   const { t } = useTranslation(["Assets","Preview"]);

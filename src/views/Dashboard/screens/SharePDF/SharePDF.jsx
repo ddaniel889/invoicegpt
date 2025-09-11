@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
-import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from '../../../../utils/pdfUtils';
+import React, { useEffect, useState } from 'react'
 import styles from './SharePDF.module.css'
+import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from '../../../../utils/pdfUtils';
+
 const SharePDF = () => {
     const { id } = useParams();
     const [pdfUrl, setPdfUrl] = useState(null);

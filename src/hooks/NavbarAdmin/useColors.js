@@ -1,6 +1,5 @@
-
-import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useState, useEffect } from "react";
 import { defaultColor, setTheme, setThemeColor } from "../../slices/themeSlices";
 import { getVariable, createVariable } from "../../actions/user";
 

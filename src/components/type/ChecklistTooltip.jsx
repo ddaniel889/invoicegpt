@@ -1,9 +1,7 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import checklistStyles from './ChecklistTooltip.module.css';
-
-
+import styles from './Tooltip.module.css';
+import BaseTooltip from './BaseTooltip';
 
 const ChecklistItem = ({ text, completed }) => {
   return (

@@ -1,16 +1,17 @@
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./InviteToWorkspace.module.css";
-import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../../HeaderCard/HeaderCard";
-import Button from "../../Button/Button";
-import { ReactComponent as TwoPeopleGreen } from "../../../assets/TwoPeopleGreen.svg";
 import { ReactComponent as StarIcon } from "../../../assets/RoundedStar.svg";
-import { useTranslation } from "react-i18next";
-import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import { ReactComponent as TwoPeopleGreen } from "../../../assets/TwoPeopleGreen.svg";
 import AvailableRoles from "../WorkspaceSection/AvailableRoles";
-import { useDispatch } from "react-redux";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
+import HeaderCard from "../../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { inviteMembersToWorkspaceAction } from "../../../../../actions/workspaces";
+
 const InviteToWorkspace = ({
   setShowInviteToWorkspace,
   userToInvite,

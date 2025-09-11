@@ -1,14 +1,12 @@
-import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-
-import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
 import { useTranslation } from "react-i18next";
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import { ReactComponent as DocIconBlue } from "../../../assets/docIconBlue.svg";
-import { ReactComponent as TableBlackIcon } from "../../../assets/tableBlackIcon.svg";
-import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
-
+import React, { useState } from "react";
 import styles from "../HelpCenter.module.css";
+import { ReactComponent as DocIconBlue } from "../../../assets/docIconBlue.svg";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as TableBlackIcon } from "../../../assets/tableBlackIcon.svg";
+import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const Transactions = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

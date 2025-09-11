@@ -1,5 +1,5 @@
-import { ReactComponent as IconWhatsapp } from './assets/icon-whatsapp.svg';
 import { ReactComponent as IconGmail } from './assets/icon-gmail.svg';
+import { ReactComponent as IconWhatsapp } from './assets/icon-whatsapp.svg';
 
 export const botResponses = {
     whatsapp: {

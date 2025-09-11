@@ -1,8 +1,9 @@
-import React from "react";
-import { countryFlags } from "../../../../utils/flags";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import styles from "./FlagPhoneDropdown.module.css";
 import { useTranslation } from "react-i18next";
+import React from "react";
+import styles from "./FlagPhoneDropdown.module.css";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { countryFlags } from "../../../../utils/flags";
+
 const FlagPhoneDropdown = ({ setSelectedOptionProp, options, editing }) => {
   const [t] = useTranslation("InfoContact");
 

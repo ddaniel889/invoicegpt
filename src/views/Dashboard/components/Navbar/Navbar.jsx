@@ -1,19 +1,19 @@
+import { useNavigate, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
-import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
-import menuIcon from "../../assets/menuIconBlack.svg";
-import { useNavigate, useLocation } from "react-router-dom";
 import { ReactComponent as ArrowGray } from "../../assets/arrowGrayNavbar.svg";
 import { ReactComponent as ArrowGreen } from "../../assets/arrowGreen.svg";
-import { languageFlags } from "../../../../utils/flags";
-import { useTranslation } from "react-i18next";
-import i18n from "../../../../i18";
-import { useSelector } from "react-redux";
+import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
+import menuIcon from "../../assets/menuIconBlack.svg";
+import AboutUs from "./AboutUs/AboutUs";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import Solutions from "./Solutions/Solutions";
 import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
 import SaaS from "./SaaS/SaaS";
-import AboutUs from "./AboutUs/AboutUs";
+import Solutions from "./Solutions/Solutions";
+import { languageFlags } from "../../../../utils/flags";
+import i18n from "../../../../i18";
 
 const Navbar = ({ variant }) => {
   const [t] = useTranslation("Landing");

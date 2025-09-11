@@ -1,17 +1,16 @@
-import './utils/reactFlowResizeObserverFix';
-
-import React, { useState, useCallback } from 'react';
-import { addEdge, useNodesState, useEdgesState, Controls, Background } from 'reactflow';
 import 'reactflow/dist/style.css';
-import './styles/reactFlowStabilizer.css';
-import styles from './Instructions.module.css';
-import MenuLeft from './components/MenuLeft/MenuLeft';
-import Chat from './components/Chat/Chat';
-import OperatorNode from './components/OperatorNode/OperatorNode';
-import StableReactFlow from './components/StableReactFlow/StableReactFlow';
-import { useTranslation } from 'react-i18next';
+import { addEdge, useNodesState, useEdgesState, Controls, Background } from 'reactflow';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { useTranslation } from 'react-i18next';
+import React, { useState, useCallback } from 'react';
+import './styles/reactFlowStabilizer.css';
+import styles from './Instructions.module.css';
+import Chat from './components/Chat/Chat';
+import MenuLeft from './components/MenuLeft/MenuLeft';
+import OperatorNode from './components/OperatorNode/OperatorNode';
+import StableReactFlow from './components/StableReactFlow/StableReactFlow';
+import './utils/reactFlowResizeObserverFix';
 import { useReactFlowWithoutResizeObserver, getReactFlowConfigWithoutResizeObserver } from './hooks/useReactFlowWithoutResizeObserver';
 
 const Instructions = () => {

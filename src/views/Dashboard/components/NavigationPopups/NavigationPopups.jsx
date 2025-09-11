@@ -1,8 +1,8 @@
 import React from "react";
 import styles from "./NavigationPopups.module.css";
-import ContactAssetNavigation from "./ContactAssetNavigation/ContactAssetNavigation";
-import BillNavigation from "./BillNavigation/BillNavigation";
 import AgentNavigation from "./AgentNavigation/AgentNavigation";
+import BillNavigation from "./BillNavigation/BillNavigation";
+import ContactAssetNavigation from "./ContactAssetNavigation/ContactAssetNavigation";
 import ParameterNavigation from "./ParameterNavigation/ParameterNavigation";
 
 const NavigationPopups = ({

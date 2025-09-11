@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { useTranslation } from "react-i18next";
 
 const stripePromise = loadStripe(
   "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"

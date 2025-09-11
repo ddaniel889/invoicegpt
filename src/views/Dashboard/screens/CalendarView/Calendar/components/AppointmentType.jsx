@@ -1,6 +1,6 @@
+import { FiInfo } from 'react-icons/fi'
 import React from 'react'
 import styles from './EventTypes.module.css'
-import { FiInfo } from 'react-icons/fi'
 import AdditionalCalendarInfoBlock from './AdditionalCalendarInfoBlock'
 import DateHourInfo from './DateHourInfo'
 

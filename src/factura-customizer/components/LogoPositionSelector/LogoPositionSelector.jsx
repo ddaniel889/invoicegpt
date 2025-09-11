@@ -1,6 +1,7 @@
 import React from 'react';
 import styles from './LogoPositionSelector.module.css';
 import {hideDots,
+
   showDots,
   smallMargin,
   largeMargin,

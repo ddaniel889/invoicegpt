@@ -1,12 +1,13 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "../NewAgentComponent.module.css";
-import { useTranslation } from "react-i18next";
-import Button from "../../Button/Button";
-import DeleteButton from "../../DeleteButton/DeleteButton";
 import { ReactComponent as PromptsIcon } from "../../../assets/PromptsIcon.svg";
 import { ReactComponent as YourPromptsIcon } from "../../../assets/YourPromptsIcon.svg";
+import Button from "../../Button/Button";
+import DeleteButton from "../../DeleteButton/DeleteButton";
 import { createLabelTitleDescription } from "../../../../../actions/automate";
-import { useDispatch, useSelector } from "react-redux";
+
 const Instructions = ({
   localAgent,
   setLocalAgent,

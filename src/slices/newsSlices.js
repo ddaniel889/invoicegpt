@@ -1,5 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
 import { syncNews } from '../actions/news';
+import { createSlice } from '@reduxjs/toolkit';
 
 const newsSlice = createSlice({
     name: 'news',

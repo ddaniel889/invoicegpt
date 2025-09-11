@@ -1,18 +1,14 @@
-import { useState } from "react";
 import { useDispatch } from "react-redux";
-import TableSkeleton from "./TableSkeleton2";
 import { useRef } from "react";
-
-import { createTable, getTables, getTableDataFiltered, getTablesWithCounts } from "../../../../../actions/user";
-import { setShowModal } from "../../../../../slices/userSlices";
-import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../../slices/userSlices";
-
+import { useState } from "react";
+import styles from "./TableSkeletonContainer.module.css";
 import { ReactComponent as IconArrowLeft } from "./assets/icon-arrow-left.svg";
 import { ReactComponent as IconArrowRight } from "./assets/icon-arrow-right.svg";
 import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
-// import { ReactComponent as IconClose } from "./assets/icon-close.svg";
-
-import styles from "./TableSkeletonContainer.module.css";
+import TableSkeleton from "./TableSkeleton2";
+import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../../slices/userSlices";
+import { createTable, getTables, getTableDataFiltered, getTablesWithCounts } from "../../../../../actions/user";
+import { setShowModal } from "../../../../../slices/userSlices";
 
 const operationIdeas = [
   {

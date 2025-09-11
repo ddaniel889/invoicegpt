@@ -1,14 +1,14 @@
+import { ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { ReactComponent as PencilEditIcon } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
-import { ChevronDown } from "lucide-react";
-import DeleteButton from "../../DeleteButton/DeleteButton";
+import { ReactComponent as PencilEditIcon } from "../../../assets/pencilEdit.svg";
 import Button from "../../Button/Button";
-import { useTranslation } from "react-i18next";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from "@dnd-kit/sortable";
 
 const SortableObjectItem = ({
   obj,

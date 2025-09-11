@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ReactComponent as PencilIcon } from '../../../assets/pencilEdit.svg';
 import styles from '../CreateParameterPopup.module.css';
+import { ReactComponent as PencilIcon } from '../../../assets/pencilEdit.svg';
 import CustomDropdown from '../../../components/CustomDropdown/CustomDropdown';
 
 const EditableField = ({

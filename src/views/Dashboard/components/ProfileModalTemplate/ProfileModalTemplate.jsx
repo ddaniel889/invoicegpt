@@ -1,8 +1,8 @@
+import { useDispatch } from "react-redux";
 import React, { useState, useRef } from "react";
-import emptyImage from "../../assets/ImageEmpty.svg";
 import styles from "./ProfileModalTemplate.module.css";
 import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
-import { useDispatch } from "react-redux";
+import emptyImage from "../../assets/ImageEmpty.svg";
 
 const ProfileModalTemplate = ({
   id,

@@ -1,23 +1,23 @@
+import { useDispatch } from "react-redux";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./AssetLine.module.css";
-import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
-import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
 import { ReactComponent as CheckedAssetLine } from "../../assets/checkedAssetLine.svg";
-import { ReactComponent as TitleFileIcon } from "../../assets/titleFileIcon.svg";
 import { ReactComponent as ClipIcon } from "../../assets/clipIcon.svg";
-import { ReactComponent as TitleFileThirdIcon } from "../../assets/titleFileThirdIcon.svg";
+import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { ReactComponent as PencilFileIcon } from "../../assets/pencilFileIcon.svg";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { ReactComponent as TitleFileIcon } from "../../assets/titleFileIcon.svg";
+import { ReactComponent as TitleFileThirdIcon } from "../../assets/titleFileThirdIcon.svg";
+import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
 import Button from "../Button/Button";
-import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
-import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "@src/slices/assetsSlices";
-import { createAsset, updateAsset } from "../../../../actions/assets";
-import { useDispatch } from "react-redux";
-import { useTranslation } from "react-i18next";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
 import NewTag from "../NewTag/NewTag";
+import { createAsset, updateAsset } from "../../../../actions/assets";
+import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "@src/slices/assetsSlices";
+import { CSS } from "@dnd-kit/utilities";
+import { resizeImage } from "../../../../utils/resizeImage";
+import { useSortable } from "@dnd-kit/sortable";
 
 const AssetLine = ({
   article,

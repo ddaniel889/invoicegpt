@@ -1,11 +1,11 @@
-import React, { useContext, useRef, useState } from 'react'
-import styles from './PreviewShareModal.module.css'
+import { IoClose } from 'react-icons/io5'
+import { MdOutlinePeopleAlt } from 'react-icons/md'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
-import CalendarUsersPopUp from './CalendarUsersPopUp'
-import { MdOutlinePeopleAlt } from 'react-icons/md'
+import React, { useContext, useRef, useState } from 'react'
+import styles from './PreviewShareModal.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import { IoClose } from 'react-icons/io5'
+import CalendarUsersPopUp from './CalendarUsersPopUp'
 
 const PreviewShareModal = ({ onClose }) => {
 	const [usersToInvite, setUsersToInvite] = useState([])

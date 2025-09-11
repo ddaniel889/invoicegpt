@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./ConfirmationPopup.module.css";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import { useTranslation } from "react-i18next";
+
 const ConfirmationPopup = ({
   onClose,
   title,

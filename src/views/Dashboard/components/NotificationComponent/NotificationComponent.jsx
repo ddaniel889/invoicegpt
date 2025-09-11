@@ -1,14 +1,11 @@
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./NotificationComponent.module.css";
-import SendEmailModal from "../SendEmailModal/SendEmailModal";
-import { useTranslation } from "react-i18next";
-import { deleteNotification, seenNotification } from "../../../../actions/notifications";
-import { useDispatch } from "react-redux";
-import triangleAlert from "../../assets/triangleAlert.svg";
 import oooops from "../../assets/oooops.svg";
-
-
-
+import triangleAlert from "../../assets/triangleAlert.svg";
+import SendEmailModal from "../SendEmailModal/SendEmailModal";
+import { deleteNotification, seenNotification } from "../../../../actions/notifications";
 
 const DocumentHeader = ({ title, date, time, icon, customStyleImg, customStyleDocumentHeader, seen }) => (
   <div className={styles.documentHeader} style={customStyleDocumentHeader}>

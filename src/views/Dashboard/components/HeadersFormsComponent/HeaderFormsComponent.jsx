@@ -1,16 +1,11 @@
-import React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import { useTranslation } from "react-i18next";
-// import { shallowEqual } from "react-redux";
-
+import React from "react";
 import styles from "./HeaderFormsComponent.module.css";
-
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-
-import { ReactComponent as IconSetting } from "../../assets/icon-settings.svg";
-import { ReactComponent as IconChat } from "../../assets/icon-chat.svg";
 import { ReactComponent as IconAuth } from "../../assets/icon-auth.svg";
-
+import { ReactComponent as IconChat } from "../../assets/icon-chat.svg";
+import { ReactComponent as IconSetting } from "../../assets/icon-settings.svg";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const HeaderFormsComponent = ({
   icon,

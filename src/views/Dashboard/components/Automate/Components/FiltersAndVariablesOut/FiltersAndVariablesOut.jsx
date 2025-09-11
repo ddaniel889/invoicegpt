@@ -1,17 +1,16 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./FiltersAndVariablesOut.module.css";
-
-import { ReactComponent as WindMagic } from "../../../../assets/WindMagic.svg";
+import { ReactComponent as DragDrop } from "../../../../assets/DragAndDrop3.svg";
 import { ReactComponent as Editor } from "../../../../assets/editor.svg";
 import { ReactComponent as Retry } from "../../../../assets/Retryvetor.svg";
-import { ReactComponent as DragDrop } from "../../../../assets/DragAndDrop3.svg";
-import { useDispatch, useSelector } from "react-redux";
+import { ReactComponent as WindMagic } from "../../../../assets/WindMagic.svg";
 import Button from "../../../Button/Button";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import { createLabelTitleDescription } from "../../../../../../actions/automate";
 import { setAllVariablesFromEnPointUse } from "../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
 
 const FiltersAndVariablesOut = ({
   configuration,

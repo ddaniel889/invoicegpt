@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import styles from "./DataItemCard.module.css";
-import ImageEmpty from "../../../../../assets/ImageEmpty.svg";
-import { ReactComponent as OptionDots } from "../../../../../assets/optionDots.svg";
-import { ReactComponent as GreenMailIcon } from "../../../../../assets/greenMailIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../../../../assets/greenWebIcon.svg";
-import { ReactComponent as GreenPhoneIcon } from "../../../../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GrayTagIcon } from "../../../../../assets/tagNewIcon.svg";
-import { ReactComponent as PdfIcon2 } from "../../../../../assets/pdfIcon2.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../../../assets/greenCopyIcon.svg";
+import { ReactComponent as GreenMailIcon } from "../../../../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../../../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../../../../assets/greenWebIcon.svg";
+import { ReactComponent as OptionDots } from "../../../../../assets/optionDots.svg";
+import { ReactComponent as PdfIcon2 } from "../../../../../assets/pdfIcon2.svg";
+import ImageEmpty from "../../../../../assets/ImageEmpty.svg";
 import Button from "../../../../Button/Button";
 
 const DataItemCard = ({

@@ -1,9 +1,10 @@
+import { useTranslation } from 'react-i18next'
+import Barcode from 'react-barcode';
 import React from 'react'
 import styles from '../CreateParameterPopup.module.css'
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
-import { useTranslation } from 'react-i18next'
-import Barcode from 'react-barcode';
 import EditableField from '../components/EditableField';
+
 const BarCode = ({parameterData, handleChange}) => {
     const { t } = useTranslation("Contacts");
 

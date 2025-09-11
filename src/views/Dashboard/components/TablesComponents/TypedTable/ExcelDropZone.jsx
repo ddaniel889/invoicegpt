@@ -1,7 +1,7 @@
 import React from 'react';
+import styles from './ExcelDropZone.module.css';
 import { ReactComponent as ExcelIcon } from '../../../assets/excelIcon.svg';
 import { ReactComponent as UploadIcon } from '../../../assets/uploadIcon.svg';
-import styles from './ExcelDropZone.module.css';
 
 const ExcelDropZone = ({ 
   isVisible, 

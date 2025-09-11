@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react'
-import styles from './CustomAppointmentCalendar.module.css'
 import { useSelector } from 'react-redux'
-import { daysOfWeek } from '../../../utils'
+import styles from './CustomAppointmentCalendar.module.css'
 import { CalendarContext } from '../../../../CalendarContext'
+import { daysOfWeek } from '../../../utils'
 
 const CustomAppointmentCalendar = ({
 	year,

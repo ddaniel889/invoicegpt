@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import React, { useState, useEffect } from "react";
 import styles from "../CreateParameterPopup.module.css";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 

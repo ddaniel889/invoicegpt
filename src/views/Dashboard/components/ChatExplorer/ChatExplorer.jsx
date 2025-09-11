@@ -1,35 +1,27 @@
-import styles from './ChatExplorer.module.css';
 import { set } from 'date-fns';
-
-import { useTranslation } from 'react-i18next';
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
-
-// import newChatWithAgent from "../../assets/newChatWithAgent.svg"
+import { useTranslation } from 'react-i18next';
+import { v4 as uuidv4 } from "uuid";
+import styles from './ChatExplorer.module.css';
+import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
+import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
 import { ReactComponent as NewAgentIconGreen } from "../../assets/newAgentIconGreen.svg";
 import { ReactComponent as NewChatIconGreen } from "../../assets/newChatIconGreen.svg";
-import { v4 as uuidv4 } from "uuid";
-import apiBackend from "@src/apiBackend.js";
-
-import agentNewIcon from "../../assets/agentNewIcon.svg"
-import ImageEmpty from "../../assets/ImageEmpty.svg";
-import horizontalDots from "../../assets/S3/horizontalDots.svg";
-import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
-import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
-import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
-
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-import Button from "../../components/Button/Button.jsx";
-import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
-
-
-// import { getAgentById } from "../../../../actions/chat";
-import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
+import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
+import agentNewIcon from "../../assets/agentNewIcon.svg"
+import horizontalDots from "../../assets/S3/horizontalDots.svg";
+import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { usePermissions } from '../../../../utils/usePermissions.js';
-
+import apiBackend from "@src/apiBackend.js";
+import Button from "../../components/Button/Button.jsx";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
+import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import {
+
   duplicateAgent,
   getAgents
 } from "../../../../actions/agents";

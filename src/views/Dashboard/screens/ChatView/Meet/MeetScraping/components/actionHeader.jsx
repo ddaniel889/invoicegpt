@@ -1,12 +1,9 @@
 import styles from './actionHeader.module.css';
-
-
-
-import { ReactComponent as IconSucess } from '../assets/icon-sucess.svg';
-import { ReactComponent as IconDelete } from '../assets/icon-delete.svg';
-import { ReactComponent as IconChernUp } from '../assets/icon-chern-up.svg';
-import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
 import { ReactComponent as IconArrowDown } from '../assets/icon-arrow-down.svg';
+import { ReactComponent as IconChernUp } from '../assets/icon-chern-up.svg';
+import { ReactComponent as IconDelete } from '../assets/icon-delete.svg';
+import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
+import { ReactComponent as IconSucess } from '../assets/icon-sucess.svg';
 
 const ActionHeader = ({
     icon,

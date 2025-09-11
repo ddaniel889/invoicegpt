@@ -1,11 +1,10 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import styles from './FacturaCustomizer.module.css';
-
+import Button from '../views/Dashboard/components/Button/Button';
 import HeaderCard from '../views/Dashboard/components/HeaderCard/HeaderCard';
-import Sidebar from './components/Sidebar/Sidebar';
 import QRCodePreview from './components/QRCodePreview/QRCodePreview';
 import SettingsPanel from './components/SettingsPanel/SettingsPanel';
-import Button from '../views/Dashboard/components/Button/Button';
+import Sidebar from './components/Sidebar/Sidebar';
 
 const initialQrConfig = {
   value: 'https://example.com',

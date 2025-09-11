@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from "react";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./AddLocation.module.css";
-import Button from "../Button/Button";
-import DiscardChange from "../DiscardChange/DiscardChange";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./AddLocation.module.css";
+import Button from "../Button/Button";
 import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
-import { updateVariableTableData } from "../../../../actions/user";
+import DiscardChange from "../DiscardChange/DiscardChange";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import { createVariable, getVariable } from "../../../../actions/user";
 import { getTableDataFiltered } from "../../../../actions/user";
+import { updateVariableTableData } from "../../../../actions/user";
+import useCloseOnEsc from "../../../../utils/useClose";
+
 const AddLocation = ({
   setShowLocationModal,
   isAnimating,

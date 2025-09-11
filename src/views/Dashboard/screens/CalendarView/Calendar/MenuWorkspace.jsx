@@ -1,9 +1,8 @@
-
-import React, { useState, useEffect, useRef } from 'react';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import svgPaths from './svg-7qwzytdqz1.ts';
+import React, { useState, useEffect, useRef } from 'react';
 import styles from './MenuWorkspace.module.css';
+import svgPaths from './svg-7qwzytdqz1.ts';
 
 const ItemType = 'MENU_ITEM';
 

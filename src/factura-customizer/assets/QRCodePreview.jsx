@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import QRCodeStyling from 'qr-code-styling';
+import React, { useEffect, useRef } from 'react';
 import styles from './QRCodePreview.module.css';
 import companyLogo from '../assets/factura-gpt-log.png';
 import ActiveStyleTag from './ActiveStyleTag';

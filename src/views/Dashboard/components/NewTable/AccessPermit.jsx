@@ -1,12 +1,12 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { shallowEqual } from "react-redux";
-import styles from "./NewTable.module.css";
-import { useTranslation } from "react-i18next";
-import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
-import { ReactComponent as Copy } from "../../assets/icon-copy.svg";
 import { FaChevronDown } from "react-icons/fa";
+import { shallowEqual } from "react-redux";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useState, useRef, useEffect } from "react";
+import styles from "./NewTable.module.css";
+import { ReactComponent as Copy } from "../../assets/icon-copy.svg";
+import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 
 const AccessPermit = ({ tableData, setTableData }) => {
   const { t } = useTranslation();

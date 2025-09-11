@@ -1,6 +1,6 @@
+import { GoTriangleDown } from 'react-icons/go'
 import React, { useState } from 'react'
 import styles from './NormalDropdown.module.css'
-import { GoTriangleDown } from 'react-icons/go'
 
 const NormalDropdown = ({ selectedOption, setSelectedOption, options }) => {
 	const [isOpen, setIsOpen] = useState(false)

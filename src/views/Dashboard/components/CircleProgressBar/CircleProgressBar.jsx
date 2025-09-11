@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./CircleProgressBar.module.css";
-import { useTranslation } from "react-i18next";
 
 const CircleProgressBar = ({primaryColor}) => {
   const { t } = useTranslation("Landing");

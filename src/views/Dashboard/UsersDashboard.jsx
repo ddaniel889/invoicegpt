@@ -1,37 +1,30 @@
-import React, { useEffect, useRef, useState } from "react";
-import * as XLSX from "xlsx";
-
-import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-
-import styles from "./Dashboard.module.css";
+import { useNavigate } from "react-router-dom";
+import * as XLSX from "xlsx";
+import React, { useEffect, useRef, useState } from "react";
 import style from "./UsersDashboard.module.css";
-import profilePlus from "./assets/profilePlus.svg";
-import plus from "./assets/plus.svg";
-import {ReactComponent as IconProfiles} from "./assets/profiles.svg";
-import {ReactComponent as IconProfilePlus} from "./assets/profilePlus.svg";
-import {ReactComponent as IconDb} from "./assets/dbIcon.svg";
-import {ReactComponent as IconAnalytics} from "./assets/analyticsIcon.svg";
-import {ReactComponent as IconMonitor} from "./assets/monitorIcon.svg";
-
+import styles from "./Dashboard.module.css";
+import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import { ReactComponent as EyePassword } from "./assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "./assets/eyePasswordSlash.svg";
-import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
-
-import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
-import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
-import DynamicTable from "./components/DynamicTable/DynamicTable";
-import Button from "./components/Button/Button";
-import PaginationTables from "./components/PaginationTables/PaginationTables";
-
+import {ReactComponent as IconAnalytics} from "./assets/analyticsIcon.svg";
+import {ReactComponent as IconDb} from "./assets/dbIcon.svg";
+import {ReactComponent as IconMonitor} from "./assets/monitorIcon.svg";
+import {ReactComponent as IconProfilePlus} from "./assets/profilePlus.svg";
+import {ReactComponent as IconProfiles} from "./assets/profiles.svg";
 import greenArrow from "./assets/greenArrow.svg";
-import redArrow from "./assets/redArrow.svg";
 import KIcon from "./assets/KIcon.svg";
-
-
-
+import plus from "./assets/plus.svg";
+import profilePlus from "./assets/profilePlus.svg";
+import redArrow from "./assets/redArrow.svg";
+import Button from "./components/Button/Button";
+import DynamicTable from "./components/DynamicTable/DynamicTable";
+import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
+import PaginationTables from "./components/PaginationTables/PaginationTables";
+import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import {
+
   deleteAccount,
   getAllAccounts,
   getImageAccunt,

@@ -1,14 +1,14 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./AttachmentNotification.module.css";
-import { ReactComponent as PdfIcon2 } from "../../../../assets/pdfIcon2.svg";
-import { ReactComponent as ImageIcon2 } from "../../../../assets/imageIcon2.svg";
 import { ReactComponent as CodeIcon } from "../../../../assets/S3/codeIcon.svg";
-import { useDispatch, useSelector } from "react-redux";
-import { importConnectionAttachment } from "../../../../../../actions/automate";
-import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
+import { ReactComponent as ImageIcon2 } from "../../../../assets/imageIcon2.svg";
+import { ReactComponent as PdfIcon2 } from "../../../../assets/pdfIcon2.svg";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { getUserFiles } from "../../../../../../actions/scaleway";
+import { importConnectionAttachment } from "../../../../../../actions/automate";
+import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
 
 const getIcon = (value) => {
 

@@ -1,22 +1,19 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-
-import { ReactComponent as AssetsGreenIcon } from "../../../assets/AssetsGreenIcon.svg";
 import styles from "../HelpCenter.module.css";
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-
-import { ReactComponent as InvalidIcon } from "../../../assets/invalidIcon.svg";
-import { ReactComponent as ErrorIcon } from "../../../assets/withErrorIcon.svg";
-import { ReactComponent as EmptyIcon } from "../../../assets/emptyIcon.svg";
+import { ReactComponent as AddNote } from "../../../assets/addNote.svg";
+import { ReactComponent as AssetsGreenIcon } from "../../../assets/AssetsGreenIcon.svg";
 import { ReactComponent as DraftIcon } from "../../../assets/draftIcon.svg";
+import { ReactComponent as EmptyIcon } from "../../../assets/emptyIcon.svg";
+import { ReactComponent as ErrorIcon } from "../../../assets/withErrorIcon.svg";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import { ReactComponent as InProcess } from "../../../assets/inProcess.svg";
+import { ReactComponent as InvalidIcon } from "../../../assets/invalidIcon.svg";
+import { ReactComponent as PaidIcon } from "../../../assets/paidIcon.svg";
 import { ReactComponent as RegisterIcon } from "../../../assets/registerIcon.svg";
 import { ReactComponent as SendedIcon } from "../../../assets/sendedIcon.svg";
-import { ReactComponent as PaidIcon } from "../../../assets/paidIcon.svg";
-import { ReactComponent as AddNote } from "../../../assets/addNote.svg";
-
-import { useTranslation } from "react-i18next";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
 const AssetManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");

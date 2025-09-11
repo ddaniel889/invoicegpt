@@ -1,9 +1,9 @@
+import { FaCheck } from 'react-icons/fa'
+import { useSelector, useDispatch } from 'react-redux'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './CalendarUsersPopUp.module.css'
 import iconFacturaGPT from "../../../../assets/FacturaLogoIconGreen.svg";
-import { useSelector, useDispatch } from 'react-redux'
 import { CalendarContext } from '../../CalendarContext'
-import { FaCheck } from 'react-icons/fa'
 
 const CalendarUsersPopUp = ({
 	fromEventCreation,

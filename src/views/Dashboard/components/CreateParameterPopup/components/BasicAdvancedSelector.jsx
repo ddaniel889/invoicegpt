@@ -1,6 +1,6 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./BasicAdvancedSelector.module.css";
-import { useTranslation } from "react-i18next";
 
 const BasicAdvancedSelector = ({ selectedMode, onModeChange }) => {
   const [t] = useTranslation("Contacts");

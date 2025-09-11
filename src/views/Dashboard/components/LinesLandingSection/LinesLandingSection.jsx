@@ -1,10 +1,10 @@
-import React from "react";
-import styles from "./LinesLandingSection.module.css";
-import { ReactComponent as LinesLandingSectionImg } from "../../assets/linesLandingSection.svg";
-import { ReactComponent as ArrowDiagonal } from "../../assets/arrowDiagonalWhite.svg";
-import Button from "../Button/Button";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import React from "react";
+import styles from "./LinesLandingSection.module.css";
+import { ReactComponent as ArrowDiagonal } from "../../assets/arrowDiagonalWhite.svg";
+import { ReactComponent as LinesLandingSectionImg } from "../../assets/linesLandingSection.svg";
+import Button from "../Button/Button";
 
 const LinesLandingSection = () => {
   const navigate = useNavigate();

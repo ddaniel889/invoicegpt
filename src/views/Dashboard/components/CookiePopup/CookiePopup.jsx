@@ -1,10 +1,10 @@
+import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./CookiePopup.module.css";
 import { ReactComponent as Arrow } from "../../assets/arrowDiagonalWhite.svg";
-import { ReactComponent as Close } from "../../assets/closeGray.svg";
 import { ReactComponent as ArrowDownBold } from "../../assets/grayChevron.svg";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { ReactComponent as Close } from "../../assets/closeGray.svg";
 
 const HelpComponent = ({ setShowHelp }) => {
   const { t } = useTranslation("Landing");

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import styles from './EventTypes.module.css'
 import {
+
 	MdLockOpen,
 	MdLockOutline,
 	MdOutlineCheckBox,

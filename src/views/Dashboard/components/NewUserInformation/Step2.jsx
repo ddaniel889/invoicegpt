@@ -1,9 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./NewUserInformation.module.css";
-import { ReactComponent as ImageEmpty } from "../../assets/ImageEmpty.svg";
 import { ReactComponent as GreenStarIcon } from "../../assets/GreenStarIcon.svg";
-import { useTranslation } from "react-i18next";
+import { ReactComponent as ImageEmpty } from "../../assets/ImageEmpty.svg";
 import Button from "../Button/Button";
+
 const Step2 = () => {
   const { t } = useTranslation("navbarAdmin");
   return (

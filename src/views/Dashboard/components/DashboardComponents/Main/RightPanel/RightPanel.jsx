@@ -1,26 +1,25 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
-import styles from './RightPanel.module.css';
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import { useSelector } from 'react-redux';
+import { useState, useEffect } from 'react';
 import { useTranslation } from "react-i18next";
-import { ReactComponent as IconOpenAi } from '../assets/icon-openai.svg';
-import { ReactComponent as IconChat } from '../assets/icon-chat.svg';
-import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
-import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
-import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
-import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
-import { InputCalendar } from '../../../../screens/CalendarView/Calendar/components/InputCalendar';
-import { CalendarContext, CalendarContextProvider } from '../../../../screens/CalendarView/CalendarContext';
-import { ReactComponent as DocSectionIcon } from '../../../../assets/DocSectionIcon.svg';
-import { ReactComponent as ContactSectionIcon } from '../../../../assets/ContactSectionIcon.svg';
+import styles from './RightPanel.module.css';
 import { ReactComponent as AssettSectionIcon } from '../../../../assets/AssettSectionIcon.svg';
 import { ReactComponent as AutomateSectionIcon } from '../../../../assets/automateBlack.svg';
-import { useSelector } from 'react-redux';
-import ContactsSection from './ContactsSection/ContactsSection';
+import { ReactComponent as ContactSectionIcon } from '../../../../assets/ContactSectionIcon.svg';
+import { ReactComponent as DocSectionIcon } from '../../../../assets/DocSectionIcon.svg';
+import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
+import { ReactComponent as IconChat } from '../assets/icon-chat.svg';
+import { ReactComponent as IconOpenAi } from '../assets/icon-openai.svg';
+import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
+import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
+import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
+import { CalendarContext, CalendarContextProvider } from '../../../../screens/CalendarView/CalendarContext';
+import { InputCalendar } from '../../../../screens/CalendarView/Calendar/components/InputCalendar';
 import AssetsSection from './AssetsSection/AssetsSection';
 import AutomateSection from './AutomateSection/AutomateSection';
+import ContactsSection from './ContactsSection/ContactsSection';
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import DocSection from './DocSection/DocSection';
-
 
 const ChartCard = () => {
     const { t } = useTranslation("dashboard");

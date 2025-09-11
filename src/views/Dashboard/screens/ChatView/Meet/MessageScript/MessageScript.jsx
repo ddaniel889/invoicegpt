@@ -1,13 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './MessageScript.module.css';
-
-// const { defaultAgents } = await import("../../../../../../utils/agentsModule.js");
-
-
 import { AutomateDataComponent } from "../../../../components/Automate/utils/automatesJson.js";
-
-
-
 
 const MessageScript = ({ message, messageContainerRef }) => {
     

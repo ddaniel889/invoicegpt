@@ -1,8 +1,7 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import mediaStyles from './MediaTooltip.module.css';
-
+import styles from './Tooltip.module.css';
+import BaseTooltip from './BaseTooltip';
 
 const MediaField = ({ title, value, type }) => {
   const renderContent = () => {

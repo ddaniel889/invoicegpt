@@ -1,11 +1,11 @@
+import { useDispatch } from 'react-redux'
 import React, { useEffect, useRef, useState } from 'react'
-import SearchIconWithIcon from '../../../SearchIconWithIcon/SearchIconWithIcon'
+import styles from './headerThirdPart.module.css'
 import Button from '../../../Button/Button'
 import FiltersDropdownContainer from '../../../FiltersDropdownContainer/FiltersDropdownContainer'
 import PaginationTables from '../../../PaginationTables/PaginationTables'
-import styles from './headerThirdPart.module.css'
+import SearchIconWithIcon from '../../../SearchIconWithIcon/SearchIconWithIcon'
 import { getTableDataFiltered } from '../../../../../../actions/user'
-import { useDispatch } from 'react-redux'
 
 export default function HeaderThirdPart({options, table,
     tableDataMap, 

@@ -1,24 +1,23 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
-import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
-import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
-import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-import styles from "./FilterInfoDateKey.module.css";
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
-import InputComponent from "../../../InputComponent/InputComponent";
-import WrongAlert from "../WrongAlert/WrongAlert";
-import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-
-import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import styles from "./FilterInfoDateKey.module.css";
+import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as GreenClock } from "../../../../assets/WachtGreen.svg";
-import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-import { MiniCalendar } from "../../../../screens/CalendarView/Calendar/event";
+import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
+import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
+import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
 import { CalendarContext, CalendarContextProvider } from "../../../../screens/CalendarView/CalendarContext";
 import CalendarPopup from "../../../../screens/CalendarView/Calendar/components/CalendarPopup";
-import { useDispatch, useSelector } from "react-redux";
+import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
+import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
+import InputComponent from "../../../InputComponent/InputComponent";
+import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+import WrongAlert from "../WrongAlert/WrongAlert";
 import { getTableDataFiltered, getTables } from "../../../../../../actions/user";
+import { MiniCalendar } from "../../../../screens/CalendarView/Calendar/event";
 
 const FilterInfoDateKeyComponent = ({
   configuration,

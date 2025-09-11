@@ -1,21 +1,21 @@
+import { color } from "d3";
+import { use } from "i18next";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useState } from "react";
 import styles from "./General.module.css";
-import Button from "../../Button/Button";
 import { ReactComponent as BlackCircleChecked } from "../../../assets/blackCircleChecked.svg";
-import DropdownFlags from "./DropdownFlags/DropdownFlags";
-import SeeHistory from "../../SeeHistory/SeeHistory";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import Button from "../../Button/Button";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import DropdownFlags from "./DropdownFlags/DropdownFlags";
+import SeeHistory from "../../SeeHistory/SeeHistory";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup"
-import { setThemeColor, setTheme, defaultColor } from "../../../../../slices/themeSlices";
-import { useDispatch, useSelector } from "react-redux";
-import { use } from "i18next";
-import { color } from "d3";
-import { getAllInvoices, getLastPayment } from "../../../../../actions/user";
 import { finishTutorial,loginToManager } from "../../../../../actions/user";
+import { getAllInvoices, getLastPayment } from "../../../../../actions/user";
 import { setShowModal, setTutorialAgain } from "../../../../../slices/userSlices";
+import { setThemeColor, setTheme, defaultColor } from "../../../../../slices/themeSlices";
 
 const General = ({
   setDeleteChats,

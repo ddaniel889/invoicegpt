@@ -1,10 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import { useTranslation } from "react-i18next";
-import LabelParameters from "../LabelParameters";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import Button from "../../../components/Button/Button";
 import EditableField from "../components/EditableField";
+import LabelParameters from "../LabelParameters";
 
 const Textbox = ({
   parameterData,

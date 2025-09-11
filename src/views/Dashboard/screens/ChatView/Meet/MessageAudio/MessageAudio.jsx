@@ -1,12 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './MessageAudio.module.css';
-import { safeText } from '../utils';
-
 import { ReactComponent as IconWaves } from './assets/icon-waves.svg';
-
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
-
-import { useTranslation } from 'react-i18next';
+import { safeText } from '../utils';
 
 const MessageAudio = ({ message }) => {
 

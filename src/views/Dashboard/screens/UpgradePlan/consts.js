@@ -1,13 +1,13 @@
-import visaIcon from "../../assets/visaIcon.svg";
-import mastercardIcon from "../../assets/mastercardIcon.svg";
 import americanIcon from "../../assets/americanIcon.svg";
-import paypalIcon from "../../assets/paypalIcon.svg";
-import gPayIcon from "../../assets/gPayIcon.svg";
 import applePayIcon from "../../assets/applePayIcon.svg";
-import stripeIcon from "../../assets/stripeIcon.svg";
-import metamaskIcon from "../../assets/metamaskIcon.svg";
 import coinbaseIcon from "../../assets/coinbaseIcon.svg";
+import gPayIcon from "../../assets/gPayIcon.svg";
 import klarnaIcon from "../../assets/klarnaIcon.svg";
+import mastercardIcon from "../../assets/mastercardIcon.svg";
+import metamaskIcon from "../../assets/metamaskIcon.svg";
+import paypalIcon from "../../assets/paypalIcon.svg";
+import stripeIcon from "../../assets/stripeIcon.svg";
+import visaIcon from "../../assets/visaIcon.svg";
 
 export const paymentMethods = [
   {

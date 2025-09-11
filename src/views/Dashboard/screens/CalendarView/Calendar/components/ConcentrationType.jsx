@@ -1,7 +1,8 @@
+import { FiInfo } from 'react-icons/fi'
 import React, { useContext, useEffect, useState } from 'react'
 import styles from './EventTypes.module.css'
-import { FiInfo } from 'react-icons/fi'
 import {
+
 	MdOutlineCheckBox,
 	MdOutlineCheckBoxOutlineBlank,
 } from 'react-icons/md'

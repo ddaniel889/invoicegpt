@@ -1,21 +1,21 @@
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./Toolbar.module.css";
-import bold from "../../assets/type-bold.svg";
-import italic from "../../assets/type-italic.svg";
-import underline from "../../assets/type-underline.svg";
-import strikethrough from "../../assets/type-strikethrough.svg";
-import alignLeft from "../../assets/text-align-left.svg";
-import alignCenter from "../../assets/text-align-center.svg";
-import alignRight from "../../assets/text-align-right.svg";
-import listOrdered from "../../assets/list-ol.svg";
-import listUnordered from "../../assets/list-ul.svg";
-import blockquote from "../../assets/blockquote-left.svg";
-import link from "../../assets/text-link.svg";
-import code from "../../assets/code-slash.svg";
-import emoji from "../../assets/emoji.svg";
-import aiIcon from "../../assets/AI-button.svg";
 import { ReactComponent as AIcon } from "../../assets/AIcon.svg";
 import { ReactComponent as ArrowDown } from "../../assets/arrowDownBold.svg";
+import aiIcon from "../../assets/AI-button.svg";
+import alignCenter from "../../assets/text-align-center.svg";
+import alignLeft from "../../assets/text-align-left.svg";
+import alignRight from "../../assets/text-align-right.svg";
+import blockquote from "../../assets/blockquote-left.svg";
+import bold from "../../assets/type-bold.svg";
+import code from "../../assets/code-slash.svg";
+import emoji from "../../assets/emoji.svg";
+import italic from "../../assets/type-italic.svg";
+import link from "../../assets/text-link.svg";
+import listOrdered from "../../assets/list-ol.svg";
+import listUnordered from "../../assets/list-ul.svg";
+import strikethrough from "../../assets/type-strikethrough.svg";
+import underline from "../../assets/type-underline.svg";
 
 const Toolbar = ({ onContentChange, editorContent }) => {
   const editorRef = useRef(null);

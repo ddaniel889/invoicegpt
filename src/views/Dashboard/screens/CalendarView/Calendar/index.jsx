@@ -1,27 +1,20 @@
-import React, { useState, useEffect, useContext, useRef } from 'react'
-
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6'
+import { t } from 'i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
-import { t } from 'i18next'
-
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6'
-
+import React, { useState, useEffect, useContext, useRef } from 'react'
 import styles from './index.module.css'
-
-import { Menu, CalendarCreation, MiniCalendar } from './event'
-
 import { CalendarContext } from '../CalendarContext'
-import CustomToast from './components/CustomToast.jsx'
-import WatchCalendar from './components/WatchCalendar/WatchCalendar.jsx'
 import AcceptEvent from './components/AcceptEvent.jsx'
-import NavArrowButtons from './components/NavArrowButtons.jsx'
-import CalendarWeek from './Calendars/CalendarWeek.jsx'
-import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarDay from './Calendars/CalendarDay.jsx'
+import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
 import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
-
-
+import CalendarWeek from './Calendars/CalendarWeek.jsx'
+import CustomToast from './components/CustomToast.jsx'
+import NavArrowButtons from './components/NavArrowButtons.jsx'
+import WatchCalendar from './components/WatchCalendar/WatchCalendar.jsx'
+import { Menu, CalendarCreation, MiniCalendar } from './event'
 
 const Calendar = () => {
 	const navigate = useNavigate()

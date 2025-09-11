@@ -1,5 +1,5 @@
-import { createSlice } from "@reduxjs/toolkit";
 import { getMembersSelectedWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, getUserInfoInWorkspaceAction } from "../actions/workspaces";
+import { createSlice } from "@reduxjs/toolkit";
 
 const workspaceSlice = createSlice({
   name: "workspace",

@@ -1,20 +1,15 @@
-import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
+import React, { useEffect } from "react";
 import styles from "./addConnection.module.css";
-
 import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
-
+import Button from "../../../Button/Button";
 import Header from "./components/Header";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
-import Button from "../../../Button/Button";
-
 import { getUserDevices } from "../../../../../../actions/automate";
 import { setShowModal } from "../../../../../../slices/userSlices";
 import { setWhatsappQr } from "../../../../../../slices/automateSlices";
-
 
 const AddConnectionModal = ({
   children,

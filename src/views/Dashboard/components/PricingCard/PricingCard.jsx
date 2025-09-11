@@ -1,7 +1,7 @@
+import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./PricingCard.module.css";
-import { useTranslation } from "react-i18next";
-import { t } from "i18next";
 
 export const PricingCard = ({
   title,

@@ -1,8 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import styles from './CreateNote.module.css';
-import { useTranslation } from 'react-i18next';
-
-
 import CircleTagsComponent from '../../../CircleTagsComponent/CircleTagsComponent';
 
 const CreateNote = ({ configuration, handleConfigurationChange, showCirclesColor = true, setShowColorPicker, colorNote }) => {

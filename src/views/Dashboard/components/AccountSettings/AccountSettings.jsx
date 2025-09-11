@@ -1,19 +1,18 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-
-import { useTranslation } from "react-i18next";
-import SeeHistory from "../SeeHistory/SeeHistory";
-import { useDispatch, useSelector } from "react-redux";
-import EditableInput from "./EditableInput/EditableInput";
-import { updateAccount } from "../../../../actions/user";
-import { uploadFiles } from "../../../../actions/scaleway";
-import { useNavigate } from "react-router-dom";
-import LogoSelector from "../LogoSelector/LogoSelector";
-import { resizeImage } from "../../../../utils/resizeImage";
+import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
+import EditableInput from "./EditableInput/EditableInput";
+import LogoSelector from "../LogoSelector/LogoSelector";
 import PayMethod from "./PayMethod/PayMethod";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
-import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
+import SeeHistory from "../SeeHistory/SeeHistory";
+import { updateAccount } from "../../../../actions/user";
+import { uploadFiles } from "../../../../actions/scaleway";
+import { resizeImage } from "../../../../utils/resizeImage";
 
 const AccountSettings = ({ userData, setUserData, initialUserData, token,setShowAddPayMethodPopup,setDefaultPayMethod,setDeletePayMethods }) => {
   const { t } = useTranslation("accountSetting");

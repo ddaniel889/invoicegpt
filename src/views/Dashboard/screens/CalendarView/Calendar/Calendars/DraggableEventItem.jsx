@@ -1,13 +1,13 @@
-import React, { useContext, useRef, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useDrag } from 'react-dnd'
+import { useEffect } from 'react'
+import React, { useContext, useRef, useState } from 'react'
 import styles from '../index.module.css'
+import { CalendarContext } from '../../CalendarContext'
+import EventEditPopup from '../components/EventEditPopup'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import FixedContextMenu from '../components/FixedContextMenu'
-import { CalendarContext } from '../../CalendarContext'
 import { setModal } from '@src/slices/calendarSlices'
-import EventEditPopup from '../components/EventEditPopup'
-import { useDispatch } from 'react-redux'
-import { useEffect } from 'react'
 
 const DraggableEventItem = ({
 	fromSchedule,

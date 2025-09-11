@@ -1,11 +1,7 @@
-import React, { useState, useEffect } from "react"
-
 import { useSelector, useDispatch } from "react-redux"
-
 import { v4 as uuidv4 } from "uuid"
-
+import React, { useState, useEffect } from "react"
 import styles from "./ModalToDoList.module.css"
-
 import { initialTicket, initialTask, setKanban } from '@src/slices/kanbanSlices'
 
 const ModalToDoList = ({ ticket: _ticket, task: _task }) => {

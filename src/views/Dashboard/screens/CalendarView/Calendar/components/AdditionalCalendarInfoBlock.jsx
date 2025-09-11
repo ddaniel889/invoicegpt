@@ -1,14 +1,14 @@
-import React, { useState } from 'react'
-import styles from './AdditionalCalendarInfoBlock.module.css'
-import { IoMdCalendar } from 'react-icons/io'
+import { BiBell } from 'react-icons/bi'
 import { GoDotFill } from 'react-icons/go'
-import CustomColorPalette from './CustomColorPalette'
-import { useSelector } from 'react-redux'
-import { TbBriefcase2 } from 'react-icons/tb'
-import CustomDropDown from '../components/CustomDropDown'
+import { IoMdCalendar } from 'react-icons/io'
 import { MdLockOutline, MdLockOpen } from 'react-icons/md'
 import { RiQuestionLine } from 'react-icons/ri'
-import { BiBell } from 'react-icons/bi'
+import { TbBriefcase2 } from 'react-icons/tb'
+import { useSelector } from 'react-redux'
+import React, { useState } from 'react'
+import styles from './AdditionalCalendarInfoBlock.module.css'
+import CustomColorPalette from './CustomColorPalette'
+import CustomDropDown from '../components/CustomDropDown'
 
 const AdditionalCalendarInfoBlock = ({
 	visibility,

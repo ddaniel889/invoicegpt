@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styles from "./tokenModal.module.css";
-import HeaderCard from "../../../../HeaderCard/HeaderCard";
 import Button from "../../../../Button/Button";
+import HeaderCard from "../../../../HeaderCard/HeaderCard";
 
 export default function TokenModal({setShowTokenModal}) {
   const [visible, setVisible] = useState(true);

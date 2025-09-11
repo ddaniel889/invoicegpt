@@ -1,17 +1,16 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState, forwardRef, useEffect } from "react";
 import styles from "./ContactsPopup.module.css";
+import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
-import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
-import { useDispatch, useSelector } from "react-redux";
-import { getAllContacts, getContactImage } from "../../../../actions/contacts";
-import { getAllAssets } from "../../../../actions/assets";
-import { useTranslation } from "react-i18next";
-import { setAsset } from "@src/slices/assetsSlices";
 import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
-import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { getAllAssets } from "../../../../actions/assets";
+import { getAllContacts, getContactImage } from "../../../../actions/contacts";
 import { getTableDataFiltered, getTables, getVariable } from "../../../../actions/user";
-
+import { setAsset } from "@src/slices/assetsSlices";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 const ContactsPopup = forwardRef(
   ({ handleContactClick,

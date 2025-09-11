@@ -1,8 +1,9 @@
-import React from 'react';
-import HeaderCard from '../HeaderCard/HeaderCard';
-import Button from '../Button/Button';
-import styles from './DiscardChange.module.css';
 import { useTranslation } from 'react-i18next';
+import React from 'react';
+import styles from './DiscardChange.module.css';
+import Button from '../Button/Button';
+import HeaderCard from '../HeaderCard/HeaderCard';
+
 const DiscardChange = ({ actionDiscard, actionSave }) => {
   const [t] = useTranslation("InfoBill");
 

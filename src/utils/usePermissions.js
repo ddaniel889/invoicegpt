@@ -1,6 +1,6 @@
+import { shallowEqual } from 'react-redux';
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { shallowEqual } from 'react-redux';
 
 export const usePermissions = () => {
     const { permissionsUserInWorkspace } = useSelector(

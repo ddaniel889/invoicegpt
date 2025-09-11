@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import styles from './MessageAction.module.css';
-
 import { ReactComponent as IconWaves } from './assets/icon-waves.svg';
 
 const MessageAction = ({ message }) => {

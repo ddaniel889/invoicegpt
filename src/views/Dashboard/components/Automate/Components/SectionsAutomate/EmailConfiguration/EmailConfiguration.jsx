@@ -1,18 +1,17 @@
-
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./EmailConfiguration.module.css"; 
-import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
-import { ReactComponent as Search } from "../../../../../assets/searchGray.svg";
-import { ReactComponent as Whatsaap } from "../../../../../assets/whatsapp-icon-green.svg";
 import { ReactComponent as GmailIcon } from "../../../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as OutlookIcon } from "../../../../../assets/outlookCircle.svg";
+import { ReactComponent as Search } from "../../../../../assets/searchGray.svg";
+import { ReactComponent as Whatsaap } from "../../../../../assets/whatsapp-icon-green.svg";
+import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
-import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
-import InputComponent from "../../../../InputComponent/InputComponent";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
-import { useDispatch, useSelector } from "react-redux";
+import InputComponent from "../../../../InputComponent/InputComponent";
+import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
 import { getWhatssapQr } from "../../../../../../../actions/automate";
-import { useTranslation } from "react-i18next";
 
 const EmailConfiguration = ({
   showContent,

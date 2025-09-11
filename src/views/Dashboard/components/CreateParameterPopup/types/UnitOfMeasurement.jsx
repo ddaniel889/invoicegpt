@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react'
-import LabelParameters from '../LabelParameters'
-import styles from '../CreateParameterPopup.module.css'
 import { useTranslation } from 'react-i18next';
-import CustomDropdown from '../../CustomDropdown/CustomDropdown';
+import React, { useState, useEffect } from 'react'
+import styles from '../CreateParameterPopup.module.css'
 import { ReactComponent as PencilEdit } from '../../../assets/pencilEdit.svg';
-import Button from '../../Button/Button';
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
+import Button from '../../Button/Button';
+import CustomDropdown from '../../CustomDropdown/CustomDropdown';
 import DynamicTable from '../../DynamicTable/DynamicTable';
+import LabelParameters from '../LabelParameters'
 
 const UnitOfMeasurement = ({ parameterData, handleChange, editingInput, setEditingInput }) => {
   const [t] = useTranslation("Contacts");

@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
+import * as XLSX from "xlsx";
 import React, { useRef, useState } from "react";
 import styles from "./ImportContactsAndProducts.module.css";
 import { ReactComponent as DownloadIcon } from "../../assets/uploadIconGreen.svg";
 import { ReactComponent as FileIcon } from "../../assets/xlsxIcon.svg";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import * as XLSX from "xlsx";
 import DeleteButton from "../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
+import HeaderCard from "../HeaderCard/HeaderCard";
 
 const formatFileSize = (size) => {
   if (size < 1024) {

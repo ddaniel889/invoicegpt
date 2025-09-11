@@ -1,5 +1,5 @@
-import React from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import React from 'react';
 import styles from './CategoryAccordion.module.css';
 import OperationCard from '../OperationCard/OperationCard';
 

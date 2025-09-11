@@ -1,10 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-
-
-import styles from './HelpPopup.module.css';
-import useHelpData from '../../hooks/useHelpData';
 import { useDispatch, useSelector } from 'react-redux';
+import React, { useState, useEffect, useRef } from 'react';
+import styles from './HelpPopup.module.css';
 import { updateAccount } from '../../actions/user';
+import useHelpData from '../../hooks/useHelpData';
 
 const HelpPopup = ({ children, helpId, title, description, width }) => {
   const helpData = useHelpData(helpId);

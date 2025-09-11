@@ -1,10 +1,11 @@
-import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import { ButtonDiferentContentScreen } from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import styles from "../CreateParameterPopup.module.css";
 import LabelParameters from "../LabelParameters";
+
 const Discount = ({
   parameterData,
   handleChange,

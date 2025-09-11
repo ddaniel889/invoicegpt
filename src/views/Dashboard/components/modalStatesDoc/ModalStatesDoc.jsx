@@ -1,10 +1,9 @@
-
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./ModalStatesDoc.module.css";
-import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+import styles from "./ModalStatesDoc.module.css";
 import DynamicTable from "../DynamicTable/DynamicTable";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const ModalStatesDoc = ({
   icons,

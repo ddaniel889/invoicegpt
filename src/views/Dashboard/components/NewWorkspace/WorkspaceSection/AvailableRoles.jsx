@@ -1,13 +1,13 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./WorkspaceSection.module.css";
-import { useTranslation } from "react-i18next";
-import Button from "../../Button/Button";
-import InputWithTitle from "../../InputWithTitle/InputWithTitle";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { ReactComponent as SearchSVG } from "../../../assets/searchGray.svg";
 import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
+import { ReactComponent as SearchSVG } from "../../../assets/searchGray.svg";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import InputComponent from "../../InputComponent/InputComponent";
+import InputWithTitle from "../../InputWithTitle/InputWithTitle";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 
 const ROLE_PRESETS = {
   admin: {

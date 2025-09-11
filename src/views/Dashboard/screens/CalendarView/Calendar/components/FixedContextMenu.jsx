@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import styles from './FixedContextMenu.module.css'
+import { FaPlus } from 'react-icons/fa'
 import { MdDelete, MdEdit } from 'react-icons/md'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import styles from './FixedContextMenu.module.css'
 import { deleteEvent } from '@src/actions/calendar'
 import { setModal } from '@src/slices/calendarSlices'
-import { FaPlus } from 'react-icons/fa'
 
 const FixedContextMenu = ({
 	onClose,

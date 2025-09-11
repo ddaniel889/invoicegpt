@@ -1,6 +1,7 @@
 import React from "react";
-import minus from "../../assets/minus.svg";
 import styles from "./DeleteButton.module.css";
+import minus from "../../assets/minus.svg";
+
 const DeleteButton = ({ 
   action, 
   CustonIcon, 

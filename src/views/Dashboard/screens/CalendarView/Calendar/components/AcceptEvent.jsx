@@ -1,9 +1,10 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useParams } from 'react-router-dom'
+import React, { useContext, useEffect, useState } from 'react'
 import styles from './AcceptEvent.module.css'
 import meetingImage from './meetingClipart.png'
-import { useDispatch } from 'react-redux'
 import {
+
 	acceptInvitation,
 	cancelInvitation,
 	getAcceptedInvitationsEvents,

@@ -1,22 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-
-// import styles from "./LeyAntifraudeModalAddConnection.module.css";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./ModalAddConnection.module.css";
-
-import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
 import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
+import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
 import { ReactComponent as IconHeader } from "../../../../assets/agenciaTributariaCircle.svg";
 import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
-
-import HeaderCard from "../../../HeaderCard/HeaderCard";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-import InputWithTitle from "../../../InputWithTitle/InputWithTitle";
 import Button from "../../../Button/Button";
-
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import HeaderCard from "../../../HeaderCard/HeaderCard";
+import InputWithTitle from "../../../InputWithTitle/InputWithTitle";
 import { setShowModal } from "../../../../../../slices/userSlices";
 
 const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, type }) => {

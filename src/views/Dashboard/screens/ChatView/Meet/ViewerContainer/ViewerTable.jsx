@@ -1,22 +1,19 @@
 import React from 'react';
 import styles from './ViewerTable.module.css';
-
-import TableSkeleton from "../../../../components/TablesComponents/TypedTable/TableSkeleton2";
-
-import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
-import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
-import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
-import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconAddRelation } from "./assets/icon-add-relation.svg";
 import { ReactComponent as IconChernDown } from "./assets/icon-chern-down.svg";
 import { ReactComponent as IconClose } from "./assets/icon-close.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
+import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
+import { ReactComponent as IconPlusStar } from "./assets/icon-plus-star.svg";
+import { ReactComponent as IconSave } from "./assets/icon-save.svg";
 import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
 import { ReactComponent as IconTables } from "./assets/icon-tables.svg";
-import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
-import { ReactComponent as IconAddRelation } from "./assets/icon-add-relation.svg";
-import { ReactComponent as IconSave } from "./assets/icon-save.svg";
-import { ReactComponent as IconPlusStar } from "./assets/icon-plus-star.svg";
-
+import TableSkeleton from "../../../../components/TablesComponents/TypedTable/TableSkeleton2";
 
 const DataTable = () => {
  

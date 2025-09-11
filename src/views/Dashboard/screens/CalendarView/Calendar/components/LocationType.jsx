@@ -1,11 +1,11 @@
-import React, { useContext, useState } from 'react'
-import styles from './EventTypes.module.css'
 import { FaHome, FaBuilding } from 'react-icons/fa'
 import { IoMdArrowDropdown } from 'react-icons/io'
-import { CalendarContext } from '../../CalendarContext'
 import { useSelector } from 'react-redux'
-import DateHourInfo from './DateHourInfo'
+import React, { useContext, useState } from 'react'
+import styles from './EventTypes.module.css'
+import { CalendarContext } from '../../CalendarContext'
 import AdditionalCalendarInfoBlock from './AdditionalCalendarInfoBlock'
+import DateHourInfo from './DateHourInfo'
 
 const LocationType = ({
 	visibility,

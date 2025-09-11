@@ -1,17 +1,17 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./AttachmentNotificationOut.module.css";
 import fileIcon from "../../../../assets/fileIcon.svg";
-import pdfIcon from "../../../../assets/PdfCircle.svg";
-import xmlIcon from "../../../../assets/XmlsCircle.svg";
-import Image from "../../../../assets/image-icon.svg";
-import PngIcon from "../../../../assets/pngIcon.png";
-import jsonIcon from "../../../../assets/jsonIcon.svg";
 import html from "../../../../assets/htmlIcon.svg";
-import { useDispatch, useSelector } from "react-redux";
+import Image from "../../../../assets/image-icon.svg";
+import jsonIcon from "../../../../assets/jsonIcon.svg";
+import pdfIcon from "../../../../assets/PdfCircle.svg";
+import PngIcon from "../../../../assets/pngIcon.png";
+import xmlIcon from "../../../../assets/XmlsCircle.svg";
+import { getUserFiles } from "../../../../../../actions/scaleway";
 import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
-import { getUserFiles } from "../../../../../../actions/scaleway";
 
 const getIcon = (value) => {
   if (value === "pdf") {

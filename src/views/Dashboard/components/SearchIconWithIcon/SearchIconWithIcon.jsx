@@ -1,12 +1,12 @@
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from "uuid";
 import React, { forwardRef, memo, useEffect} from "react";
 import styles from "./SearchIconWithIcon.module.css";
-import searchMagnify from "../../assets/searchMagnify.svg";
 import {ReactComponent as SearchRed} from "../../assets/searchRed.svg";
 import newChatIcon from "../../assets/newChatIcon.svg"
 import newChatWithAgent from "../../assets/newChatWithAgent.svg"
-import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
+import searchMagnify from "../../assets/searchMagnify.svg";
 
 const SearchIconWithIcon = memo(
   forwardRef(

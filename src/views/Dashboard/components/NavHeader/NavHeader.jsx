@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {ReactComponent as Logo} from "../../assets/FacturaLogoIconGreen.svg";
+import React, { useEffect, useState } from "react";
+import styles from "./NavHeader.module.css";
 import { ReactComponent as SeeVideoIcon } from "../../assets/PlayIcon.svg";
+import {ReactComponent as Logo} from "../../assets/FacturaLogoIconGreen.svg";
 import starIcon from "../../assets/starGroup.svg";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
-import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
-import styles from "./NavHeader.module.css";
 import StartIcon from "./StartIcon"; 
-
+import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
 const NavHeader = ({logo, primaryColor}) => {
   const { t } = useTranslation("Landing");

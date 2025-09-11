@@ -1,14 +1,15 @@
-import React from 'react'
-import LabelParameters from '../LabelParameters'
-import { useTranslation } from 'react-i18next';
-import styles from '../CreateParameterPopup.module.css'
 import { FaChevronDown } from "react-icons/fa";
+import { useTranslation } from 'react-i18next';
+import React from 'react'
+import styles from '../CreateParameterPopup.module.css'
+import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
-import EditableField from '../components/EditableField';
 import Button from '../../Button/Button';
 import CustomDropdown from '../../CustomDropdown/CustomDropdown';
 import DeleteButton from '../../DeleteButton/DeleteButton';
-import { ReactComponent as CloseXIcon } from '../../../assets/CloseXIcon.svg'
+import EditableField from '../components/EditableField';
+import LabelParameters from '../LabelParameters'
+
 const Amount = ({ parameterData, handleChange, editingInput, setEditingInput, showSelectCurrencyPopup, setShowSelectCurrencyPopup, selectedCurrency, setSelectedCurrency }) => {
   const [t] = useTranslation("Contacts");
 

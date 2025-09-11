@@ -1,30 +1,24 @@
-import React, { useEffect, useState } from "react";
-
-import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-
-import { ReactComponent as WhiteFolder } from "../../../../assets/whiteFolder.svg";
-import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
-import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
-import { ReactComponent as ArrowSquareInGreen } from "../../../../assets/ArrowSquareInGreen.svg";
-import { ReactComponent as GreenFileDesk } from "../../../../assets/GreenFileDesk.svg";
-import { ReactComponent as TorkWhiteIcon } from "../../../../assets/TorkWhiteIcon.svg";
-import { ReactComponent as TorkGreenIcon } from "../../../../assets/TorkGreenIcon.svg";
-
-import styles from "./FileInput.module.css";
-
-import InputComponent from "../../../InputComponent/InputComponent";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-
-import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-
-import SearchSVG from "../../svgs/SearchSVG";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
-import Advertency from "../Advertency/Advertency";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import SelectCategoryAndConcept from "../SelectCategoryAndConcept/SelectCategoryAndConcept";
-import CreateNote from "../CreateNote/CreateNote";
+import React, { useEffect, useState } from "react";
+import styles from "./FileInput.module.css";
+import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
+import { ReactComponent as ArrowSquareInGreen } from "../../../../assets/ArrowSquareInGreen.svg";
+import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
+import { ReactComponent as GreenFileDesk } from "../../../../assets/GreenFileDesk.svg";
+import { ReactComponent as TorkGreenIcon } from "../../../../assets/TorkGreenIcon.svg";
+import { ReactComponent as TorkWhiteIcon } from "../../../../assets/TorkWhiteIcon.svg";
+import { ReactComponent as WhiteFolder } from "../../../../assets/whiteFolder.svg";
+import Advertency from "../Advertency/Advertency";
 import ColorPicker from "../../../ColorPicker/ColorPicker";
+import CreateNote from "../CreateNote/CreateNote";
+import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
+import InputComponent from "../../../InputComponent/InputComponent";
+import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+import SearchSVG from "../../svgs/SearchSVG";
+import SelectCategoryAndConcept from "../SelectCategoryAndConcept/SelectCategoryAndConcept";
 
 const FileInputImport = ({
   configuration,
