@@ -1,45 +1,44 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./WorkspaceSection.module.css";
-import { useTranslation } from "react-i18next";
-import Button from "../../Button/Button";
-import InputWithTitle from "../../InputWithTitle/InputWithTitle";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { ReactComponent as SearchSVG } from "../../../assets/searchGray.svg";
 import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
+import { ReactComponent as SearchSVG } from "../../../assets/searchGray.svg";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import InputComponent from "../../InputComponent/InputComponent";
+import InputWithTitle from "../../InputWithTitle/InputWithTitle";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 
 const ROLE_PRESETS = {
   admin: {
     inviteUsers: true,
     approveDocuments: true,
-    manageAutomations: 7, // 1 + 2 + 4 = ver + editar + borrar
-    manageTables: 7, // 1 + 2 + 4 = ver + editar + borrar
-    manageBots: 7, // 1 + 2 + 4 = ver + editar + borrar
-    manageConversations: 7, // 1 + 2 + 4 = ver + editar + borrar
+    manageAutomations: 7,
+    manageTables: 7,
+    manageBots: 7,
+    manageConversations: 7, 
     restrictions: false,
   },
   editor: {
     inviteUsers: false,
     approveDocuments: false,
-    manageAutomations: 3, // 1 + 2 = ver + editar
-    manageTables: 3, // 1 + 2 = ver + editar
-    manageBots: 3, // 1 + 2 = ver + editar
-    manageConversations: 3, // 1 + 2 = ver + editar
+    manageAutomations: 3,
+    manageTables: 3,
+    manageBots: 3,
+    manageConversations: 3,
     restrictions: false,
   },
   colaborator: {
     inviteUsers: false,
     approveDocuments: false,
-    manageAutomations: 1, // solo ver
-    manageTables: 1, // solo ver
-    manageBots: 1, // solo ver
-    manageConversations: 1, // solo ver
+    manageAutomations: 1,
+    manageTables: 1,
+    manageBots: 1,
+    manageConversations: 1,
     restrictions: false,
   },
 };
 
-// Función para generar código numérico basado en permisos
 const generatePermissionCode = (permissions) => {
   const permissionValues = {
     ver: 1,
@@ -50,7 +49,6 @@ const generatePermissionCode = (permissions) => {
   return permissions.reduce((total, permission) => total + permissionValues[permission], 0);
 };
 
-// Función para obtener el valor numérico de un permiso
 const getPermissionValue = (permission) => {
   const permissionValues = {
     ver: 1,
@@ -60,31 +58,24 @@ const getPermissionValue = (permission) => {
   return permissionValues[permission] || 0;
 };
 
-// Función para verificar si un permiso está habilitado
 const hasPermission = (currentValue, permission) => {
   const permissionValue = getPermissionValue(permission);
   return (currentValue & permissionValue) === permissionValue;
 };
 
-// Función para agregar/quitar un permiso con lógica jerárquica
 const togglePermission = (currentValue, permission) => {
   const permissionValue = getPermissionValue(permission);
   
   if (hasPermission(currentValue, permission)) {
-    // Si ya tiene el permiso, solo quitamos ese permiso específico
     return currentValue - permissionValue;
   } else {
-    // Si no lo tiene, aplicamos la lógica jerárquica
     let newValue = currentValue;
     
     if (permission === "borrar") {
-      // Si seleccionamos borrar, agregamos borrar + editar + ver
       newValue = newValue | getPermissionValue("borrar") | getPermissionValue("editar") | getPermissionValue("ver");
     } else if (permission === "editar") {
-      // Si seleccionamos editar, agregamos editar + ver
       newValue = newValue | getPermissionValue("editar") | getPermissionValue("ver");
     } else if (permission === "ver") {
-      // Si seleccionamos ver, solo agregamos ver
       newValue = newValue | getPermissionValue("ver");
     }
     
@@ -150,12 +141,10 @@ const AvailableRoles = ({
     return hasPermission(currentValue, action);
   };
 
-  // Inicializar el rol cuando se muestra el formulario
   const handleShowNewRole = () => {
     setShowNewRole((prev) => {
       const newValue = !prev;
       if (newValue && !role) {
-        // Inicializar con valores por defecto
         setRole({
           type: null,
           title: "",
@@ -172,8 +161,7 @@ const AvailableRoles = ({
     });
   };
 
-  console.log('workspaceData',workspaceData)
-  console.log('role',role)
+
 
   return (
     <div className={`${styles.workspaceSectionLabel} ${styles.availableRoles}`}>
@@ -228,7 +216,6 @@ const AvailableRoles = ({
                   return;
                 }
 
-                // Validar que el rol existe y tiene las propiedades necesarias
                 if (!role) {
                   setErrorMessage({
                     message: "Error: Rol no inicializado",
@@ -239,9 +226,7 @@ const AvailableRoles = ({
 
                 setErrorMessage(null);
 
-                // Los permisos ya están en formato numérico, solo necesitamos convertir los booleanos
                 const permissionCode = `${role.manageAutomations || 0}${role.manageTables || 0}${role.manageBots || 0}${role.manageConversations || 0}`;
-                // ${role.restrictions ? 1 : 0}
                 
                 const updatedRole = {
                   ...role,
@@ -250,13 +235,11 @@ const AvailableRoles = ({
                   approveDocuments: role.approveDocuments,
                 };
                 
-                // Solo eliminar los campos de permisos numéricos, mantener los booleanos
                 delete updatedRole.manageAutomations;
                 delete updatedRole.manageTables;
                 delete updatedRole.manageBots;
                 delete updatedRole.manageConversations;
-                delete updatedRole.restrictions;
-                // NO eliminar inviteUsers ni approveDocuments
+                delete updatedRole.restrictions;  
 
                 setWorkspaceData((prev) => ({
                   ...prev,
@@ -355,7 +338,6 @@ const AvailableRoles = ({
                     <p>{t("privileges")}</p>
                   </div>
 
-                  {/* Primera opción - OptionsSwitchComponent para inviteUsers */}
                   <div className={styles.option}>
                     <p>{t("inviteUsersToWorkspace")}</p>
                     <OptionsSwitchComponent
@@ -369,7 +351,6 @@ const AvailableRoles = ({
                     />
                   </div>
 
-                  {/* Segunda opción - OptionsSwitchComponent para approveDocuments */}
                   <div className={styles.option}>
                     <p>{t("approveOrCancelDocument")}</p>
                     <OptionsSwitchComponent
@@ -383,7 +364,6 @@ const AvailableRoles = ({
                     />
                   </div>
 
-                  {/* Tercera opción - Checkboxes para manageAutomations */}
                   <div className={styles.option}>
                     <p>{t("manageAutomations")}</p>
                     <div className={styles.checkboxContainer}>
@@ -414,7 +394,6 @@ const AvailableRoles = ({
                     </div>
                   </div>
 
-                  {/* Cuarta opción - Checkboxes para manageTables */}
                   <div className={styles.option}>
                     <p>{t("manageTables")}</p>
                     <div className={styles.checkboxContainer}>
@@ -445,7 +424,6 @@ const AvailableRoles = ({
                     </div>
                   </div>
 
-                  {/* Quinta opción - Checkboxes para manageBots */}
                   <div className={styles.option}>
                     <p>{t("manageBots")}</p>
                     <div className={styles.checkboxContainer}>
@@ -476,7 +454,6 @@ const AvailableRoles = ({
                     </div>
                   </div>
 
-                  {/* Sexta opción - Checkboxes para manageConversations */}
                   <div className={styles.option}>
                     <p>{t("manageConversations")}</p>
                     <div className={styles.checkboxContainer}>

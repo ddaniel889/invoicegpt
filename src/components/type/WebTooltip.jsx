@@ -1,9 +1,8 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
 import styles from './Tooltip.module.css';
 import webStyles from './WebTooltip.module.css';
 import { ReactComponent as UrlIcon } from "../../views/Dashboard/assets/UrlIcon.svg";
-
+import BaseTooltip from './BaseTooltip';
 
 const WebField = ({ title, url }) => {
   return (
@@ -28,9 +27,9 @@ const WebField = ({ title, url }) => {
 };
 
 
-const WebTooltip = ({ className, data, array }) => {
+const WebTooltip = ({ className, data, array, left }) => {
   return (
-    <BaseTooltip className={className}>
+    <BaseTooltip className={className} left={left}>
       {array ? (
         data?.length > 0 && data.map((url, index) => (
           <WebField title="Web" url={url} />

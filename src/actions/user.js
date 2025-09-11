@@ -1,6 +1,6 @@
 import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
+import { apiUrl } from "../apiBackend";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-
 
 export const getBackup = createAsyncThunk(
   "user/getBackup",
@@ -304,6 +304,60 @@ export const updateAccount = createAsyncThunk(
     }
   }
 );
+export const uploadHistorySearchNews = createAsyncThunk(
+  "user/historySearchNews",
+  async ({
+    message
+  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.post(
+        `/user/historySearchNews`,
+        {
+          message
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
+export const getHistorySearchNews = createAsyncThunk(
+  "user/fetchhistoryNews",
+  async (_, { rejectWithValue }) => {
+    console.log('desde el action al buscar')
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.get(
+        `/user/fetchHistoryNews`,
+
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      throw new Error("Failed to update account");
+    }
+  }
+);
+
 export const selectedWorkspaceUserId = createAsyncThunk(
   "user/selectedWorkspace",
   async ({
@@ -334,63 +388,63 @@ export const selectedWorkspaceUserId = createAsyncThunk(
   }
 );
 
-export const updateTokens = createAsyncThunk(
-  "user/updateTokens",
-  async ({
-    data, id
-  }) => {
-    try {
+// export const updateTokens = createAsyncThunk(
+//   "user/updateTokens",
+//   async ({
+//     data, id
+//   }) => {
+//     try {
 
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-      const res = await apiBackend.put(
-        `/user/updateTokens`,
-        {
-          data, id
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.error("Error updating account:", error);
-      if (error.response.status === 501) logout();
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
+//       const res = await apiBackend.put(
+//         `/user/updateTokens`,
+//         {
+//           data, id
+//         },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error updating account:", error);
+//       if (error.response.status === 501) logout();
 
-      throw new Error("Failed to update account");
-    }
-  }
-);
+//       throw new Error("Failed to update account");
+//     }
+//   }
+// );
 
-export const getTokens = createAsyncThunk(
-  "user/getTokens",
-  async ({ id }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const getTokens = createAsyncThunk(
+//   "user/getTokens",
+//   async ({ id }) => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/user/getTokens?`,
-        { id },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+//       const res = await apiBackend.post(
+//         `/user/getTokens?`,
+//         { id },
+//         {
+//           headers: { Authorization: `Bearer ${token}` },
+//         }
+//       );
 
 
-      return res.data;
-    } catch (error) {
-      console.error("Error fetching user automations:", error);
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error fetching user automations:", error);
 
-      if (error.response.status === 501) logout();
-      throw error;
-    }
-  }
-);
+//       if (error.response.status === 501) logout();
+//       throw error;
+//     }
+//   }
+// );
 
 export const deleteAccount = createAsyncThunk(
   "user/deleteAccount",
@@ -660,13 +714,15 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    return { success: true };
 
-    localStorage.removeItem("user");
-    localStorage.removeItem("lastPath");
-    localStorage.removeItem("token");
+    if (apiUrl === 'https://facturagpt.com1') {
+      localStorage.removeItem("user");
+      localStorage.removeItem("lastPath");
+      localStorage.removeItem("token");
 
-    window.location.href = "/login";
+      window.location.href = "/login";
+
+    }
     return { success: true };
   } catch (error) {
     console.error("Error during logout:", error);
@@ -763,19 +819,19 @@ export const createVariable = createAsyncThunk(
 
 export const getVariable = createAsyncThunk(
   "variables/getVariable",
-  async ({ type,search }) => {
+  async ({ type, search }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(`/user/get-variable/${type}`,
-        {search},
-         {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+        { search },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
       return res.data;
     } catch (error) {
       console.error("Error updating client:", error);
@@ -917,125 +973,17 @@ export const updateSecondFactorAuth = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error setting Factor Auth:", error);
- 
-    }
-  }
-);
-
-
-
-
-
-
-
-
-export const upgradeNote = createAsyncThunk(
-  "user/upgradeNote",
-  async (data, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-
-      const res = await apiBackend.post(
-        `/user/upgradeNote`,
-        data,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-
-      return res.data;
-    } catch (error) {
-      console.error("Error deleting notification:", error);
 
     }
   }
 );
 
-export const getUpgradeNotes = createAsyncThunk(
-  "user/getUpgradeNotes",
-  async ({lan, category, search }, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-
-      const response = await apiBackend.get(`/user/getUpgradeNotes`, {
-        params: {
-          lan: lan,
-          category: category,
-          search: search,
-        },
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response.data;
-
-    } catch (error) {
-      console.error("Error getting backup:", error);
-      throw error;
-    }
-  }
-);
 
 
-export const deleteCategoryNote = createAsyncThunk(
-  "user/deleteCategoryNote",
-  async ({ id, lan }, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
 
-      const response = await apiBackend.post(`/user/deleteCategoryNote`, {
-        id,
-        lan
-      }, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
 
-      return response.data;
 
-    } catch (error) {
-      console.error("Error deleting notification:", error);
 
-    }
-  }
-);
-
-export const deleteUpgradeNote = createAsyncThunk(
-  "user/deleteUpgradeNote",
-  async ({ id, lan }, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-
-      console.log('id-delete-upgrade note', id);
-      const response = await apiBackend.post(`/user/deleteUpgradeNote`, {
-        id,
-        lan
-      }, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      console.log('response-delete-upgrade note', response);
-      return response.data;
-
-    } catch (error) {
-      console.error("Error deleting notification:", error);
- 
-    }
-  }
-);
 
 export const getAllInvoices = createAsyncThunk(
   "user/get-all-invoices",
@@ -1099,7 +1047,7 @@ export const getInvoicePdf = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-   
+
     }
   }
 );
@@ -1161,7 +1109,7 @@ export const reorderedTable = createAsyncThunk(
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/reordered-table`, {
-       table
+        table
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1202,14 +1150,14 @@ export const createTable = createAsyncThunk(
 );
 export const createTableData = createAsyncThunk(
   "user/create-table-data",
-  async ({ tableId, headers, data, type }, { rejectWithValue }) => {
+  async ({ tableId, headers, data, type, changeHeaders }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table-data`, {
-        tableId, headers, data, type
+        tableId, headers, data, type, changeHeaders
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1419,7 +1367,7 @@ export const getTableData = createAsyncThunk(
 
 export const getTableDataById = createAsyncThunk(
   "user/get-table-data",
-  async ({tableId, rowId}, { rejectWithValue }) => {
+  async ({ tableId, rowId }, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
@@ -1432,7 +1380,7 @@ export const getTableDataById = createAsyncThunk(
 
       return {
         tableId,
-        data: response.data.rows 
+        data: response.data.rows
       };
     } catch (error) {
     }
@@ -1442,12 +1390,12 @@ export const getTableDataById = createAsyncThunk(
 
 export const getTableDataFiltered = createAsyncThunk(
   "user/get-table-data-filtered",
-  async ({tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder} , { rejectWithValue }) => {
+  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder }, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
-      const response = await apiBackend.post(`/user/get-table-data-filtered?search=${search}&limit=${limit}&skip=${skip}`, 
-        { sortAlpha,statusFilter,sortQuantity,sortDate,dateOrder,tableId}, {
+      const response = await apiBackend.post(`/user/get-table-data-filtered?search=${search}&limit=${limit}&skip=${skip}`,
+        { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, tableId }, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -1455,10 +1403,10 @@ export const getTableDataFiltered = createAsyncThunk(
       return {
         tableId,
         total: response.data.total,
-        data: response.data.row 
+        data: response.data.row
       };
     } catch (error) {
-       return rejectWithValue(error.response?.data || error.message);
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
@@ -1483,7 +1431,7 @@ export const updateTableType = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-  
+
     }
   }
 );
@@ -1539,7 +1487,7 @@ export const deleteTable = createAsyncThunk(
 
 export const deleteAllTables = createAsyncThunk(
   "user/delete-all-tables",
-  async ({}, { rejectWithValue }) => {
+  async ({ }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1603,13 +1551,14 @@ export const updateVariableTableData = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
 
 export const createVariableTableData = createAsyncThunk(
   "user/create-variable-table-data",
-  async ({ tableId,mainId, parameter }, { rejectWithValue }) => {
+  async ({ tableId, mainId, parameter }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1626,7 +1575,8 @@ export const createVariableTableData = createAsyncThunk(
       return response.data;
 
     } catch (error) {
-      console.error("Error getAllInvoices:", error);
+      console.error("Error createVariableTableData:", error);
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
@@ -1637,12 +1587,12 @@ export const saveSearchHistory = createAsyncThunk(
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
-      const token = userJson.accessToken;    
+      const token = userJson.accessToken;
 
       const response = await apiBackend.post(
         `/user/saveSearchHistory`,
         {
-          data, 
+          data,
         },
         {
           headers: {
@@ -1664,7 +1614,7 @@ export const SearchHistoryInput = createAsyncThunk(
   "user/SearchHistoryInput",
   async (_, { rejectWithValue }) => {
     try {
-         const user = localStorage.getItem("user");
+      const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
@@ -1690,7 +1640,7 @@ export const deleteVariableTableData = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-    await apiBackend.put(`/user/delete-variable-table-data`, {
+      await apiBackend.put(`/user/delete-variable-table-data`, {
         tableId, mainId, data
       }, {
         headers: {
@@ -1698,10 +1648,63 @@ export const deleteVariableTableData = createAsyncThunk(
         },
       });
 
-    
+
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+
+export const geoInfo = createAsyncThunk(
+  "user/ geoInfo",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/geo-info`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error adding notification:", error);
+
+    }
+
+  }
+);
+
+export const deviceInformation = createAsyncThunk(
+  "user/deviceInformation  ",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        `/user/device-information`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error adding device:", error);
+
     }
   }
 );

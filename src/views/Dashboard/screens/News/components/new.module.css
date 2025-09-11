@@ -1,0 +1,29 @@
+/* Asegura que el contenedor .image tenga una altura y anchura definidas */
+.image {
+  width: 120px; /* O el ancho que desees, puedes usar porcentajes si el padre es flexible */
+  height: 80px; /* O la altura que desees */
+  position: relative; /* Necesario para posicionar los botones absolutamente si lo deseas */
+  overflow: hidden; /* Importante: recorta la imagen si es más grande que el contenedor */
+  border-radius: 4px; /* Opcional: para que el recorte tenga bordes redondeados */
+}
+
+/* Estilo para la imagen dentro del contenedor */
+.image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Recorta y escala la imagen para cubrir todo el contenedor sin deformarla */
+  display: block; /* Elimina el espacio en blanco extra que a veces aparece debajo de las imágenes */
+}
+
+/* Estilo para el placeholder "Sin imagen" */
+.image > div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  background-color: #eee;
+  border-radius: 4px;
+  font-size: 12px; /* Opcional: ajusta el tamaño del texto */
+}

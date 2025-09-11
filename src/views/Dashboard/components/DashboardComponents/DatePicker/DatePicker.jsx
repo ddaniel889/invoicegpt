@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import styles from "./DatePicker.module.css";
 import { useTranslation } from "react-i18next";
+import styles from "./DatePicker.module.css";
 
 const DatePicker = ({setDatePicker,firstDatePicker, secondDatePicker, order }) => {
   const [selectedDate, setSelectedDate] = useState();

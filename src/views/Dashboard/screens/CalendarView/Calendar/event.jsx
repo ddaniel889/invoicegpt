@@ -1,23 +1,19 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-
-import { useSelector, useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
-
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { GoTriangleDown } from 'react-icons/go'
-import { MdCheckBoxOutlineBlank, MdCheckBox } from 'react-icons/md'
 import { IoMdAdd, IoMdCalendar } from 'react-icons/io'
-
+import { MdCheckBoxOutlineBlank, MdCheckBox } from 'react-icons/md'
+import { useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './event.module.css'
-
-import MenuWorkspace from './MenuWorkspace.jsx'
-
-import { daysOfWeek } from './utils.jsx'
 import { CalendarContext } from '../CalendarContext.jsx'
-import EventCreationPopUp from './components/EventCreationPopUp.jsx'
+import { daysOfWeek } from './utils.jsx'
 import CalendarUsersPopUp from './components/CalendarUsersPopUp.jsx'
 import CreateCalendarPopUp from './components/CreateCalendarPopUp.jsx'
+import EventCreationPopUp from './components/EventCreationPopUp.jsx'
+import MenuWorkspace from './MenuWorkspace.jsx'
 import {
+
 	setModal,
 
 	setSecondaryCalendars,
@@ -28,6 +24,12 @@ import ProgressBar from './components/ProgressBar.jsx'
 import EventOptionsDropdown from './components/EventOptionsDropdown.jsx'
 
 export const Menu = ({ handleCalendarCreation }) => {
+
+	const handleNotification = (type) => {
+		alert(1)
+	}
+
+	
 	const dispatch = useDispatch()
 	const [hideNotSelectedCalendars, setHideNotSelectedCalendars] =
 		useState(false)
@@ -95,6 +97,20 @@ export const Menu = ({ handleCalendarCreation }) => {
 			</div>
 			<div className={styles.miniMap}>
 				<MiniCalendar year={currentYear} month={currentMonth} />
+			</div>
+			<div>
+				<button onClick={() => handleNotification('push')}>
+					Push Not.
+				</button>
+				<button onClick={() => handleNotification('pay5')}>
+					Not. 5$
+				</button>
+				<button onClick={() => handleNotification('pay10')}>
+					Not. 10$
+				</button>
+				<button onClick={() => handleNotification('normal')}>
+					Not. Normal
+				</button>
 			</div>
 			<div className={styles.hour}>
 				<div>{`${selectedCalendarData.timezone ? selectedCalendarData.timezone.split(') ')[1] : ''}`}</div>

@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './MessageScript.module.css';
+import { AutomateDataComponent } from "../../../../components/Automate/utils/automatesJson.js";
 
 const MessageScript = ({ message, messageContainerRef }) => {
+    
+    
+    const automateData = AutomateDataComponent();
+    
     const [messages, setMessages] = useState([]);
     const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
     const [isTyping, setIsTyping] = useState(false);
@@ -13,43 +18,67 @@ const MessageScript = ({ message, messageContainerRef }) => {
     const allMessages = scriptData?.conversation || [];
     const interlocutors = scriptData?.interlocutors || [];
 
+
+    const getDefaultAgent = (name) => {
+        console.log('🎤 defaultAgents', name, automateData)
+
+        const index = automateData.findIndex(agent => agent.type === name);
+
+        console.log('🎤 index', index)
+        if (index !== -1) {
+            return {
+                color: automateData[index]?.color,
+                avatar: automateData[index]?.image
+            } 
+        } else {
+            return {
+                color: '#6c757d',
+                avatar: '🤖'
+            }
+        }
+    }
+
+
     const interlocutorsMap = interlocutors.reduce((acc, interlocutor) => {
         acc[interlocutor.name] = {
             name: interlocutor.name,
             role: interlocutor.role,
             temperature: interlocutor.temperature,
             personality: interlocutor.personality,
-            color: getBotColor(interlocutor.name),
-            avatar: getBotAvatar(interlocutor.name)
+            ...getDefaultAgent(interlocutor.name),
+            // color: getBotColor(interlocutor.name),
+            // avatar: getBotAvatar(interlocutor.name)
         };
         return acc;
     }, {});
 
 
-    function getBotColor(name) {
-        const colorMap = {
-            'Whatsapp': '#25D366',
-            'WhatsApp': '#25D366',
-            'Gmail': '#EA4335',
-            'OpenAi': '#412991',
-            'OpenAI': '#412991',
-            'FacturaGPT': '#007bff'
-        };
-        return colorMap[name] || '#6c757d';
-    }
+   
+
+    // function getBotColor(name) {
+    //     const colorMap = {
+    //         'Whatsapp': '#25D366',
+    //         'WhatsApp': '#25D366',
+    //         'Gmail': '#EA4335',
+    //         'OpenAi': '#412991',
+    //         'OpenAI': '#412991',
+    //         'FacturaGPT': '#007bff'
+    //     };
+    //     return colorMap[name] || '#6c757d';
+    // }
 
 
-    function getBotAvatar(name) {
-        const avatarMap = {
-            'Whatsapp': '📱',
-            'WhatsApp': '📱',
-            'Gmail': '📧',
-            'OpenAi': '🤖',
-            'OpenAI': '🤖',
-            'FacturaGPT': '📊'
-        };
-        return avatarMap[name] || '🤖';
-    }
+    // function getBotAvatar(name) {
+    //     const avatarMap = {
+    //         'Whatsapp': '📱',
+    //         'WhatsApp': '📱',
+    //         'Gmail': '📧',
+    //         'OpenAi': '🤖',
+    //         'OpenAI': '🤖',
+    //         'FacturaGPT': '📊'
+    //     };
+    //     return avatarMap[name] || '🤖';
+    // }
 
     const scrollToBottom = () => {
         if (messageContainerRef && messageContainerRef.current) {

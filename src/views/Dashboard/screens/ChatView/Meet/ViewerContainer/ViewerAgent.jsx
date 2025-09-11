@@ -1,23 +1,19 @@
 import React from 'react';
 import styles from './ViewerAgent.module.css';
-
-
-import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
-import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
-import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
-import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import { ReactComponent as IconChernDown } from "./assets/icon-chern-down.svg";
-import { ReactComponent as IconClose } from "./assets/icon-close.svg";
-import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
-import { ReactComponent as IconStar } from "./assets/icon-star.svg";
-import { ReactComponent as IconEtiqueta } from "./assets/icon-etiqueta.svg";
-import { ReactComponent as IconOpenAi } from "./assets/icon-openai.svg";
-import { ReactComponent as IconGemini } from "./assets/icon-gemini.svg";
 import { ReactComponent as IconClaude } from "./assets/icon-claude.svg";
+import { ReactComponent as IconClose } from "./assets/icon-close.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconEtiqueta } from "./assets/icon-etiqueta.svg";
+import { ReactComponent as IconGemini } from "./assets/icon-gemini.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconOpenAi } from "./assets/icon-openai.svg";
+import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
 import { ReactComponent as IconQA } from "./assets/icon-qa.svg";
-
-
+import { ReactComponent as IconStar } from "./assets/icon-star.svg";
+import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
 
 const AgentCard = () => {
   const avatarCount = 5;

@@ -1,35 +1,32 @@
 import { useState } from "react";
 import styles from "./ToolbarSection.module.css";
-
-
-import { ReactComponent as IconPlus } from "../assets/icon-plus.svg";
-import { ReactComponent as IconPhone } from "../assets/icon-phone.svg";
-import { ReactComponent as IconWeb } from "../assets/icon-web.svg";
-import { ReactComponent as IconEmail } from "../assets/icon-email.svg";
-import { ReactComponent as IconLocation } from "../assets/icon-location.svg";
-import { ReactComponent as IconText } from "../assets/icon-text.svg";
-import { ReactComponent as IconNumber } from "../assets/icon-number.svg";
-import { ReactComponent as IconCurrency } from "../assets/icon-currency.svg";
-import { ReactComponent as IconCupon } from "../assets/icon-cupon.svg";
-import { ReactComponent as IconDiscount } from "../assets/icon-discount.svg";
+import { ReactComponent as IconAsset } from "../assets/icon-asset.svg";
 import { ReactComponent as IconCalendar1 } from "../assets/icon-calendar-1.svg";
 import { ReactComponent as IconCalendar2 } from "../assets/icon-calendar-2.svg";
-import { ReactComponent as IconImage } from "../assets/icon-image.svg";
-import { ReactComponent as IconDoc } from "../assets/icon-doc.svg";
-import { ReactComponent as IconList } from "../assets/icon-list.svg";
-import { ReactComponent as IconEtiqueta } from "../assets/icon-etiqueta.svg";
 import { ReactComponent as IconChecklist } from "../assets/icon-checklist.svg";
-import { ReactComponent as IconLoad } from "../assets/icon-load.svg";
 import { ReactComponent as IconContact } from "../assets/icon-contact.svg";
-import { ReactComponent as IconAsset } from "../assets/icon-asset.svg";
+import { ReactComponent as IconCupon } from "../assets/icon-cupon.svg";
+import { ReactComponent as IconCurrency } from "../assets/icon-currency.svg";
+import { ReactComponent as IconDiscount } from "../assets/icon-discount.svg";
+import { ReactComponent as IconDoc } from "../assets/icon-doc.svg";
+import { ReactComponent as IconEmail } from "../assets/icon-email.svg";
+import { ReactComponent as IconEtiqueta } from "../assets/icon-etiqueta.svg";
+import { ReactComponent as IconFormula } from "../assets/icon-formula.svg";
+import { ReactComponent as IconImage } from "../assets/icon-image.svg";
+import { ReactComponent as IconLanguage } from "../assets/icon-language.svg";
+import { ReactComponent as IconList } from "../assets/icon-list.svg";
+import { ReactComponent as IconLoad } from "../assets/icon-load.svg";
+import { ReactComponent as IconLocation } from "../assets/icon-location.svg";
+import { ReactComponent as IconNumber } from "../assets/icon-number.svg";
+import { ReactComponent as IconPhone } from "../assets/icon-phone.svg";
+import { ReactComponent as IconPlus } from "../assets/icon-plus.svg";
+import { ReactComponent as IconStar } from "../assets/icon-star.svg";
+import { ReactComponent as IconText } from "../assets/icon-text.svg";
 import { ReactComponent as IconTimer } from "../assets/icon-timer.svg";
 import { ReactComponent as IconVoice } from "../assets/icon-voice.svg";
-import { ReactComponent as IconLanguage } from "../assets/icon-language.svg";
-import { ReactComponent as IconFormula } from "../assets/icon-formula.svg";
-import { ReactComponent as IconStar } from "../assets/icon-star.svg";
-
-
+import { ReactComponent as IconWeb } from "../assets/icon-web.svg";
 import {
+
     ArrayTooltip,
     AssetTooltip,
     BaseTooltip,

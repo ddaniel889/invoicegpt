@@ -1,9 +1,8 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import emailStyles from './EmailTooltip.module.css';
+import styles from './Tooltip.module.css';
 import { ReactComponent as EmailIcon } from "../../views/Dashboard/assets/emailIconCurrent.svg";
-
+import BaseTooltip from './BaseTooltip';
 
 const EmailField = ({ title, email }) => {
   return (
@@ -29,9 +28,9 @@ const EmailField = ({ title, email }) => {
 
 
 
-const EmailTooltip = ({ className, data, array }) => {
+const EmailTooltip = ({ className, data, array, left, minWidth }) => {
   return (
-    <BaseTooltip className={className}>
+    <BaseTooltip className={className} left={left} width={minWidth}>
       {array ? (
         data?.length > 0 && data.map((email, index) => (
           <EmailField title="Email" email={email.email} />

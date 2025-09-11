@@ -1,7 +1,7 @@
 .header {
   display: flex;
   justify-content: space-between;
-  width: 94%;
+  width: 98%;
   background-color: white;
   z-index: 5;
   position: relative;
@@ -28,15 +28,56 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 8px;
 
-  p {
-    color: var(--aaa-color);
-    cursor: pointer;
-    min-height: 20px;
-    &.active {
 
-      color: #159b7c;
+  >div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      outline: none;
+      border-radius: 6px;
+      border: 1px solid var(--ed-background);
+      min-width: 20px;
+      min-height: 30px;
+      
+      svg {
+        min-width: 18px;
+        width: 18px;
+        height: 18px;
+        /* color: var(--10b981-background); */
+        color: var(--_9b-color);
+      }
+
+      p {
+        cursor: pointer;
+        margin: 4px 0px;
+        font-size: 16px;
+        color: var(--_9b-color);
+      }
+      &.active {
+        background: var(--_16c09821-background);
+        border-color: var(--_16c09821-background);
+        svg, p {
+          color: var(--16C097-fill);
+        }
+      }
+
+      &.iconAuth {
+        background: var(--1e293b-color);
+        border-color: var(--1e293b-color);
+        svg {
+          color: var(--white-color);
+        }
+      }
     }
   }
 }

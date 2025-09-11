@@ -1,10 +1,11 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
 import styles from "./CancelDocument.module.css";
 import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
-import { useTranslation } from "react-i18next";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+
 const WantCancelDocument = ({ setWantCancelDocument }) => {
   const [t] = useTranslation('Preview')
   const close = () => {

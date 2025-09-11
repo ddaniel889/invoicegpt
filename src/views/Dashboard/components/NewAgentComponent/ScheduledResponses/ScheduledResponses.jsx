@@ -1,12 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./ScheduledResponses.module.css";
-import { useTranslation } from "react-i18next";
-import Button from "../../Button/Button";
-import { closestCenter, DndContext } from "@dnd-kit/core";
-import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import arrowDown from "../../../assets/arrowDownBold.svg";
+import Button from "../../Button/Button";
 import ResponsesGrab from "./ResponsesGrab/ResponsesGrab";
 import Title from "../Ttitle";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { closestCenter, DndContext } from "@dnd-kit/core";
 import { useDebounce } from "../../../../../utils/useDebounce";
 
 const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeResponses, handleAddScheduledResponse }) => {
@@ -39,7 +39,6 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
 
   const progressPercent = Math.min((currentTotal / maxCharacters) * 100, 100);
 
-  // Manejador para drag and drop de elementos principales (scheduledResponses)
   const handleDragEndParameters = useCallback((event) => {
     const { active, over } = event;
     if (active.id !== over.id) {
@@ -55,7 +54,6 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
     }
   }, [setUserData]);
 
-  // Manejador para drag and drop de entries (preguntas)
   const handleDragEndEntries = useCallback((event, itemId) => {
     const { active, over } = event;
     if (active.id !== over.id) {
@@ -72,7 +70,6 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
           const oldIndex = entries.findIndex(entry => entry.id === active.id);
           const newIndex = entries.findIndex(entry => entry.id === over.id);
           
-          // Solo actualizar si realmente hay un cambio de posición
           if (oldIndex !== newIndex && oldIndex !== -1 && newIndex !== -1) {
             const [movedEntry] = entries.splice(oldIndex, 1);
             entries.splice(newIndex, 0, movedEntry);
@@ -88,7 +85,6 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
     }
   }, [setUserData]);
 
-  // Manejador para drag and drop de responses (respuestas)
   const handleDragEndResponses = useCallback((event, itemId, entryIndex) => {
     const { active, over } = event;
     if (active.id !== over.id) {
@@ -105,7 +101,6 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
           const oldIndex = responses.findIndex(resp => resp.id === active.id);
           const newIndex = responses.findIndex(resp => resp.id === over.id);
           
-          // Solo actualizar si realmente hay un cambio de posición
           if (oldIndex !== newIndex && oldIndex !== -1 && newIndex !== -1) {
             const [movedResponse] = responses.splice(oldIndex, 1);
             responses.splice(newIndex, 0, movedResponse);

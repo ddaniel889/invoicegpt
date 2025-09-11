@@ -1,10 +1,10 @@
-import React from 'react'
-import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
-import CustomDropdown from '../../CustomDropdown/CustomDropdown'
-import styles from '../CreateParameterPopup.module.css'
-import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent'
 import { useTranslation } from 'react-i18next'
+import React from 'react'
+import styles from '../CreateParameterPopup.module.css'
+import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import Button from '../../Button/Button'
+import CustomDropdown from '../../CustomDropdown/CustomDropdown'
+import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent'
 import SelectHourMinuteDropdown from '../../SelectHourMinuteDropdown/SelectHourMinuteDropdown'
 
 const Hour = ({parameterData, handleChange}) => {

@@ -1,10 +1,10 @@
-import { PaymentElement } from "@stripe/react-stripe-js";
-import { useState } from "react";
-import { useStripe, useElements } from "@stripe/react-stripe-js";
-import styles from "./Payment.module.css";
 import { useDispatch } from "react-redux";
-import { updateContact } from "@src/actions/contacts";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import styles from "./Payment.module.css";
+import { updateContact } from "@src/actions/contacts";
+import { PaymentElement } from "@stripe/react-stripe-js";
+import { useStripe, useElements } from "@stripe/react-stripe-js";
 
 export default function SetupCheckoutForm({ setPaymentId, onClose, clientId }) {
   const { t } = useTranslation("dashboard");

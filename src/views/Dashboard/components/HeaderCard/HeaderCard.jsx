@@ -1,9 +1,10 @@
+import { useNavigate, useParams } from "react-router-dom";
 import React from "react";
 import styles from "./HeaderCard.module.css";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";
-import { useNavigate, useParams } from "react-router-dom";
 import useCloseOnEsc from "../../../../utils/useClose";
+
 const HeaderCard = ({
   title,
   children,

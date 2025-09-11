@@ -1,19 +1,14 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
+import styles from "../HelpCenter.module.css";
+import { ReactComponent as DocIconBlue } from "../../../assets/docIconBlue.svg";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import { ReactComponent as TableBlackIcon } from "../../../assets/tableBlackIcon.svg";
+import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
+import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as PenIconOutline } from "../../../assets/PenIconOutlineGray.svg";
-import { ReactComponent as TransactionsGreenIcon } from "../../../assets/TransactionsGreenIcon.svg";
-import { useTranslation } from "react-i18next";
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
-import { ReactComponent as DocIconBlue } from "../../../assets/docIconBlue.svg";
-import { ReactComponent as TableBlackIcon } from "../../../assets/tableBlackIcon.svg";
-import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
-
-import styles from "../HelpCenter.module.css";
-
-const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
+const Transactions = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   return (
@@ -27,7 +22,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
 
       <div className={styles.SteepCategory}>
         <section>
-          <div {...(!removeIds && { id: "What_is_system_activity" })}>
+          <div
+            {...(!removeIds && { id: "What_is_system_activity" })}
+            ref={(el) => registerSectionRef && registerSectionRef("What_is_system_activity")(el)}
+          >
             <h2>{t('system_activity')}</h2>
             <p>{t('system_activity_description')}</p>
             <div className={styles.card}>
@@ -38,7 +36,12 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
             </div>
           </div>
 
-          <h3 {...(!removeIds && { id: "main_functions" })}>{t('main_functions')}</h3>
+          <h3
+            {...(!removeIds && { id: "main_functions" })}
+            ref={(el) => registerSectionRef && registerSectionRef("main_functions")(el)}
+          >
+            {t('main_functions')}
+          </h3>
 
           <ul>
             <span>{t('from_activity_section_you_can')}</span>
@@ -55,7 +58,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "activity_agenda" })}>
+        <section
+          {...(!removeIds && { id: "activity_agenda" })}
+          ref={(el) => registerSectionRef && registerSectionRef("activity_agenda")(el)}
+        >
           <h3>{t('activity_agenda')}</h3>
           <p>{t('each_event_shows')}</p>
           <ul>
@@ -79,7 +85,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </p>
         </section>
 
-        <section {...(!removeIds && { id: "activity_recorded" })}>
+        <section
+          {...(!removeIds && { id: "activity_recorded" })}
+          ref={(el) => registerSectionRef && registerSectionRef("activity_recorded")(el)}
+        >
           <h3>{t('what_is_recorded_in_activity')}</h3>
           <p>{t('activity_shows_chronological_timeline')}</p>
           <ul>
@@ -110,7 +119,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </p>
         </section>
 
-        <section {...(!removeIds && { id: "activity_timeline" })}>
+        <section
+          {...(!removeIds && { id: "activity_timeline" })}
+          ref={(el) => registerSectionRef && registerSectionRef("activity_timeline")(el)}
+        >
           <h3>{t('activity_timeline')}</h3>
           <p>{t('allows_chronological_view_all_actions')}</p>
           <p>{t('each_notification_includes')}</p>
@@ -129,7 +141,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "activityCalendar" })}>
+        <section
+          {...(!removeIds && { id: "activityCalendar" })}
+          ref={(el) => registerSectionRef && registerSectionRef("activityCalendar")(el)}
+        >
           <h3>{t('activity_calendar')}</h3>
           <ul>
             <span>{t('three_visualization_modes_available')}</span>
@@ -139,7 +154,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "notification_types" })}>
+        <section
+          {...(!removeIds && { id: "notification_types" })}
+          ref={(el) => registerSectionRef && registerSectionRef("notification_types")(el)}
+        >
           <h3>{t('notification_types')}</h3>
           <span>{t('facturagpt_sends_real_time_notifications_about')}</span>
 
@@ -273,7 +291,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "reception_options" })}>
+        <section
+          {...(!removeIds && { id: "reception_options" })}
+          ref={(el) => registerSectionRef && registerSectionRef("reception_options")(el)}
+        >
           <h3>{t('how_to_receive_notifications')}</h3>
           <ul>
             <span>{t('you_can_configure_reception_via')}</span>
@@ -282,7 +303,10 @@ const Transactions = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "usage_recommendations" })}>
+        <section
+          {...(!removeIds && { id: "usage_recommendations" })}
+          ref={(el) => registerSectionRef && registerSectionRef("usage_recommendations")(el)}
+        >
           <h3>{t('usage_recommendations')}</h3>
           <ul>
             <li>{t('use_agenda_to_monitor_specific_tasks_recent_flows')}</li>

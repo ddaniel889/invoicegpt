@@ -19,11 +19,11 @@ const scrapingRouter = require("./scraping");
 const workspacesManagerRouter = require("./workspaces");
 
 const newsRouter = require("./news");
-const upgradeRouter = require("./upgrade");
+const updateRouter = require("./update");
 const kanbanRouter = require("./kanban");
 
-mainRouter.use("/scalendar", calendarRouter);
-mainRouter.use("/upgrade", upgradeRouter);
+mainRouter.use("/calendar", calendarRouter);
+mainRouter.use("/update", updateRouter);
 mainRouter.use("/gmail", gmailRouter);
 
 mainRouter.use("/news", newsRouter);
@@ -45,7 +45,6 @@ mainRouter.use("/kanban", kanbanRouter);
 mainRouter.use("/scraping", scrapingRouter);
 mainRouter.use("/workspace", workspacesManagerRouter);
 
-mainRouter.use("/upgrade", upgradeRouter);
 
 
 module.exports = mainRouter;

@@ -1,30 +1,25 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { MdLightMode } from 'react-icons/md'
 import { shallowEqual, useDispatch, useSelector } from 'react-redux'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import React, { useState, useRef, useEffect } from 'react'
+import styles from './UserProfileMenuV2.module.css'
+import { ReactComponent as IconBotss } from "../../assets/iconBotss.svg";
+import { ReactComponent as IconCommunity } from "../../assets/iconCommunity.svg";
+import { ReactComponent as IconDashboard } from "../../assets/iconDashboard.svg";
+import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
+import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
+import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-
-import { ReactComponent as IconDashboard } from "../../assets/iconDashboard.svg";
-import { ReactComponent as IconCommunity } from "../../assets/iconCommunity.svg";
-import { ReactComponent as IconBotss } from "../../assets/iconBotss.svg";
-import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg";
-
-import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
-import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
-import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
-import { MdLightMode } from 'react-icons/md'
-import styles from './UserProfileMenuV2.module.css'
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
-import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
+import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
+import { setSelectedWorkspaceId } from '../../../../slices/workspacesSlices';
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
-import ImageEmpty from "../../assets/ImageEmpty.svg";
-import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
-import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
-import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
-
-import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
+import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
 
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const { t } = useTranslation()
@@ -91,10 +86,9 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       icon: (
         <IconBotss />
       ),
-      text: 'Tus Bots',
+      text: 'Tus Agentes',
       action: () => {
-        navigate('/admin/bots')
-        onClose()
+        dispatch(setShowModal('selectAgent'));
       }
     },
     {
@@ -104,7 +98,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       ),
       text: 'Explore Community',
       action: () => {
-        onClose()
+        navigate('/admin/marketplace')
       }
     },
     {
@@ -141,7 +135,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       icon: <IconHelp />,
       text: 'Ayuda',
       action: () => {
-        onClose()
+        navigate('/admin/help')
       }
     },
     {
@@ -294,7 +288,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
 
         <div className={styles.userHeaderSeparator}></div>
 
-        <div className={styles.workspaceSection}>
+        {/* <div className={styles.workspaceSection}>
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
 
@@ -341,7 +335,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
             </div>
             )}
           </div>
-        </div>
+        </div> */}
 
         <div className={styles.menuSection}>
           {allMenuOptions.map((option) => (

@@ -1,13 +1,12 @@
 import React from 'react'
 import styles from './index.module.css'
-
-import { ReactComponent as IconArrow } from '../assets/icon-arrow.svg'
 import { ReactComponent as IconAlert } from '../assets/icon-alert.svg'
-import { ReactComponent as IconView } from '../assets/icon-view.svg'
-import { ReactComponent as IconQuestion } from '../assets/icon-question.svg'
-import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
+import { ReactComponent as IconArrow } from '../assets/icon-arrow.svg'
 import { ReactComponent as IconCog } from '../assets/icon-cog.svg'
 import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
+import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
+import { ReactComponent as IconQuestion } from '../assets/icon-question.svg'
+import { ReactComponent as IconView } from '../assets/icon-view.svg'
 
 const Opportunity = () => {
   return (

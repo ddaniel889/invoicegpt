@@ -13,12 +13,14 @@ const meetExitAgent = async ({
         const { 
           userId, 
           agentId, 
-          chatId 
+          chatId,
+          selectedWorkspace
         } = conf;
         
         if (chatId) {
           try {
-            const dbChat = await connectDB(`db_${userId}_chat`)
+            // const dbChat = await connectDB(`db_${userId}_chat`)
+            const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
 
             let chat = await dbChat.find({
               selector: {
@@ -67,21 +69,23 @@ const meetExitAgent = async ({
 
         await sendTextData({
           res,
-          data: {
-            text: randomMessage,
-            type: 'text'
-          },
+          // data: {
+          
+            // type: 'text'
+          // },
+          text: randomMessage,
           type: 'exit-agent',
           conf: {
             userId: userId,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 
         return {
           success: true,
-          text: 'Automation exited successfully'
+          text: 'Agent exited successfully'
         }
     } catch (error) {
         console.error(error)

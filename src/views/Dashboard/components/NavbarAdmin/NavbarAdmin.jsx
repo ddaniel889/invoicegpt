@@ -1,85 +1,93 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
-import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
-import { ReactComponent as Star } from "../../assets/starPlus.svg";
-import styles from "./NavbarAdmin.module.css";
-import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
-import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
-import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
-import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
-import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
-import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
-import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
-import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
-import IconWorkspace from "../../assets/icon-workspace.svg";
-import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
-
-import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
-
-import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
-
-import { menuOptions } from "./menuOptions.js";
 import { MdLightMode } from "react-icons/md";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from 'uuid';
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import styles from "./NavbarAdmin.module.css";
+import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
-
-import UserProfileMenuV2 from "./UserProfileMenuV2";
-import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
+import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
+import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
+import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
+import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
+import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
+import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
+import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
+import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
+import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
+import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
+import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
+import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
+import { ReactComponent as Star } from "../../assets/starPlus.svg";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import IconWorkspace from "../../assets/icon-workspace.svg";
+import { menuOptions } from "./menuOptions.js";
+import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
+import AudioWaves from "../AudioWaves/AudioWaves";
 import Automate from "../Automate/Automate";
-import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
 import ColorPicker from "../ColorPicker/ColorPicker";
+import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
+import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti";
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import GeneralSettings from "../GeneralSettings/GeneralSettings";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
+import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
+import MessageDoc from "../MessageDoc/MessageDoc";
+import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import NavbarNews from "./NavbarNews";
 import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
 import NewContact from "../NewContact/NewContact";
+import NewDocument from "../NewDocument/NewDocument";
+import NewTable from "../NewTable/NewTable";
 import NewTag from "../NewTag/NewTag";
+import NewUserInformation from "../NewUserInformation/NewUserInformation";
+import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import Notification from "../Notification/Notification";
+import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import SeeHistory from "../SeeHistory/SeeHistory";
+import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SelectLocation from "../SelectLocation/SelectLocation";
-import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
-
-import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
-import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
-import NewUserInformation from "../NewUserInformation/NewUserInformation";
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
+import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer";
+import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
+import UserProfileMenuV2 from "./UserProfileMenuV2";
 import VariableModal from "../VariableModal/VariableModal";
-
-import NavbarNews from "./NavbarNews";
-
-import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
-import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
-import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
-import NewWorkspace from "../NewWorkspace/NewWorkspace";
 
-import AudioWaves from "../AudioWaves/AudioWaves";
+import {
+  createWorkspacesAction,
+  getSelectedWorkspace,
+  getWorkspacesByIdAction,
+  updateWorkspaceAction,
+  getUserInfoInWorkspaceAction
+} from "../../../../actions/workspaces.js";
 
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-import MessageDoc from "../MessageDoc/MessageDoc";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
-import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer.jsx";
-import NewTable from "../NewTable/NewTable.jsx";
-import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
-import NewDocument from "../NewDocument/NewDocument.jsx";
-
-import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction, getUserInfoInWorkspaceAction } from "../../../../actions/workspaces.js";
-import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
+import { setSelectedWorkspaceId } from "../../../../slices/workspacesSlices.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { setBillingStatus, setFatherNewBill, setGlobalSearch, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+import {
+  setBillingStatus,
+  setFatherNewBill,
+  setGlobalSearch,
+  setRoleAutomateSlice,
+  setSelectedAutomationDataSlice,
+  setShowModal,
+  setTypeContentAutomateSlice
+} from "../../../../slices/userSlices";
 
 import {
   createVariable,
@@ -111,6 +119,9 @@ import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js"
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
+import {
+  setConfigurationData
+} from "../../../../slices/automateSlices.js";
 
 
 
@@ -169,7 +180,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
-  const { shouldShowWorkflows,canCreateWorkflows, isLoadingPermissions } = usePermissions();
+  const { shouldShowWorkflows, canCreateWorkflows, isLoadingPermissions } = usePermissions();
   const { canDeleteWorkflows } = usePermissions();
 
   const [elapsedTime, setElapsedTime] = useState(0);
@@ -183,7 +194,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     shallowEqual
   );
 
-  // Selector para obtener la información del usuario en el workspace
   const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
     (state) => ({
       currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -194,15 +204,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }),
     shallowEqual
   );
-  // console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
-  // Obtener información del usuario cuando cambie el workspace seleccionado
   useEffect(() => {
     if (selectedWorkspaceId) {
-      // const user = localStorage.getItem("user");
       if (user) {
-        // const userJson = JSON.parse(user);
-        // const userId = userJson._id;
-        dispatch(getUserInfoInWorkspaceAction({ userId:user?.id, workspaceId: selectedWorkspaceId }));
+        dispatch(getUserInfoInWorkspaceAction({ userId: user?.id, workspaceId: selectedWorkspaceId }));
       }
     }
   }, [selectedWorkspaceId, dispatch]);
@@ -283,8 +288,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
     setThemeStyles(document.documentElement?.getAttribute("data-theme"));
 
-
-
   }, []);
 
   useEffect(() => {
@@ -352,7 +355,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
-          if(canCreateWorkflows && !isLoadingPermissions){
+          if (canCreateWorkflows && !isLoadingPermissions) {
             dispatch(setShowModal('automate'))
             handleShowContentAutomate("workflow", {
               labels: [
@@ -382,16 +385,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                   ],
                 },
               ],
-              
+
             })
-            console.log('hola')
-            // setRoleAutomate && setRoleAutomate("workflow")
             dispatch(setRoleAutomateSlice("workflow"))
           }
         }, 0);
       }
     }
-  }, [location.search,canCreateWorkflows,isLoadingPermissions]);
+  }, [location.search, canCreateWorkflows, isLoadingPermissions]);
 
   useEffect(() => {
     let path = location.pathname.split("/");
@@ -453,12 +454,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [isHoverMixedTable, setIsHoverMixedTable] = useState(false);
 
   useEffect(() => {
-    if (showModal?.name == "add") {
+    console.log('showModal', showModal)
+    if (showModal?.name == "add" && showModal?.x && showModal?.y) {
       setIsHoverMixedTable(showModal)
+    } else if (showModal?.name == "add" && !showModal?.x && !showModal?.y) {
+      return
     } else {
       setIsHoverMixedTable(false)
     }
-
   }, [showModal])
 
   useEffect(() => {
@@ -544,8 +547,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const popupRef = useRef(null);
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
   const mixedTableRef = useRef(null);
+  const workspaceImageRef = useRef(null);
+  const workspaceSectionRef = useRef(null);
+  const [isWorkspaceSectionOpen, setIsWorkspaceSectionOpen] = useState(false);
 
-// console.log('canCreateWorkflows desde panelautomate',canCreateWorkflows)
   useEffect(() => {
     if (showAutomation) {
       openModalAutomate(true)
@@ -567,7 +572,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   useLayoutEffect(() => {
 
     if (showModal == 'automate') {
-      console.log('showModal desde panelautomate',showModal)
       setTypeContentAutomate('workflow')
     }
 
@@ -577,6 +581,30 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
     }
   }, [showModal, isOpen]);
+
+  useEffect(() => {
+    const handleClickOutsideWorkspace = (event) => {
+      if (!isWorkspaceSectionOpen) return;
+      const clickedInsideSection = workspaceSectionRef.current && workspaceSectionRef.current.contains(event.target);
+      const clickedOnImage = workspaceImageRef.current && workspaceImageRef.current.contains(event.target);
+      if (!clickedInsideSection && !clickedOnImage) {
+        setIsWorkspaceSectionOpen(false);
+      }
+    };
+
+    const handleEscWorkspace = (event) => {
+      if (event.key === 'Escape' && isWorkspaceSectionOpen) {
+        setIsWorkspaceSectionOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutsideWorkspace);
+    document.addEventListener('keydown', handleEscWorkspace);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutsideWorkspace);
+      document.removeEventListener('keydown', handleEscWorkspace);
+    };
+  }, [isWorkspaceSectionOpen]);
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
@@ -632,18 +660,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       navigate("/admin/home");
     }
   };
+
 useEffect(() => {
   const checkBillingStatusFn = async () => {
-    const billingResponse = await dispatch(checkBillingStatus({ email:user.email,sendEmail:false }));
-    console.log('billingResponse',billingResponse)
+    const billingResponse = await dispatch(checkBillingStatus({ email:user?.email,sendEmail:false }));
     dispatch(setBillingStatus(billingResponse.payload.billingStatus))
  
   }
   checkBillingStatusFn();
 }, [])
 
+
   const openModalAutomate = () => {
-    navigate('/admin/workflow')
+    const uuid = uuidv4();
+    navigate(`/admin/workflow?automation=${uuid}`)
     dispatch(setShowModal('automate'))
     handleShowContentAutomate("workflow", {
       labels: [
@@ -673,9 +703,8 @@ useEffect(() => {
           ],
         },
       ],
-      
+
     })
-    // setRoleAutomate && setRoleAutomate("workflow")
     dispatch(setRoleAutomateSlice("workflow"))
   };
 
@@ -683,6 +712,7 @@ useEffect(() => {
     setTypeContentAutomate("");
     setIsModalAutomate(false);
   };
+
   const [configuration, setConfiguration] = useState({
     type: "Gmail",
     folderLocation: "/Inicio/",
@@ -766,10 +796,15 @@ useEffect(() => {
       type: typeContentAutomate,
     }));
 
-
+    console.log('setConfigurationData', configuration, typeContentAutomate)
+    dispatch(setConfigurationData({
+      // ...prev,
+      ...configuration,
+      type: typeContentAutomate,
+    }))
   }, [typeContentAutomate])
 
- 
+
 
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
@@ -1441,18 +1476,93 @@ useEffect(() => {
             {user?.methodPlan || billingStatus === 'failed' ? (
               <div className={styles.name}>
                 <FacturaGPTSVG />
-                {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
-                <span><strong>Gpt</strong></span>
+                <span>
+                  {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
+                  <strong>Gpt</strong>
+                </span>
               </div>
             ) : (
               <div className={styles.workspaceContainer}>
-                <div className={styles.workspaceImage}>
+                <div
+                  className={styles.workspaceImage}
+                  ref={workspaceImageRef}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsWorkspaceSectionOpen(true);
+                  }}
+                >
                   <img src={workspaceSelected?.image || IconWorkspace} alt="" />
                 </div>
                 <b>
-                  {workspaceSelected?.title || 'FacturaGPT'}
+                  {workspaceSelected?.title || (
+                    <span>
+                      {variant == 'Factura' || billingStatus === 'failed' ? variant : variant?.slice(0, -3) || 'Factura'}
+                      <strong>
+                        GPT
+                      </strong>
+                    </span>
+                  )}
+
                 </b>
                 <IconStar />
+
+                {isWorkspaceSectionOpen && (
+                  <div
+                    className={styles.workspaceSection}
+                    ref={workspaceSectionRef}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                  >
+                    <h4 className={styles.sectionTitle}>Switch Workspace</h4>
+                    <div className={styles.workspaceList}>
+
+                    {workspaces && workspaces.length > 0 ? [...workspaces]
+                      .sort((a, b) =>
+                        a._id === selectedWorkspaceId
+                          ? -1
+                          : b._id === selectedWorkspaceId
+                            ? 1
+                            : 0
+                      ).map((workspace) => (
+                        <div
+                          className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                          onClick={() => workspace?.currentMember?.status !== "pending" &&
+                            handleSaveUpgrade(workspace, workspace._id)}
+                        >
+                          <div className={styles.workspaceIcon}>
+                            <img src={workspace?.image || ImageEmpty} alt="" />
+                          </div>
+                          <div className={styles.workspaceInfo}>
+                            <span className={styles.workspaceName}>{workspace.title || t('workspaceName')}</span>
+                            <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
+                          </div>
+                          {selectedWorkspaceId === workspace._id && (
+                            <div className={styles.checkmark}>
+                              <IconVerify />
+                            </div>
+                          )}
+                        </div>
+                      )) : (
+                      <div className={styles.SkeletonScreenContainer}>
+                        <SkeletonScreen
+                          labelText={t("workspacesNotFound")}
+                          helperText={t("workspacesListedHere")}
+                          showInput={true}
+                          enableLabelClick={false}
+                        />
+                      </div>)}
+                    {billingStatus !== 'failed' && (
+                      <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+
+                        <div className={styles.workspaceIcon}>+</div>
+                        <span className={styles.workspaceName}>{t('newWorkspace')}</span>
+                      </div>
+                    )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </a>
@@ -1505,7 +1615,7 @@ useEffect(() => {
                     width: 'auto'
                   }}>
 
-                  <React.Fragment >
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
                       onClick={() => {
@@ -1516,8 +1626,8 @@ useEffect(() => {
                       {t('allSingular')}
                       {selected == 1 && <span>{(assetsTable.length + contactsTable.length + docsTable.length + filteredMenuOptions.length + tablesFiltered.length) || 0}</span>}
                     </button>
-                  </React.Fragment>
-                  <React.Fragment >
+                  </div>
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
                       onClick={() => {
@@ -1528,8 +1638,8 @@ useEffect(() => {
                       {t('assets')}
                       {selected == 2 && <span>{assetsTable.length || 0}</span>}
                     </button>
-                  </React.Fragment>
-                  <React.Fragment >
+                  </div >
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
                       onClick={() => {
@@ -1540,8 +1650,8 @@ useEffect(() => {
                       {t('contacts')}
                       {selected == 3 && <span>{contactsTable.length || 0}</span>}
                     </button>
-                  </React.Fragment>
-                  <React.Fragment >
+                  </div>
+                  <div >
                     <button
                       className={`${styles.categoryButton} ${selected == 4 && styles.selected}`}
                       onClick={() => {
@@ -1552,19 +1662,19 @@ useEffect(() => {
                       {t('otherTables')}
                       {selected == 4 && <span>{tablesFiltered.length || 0}</span>}
                     </button>
-                  </React.Fragment>
+                  </div>
                 </div>
               </div>
 
-              {globalSearch.length > 0 || lastSentMessage && lastSentMessage.length > 0 && (
+              {(selected == 1 && (globalSearch.length > 0 || (lastSentMessage && lastSentMessage.length > 0))) && (
                 <ul key="suggested-messages">
                   <h4>{t('suggested')}</h4>
 
                   {lastSentMessage.length > 0 ? (
                     lastSentMessage.toReversed().map((msg, index) => (
-                      <li 
-                      className={`${styles.NavarSearchExpandItem} ${styles.searchItem}`} 
-                      key="last-sent-message"
+                      <li
+                        className={`${styles.NavarSearchExpandItem} ${styles.searchItem}`}
+                        key="last-sent-message"
                       >
                         <div
                           className={styles.NavarSearchExpandItemContent}
@@ -1574,16 +1684,15 @@ useEffect(() => {
                             e.preventDefault();
                             handleSendMessage(msg.data);
                           }}
-                          // style={{ cursor: 'pointer', height: '14px', justifyContent: 'left', paddingLeft: '5px' }}
                           role="button"
                           tabIndex={0}
                         >
                           <div className={styles.NavarSearchExpandItemIcon}>
                             <IconSearch />
                           </div>
-                          <div 
-                          className={styles.NavarSearchExpandItemContentText} 
-                          style={{ alignItems: 'baseline' }}
+                          <div
+                            className={styles.NavarSearchExpandItemContentText}
+                            style={{ alignItems: 'baseline' }}
                           >
                             <p className={styles.NavarSearchExpandItemContentTextDescription}>
                               {msg.data}
@@ -1606,12 +1715,12 @@ useEffect(() => {
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent} 
-                      onClick={() => {
-                        dispatch(setFatherNewAsset(getCurrentSection()))
-                        navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
-                        dispatch(setGlobalSearch(""))
-                      }}
+                      <div className={styles.NavarSearchExpandItemContent}
+                        onClick={() => {
+                          dispatch(setFatherNewAsset(getCurrentSection()))
+                          navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
+                          dispatch(setGlobalSearch(""))
+                        }}
                       >
                         <div className={`${styles.NavarSearchExpandItemIcon}`} >
                           <ProfileModalTemplate
@@ -1778,7 +1887,6 @@ useEffect(() => {
         {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
           <div className={styles.hiddenTablet}>
             <button
-              // onClick={() => setShowPlusModal(true)}
               onClick={() => {
                 dispatch(setShowModal('plus'))
               }}
@@ -1793,16 +1901,16 @@ useEffect(() => {
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
-              <a
-                ref={buttonRef}
-                data-tooltip={t("deployOptions")}
-                onClick={() => dispatch(setShowModal('floatingMenu'))}
-                className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
-                style={{ marginBottom: "3px" }}
-              >
-                <AddPlus />
-              </a>
-              <HelpPopup helpId="2-2"> 
+            <a
+              ref={buttonRef}
+              data-tooltip={t("deployOptions")}
+              onClick={() => dispatch(setShowModal('floatingMenu'))}
+              className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
+              style={{ marginBottom: "3px" }}
+            >
+              <AddPlus />
+            </a>
+            <HelpPopup helpId="2-2">
               <a
                 onClick={() => {
                   setFromPath("chat");
@@ -1816,25 +1924,25 @@ useEffect(() => {
               >
                 <ChatIcon />
               </a>
-              </HelpPopup>
+            </HelpPopup>
             {("webkitSpeechRecognition" in window || "SpeechRecognition" in window) && (
-                <a
-                  href="#!"
-                  onClick={handleClick}
+              <a
+                href="#!"
+                onClick={handleClick}
 
-                  onMouseLeave={() => {
-                    if (voiceChat) startCountdown();
-                  }}
-                  onMouseEnter={cancelCountdown}
-                  className={voiceChat ? "active" : ""}
-                  data-tooltip="Voice Chat"
-                  style={{ cursor: "pointer" }}
-                >
-                  <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
-                  {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
-                </a>
+                onMouseLeave={() => {
+                  if (voiceChat) startCountdown();
+                }}
+                onMouseEnter={cancelCountdown}
+                className={voiceChat ? "active" : ""}
+                data-tooltip="Voice Chat"
+                style={{ cursor: "pointer" }}
+              >
+                <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+                {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+              </a>
             )}
-              <HelpPopup helpId="2-22">
+            <HelpPopup helpId="2-22">
               <a
                 onClick={() => {
                   setFromPath("news");
@@ -1845,9 +1953,9 @@ useEffect(() => {
               >
                 <IconNews />
               </a>
-              </HelpPopup>
+            </HelpPopup>
 
-              <HelpPopup helpId="2-23">
+            <HelpPopup helpId="2-23">
               <a
                 data-tooltip={t("notifications")}
                 className={`${styles.number} 
@@ -1865,64 +1973,64 @@ useEffect(() => {
                 {numNotification !== 0 && <span>{numNotification}</span>}
                 {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
               </a>
-              </HelpPopup>
-              
-              <div
-                ref={profileIconRef}
-                onClick={handleProfileClick}
-                className={styles.profileContainer}
-              >
-                <div className={styles.profileText}>
-                  {user?.nombre?.length >= 23 && (
-                    <p style={{ width: "auto", fontSize: "15px" }}
-                      className={styles.pWithTooltip}
-                      data-tooltip={user?.nombre}
-                      onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
-                    </p>)}
-                  {user?.nombre?.length <= 22 && (
-                    <p
-                      className={styles.pWithTooltip}
-                      data-tooltip={user?.nombre}
-                      onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
-                    </p>
+            </HelpPopup>
+
+            <div
+              ref={profileIconRef}
+              onClick={handleProfileClick}
+              className={styles.profileContainer}
+            >
+              <div className={styles.profileText}>
+                {user?.nombre?.length >= 23 && (
+                  <p style={{ width: "auto", fontSize: "15px" }}
+                    className={styles.pWithTooltip}
+                    data-tooltip={user?.nombre}
+                    onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}
+                  </p>)}
+                {user?.nombre?.length <= 22 && (
+                  <p
+                    className={styles.pWithTooltip}
+                    data-tooltip={user?.nombre}
+                    onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}
+                  </p>
+                )}
+                <span
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation()
+                    handleClickRole(e)
+                  }}
+                >
+                  {(user?.role === "superadmin" && isWorkBackend) && (
+                    <>
+                      👑
+                    </>
                   )}
-                  <span
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation()
-                      handleClickRole(e)
-                    }}
-                  >
-                    {(user?.role === "superadmin" && isWorkBackend) && (
-                      <>
-                        👑
-                      </>
-                    )}
 
-                    {user?.role || t("noFound")}
-                  </span>
-                </div>
-
-                <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
-                  {user?.profileImage && !imageError ? (
-                    <img
-                      className={styles.profileImage}
-                      src={user.profileImage}
-                      onError={() => setImageError(true)}
-                    />
-                  ) : (
-                    <div className={styles.initials}>
-                      {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
-
-                      {elapsedTime > 0 && location.pathname !== '/admin/home' && (
-                        <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
-                          {formatTime(elapsedTime)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
+                  {user?.role || t("noFound")}
+                </span>
               </div>
+
+              <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
+                {user?.profileImage && !imageError ? (
+                  <img
+                    className={styles.profileImage}
+                    src={user.profileImage}
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className={styles.initials}>
+                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
+
+                    {elapsedTime > 0 && location.pathname !== '/admin/home' && (
+                      <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
+                        {formatTime(elapsedTime)}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
 
@@ -2054,6 +2162,7 @@ useEffect(() => {
       )}
 
       {showModal == 'newTable' && (
+        console.log('showModal == newTable'),
         <NewTable />
       )}
 

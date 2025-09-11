@@ -14,7 +14,8 @@ const meetTable = async ({
         const {
             userId,
             agentId,
-            chatId
+            chatId,
+            selectedWorkspace
         } = conf
 
         await sendTextData({
@@ -24,7 +25,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -41,7 +43,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -80,7 +83,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -97,7 +101,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -117,7 +122,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -129,7 +135,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -147,7 +154,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   
@@ -167,7 +175,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
           await sendTextData({
@@ -186,7 +195,8 @@ const meetTable = async ({
             conf: {
               userId: userId,
               agentId: agentId,
-              chatId: chatId
+              chatId: chatId,
+              selectedWorkspace: selectedWorkspace
             }
           })
   

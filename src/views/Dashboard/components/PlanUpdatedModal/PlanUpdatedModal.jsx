@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./PlanUpdatedModal.module.css";
 import closeGray from "../../assets/closeGray.svg";
 import greenTick from "../../assets/greenTick.svg";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
 import SeeHistory from "../SeeHistory/SeeHistory";
-import { useTranslation } from "react-i18next";
+
 const PlanUpdatedModal = ({ onClose, setSeeHistory, seeHistory }) => {
   const { t } = useTranslation("navbarAdmin");
 

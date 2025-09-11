@@ -85,18 +85,18 @@
   justify-content: space-between;
   align-items: center;
   padding-left: 20px;
-  /* Espacio para la línea principal */
-.inputTitle:disabled{
-  max-width: 250px;
-  background-color: none;
-}
+
+  .inputTitle:disabled {
+    max-width: 250px;
+    background-color: none;
+  }
+
   .inputTitle {
     outline: none;
     border: none;
     width: 100%;
     background-color: transparent;
     padding: 4px;
-/* background-color: #F4F4F4; */
   }
 
   .optionsResponsesGrab {
@@ -105,12 +105,14 @@
     gap: 5px;
     width: fit-content;
   }
-  .responseInfoContainer{
+
+  .responseInfoContainer {
     display: flex;
     width: fit-content;
-  align-items: center;
-  gap: 5px;
-}
+    align-items: center;
+    gap: 5px;
+  }
+
   .responseInfo {
     padding: 4px 8px;
     color: #92959862;
@@ -153,7 +155,6 @@
   flex-direction: column;
   gap: 10px;
   padding-left: 20px;
-  /* Espacio para la línea principal */
 }
 
 .responseItem {
@@ -164,15 +165,15 @@
   background-color: var(--f5-background);
   border-radius: 6px;
   margin-left: 20px;
-  /* Espacio para la línea de entry */
   position: relative;
   width: 100%;
- input{
-  background-color: transparent;
-  outline: none;
-  border: none;
-  width: 100%;
- }
+
+  input {
+    background-color: transparent;
+    outline: none;
+    border: none;
+    width: 100%;
+  }
 
   .grabIcon {
     outline: none;
@@ -184,9 +185,11 @@
     padding: 2px;
     border-radius: 3px;
     transition: background-color 0.2s ease;
+
     &:hover {
       background-color: rgba(0, 0, 0, 0.05);
     }
+
     &:active {
       cursor: grabbing;
     }
@@ -197,7 +200,7 @@
       opacity: 0.5;
     }
   }
-  
+
 }
 
 
@@ -217,6 +220,7 @@
   justify-content: center;
   cursor: pointer;
   padding: 0;
+
   input,
   textarea {
     border: none;
@@ -234,7 +238,7 @@
     font-family: "Inter", sans-serif;
     box-sizing: border-box;
     resize: none;
-  
+
     &::placeholder {
       color: var(--_67-color);
     }
@@ -255,7 +259,7 @@
 .collapse {
   height: 0;
   padding-top: 0;
-  overflow: hidden; /* Asegurar que el contenido esté oculto */
+  overflow: hidden;
 }
 
 .ArrowDown {
@@ -269,7 +273,7 @@
   transform: rotate(180deg);
 }
 
-.questionContainer{
+.questionContainer {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -285,13 +289,15 @@
   border-radius: 6px;
   position: relative;
   width: 100%;
-input{
-  width: 100%;
-  background-color: transparent;
-  outline: none;
-  border: none;
+
+  input {
+    width: 100%;
+    background-color: transparent;
+    outline: none;
+    border: none;
+  }
 }
-}
+
 .grabIcon {
   outline: none;
   border: none;
@@ -325,6 +331,7 @@ input{
   padding-left: 20px;
   margin-left: 20px;
   position: relative;
+
   &::before {
     content: '';
     position: absolute;
@@ -338,7 +345,6 @@ input{
 }
 
 
-/* Estilos para el estado de arrastre */
 .scheduledItem[data-dragging="true"] {
   opacity: 0.8;
   transform: rotate(2deg);
@@ -369,7 +375,8 @@ input{
     border-radius: 6px;
     width: fit-content;
   }
-  textarea{
+
+  textarea {
     background-color: #F4F4F4;
     width: 100%;
     box-sizing: border-box;
@@ -386,39 +393,30 @@ input{
   gap: 10px;
 }
 
-.responseItemContainer{
+.responseItemContainer {
   display: flex;
   align-items: center;
   gap: 10px;
-  /* &::before {
-    content: '';
-    position: absolute;
-    left: -20px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: linear-gradient(180deg, #757575 0%, #757575 100%);
-    border-radius: 1px;
-  } */
 }
 
-.headerActions{
+.headerActions {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.codeContainer{
+.codeContainer {
   position: relative;
-min-height: 100px;
-  .deleteButton{
+  min-height: 100px;
+
+  .deleteButton {
     position: absolute;
     top: 10px;
     right: 10px;
   }
 }
 
-.actions{
+.actions {
   margin-left: 20px;
 }
 
@@ -428,8 +426,7 @@ min-height: 100px;
   gap: 10px;
   margin-left: 20px;
   position: relative;
-  
-  /* Solo mostrar el before cuando hay acciones y están visibles */
+
   &::before {
     content: '';
     position: absolute;
@@ -439,11 +436,53 @@ min-height: 100px;
     width: 2px;
     background: linear-gradient(180deg, #757575 0%, #757575 100%);
     border-radius: 2px;
-    opacity: 0; /* Por defecto oculto */
+    opacity: 0;
   }
-  
-  /* Mostrar el before solo cuando tiene la clase .hasActions */
+
   &.hasActions::before {
     opacity: 1;
   }
+}
+
+.variableModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999999999;
+}
+
+.variableModal {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 999999999999;
+}
+
+.variableSelector {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #f9f9f9;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.variableSelector:hover {
+  background-color: #f0f0f0;
 }

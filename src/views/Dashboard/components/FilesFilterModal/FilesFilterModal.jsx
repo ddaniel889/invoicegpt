@@ -1,18 +1,18 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./FilesFilterModal.module.css";
-import InputWithTitle from "../InputWithTitle/InputWithTitle";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
 import minusIcon from "../../assets/minusIcon.svg";
 import searchGray from "../../assets/searchGray.svg";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
+import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { useDispatch, useSelector } from "react-redux";
-import { getVariable } from "../../../../actions/user";
-import { useTranslation } from "react-i18next";
 import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import InputWithTitle from "../InputWithTitle/InputWithTitle";
+import { getVariable } from "../../../../actions/user";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const FilesFilterModal = ({
   onClose,
@@ -189,7 +189,7 @@ setFiltersCount(0)
             {t('search')}
           </Button>
         </HeaderCard>
-        <div style={{padding:"0px 20px 10px 20px"}}>
+        <div style={{padding:"4px 10px 10px"}}>
         <div className={styles.contentContainer}>
           <div>
               <FiltersDropdownContainer
@@ -218,7 +218,6 @@ setFiltersCount(0)
               </div>
             )}
             <InputWithTitle
-              bgColor="var(--f4-background)"
               titleColor="var(--_18181b-color)"
               textStyles={{
                 display: "flex",
@@ -353,7 +352,7 @@ setFiltersCount(0)
           <div>
             <h2 className={styles.inputTitle}>{t('searchByTag')}</h2>
             <div
-              style={{ backgroundColor: "var(--f4-background)", height: "31px" }}
+              style={{ height: "31px" }}
               className={styles.inputContainer}
             >
               <img src={searchGray} alt="searchGray" />

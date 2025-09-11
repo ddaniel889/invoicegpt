@@ -1,6 +1,7 @@
 import React from 'react'
 import styles from './CheckboxAndText.module.css'
 import {
+
 	MdOutlineCheckBox,
 	MdOutlineCheckBoxOutlineBlank,
 } from 'react-icons/md'

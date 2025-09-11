@@ -1,9 +1,9 @@
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./LogoSelector.module.css";
-import Button from "../Button/Button";
-import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
 import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
+import Button from "../Button/Button";
 
 const LogoSelector = ({
   logos = [],
@@ -15,11 +15,12 @@ const LogoSelector = ({
   onFileChange,
   text,
   buttonDown = false,
+  flexBetWeen
 }) => {
   const [t] = useTranslation("Preview");
   const { user } = useSelector((state) => state.user)
   return (
-    <div className={styles.labelLogoSelector}>
+    <div className={`${styles.labelLogoSelector} ${flexBetWeen && styles.flexBetWeen}`}>
       <div className={styles.row}>
         <p>{text}</p>
         {!buttonDown && <Button action={onAddLogo} type="white"headerStyle={{borderRadius:"999px"}} >{t('add')} {text}</Button>}

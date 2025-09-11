@@ -91,9 +91,9 @@ function PopupContainer() {
   );
 }
 
-export default function BalanceTotal() {
+export default function BalanceTotal({ ref }) {
   return (
-    <div className={styles.balanceTotal}>
+    <div className={styles.balanceTotal} ref={ref}>
       <div className={styles.arrowContainer}>
         <div className={styles.arrowIcon}>
           <ArrowIcon />

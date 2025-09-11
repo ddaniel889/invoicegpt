@@ -1,8 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-
-
 export const promptAutomate = createAsyncThunk(
   "automate/promptAutomate",
   async ({ prompt }, { rejectWithValue }) => {
@@ -70,11 +68,18 @@ export const getStatsPolling = createAsyncThunk(
 
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
-  async ({ userId, email, automationData }) => {
+  async ({ userId, email, automationData: _automationData }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
+
+      
+      
+      
+      const {image, ...automationData} = _automationData
+      // const automationData = {image: null, ..._automationData}
+      console.log('🎤 repsone createAutomation', automationData)
 
       const res = await apiBackend.post(
         `/automate/createAutomation`,
@@ -85,6 +90,7 @@ export const createAutomation = createAsyncThunk(
           },
         }
       );
+      console.log('🎤 respon res', res)
       return res.data;
     } catch (error) {
       console.error("Error creating automation:", error);
@@ -93,6 +99,7 @@ export const createAutomation = createAsyncThunk(
     }
   }
 );
+
 export const getSelectedAutomationsAction = createAsyncThunk(
   "automate/getSelectedAutomations",
   async ({ ids }) => {
@@ -297,6 +304,64 @@ export const deleteAuth = createAsyncThunk(
   }
 );
 
+
+export const updateAuth = createAsyncThunk(
+  "automate/updateAuth",
+  async ({
+    data, id
+  }) => {
+    try {
+
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.put(
+        `/automate/updateAuth`,
+        {
+          data, id
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
+
+export const getAuths = createAsyncThunk(
+  "automate/getAuths",
+  async ({ id }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/automate/getAuths`,
+        { id },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+
+      return res.data;
+    } catch (error) {
+      console.error("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
 
 
 export const getAutomatesByIds = createAsyncThunk(
@@ -950,3 +1015,48 @@ createAsyncThunk("automate/scrapApi", async (data, { rejectWithValue }) => {
     return ["Error on telematelFiles"];
   }
 });
+
+// Upload a .js/.json file containing auths
+export const uploadAuths = createAsyncThunk(
+  "automate/uploadAuths",
+  async ({ file }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await apiBackend.post("/automate/uploadAuths", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return res.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Error uploading auths");
+    }
+  }
+);
+
+// Download auths as a JS file
+export const downloadAuths = createAsyncThunk(
+  "automate/downloadAuths",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(`/automate/downloadAuths`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: "blob",
+      });
+      return res.data; // Blob
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Error downloading auths");
+    }
+  }
+);

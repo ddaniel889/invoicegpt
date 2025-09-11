@@ -1,27 +1,25 @@
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ExploreCommuniti.module.css";
-import HeaderCard from "../../../components/HeaderCard/HeaderCard";
-import Button from "../../../components/Button/Button";
-import { useTranslation } from "react-i18next";
-import CardExplore from "./CardExplore/CardExplore";
-import { ReactComponent as StarExploreWhite } from "../../../assets/starExploreWhite.svg";
+import { ReactComponent as AgentMarketplace } from "../../../assets/agentMarketplace.svg";
+import { ReactComponent as CircleInternetIcon } from "../../../assets/InternetWhiteMarketplace.svg";
+import { ReactComponent as CommunityDocIcon } from "../../../assets/communityDocIcon.svg";
+import { ReactComponent as CubeMarketplace } from "../../../assets/cubeMarketplace.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg";
 import { ReactComponent as FilterIcon2InExplore } from "../../../assets/filterIcon2InExplore.svg";
-import { ReactComponent as AgentMarketplace } from "../../../assets/agentMarketplace.svg";
-import { ReactComponent as CubeMarketplace } from "../../../assets/cubeMarketplace.svg";
-import { ReactComponent as CommunityDocIcon } from "../../../assets/communityDocIcon.svg";
-import { ReactComponent as CircleInternetIcon } from "../../../assets/InternetWhiteMarketplace.svg";
 import { ReactComponent as HomeClock } from "../../../assets/homeClock.svg";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import searchMagnify from "../../../assets/searchMagnify.svg";
 import k from "../../../assets/k.svg";
-import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import PaginationTables from "../../../components/PaginationTables/PaginationTables";
-import { useDispatch, useSelector } from "react-redux";
-import { getAllAgentsWithCreator } from "../../../../../actions/chat";
+import searchMagnify from "../../../assets/searchMagnify.svg";
+import AppsCard from "./AppsCard/AppsCard";
+import Button from "../../../components/Button/Button";
+import CardExplore from "./CardExplore/CardExplore";
 import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
 import DocumentCard from "./DocumentCard/DocumentCard";
-import AppsCard from "./AppsCard/AppsCard";
+import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import { getAllAgentsWithCreator } from "../../../../../actions/chat";
+
 const ExploreCommuniti = ({ close }) => {
   const [t] = useTranslation("ChatView");
   const [selected, setSelected] = useState(false);
@@ -150,9 +148,9 @@ const ExploreCommuniti = ({ close }) => {
         onClick={(e) => e.stopPropagation()}
         className={`${styles.exploreContainer} ${styles.iniAutomateContainer}`}
       >
-        <div className={styles.buttonsContainer}>
+        {/* <div className={styles.buttonsContainer}>
           <div id="typeContact" className={`${styles.typeContact}`}>
-            <React.Fragment>
+            <div>
               <button
                 className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
                 onClick={() => setSelected(1)}
@@ -160,8 +158,8 @@ const ExploreCommuniti = ({ close }) => {
               >
                 {t("allSingular")}
               </button>
-            </React.Fragment>
-            <React.Fragment>
+            </div>
+            <>
               <button
                 className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
                 onClick={() => setSelected(2)}
@@ -169,8 +167,8 @@ const ExploreCommuniti = ({ close }) => {
               >
                 {t("categoryAZ")}
               </button>
-            </React.Fragment>
-            <React.Fragment>
+            </>
+            <>
               <button
                 className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
                 onClick={() => setSelected(3)}
@@ -178,7 +176,7 @@ const ExploreCommuniti = ({ close }) => {
               >
                 {t("popularCategory")}
               </button>
-            </React.Fragment>
+            </>
           </div>
 
           <div className={styles.chartControls}>
@@ -236,7 +234,6 @@ const ExploreCommuniti = ({ close }) => {
                 zIndex: "1",
                 fontWeight: "bold",
                 fontSize: "12px",
-                // background: "#4F5660",
                 padding: "5px",
               }}
               action={() => console.log()}
@@ -245,7 +242,7 @@ const ExploreCommuniti = ({ close }) => {
               <CircleInternetIcon fill={"white"} /> {t("published")}
             </Button>
           </div>
-        </div>
+        </div> */}
         <div className={styles.boxContainer}>
           <div className={styles.box}>
             <div className={styles.firstLine}>
@@ -327,14 +324,14 @@ const ExploreCommuniti = ({ close }) => {
               style={{ marginLeft: "7px" }}
               className={styles.searchIconsWrappers}
             >
-              <img src={k} alt="kIcon" />
+              k
             </div>
           </div>
           <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
         </div>
         <div className={styles.buttonsContainer}>
           <div id="typeContact" className={`${styles.typeContact}`}>
-            <React.Fragment>
+            <>
               <button
                 className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
                 onClick={() => setSelected(1)}
@@ -342,8 +339,8 @@ const ExploreCommuniti = ({ close }) => {
               >
                 {t("allSingular")}
               </button>
-            </React.Fragment>
-            <React.Fragment>
+            </>
+            <>
               <button
                 className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
                 onClick={() => setSelected(2)}
@@ -351,8 +348,8 @@ const ExploreCommuniti = ({ close }) => {
               >
                 {t("categoryAZ")}
               </button>
-            </React.Fragment>
-            <React.Fragment>
+            </>
+            <>
               <button
                 className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
                 onClick={() => setSelected(3)}
@@ -360,7 +357,7 @@ const ExploreCommuniti = ({ close }) => {
               >
                 {t("popularCategory")}
               </button>
-            </React.Fragment>
+            </>
           </div>
           <div className={styles.buttonsRight}>
             <Button
@@ -385,7 +382,6 @@ const ExploreCommuniti = ({ close }) => {
                 zIndex: "1",
                 fontWeight: "bold",
                 fontSize: "12px",
-                // backgrousnd: "#4F5660",
                 padding: "5px",
               }}
               action={() => console.log()}

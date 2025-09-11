@@ -1,7 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-
 export const addDoc = createAsyncThunk(
   "docs/addDoc",
   async ({ doc, files }, { rejectWithValue }) => {

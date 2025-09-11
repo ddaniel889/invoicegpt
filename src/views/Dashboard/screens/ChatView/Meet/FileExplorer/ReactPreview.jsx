@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { setAppFiles } from '../../../../../../slices/docsSlices';
-import styles from './ReactPreview.module.css';
 import { useParams } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import styles from './ReactPreview.module.css';
+import { setAppFiles } from '../../../../../../slices/docsSlices';
 import axiosInstance from '../../../../../../apiBackend';
 
 const ReactPreview = ({
@@ -57,7 +57,6 @@ const ReactPreview = ({
       const userId = user.id.split('_').pop();
     
 
-      console.log(`https://facturagpt.com/api/viewer/${userId}/${chatId}/${currentProject}`)
       iframe.src = `https://facturagpt.com/api/viewer/${userId}/${chatId}/${currentProject}`
 
 

@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react';
+import styles from '../../NewContact/NewContact.module.css';
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
 import Button, { ButtonDiferentContentScreen } from '../../Button/Button';
-import LabelParameters from '../LabelParameters';
-import DetailsBillInputs from '../../InfoContact/DetailsBillInputs/DetailsBillInputs';
-import PayMethod from '../../PayMethod/PayMethod';
 import DeleteButton from '../../DeleteButton/DeleteButton';
-import styles from '../../NewContact/NewContact.module.css';
+import DetailsBillInputs from '../../InfoContact/DetailsBillInputs/DetailsBillInputs';
+import LabelParameters from '../LabelParameters';
+import PayMethod from '../../PayMethod/PayMethod';
 
 const Location = ({ parameterData, handleChange, editingInput, setEditingInput, setTypeLocation, setLocationState, locationParameter }) => {
   const [t] = useTranslation("Contacts");

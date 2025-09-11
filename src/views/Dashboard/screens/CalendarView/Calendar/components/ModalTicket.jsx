@@ -1,15 +1,10 @@
-import React, { useState, useEffect, useRef, useContext } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-
-import { v4 as uuidv4 } from 'uuid'
-
-import styles from './ModalTicket.module.css'
-
-import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
-
+import { useSelector, useDispatch } from 'react-redux'
+import { v4 as uuidv4 } from 'uuid'
+import DatePicker from 'react-datepicker'
+import React, { useState, useEffect, useRef, useContext } from 'react'
+import styles from './ModalTicket.module.css'
 import ModalToDoList from './ModalToDoList'
-
 import { SearchList } from './index'
 
 import {

@@ -1,16 +1,14 @@
-import svgPaths from "./imports/svg-u18o0p3h7e.ts";
 import styles from "./ViewerDoc.module.css";
-
-import ToolbarSection from "./components/ToolbarSection";
-
-import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
-import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
-import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
-import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import { ReactComponent as IconChernDown } from "./assets/icon-chern-down.svg";
 import { ReactComponent as IconClose } from "./assets/icon-close.svg";
+import { ReactComponent as IconCog } from "./assets/icon-cog.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
+import { ReactComponent as IconPdf } from "./assets/icon-pdf.svg";
 import { ReactComponent as IconStripe } from "./assets/icon-stripe.svg";
+import ToolbarSection from "./components/ToolbarSection";
+import svgPaths from "./imports/svg-u18o0p3h7e.ts";
 
 export default function App() {
 

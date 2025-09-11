@@ -49,7 +49,7 @@
   align-items: center;
   align-self: stretch;
 
-  svg{
+  svg {
     width: 41px;
     height: 41px;
   }
@@ -135,6 +135,36 @@
   height: 20px;
 }
 
+
+.tableNamePlaceholder {
+  width: 300px;
+  background: linear-gradient(90deg, var(--ed-background) 25%, var(--white-color) 50%, var(--f5-background) 75%);
+  background-size: 200% 100%;
+  animation: loading_JZHN5 1.5s infinite;
+  border-radius: 10px;
+  padding: 4px 6px 6px;
+  font-size: 16px;
+  color: var(--_67-color);
+  margin-left: -6px;
+  margin-bottom: 6px;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+
+
+
+
+
+
 .tableNameText {
   display: flex;
   flex-direction: column;
@@ -155,19 +185,18 @@
   display: flex;
   flex-direction: row;
   gap: 7px;
-  /* align-items: flex-end; */
   align-self: center;
   justify-content: flex-start;
   padding: 0;
   position: relative;
   flex-shrink: 0;
-  width: 100%;
-  /* margin-top: 7px; */
+  width: 100%;  
   margin: 3px 0px;
-    height: 15px;
-    p{
-      margin: 0px;
-    }
+  height: 15px;
+
+  p {
+    margin: 0px;
+  }
 }
 
 .categoryLabel {
@@ -200,7 +229,6 @@
 .privateSection {
   display: flex;
   flex-direction: row;
-  /* gap: 5px; */
   align-items: center;
   justify-content: flex-start;
   padding: 0;
@@ -209,20 +237,15 @@
 }
 
 .lockIcon {
-  /* height: 8.5px;
-  position: relative;
-  flex-shrink: 0;
-  width: 7px;
-  margin-top: -14px; */
-
-svg{
+  svg {
     width: 20px;
     height: 20px;
     margin-top: 5px;
     padding-right: 5px;
   }
 }
-.privateSection svg{
+
+.privateSection svg {
   width: 20px;
   height: 20px;
   margin-top: 5px;
@@ -256,7 +279,6 @@ svg{
   position: relative;
   flex-shrink: 0;
   font-family: 'Inter', sans-serif;
-  /* font-weight: 700; */
   font-size: 12px;
   line-height: 13px;
   color: #99a1af;
@@ -269,7 +291,7 @@ svg{
   flex-shrink: 0;
   width: 10px;
   height: 10px;
-  
+
   margin-top: -11px;
 }
 
@@ -293,7 +315,8 @@ svg{
   padding: 0;
   position: relative;
   flex-shrink: 0;
-  p{
+
+  p {
     margin: 0px;
   }
 }
@@ -338,6 +361,10 @@ svg{
   width: 12px;
   height: 12px;
   margin-top: -11px;
+
+  svg {
+    color: var(--16C097-fill);
+  }
 }
 
 .timeInfo {
@@ -448,11 +475,11 @@ svg{
   cursor: pointer;
   transition: all 0.2s ease;
   border: none;
+  &:hover {
+    background-color: var(--009f7a-color);
+  }
 }
 
-.addRecordButton:hover {
-  background-color: #0d8a6b;
-}
 
 .addRecordIcon {
   position: relative;
@@ -511,7 +538,8 @@ svg{
   padding: 0;
   position: relative;
   flex-shrink: 0;
-  p{
+
+  p {
     margin: 0px;
   }
 }
@@ -638,16 +666,13 @@ svg{
   gap: 10px;
 
   .row {
-    /* background: var(--f0-border, #f7f7f7);
-    border: 1px solid var(--f0-border, #e6e6e6); */
     border-radius: 4px;
-    /* padding: 8px 12px; */
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
-  button{
+  button {
     background-color: transparent !important;
     border: none;
     cursor: pointer;
@@ -662,11 +687,12 @@ svg{
     padding: 0;
     position: relative;
     flex-shrink: 0;
-    p{
+
+    p {
       margin: 0px;
     }
   }
-  
+
   .tag {
     background-color: rgba(16, 163, 127, 0.1);
     display: flex;
@@ -679,7 +705,7 @@ svg{
     border-radius: 3px;
     flex-shrink: 0;
   }
-  
+
   .tagText {
     position: relative;
     flex-shrink: 0;
@@ -691,7 +717,7 @@ svg{
     text-align: left;
     white-space: nowrap;
   }
-  
+
   .tagCloseButton {
     display: flex;
     flex-direction: row;
@@ -708,11 +734,11 @@ svg{
     transition: all 0.2s ease;
     border: none;
   }
-  
+
   .tagCloseButton:hover {
     background-color: rgba(16, 163, 127, 0.2);
   }
-  
+
   .tagCloseText {
     position: relative;
     flex-shrink: 0;
@@ -724,7 +750,7 @@ svg{
     text-align: left;
     white-space: nowrap;
   }
-  
+
   .addTagButton {
     background-color: #f8f8f8;
     border: 1px solid #e5e5e5;
@@ -739,17 +765,17 @@ svg{
     position: relative;
     flex-shrink: 0;
 
-    svg{
+    svg {
       stroke: black;
       padding-left: 5px;
     }
   }
-  
+
   .addTagButton:hover {
     background-color: #f0f0f0;
     border-color: #d0d0d0;
   }
-  
+
   .addTagIcon {
     width: 14px;
     height: 14px;
@@ -761,6 +787,14 @@ svg{
 .rightSide {
   display: flex;
   gap: 10px;
+
+  button {
+    svg {
+      width: 14px;
+      height: 14px;
+      color: #71717a;
+    }
+  }
 }
 
 .expandableContainer {
@@ -771,7 +805,6 @@ svg{
   align-items: center;
   gap: 10px;
   max-height: 0;
-  overflow: hidden;
   opacity: 0;
   transform: translateY(-10px);
   transition: all 0.3s ease-in-out;
@@ -800,7 +833,8 @@ svg{
   width: 20%;
   box-sizing: border-box;
   display: flex;
-  p{
+
+  p {
     color: rgba(0, 0, 0, 0.55);
     margin: 0;
     font-size: 12px;
@@ -813,12 +847,12 @@ svg{
     display: block;
     user-select: text;
     cursor: text;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
-  
+
   p::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
+    display: none;
   }
 
   .closeButton {
@@ -830,5 +864,3 @@ svg{
     color: rgba(0, 0, 0, 0.55);
   }
 }
-
-

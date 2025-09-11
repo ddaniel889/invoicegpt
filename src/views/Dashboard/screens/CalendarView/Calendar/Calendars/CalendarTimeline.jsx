@@ -1,13 +1,13 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import { useDispatch } from 'react-redux'
-import styles from '../index.module.css'
-import { useSelector } from 'react-redux'
-import { CalendarContext } from '../../CalendarContext'
-import { generateDayHours } from '../utils'
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
+import { useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import styles from '../index.module.css'
+import { CalendarContext } from '../../CalendarContext'
+import EventCreationPopUp from '../components/EventCreationPopUp'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import { setModal } from '@src/slices/calendarSlices'
-import EventCreationPopUp from '../components/EventCreationPopUp'
+import { generateDayHours } from '../utils'
 
 const CalendarTimeline = ({scrollX}) => {
 	const dispatch = useDispatch()

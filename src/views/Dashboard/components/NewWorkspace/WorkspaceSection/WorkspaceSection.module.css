@@ -271,7 +271,6 @@ p{
   svg{
     height: 15px;
     width: 15px;
-    /* fill: #717171; */
     color: #717171;
   }
 }
@@ -334,7 +333,6 @@ input{
 
 .createRoleContainer{
   width: 100%;
-  /* border-bottom: 1px solid var(--db-background); */
 }
 
 .advancedOptions{

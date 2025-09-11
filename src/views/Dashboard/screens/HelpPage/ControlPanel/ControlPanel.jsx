@@ -1,15 +1,12 @@
-import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-import { ReactComponent as ArrowDownBold } from "../../../assets/arrowDownBold.svg";
-import { ReactComponent as DotsNotification } from "../../../assets/DotsNotificationGray.svg";
-import { ReactComponent as ConectionsGrayIcon } from "../../../assets/ConectionsGrayIcon.svg";
-import { ReactComponent as ControlPanelGreenIcon } from "../../../assets/ControlPanelGreenIcon.svg";
 import { useTranslation } from "react-i18next";
-import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
+import React, { useState } from "react";
 import styles from "../HelpCenter.module.css";
+import { ReactComponent as ControlPanelGreenIcon } from "../../../assets/ControlPanelGreenIcon.svg";
+import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
-const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
+const ControlPanel = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   return (
@@ -22,7 +19,10 @@ const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
       />
 
       <div className={styles.SteepCategory}>
-        <section {...(!removeIds && { id: "what_is_community" })}>
+        <section
+          {...(!removeIds && { id: "what_is_community" })}
+          ref={(el) => registerSectionRef && registerSectionRef("what_is_community")(el)}
+        >
           <h2>{t('community')}</h2>
           <p>{t('community_description')}</p>
           <p>{t('ideal_place_to_learn_discover_expand')}</p>
@@ -35,7 +35,10 @@ const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "explore_all_resources" })}>
+        <section
+          {...(!removeIds && { id: "explore_all_resources" })}
+          ref={(el) => registerSectionRef && registerSectionRef("explore_all_resources")(el)}
+        >
           <h3>{t('explore_all_resources')}</h3>
           <ul>
             <li>{t('search_by_category_or_sector')}</li>
@@ -50,7 +53,10 @@ const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "usage_metrics_and_ratings" })}>
+        <section
+          {...(!removeIds && { id: "usage_metrics_and_ratings" })}
+          ref={(el) => registerSectionRef && registerSectionRef("usage_metrics_and_ratings")(el)}
+        >
           <h3>{t('usage_metrics_and_ratings')}</h3>
           <ul>
             <span>{t('each_published_resource_shows_key_info')}</span>
@@ -67,7 +73,10 @@ const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "publish_any_resource_step_by_step" })}>
+        <section
+          {...(!removeIds && { id: "publish_any_resource_step_by_step" })}
+          ref={(el) => registerSectionRef && registerSectionRef("publish_any_resource_step_by_step")(el)}
+        >
           <h3>{t('publish_any_resource_step_by_step')}</h3>
           <ol className={styles.olstyle}>
             <li className={styles.semibold}>{t('access_community_from_your_workspace')}</li>
@@ -88,7 +97,10 @@ const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "publish_and_monetize_resources" })}>
+        <section
+          {...(!removeIds && { id: "publish_and_monetize_resources" })}
+          ref={(el) => registerSectionRef && registerSectionRef("publish_and_monetize_resources")(el)}
+        >
           <h3>{t('publish_and_monetize_resources')}</h3>
           <ul>
             <span>{t('facturagpt_allows_you_to_monetize')}</span>
@@ -98,7 +110,10 @@ const ControlPanel = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "community_recommendations" })}>
+        <section
+          {...(!removeIds && { id: "community_recommendations" })}
+          ref={(el) => registerSectionRef && registerSectionRef("community_recommendations")(el)}
+        >
           <h3>{t('community_recommendations')}</h3>
           <ul>
             <li>{t('provide_real_value')}</li>

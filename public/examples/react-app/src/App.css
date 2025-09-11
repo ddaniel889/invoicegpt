@@ -163,7 +163,6 @@
   border-bottom: none;
 }
 
-/* Responsive design */
 @media (max-width: 600px) {
   .App-header {
     padding: 20px 15px;

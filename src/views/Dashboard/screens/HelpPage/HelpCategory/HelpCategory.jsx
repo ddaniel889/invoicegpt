@@ -1,19 +1,19 @@
+import { useTranslation } from 'react-i18next';
 import React, { useRef, useState } from 'react';
 import styles from './HelpCategory.module.css';
-import { ReactComponent as Rocket } from "../../../assets/Rocket.svg";
 import { ReactComponent as Account } from "../../../assets/account.svg";
-import { ReactComponent as Bd } from "../../../assets/bd.svg";
-import { ReactComponent as Workflows } from "../../../assets/code-pull-req.svg";
 import { ReactComponent as Agent } from "../../../assets/Frame.svg";
-import { ReactComponent as ClipPath } from "../../../assets/Clippathgroup.svg";
+import { ReactComponent as Bd } from "../../../assets/bd.svg";
 import { ReactComponent as ButtonIcon } from "../../../assets/buttonicon.svg";
-import { ReactComponent as Vector } from "../../../assets/Vector.svg";
+import { ReactComponent as ClipPath } from "../../../assets/Clippathgroup.svg";
+import { ReactComponent as LIcon } from "../../../assets/lIcon.svg";
+import { ReactComponent as Rocket } from "../../../assets/Rocket.svg";
 import { ReactComponent as Security } from "../../../assets/Security.svg";
 import { ReactComponent as Star } from "../../../assets/star-alt.svg";
-import SearchIconWithIcon from '../../../components/SearchIconWithIcon/SearchIconWithIcon';
-import { ReactComponent as LIcon } from "../../../assets/lIcon.svg";
-import { useTranslation } from 'react-i18next';
+import { ReactComponent as Vector } from "../../../assets/Vector.svg";
+import { ReactComponent as Workflows } from "../../../assets/code-pull-req.svg";
 import Category from './Category';
+import SearchIconWithIcon from '../../../components/SearchIconWithIcon/SearchIconWithIcon';
 import useFocusShortcut from '../../../../../utils/useFocusShortcut';
 
 export default function HelpCategory({ category, updateCategory }) {

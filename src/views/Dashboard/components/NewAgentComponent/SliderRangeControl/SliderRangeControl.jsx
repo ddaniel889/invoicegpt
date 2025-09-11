@@ -1,13 +1,13 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import styles from "./SliderRangeControl.module.css";
-import VolumeSlider, { MinimalistVolumeSlider } from "../../VolumeSlider/VolumeSlider";
+import {ReactComponent as GrabIcon} from '../../../assets/grabIcon.svg'
+import {ReactComponent as PencilEdit} from '../../../assets/pencilEdit.svg'
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import {ReactComponent as PencilEdit} from '../../../assets/pencilEdit.svg'
-import {ReactComponent as GrabIcon} from '../../../assets/grabIcon.svg'
-import { useTranslation } from "react-i18next";
+import VolumeSlider, { MinimalistVolumeSlider } from "../../VolumeSlider/VolumeSlider";
+import { CSS } from '@dnd-kit/utilities';
+import { useSortable } from '@dnd-kit/sortable';
 
 const valueToPercentage = (value, min, max) =>
   ((value - min) / (max - min)) * 100;
@@ -41,7 +41,6 @@ export const SliderRangeControlWithoutButtons = ({
   const [t] = useTranslation("ChatView");
   const currentValue = value || min;
 
-  // Lógica de drag and drop con @dnd-kit
   const {
     attributes,
     listeners,
@@ -62,7 +61,6 @@ export const SliderRangeControlWithoutButtons = ({
 
   const handleEditToggle = () => {
     if (isEditing) {
-      // Guardar cambios
       if (onSubtitleChange) onSubtitleChange(editSubtitle);
       if (onDescChange) onDescChange(editDesc);
       handleChange(editValue);
@@ -85,14 +83,12 @@ export const SliderRangeControlWithoutButtons = ({
     }
   };
 
-  // Actualizar editValue cuando cambie el value externo
   useEffect(() => {
     if (!isEditing) {
       setEditValue(value || min);
     }
   }, [value, min, isEditing]);
 
-  // Actualizar editSubtitle y editDesc cuando cambien las props externas
   useEffect(() => {
     setEditSubtitle(subtitle);
     setEditDesc(desc);

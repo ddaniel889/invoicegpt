@@ -1,4 +1,4 @@
-/* Variables CSS para temas */
+
 :root {
   --primary-color: #667eea;
   --secondary-color: #764ba2;
@@ -12,7 +12,6 @@
   --transition: all 0.3s ease;
 }
 
-/* Tema oscuro */
 .app.dark {
   --text-color: #f9fafb;
   --bg-color: #1f2937;
@@ -20,7 +19,6 @@
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 }
 
-/* Estilos base */
 * {
   margin: 0;
   padding: 0;
@@ -35,7 +33,6 @@
   transition: var(--transition);
 }
 
-/* Header */
 .header {
   background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
   color: white;
@@ -67,14 +64,12 @@
   transform: translateY(-2px);
 }
 
-/* Main content */
 .main {
   max-width: 800px;
   margin: 0 auto;
   padding: 2rem;
 }
 
-/* Todo Container */
 .todo-container {
   background: var(--bg-color);
   border: 1px solid var(--border-color);
@@ -83,7 +78,6 @@
   overflow: hidden;
 }
 
-/* Todo Form */
 .todo-form {
   display: flex;
   gap: 1rem;
@@ -108,7 +102,6 @@
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
-/* Todo Stats */
 .todo-stats {
   display: flex;
   justify-content: space-around;
@@ -134,7 +127,6 @@
   opacity: 0.8;
 }
 
-/* Filter Buttons */
 .filter-buttons {
   display: flex;
   gap: 0.5rem;
@@ -164,7 +156,6 @@
   border-color: var(--primary-color);
 }
 
-/* Todo List */
 .todo-list {
   max-height: 400px;
   overflow-y: auto;
@@ -227,7 +218,6 @@
   opacity: 1;
 }
 
-/* Empty State */
 .empty-state {
   padding: 3rem;
   text-align: center;
@@ -239,7 +229,6 @@
   font-size: 1.1rem;
 }
 
-/* Todo Actions */
 .todo-actions {
   display: flex;
   gap: 1rem;
@@ -247,7 +236,6 @@
   border-top: 1px solid var(--border-color);
 }
 
-/* Botones */
 .btn {
   padding: 0.75rem 1.5rem;
   border: none;
@@ -286,7 +274,6 @@
   color: white;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .header {
     flex-direction: column;
@@ -325,7 +312,6 @@
   }
 }
 
-/* Animaciones */
 @keyframes fadeIn {
   from {
     opacity: 0;

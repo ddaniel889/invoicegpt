@@ -1,9 +1,10 @@
-import React from 'react'
-import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import { useTranslation } from 'react-i18next'
+import React from 'react'
 import styles from '../CreateParameterPopup.module.css'
+import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import Button from '../../Button/Button'
 import EditableField from '../components/EditableField'
+
 const Coordinates = ({parameterData, handleChange}) => {
     const { t } = useTranslation("Contacts");
 

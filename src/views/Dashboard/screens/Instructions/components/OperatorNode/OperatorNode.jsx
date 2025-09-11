@@ -1,6 +1,6 @@
-import React, { useState, useCallback, memo } from 'react';
 import { Handle, Position } from 'reactflow';
 import { Settings, X, Play, Trash2 } from 'lucide-react';
+import React, { useState, useCallback, memo } from 'react';
 import styles from './OperatorNode.module.css';
 
 const OperatorNode = memo(({ data, selected, id, executionResult, isActive, onDelete, forceDelete, isConfigOpen, onToggleConfig, onCloseConfig }) => {

@@ -16,7 +16,8 @@ const meetScript = async ({
       userId,
       agentId,
       chatId,
-      agent
+      agent,
+      selectedWorkspace
     } = conf
 
 

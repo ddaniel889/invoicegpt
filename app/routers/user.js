@@ -26,6 +26,8 @@ const {
 updateTokensController,
 getTokensController,
   updateAccountController,
+  uploadHistorySearchNews,
+  getHistorySearchNews,
   generateAndSendOtpController,
   verifyOTPController,
   sendNewsletter,
@@ -70,10 +72,7 @@ getTokensController,
   testEmails,
 
 
-  upgradeNote,
-  getUpgradeNotes,
-  deleteUpgradeNote,
-  deleteCategoryNote,
+  
   verifyRecoveryCodeController,
   getAllInvoices,
   getAllInvoicesById,
@@ -103,7 +102,9 @@ getTokensController,
   updateVariableTableDataController,
   createVariableTableDataController,
   deleteVariableTableDataController,
-
+  getGeoInfoController,
+  getDeviceInformationController,
+  
 } = require("../controllers/user");
 
 
@@ -136,10 +137,11 @@ userManagerRouter
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .post("/checkPinExists", authenticateToken, checkPinExists)
   .put("/updateAccount", authenticateToken, updateAccountController)
+  .post("/historySearchNews", authenticateToken, uploadHistorySearchNews)
+  .get("/fetchHistoryNews", authenticateToken, getHistorySearchNews)
   .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
-  .put("/updateTokens", authenticateToken, updateTokensController)
-    .post("/getTokens", authenticateToken, getTokensController)
-  
+  // .put("/updateTokens", authenticateToken, updateTokensController)
+    // .post("/getTokens", authenticateToken, getTokensController)
   
   .put("/finishTutorial", authenticateToken, setFinishTutorialTrueController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
@@ -195,10 +197,6 @@ userManagerRouter
   .put('/seen-Notification', authenticateToken, seenNotification)
 
 
-  .post("/upgradeNote", authenticateToken, upgradeNote)
-  .get("/getUpgradeNotes", getUpgradeNotes)
-  .post("/deleteUpgradeNote", authenticateToken, deleteUpgradeNote)
-  .post("/deleteCategoryNote", authenticateToken, deleteCategoryNote)
 
   .get("/get-all-invoices", authenticateToken, getAllInvoices)
   .get("/get-all-invoices-by-id/:id", authenticateToken, getAllInvoicesById)
@@ -231,6 +229,7 @@ userManagerRouter
   .post("/saveSearchHistory", authenticateToken, saveSearchHistory )
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
-
+  .get('/geo-info', authenticateToken, getGeoInfoController)
+  .get('/device-information', authenticateToken, getDeviceInformationController);
  
 module.exports = userManagerRouter;

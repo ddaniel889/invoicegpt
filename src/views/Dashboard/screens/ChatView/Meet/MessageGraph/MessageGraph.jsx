@@ -1,6 +1,6 @@
+import mermaid from "mermaid";
 import React, { useState, useEffect } from 'react';
 import styles from './MessageGraph.module.css';
-import { apiUrl } from '../../../../../../apiBackend';
 import { ReactComponent as IconAsset } from './assets/icon-asset.svg'
 import { ReactComponent as IconContact } from './assets/icon-contact.svg'
 import { ReactComponent as IconDoc } from './assets/icon-doc.svg'
@@ -11,9 +11,10 @@ import { ReactComponent as IconGraphDona } from './assets/icon-graph-dona.svg'
 import { ReactComponent as IconGraphLineal } from './assets/icon-graph-lineal.svg'
 import { ReactComponent as IconGraphRadar } from './assets/icon-graph-radar.svg'
 import { ReactComponent as IconParam } from './assets/icon-param.svg'
-import { ReactComponent as IconTable } from './assets/icon-table.svg'
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
-import mermaid from "mermaid";
+import { ReactComponent as IconTable } from './assets/icon-table.svg'
+import { apiUrl } from '../../../../../../apiBackend';
+
 mermaid.initialize({
     startOnLoad: true,
     theme: "default",

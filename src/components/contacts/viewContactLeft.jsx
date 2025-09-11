@@ -1,33 +1,32 @@
+import {CameraIcon} from "lucide-react";
+import {useDispatch, useSelector} from "react-redux";
+import {useTranslation} from "react-i18next";
 import React, {useEffect, useRef, useState} from 'react';
 import styles from "../../views/Dashboard/screens/Contacts/Contacts.module.css";
 import stylesView from "../../views/Dashboard/components/NewContact/NewContact.module.css";
-import NavigationPopups from "../../views/Dashboard/components/NavigationPopups/NavigationPopups";
-import {useTranslation} from "react-i18next";
-import ProfileModalTemplate from "../../views/Dashboard/components/ProfileModalTemplate/ProfileModalTemplate";
-import Button, {ButtonDiferentContentScreen} from "../../views/Dashboard/components/Button/Button";
-import DeleteButton from "../../views/Dashboard/components/DeleteButton/DeleteButton";
-import EditableInput from "../../views/Dashboard/screens/Contacts/EditableInput/EditableInput";
-import FlagPhoneDropdown from "../../views/Dashboard/components/FlagPhoneDropdown/FlagPhoneDropdown";
-import DetailsBillInputs from "../../views/Dashboard/components/InfoContact/DetailsBillInputs/DetailsBillInputs";
-import PayMethod from "../../views/Dashboard/components/PayMethod/PayMethod";
-import {ParametersLabel} from "../../views/Dashboard/components/ParametersLabel/ParametersLabel";
-import { ReactComponent as FileIcon } from "../../views/Dashboard/assets/fileIcon.svg"
 import { ReactComponent as AddBlack } from "../../views/Dashboard/assets/addBlack.svg";
 import { ReactComponent as BlackCheckboxIcon} from "../../views/Dashboard/assets/blackCheckboxIcon.svg";
-import {useDispatch, useSelector} from "react-redux";
-import {createContact, deleteContacts, getContactImage, getOneContact, updateContact} from "../../actions/contacts";
-import {clearContact, setContact, setFatherNewContact} from "../../slices/contactsSlices";
-import {CameraIcon} from "lucide-react";
+import { ReactComponent as FileIcon } from "../../views/Dashboard/assets/fileIcon.svg"
 import emptyImage from "../../views/Dashboard/assets/ImageEmpty.svg";
-import EditableLabel from "./comboBoxLabelStatic";
-import SymbolDesign from "./SymbolDesign";
+import {ParametersLabel} from "../../views/Dashboard/components/ParametersLabel/ParametersLabel";
+import Button, {ButtonDiferentContentScreen} from "../../views/Dashboard/components/Button/Button";
+import DeleteButton from "../../views/Dashboard/components/DeleteButton/DeleteButton";
+import DetailsBillInputs from "../../views/Dashboard/components/InfoContact/DetailsBillInputs/DetailsBillInputs";
+import EditableInput from "../../views/Dashboard/screens/Contacts/EditableInput/EditableInput";
+import FlagPhoneDropdown from "../../views/Dashboard/components/FlagPhoneDropdown/FlagPhoneDropdown";
 import LabelActions from "./LabelActions";
-import ContactIdentification from "./infoContact";
-import BillingDetails from "./billingDetails";
-import useFocusShortcut from "../../utils/useFocusShortcut";
-import useCloseOnEsc from "../../utils/useClose";
+import NavigationPopups from "../../views/Dashboard/components/NavigationPopups/NavigationPopups";
+import PayMethod from "../../views/Dashboard/components/PayMethod/PayMethod";
+import ProfileModalTemplate from "../../views/Dashboard/components/ProfileModalTemplate/ProfileModalTemplate";
+import SymbolDesign from "./SymbolDesign";
+import {clearContact, setContact, setFatherNewContact} from "../../slices/contactsSlices";
+import {createContact, deleteContacts, getContactImage, getOneContact, updateContact} from "../../actions/contacts";
 import {createVariable, getVariable} from "../../actions/user";
-
+import BillingDetails from "./billingDetails";
+import ContactIdentification from "./infoContact";
+import EditableLabel from "./comboBoxLabelStatic";
+import useCloseOnEsc from "../../utils/useClose";
+import useFocusShortcut from "../../utils/useFocusShortcut";
 
 const optionsType = [
     "company",

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { v4 as uuidv4 } from 'uuid';
+import React, { useState } from 'react';
 import styles from './FolderIndicator.module.css';
 
 const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOpenChat }) => {

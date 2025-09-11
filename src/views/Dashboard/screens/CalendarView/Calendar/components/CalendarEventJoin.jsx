@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { useParams } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
 import styles from './CalendarEventJoin.module.css'
 import meetingImage from './meetingClipart.png'
-import { useDispatch } from 'react-redux'
 import {
+
 	acceptInvitation,
 	cancelInvitation,
 	getEventDataByJoinId,

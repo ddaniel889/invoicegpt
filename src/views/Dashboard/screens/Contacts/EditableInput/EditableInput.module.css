@@ -89,6 +89,11 @@
     width: 100% !important;
     color: var(--black);
   }
+
+  .newFormatInputTextarea::placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea::-webkit-input-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea::-moz-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea:-ms-input-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
   textarea {
     field-sizing: content;
     min-height: 100px;
@@ -242,4 +247,32 @@
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+.placeholderCustom{
+  color: #757575;
+  font-size: 12px;
+  font-weight: 600;
+
+  &::placeholder{
+    color: #757575;
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.purchaseOrder{
+  gap: 8px;
+
+  p{
+    font-size: 14px;
+    font-weight: 600 ;
+  }
+  strong{
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+
+}
+  
 

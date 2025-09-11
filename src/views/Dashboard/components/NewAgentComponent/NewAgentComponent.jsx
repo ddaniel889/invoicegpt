@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
+
   DndContext,
   closestCenter,
   KeyboardSensor,
@@ -412,9 +413,7 @@ const NewAgentComponent = ({
   const navigate = useNavigate();
   const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
   useEffect(() => {
-    console.log('agentId desde el nuevo agente',id)
     if (!canCreateTables && id) {
-      console.log('no puedes crear bots',id)
       navigate('/admin/chat');
       localStorage.setItem("lastPath", `/admin/chat`);
     }
@@ -1256,7 +1255,6 @@ const NewAgentComponent = ({
                   items={localAgent.temperature?.map(temp => temp.id) || []}
                   strategy={verticalListSortingStrategy}
                 >
-                  {/* Temperaturas dinámicas */}
                   {localAgent.temperature?.map((temp, index) => (
                     <div key={temp.id} className={styles.temperatureItem}>
                                              <SliderRangeControlWithoutButtons
@@ -1277,14 +1275,7 @@ const NewAgentComponent = ({
                            onSubtitleChange={(newSubtitle) => handleTemperatureSubtitleChange(temp.id, newSubtitle)}
                            onDescChange={(newDesc) => handleTemperatureDescChange(temp.id, newDesc)}
                          />
-                    {/* <Button 
-                      type="danger" 
-                      action={() => handleDeleteTemperature(temp.id)}
-                      headerStyle={{marginLeft: "10px", padding: "5px 10px"}}
-                      rounded={true}
-                    >
-                      ×
-                    </Button> */}
+                  
                   </div>
               ))}
               

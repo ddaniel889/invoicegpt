@@ -1,8 +1,8 @@
-import React from "react";
-import { ReactComponent as WrongAlertIcon } from "../../../../assets/WrongAlert.svg";
-import styles from "./WrongAlert.module.css";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import React from "react";
+import styles from "./WrongAlert.module.css";
+import { ReactComponent as WrongAlertIcon } from "../../../../assets/WrongAlert.svg";
 
 const WrongAlert = ({
   message,
@@ -16,7 +16,6 @@ const WrongAlert = ({
 
   return (
     <div className={styles.wrongAlert} style={customCss}>
-      <div className={styles.leftSide}></div>
       <div className={styles.iconContainer}>
         <WrongAlertIcon className={styles.icon} />
       </div>

@@ -1,7 +1,7 @@
-import React from 'react'
-import styles from './EventTypes.module.css'
 import { IoListOutline } from 'react-icons/io5'
 import { IoMdArrowDropdown } from 'react-icons/io'
+import React from 'react'
+import styles from './EventTypes.module.css'
 import CustomDescriptionInput from './CustomDescriptionInput'
 import DateHourInfo from './DateHourInfo'
 

@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import { CalendarContext } from '../../CalendarContext'
-import { generateDayHours, getCurrentDay } from '../utils'
-import { useDrag, useDrop, DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
+import { useDrag, useDrop, DndProvider } from 'react-dnd'
+import { useSelector, useDispatch } from 'react-redux'
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './CalendarDay.module.css'
+import { CalendarContext } from '../../CalendarContext'
 import { updateEvent } from '@src/actions/calendar'
+import { generateDayHours, getCurrentDay } from '../utils'
 
 const ITEM_TYPE = 'EVENT'
 

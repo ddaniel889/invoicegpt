@@ -1,8 +1,9 @@
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { memo, useEffect, useMemo } from 'react';
 import PanelTemplate from './PanelTemplate';
-import { useSelector } from 'react-redux';
-import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
+import { geoInfo } from '../../../../actions/user';
 
 const arrayRoutes = [
     "home",
@@ -23,7 +24,8 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
     const location = useLocation();
     const { t } = useTranslation(["dashboard", "ChatView"]);
     const { countNotificationNoViewed } = useSelector((state) => state.notifications);
-
+    const { user } = useSelector((state) => state.user);
+    const dispatch = useDispatch();
     const useMatchedBaseRoute = (pathname) => {
 
         const matched = arrayRoutes.find((route) =>
@@ -39,12 +41,23 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
         document.title = `${translationId || t("ChatView:facturaGPT")} - ${t(titlePage)?.toUpperCase()} (${countNotificationNoViewed > 99 ? "+99" : countNotificationNoViewed})`;
     }, [countNotificationNoViewed, location?.pathname]);
 
+
+    useEffect(() => {
+        const fetchSessions = async () => {
+            const res = await dispatch(geoInfo());
+        };
+
+        fetchSessions();
+
+    }, []);
+
     return (
         <PanelTemplate {...props}>
             {children}
         </PanelTemplate>
     );
 });
+
 
 
 export default PanelTemplateWrapper;

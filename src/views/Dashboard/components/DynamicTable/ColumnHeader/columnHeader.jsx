@@ -1,40 +1,40 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import styles from "../DynamicTable.module.css"; 
+import { drawButton } from "pdf-lib";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { useTranslation } from "react-i18next";
-import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
-import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
-import { createVariable } from "../../../../../actions/user";
-import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
-import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
-import { ReactComponent as NumberIcon } from "../../../assets/NumberIcon.svg";
-import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import styles from "../DynamicTable.module.css"; 
 import { ReactComponent as AmountIcon } from "../../../assets/AmountIcon.svg";
-import { ReactComponent as DiscountIcon } from "../../../assets/DiscountIcon.svg";
-import { ReactComponent as PercentageIcon } from "../../../assets/PercentageIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
+import { ReactComponent as AssetIcon } from "../../../assets/AssetIcon.svg";
+import { ReactComponent as CategoryIcon } from "../../../assets/CategoryIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../../assets/ChecklistIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../../assets/ChronometerIcon.svg";
+import { ReactComponent as ContactIcon } from "../../../assets/ContactIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as DateIcon } from "../../../assets/DateIcon.svg";
 import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
-import { ReactComponent as LocationIcon } from "../../../assets/LocationIcon.svg";
-import { ReactComponent as FilesMediaIcon } from "../../../assets/FilesMediaIcon.svg";
-import { ReactComponent as listIcon } from "../../../assets/ListIconNew.svg";
-import { ReactComponent as CategoryIcon } from "../../../assets/CategoryIcon.svg";
-import { ReactComponent as TagIcon } from "../../../assets/TagIconNew.svg";
-import { ReactComponent as StatusIcon } from "../../../assets/StatusIcon.svg";
-import { ReactComponent as ChecklistIcon } from "../../../assets/ChecklistIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../../assets/DiscountIcon.svg";
 import { ReactComponent as EmailIcon } from "../../../assets/EmailIconNew.svg";
-import { ReactComponent as PhoneIcon } from "../../../assets/phoneIcon.svg";
-import { ReactComponent as ContactIcon } from "../../../assets/ContactIcon.svg";
-import { ReactComponent as AssetIcon } from "../../../assets/AssetIcon.svg";
-import { ReactComponent as UrlIcon } from "../../../assets/UrlIcon.svg";
-import { ReactComponent as ChronometerIcon } from "../../../assets/ChronometerIcon.svg";
-import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecorderIcon.svg";
-import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
+import { ReactComponent as FilesMediaIcon } from "../../../assets/FilesMediaIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
-import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
-import { drawButton } from "pdf-lib";
+import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
+import { ReactComponent as listIcon } from "../../../assets/ListIconNew.svg";
+import { ReactComponent as LocationIcon } from "../../../assets/LocationIcon.svg";
+import { ReactComponent as NumberIcon } from "../../../assets/NumberIcon.svg";
+import { ReactComponent as PercentageIcon } from "../../../assets/PercentageIcon.svg";
+import { ReactComponent as PhoneIcon } from "../../../assets/phoneIcon.svg";
+import { ReactComponent as StatusIcon } from "../../../assets/StatusIcon.svg";
+import { ReactComponent as TagIcon } from "../../../assets/TagIconNew.svg";
+import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as UrlIcon } from "../../../assets/UrlIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecorderIcon.svg";
+import { createVariable } from "../../../../../actions/user";
+import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
+import { CSS } from "@dnd-kit/utilities";
+import { useSortable } from "@dnd-kit/sortable";
 
 const ColumnHeader = ({ column,
   index,
@@ -214,7 +214,11 @@ const ColumnHeader = ({ column,
             <button style={{ padding: "0px" }} {...attributes} {...listeners}>
               <GrabIcon width={documentAssociated ? 10 : 8} height={documentAssociated ? 15 : 12} className={styles.icon} {...attributes} {...listeners} />
             </button>}
-          {column.type && <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>}{t(label)}{" "}
+            { column.type && <div className={styles.columnTypeContainer}>
+           <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>
+          </div>}
+          
+          {t(label)}{" "}
         </span>
 
         {label !== t('articles') &&

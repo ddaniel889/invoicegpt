@@ -43,11 +43,11 @@ const importDataController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede importar datos (EDIT permission)
+      
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         return res.status(403).json({ 
           error: "No tienes permisos para importar datos",
@@ -88,11 +88,11 @@ const addAuthController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
+    
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede crear conexiones de autenticación (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         return res.status(403).json({ 
           error: "No tienes permisos para crear conexiones de autenticación",
@@ -235,11 +235,10 @@ const getAuthController = async (req, res) => {
     const user = req.user;
     const { type } = req.params;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver conexiones de autenticación (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver conexiones de autenticación",
@@ -290,11 +289,11 @@ const deleteAuthController = async (req, res) => {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede eliminar conexiones de autenticación (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.DELETE)) {
         return res.status(403).json({ 
           error: "No tienes permisos para eliminar conexiones de autenticación",
@@ -329,16 +328,188 @@ const deleteAuthController = async (req, res) => {
   }
 };
 
+// Upload a file with auths and import them after validating structure
+const uploadAuthsController = async (req, res) => {
+  try {
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para importar conexiones de autenticación",
+          canImportAuths: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canImportAuths: false 
+      });
+    }
+
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ success: false, message: 'Falta el archivo' });
+    }
+
+    const fileContent = file.buffer.toString('utf8');
+
+    // Try to parse JSON first; if fails, try simple `module.exports = {...}` .js format
+    let parsed;
+    try {
+      parsed = JSON.parse(fileContent);
+    } catch (_) {
+      try {
+        const cleaned = fileContent
+          .replace(/^\s*module\.exports\s*=\s*/m, '')
+          .replace(/^\s*export\s+default\s+/m, '')
+          .replace(/;\s*$/, '');
+        parsed = JSON.parse(cleaned);
+      } catch (parseError) {
+        console.error('uploadAuthsController parse error', parseError);
+        return res.status(400).json({ success: false, message: 'Archivo inválido. Se espera JSON o un .js con "module.exports = { ... }"' });
+      }
+    }
+
+    const authsArray = Array.isArray(parsed) ? parsed : parsed.auths;
+    if (!Array.isArray(authsArray)) {
+      return res.status(400).json({ success: false, message: 'Estructura inválida: se esperaba un array o { auths: [] }' });
+    }
+
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
+
+    // Validate structure versus existing docs per type (if any). Ignore PouchDB meta fields.
+    const sanitizeKeys = (obj) => Object.keys(obj || {}).filter((k) => !['_id', '_rev', 'createdAt', 'updatedAt'].includes(k)).sort();
+
+    const typesToExistingKeys = {};
+
+    // Preload one example doc per type to compare structure
+    const uniqueTypes = Array.from(new Set(authsArray.map((a) => a?.type).filter(Boolean)));
+    for (const type of uniqueTypes) {
+      const existing = await dbAuth.find({ selector: { type }, limit: 1 });
+      if (existing?.docs?.length > 0) {
+        typesToExistingKeys[type] = sanitizeKeys(existing.docs[0]);
+      }
+    }
+
+    const results = [];
+    for (const rawAuth of authsArray) {
+      if (!rawAuth || typeof rawAuth !== 'object') {
+        return res.status(400).json({ success: false, message: 'Cada elemento debe ser un objeto' });
+      }
+      if (!rawAuth.type || typeof rawAuth.type !== 'string') {
+        return res.status(400).json({ success: false, message: 'Cada auth debe tener el campo "type"' });
+      }
+
+      const keys = sanitizeKeys(rawAuth);
+      const expectedKeys = typesToExistingKeys[rawAuth.type];
+      if (expectedKeys && expectedKeys.length > 0) {
+        // Simple structure check: same set of keys
+        if (JSON.stringify(keys) !== JSON.stringify(expectedKeys)) {
+          return res.status(400).json({
+            success: false,
+            message: `La estructura del tipo ${rawAuth.type} no coincide con la existente`,
+            expectedKeys,
+            receivedKeys: keys,
+          });
+        }
+      }
+
+      // Upsert rule: prefer by _id, else by (email + type), else insert new
+      let toInsert = { ...rawAuth };
+      if (!toInsert.createdAt) toInsert.createdAt = new Date().toISOString();
+
+      if (toInsert._id) {
+        const existingById = await dbAuth.get(toInsert._id).catch(() => null);
+        if (existingById) {
+          await dbAuth.insert({ ...existingById, ...toInsert, updatedAt: new Date().toISOString() });
+          results.push({ _id: toInsert._id, action: 'updated' });
+          continue;
+        }
+      }
+
+      if (toInsert.email) {
+        const existingByEmail = await dbAuth.find({ selector: { email: toInsert.email, type: toInsert.type }, limit: 1 });
+        if (existingByEmail?.docs?.length > 0) {
+          const doc = existingByEmail.docs[0];
+          await dbAuth.insert({ ...doc, ...toInsert, _id: doc._id, _rev: doc._rev, updatedAt: new Date().toISOString() });
+          results.push({ _id: doc._id, action: 'updated' });
+          continue;
+        }
+      }
+
+      const inserted = await dbAuth.insert(toInsert);
+      results.push({ _id: inserted.id, action: 'created' });
+    }
+
+    return res.status(200).json({ success: true, message: 'Auths importados correctamente', results });
+  } catch (error) {
+    console.error('Error en uploadAuthsController:', error);
+    return res.status(500).json({ success: false, message: 'Error al importar auths' });
+  }
+};
+
+// Download all auths as a JS file module.exports = { auths: [...] }
+const downloadAuthsController = async (req, res) => {
+  try {
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+
+    try {
+      const userPermissions = await checkUserPermissions(user);
+      
+      if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
+        return res.status(403).json({ 
+          error: "No tienes permisos para exportar conexiones de autenticación",
+          canExportAuths: false 
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({ 
+        error: "Error verificando permisos del usuario",
+        canExportAuths: false 
+      });
+    }
+
+    console.log('🎤 selectedWorkspace', selectedWorkspace)
+
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
+    const all = await dbAuth.find({ selector: {}, limit: 100000 });
+    const docs = (all?.docs || []).map((d) => d);
+
+console.log('🎤 docs', docs)
+
+    const payload = { version: '1.0', exportedAt: new Date().toISOString(), auths: docs };
+    const fileBody = 'module.exports = ' + JSON.stringify(payload, null, 2) + ';;\n';
+
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="auths.js"');
+    return res.status(200).send(fileBody);
+  } catch (error) {
+    console.error('Error en downloadAuthsController:', error);
+    return res.status(500).json({ success: false, message: 'Error al exportar auths' });
+  }
+};
+
 const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+    console.log('🎤 userId', user)
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede crear automatizaciones (EDIT permission)
+      console.log('🎤 userPermissions', userPermissions)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         console.log("No tienes permisos para crear workflows");
         return res.status(403).json({ 
@@ -396,11 +567,9 @@ const getAllUserAutomationsController = async (req, res) => {
     const { userId } = req.params;
     const user = req.user;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -439,11 +608,11 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -519,11 +688,11 @@ const updateAutomationController = async (req, res) => {
     const { userId, ...toUpdate } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede editar automatizaciones (EDIT permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         console.log("No tienes permisos para editar workflows");
         return res.status(403).json({ 
@@ -576,11 +745,11 @@ const deleteAutomationController = async (req, res) => {
     const { userId } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede eliminar automatizaciones (DELETE permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.DELETE)) {
         return res.status(403).json({ 
           error: "No tienes permisos para eliminar workflows",
@@ -633,11 +802,9 @@ const getAutomatesByIdsController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { ids } = req.body;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
-      
-      // Verificar si puede ver automatizaciones (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -676,11 +843,10 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
     const { userId, inputValue } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -729,11 +895,9 @@ const filterGptController = async (req, res) => {
     const { prompt, token } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede usar filtros GPT (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para usar filtros GPT",
@@ -764,11 +928,9 @@ const filterImageGptController = async (req, res) => {
     const file = req.file;
     const user = req.user;
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede usar filtros de imagen GPT (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para usar filtros de imagen GPT",
@@ -805,11 +967,9 @@ const importConnectionAttachmentController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede importar archivos adjuntos (EDIT permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.EDIT)) {
         return res.status(403).json({ 
           error: "No tienes permisos para importar archivos adjuntos",
@@ -912,11 +1072,9 @@ const promptAutomateController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede usar prompts de automatización (VIEW permission)
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para usar prompts de automatización",
@@ -956,11 +1114,11 @@ const imageToHtmlController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede convertir imágenes a HTML (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para convertir imágenes a HTML",
@@ -1000,11 +1158,11 @@ const getSelectedAutomationsController = async (req, res) => {
     const { ids } = req.body;
     const user = req.user;
 
-    // Verificar permisos del usuario
+
     try {
       const userPermissions = await checkUserPermissions(user);
       
-      // Verificar si puede ver automatizaciones (VIEW permission)
+
       if (!hasPermission(userPermissions, 'manageAutomation', PERMISSIONS.VIEW)) {
         return res.status(403).json({ 
           error: "No tienes permisos para ver workflows",
@@ -1063,12 +1221,87 @@ const getSelectedAutomationsController = async (req, res) => {
 
 
 
+
+const getAuthsController = async (req, res) => {
+  try {
+    const { id } = req.body;
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    // const tokenData = await getTokensById(id);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
+    const tokenData = await dbAuth.find({ selector: { userId: id } });
+
+    return res.status(200).send(tokenData);
+  } catch (error) {
+    console.error("Error getToken/getToken:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to getToken" });
+  }
+};
+
+
+const updateAuthController = async (req, res) => {
+  try {
+    const { data, id } = req.body;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_auth`);
+    let updatedDoc;
+
+    if (data?.id) {
+      try {
+        const existingDoc = await db.get(data.id);
+        updatedDoc = {
+          ...existingDoc,
+          ...data,
+          _rev: existingDoc._rev,
+        };
+      } catch (error) {
+        console.error(`No user found with ID: ${data.id}`);
+        return res
+          .status(404)
+          .json({ success: false, message: "User not found." });
+      }
+    } else {
+      const accountId = uuidv4();
+
+      updatedDoc = {
+        ...data,
+        _id: accountId,
+        id: accountId,
+        bucketCreated: false,
+
+      }
+    }
+
+    const resp = await db.insert(updatedDoc);
+
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+    return res.status(200).send(sanitizedDoc);
+  } catch (error) {
+    console.error("Error updating/creating token:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update/create token" });
+  }
+};
+
+
+
+
+
+
 module.exports = {
   importDataController: catchedAsync(importDataController),
   
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
+  getAuthsController: catchedAsync(getAuthsController),
   deleteAuthController: catchedAsync(deleteAuthController),
+  updateAuthController: catchedAsync(updateAuthController),
+  uploadAuthsController: catchedAsync(uploadAuthsController),
+  downloadAuthsController: catchedAsync(downloadAuthsController),
 
   importConnectionAttachmentController: catchedAsync( importConnectionAttachmentController ),
   deleteAutomationController: catchedAsync(deleteAutomationController),

@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import Button from "../../Button/Button";
 import {
+
   DndContext,
   closestCenter,
   PointerSensor,
@@ -215,7 +216,6 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
               marginLeft={"0"}
               isChecked={parameterData?.addColor || false}
               setIsChecked={(value) => {
-                console.log("value", value);
                 handleChange({ name: "addColor", newValue: value });
               }}
             />

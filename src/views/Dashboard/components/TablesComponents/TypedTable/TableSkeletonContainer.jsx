@@ -1,13 +1,14 @@
-import { useMemo } from "react";
 import { useDispatch } from "react-redux";
+import { useRef } from "react";
+import { useState } from "react";
+import styles from "./TableSkeletonContainer.module.css";
+import { ReactComponent as IconArrowLeft } from "./assets/icon-arrow-left.svg";
+import { ReactComponent as IconArrowRight } from "./assets/icon-arrow-right.svg";
+import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import TableSkeleton from "./TableSkeleton2";
-
+import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../../slices/userSlices";
 import { createTable, getTables, getTableDataFiltered, getTablesWithCounts } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
-
-import styles from "./TableSkeletonContainer.module.css";
-import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../../slices/userSlices";
-
 
 const operationIdeas = [
   {
@@ -75,105 +76,124 @@ const operationIdeas = [
 
 
 const TableSkeletonContainer = ({
-    mixedTableRef,
-    isHoverMixedTable,
-    user,
-  }) => {
-    const dispatch = useDispatch();
-    const randomOperation = useMemo(() => {
-      return operationIdeas[Math.floor(Math.random() * operationIdeas.length)];
-    }, [isHoverMixedTable?.name]);
-  
-    return (
-      <div
-        ref={mixedTableRef}
-        className={`${styles.mixedTable} ${!document.querySelector('[class*="activeTab"]') ? styles.expanded : ""}`}
-        style={{
-          display: isHoverMixedTable?.name == "add" ? "flex" : "none",
-          top: isHoverMixedTable?.y || 100,
-          left: isHoverMixedTable?.x || 100,
-        }}
-        onMouseEnter={() => {
-          dispatch(cancelHoverHideTimer());
-        }}
-        onMouseLeave={() => {
-          dispatch(startHoverHideTimer(3000));
-        }}
-      >
-        <div className={styles.mixedTableSkeleton}>
-          <TableSkeleton
-            skeletonConfig={''}
-            onCellClick={() => { }}
-            onFormulaApply={() => { }}
-            isAnimating={true}
-          />
-        </div>
-        <div className={styles.mixedTableContent}>
-          <div className={styles.mixedTableContentButtons}>
-            <button onClick={async () => {
-              await dispatch(
-                createTable({
-                  headers: [
-                    {
-                      "title": "parameter 1",
-                      "key": "parameter 1",
-                      "label": "parameter 1",
-                      "type": "",
-                      "selected": false,
-                      "editing": false
-                    }
-                  ],
-                  name: "newTable",
-                  type: "blank",
-                  color: "black",
-                  selectedTags: [],
-                  userEmail: user.email,
-                  activateAlerts: false,
-                  accessPermitType: "public",
-                  selectedColumnOption: "none",
-                  tags: []
-                })
-              );
-              let tables = [];
-  
-              const res = await dispatch(getTables());
-              if (res.payload?.tables) {
-                tables = res.payload.tables;
+  mixedTableRef,
+  isHoverMixedTable,
+  user,
+}) => {
+  const dispatch = useDispatch();
+  const timeoutRef = useRef(null);
+  const [currentIdeaIndex, setCurrentIdeaIndex] = useState(0);
+  const currentOperation = operationIdeas[currentIdeaIndex];
+  const goNext = () => {
+    setCurrentIdeaIndex((index) => (index + 1) % operationIdeas.length);
+  };
+  const goPrev = () => {
+    setCurrentIdeaIndex((index) => (index - 1 + operationIdeas.length) % operationIdeas.length);
+  };
+
+  return (
+    <div
+      ref={mixedTableRef}
+      className={`${styles.mixedTable} ${!document.querySelector('[class*="activeTab"]') ? styles.expanded : ""}`}
+      style={{
+        display: isHoverMixedTable?.name == "add" ? "flex" : "none",
+        top: isHoverMixedTable?.y || 100,
+        left: isHoverMixedTable?.x || 100,
+      }}
+      onMouseEnter={() => {
+        dispatch(cancelHoverHideTimer());
+        clearTimeout(timeoutRef.current);
+        dispatch(setShowModal({ name: "add" }));
+      }}
+
+      onMouseLeave={() => {
+        dispatch(startHoverHideTimer(3000));
+      }}
+    >
+      <div className={styles.mixedTableSkeleton}>
+        <TableSkeleton
+          skeletonConfig={''}
+          onCellClick={() => { }}
+          onFormulaApply={() => { }}
+          isAnimating={true}
+        />
+      </div>
+      <div className={styles.mixedTableContent}>
+        <div className={styles.mixedTableContentButtons}>
+          <button onClick={async () => {
+            await dispatch(
+              createTable({
+                headers: [
+                  {
+                    "title": "parameter 1",
+                    "key": "parameter 1",
+                    "label": "parameter 1",
+                    "type": "",
+                    "selected": false,
+                    "editing": false
+                  }
+                ],
+                name: "newTable",
+                type: "blank",
+                color: "black",
+                selectedTags: [],
+                userEmail: user.email,
+                activateAlerts: false,
+                accessPermitType: "public",
+                selectedColumnOption: "none",
+                tags: []
+              })
+            );
+            let tables = [];
+
+            const res = await dispatch(getTables());
+            if (res.payload?.tables) {
+              tables = res.payload.tables;
+            }
+
+            if (tables.length > 0) {
+              for (let table of tables) {
+                await dispatch(
+                  getTableDataFiltered({
+                    tableId: table._id,
+                  })
+                );
               }
-  
-              if (tables.length > 0) {
-                for (let table of tables) {
-                  await dispatch(
-                    getTableDataFiltered({
-                      tableId: table._id,
-                    })
-                  );
-                }
-              }
-              await dispatch(getTablesWithCounts())
-            }}>
-              Button Ai
+            }
+            await dispatch(getTablesWithCounts())
+          }}
+          >
+            AI Assistant
+            <IconMagic />
+          </button>
+          {/* <button
+            className={styles.mixedTableContentButtonAi}
+            onClick={() => dispatch(setShowModal(false))}
+          >
+            Cancelar
+          </button> */}
+          <div className={styles.navTab}>
+            <button onClick={goPrev}>
+              <IconArrowLeft />
             </button>
-            <button
-              className={styles.mixedTableContentButtonAi}
-              onClick={() => dispatch(setShowModal(false))}
-            >
-              Cancelar
+            <button onClick={goNext}>
+              <IconArrowRight />
             </button>
           </div>
-          {randomOperation && (
-            <>
-              <h3>{randomOperation.title}</h3>
-              <p>{randomOperation.description}</p>
-            </>
-          )}
           <small>
             {`Creado el ${new Date().getDate()} de ${new Date().toLocaleString('es-ES', { month: 'long' })} de ${new Date().getFullYear()}`}
           </small>
         </div>
+        {currentOperation && (
+          <>
+            <h3>{currentOperation.title}</h3>
+            <p>{currentOperation.description}</p>
+          </>
+        )}
       </div>
-    )
-  }
+    </div>
+  )
+}
 
 
 export default TableSkeletonContainer;

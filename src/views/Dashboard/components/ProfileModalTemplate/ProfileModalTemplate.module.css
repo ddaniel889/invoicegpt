@@ -2,31 +2,34 @@
   height: fit-content;
   position: sticky;
   top: 81px;
-display: flex;
-align-items: center;
-justify-content: center;
-    @media (width<=768px) {
-      position: initial;
-      width: fit-content;
-      width:90% !important;
-      height:90% !important;
-        margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @media (width<=768px) {
+    position: initial;
+    width: fit-content;
+    width: 90% !important;
+    height: 90% !important;
+    margin: 0 auto;
   }
 }
 
-.initials,.profileImage{
+.initials,
+.profileImage {
   height: 100%;
   width: 100%;
   border-radius: 50%;
-  display: flex
-;
+  display: flex;
   align-items: center;
   justify-content: center;
   background: var(--_10a37f-background);
   color: var(--white-color);
-  font-size: clamp(16px, 2vw, 20px);
+  font-size: 60px;
+  padding-bottom: 8px;
   font-weight: 600;
 }
+
 .profileModalTemplate {
   height: 200px;
   width: 200px;
@@ -37,16 +40,19 @@ justify-content: center;
   -ms-border-radius: 50%;
   -o-border-radius: 50%;
   position: relative;
-  @media (width <= 768px) {
-    width:90% !important;
-    height:90% !important;
+
+  @media (width <=768px) {
+    width: 90% !important;
+    height: 90% !important;
   }
-  &:hover{
-    .camContainer{
+
+  &:hover {
+    .camContainer {
       display: flex;
       align-items: center;
     }
   }
+
   .camContainer {
     position: absolute;
     display: none;
@@ -63,6 +69,7 @@ justify-content: center;
     -o-transform: translate(-50%);
     padding-top: 10px;
     box-sizing: border-box;
+
     .icon {
       height: 30px;
       width: 30px;

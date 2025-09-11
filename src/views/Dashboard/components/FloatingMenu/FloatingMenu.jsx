@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from "react";
-import styles from "./FloatingMenu.module.css";
-import { ReactComponent as FolderIcon } from "../../assets/folderOutline.svg";
-import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
-import { ReactComponent as NewBill } from "../../assets/penIconOutline.svg";
-import { ReactComponent as PlusIcon } from "../../assets/automatizaIconNew.svg";
-import { ReactComponent as PaperClipWhite } from "../../assets/paperClipWhite.svg";
-import { ReactComponent as NewContact } from "../../assets/bookOutline.svg";
-import { ReactComponent as NewActive } from "../../assets/NewAssetWhiteIcon.svg";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
+import styles from "./FloatingMenu.module.css";
+import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
+import { ReactComponent as FolderIcon } from "../../assets/folderOutline.svg";
+import { ReactComponent as NewActive } from "../../assets/NewAssetWhiteIcon.svg";
+import { ReactComponent as NewBill } from "../../assets/penIconOutline.svg";
+import { ReactComponent as NewContact } from "../../assets/bookOutline.svg";
+import { ReactComponent as PaperClipWhite } from "../../assets/paperClipWhite.svg";
+import { ReactComponent as PlusIcon } from "../../assets/automatizaIconNew.svg";
+import HeaderCard from "../HeaderCard/HeaderCard";
 import { setShowModal } from "../../../../slices/userSlices";
-
 
 export default function FloatingMenu({
   openModalAutomate,
@@ -87,9 +86,9 @@ export default function FloatingMenu({
   const baseMenuItems = [
     {
       icon: <PlusIcon />,
-      text: t('automate'),
+      text: t('workflow'),
       action: openModalAutomate,
-      shortCut: "Ctrl + F",
+      shortCut: "Ctrl + X",
     },
     {
       icon: <PaperClipWhite />,
@@ -172,9 +171,9 @@ export default function FloatingMenu({
 
       if (e.ctrlKey) {
         switch (e.key.toLowerCase()) {
-          case 'f':
+          case 'x':
             e.preventDefault();
-            menuItems.find(item => item.shortCut === "Ctrl + F")?.action();
+            menuItems.find(item => item.shortCut === "Ctrl + X")?.action();
             setIsVisible(false);
             break;
           case 'd':

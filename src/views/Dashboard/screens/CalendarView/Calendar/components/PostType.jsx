@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './EventTypes.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import CustomDescriptionInput from './CustomDescriptionInput'
 import AdditionalCalendarInfoBlock from './AdditionalCalendarInfoBlock'
+import CustomDescriptionInput from './CustomDescriptionInput'
 import DateHourInfo from './DateHourInfo'
 
 const PostType = ({

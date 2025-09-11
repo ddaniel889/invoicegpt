@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import './TableSkeleton.css';
-
 import fn from './fn';
 
 const TableSkeleton = ({

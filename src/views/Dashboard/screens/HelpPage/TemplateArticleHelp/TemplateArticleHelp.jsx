@@ -1,7 +1,7 @@
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./TemplateArticleHelp.module.css";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 const TemplateArticleHelp = ({ title, children,description,Icon,setSelectedCategory, validate=true }) => {
   const { t } = useTranslation("helpPage");

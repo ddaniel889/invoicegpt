@@ -1,16 +1,15 @@
+import { useDispatch, useSelector } from 'react-redux';
 import React, { useState, useEffect } from 'react';
 import ReactQRCode from 'react-qr-code';
 import styles from './QRCodeGenerator.module.css';
-import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
-import { useDispatch, useSelector } from 'react-redux';
-import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
-import { fetchQRConfigurations } from '@src/actions/docs';
-import { useAuth } from '../../../../hooks/useAuth';
-import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBlackBgTemplate';
-
 import { ReactComponent as IconCopy } from '../../assets/icon-copy.svg';
+import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
+import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBlackBgTemplate';
+import { fetchQRConfigurations } from '@src/actions/docs';
+import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
+import { useAuth } from '../../../../hooks/useAuth';
 
-const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const dispatch = useDispatch();
+const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize }) => {  const dispatch = useDispatch();
   const { user, loading } = useAuth();
   const { savedConfigs } = useSelector(state => state.qrCode);
   const [isHovered, setIsHovered] = useState(false);
@@ -73,7 +72,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
 
   return (
     <div 
-      className={styles.container}
+      className={`${styles.container} ${littleSize && styles.littleSize}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -104,7 +103,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
             Edit
           </button>
         )}
-        <div>
+        <div className={ littleSize && styles.littleSizeCopyContainer}>
           <IconCopy />
           <b>
           ····

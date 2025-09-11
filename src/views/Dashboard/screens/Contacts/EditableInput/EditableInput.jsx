@@ -1,9 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./EditableInput.module.css";
 import { ReactComponent as Minus } from "../../../assets/minus.svg";
 import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
-import { useTranslation } from "react-i18next";
 import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
+
 const PhoneNumberInput = ({ isEditing, onDelete, onChange }) => {
   return (
     <div className={styles.phoneContainer}>
@@ -67,6 +68,12 @@ const EditableInput = ({
   showEditButton = true,
   onBlur,
   onKeyDown,
+  placeholderCustom,
+  purchaseOrder,
+  customSpan,
+  customInput,
+  placeholderColor,
+  customLabelEditableInput,
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
@@ -92,8 +99,10 @@ const EditableInput = ({
       setPhoneInputs((prevInputs) => prevInputs.filter((_, i) => i !== index));
   };
 
+  console.log('newFormat', newFormat)
+
   return (
-    <label className={styles.labelEditableInput}>
+    <label className={`${styles.labelEditableInput} ${purchaseOrder && styles.purchaseOrder}`} style={customLabelEditableInput} >
       <div className={styles.row}>
         <p style={{ fontSize: containerType === 'popup' &&  "12px" }}>
           <strong>{label} </strong>
@@ -209,7 +218,6 @@ const EditableInput = ({
               <textarea
                 type={type}
                 placeholder={placeholderInput}
-                // disabled={!isEditing}
                 value={value}
                 name={nameInput}
                 onChange={onChange}
@@ -270,7 +278,7 @@ const EditableInput = ({
               </div>
               )}
                   </div>
-              <input
+              <input style={{ ...customInput, '--placeholder-color': placeholderColor }}
                 type={type}
                 placeholder={placeholderInput}
                 value={value}
@@ -284,7 +292,7 @@ const EditableInput = ({
             { containerType !== 'popup' && inputVisible ? (
               <div className={styles.spanAndInput}>
                <div className={styles.spanAndPencil}>
-  <span>{value || placeholderSpan}{nameInput === "baseImport" && " EUR"}</span>
+  <span style={customSpan}>{value || placeholderSpan}{nameInput === "baseImport" && " EUR"} {nameInput === "currency" && " €"} </span>
   {showEditButton && (
   <div className={styles.buttonEdit} onClick={toggleEditing}>
                 <Pencil />
@@ -292,11 +300,10 @@ const EditableInput = ({
               )}
               </div>
               {isEditing && (
-                <input
+                <input style={{ ...customInput, '--placeholder-color': placeholderColor }}
                 type={type}
                 placeholder={placeholderInput}
                 value={value}
-                // disabled={!isEditing}
                 name={nameInput}
                 onChange={onChange}
                 className={`${newFormat && styles.newFormatInputTextarea} ${type === "number" && styles.numberInput}`}
@@ -305,35 +312,21 @@ const EditableInput = ({
               </div>
 
             ):  (containerType !== 'popup' && (!isEditing ? (
-              <span>{value || placeholderInput}</span>
+              <span style={customSpan} className={placeholderCustom && styles.placeholderCustom}>{value || placeholderInput} {nameInput === "percentage" && "%"} </span>
             ) : (
-              <input
+              <input style={{ ...customInput, '--placeholder-color': placeholderColor }}
                 type={type}
                 placeholder={placeholderInput}
                 value={value}
                 disabled={!isEditing}
                 name={nameInput}
                 onChange={onChange}
-                className={newFormat && styles.newFormatInputTextarea}
+                className={`${newFormat && styles.newFormatInputTextarea} ${placeholderCustom && styles.placeholderCustom}`}
                 onBlur={onBlur}
                 onKeyDown={onKeyDown}
               />
             )))}
 
-{/* {containerType !== 'popup' && (!isEditing ? (
-              <span>{value || placeholderInput}</span>
-            ) : (
-              <input
-                type={type}
-                placeholder={placeholderInput}
-                value={value}
-                disabled={!isEditing}
-                name={nameInput}
-                onChange={onChange}
-                className={newFormat && styles.newFormatInputTextarea}
-              />
-            ))} */}
-            
             {newFormat && !inputVisible && showEditButton && (
               containerType !== 'popup' &&(
               <div className={`${styles.buttonEdit} ${pencilPetit && styles.pencilPetit}`} onClick={toggleEditing}>

@@ -20,7 +20,7 @@
             top: 0;
             left: 0;
             width: 100%;
-            height: 170px;
+            height: 190px;
             background: linear-gradient(179deg, transparent, #000, #000);
             opacity: 0.7;
             z-index: 0;
@@ -150,7 +150,6 @@
                         width: 35px;
                         height: 35px;
                         border-radius: 6px;
-                        /* background: #fff; */
                         border: 1px solid #fff;
                         animation: all_gQT_1 0.3s ease-in-out;
 
@@ -217,15 +216,7 @@
 .categoryCarouselContainer {
     position: relative;
     width: 100%;
-    /* height: 180px;
-    overflow: hidden;
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-    border-radius: 20px;
-    margin: 20px 0;
-    box-shadow: 
-        0 10px 25px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.6); */
+   
 }
 
 .categoryCarouselContainer::before {
@@ -235,9 +226,6 @@
     left: 0;
     right: 0;
     bottom: 0;
-    /* background:
-        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 50%),
-        radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.3) 0%, transparent 50%); */
     background:
         radial-gradient(circle at 20% 30%, var(--f5-background) 0%, transparent 50%),
         radial-gradient(circle at 80% 70%, var(--white-color) 0%, transparent 50%);
@@ -256,7 +244,6 @@
     position: absolute;
     display: flex;
     gap: 12px;
-    /* padding: 16px; */
     width: max-content;
     transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -288,8 +275,6 @@
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    /* background: rgba(255, 255, 255, 0.7); */
-    /* background: var(--f5-background); */
     background: linear-gradient(135deg, var(--f5-background), var(--white-color)) !important;
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.8);
@@ -381,16 +366,14 @@
     align-items: center;
     gap: 6px;
     padding: 16px 20px;
-    /* background: rgba(255, 255, 255, 0.95); */
     background: var(--f5-background);
     border-radius: 16px;
     box-shadow:
         0 20px 40px rgba(0, 0, 0, 0.12),
         0 8px 16px rgba(0, 0, 0, 0.08);
     backdrop-filter: blur(20px);
-    /* border: 1px solid rgba(255, 255, 255, 0.8); */
     border: 1px solid var(--dark-color);
-    z-index: 100;
+    z-index: 1;
     pointer-events: none;
     animation: gentlePulse 3s ease-in-out infinite;
 }
@@ -421,7 +404,6 @@
     text-shadow: 0 1px 2px var(--dark-color);
 }
 
-/* Animaciones mejoradas */
 @keyframes subtleGlow {
 
     0%,
@@ -450,7 +432,6 @@
     }
 }
 
-/* Efectos de partículas sutiles */
 .categoryCarouselContainer::after {
     content: '';
     position: absolute;
@@ -479,6 +460,24 @@
     animation-delay: 1s;
 }
 
+.skeletonItem {
+  width: 100%;
+  height: 80px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
 .categoryCarouselContainer .carouselWrapper::after {
     content: '';
     position: absolute;
@@ -507,7 +506,6 @@
     }
 }
 
-/* Efectos de brillo en los bordes */
 .carouselItem::before {
     content: '';
     position: absolute;
@@ -515,7 +513,6 @@
     left: -1px;
     right: -1px;
     bottom: -1px;
-    /* background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.4), transparent); */
     background: linear-gradient(45deg, transparent, var(--f5-background), transparent);
     border-radius: 17px;
     opacity: 0;
@@ -562,7 +559,6 @@
     }
 }
 
-/* Responsive mejorado */
 @media (max-width: 768px) {
     .categoryCarouselContainer {
         height: 140px;
@@ -854,54 +850,175 @@
 
     .section {
         display: flex;
-        /* flex-direction: column; */
         gap: 20px;
         flex-wrap: nowrap;
 
         >div {
             display: flex;
-            flex-direction: column;
+            flex-direction: column !important;
             gap: 20px;
         }
     }
 }
 
 
-
+.selectedButton{
+    border:1px solid #10A37F!important;
+}
+/* ========== LIST VIEW ========== */
 .items.itemsList {
-    [class^="section"] {
-        flex-direction: column;
-        [class^="newContainer"] {
-            width: 100%;
+  .itemsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+
+    .categoryContainer {
+      padding: 10px;
+      border-radius: 8px;
+
+      .section {
+        display: flex;
+        flex-direction: column; /* Apilado vertical */
+        gap: 16px;
+
+        > div {
+          width: 100%; /* Cada item ocupa todo el ancho */
+          background: white;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          padding: 20px;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+          box-sizing: border-box;
         }
-        [class^="webContainer"] {
-            width: 100%;
+      }
+
+      .info {
+        display: flex;
+        align-items: center;
+        b {
+          font-size: 18px;
         }
-        [class^="opportunityContainer"] {
-            flex-direction: column !important;
-         
-        }
-        [class^="stockContainer"] {
-            width: 100%;
-            flex-direction: initial;
-           
-        }
-        [class^="imageContainer"] {
-            flex-direction: row !important;
-            width: 100%;
-            height: 130px;
-        }
-        [class^="videoContainer"] {
-            width: 100%;
-            flex-direction: row;
-            &:hover{
-                div {
-                    display: flex;
-                }
+      }
+
+      .stats {
+        display: flex;
+        font-size: 14px;
+        color: #666;
+      }
+
+      .results {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .labels {
+        ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 20px;
+
+          li {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            font-size: 12px;
+
+            button {
+              background: none;
+              border: none;
+              cursor: pointer;
+              padding: 0;
+              display: flex;
+              align-items: center;
             }
-            [class^="info"] {
-                display: flex;
-            }
+          }
         }
+      }
     }
+  }
+}
+
+/* ========== GRID VIEW (2 COLUMNAS) ========== */
+.items.itemsGrid {
+  .itemsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+
+    .categoryContainer {
+      padding: 10px;
+      border-radius: 8px;
+
+      .section {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas fijas */
+        gap: 16px;
+
+        > div {
+          background: white;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          padding: 20px;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+          min-width: 0;
+          width: 100%;
+          box-sizing: border-box;
+        }
+      }
+
+      .info {
+        display: flex;
+        align-items: center;
+        b {
+          font-size: 18px;
+        }
+      }
+
+      .stats {
+        display: flex;
+        font-size: 14px;
+        color: #666;
+      }
+
+      .results {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .labels {
+        ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 20px;
+
+          li {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            font-size: 12px;
+
+            button {
+              background: none;
+              border: none;
+              cursor: pointer;
+              padding: 0;
+              display: flex;
+              align-items: center;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/* ========== RESPONSIVE: En pantallas pequeñas, grid se vuelve de 1 columna ========== */
+@media (max-width: 768px) {
+  .items.itemsGrid .itemsContainer .categoryContainer .section {
+    grid-template-columns: 1fr; /* Una sola columna en móvil */
+  }
 }

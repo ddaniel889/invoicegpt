@@ -1,13 +1,14 @@
-import React, { useRef, useState, useEffect, useContext } from "react";
-import { useTranslation } from "react-i18next";
-import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
-import styles from "../CreateParameterPopup.module.css";
-import LabelParameters from "../LabelParameters";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import CalendarPopup from "../../../screens/CalendarView/Calendar/components/CalendarPopup";
-import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
 import { FaChevronDown } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import React, { useRef, useState, useEffect, useContext } from "react";
+import styles from "../CreateParameterPopup.module.css";
+import { ReactComponent as CalendarIcon } from "../../../assets/calendarNewIcon.svg";
+import { CalendarContext } from "../../../screens/CalendarView/CalendarContext";
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
+import CalendarPopup from "../../../screens/CalendarView/Calendar/components/CalendarPopup";
+import LabelParameters from "../LabelParameters";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+
 const Date = ({
   parameterData,
   handleChange,
@@ -40,22 +41,18 @@ const Date = ({
   const [calendarYear, setCalendarYear] = useState(currentYear);
   const [calendarMonth, setCalendarMonth] = useState(currentMonth);
 
-  // Estados para las fechas
   const [startDate, setStartDate] = useState(parameterData?.date || "");
   const [endDate, setEndDate] = useState(parameterData?.to || "");
   const [fromDate, setFromDate] = useState(parameterData?.from || "");
   
-  // Estados para mostrar/ocultar calendarios
   const [showDateCalendar, setShowDateCalendar] = useState(false);
   const [showFromCalendar, setShowFromCalendar] = useState(false);
   const [showToCalendar, setShowToCalendar] = useState(false);
   
-  // Estados para las fechas seleccionadas
   const [selectedDateDay, setSelectedDateDay] = useState(null);
   const [selectedFromDay, setSelectedFromDay] = useState(null);
   const [selectedToDay, setSelectedToDay] = useState(null);
 
-  // Funciones para abrir calendarios
   const handleOpenDateCalendar = () => {
     setCalendarYear(currentYear);
     setCalendarMonth(currentMonth);
@@ -80,7 +77,6 @@ const Date = ({
     setShowFromCalendar(false);
   };
 
-  // Funciones para manejar selección de fechas
   const handleDateSelect = (date) => {
     const formattedDate = `${date.day}/${date.month}/${date.year}`;
     setStartDate(formattedDate);
@@ -102,7 +98,6 @@ const Date = ({
     setShowToCalendar(false);
   };
 
-  // Efectos para manejar las fechas seleccionadas
   useEffect(() => {
     if (selectedDateDay && selectedDateDay.month === 'current') {
       handleDateSelect(selectedDateDay);
@@ -124,7 +119,6 @@ const Date = ({
     }
   }, [selectedToDay]);
 
-  // Función para formatear la fecha mostrada
   const formatDisplayDate = (dateString) => {
     if (!dateString) return "";
     return dateString;
@@ -158,7 +152,6 @@ const Date = ({
                   selectedDay={selectedDateDay}
                   setSelectedDay={setSelectedDateDay}
                   onClose={() =>{
-                    console.log('cerrando')
                     setShowDateCalendar(false)
                   }}
                   currentYear={calendarYear}

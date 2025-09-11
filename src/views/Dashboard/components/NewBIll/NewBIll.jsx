@@ -1,53 +1,70 @@
-import React, { useEffect, useRef, useState } from "react";
-import { v4 as uuidv4 } from "uuid";
-import styles from "./NewBIll.module.css";
-import { useNavigate, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
 import { FaChevronDown } from "react-icons/fa";
-import Button, { ButtonDiferentContentScreen } from "../Button/Button";
-import profileImage from "../../assets/profileIcon.svg";
-import { getOneDocsById } from "@src/actions/docs";
-import useCloseOnEsc from "../../../../utils/useClose";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import SearchSVG from "../Automate/svgs/SearchSVG";
-import ModalTemplate from "../ModalTemplate/ModalTemplate";
-import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import { v4 as uuidv4 } from "uuid";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./NewBIll.module.css";
+import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as ArrowSquare } from "../../assets/whiteArrowSquareIn.svg";
 import { ReactComponent as ArrowSquareInGreen } from "../../assets/ArrowSquareInGreen.svg";
-import KIcon from "../../assets/KIcon.svg";
-
-import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
-import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
-import AiIcon2 from "../../assets/AIcon.svg";
-import { ReactComponent as CloseXIcon } from "../../assets/CloseXIcon.svg";
-import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
-
-import InputComponent from "../InputComponent/InputComponent";
-import Advertency from "../Automate/Components/Advertency/Advertency";
-import InfoClientBill from "../InfoBill/InfoClientBill/InfoClientBill";
-import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import LogoSelector from "../LogoSelector/LogoSelector";
-import CreateNotePopup from "../CreateNotePopup/CreateNotePopup";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import PayMethod from "../PayMethod/PayMethod";
-import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import AssetLine from "../AssetLine/AssetLine";
-import VariableListModal from "../VariableListModal/VariableListModal";
-import VariableModal from "../VariableModal/VariableModal";
-import SelectLocation from "../SelectLocation/SelectLocation";
+import { ReactComponent as CloseXIcon } from "../../assets/CloseXIcon.svg";
+import { ReactComponent as DocumentBlackIcon } from "../../assets/documentsBlack.svg";
+import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
+import { ReactComponent as Lupa } from "../../assets/searchMagnify.svg";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
+import AiIcon2 from "../../assets/AIcon.svg";
+import KIcon from "../../assets/KIcon.svg";
+import profileImage from "../../assets/profileIcon.svg";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
-import { getUserFiles } from "../../../../actions/scaleway";
+import Advertency from "../Automate/Components/Advertency/Advertency";
+import AssetLine from "../AssetLine/AssetLine";
+import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import CreateNotePopup from "../CreateNotePopup/CreateNotePopup";
+import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import InfoClientBill from "../InfoBill/InfoClientBill/InfoClientBill";
+import InputComponent from "../InputComponent/InputComponent";
+import LogoSelector from "../LogoSelector/LogoSelector";
+import ModalTemplate from "../ModalTemplate/ModalTemplate";
+import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import NewBillSortableItem from "./NewBillSortableItem";
 import NewTag from "../NewTag/NewTag";
-import { handleFileUpload } from "../../../../utils/pdfUtils";
+import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import PayMethod from "../PayMethod/PayMethod";
+import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import SearchSVG from "../Automate/svgs/SearchSVG";
+import SelectLocation from "../SelectLocation/SelectLocation";
+import VariableListModal from "../VariableListModal/VariableListModal";
+import VariableModal from "../VariableModal/VariableModal";
 import { createTable, createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo } from "../../../../actions/user";
+import { getOneDocsById } from "@src/actions/docs";
+import { getUserFiles } from "../../../../actions/scaleway";
+import { handleFileUpload } from "../../../../utils/pdfUtils";
+import useCloseOnEsc from "../../../../utils/useClose";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
+import {
+  DndContext,
+  closestCenter,
+  useSensor,
+  useSensors,
+  PointerSensor,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from '@dnd-kit/utilities';
 
 const NewBIll = ({ setShowNewBill,
   getDocuments,
@@ -75,7 +92,6 @@ const NewBIll = ({ setShowNewBill,
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
-
   const { contact } = useSelector((state) => state.contacts);
   const navigate = useNavigate();
   const { user, fatherNewBill, fatherIdNewBill } = useSelector((state) => state.user);
@@ -88,25 +104,34 @@ const NewBIll = ({ setShowNewBill,
   const [beforeApproveDocument, setBeforeApproveDocument] = useState(false)
   const [seeBill, setSeeBill] = useState(false);
   const [isClosing, setIsClosing] = useState(false)
-
+  const currentLocation = useLocation();
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [updatingDoc, setUpdatingDoc] = useState(fatherDoc ? true : false);
-
   const [isLoading, setIsLoading] = useState(false);
-
+  const [inputValue, setInputValue] = useState("");
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
-
+  const [selectedOptionState, setSelectedOptionState] = useState();
+  const [inputValue2, setInputValue2] = useState("");
+  const searchInputRefInvoice = useRef(null);
   const { id, contactId, docsId } = useParams();
+  const [localAssets, setLocalAssets] = useState([]);
 
   const [stateDoc, setStateDoc] = useState(fatherDoc ? { ...fatherDoc } : {
     _id: uuidv4(),
     type: 'bill',
     status: 'draft'
   });
+
+  const stateOptions = [
+    t("invalid"),
+    t("expired"),
+    t("error"),
+    t("empty"),
+  ];
 
 
   useEffect(() => {
@@ -123,7 +148,7 @@ const NewBIll = ({ setShowNewBill,
           const res = await dispatch(getTables())
           const tables = res?.payload?.tables
 
-          if (tables.length > 0) {
+          if (tables?.length > 0) {
             for (let table of tables) {
 
               row = await dispatch(getTableDataById({ tableId: table._id, rowId: docsId }))
@@ -151,7 +176,140 @@ const NewBIll = ({ setShowNewBill,
   };
 
 
+  const sensors = useSensors(useSensor(PointerSensor)); 
 
+  const handleDragStart = (event) => {
+    const { active } = event;
+    setActiveId(active.id);
+
+
+    if (showSubtitlesOnly) {
+      const activeObject = parameters.find((p) => p.id === active.id);
+      if (activeObject && activeObject.code) {
+        console.log('🔄 Iniciando arrastre grupal para:', activeObject.code);
+      }
+    }
+  };
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (!over) { setActiveId(null); return; }
+
+    let newCategory = null
+    let activeObject = parameters.find((p) => p.id === active.id)
+    const overObject = parameters.find((p) => p.id === over.id)
+
+    if (!activeObject) return;
+
+    if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("category")) {
+      newCategory = overObject.category
+    } else if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
+      newCategory = overObject.code
+    }
+
+    if (newCategory) {
+      activeObject = { ...activeObject, category: newCategory };
+    }
+
+
+    const oldIndex = parameters.findIndex((p) => p.id === active.id);
+    const newIndex = parameters.findIndex((p) => p.id === over.id);
+
+
+
+    if (oldIndex === newIndex) return;
+
+    if (!activeObject.code) {
+      let updatedActiveObject = { ...activeObject };
+      if (newCategory) {
+        updatedActiveObject = { ...activeObject, category: newCategory };
+      }
+
+      const updatedParameters = parameters.map(param =>
+        param.id === activeObject.id ? updatedActiveObject : param
+      );
+      let newParameters = []
+      if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
+        const codeIndex = updatedParameters.findIndex(p => p.id === overObject.id);
+        const categoryParams = updatedParameters.filter(p => p.category === overObject.code);
+        const finalPosition = codeIndex + categoryParams.length;
+
+        newParameters = arrayMove(updatedParameters, oldIndex, finalPosition);
+
+        setParameters((prev) => ({
+          ...prev,
+          parameters: newParameters
+        }));
+      } else {
+        newParameters = arrayMove(updatedParameters, oldIndex, newIndex);
+
+        setParameters((prev) => ({
+          ...prev,
+          parameters: newParameters
+        }));
+      }
+
+
+
+      const fn = async () => {
+        await dispatch(updateVariableTableData({
+          tableId: assetTableId || contactTableId,
+          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          data: { reorderParameters: { newParameters: newParameters } }
+        }))
+        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+      }
+      fn()
+
+      if (showSubtitlesOnly) {
+        handleCancelSubtitleMode();
+      }
+      return;
+    }
+
+    if (activeObject.code) {
+      const reorderedArray = arrayMove(parameters, oldIndex, newIndex);
+
+      const finalArray = [];
+      const processedSubtitles = new Set();
+
+      for (let i = 0; i < reorderedArray.length; i++) {
+        const item = reorderedArray[i];
+
+        if (item.code && !processedSubtitles.has(item.code)) {
+          finalArray.push(item);
+          processedSubtitles.add(item.code);
+
+          const associatedParameters = reorderedArray.filter(p => p.category === item.code);
+          finalArray.push(...associatedParameters);
+        } else if (!item.code && !item.category) {
+          finalArray.push(item);
+        }
+      }
+
+      setParameters((prev) => ({
+        ...prev,
+        parameters: finalArray
+      }))
+      const fn = async () => {
+        await dispatch(updateVariableTableData({
+          tableId: assetTableId || contactTableId,
+          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          data: { reorderParameters: { newParameters: finalArray } }
+        }))
+        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+      }
+      fn()
+
+    }
+
+
+    if (showSubtitlesOnly) {
+      handleCancelSubtitleMode();
+    }
+
+    setActiveId(null);
+  };
 
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
@@ -404,6 +562,7 @@ const NewBIll = ({ setShowNewBill,
   const [editingDiscount, setEditingDiscount] = useState(false);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
 
+
   const toggleArticleEditing = (id) => {
     setArticlesEditing((prev) => ({
       ...prev,
@@ -437,7 +596,7 @@ const NewBIll = ({ setShowNewBill,
   const handleInputChange = (id, field, value) => {
     setInfoBill((prev) => ({
       ...prev,
-      assetLines: prev.assetLines.map((article) =>
+      localAssets: prev?.localAssets?.map((article) =>
         article.id === id ? { ...article, [field]: value } : article
       ),
     }));
@@ -445,11 +604,14 @@ const NewBIll = ({ setShowNewBill,
 
   const handleInputChangeDiscount = (id, value) => {
     setInfoBill((prev) =>
-      prev.map((article) =>
-        article._id === id
-          ? { ...article, DiscountQuantity: { quantity: value } }
-          : article
-      )
+      ({
+        ...prev,
+        localAssets: prev.localAssets.map((article) =>
+          article._id === id
+            ? { ...article, DiscountQuantity: { quantity: value } }
+            : article
+        ),
+      })
     );
   };
 
@@ -709,9 +871,32 @@ const NewBIll = ({ setShowNewBill,
         console.error("No se pudo subir el archivo. No se actualizarán los archivos del usuario.");
       }
     }
+  };
 
+  console.log(infoBill)
 
+  const handleContactPopupClick = (asset) => {
+    console.log(asset)
+    // setInfoBill((prev) => ({
+    //   ...prev,
+    //   localAssets: prev.localAssets.map((item) =>
+    //     item.id === contact.id ? { ...item, contact: contact } : item
+    //   ),
+    // }));
+  };
 
+  const handleAddAsset = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      localAssets: [{ id: uuidv4(),type: "asset", asset: "load" }, ...(prev.localAssets || [])],
+    }));
+  };
+
+  const handleAddTitle = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4(), type: "title" }, ...(prev.localAssets || [])],
+    }));
   };
 
 
@@ -747,6 +932,9 @@ const NewBIll = ({ setShowNewBill,
           setSeeBill={setSeeBill}
           docId={fatherDoc ? fatherDoc?._id : stateDoc?._id}
           tableId={tableId}
+          stateOptions={stateOptions}
+          selectedOptionState={selectedOptionState}
+          setSelectedOptionState={setSelectedOptionState}
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}
@@ -789,12 +977,13 @@ const NewBIll = ({ setShowNewBill,
                 id="scrollContainer"
               >
                 <div className={styles.sectionContact}>
-                  <h3 id="generalInformation">{t("generalInformation")}</h3>
+                  <h4 id="identification">{t("identification")}</h4>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
-
+                      <div className={styles.documentTitleIcon}>
+                        <DocumentBlackIcon />
+                      </div>
                       <EditableInput
-                        label={t("documentTitle")}
                         nameInput={"documentTitle"}
                         placeholderInput={infoBill?.documentTitle || t("documentTitle")}
                         isEditing={inputsEditing.documentTitle}
@@ -813,14 +1002,29 @@ const NewBIll = ({ setShowNewBill,
                           }))
                         }
                         newFormat={true}
+                        placeholderCustom={true}
                       ></EditableInput>
 
                     </div>
-
+                        <div className={styles.rowContainer}>
                     <div className={styles.type}>
-                      <p>{t("type")}</p>
+                      <p>{t("documentType")}</p>
                       <div className={styles.dropdownContainer}>
-                        <div className={styles.dropdownsLeft} style={customStyleColumnDirection}>
+                        <CustomDropdown
+                          height="32px"
+                          options={["a", "b"]}
+                          placeholder={t("salesInvoice")}
+                          arrowColorCustom={"#757575"}
+                          generalStyleFilterSort={{color:"#757575"}}
+                          selectedOption={infoBill?.documentType || []}
+                          setSelectedOption={(selected) =>
+                            setInfoBill((prev) => ({
+                              ...prev,
+                              documentType: selected,
+                            }))
+                          }
+                        />
+                        {/* <div className={styles.dropdownsLeft} style={customStyleColumnDirection}>
                           <div
                             className={styles.dropdown}
                             onClick={() => {
@@ -893,36 +1097,109 @@ const NewBIll = ({ setShowNewBill,
                               type={typeVariableModal}
                             />
                           )}
-                        </div>
+                        </div> */}
                       </div>
-                      <span className={styles.infoSpan}>
-                        {t("classifyOrganizeYourInvoice")}
-                      </span>
                     </div>
 
                     <div className={styles.contentInnerContainer}>
                       <span className={styles.titleContentInput}>
-                        {t("ubication")}
+                        {t("ubication")} <p>{t("whereSaveDocument")}</p>
                       </span>
                       <InputComponent
                         readOnly={true}
-                        value={infoBill?.location?.replace(user.id, "Inicio")}
+                        customInputValueDefaultStyle={{color: "#1E0045", fontWeight: "600"}}
+                        value={infoBill?.location?.replace(user.id, "/" + t('accountName'))}
                         textButton={
                           true === "dont show" ? "" : t("selectUbication")
                         }
-                        placeholder="/Inicio"
+                        placeholder={"/" + t('accountName')}
                         icon={<SearchSVG />}
                         action={() => setShowLocationModal(true)}
                         graySelectLocationBtn={true}
 
                       />
-                      <span className={styles.infoSpan}>
+                      {/* <span className={styles.infoSpan}>
                         {t("selectSaveDocument")}
                       </span>
-                      <Advertency text={t("firtsDayMonth")} />
+                      <Advertency text={t("firtsDayMonth")} /> */}
+                    </div>
+                    
+                    <div className={styles.stateContainer}>
+                    <p>{t("state")}</p>
+                    <CustomDropdown
+                    height="32px"
+                  options={stateOptions}
+                  placeholder={'onlyState'}
+                  setSelectedOption={setSelectedOptionState}
+                  selectedOption={selectedOptionState}
+                  father={"stateNewBill"}
+                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
+                  generalStyleFilterSort={{borderRadius:"8px"}}
+                  arrowColorCustom={"#757575"}
+                />
+                    </div>
                     </div>
 
-                    <InfoClientBill
+                    <div className={styles.rowContainer}>
+                    <div className={styles.stateContainer}>
+                    <p>{t("issueDate2")}</p>
+                    <CustomDropdown
+                    height="32px"
+                  options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
+                  placeholder={'today'}
+                  setSelectedOption={setSelectedOptionState}
+                  selectedOption={selectedOptionState}
+                  father={"dateNewBill"}
+                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
+                  generalStyleFilterSort={{borderRadius:"8px"}}
+                  arrowColorCustom={"#757575"}
+                />
+                    </div>
+                    <div className={styles.stateContainer}>
+                    <p>{t("expirationDate2")}</p>
+                    <CustomDropdown
+                    height="32px"
+                  options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
+                  placeholder={'25 Dec 2025'}
+                  setSelectedOption={setSelectedOptionState}
+                  selectedOption={selectedOptionState}
+                  father={"dateNewBill"}
+                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
+                  generalStyleFilterSort={{borderRadius:"8px"}}
+                  arrowColorCustom={"#757575"}
+                />
+                    </div>
+                    <div className={styles.stateContainer}>
+                    <EditableInput
+                        label={t("purchaseOrder")}
+                        purchaseOrder={true}
+                        nameInput={"invoiceNumber"}
+                        placeholderInput={
+                          infoBill?.invoiceNumber || t("optional")
+                        }
+                        isEditing={inputsEditing.invoiceNumber}
+                        value={infoBill?.invoiceNumber}
+                        onChange={(e) => {
+                          setInfoBill((prev) => ({
+                            ...prev,
+                            invoiceNumber: e.target.value,
+                          }));
+                        }}
+                        onClick={() =>
+                          setInputsEditing((prev) => ({
+                            ...prev,
+                            invoiceNumber: !prev.invoiceNumber,
+                          }))
+                        }
+                        newFormat={true}
+                      />
+                    {/* <p>{t("purchaseOrder")}</p>
+                    
+                    <input className={styles.inputOptional} type="text" placeholder={t("optional")} /> */}
+                    </div>
+                      </div>
+
+                    {/* <InfoClientBill
                       textareaPlaceHolder={t("billingAddressRecipient")}
                       urlImg={profileImage}
                       placeholderInput={t("searchContact")}
@@ -950,9 +1227,9 @@ const NewBIll = ({ setShowNewBill,
                         }}
                       />
                       <span className={styles.infoSpan}>{t("sendByMail")}</span>
-                    </div>
+                    </div> */}
 
-                    <CustomAutomationsWrapper
+                    {/* <CustomAutomationsWrapper
                       Icon={<WhiteFolder />}
                       showContent={showContent.info2}
                     >
@@ -1157,11 +1434,12 @@ const NewBIll = ({ setShowNewBill,
 
                     <Button type="white">
                       <GreenMailIcon /> {t("seeMessage")}
-                    </Button>
-
+                    </Button> */}
+                    <div className={styles.rowContainer}>
                     <div className={styles.logoSelectorContainer}>
                       <LogoSelector
                         text={t("logo")}
+                        flexBetWeen={true}
                         logos={infoBill?.corporativeLogos}
                         selectedLogo={infoBill?.selectedCorporativeLogo}
                         onAddLogo={() =>
@@ -1185,6 +1463,7 @@ const NewBIll = ({ setShowNewBill,
 
                       <LogoSelector
                         text={t("signature")}
+                        flexBetWeen={true}
                         logos={infoBill?.signatureImages}
                         selectedLogo={infoBill?.selectedSignatureImage}
                         onAddLogo={() => handleAddImageClick("signatureImages")}
@@ -1205,7 +1484,7 @@ const NewBIll = ({ setShowNewBill,
                       />
                     </div>
 
-                    <Button
+                    {/* <Button
                       type="button"
                       action={() => {
                         setHasNote(true);
@@ -1216,7 +1495,7 @@ const NewBIll = ({ setShowNewBill,
                       }}
                     >
                       {t("addNote")}
-                    </Button>
+                    </Button> */}
 
                     <div className={styles.addNote}>
                       {createdNote && (
@@ -1240,10 +1519,17 @@ const NewBIll = ({ setShowNewBill,
                         </div>
                       )}
                     </div>
+                    <div className={styles.qrCodeContainer}>
+                      <div className={styles.qrCodeHeader}>
+                      <p>{t("QR")}</p>
+                      </div>
+                    <QRCodeGenerator littleSize={true} url={`https://facturagpt.com${currentLocation?.pathname}`} />
+                    </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                {/* <div className={styles.sectionContact}>
                   <h3 id="invoiceHeader">{t("invoiceHeader")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.datesInvoiceHeaderContainer} style={customStyleColumnDirection}>
@@ -1345,6 +1631,136 @@ const NewBIll = ({ setShowNewBill,
                       />
                     </div>
                   </div>
+                </div> */}
+<div className={styles.sectionContact}>
+                  <h4 id="client">{t("client")}</h4>
+                  <div className={styles.infoLabelIdentification}>
+                  <div className={styles.ClientRow1}>
+                  <p>{t("client")}</p> 
+                  <div className={styles.ClientRow1Buttons}>
+                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600"}}> <Lupa /> {t("search")}</Button>
+                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600"}}> <Pencil /> {t("text")}</Button>
+                  </div>
+                  </div>
+                  <div className={styles.ClientRow2}>
+                 <SearchIconWithIcon
+                  searchTerm={inputValue}
+                  setSearchTerm={setInputValue}
+                  placeholder={t("searchContact")}
+                  father="clientNewBill"
+
+                  // onFocusP={() => setIsFocused(true)}
+                  // onBlurP={handleBlur}
+                 />
+                  </div>
+                  <div className={styles.ClientRow3}>
+                    <p>{t("searchContact3")}</p>
+                  </div>
+                  <div className={styles.ClientRow4}>
+                    <textarea type="text" placeholder={t("billingAddressRecipient")} />
+                  </div>
+                  <div className={styles.ClientRow5}>
+                    <p>{t("language")} :</p>
+                    <CustomDropdown
+                      options={[t("defaultLanguage"), t("english"), t("spanish")]}
+                      selectedOption={infoBill?.language || []}
+                      height="31px"
+                      placeholder={t("defaultLanguage")}
+                      customdropdownContainerStyles={{maxWidth: "200px"}}
+                      generalStyleFilterSort={{maxWidth: "200px", 
+                        backgroundColor: "transparent", color:"#264F88", fontWeight: "600", fontSize: "14px"}}
+                      textStyles={{
+                        fontWeight: 700,
+                        color: "#264F88",
+                        fontSize: "14px",
+                        marginLeft: "6px",
+                        userSelect: "none",
+                        textDecoration: "underline",
+                      }}
+                      arrowColorCustom={"#264F88"}
+                    />
+                  </div>
+                  <div className={styles.ClientRow5}>
+                    <p>{t("currency")} :</p>
+                    <CustomDropdown
+                      options={[t("euro"), t("dollar"), t("pound")]}
+                      selectedOption={infoBill?.language || []}
+                      height="31px"
+                      placeholder={t("euro")}
+                      customdropdownContainerStyles={{maxWidth: "200px",display: "flex", justifyContent: "end"}}
+                      generalStyleFilterSort={{maxWidth: "200px", width:"fit-content",
+                        backgroundColor: "transparent", color:"#264F88", fontWeight: "600", fontSize: "14px"}}
+                      textStyles={{
+                        fontWeight: 700,
+                        color: "#264F88",
+                        fontSize: "14px",
+                        marginLeft: "6px",
+                        userSelect: "none",
+                        textDecoration: "underline",
+                      }}
+                      arrowColorCustom={"#264F88"}
+                    />
+                  </div>
+                </div>
+                </div>
+
+                <div className={styles.invoicesLinesContainer}>
+                  <div className={styles.invoicesLinesHeader}>
+                  <h4 id="invoicesLines">{t("invoicesLines")}</h4>
+                  <div className={styles.invoicesLinesButtons}>
+                  <Button type="white" 
+                  headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}} action={() => {
+                    handleAddTitle();
+                  }}> 
+                  <AddBlack /> {t("addSectionTitle2")}</Button>
+                  <Button action={() => {
+                    handleAddAsset();
+                  }} type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
+                  </div>
+                  </div>
+                  <div className={styles.infoLabelIdentification}>
+                  <div className={styles.invoiceRow1}>
+                    <div className={styles.invoiceRow1Search}>
+                 <SearchIconWithIcon
+                 ref={searchInputRefInvoice}
+                  searchTerm={inputValue2}
+                  setSearchTerm={setInputValue2}
+                  placeholder={t("search")}
+                  father="InvoiceNewBill"
+                 >
+                  <div className={styles.slash} onClick={() => {setInputValue2(""); searchInputRefInvoice.current.focus();}}>
+                    /
+                  </div>
+                 </SearchIconWithIcon>
+                 </div>
+                 <p> X {t("results")}</p>
+                  </div>
+                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+          <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
+            <ul className={styles.displayList}>
+              {infoBill?.localAssets?.map((item, index) =>
+                (
+                <NewBillSortableItem
+                  key={item.id}
+                  parameter={item}
+                  index={index}
+                  setInputsEditing ={setInputsEditing}
+                  inputsEditing={inputsEditing}
+                  setInfoBill={setInfoBill}
+                  infoBill={infoBill}
+                  setShowDiscountModal={setShowDiscountModal}
+                  showDiscountModal={showDiscountModal}
+                  setShowTaxModal={setShowTaxModal}
+                  showTaxModal={showTaxModal}
+                  setSelectedAssetLine={setSelectedAssetLine}
+              
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+        
+                </div>
                 </div>
 
                 <div className={styles.sectionContact}>
@@ -1747,7 +2163,7 @@ const NewBIll = ({ setShowNewBill,
                           style={{ marginLeft: "5px" }}
                           className={styles.searchIconsWrappers}
                         >
-                          <img src={KIcon} alt="kIcon" />
+                          k
                         </div>
                       </>
                     </SearchIconWithIcon>
@@ -1816,7 +2232,7 @@ const NewBIll = ({ setShowNewBill,
                           style={{ marginLeft: "5px" }}
                           className={styles.searchIconsWrappers}
                         >
-                          <img src={KIcon} alt="kIcon" />
+                          k
                         </div>
                       </>
                     </SearchIconWithIcon>
@@ -1914,12 +2330,15 @@ const NewBIll = ({ setShowNewBill,
         {showDiscountModal && (
           <AddDiscount
             setShowDiscountModal={setShowDiscountModal}
+            customStyleBg={{top: "-50vh", left: "-50vw"}}
+            customAddTaxContainer={{width: "550px"}}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setEditingDiscount={setEditingDiscount}
             setDiscountQuantity={(value) => {
-              handleInputChange(selectedAssetLine, "DiscountQuantity", value);
+              handleInputChange(selectedAssetLine, "discountQuantity", value);
             }}
+            fatherSelectedDiscount={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.discountQuantity}
           />
 
 
@@ -1927,12 +2346,16 @@ const NewBIll = ({ setShowNewBill,
         {showTaxModal && (
           <AddTax
             setShowTaxModal={setShowTaxModal}
+            customStyleBg={{top: "-50vh", left: "-50vw"}}
+            customAddTaxContainer={{width: "550px"}}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setTaxQuantity={(value) => {
               handleInputChange(selectedAssetLine, "taxQuantity", value);
             }}
+            fatherSelectedTax={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.taxQuantity}
             setEditingTax={setEditingTax}
+            
           />
         )}
 

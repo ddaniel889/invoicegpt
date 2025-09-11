@@ -1,16 +1,17 @@
-import React, { useState } from 'react'
-import LabelParameters from "../LabelParameters";
-import ContactsPopup from "../../ContactsPopup/ContactsPopup";
-import { useTranslation } from "react-i18next";
-import styles from "../CreateParameterPopup.module.css";
-import imageEmpty from '../../../assets/ImageEmpty.svg'
-import {ReactComponent as SearchGray} from '../../../assets/searchGray.svg'
 import { FaChevronDown } from "react-icons/fa";
-import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import { useTranslation } from "react-i18next";
+import React, { useState } from 'react'
+import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
-import DeleteButton from "../../DeleteButton/DeleteButton";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import {ReactComponent as SearchGray} from '../../../assets/searchGray.svg'
+import imageEmpty from '../../../assets/ImageEmpty.svg'
+import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import CustomDropdown from '../../CustomDropdown/CustomDropdown';
+import DeleteButton from "../../DeleteButton/DeleteButton";
 import DropdownFlags from '../../GeneralSettings/components/DropdownFlags/DropdownFlags';
+import LabelParameters from "../LabelParameters";
+
 const languageType = ({
     parameterData,
     setParameterData,

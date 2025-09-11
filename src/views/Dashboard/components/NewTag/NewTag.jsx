@@ -1,10 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import styles from "./NewTag.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import ColorPicker from "../ColorPicker/ColorPicker";
-import { useTranslation } from "react-i18next";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import HeaderCard from "../HeaderCard/HeaderCard";
 
 const colorOptions = [
   "#222222",

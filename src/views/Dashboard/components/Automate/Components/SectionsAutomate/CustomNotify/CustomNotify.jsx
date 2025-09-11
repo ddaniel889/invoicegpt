@@ -1,21 +1,21 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./CustomNotify.module.css";
-import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as CheckVector } from "../../../../../assets/CheckVector.svg";
-import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
-import { ReactComponent as FileSelect } from "../../../../../assets/fileSelect.svg";
-import { ReactComponent as FilePdf } from "../../../../../assets/filePdf.svg";
-import { ReactComponent as FileDir } from "../../../../../assets/fileDir.svg";
-import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
-import { ReactComponent as ImageIcon } from "../../../../../assets/imageIcon.svg";
-import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { ReactComponent as GreenBell } from "../../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
-import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
-import { AutomateDataComponent } from "../../../utils/automatesJson";
-import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
+import { ReactComponent as CheckVector } from "../../../../../assets/CheckVector.svg";
+import { ReactComponent as CodeSimbol } from "../../../../../assets/CodeSimbol.svg";
+import { ReactComponent as FileDir } from "../../../../../assets/fileDir.svg";
+import { ReactComponent as FilePdf } from "../../../../../assets/filePdf.svg";
+import { ReactComponent as FileSelect } from "../../../../../assets/fileSelect.svg";
+import { ReactComponent as GreenBell } from "../../../../../assets/GreenBell.svg";
+import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
+import { ReactComponent as ImageIcon } from "../../../../../assets/imageIcon.svg";
+import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
+import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
+import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
+import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
+import { AutomateDataComponent } from "../../../utils/automatesJson";
 
 const fileIcons = [
   {

@@ -496,6 +496,8 @@ const assistantPrompt = async ({
       userId,
       agentId,
       chatId,
+      selectedWorkspace,
+      selectedAutomate,
       threadId,
       docId,
       appId,
@@ -575,7 +577,9 @@ const assistantPrompt = async ({
         userId,
         agentId,
         chatId,
-        scrapId
+        scrapId,
+        selectedAutomate,
+        selectedWorkspace
       }
     })
 
@@ -594,6 +598,7 @@ const assistantAgent = async ({
   userId,
   agentId,
   chatId,
+  selectedWorkspace,
   threadId = null,
   docId = null,
   appId = null,
@@ -618,7 +623,8 @@ const assistantAgent = async ({
       threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
       docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
       appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-      scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
+      scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
+      selectedWorkspace: selectedWorkspace
     };
   };
 
@@ -632,7 +638,8 @@ const assistantAgent = async ({
     threadId,
     docId,
     appId,
-    scrapId
+    scrapId,
+    selectedWorkspace
   }) => {
     try {
       const {
@@ -758,7 +765,8 @@ entienda un joven de 7 años.
         threadId,
         docId,
         appId,
-        scrapId
+        scrapId,
+        selectedWorkspace
       })
     } catch (error) {
       console.error('Error in fnAgent:', error);
@@ -862,7 +870,8 @@ entienda un joven de 7 años.
           threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
           docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
           appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-          scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
+          scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
+          selectedWorkspace
         })
 
 
@@ -1041,7 +1050,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
               docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
               appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-              scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
+              scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
+              selectedWorkspace
             })
           } else {
             await moveToNextQuestion({
@@ -1054,7 +1064,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
               docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
               appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-              scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
+              scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
+              selectedWorkspace
             })
           }
 
@@ -1356,14 +1367,18 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
     let systemPrompt = []
 
     console.log('text', text);
-    if (text?.name && text?.description) {
+    // if (text?.name && text?.description) {
+    if (typeof text === 'object') {
+
+      const arrText = Object.entries(text).map(([key, value]) => `Texto ${key}:${value}`).join('\n')
+      const arrExample = Object.entries(text).reduce((acc, [key, value]) => ({...acc, [key]: value}), {})
+
       systemPrompt = [{
         role: 'user',
         content: `
       Eres un experto en traducciones.
       Traduceme el siguiente texto al ${language}:
-      Texto Name:${text.name}
-      Texto Description:${text.description}
+      ${arrText}
   
       *Reglas*
       - Devuelve el texto traducido en el mismo idioma que el texto original
@@ -1372,7 +1387,7 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
   
       {
         "name": "nombre traducido",
-        "description": "descripción traducida"
+        ${arrExample}
       }
       `}]
     } else {
@@ -1381,11 +1396,16 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
         content: `
       Eres un experto en traducciones.
       Traduceme el siguiente texto al ${language}:
-      Texto :${text}
+      text: ${text}
   
       *Reglas*
       - Devuelve el texto traducido en el mismo idioma que el texto original
       - No devuelvas nada más que el texto traducido
+      
+      Devuelve en el formato: 
+      {
+        "text": "texto traducido"
+      }
       `}]
     }
 

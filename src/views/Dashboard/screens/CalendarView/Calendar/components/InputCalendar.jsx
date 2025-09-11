@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect, useContext } from 'react'
-import styles from './InputCalendar.module.css'
-import { CalendarContext } from '../../CalendarContext'
-import { MiniCalendar } from '../event'
-import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { useSelector } from 'react-redux'
+import { useState, useRef, useEffect, useContext } from 'react'
+import styles from './InputCalendar.module.css'
+import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
+import { CalendarContext } from '../../CalendarContext'
+import { MiniCalendar } from '../event'
 
 export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper}) => {
 	const { selectedCalendarData } = useSelector((state) => state.calendar)

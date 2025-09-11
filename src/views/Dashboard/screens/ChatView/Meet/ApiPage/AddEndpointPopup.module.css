@@ -247,7 +247,6 @@
     }
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
     .popup {
         width: 95%;

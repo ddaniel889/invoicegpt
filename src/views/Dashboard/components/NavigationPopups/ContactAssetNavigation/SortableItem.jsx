@@ -1,11 +1,13 @@
+import { FaChevronUp } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from './ContactAssetNavigation.module.css'
-import { FaChevronUp } from "react-icons/fa";
-
 import {
+
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from '@dnd-kit/utilities';
+
 import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
@@ -45,7 +47,8 @@ import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
 import WebTooltip from "../../../../../components/type/WebTooltip";
 import EmailTooltip from "../../../../../components/type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import { useTranslation } from "react-i18next";
+
+
 const SortableItem = ({ parameter,
   index,
   showEyes,
@@ -74,7 +77,7 @@ const SortableItem = ({ parameter,
   setCurrentParameter = null,
   data = null,
   setCurrentLocalParameter = null,
-  canEdit ,
+  canEdit,
   canDelete
 }) => {
   const {
@@ -86,7 +89,7 @@ const SortableItem = ({ parameter,
     transition,
 
   } = useSortable({ id: parameter.id || parameter._id });
-  
+
   const [t] = useTranslation("Contacts");
   const [isEditing, setIsEditing] = useState(false);
   const [parameterName, setParameterName] = useState(parameter.name);
@@ -244,11 +247,7 @@ const SortableItem = ({ parameter,
         <div className={styles.contentParameterItemContainer}>
           <div
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
-            // onMouseMove={(e) => {
-            //   e.stopPropagation()
-            //   console.log("parameter", parameter.type)
-            //   setShowVariableTooltip(parameter.type)
-            // }}
+
             onMouseEnter={() => {
               setShowVariableTooltip(parameter.type)
             }}
@@ -308,7 +307,8 @@ const SortableItem = ({ parameter,
                       setParameterName(e.target.value)
                     }} />}
                 {parameter.hasOwnProperty("subName") && !isEditing ?
-                  <span className={styles.subNameParameter}>{data[parameter.name] ? (typeof data[parameter.name] === "string" ?( data[parameter.name].length > 20 ? data[parameter.name].slice(0, 20) + "..." : data[parameter.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
+                  <span className={styles.subNameParameter}>
+                    {data[parameter.name] ? (typeof data[parameter.name] === "string" ? (data[parameter.name].length > 20 ? data[parameter.name].slice(0, 20) + "..." : data[parameter.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
                   : parameter.hasOwnProperty("subName") && isEditing ?
 
                     <input onBlur={(e) => {
@@ -333,27 +333,27 @@ const SortableItem = ({ parameter,
             </div>
           </div>
           <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-          {canEdit && (
+            {canEdit && (
 
-            <PencilForPopup
-              style={{ cursor: "pointer" }}
-              onMouseDown={(e) => { e.preventDefault(); }}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (parameter.hasOwnProperty("category")) {
-                  addParameter();
-                 setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
-                }
-                else {
-                  if (!isEditing) {
-                    setIsEditing(true);
-                  } else {
-                    setIsEditing(false);
-                    handleEditParameter(parameter, parameterName, parameterSubName, tableId);
+              <PencilForPopup
+                style={{ cursor: "pointer" }}
+                onMouseDown={(e) => { e.preventDefault(); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (parameter.hasOwnProperty("category")) {
+                    addParameter();
+                    setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
                   }
-                }
-              }} />
-          )}
+                  else {
+                    if (!isEditing) {
+                      setIsEditing(true);
+                    } else {
+                      setIsEditing(false);
+                      handleEditParameter(parameter, parameterName, parameterSubName, tableId);
+                    }
+                  }
+                }} />
+            )}
             {parameter.hasOwnProperty("hidden") && <span
               className={`${styles.icon} ${showEyes === index ? styles.visible : ""
                 }`}
@@ -373,66 +373,67 @@ const SortableItem = ({ parameter,
                 ))}
             </span>}
 
-            {(canEdit ||
-  (parameter.id !== "cat1" &&
-   parameter.hasOwnProperty("type") &&
-   !parameter.hasOwnProperty("hidden"))) && (
-  <div
-    className={styles.addParameterColumn}
-    onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
-  >
-    +
-  </div>
-)}
-         {canDelete  && (
-             <DeleteButton
-             action={(e) => {
-               e.stopPropagation()
-               deleteParameter(parameter.id)
-             }}
+            {(canEdit &&
+              (parameter.id !== "cat1" &&
+                parameter.hasOwnProperty("type") &&
+                !parameter.hasOwnProperty("hidden"))) && (
+                <div
+                  className={styles.addParameterColumn}
+                  onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
+                >
+                  +
+                </div>
+              )}
+            {
+            canDelete && 
+            
+            (
+              <DeleteButton
+                action={(e) => {
+                  e.stopPropagation()
+                  deleteParameter(parameter.id)
+                }}
 
-           />
-         )}
-            {parameter.code && canEdit && <button className={styles.plusCategory}>
-              + 
-            </button>}
+              />
+            )}
+            {/* {parameter.code && canEdit && <button className={styles.plusCategory}>
+              +
+            </button>} */}
           </div>
         </div>
-        { showVariableTooltip &&
-         showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip 
-        data={parameter.infoBill} 
-        array={true}  
-        className={"contactAssetNavigation"}
-        /></div>}
+        {showVariableTooltip &&
+          showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip
+            data={parameter.infoBill || data.infoBill}
+            array={true}
+            className={"contactAssetNavigation"}
+          /></div>}
 
         {showVariableTooltip &&
-         showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip 
-        data={parameter.phone} 
-        array={true}  
-        className={"contactAssetNavigation"}
-        /></div>}
+          showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip
+            data={data.companyPhoneNumber}
+            array={true}
+            className={"contactAssetNavigation"}
+          /></div>}
 
         {showVariableTooltip &&
-         showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip 
-        data={parameter.url} 
-        array={true}  
-        className={"contactAssetNavigation"}
-        /></div>}
+          showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip
+            data={parameter.url || [data.webSite]}
+            array={true}
+            className={"contactAssetNavigation"}
+          /></div>}
 
         {showVariableTooltip &&
-         showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip 
-        data={parameter.email} 
-        array={true}  
-        className={"contactAssetNavigation"}
-        /></div>}
+          showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip
+            data={parameter.email || [{email: data.companyEmail}]}
+            array={true}
+            className={"contactAssetNavigation"}
+          /></div>}
       </li>
     );
   }
   else if (father == "homeExplorerTable") {
     return (
-
       <li
-
         ref={setNodeRef}
         style={style}
         onMouseEnter={() => {
@@ -442,14 +443,14 @@ const SortableItem = ({ parameter,
         }}
       >
         <div className={styles.menuSections} >
-       {canEdit && (
-           <GrabIcon
-           ref={setActivatorNodeRef}
-           {...listeners}
-           {...attributes}
-           style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
-         />
-       )}
+          {canEdit && (
+            <GrabIcon
+              ref={setActivatorNodeRef}
+              {...listeners}
+              {...attributes}
+              style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
+            />
+          )}
 
           <div
             key={parameter._id}
@@ -464,7 +465,7 @@ const SortableItem = ({ parameter,
                 <label>{(parameter.rowCount - 1)}</label>
               )}
             </div>
-            {!isOpen && tableData.name && <TruncatedText style={{ width: "100%" }} text={tableData.name} />}
+            {!isOpen && tableData.name ? <TruncatedText style={{ width: "100%" }} text={tableData.name} /> : <div className={styles.noneNameTable}>{'No tiene nombre'}</div>}
             {(parameter.rowCount - 1) > 0 && (
               <label>{(parameter.rowCount - 1)}</label>
             )}

@@ -1,8 +1,8 @@
+import { FiClock } from 'react-icons/fi'
+import { MdCheckBox, MdCheckBoxOutlineBlank } from 'react-icons/md'
 import React from 'react'
 import styles from './DateHourInfo.module.css'
-import { FiClock } from 'react-icons/fi'
 import CustomDateHourSelector from './CustomDateHourSelector'
-import { MdCheckBox, MdCheckBoxOutlineBlank } from 'react-icons/md'
 import CustomDropDown from './CustomDropDown'
 import { timezones } from '../utils/constants'
 

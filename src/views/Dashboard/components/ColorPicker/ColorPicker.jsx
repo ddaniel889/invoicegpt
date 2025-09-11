@@ -1,11 +1,11 @@
-import React, { useState } from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
-import styles from "./ColorPicker.module.css";
 import { SketchPicker } from "react-color";
-import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "./ColorPicker.module.css";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 
 const ColorPicker = ({
   color,
@@ -38,14 +38,11 @@ const ColorPicker = ({
     >
       <div className={styles.NewCategoryContainer}>
         <HeaderCard
-          title={t('selectColor')}
           setState={() => {
             setShowColorPicker(false);
           }}
         >
-          <Button action={() => setShowColorPicker(false)} type="white">
-            {t('cancel')}
-          </Button>
+       
           <Button
             action={() => {
               setShowColorPicker(false);
@@ -70,8 +67,6 @@ const ColorPicker = ({
             styles={{
               default: {
                 picker: {
-                  width: "40%", 
-                  maxHeight: "500px", 
                   overflowY: "auto", 
                   borderRadius: "8px", 
                   border:"none",

@@ -1,29 +1,25 @@
-import React, { useEffect, useRef, useState } from "react";
-import Button from "../../../Button/Button";
-import styles from "./Team.module.css";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
-import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
-import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
-import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
-import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-import HeaderCard from "../../../HeaderCard/HeaderCard";
-import { ReactComponent as GreenStarIcon } from "../../../../assets/GreenStarIcon.svg";
-import { ReactComponent as SearchGray } from "../../../../assets/searchGray.svg";
-import { ReactComponent as AddGrayIcon } from "../../../../assets/AddGrayIcon.svg";
-import { ReactComponent as OptionsDots } from "../../../../assets/S3/horizontalDots.svg";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./Team.module.css";
+import { ReactComponent as GreenStarIcon } from "../../../../assets/GreenStarIcon.svg";
+import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
+import { ReactComponent as OptionsDots } from "../../../../assets/S3/horizontalDots.svg";
+import Button from "../../../Button/Button";
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
+import SkeletonScreen from "../../../SkeletonScreen/SkeletonScreen";
+import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
+import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
+
 import {
   getMembersSelectedWorkspacesAction,
-  getWorkspacesByIdAction,
   removeMemberWorkspace,
   updateMemberRole,
 } from "../../../../../../actions/workspaces";
-import { useDispatch, useSelector } from "react-redux";
-import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
-import SkeletonScreen from "../../../SkeletonScreen/SkeletonScreen";
+
+
+
 const Team = () => {
   const [t] = useTranslation(["accountSetting", "Preview"]);
   const [activeMenuId, setActiveMenuId] = useState(null);

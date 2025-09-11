@@ -1,16 +1,16 @@
-import React, { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import Button from "../../../Button/Button";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
+import React, { useState, useRef, useEffect } from "react";
 import styles from "./RelationshipsFormulas.module.css";
+import { ReactComponent as KIcon } from "../../../../assets/KIcon.svg";
+import Button from "../../../Button/Button";
+import ConstantsView from "../../../../screens/ChatView/Meet/MeetScraping/views/Constants";
 import OperatorOption from "./OperatorOption";
-import OperatorView from "../../../../screens/ChatView/Meet/MeetScraping/views/operator";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import ActionsView from "../../../../screens/ChatView/Meet/MeetScraping/views/actions";
 import AutomateView from "../../../../screens/ChatView/Meet/MeetScraping/views/automate";
+import OperatorView from "../../../../screens/ChatView/Meet/MeetScraping/views/operator";
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
-import ValueView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
-
+import VariableView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
 
 const OptionContent = React.memo(({ 
   selectedOption, 
@@ -19,6 +19,7 @@ const OptionContent = React.memo(({
   customContent,
   position = { top: 0, left: 0 }, 
   onOperatorSelect 
+
 }) => {
   const { t } = useTranslation();
   const [searchOption, setSearchOption] = useState("");
@@ -30,6 +31,12 @@ const OptionContent = React.memo(({
   const handleOperatorSelect = (optionType, operatorData) => {
     if (onOperatorSelect) {
       onOperatorSelect(optionType, operatorData);
+    }
+  };
+
+  const handleVariableSelect = (optionType, variableData) => {
+    if (onOperatorSelect) {
+      onOperatorSelect(optionType, variableData);
     }
   };
 
@@ -55,7 +62,17 @@ const OptionContent = React.memo(({
     switch (selectedOption) {
       case 'variable':
         return (
-         <ValueView/>
+         <VariableView   
+         onOperatorSelect={handleVariableSelect}
+         onClose={onClose}
+         />
+        );
+      case 'constant':
+        return (
+         <ConstantsView
+           onOperatorSelect={handleOperatorSelect}
+           onClose={onClose}
+         />
         );
       
       case 'operator':

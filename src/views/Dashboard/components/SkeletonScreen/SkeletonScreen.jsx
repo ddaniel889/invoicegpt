@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./SkeletonScreen.module.css";
+
 const SkeletonScreen = ({
   handleDragOver,
   handleDrop,

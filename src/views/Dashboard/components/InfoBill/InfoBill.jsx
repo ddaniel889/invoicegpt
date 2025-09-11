@@ -1,28 +1,28 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState } from "react";
 import styles from "./InfoBill.module.css";
-import NewAsset from "../NewAsset/NewAsset";
-import InfoClientBill from "./InfoClientBill/InfoClientBill";
-import profileImage from "../../assets/profileIcon.svg";
-import { DndContext, closestCenter } from "@dnd-kit/core";
-import { SortableContext, arrayMove } from "@dnd-kit/sortable";
-import ContactsPopup from "../ContactsPopup/ContactsPopup";
-import AssetLine from "../AssetLine/AssetLine";
 import { ReactComponent as AssettSectionIcon } from "../../assets/AssettSectionIcon.svg";
 import { ReactComponent as ContactSectionIcon } from "../../assets/ContactSectionIcon.svg";
 import { ReactComponent as DocSectionIcon } from "../../assets/DocSectionIcon.svg";
-import { ReactComponent as Lupa } from "../../assets/searchGray.svg";
-import { deleteAssets, setDocIdInAsset } from "../../../../actions/assets";
-import { useDispatch, useSelector } from "react-redux";
-import { getOneDocsById } from "../../../../actions/docs";
-import { useTranslation } from "react-i18next";
-import DocSection from "./DocSection/DocSection";
-import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
-import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
-import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { ReactComponent as LIcon } from "../../assets/lIcon.svg";
+import { ReactComponent as Lupa } from "../../assets/searchGray.svg";
 import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
+import profileImage from "../../assets/profileIcon.svg";
+import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
+import AssetLine from "../AssetLine/AssetLine";
 import Button from "../Button/Button";
+import ContactsPopup from "../ContactsPopup/ContactsPopup";
+import DocSection from "./DocSection/DocSection";
+import InfoClientBill from "./InfoClientBill/InfoClientBill";
+import NewAsset from "../NewAsset/NewAsset";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
+import { deleteAssets, setDocIdInAsset } from "../../../../actions/assets";
+import { getOneDocsById } from "../../../../actions/docs";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { SortableContext, arrayMove } from "@dnd-kit/sortable";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
 const InfoBill = ({
   stateAsset,
@@ -261,9 +261,7 @@ const toggleExpanded = (id, index) => {
         </button>
       </div>
       {selectedSection === 0 ? (
-  // <CalendarContextProvider>
-  //       <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc} />
-  // </CalendarContextProvider>
+
   <div>
   </div>
       ) : selectedSection === 1 ? (
@@ -273,18 +271,7 @@ const toggleExpanded = (id, index) => {
             <Button headerStyle={{flex:2, color:"#6E6E80"}} type="white">{t('update')} <UpdateIcon /></Button>
             <Button headerStyle={{flex:1, background:"#D7D7D7",color:"#6E6E80"}} type="border">{t('seeTable')}</Button>
           </div>
-          {/* <InfoClientBill
-            textareaPlaceHolder={t("textareaPlaceHolderContact")}
-            urlImg={profileImage}
-            placeholderInput={t("placeholderInputContact")}
-            setShowNewContact={setShowNewContactPopup}
-            contact={stateContact}
-            setStateContact={setStateContact}
-            stateDoc={stateDoc}
-            textHeader={t("textHeader")}
-            type="contact"
-            setNewAssetFather={setNewAsset}
-          /> */}
+        
         </div>
       ) : selectedSection === 2 ? (
              <div className={styles.contactAssetContainer}>
@@ -293,96 +280,7 @@ const toggleExpanded = (id, index) => {
             <Button headerStyle={{flex:2, color:"#6E6E80"}} type="white">{t('update')} <UpdateIcon /></Button>
             <Button headerStyle={{flex:1, background:"#D7D7D7",color:"#6E6E80"}} type="border">{t('seeTable')}</Button>
           </div>
-          {/* <div
-            className={styles.inputContainerNew}
-          >
-                 <div className={styles.searchContainer}>
-          <SearchIconWithIcon
-            ref={searchInputRef}
-            searchTerm={inputValue}
-            setSearchTerm={setInputValue}
-            onFocusP={() => setIsFocused(true)}
-            onBlurP={handleBlur}
-
-            classNameIconRight={styles.searchContainerL}
-          >
          
-              <div className={styles.searchContainerIcon}>
-                <LIcon />
-              </div>
-          </SearchIconWithIcon>
-        </div>
-         
-            {isFocused && inputValue?.length > 0 && (
-              <ContactsPopup
-                ref={contactsRef}
-                handleAssetClick={handleAssetClick}
-                type={"asset"}
-                inputValue={inputValue}
-                setNewAsset={setNewAsset}
-              />
-            )}
-          </div>
-
-          {stateAsset?.length > 0 ? (
-            <DndContext
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext items={stateAsset.map((item) => item._id)}>
-                <div
-                  className={styles.parametersInfo}
-                  style={{
-                    height: seeArticles ? "auto" : "0px",
-                    padding: seeArticles ? "20px 0" : "0px",
-                    borderBottom: !seeArticles && "1px solid transparent",
-                  }}
-                >
-                  <div className={styles.articleBill}>
-                    {stateAsset.map((item, index) => (
-                      <AssetLine
-                        update={update}
-                        setUpdate={setUpdate}
-                        endItem={stateAsset.length-1}
-                        index={index}
-                        indexSelected={indexSelected}
-                        expanded={expandedId === item._id}
-                        toggleExpanded={() => toggleExpanded(item._id, index)}
-                        key={item._id}
-                        article={item}
-                        id={item._id}
-                        articlesEditing={articlesEditing}
-                        editBaseImport={editBaseImport}
-                        toggleArticleEditing={toggleArticleEditing}
-                        handleDeleteActivo={handleDeleteActivo}
-                        setShowTaxModal={setShowTaxModal}
-                        setShowDiscountModal={setShowDiscountModal}
-                        handleEditBaseImport={handleEditBaseImport}
-                        handleInputChange={handleInputChange}
-                        handleDeleteAsset={handleDeleteAsset}
-                        setNewAsset={setNewAsset}
-                        taxQuantity={taxQuantity}
-                        setEditingTax={setEditingTax}
-                        editingTax={editingTax}
-                        handleInputChangeDiscount={handleInputChangeDiscount}
-                        discountQuantity={discountQuantity}
-                        editingDiscount={editingDiscount}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </SortableContext>
-            </DndContext>
-          ) : (
-            <div className={styles.skeletonScreenInfoBill}>
-              <SkeletonScreen
-                labelText={t("noAssetFound")}
-                helperText={t("yourAssetsListedHere")}
-                showInput={true}
-                enableLabelClick={false}
-              />
-            </div>
-          )} */}
           </div>
       ) : (
         ""

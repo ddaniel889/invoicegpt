@@ -1,7 +1,7 @@
+import { useSelector } from 'react-redux'
 import React from 'react'
 import styles from '../DataItemCard/DataItemCard.module.css'
 import { ReactComponent as PdfIcon2 } from "../../../../../assets/pdfIcon2.svg";
-import { useSelector } from 'react-redux'
 import DataItemCard from '../DataItemCard/DataItemCard';
 
 const DocSection = () => {

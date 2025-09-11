@@ -13,13 +13,15 @@ const meetSearchItem = async ({
         const {
             userId,
             agentId,
-            chatId
+            chatId,
+            selectedWorkspace
         } = conf
 
         const typeItem = type.split('-')[1]
 
 
-        const db = await connectDB(`db_${userId}_${typeItem}`)
+        // const db = await connectDB(`db_${userId}_${typeItem}`)
+        const db = await connectDB(`db_${selectedWorkspace}_${typeItem}`)
         const result = await db.find({
           selector: {
             _id: data?.id
@@ -43,7 +45,8 @@ const meetSearchItem = async ({
           conf: {
             userId: userId,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace
           }
         })
 

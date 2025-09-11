@@ -7,20 +7,21 @@
     width: fit-content;
     padding: 4px 10px;
     border-radius: 6px;
+    position: relative;
   
     .relationshipDropdownIcon {
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #10a37f;
+      /* background-color: #10a37f; */
       height: 30px;
       min-width: 30px;
       border-radius: 6px;
       svg {
-        fill: #fff;
-        color: #fff;
-        height: 20px;
-        width: 20px;
+        /* fill: #fff;
+        color: #fff; */
+        height: 30px;
+        width: 30px;
       }
     }
   }
@@ -52,8 +53,6 @@
   }
 
   .searchInput:focus {
-    /* border-color: #10a37f; */
-    /* box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1); */
   }
 
   .dropdownArrow {
@@ -107,4 +106,13 @@
     text-align: center;
     color: #666;
     font-style: italic;
+  }
+
+  .variableModalOverlay {
+    position: absolute;
+    background-color: #fff;
+    top: calc(100% + 10px);
+    z-index: 1;
+    left: 0;
+    width: 100%;
   }

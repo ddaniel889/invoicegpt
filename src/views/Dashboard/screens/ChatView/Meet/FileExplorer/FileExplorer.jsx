@@ -1,12 +1,12 @@
-import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import JSZip from 'jszip';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import styles from './FileExplorer.module.css';
 import FolderNavigator from './FolderNavigator';
-import ReactPreview from './ReactPreview';
 import MonacoEditor from './MonacoEditor';
-import JSZip from 'jszip';
-
+import ReactPreview from './ReactPreview';
 import { 
+
   setAppFiles, 
   setAppFileContent, 
   setAppSelectedFile, 
@@ -270,7 +270,6 @@ const FileEditorApp = ({
           const newFileMap = objectToMap(appData.files);
           setFileMap(newFileMap);
 
-          console.log('appData.files', appData.files);
           dispatch(setAppFiles(appData.files));
 
           const firstFile = Object.keys(appData.files)[0];
@@ -1169,7 +1168,6 @@ export function capitalize(str) {
                       console.log(`  - ${path}: ${content?.length || 0} chars`);
                     }
                     
-                    console.log('📄 appFiles contents:');
                     for (const [path, content] of Object.entries(appFiles)) {
                       console.log(`  - ${path}: ${content?.length || 0} chars`);
                     }

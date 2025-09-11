@@ -1,5 +1,5 @@
-import React from 'react'
 import { useDrag } from 'react-dnd'
+import React from 'react'
 import styles from './SingleEventCard.module.css'
 import EventOptionsPopUp from './EventOptionsPopUp'
 

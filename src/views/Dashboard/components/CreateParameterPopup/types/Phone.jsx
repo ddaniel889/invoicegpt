@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import React, { useState, useEffect } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import LabelParameters from "../LabelParameters";
-import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import FlagPhoneDropdown from "../../FlagPhoneDropdown/FlagPhoneDropdown";
-import Button from "../../Button/Button";
-import DynamicTable from "../../DynamicTable/DynamicTable";
-import { countryFlags } from "../../../../../utils/flags";
-import DeleteButton from "../../DeleteButton/DeleteButton";
 import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
-
+import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import DynamicTable from "../../DynamicTable/DynamicTable";
+import FlagPhoneDropdown from "../../FlagPhoneDropdown/FlagPhoneDropdown";
+import LabelParameters from "../LabelParameters";
+import { countryFlags } from "../../../../../utils/flags";
 
 const Phone = ({
   parameterData,
@@ -21,7 +20,6 @@ const Phone = ({
 }) => {
   const [t] = useTranslation("Contacts");
   const [phoneData, setPhoneData] = useState({
-    // phone: [{ id: Date.now(), code: "", number: "", default: true }]
   });
   const [currentCode, setCurrentCode] = useState("");
   const [currentNumber, setCurrentNumber] = useState("");
@@ -29,7 +27,6 @@ const Phone = ({
   const [showCountrySelector, setShowCountrySelector] = useState(false);
   const [selectedCountryOption, setSelectedCountryOption] = useState("");
 
-  console.log('parameterData', parameterData)
   useEffect(() => {
     if (parameterData.phone && parameterData.phone.length > 0) {
       setPhoneData({ phone: parameterData.phone });
@@ -152,7 +149,6 @@ const Phone = ({
   ]
 
   const renderRow = (item, index) => {
-    // Buscar la bandera del país basándose en el código o nombre del país
     const countryInfo = countryFlags.find(flag =>
       flag.value === item.code || flag.country === item.country
     );
@@ -173,7 +169,6 @@ const Phone = ({
       </tr>
     );
   };
-  console.log('phoneData', phoneData)
 
   return (
     <>
@@ -199,7 +194,6 @@ const Phone = ({
               onChange={handleNumberChange}
             />
             <Button
-              // type='white'
               headerStyle={{ borderRadius: "999px" }}
               action={handleAddPhone}
             >
@@ -207,14 +201,7 @@ const Phone = ({
             </Button>
           </div>
 
-          {/*       
-       <Button 
-     type='white' 
-     headerStyle={{borderRadius:"999px"}}
-     action={handleAddPhone}
-   >
-     {t('aceptar')}
-   </Button> */}
+      
           <DynamicTable
             columns={tableHeaders}
             data={phoneData.phone || []}
@@ -228,7 +215,6 @@ const Phone = ({
         {parameterData.mode !== "basic" && (
           <div>
             <p className={styles.textContent}>{t("countryAvailable")}</p>
-            {/* Renderizar los países seleccionados */}
             {getSelectedCountriesArray().length > 0 && (
               <div className={styles.selectedCountriesContainer}>
                 {getSelectedCountriesArray().map((country, idx) => (
@@ -245,7 +231,6 @@ const Phone = ({
                       }}
                       colorIcon={'#fff'}
                       action={() => {
-                        // Elimina el país del estado
                         const newCountries = getSelectedCountriesArray().filter((c, i) => i !== idx);
                         handleChange({
                           target: {

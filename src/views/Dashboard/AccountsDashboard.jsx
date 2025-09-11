@@ -1,44 +1,38 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./Dashboard.module.css";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
 import * as XLSX from "xlsx";
-import profilePlus from "./assets/profilePlus.svg";
-import circuit from "./assets/circuit.svg";
-import openEmail from "./assets/openEmail.svg";
-import profiles from "./assets/profiles.svg";
-import analyticsIcon from "./assets/analyticsIcon.svg";
-import greenArrow from "./assets/greenArrow.svg";
-import redArrow from "./assets/redArrow.svg";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "./Dashboard.module.css";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
+import { ReactComponent as IconAnalytics } from "./assets/analyticsIcon.svg";
 import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-// import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
+import { ReactComponent as IconPerformance } from "./assets/icon-performance.svg";
+import { ReactComponent as IconProcess } from "./assets/icon-process.svg";
+import { ReactComponent as IconProfilePlus } from "./assets/profilePlus.svg";
+import { ReactComponent as IconProfiles } from "./assets/profiles.svg";
+import { ReactComponent as IconTask } from "./assets/icon-tasks.svg";
+import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
+import greenArrow from "./assets/greenArrow.svg";
+import IconAmericanexpress from "./assets/americanExpressPayment.png";
+import IconCoinbase from "./assets/coinbasePayment.png";
+import IconCreditCard from "./assets/creditCardIcon.png";
+import IconGpay from "./assets/gPayment.png";
+import IconMastercard from "./assets/mastercardPayment.png";
+import IconMetamask from "./assets/metamaskPayment.png";
+import IconPaypal from "./assets/paypalPayment.png";
+import IconVisa from "./assets/visaPayment.png";
 import KIcon from "./assets/KIcon.svg";
+import redArrow from "./assets/redArrow.svg";
 import Button from "./components/Button/Button";
-
 import { createSetupIntent } from "../../actions/stripe";
 import { getStatsPolling } from "../../actions/automate";
-
-import IconProcess from "./assets/icon-process.svg";
-import IconTask from "./assets/icon-tasks.svg";
-import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
-import IconPerformance from "./assets/icon-performance.svg";
-
-import visa from "./assets/visaPayment.png";
-import mastercard from "./assets/mastercardPayment.png";
-import americanexpress from "./assets/americanExpressPayment.png";
-import paypal from "./assets/paypalPayment.png";
-import gpay from "./assets/gPayment.png";
-import metamask from "./assets/metamaskPayment.png";
-import coinbase from "./assets/coinbasePayment.png";
-import creditCard from "./assets/creditCardIcon.png";
 import {
+
   deleteAccount,
   getAllAccounts,
   getBackup,
   getImageAccunt,
-  updateAccount,
+  // updateAccount,
   updateAcount,
   uploadBackup,
   processBackupImport,
@@ -208,22 +202,22 @@ const AccountsDashboard = () => {
 
   const [stats, setStats] = useState([
     {
-      icon: IconProcess,
+      icon: <IconProcess />,
       title: `# Procesos`,
       value: 0,
     },
     {
-      icon: IconTask,
+      icon: <IconTask />,
       title: `# Tareas`,
       value: 0,
     },
     {
-      icon: IconPerformance,
+      icon: <IconPerformance />,
       title: `# Rendimiento`,
       value: 0,
     },
     {
-      icon: profiles,
+      icon: <IconProfiles />,
       title: `# ${t("clients")}`,
       value: 0,
       change: "16%",
@@ -231,28 +225,28 @@ const AccountsDashboard = () => {
       toUserPermission: true,
     },
     {
-      icon: profilePlus,
+      icon: <IconProfilePlus />,
       title: `# ${t("plusClients")}`,
       value: 0,
       change: "16%",
       isPositive: false,
     },
     {
-      icon: profilePlus,
+      icon: <IconProfilePlus />,
       title: `# ${t("proClients")}`,
       value: 0,
       change: "16%",
       isPositive: false,
     },
     {
-      icon: profilePlus,
+      icon: <IconProfilePlus />,
       title: `# ${t("enterpriseClients")}`,
       value: 0,
       change: "16%",
       isPositive: false,
     },
     {
-      icon: analyticsIcon,
+      icon: <IconAnalytics />,
       title: t("eurGenerated"),
       change: "16%",
       isPositive: true,
@@ -424,19 +418,23 @@ const AccountsDashboard = () => {
 
   const paymentMethodIcons = {
     visa: <div className={styles.paymentMethodIconsContainer}>
-      <img src={visa} alt="Visa" />
+      <img src={IconVisa} alt="Visa" />
     </div>,
     creditCard: <div className={styles.paymentMethodIconsContainer}>
-      <img src={mastercard} alt="Mastercard" />
+      <img src={IconMastercard} alt="Mastercard" />
     </div>,
     card: <div className={styles.paymentMethodIconsContainer}>
-      <img src={mastercard} alt="Mastercard" />
+      <img src={IconMastercard} alt="Mastercard" />
     </div>,
-    paypal: <div className={styles.paymentMethodIconsContainer}><img src={paypal} alt="Paypal" /></div>,
-    gPay: <div className={styles.paymentMethodIconsContainer}><img src={gpay} alt="GPay" /></div>,
+    paypal: <div className={styles.paymentMethodIconsContainer}>
+      <img src={IconPaypal} alt="Paypal" />
+    </div>,
+    gPay: <div className={styles.paymentMethodIconsContainer}>
+      <img src={IconGpay} alt="GPay" />
+    </div>,
     crypto: <div className={styles.paymentMethodIconsContainer}>
-      <img src={metamask} alt="Metamask" />
-      <img src={coinbase} alt="Coinbase" />
+      <img src={IconMetamask} alt="Metamask" />
+      <img src={IconCoinbase} alt="Coinbase" />
     </div>,
   };
 
@@ -525,16 +523,15 @@ const AccountsDashboard = () => {
           </div>
         </div>
       </td>
-   
+
 
       <td className={styles.referralCodeCell}>
         {row?.referralCode && (
-          <Button type="border" action={() => setSearchTerm(row?.referralCode)}>{row?.referralCode || ""} <IconUpload/></Button>
+          <Button type="border" action={() => setSearchTerm(row?.referralCode)}>{row?.referralCode || ""} <IconUpload /></Button>
         )}
       </td>
       <td className={styles.paymentMethodCell}>
         {(() => {
-          // Verificar que payMethod sea un array antes de usar métodos de array
           if (!Array.isArray(row?.payMethod) || row.payMethod.length === 0) {
             return null;
           }
@@ -779,7 +776,7 @@ const AccountsDashboard = () => {
                 }
                 className={styles.iconWrapper}
               >
-                <img src={stat.icon} alt={stat.title} />
+                {stat.icon}
               </div>
               {stat.multiple ? (
                 stat.multiple.map((item, index) => (

@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./ChatTags.module.css";
 import Scroller from "./Scroller";
-import { useTranslation } from "react-i18next";
+
 const ChatTags = ({
   handleChat
 }) => {

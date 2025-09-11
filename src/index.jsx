@@ -1,75 +1,55 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
-import { Provider } from "react-redux";
+import { createRoot } from "react-dom/client";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-
-import { createRoot } from "react-dom/client";
-
 import { I18nextProvider } from "react-i18next";
-import i18n from "./i18.js";
-
-import "./index.css";
+import { Provider } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import tinycolor from 'tinycolor2';
-
-import { loginToManager } from "./actions/user";
+import "./index.css";
+import { setIsAppleOS } from "./slices/userSlices.js";
+import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
+import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
+import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
+import Automate from "./views/Dashboard/components/Automate/Automate.jsx";
+import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
+import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
+import ContactForm from "./views/Dashboard/components/ContactForm/ContactForm.jsx";
+import Contacts from "./views/Dashboard/screens/Contacts/Contacts.jsx";
+import Dashboard from "./views/Dashboard/Dashboard.jsx";
+import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
+import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
+import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
+import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
+import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
+import i18n from "./i18.js";
+import Instructions from "./views/Dashboard/screens/Instructions/Instructions.jsx";
+import InvoicePanel from "./views/Dashboard/screens/InvoicePanel/InvoicePanel.jsx";
+import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
+import LandingPage from "./views/Dashboard/screens/Landing/Landing.jsx";
+import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
+import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
+import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
+import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
+import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
+import NewsViewer from "./views/Dashboard/screens/News/NewsViewer.jsx";
+import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
+import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
+import Pricing from "./views/Dashboard/screens/Pricing/Pricing.jsx";
+import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
+import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
+import Terms from "./views/Dashboard/screens/Terms/TermsAndConditions.jsx";
+import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
+import UpdatePage from "./views/Dashboard/screens/UpdatePage/UpdatePage.jsx";
+import UsersDashboard from "./views/Dashboard/UsersDashboard.jsx";
 import { getAllNotificationsNotViewed } from "./actions/notifications";
 import { getAllUserAutomations } from "./actions/automate";
 import { getUserFiles } from "./actions/scaleway";
-
+import { loginToManager } from "./actions/user";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
-
 import store from "./utils/store";
-
-import LandingPage from "./views/Dashboard/screens/Landing/Landing.jsx";
-import Pricing from "./views/Dashboard/screens/Pricing/Pricing.jsx";
-import Terms from "./views/Dashboard/screens/Terms/TermsAndConditions.jsx";
-import ContactForm from "./views/Dashboard/components/ContactForm/ContactForm.jsx";
-import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
-import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
-import Instructions from "./views/Dashboard/screens/Instructions/Instructions.jsx";
-
-import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
-import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
-import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
-import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
-import Dashboard from "./views/Dashboard/Dashboard.jsx";
-import InvoicePanel from "./views/Dashboard/screens/InvoicePanel/InvoicePanel.jsx";
-import Contacts from "./views/Dashboard/screens/Contacts/Contacts.jsx";
-import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
-import UsersDashboard from "./views/Dashboard/UsersDashboard.jsx";
-import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
-import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
-import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
-import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
-import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
-
-import Automate from "./views/Dashboard/components/Automate/Automate.jsx";
-
-import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
-import UpgradePage from "./views/Dashboard/screens/UpgradePage/UpgradePage.jsx";
-import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
-import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
-import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
-import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
-
-import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
-
-import NewsViewer from "./views/Dashboard/screens/News/NewsViewer.jsx";
-
-import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
-
-import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
-
-
-
-import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
-import { setIsAppleOS } from "./slices/userSlices.js";
-
 
 const Layout = () => {
 
@@ -107,11 +87,7 @@ const Layout = () => {
         '--10b981-background': base.toHexString(),
         '--_0b745a-background': baseDarken, 
 
-        '--_10a37f-background-2': color2, 
-        '--_10a37f-background-4': color2_4, 
-        '--_10a37f-background-5': color2_5, 
-        '--_10a37f-background-6': color2_6, 
-        '--_10a37f-background-8': color2_8, 
+        '--009f7a-color': color3,
 
         '--_16c098-background': color2,
         '--e6fff9-background': color3,
@@ -129,23 +105,6 @@ const Layout = () => {
     let component = <Loading />;
 
 
-    // useEffect(() => {
-    //   const checkUser = async () => {
-    //     let user = await localStorage.getItem("user");
-    //     if (user) {
-    //       const userData = JSON.parse(user);
-
-    //       if (userData?.accessToken) {
-    //         dispatch(
-    //           loginToManager({
-    //             accessToken: userData?.accessToken,
-    //           })
-    //         );
-    //       }
-    //     }
-    //   };
-    //   checkUser();
-    // }, []);
 
 
     const getNotificationsFnPending = async () => {
@@ -237,8 +196,8 @@ const Layout = () => {
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
    
-          <Route path="/help" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
-          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage /></PanelTemplateWrapper>}></Route>
+          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
+          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
           <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
@@ -304,8 +263,8 @@ const Layout = () => {
                   <Route path="/go/:id" element={<LandingPage />} />
                   <Route path="/contact" element={<ContactForm />} />
                   <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/upgrade" element={<UpgradePage />} />
-                  <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
+                  <Route path="/update" element={<UpdatePage />} />
+                  <Route path="/update/:categoryId" element={<UpdatePage />} />
                   <Route path="/help/:categoryId" element={<HelpPage />} />
                   <Route path="/help" element={<HelpPage />} />
                   <Route path="/terms" element={<Terms />} />

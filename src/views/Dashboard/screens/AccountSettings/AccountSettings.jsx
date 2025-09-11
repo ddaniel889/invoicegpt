@@ -1,26 +1,29 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-import { useDispatch, useSelector } from "react-redux";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
-import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
-import lock from "../../assets/greenLock.svg";
-import SetupPayment from "./StripeComponents/SetupPayment";
-import { getNextPaymentDate } from "../../utils/constants";
-import { useTranslation } from "react-i18next";
-import Button from "../../components/Button/Button";
-import EditableInput from "../../components/AccountSettings/EditableInput/EditableInput";
-import PayMethod from "../../components/AccountSettings/PayMethod/PayMethod";
 
 const stripePromise = loadStripe(
   "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
 );
+
+import lock from "../../assets/greenLock.svg";
+import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
+import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as IconGmail } from "../../assets/gmailwithoutbg.svg";
+
+import SetupPayment from "./StripeComponents/SetupPayment";
+import Button from "../../components/Button/Button";
+import EditableInput from "../../components/AccountSettings/EditableInput/EditableInput";
+import PayMethod from "../../components/AccountSettings/PayMethod/PayMethod";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
+
+import { getNextPaymentDate } from "../../utils/constants";
+import { getAllInvoices, getAllInvoicesById } from "../../../../actions/user";
 import { updateAccount, deleteAccount } from "@src/actions/user";
 import { getAllUserAutomations } from "@src/actions/automate";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import { getAllInvoices, getAllInvoicesById } from "../../../../actions/user";
 
 const AccountSettings = ({
   showAccountSettings,
@@ -32,11 +35,10 @@ const AccountSettings = ({
   const [showStripeModal, setShowStripeModal] = useState(false);
   const [paymentId, setPaymentId] = useState(null);
   const [invoices,setInvoices] = useState([])
-  console.log('showAccountSettings',showAccountSettings)
+
   useEffect(() => {
     const fetchInvoices = async () => {
       const res = await dispatch(getAllInvoicesById({id:showAccountSettings._id}));
-      console.log('res',res)
       setInvoices(res?.payload?.invoices)
     };
   

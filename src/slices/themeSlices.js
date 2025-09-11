@@ -1,4 +1,3 @@
-
 import { createSlice } from '@reduxjs/toolkit';
 
 export const defaultColor = "rgba(16, 163, 127, 1)"; 

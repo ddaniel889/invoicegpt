@@ -1,7 +1,10 @@
-import { ReactComponent as IconStar } from "./assets/star.svg";
-import { ReactComponent as IconArrowConnect } from "./assets/arrow_connect.svg";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import styles from "./IniAutomate.module.css";
 import { ReactComponent as GrayCheck } from "./assets/grayCheck.svg";
 import { ReactComponent as IconArrow } from "./assets/arrow.svg";
+import { ReactComponent as IconArrowConnect } from "./assets/arrow_connect.svg";
 import { ReactComponent as IconDrive } from "./assets/icon_drive.svg";
 import { ReactComponent as IconDropbox } from "./assets/icon_dropbox.svg";
 import { ReactComponent as IconGmail } from "./assets/icon_gmail.svg";
@@ -9,14 +12,11 @@ import { ReactComponent as IconLock } from "./assets/icon_lock.svg";
 import { ReactComponent as IconOneDrive } from "./assets/icon_onedrive.svg";
 import { ReactComponent as IconOutlook } from "./assets/icon_outlook.svg";
 import { ReactComponent as IconSharePoint } from "./assets/icon_sharepoint.svg";
+import { ReactComponent as IconStar } from "./assets/star.svg";
 import { ReactComponent as IconWhatsApp } from "../../../assets/whatsapp-icon-green.svg";
-
-import styles from "./IniAutomate.module.css";
 import Button from "../../Button/Button";
-import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import {
+
   driveIsAuthenticated,
   getAuth,
   getUserDevices,

@@ -1,11 +1,12 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./MoveToFolder.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
 import InputComponent from "../InputComponent/InputComponent";
 import SearchSVG from "../Automate/svgs/SearchSVG";
 import SelectLocation from "../SelectLocation/SelectLocation";
-import { useTranslation } from "react-i18next";
+
 const MoveToFolder = ({
   showMovetoFolder,
   setShowMovetoFolder,

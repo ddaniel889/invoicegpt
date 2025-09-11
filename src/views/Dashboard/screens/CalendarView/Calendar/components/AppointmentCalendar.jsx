@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarContext } from '../../CalendarContext'
-import styles from './AppointmentCalendar.module.css'
-import { daysOfWeek } from '../utils'
 import { useSelector } from 'react-redux'
+import styles from './AppointmentCalendar.module.css'
+import { CalendarContext } from '../../CalendarContext'
+import { daysOfWeek } from '../utils'
 
 const AppointmentCalendar = ({ year, month }) => {
 	const {

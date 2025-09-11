@@ -1,53 +1,58 @@
 .statsContainer {
-    width: 90%;
+    width: 96%;
     display: flex;
     gap: 10px;
-    margin-bottom: 12px;
+    border: 1px solid var(--_16c09821-background);
+    border-radius: 8px;
+    padding: 6px 8px;
+    background: var(--_16c09821-background);
+
 
     .statsItem {
         display: flex;
-        flex-direction: column;
         gap: 10px;
-        border: 1px solid #E0E0E0;
-        border-radius: 8px;
-        padding: 6px 8px;
         width: 100%;
-        /* background: var(--f5-background); */
         position: relative;
 
-        .statsItemTitle {
-            display: flex;
-            flex-direction: row;
-            gap: 10px;
 
-            p {
-                font-weight: 600;
-                color: var(--aaa-color);
-                margin: 0px;
-                font-size: 12px;
-                text-transform: uppercase;
+        .statsItemIcon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background-color: var(--16C097-fill);
+            border-radius: 6px;
+
+            svg {
+                width: 22px;
+                height: 22px;
+                color: var(--16C097-fill);
             }
         }
 
-        svg {
-            position: absolute;
-            top: 6px;
-            right: 5px;
-            width: 38px;
-            height: 38px;
-        }
-
-        .statsItemValue {
+        .statsItemTitle {
             display: flex;
-            flex-direction: row;
-            gap: 10px;
+            flex-direction: column;
+            gap: 2px;
+            align-items: flex-start;
 
             p {
-                font-size: 34px;
                 font-weight: 600;
                 color: var(--1e293b-color);
                 margin: 0px;
-                line-height: 25px;
+                font-size: 10px;
+            }
+
+            label {
+                font-size: 10px;
+                font-weight: 600;
+                color: var(--16C097-fill);
+                background-color: var(--_16c0982e-background);
+                margin: 0px;
+                line-height: 16px;
+                padding: 2px 6px;
+                border-radius: 4px;
             }
         }
     }

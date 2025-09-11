@@ -1,30 +1,31 @@
-import React, { useState, useEffect } from "react";
-import styles from "./Pricing.module.css";
-import Navbar from "../../components/Navbar/Navbar";
-import PricingPlanCard from "../../components/PricingPlanCard/PricingPlanCard";
-import { PricingCard } from "../../components/PricingCard/PricingCard";
-import star from "../../assets/star.svg";
-import diagonalArrow from "../../assets/diagonalArrow.svg";
-import topTrustpilotStar from "../../assets/topTrustpilotStar.svg";
-import bottomTrustpilotStar from "../../assets/bottomTrustpilotStar.svg";
-import googleLogo from "../../assets/googleLogo.svg";
-import googleStar from "../../assets/googleStar.svg";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import CookiePopup from "../../components/CookiePopup/CookiePopup";
-import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import { ReactComponent as Included } from "../../assets/includedIcon.svg";
-import { ReactComponent as NotIncluded } from "../../assets/notIncludedIcon.svg";
-import { ReactComponent as CheckCircleFeatures } from "../../assets/checkCircleFeatures.svg";
+import React, { useState, useEffect } from "react";
+import styles from "./Pricing.module.css";
 import { ReactComponent as ArrowDiagonal } from "../../assets/diagonalArrowWhite.svg";
+import { ReactComponent as CheckCircleFeatures } from "../../assets/checkCircleFeatures.svg";
 import { ReactComponent as HelpBlackCircleIcon } from "../../assets/HelpBlackCircleIcon.svg";
 import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
+import { ReactComponent as Included } from "../../assets/includedIcon.svg";
+import { ReactComponent as NotIncluded } from "../../assets/notIncludedIcon.svg";
+import bottomTrustpilotStar from "../../assets/bottomTrustpilotStar.svg";
+import diagonalArrow from "../../assets/diagonalArrow.svg";
+import googleLogo from "../../assets/googleLogo.svg";
+import googleStar from "../../assets/googleStar.svg";
+import star from "../../assets/star.svg";
+import topTrustpilotStar from "../../assets/topTrustpilotStar.svg";
+import { PricingCard } from "../../components/PricingCard/PricingCard";
 import BillingSlider from "../../components/BillingSlider/BillingSlider";
-import FooterLanding from "../../components/FooterLanding/FooterLanding";
-import PlanSelector from "./PlanSelector/PlanSelector";
 import Button from "../../components/Button/Button";
+import CookiePopup from "../../components/CookiePopup/CookiePopup";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import FAQ from "../../components/Faqs/Faqs";
+import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import Navbar from "../../components/Navbar/Navbar";
+import PlanSelector from "./PlanSelector/PlanSelector";
+import PricingPlanCard from "../../components/PricingPlanCard/PricingPlanCard";
+import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
+
 const Pricing = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(["pricingCard", "Landing"]);
@@ -833,43 +834,51 @@ const Pricing = () => {
       title: t("storage"),
       price: `1,00€/${t("month")}`,
       quantity: t("1GbExtra"),
+      text: `Espacio en la nube donde se guardan tus archivos y datos recopilados`
     },
     {
       title: t("users"),
       price: `5,00€/${t("month")}`,
       quantity: t("extraAccess"),
+      text: `Invita a tu equipo para poder acceder a los datos de tu espacio de trabajo`
     },
     {
       title: t("workspace"),
       price: `10,00€/${t("month")}`,
       quantity: t("extraEnvironment"),
+      text: `Tu proyecto, tu empresa. Lugar donde se gestionan los datos y sus conexiones con terceros`
     },
     {
       title: t("extraction"),
       price: t("from020"),
       quantity: t("perPage"),
       textButton: t("seeMore"),
+      text: ` Reconoce cualquier variable y extrae los datos de interés de tu documentación`
     },
     {
       title: t("automation"),
       price: `2,00€/${t("month")}`,
       quantity: t("anyIntegration"),
       textButton: t("seeMore"),
+      text: `Conjunto de procesos automáticos conectados a diferentes integraciones`
     },
     {
       title: t("dynamicTable"),
       price: `1,00€/${t("month")}`,
       quantity: t("perExtraTable"),
+      text: `Datos estructurados en variables para poder interactuar, relacionar y consultar en cualquier momento`
     },
     {
       title: t("configuration"),
       price: t("tailorMade"),
       quantity: t("byInstitutionCompany"),
+      text: `Consultoría y desarrollo de soluciones a medida para adaptar la herramienta a tus necesidades`
     },
     {
       title: t("training"),
       price: t("tailorMade"),
       quantity: t("byInstitutionCompany"),
+      text: `Sesiones personalizadas para aprender a utilizar la herramienta paso a paso de una forma fácil`
     },
   ];
   const renderRow = (row, index, onSelect) => (
@@ -973,14 +982,14 @@ const Pricing = () => {
   React.useEffect(() => {
     const translationId = localStorage.getItem("translationId");
     document.title = `${translationId
-        ?.replace(
-          translationId?.slice(
-            translationId?.length - 3,
-            translationId?.length
-          ),
-          "GPT"
-        )
-        ?.toUpperCase() || t("facturaGPT")
+      ?.replace(
+        translationId?.slice(
+          translationId?.length - 3,
+          translationId?.length
+        ),
+        "GPT"
+      )
+      ?.toUpperCase() || t("facturaGPT")
       } - ${t("Landing:pricing")}`;
   }, []);
 
@@ -1028,8 +1037,12 @@ const Pricing = () => {
                     <p>
                       {card.textButton || t("hire")} <ArrowDiagonal />
                     </p>
-
-                    <HelpBlackCircleIcon />
+                    <div className={styles.helpButton}>
+                      <HelpBlackCircleIcon />
+                      <div>
+                        {card.text}
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}

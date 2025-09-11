@@ -1,31 +1,21 @@
-import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./AutomatesComponentOut.module.css";
+import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
+import VariableModal from "../../../VariableModal/VariableModal";
+import { usePermissions } from "../../../../../../utils/usePermissions";
 
 import {
   createAutomation,
   getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
-import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
 
 import { updateChatsAgents } from "../../../../../../actions/agents";
-
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
-import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
-import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
-import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
-import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
-
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import styles from "./AutomatesComponentOut.module.css";
-import { useTranslation } from "react-i18next";
-import VariableModal from "../../../VariableModal/VariableModal";
-import { usePermissions } from "../../../../../../utils/usePermissions";
 
 const AutomatesComponentOut = ({
   type,
@@ -62,225 +52,225 @@ const AutomatesComponentOut = ({
   const { canCreateWorkflows } = usePermissions();
 
 
-  const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
-    useState({
-      type: "esPúblico Gestiona",
-      folderLocation: "/Inicio/",
-      selectedPublicoGestionaConnection: "",
-      publicoGestionaConnectionData: [],
-      notificateAfterExport: false,
-      notificateGmail: false,
-      notificateWhatsApp: false,
-      gmailTo: "",
-      gmailSubject: "",
-      gmailBody: "",
-      whatsAppToNotificate: "",
-      whatsAppMessage: "",
-      notificateAfterError: false,
-      notificateErrorGmail: false,
-      notificateErrorWhatsApp: false,
-      errorGmailTo: "",
-      errorGmailSubject: "",
-      errorGmailBody: "",
-      errorWhatsAppToNotificate: "",
-      errorWhatsAppMessage: "",
-      inputType: true,
-    });
+  // const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
+  //   useState({
+  //     type: "esPúblico Gestiona",
+  //     folderLocation: "/Inicio/",
+  //     selectedPublicoGestionaConnection: "",
+  //     publicoGestionaConnectionData: [],
+  //     notificateAfterExport: false,
+  //     notificateGmail: false,
+  //     notificateWhatsApp: false,
+  //     gmailTo: "",
+  //     gmailSubject: "",
+  //     gmailBody: "",
+  //     whatsAppToNotificate: "",
+  //     whatsAppMessage: "",
+  //     notificateAfterError: false,
+  //     notificateErrorGmail: false,
+  //     notificateErrorWhatsApp: false,
+  //     errorGmailTo: "",
+  //     errorGmailSubject: "",
+  //     errorGmailBody: "",
+  //     errorWhatsAppToNotificate: "",
+  //     errorWhatsAppMessage: "",
+  //     inputType: true,
+  //   });
 
-  const [googleSheetsConfiguration, setGoogleSheetsConfiguration] = useState({
-    type: "Google Sheets",
-    selectedGoogleSheetsConnection: "",
-    googleSheetsConnectionData: [],
-    sheetId: "",
-    sheetTitle: "",
-    generalConfiguration: {},
-    notificateAfterCreatingRow: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    inputType: false,
-  });
+  // const [googleSheetsConfiguration, setGoogleSheetsConfiguration] = useState({
+  //   type: "Google Sheets",
+  //   selectedGoogleSheetsConnection: "",
+  //   googleSheetsConnectionData: [],
+  //   sheetId: "",
+  //   sheetTitle: "",
+  //   generalConfiguration: {},
+  //   notificateAfterCreatingRow: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   inputType: false,
+  // });
 
-  const [XMLConfiguration, setXMLConfiguration] = useState({
-    type: "XML",
-    fileName: "",
-    filesSource: "/Inicio/",
-    folderLocation: "/Inicio/",
-    formatType: "",
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    notificateAfterError: false,
-    notificateErrorGmail: false,
-    notificateErrorWhatsApp: false,
-    errorGmailTo: "",
-    errorGmailSubject: "",
-    errorGmailBody: "",
-    errorWhatsAppToNotificate: "",
-    errorWhatsAppMessage: "",
-    inputType: false,
-  });
+  // const [XMLConfiguration, setXMLConfiguration] = useState({
+  //   type: "XML",
+  //   fileName: "",
+  //   filesSource: "/Inicio/",
+  //   folderLocation: "/Inicio/",
+  //   formatType: "",
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   notificateAfterError: false,
+  //   notificateErrorGmail: false,
+  //   notificateErrorWhatsApp: false,
+  //   errorGmailTo: "",
+  //   errorGmailSubject: "",
+  //   errorGmailBody: "",
+  //   errorWhatsAppToNotificate: "",
+  //   errorWhatsAppMessage: "",
+  //   inputType: false,
+  // });
 
-  const [odooConfiguration, setOdooConfiguration] = useState({
-    type: "Odoo",
-    selectedOdooConnection: "",
-    odooConnectionData: [],
-    filesSource: "/Inicio/",
-    folderLocation: "/Inicio/",
-    formatType: "",
-    changeFileName: false,
-    fileName: "",
-    addTag: false,
-    tags: [],
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    notificateAfterError: false,
-    notificateErrorGmail: false,
-    notificateErrorWhatsApp: false,
-    errorGmailTo: "",
-    errorGmailSubject: "",
-    errorGmailBody: "",
-    errorWhatsAppToNotificate: "",
-    errorWhatsAppMessage: "",
-    inputType: false,
-  });
+  // const [odooConfiguration, setOdooConfiguration] = useState({
+  //   type: "Odoo",
+  //   selectedOdooConnection: "",
+  //   odooConnectionData: [],
+  //   filesSource: "/Inicio/",
+  //   folderLocation: "/Inicio/",
+  //   formatType: "",
+  //   changeFileName: false,
+  //   fileName: "",
+  //   addTag: false,
+  //   tags: [],
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   notificateAfterError: false,
+  //   notificateErrorGmail: false,
+  //   notificateErrorWhatsApp: false,
+  //   errorGmailTo: "",
+  //   errorGmailSubject: "",
+  //   errorGmailBody: "",
+  //   errorWhatsAppToNotificate: "",
+  //   errorWhatsAppMessage: "",
+  //   inputType: false,
+  // });
 
-  const [woltersConfiguration, setWoltersConfiguration] = useState({
-    type: "Wolters",
-    selectedWoltersConnection: "",
-    woltersConnectionData: [],
-    filesSource: "",
-    folderLocation: "/Inicio/",
-    formatType: "",
-    changeFileName: false,
-    fileName: "",
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    notificateAfterError: false,
-    notificateErrorGmail: false,
-    notificateErrorWhatsApp: false,
-    errorGmailTo: "",
-    errorGmailSubject: "",
-    errorGmailBody: "",
-    errorWhatsAppToNotificate: "",
-    errorWhatsAppMessage: "",
-    inputType: false,
-  });
+  // const [woltersConfiguration, setWoltersConfiguration] = useState({
+  //   type: "Wolters",
+  //   selectedWoltersConnection: "",
+  //   woltersConnectionData: [],
+  //   filesSource: "",
+  //   folderLocation: "/Inicio/",
+  //   formatType: "",
+  //   changeFileName: false,
+  //   fileName: "",
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   notificateAfterError: false,
+  //   notificateErrorGmail: false,
+  //   notificateErrorWhatsApp: false,
+  //   errorGmailTo: "",
+  //   errorGmailSubject: "",
+  //   errorGmailBody: "",
+  //   errorWhatsAppToNotificate: "",
+  //   errorWhatsAppMessage: "",
+  //   inputType: false,
+  // });
 
-  const [agenciaConfiguration, setAgenciaConfiguration] = useState({
-    type: "Agencia",
-    selectedAgenciaConnection: "",
-    agenciaConnectionData: [],
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    notificateAfterError: false,
-    notificateErrorGmail: false,
-    notificateErrorWhatsApp: false,
-    errorGmailTo: "",
-    errorGmailSubject: "",
-    errorGmailBody: "",
-    errorWhatsAppToNotificate: "",
-    errorWhatsAppMessage: "",
-    inputType: false,
-  });
+  // const [agenciaConfiguration, setAgenciaConfiguration] = useState({
+  //   type: "Agencia",
+  //   selectedAgenciaConnection: "",
+  //   agenciaConnectionData: [],
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   notificateAfterError: false,
+  //   notificateErrorGmail: false,
+  //   notificateErrorWhatsApp: false,
+  //   errorGmailTo: "",
+  //   errorGmailSubject: "",
+  //   errorGmailBody: "",
+  //   errorWhatsAppToNotificate: "",
+  //   errorWhatsAppMessage: "",
+  //   inputType: false,
+  // });
 
-  const [
-    whatsAppNotificationsConfiguration,
-    setWhatsAppNotificationsConfiguration,
-  ] = useState({
-    type: "whatsApp notifications",
-    selectedWhatsAppConnection: "",
-    whatsAppConnectionData: [],
-    phoneNumbers: [],
-    notificationsFromFolder: "/Inicio/",
-    newFileNotification: true,
-    tagUpdateNotification: true,
-    notificateDaysBeforeDueDate: true,
-    inputType: false,
-  });
+  // const [
+  //   whatsAppNotificationsConfiguration,
+  //   setWhatsAppNotificationsConfiguration,
+  // ] = useState({
+  //   type: "whatsApp notifications",
+  //   selectedWhatsAppConnection: "",
+  //   whatsAppConnectionData: [],
+  //   phoneNumbers: [],
+  //   notificationsFromFolder: "/Inicio/",
+  //   newFileNotification: true,
+  //   tagUpdateNotification: true,
+  //   notificateDaysBeforeDueDate: true,
+  //   inputType: false,
+  // });
 
-  const [holdedConfiguration, setHoldedConfiguration] = useState({
-    type: "Holded",
-    selectedHoldedConnection: "",
-    holdedConnectionData: [],
-    filesSource: "",
-    folderLocation: "/Inicio/",
-    formatType: "",
-    changeFileName: false,
-    fileName: "",
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    notificateAfterError: false,
-    notificateErrorGmail: false,
-    notificateErrorWhatsApp: false,
-    errorGmailTo: "",
-    errorGmailSubject: "",
-    errorGmailBody: "",
-    errorWhatsAppToNotificate: "",
-    errorWhatsAppMessage: "",
-    inputType: false,
-  });
+  // const [holdedConfiguration, setHoldedConfiguration] = useState({
+  //   type: "Holded",
+  //   selectedHoldedConnection: "",
+  //   holdedConnectionData: [],
+  //   filesSource: "",
+  //   folderLocation: "/Inicio/",
+  //   formatType: "",
+  //   changeFileName: false,
+  //   fileName: "",
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   notificateAfterError: false,
+  //   notificateErrorGmail: false,
+  //   notificateErrorWhatsApp: false,
+  //   errorGmailTo: "",
+  //   errorGmailSubject: "",
+  //   errorGmailBody: "",
+  //   errorWhatsAppToNotificate: "",
+  //   errorWhatsAppMessage: "",
+  //   inputType: false,
+  // });
 
-  const [ftpConfiguration, setFtpConfiguration] = useState({
-    type: "FTP",
-    filesSource: "/FTP",
-    selectedFTPConnection: "",
-    ftpConnectionData: [],
-    filesKeyWords: [],
-    filesKeyWordsExactMatch: true,
-    selectedFileTypes: [],
-    allowAllFileTypes: true,
-    changeFileName: false,
-    fileName: "",
-    inputType: false,
-  });
+  // const [ftpConfiguration, setFtpConfiguration] = useState({
+  //   type: "FTP",
+  //   filesSource: "/FTP",
+  //   selectedFTPConnection: "",
+  //   ftpConnectionData: [],
+  //   filesKeyWords: [],
+  //   filesKeyWordsExactMatch: true,
+  //   selectedFileTypes: [],
+  //   allowAllFileTypes: true,
+  //   changeFileName: false,
+  //   fileName: "",
+  //   inputType: false,
+  // });
 
-  const [telematelConfiguration, setTelematelConfiguration] = useState({
-    type: "Telematel",
-    filesSource: "/Telematel",
-    selectedTelematelConnection: "",
-    telematelConnectionData: [],
-    filesKeyWords: [],
-    filesKeyWordsExactMatch: true,
-    selectedFileTypes: [],
-    allowAllFileTypes: true,
-    changeFileName: false,
-    fileName: "",
-    inputType: false,
-  });
+  // const [telematelConfiguration, setTelematelConfiguration] = useState({
+  //   type: "Telematel",
+  //   filesSource: "/Telematel",
+  //   selectedTelematelConnection: "",
+  //   telematelConnectionData: [],
+  //   filesKeyWords: [],
+  //   filesKeyWordsExactMatch: true,
+  //   selectedFileTypes: [],
+  //   allowAllFileTypes: true,
+  //   changeFileName: false,
+  //   fileName: "",
+  //   inputType: false,
+  // });
 
   const generateQR = async (e) => {
     e.preventDefault();

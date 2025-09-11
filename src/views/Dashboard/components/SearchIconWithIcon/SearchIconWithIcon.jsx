@@ -1,12 +1,12 @@
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from "uuid";
 import React, { forwardRef, memo, useEffect} from "react";
 import styles from "./SearchIconWithIcon.module.css";
-import searchMagnify from "../../assets/searchMagnify.svg";
 import {ReactComponent as SearchRed} from "../../assets/searchRed.svg";
 import newChatIcon from "../../assets/newChatIcon.svg"
 import newChatWithAgent from "../../assets/newChatWithAgent.svg"
-import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
+import searchMagnify from "../../assets/searchMagnify.svg";
 
 const SearchIconWithIcon = memo(
   forwardRef(
@@ -27,7 +27,9 @@ const SearchIconWithIcon = memo(
         count,
         customShadowContainer,
         readOnly = false,
-        slash = false
+        slash = false,
+        customSearchInputWrapper,
+        customInputStyle
       },
       ref
     ) => {
@@ -87,8 +89,11 @@ useEffect(() => {
       }
 
       return (
-        <div className={styles.searchContainer} style={{ ...stylesComponent }}>
-          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper}`}>
+        <div className={`${styles.searchContainer} 
+        ${father === "clientNewBill" && styles.clientSearchContainer} 
+        ${father === "InvoiceNewBill" && styles.invoiceNewBillSearchContainer}
+        ` } style={{ ...stylesComponent }}>
+          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper}`} style={customSearchInputWrapper}>
             <div className={styles.searchIcon}>
              {slash ? <SearchRed style={{width: "16px", height: "16px"}}/> : <img src={searchMagnify} alt="searchMagnify" />}
             </div>
@@ -99,6 +104,7 @@ useEffect(() => {
               readOnly={readOnly}
               placeholder={placeholder || t('placeholder')}
               className={`${styles.searchInput}`}
+              style={customInputStyle}
               value={searchTerm}
               onChange={(e) => {setSearchTerm(e.target.value)
                 if(father === "contacts" || father === "assets" || father === "notifications" || father === "docs") addFilterPath(e.target.value)

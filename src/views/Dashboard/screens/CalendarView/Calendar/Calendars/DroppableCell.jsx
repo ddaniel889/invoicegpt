@@ -1,15 +1,14 @@
-import React, { useRef, useState } from 'react'
-import { useDrop } from 'react-dnd'
-import styles from '../index.module.css'
-import EventOptionsPopUp from '../components/EventOptionsPopUp'
-import MonthPopUp from '../components/MonthPopUp'
-import EventCreationPopUp from '../components/EventCreationPopUp'
-import { setModal } from '@src/slices/calendarSlices'
-import { updateEvent } from '@src/actions/calendar'
-import DraggableEventItem from './DraggableEventItem'
-import { formatDate } from '../utils'
 import { MdOutlineTaskAlt } from 'react-icons/md'
+import { useDrop } from 'react-dnd'
+import React, { useRef, useState } from 'react'
+import styles from '../index.module.css'
+import DraggableEventItem from './DraggableEventItem'
+import EventCreationPopUp from '../components/EventCreationPopUp'
+import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import FixedContextMenu from '../components/FixedContextMenu.jsx'
+import MonthPopUp from '../components/MonthPopUp'
+import { updateEvent } from '@src/actions/calendar'
+import { formatDate } from '../utils'
 
 const DroppableCell = ({
 	date,
@@ -107,7 +106,6 @@ const DroppableCell = ({
 								start: '7:00 AM',
 								end: addMinutesToTime('7:00 AM', 30),
 							})
-							dispatch(setModal(<EventCreationPopUp fromMonth={true} />))
 						}}
 					/>
 				)}

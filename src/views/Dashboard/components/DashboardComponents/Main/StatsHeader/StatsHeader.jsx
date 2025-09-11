@@ -1,14 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import styles from './StatsHeader.module.css';
-
-import { ReactComponent as IconArrowUp } from '../assets/icon-arrow-up.svg';
 import { ReactComponent as IconArrowDown } from '../assets/icon-arrow-down.svg';
+import { ReactComponent as IconArrowUp } from '../assets/icon-arrow-up.svg';
 import { ReactComponent as IconInfo } from '../assets/icon-info.svg';
-
 import ModalContent from './ModalContent';
 
 const StatCard = ({ id, title, value, subtitle, color, border, container, end, miniFont, grey }) => {
     const [showModal, setShowModal] = useState(false);
+    const modalRef = useRef(null);
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (showModal && modalRef.current && !modalRef.current.contains(event.target)) {
+                setShowModal(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [showModal]);
 
     return (
         <>
@@ -27,7 +39,9 @@ const StatCard = ({ id, title, value, subtitle, color, border, container, end, m
                     {subtitle.text && <span className={styles.statSubtitleText}>{subtitle.text}</span>}
                 </div>}
             </div>
-            {showModal && (<ModalContent />)}
+            {showModal && (
+                    <ModalContent  ref={modalRef} />
+            )}
         </>
     );
 };

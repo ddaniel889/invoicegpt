@@ -1,34 +1,45 @@
-import React, { useState, useRef, useEffect } from "react";
-import Button from "../../../Button/Button";
-import styles from "./ConnectedApps.module.css";
-import { ReactComponent as OpenaiIcon } from "../../../../assets/openaiIcon.svg";
-import { AutomateDataComponent } from "../../../Automate/utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
-import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
-import { deleteAutomation, getAllUserAutomationsWithFilter } from "../../../../../../actions/automate";
-import { updateAccount, updateTokens, getTokens } from "../../../../../../actions/user";
 import { useTranslation } from "react-i18next";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import PaginationTables from "../../../PaginationTables/PaginationTables";
-import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
-import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
-import KIcon from "../../../../assets/KIcon.svg";
+import React, { useState, useRef, useEffect } from "react";
+import styles from "./ConnectedApps.module.css";
+import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
+import { ReactComponent as ClaudeAnthropic } from "../../../../assets/claudeAnthropic.svg";
+import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
+import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import { ReactComponent as LittleCopy } from "../../../../assets/littleCopy.svg";
 import { ReactComponent as LittleCopyCheck } from "../../../../assets/littleCopyCheck.svg";
+import { ReactComponent as OpenaiIcon } from "../../../../assets/openaiIcon.svg";
 import { ReactComponent as TokenDeepSeek } from "../../../../assets/tokenDeepSeek.svg";
 import { ReactComponent as TokenOpenAI } from "../../../../assets/tokenOpenAI.svg";
-import { ReactComponent as ClaudeAnthropic } from "../../../../assets/claudeAnthropic.svg";
-import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
-
-import TokenModal from "./tokenModal/tokenModal.jsx";
+import KIcon from "../../../../assets/KIcon.svg";
 import { usePermissions } from "../../../../../../utils/usePermissions.js";
+import Button from "../../../Button/Button";
+import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
+import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+import PaginationTables from "../../../PaginationTables/PaginationTables";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
+import TokenModal from "./tokenModal/tokenModal.jsx";
+import { AutomateDataComponent } from "../../../Automate/utils/automatesJson";
+import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
+
+import { 
+  deleteAutomation, 
+  getAllUserAutomationsWithFilter, 
+  uploadAuths, 
+  downloadAuths, 
+  // updateToken, 
+  // getTokens 
+} from "../../../../../../actions/automate";
+import { updateAccount } from "../../../../../../actions/user";
 
 const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   const [t] = useTranslation('accountSetting')
   const data = AutomateDataComponent()
-  const { userAutomations } = useSelector((state) => state.automate);
   const dispatch = useDispatch();
   const { canDeleteWorkflows } = usePermissions();
+
+  const { userAutomations, auths } = useSelector((state) => state.automate);
+  const { user } = useSelector((state) => state.user);
 
 
 
@@ -39,7 +50,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   const [limit, setLimit] = useState(20);
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(0);
-  const { user, tokens } = useSelector((state) => state.user);
   const [userId, setUserId] = useState()
   const [localAutomations, setLocalAutomations] = useState([])
 
@@ -175,9 +185,47 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   };
 
   const [typeSelected, setTypeSelected] = useState(1)
+  const fileInputRef = useRef(null)
 
   const selectType = (e) => {
     setTypeSelected(e.target.id)
+  }
+
+  const handleUploadClick = () => {
+    if (fileInputRef.current) fileInputRef.current.click();
+  }
+
+  const handleFileSelected = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await dispatch(uploadAuths({ file }));
+    // refresh current list
+    const local = await dispatch(
+      getAllUserAutomationsWithFilter({
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"],
+        statusFilter: selectedOption.Estado,
+        sortQuantity: selectedOption.Generado,
+        userId: userId
+      })
+    )
+    setLocalAutomations(local.payload.automations)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  const handleDownloadClick = async () => {
+    const blob = await dispatch(downloadAuths()).unwrap().catch(() => null)
+    if (!blob) return;
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'auths.js'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    window.URL.revokeObjectURL(url)
   }
 
   const tokenSelected = async (tokenText) => {
@@ -189,10 +237,10 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     }));
 
 
-    await dispatch(updateTokens({
+    await dispatch(updateAuth({
       data: {
-        ...tokens,
-        tokens: [...tokens?.tokens?.map(tok => {
+        ...auths,
+        auths: [...auths?.auths?.map(tok => {
           if (tok.token === tokenText) return { token: tok.token, active: true, type: tok.type }
           else return { token: tok.token, active: false, type: tok.type }
         }).sort((a, b) => {
@@ -247,19 +295,48 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           </SearchIconWithIcon>
 
         </div>
-        <div className={styles.buttonContainer}>
-          <button className={typeSelected == 1 && styles.buttonActive} id={1} onClick={(e) => selectType(e)} >{t('all')}</button>
-          <button className={typeSelected == 2 && styles.buttonActive} id={2} onClick={(e) => selectType(e)} >{t('apps')}</button>
-          <button className={typeSelected == 3 && styles.buttonActive} id={3} onClick={(e) => selectType(e)} >{t('tokens')}</button>
+        <div className={styles.buttonsContainer}>
+          <div className={styles.buttonContainer}>
+            <button
+              className={typeSelected == 1 && styles.buttonActive}
+              id={1}
+              onClick={(e) => selectType(e)}
+            >
+              {t('all')}
+            </button>
+            <button
+              className={typeSelected == 2 && styles.buttonActive}
+              id={2}
+              onClick={(e) => selectType(e)}
+            >
+              {t('apps')}
+            </button>
+            <button
+              className={typeSelected == 3 && styles.buttonActive}
+              id={3}
+              onClick={(e) => selectType(e)}
+            >
+              {t('tokens')}
+            </button>
+          </div>
+          <div className={styles.buttonActions}>
+            <input ref={fileInputRef} type="file" accept=".js,.json" style={{ display: 'none' }} onChange={handleFileSelected} />
+            <button onClick={handleUploadClick}>
+              <IconUpload />
+            </button>
+            <button onClick={handleDownloadClick}>
+              <IconDownload />
+            </button>
+          </div>
         </div>
       </div>
       {typeSelected != 2 &&
         <div>
           <div>
             <h4 style={{ margin: "5px 0px" }}>{t('tokens')} </h4>
-            {tokens?.tokens?.length > 0 ?
+            {auths?.auths?.length > 0 ?
 
-              tokens?.tokens.map(token => {
+              auths?.auths.map(token => {
                 return (
                   <div className={styles.automatesConnectedApps} >
                     <div className={styles.automateConnectedApps}>
@@ -362,9 +439,9 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                     color: "#666666",
                     border: "none"
                   }}
-                    action={() => {
-                        handleDelete(card)
-                    }}
+                  action={() => {
+                    handleDelete(card)
+                  }}
                 >
                   {t('diconnect')} <CheckCircleToken />
                 </Button>

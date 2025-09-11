@@ -1,5 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
 import { saveQRConfigToDb, fetchQRConfigurations } from '@src/actions/docs';
+import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   savedConfigs: [], 

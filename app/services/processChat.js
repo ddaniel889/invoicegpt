@@ -25,7 +25,8 @@ const sendTextData = async ({
       imageId,
       record,
       typeChat,
-      selectedWorkspace
+      selectedWorkspace,
+      selectedAutomate
     } = conf
 
     let prompt = ""
@@ -39,16 +40,21 @@ const sendTextData = async ({
 
     const timestamp = new Date().toISOString()
 
-    if (selectedWorkspace && chatId) {
+    console.log('1234', selectedWorkspace, chatId)
+    if ((selectedWorkspace && chatId) || (selectedWorkspace && selectedAutomate._id)) {
+      console.log('!!selectedWorkspace', selectedWorkspace)
+      console.log('!!chatId', chatId)
       const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
       let chat;
 
       try {
         chat = await dbChat.get(chatId);
+        console.log('!!chat', chat)
       } catch (err) {
         if (err.statusCode === 404) {
           chat = {
-            _id: chatId,
+            _id: selectedAutomate ? selectedAutomate._id : chatId,
+            // ...(selectedAutomate && { selectedAutomate: selectedAutomate }),
             agent: agentId || 'default',
             name: "Nuevo Chat",
             messages: [],
@@ -93,10 +99,10 @@ const sendTextData = async ({
         ...((type == "token") ? { isToken: true } : {}),
       };
 
-      console.log("message", message)
-
+      
       chat.messages.push(message)
-
+      
+      console.log("message", chat)
 
       chat.updatedAt = new Date().toISOString()
 
@@ -105,58 +111,66 @@ const sendTextData = async ({
     }
 
 
-    let textChunk = '';
+    console.log('!!type', type)
+    let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
-      // No hacer nada para estos tipos
-    }
-    else if (!text && data) {
-      textChunk = data;
-    } else if (typeof text === 'string') {
-      // Solo aplicar replace si text es un string
-      textChunk = text.replace(/\n/g, '<br/>');
-    } else if (typeof text === 'object' && text !== null) {
-      // Si es un objeto, lo dejamos como está
-      textChunk = text;
-    }
 
-    let n = 1
+    } else {
+      if (!text && data) {
+        textChunk = data
+      } else {
+        textChunk = text?.replace(/\n/g, '<br/>') || text;
+      }
 
-    if (
-      data
+      let n = 1
 
-    ) {
-      n = 2
-    }
+      console.log('🎤 data type', type)
+      if (
+        data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent'
+      ) {
+        n = 2
+      }
 
-
-    for (let i = 0; i < n; i++) {
-      res.write(
-        JSON.stringify({
-          type: 'info',
-          timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-          data: {
-            id: '1234',
-            type: type,
-            input: {
-              token: 0,
-              price: 0,
-            },
-            output: {
-              token: tokensOutput.length,
-              price: tokenOutputCost,
-            },
-            text: textChunk,
-            threadId: threadId,
-            docId: docId,
-            appId: appId,
-            scrapId: scrapId,
-            imageId: imageId,
-            timestamp: timestamp,
-            finishedAt: new Date().toISOString(),
+      const sendData = {
+        type: 'info',
+        timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+        data: {
+          id: '1234',
+          type: type,
+          ...(type == 'me' && {
+            user: {
+              id: '1234',
+              name: 'Juan Perez',
+            }
+          }),
+          input: {
+            token: 0,
+            price: 0,
           },
-        }) + '\n'
-      );
+          output: {
+            token: tokensOutput.length,
+            price: tokenOutputCost,
+          },
+          text: textChunk,
+          threadId: threadId,
+          docId: docId,
+          appId: appId,
+          scrapId: scrapId,
+          imageId: imageId,
+          timestamp: timestamp,
+          finishedAt: new Date().toISOString(),
+        },
+      }
+
+      console.log('sendData', sendData.data)
+      for (let i = 0; i < n; i++) {
+        res.write(
+          JSON.stringify(sendData) + '\n'
+        );
+        console.log('data', data)
+      }
     }
+
 
   } catch (error) {
     console.error('Error sending text data:', error);
@@ -170,11 +184,12 @@ const sendRealTime = async ({
   userId = null,
   agentId = null,
   chatId = null,
+  selectedWorkspace = null,
   threadId = null,
   docId = null,
   appId = null,
   scrapId = null,
-  imageId = null
+  imageId = null,
 }) => {
   return new Promise(async (resolve, reject) => {
 
@@ -268,6 +283,7 @@ const sendRealTime = async ({
               agentId: agentId,
               chatId: chatId,
               threadId: threadId,
+              selectedWorkspace: selectedWorkspace,
               docId: docId,
               appId: appId,
               scrapId: scrapId,
@@ -275,8 +291,6 @@ const sendRealTime = async ({
             }
           })
         }
-// el res.end es para que el stream se cierre, lo dejo comentado por si acaso ya que estaba asi
-        // res.end();
         resolve({
           success: true,
           text: text
@@ -300,14 +314,14 @@ const sendRealTime = async ({
   })
 }
 
-const getTokensById = async (id) => {
-  const db = await connectDB(`db_${id}_auth`);
-  const result = await db.find({
-    selector: {},
-    limit: 999999,
-  });
-  return result.docs[0];
-}
+// const getTokensById = async (id) => {
+//   const db = await connectDB(`db_${id}_auth`);
+//   const result = await db.find({
+//     selector: {},
+//     limit: 999999,
+//   });
+//   return result.docs[0];
+// }
 
 const getUserById = async (id) => {
   const db = await connectDB("db_accounts");
@@ -334,7 +348,7 @@ const updateAccount = async ({ data }) => {
   return resp
 };
 
-const updateTokens = async ({ data, id }) => {
+const updateAuth = async ({ data, id }) => {
 
   const db = await connectDB(`db_${id}_auth`);
   let updatedDoc;
@@ -368,8 +382,8 @@ const updateTokens = async ({ data, id }) => {
 module.exports = {
   sendTextData,
   sendRealTime,
-  getTokensById,
+  // getTokensById,
   getUserById,
   updateAccount,
-  updateTokens
+  // updsateTokens
 }

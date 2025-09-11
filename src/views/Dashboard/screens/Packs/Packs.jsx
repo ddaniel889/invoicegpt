@@ -1,13 +1,14 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./Packs.module.css";
-import Reviews from "../../components/Reviews/Reviews";
-import { useTranslation } from "react-i18next";
-import LinesLandingSection from "../../components/LinesLandingSection/LinesLandingSection";
-import FlowSection from "../../components/FlowSection/FlowSection";
-import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
 import { ReactComponent as EntradaIcon } from "../../assets/entradaIcon.svg";
 import { ReactComponent as EstructuracionIcon } from "../../assets/estructuracionIcon.svg";
 import { ReactComponent as SalidaIcon } from "../../assets/salidaIcon.svg";
+import FlowSection from "../../components/FlowSection/FlowSection";
+import LinesLandingSection from "../../components/LinesLandingSection/LinesLandingSection";
+import Reviews from "../../components/Reviews/Reviews";
+import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
+
 const wrapFirstWordInSpan = (text) => {
   if (!text) return "";
   const words = text.split(" ");

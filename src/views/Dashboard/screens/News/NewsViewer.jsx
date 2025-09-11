@@ -1,44 +1,40 @@
-import { useEffect, useState, useRef } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState, useRef, use, forwardRef, useImperativeHandle } from "react";
+import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from 'uuid';
+import e from "cors";
 import styles from "./NewsViewer.module.css";
-
-import ImageExample from "./assets/example-image.png";
-import { syncNews } from "../../../../actions/news";
-
-
-
+import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
+import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
+import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./assets/icon-category-health.svg";
+import { ReactComponent as IconCategoryImage } from "./assets/icon-category-image.svg";
+import { ReactComponent as IconCategoryNew } from "./assets/icon-category-news.svg";
 import { ReactComponent as IconCategoryNews } from "./assets/icon-category-newss.svg";
+import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
 import { ReactComponent as IconCategorySport } from "./assets/icon-category-sport.svg";
+import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stock.svg";
 import { ReactComponent as IconCategoryTech } from "./assets/icon-category-tech.svg";
 import { ReactComponent as IconCategoryTravel } from "./assets/icon-category-travel.svg";
 import { ReactComponent as IconCategoryVehicle } from "./assets/icon-category-vehicle.svg";
-
+import { ReactComponent as IconCategoryVideo } from "./assets/icon-category-video.svg";
+import { ReactComponent as IconCategoryWeb } from "./assets/icon-category-web.svg";
+import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
 import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
 import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
-
-
+import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
 import { ReactComponent as IconNoSound } from "./assets/icon-no-sound.svg";
 import { ReactComponent as IconSound } from "./assets/icon-sound.svg";
-import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
 import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
-import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
-import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
-import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
-
-
-import { ReactComponent as IconCategoryWeb } from "./assets/icon-category-web.svg";
-import { ReactComponent as IconCategoryNew } from "./assets/icon-category-news.svg";
-import { ReactComponent as IconCategoryImage } from "./assets/icon-category-image.svg";
-import { ReactComponent as IconCategoryVideo } from "./assets/icon-category-video.svg";
-import { ReactComponent as IconCategoryStock } from "./assets/icon-category-stock.svg";
-import { ReactComponent as IconCategoryOpportunity } from "./assets/icon-category-opportunity.svg";
-
-
+import ImageExample from "./assets/example-image.png";
+import { apiUrl } from "../../../../apiBackend.js";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
+import { getNews, syncNews } from "../../../../actions/news";
 import ImageComponent from "./components/image";
 import NewComponent from "./components/new";
 import OpportunityComponent from "./components/opportunity";
@@ -46,120 +42,132 @@ import StockComponent from "./components/stock";
 import VideoComponent from "./components/video";
 import WebComponent from "./components/web";
 
-
-
 const PopUpNews = ({ }) => {
-
   const dispatch = useDispatch();
-
+  const { user } = useSelector((state) => state.user);
+  const [t] = useTranslation(["ChatView", "Preview"]);
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [ShowGradientNews, setShowGradientNews] = useState(true);
+    const [isLoadBot, setIsLoadBot] = useState(false);
+  
   const [filters, setFilters] = useState([
     "Para ti",
     "Noticias destacadas"
   ]);
+  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
+const {
+    selectedAgent, searchTerm: searchTermState
+  } = useSelector((state) => state.chat);
 
-  const [selectedCategory, setSelectedCategory] = useState({
-    name: "Noticias",
-    icon: <IconCategoryNews />,
-    color: "#FF6B6B"
-  });
-  const [categoryHistory, setCategoryHistory] = useState([]);
+  
 
-  const carouselRef = useRef(null);
-  const animationRefs = useRef([]);
+const handleSendVoice = async ({ audioBlob, samples }) => {
+  setShowVoiceRecorder(false);
 
-  const handleSearchClick = () => {
-    setShowSearchInput(!showSearchInput);
-    if (!showSearchInput) {
-      setSearchValue("");
+  try {
+    const transcribedText = await transcribeAudioOnly(audioBlob);
+
+    if (transcribedText !== null) {
+      setSearchValueTextArea(transcribedText);
+    } else {
+      alert("No se recibió ninguna transcripción del servidor.");
     }
-  };
 
-  const handleSearchInputChange = (e) => {
-    setSearchValue(e.target.value);
-  };
+  } catch (error) {
+    console.error("❌ Error en handleSendVoice:", error);
+    alert("Hubo un problema al procesar tu audio: " + (error.message || "Error desconocido"));
+  }
+};
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchValue.trim() && !filters.includes(searchValue.trim())) {
-      setFilters([...filters, searchValue.trim()]);
-      setSearchValue("");
-      setShowSearchInput(false);
+const transcribeAudioOnly = async (audioBlob) => {
+  const userStorage = localStorage.getItem("user");
+  if (!userStorage) {
+    alert("No estás autenticado. Por favor, inicia sesión.");
+    return null;
+  }
+
+  let userJson;
+  try {
+    userJson = JSON.parse(userStorage);
+  } catch (e) {
+    alert("Error al leer tus datos de sesión. Por favor, vuelve a iniciar sesión.");
+    return null;
+  }
+
+  const token = userJson?.accessToken;
+  if (!token) {
+    alert("Token de autenticación no encontrado. Por favor, inicia sesión.");
+    return null;
+  }
+
+  const DEFAULT_AGENT_ID = "60a7c5b9d8f1a2001b7c9f1a"; 
+  const agentId = selectedAgent?._id || DEFAULT_AGENT_ID;
+  const agentName = selectedAgent?.name || "Asistente General";
+
+  const timestamp = Date.now();
+  const chatId = uuidv4();
+
+  try {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'recording.webm');
+    formData.append('record', 'true');
+    formData.append('timestamp', timestamp.toString());
+    formData.append('type', 'me');
+    formData.append('agent', agentName);
+
+    const response = await fetch(`${apiUrl}/api/chat/${agentId}/${chatId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        // NO pongas Content-Type — el navegador lo establece automáticamente
+      },
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error del servidor: ${response.status} ${response.statusText}`);
     }
-  };
 
-  const handleRemoveFilter = (filterToRemove) => {
-    if (filterToRemove === "Para ti" || filterToRemove === "Noticias destacadas") {
-      return;
-    }
-    setFilters(filters.filter(filter => filter !== filterToRemove));
-  };
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let accumulatedChunks = "";
 
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
 
-  const fallbackNews = [
-    {
-      href: "/noticias-destacadas",
-      title: "Diario de Noticias de Navarra",
-      description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-      time: "Hace 5 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "El Comercio",
-      description: "Noticias destacadas del día en tu ciudad",
-      time: "Hace 3 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "La República",
-      description: "Reportan situación de emergencia en distintas regiones",
-      time: "Hace 2 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "La República",
-      description: "Noticias destacadas del día en tu región",
-      time: "Hace 4 horas",
-      image: ImageExample,
-    },
-  ];
+      const chunk = decoder.decode(value, { stream: true });
+      accumulatedChunks += chunk;
 
+      let lines = accumulatedChunks.split("\n");
+      accumulatedChunks = lines.pop();
 
-  const [news, setNews] = useState([]);
+      for (const line of lines) {
+        if (line.trim()) {
+          try {
+            const parsed = JSON.parse(line);
+            const { text, type } = parsed.data || {};
 
-  const formattedDate = new Date().toLocaleDateString("es-ES", {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long'
-  });
-
-
-  useEffect(() => {
-    const getNews = async () => {
-      try {
-        const res = await dispatch(syncNews());
-        if (res.payload && res.payload.data?.length > 0) {
-          setNews(res.payload.data.slice(0, 20));
-        } else {
-          setNews(fallbackNews);
+            if (type === "voice" || type === "text" || !type) {
+              return text || "";
+            }
+          } catch (error) {
+            console.warn("Chunk no es JSON válido, ignorando:", line);
+          }
         }
-      } catch (error) {
-        console.error("Error getting news:", error);
-        setNews(fallbackNews);
       }
-    };
-    getNews();
-  }, []);
+    }
 
+    return null;
 
-
-
-
-  const categories = [
+  } catch (error) {
+    console.error("❌ Error al transcribir audio:", error);
+    alert("No se pudo transcribir el audio: " + (error.message || "Error desconocido"));
+    return null;
+  }
+};
+  const categories = [ 
     { name: "Noticias", icon: <IconCategoryNews />, color: "#FF6B6B" },
     { name: "Vehículos", icon: <IconCategoryVehicle />, color: "#4ECDC4" },
     { name: "Tecnología", icon: <IconCategoryTech />, color: "#45B7D1" },
@@ -200,12 +208,109 @@ const PopUpNews = ({ }) => {
     { name: "Inmobiliario", icon: null, color: "#FF6633" },
     { name: "Startups", icon: null, color: "#33FF99" },
     { name: "Fotografía", icon: null, color: "#CC3366" }
-  ]
+  ];
+
+  const [selectedCategory, setSelectedCategory] = useState(() => {
+    const savedHistory = localStorage.getItem('categoryHistory');
+    
+    if (savedHistory) {
+      const history = JSON.parse(savedHistory);
+      const lastCategoryName = history[0];
+      const savedCategory = categories.find(cat => cat.name === lastCategoryName);
+      return savedCategory || { name: "Noticias", icon: <IconCategoryNews /> };
+    }
+    return { name: "Noticias", icon: <IconCategoryNews /> };
+  });
+
+  const [categoryHistory, setCategoryHistory] = useState(() => {
+    const saved = localStorage.getItem('categoryHistory');
+    
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('categoryHistory');
+    if (!saved) {
+      setCategoryHistory([]);
+      setSelectedCategory({ name: "Noticias", icon: <IconCategoryNews /> });
+      handleCategoryChange({ name: "Noticias", color: "red" });
+    }
+  }, [localStorage.getItem('categoryHistory')]);
+
+
+  const carouselRef = useRef(null);
+  const animationRefs = useRef([]);
+
+  const handleSearchClick = () => {
+    setShowSearchInput(!showSearchInput);
+    if (!showSearchInput) {
+      setSearchValue("");
+    }
+  };
+
+  const handleSearchInputChange = (e) => {
+    setSearchValue(e.target.value);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchValue.trim() && !filters.includes(searchValue.trim())) {
+      setFilters([...filters, searchValue.trim()]);
+      setSearchValue("");
+      setShowSearchInput(false);
+    }
+  };
+
+  const handleRemoveFilter = (filterToRemove) => {
+    if (filterToRemove === "Para ti" || filterToRemove === "Noticias destacadas") {
+      return;
+    }
+    setFilters(filters.filter(filter => filter !== filterToRemove));
+  };
+
+  
+  const fallbackNews = [
+    {
+      href: "/noticias-destacadas",
+      title: "Diario de Noticias de Navarra",
+      description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
+      time: "Hace 5 horas",
+      image: ImageExample,
+    },
+    {
+      href: "/noticias-destacadas",
+      title: "El Comercio",
+      description: "Noticias destacadas del día en tu ciudad",
+      time: "Hace 3 horas",
+      image: ImageExample,
+    },
+    {
+      href: "/noticias-destacadas",
+      title: "La República",
+      description: "Reportan situación de emergencia en distintas regiones",
+      time: "Hace 2 horas",
+      image: ImageExample,
+    },
+    {
+      href: "/noticias-destacadas",
+      title: "La República",
+      description: "Noticias destacadas del día en tu región",
+      time: "Hace 4 horas",
+      image: ImageExample,
+    },
+  ];
+
+  const [news, setNews] = useState([]);
+
+  const formattedDate = new Date().toLocaleDateString("es-ES", {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
 
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
   };
-
   const generateGradientFromColor = (baseColor, intensity = 0.3) => {
     const hex = baseColor.replace('#', '');
     const r = parseInt(hex.substr(0, 2), 16);
@@ -269,7 +374,6 @@ const PopUpNews = ({ }) => {
     }, 6000);
   };
 
-
   const createSoundWaves = (color) => {
     const wavesContainer = document.createElement('div');
     wavesContainer.style.cssText = `
@@ -305,104 +409,67 @@ const PopUpNews = ({ }) => {
       }
     }, 2500);
   };
-
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
 
     createConfetti(category.color);
     createSoundWaves(category.color);
-
     const headerElement = document.querySelector(`.${styles.popUpNewsContainerHeader}`);
+    if(category.name == "Noticias"){
+      headerElement.removeAttribute('style');
+    }
+
     if (headerElement) {
       const gradient = generateGradientFromColor(category.color, 0.4);
       headerElement.style.background = gradient;
     }
     setCategoryHistory(prev => {
       const next = [category.name, ...prev.filter(n => n !== category.name)];
-      return next.slice(0, 5);
+      const limited = next.slice(0, 5);
+      localStorage.setItem('categoryHistory', JSON.stringify(limited));
+      return limited;
     });
   };
 
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
+ const CategoryContainer = () => {
+  const shuffleArray = (array) => {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
 
-    const rows = carousel.querySelectorAll(`.${styles.carouselRow}`);
+const [carouselRows, setCarouselRows] = useState([]);
+useEffect(() => {
+  const createCarouselRows = () => {
+    const rows = [];
+    const itemsPerRow = 15;
+    const numClones = 8;
 
-    rows.forEach((row, index) => {
-      const direction = index % 2 === 0 ? 1 : -1; 
-      const speed = 0.3 + (index * 0.1); 
+    const shuffled = shuffleArray(categories);
 
-      let animationId;
-      let isPaused = false;
-      let currentX = index % 2 === 0 ? 0 : -200; 
+    let startIndex = 0;
 
-      const animate = () => {
-        if (!isPaused) {
-          currentX += direction * speed;
+    for (let i = 0; i < 3; i++) {
+      const rowItems = [];
 
-          const rowWidth = row.scrollWidth;
-          const containerWidth = carousel.offsetWidth;
-
-          if (direction > 0 && currentX > containerWidth) {
-            currentX = -rowWidth + containerWidth;
-          } else if (direction < 0 && currentX < -rowWidth) {
-            currentX = containerWidth;
-          }
-
-          row.style.transform = `translateX(${currentX}px)`;
-        }
-        animationId = requestAnimationFrame(animate);
-      };
-
-      row.addEventListener('mouseenter', () => {
-        isPaused = true;
-        row.style.transition = 'transform 0.5s ease-out';
-      });
-
-      row.addEventListener('mouseleave', () => {
-        setTimeout(() => {
-          isPaused = false;
-          row.style.transition = 'none';
-        }, 500);
-      });
-
-      animate();
-
-      animationRefs.current.push(animationId);
-    });
-
-    return () => {
-      animationRefs.current.forEach(id => {
-        if (id) cancelAnimationFrame(id);
-      });
-    };
-  }, []);
-
-
-  const CategoryContainer = () => {
-    const createCarouselRows = () => {
-      const rows = [];
-      const itemsPerRow = 15; 
-
-      for (let i = 0; i < 3; i++) {
-        const rowItems = [];
-        for (let j = 0; j < itemsPerRow; j++) {
-          const categoryIndex = j % categories.length;
-          rowItems.push(categories[categoryIndex]);
-        }
-        for (let j = 0; j < 8; j++) {
-          const categoryIndex = j % categories.length;
-          rowItems.push(categories[categoryIndex]);
-        }
-        rows.push(rowItems);
+      for (let j = 0; j < itemsPerRow; j++) {
+        const index = (startIndex + j) % shuffled.length;
+        rowItems.push(shuffled[index]);
       }
+      const clones = rowItems.slice(0, numClones);
+      rows.push([...rowItems, ...clones]);
 
-      return rows;
-    };
+      startIndex += 15;
+    }
 
-    const carouselRows = createCarouselRows();
+    return rows;
+  };
 
+  setCarouselRows(createCarouselRows());
+}, []);
     return (
       <div className={styles.categoryCarouselContainer}>
         <div className={styles.carouselWrapper} ref={carouselRef}>
@@ -493,7 +560,7 @@ const PopUpNews = ({ }) => {
     icon: <IconCategoryNew />,
     type: 'new',
     name: 'Noticias',
-    data: [1, 2],
+    data: [],
     stats: [{
       value: '1.2M',
       label: 'Noticias seguidas'
@@ -600,6 +667,236 @@ const PopUpNews = ({ }) => {
       value: 'electrico'
     }]
   }])
+const urlToBlob = async (url) => {
+  const proxyUrl = 'https://corsproxy.io/?';
+
+  try {
+    const response = await fetch(proxyUrl + encodeURIComponent(url));
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return await response.blob();
+  } catch (error) {
+    console.error(`❌ Error al obtener la imagen a través del proxy: ${url}`, error);
+    throw error;
+  }
+};
+  const resizeImage = (
+    file,
+    maxWidth = 500,
+    maxHeight = 500,
+    quality = 0.7
+  ) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result;
+
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+
+          const aspectRatio = width / height;
+          if (width > height) {
+            width = maxWidth;
+            height = maxWidth / aspectRatio;
+          } else {
+            height = maxHeight;
+            width = maxHeight * aspectRatio;
+          }
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+
+          canvas.width = width;
+          canvas.height = height;
+
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const base64Image = canvas.toDataURL("image/jpeg", quality);
+          resolve(base64Image);
+        };
+      };
+    });
+  };
+const getNewsSet = async () => {
+  try {
+    const res = await dispatch(getNews({ category: selectedCategory.name }));
+
+    let processedNews = [];
+    let searchStats = {
+      totalResults: 0,
+      searchTime: "0.00",
+      followedNews: "0" // Este valor lo tendrías que obtener de tu propia base de datos
+    };
+
+    if (res.payload?.allNews?.length > 0) {
+      // Procesamos las noticias de la BD
+      processedNews = await Promise.all(
+        res.payload.allNews.slice(0, 20).map(async (newsItem) => {
+          if (newsItem.image && !newsItem.image.startsWith('data:image')) {
+            try {
+              const imageBlob = await urlToBlob(newsItem.image);
+              const base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+              return { ...newsItem, image: base64Image };
+            } catch (error) {
+              console.error(`❌ Error al procesar imagen de BD: ${newsItem.image}`, error);
+              return { ...newsItem, image: "" };
+            }
+          }
+          return newsItem; 
+        })
+      );
+      
+      // Estadísticas para noticias de la BD (valores aproximados o por defecto)
+      searchStats = {
+        totalResults: res.payload.allNews.length,
+        searchTime: "0.15", // Tiempo estimado para BD
+        followedNews: "1.2M" // Valor por defecto o de tu BD
+      };
+    } else {
+      // Medimos el tiempo de la búsqueda
+      const startTime = performance.now();
+      
+      const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
+      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&apiKey=${API_KEY}`;
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const articles = data?.articles?.results || [];
+      
+      // Calculamos el tiempo que tomó la búsqueda
+      const endTime = performance.now();
+      const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
+
+      console.log("PRUEBAA", articles);
+      console.log("METADATA COMPLETA", data); // <-- Verifica toda la estructura aquí
+
+      if (articles.length === 0) {
+        console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
+        setNews(fallbackNews);
+        _setCategories(prev =>
+          prev.map(cat =>
+            cat.type === 'new'
+              ? { 
+                ...cat, 
+                data: fallbackNews,
+                stats: [{
+                  value: '0',
+                  label: 'Noticias seguidas'
+                }, {
+                  value: '0',
+                  label: 'resultados'
+                }]
+              }
+              : cat
+          )
+        );
+        return;
+      }
+
+      // Extraemos las estadísticas de la respuesta de NewsAPI.ai
+      searchStats = {
+        totalResults: data.articles?.totalResults || articles.length,
+        searchTime: searchTimeSeconds,
+        followedNews: "1.2M" // Este valor no lo proporciona la API, es un valor por defecto
+      };
+
+      // Procesamos las noticias
+      processedNews = await Promise.all(
+        articles.slice(0, 20).map(async (article) => {
+          let base64Image = "";
+          if (article.image) {
+            try {
+              const imageBlob = await urlToBlob(article.image);
+              base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+            } catch (error) {
+              console.error(`❌ Error al procesar la imagen: ${article.image}`, error);
+              base64Image = "";
+            }
+          }
+
+          return {
+            _id: article.uri,
+            title: article.title?.slice(0, 100) || "Sin título",
+            description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
+            source: article.source?.title || "newsapi.ai",
+            publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
+            url: article.url,
+            image: base64Image,
+            language: article.lang || "es",
+            category: selectedCategory.name,
+            type: "new",
+          };
+        })
+      );
+    }
+    
+    dispatch(syncNews(processedNews));
+    setNews(processedNews);
+    
+    // Actualizamos _categories con los datos Y las estadísticas
+    _setCategories(prev =>
+      prev.map(cat =>
+        cat.type === 'new'
+          ? { 
+              ...cat, 
+              data: processedNews,
+              stats: [{
+                value: searchStats.followedNews,
+                label: 'Noticias seguidas'
+              }, {
+                value: searchStats.totalResults.toString(),
+                label: 'resultados'
+              }],
+              // También puedes agregar el tiempo de búsqueda como una propiedad separada
+              searchTime: searchStats.searchTime
+            }
+          : cat
+      )
+    );
+
+  } catch (error) {
+    console.error("❌ Error getting news:", error);
+    setNews(fallbackNews);
+    _setCategories(prev =>
+      prev.map(cat =>
+        cat.type === 'new'
+          ? { 
+              ...cat, 
+              data: fallbackNews,
+              stats: [{
+                value: '0',
+                label: 'Noticias seguidas'
+              }, {
+                value: '0',
+                label: 'resultados'
+              }],
+              searchTime: "0.00"
+            }
+          : cat
+      )
+    );
+  }
+};
+console.log("AQUII",_categories)
+  useEffect(() => {
+    if (selectedCategory?.name) {
+      getNewsSet();
+    }
+  }, [selectedCategory]);
+  useEffect(() => {
+    if (selectedCategory?.name) {
+      getNewsSet();
+    }
+  }, []);
 
   const [activeCategory, setActiveCategory] = useState('new');
   const initialCategoriesRef = useRef([]);
@@ -627,6 +924,45 @@ const PopUpNews = ({ }) => {
     });
   }, [activeCategory]);
 
+  const [activeList, setActiveList] = useState(() => {
+    return user?.showNewsGrid || "list";
+  });
+
+   useEffect(()=>{
+     dispatch(
+       updateAccount({
+         data: {
+           accountId: user.id,
+           showNewsGrid: activeList ,
+          }
+        })
+      );
+      
+    }, [activeList])
+    const [lista, setLista]=useState()
+    const loadHistory = async () => {
+      const lista = await dispatch(getHistorySearchNews());
+      setLista(lista.payload.doc)
+  };
+    useEffect(() => {
+        loadHistory();
+    }, [])
+  const [searchValueTextArea, setSearchValueTextArea] = useState('');
+  const recorderRef = useRef();
+  const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+useEffect(() => {
+    const interval = setInterval(() => {
+      if (!recorderRef.current) return;
+      setHasStoppedRecording(!recorderRef.current.isRecording());
+      setIsPlaying(recorderRef.current.isPlaying());
+      setIsRecording(recorderRef.current.isRecording());
+    }, 200);
+
+    return () => clearInterval(interval);
+  }, []);
+  const [btnActive,setBtnActive] = useState()
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -642,7 +978,13 @@ const PopUpNews = ({ }) => {
             <button>
               Seguir oportunidad
             </button>
-            <button>
+            <button
+            onClick={() => {
+              localStorage.removeItem('categoryHistory');
+              setCategoryHistory([]);
+              setShowGradientNews(false)
+            }}
+            >
               Cobertura completa
               <IconMagic />
             </button>
@@ -667,10 +1009,16 @@ const PopUpNews = ({ }) => {
           </div>
           <div className={styles.popUpNewsContainerHeaderBottomRight}>
             <div>
-              <button>
+              <button
+                onClick={()=>(
+                  setActiveList("grid")
+                )}
+              >
                 <IconGrid />
               </button>
-              <button>
+              <button onClick={()=>(
+                  setActiveList("list")
+              )}>
                 <IconLine />
               </button>
             </div>
@@ -681,7 +1029,7 @@ const PopUpNews = ({ }) => {
       <CategoryContainer />
 
 
-      <div className={`${styles.items} ${true ? styles.itemsList : ''}`}>
+      <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
         <div className={styles.itemsHistory}>
           <span>
             Historial de búsqueda:
@@ -699,25 +1047,130 @@ const PopUpNews = ({ }) => {
           </ul>
         </div>
         <div className={styles.itemsSearch}>
-          <textarea placeholder="Start writing what your are looking for.." />
+        <textarea
+              value={searchValueTextArea}
+              onChange={(e) => setSearchValueTextArea(e.target.value)} 
+              placeholder="Start writing what you are looking for..."
+              onKeyDown={async (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  await dispatch(
+                    uploadHistorySearchNews({
+                    message: searchValueTextArea ,
+                      }
+                    )
+                  );
+                  loadHistory();
+                  setSearchValueTextArea('')
+                }
+              }}
+            />
+            {showVoiceRecorder && (
+              <VoiceRecorderWave
+                onSend={handleSendVoice}
+                onCancel={() => setShowVoiceRecorder(false)}
+                ref={recorderRef}
+
+              />
+            )}
           <div className={styles.itemsSearchButtons}>
-            <button>
+            <button
+              className={btnActive =="sound" ? styles.selectedButton : ""}
+              onClick={()=> setBtnActive("sound")}
+            >
               <IconSound />
             </button>
-            <button>
-              <IconNoSound />
+            <button
+              className={btnActive =="nosound" ? styles.selectedButton : ""}
+            >
+              
+              <IconNoSound onClick={()=> setBtnActive("nosound")}/>
             </button>
-            <button>
-              <IconMicro />
-            </button>
-            <button>
+          
+            <HelpPopup helpId="2-4">
+              <button
+                className={btnActive =="voiceWave" ? styles.selectedButton : ""}
+                onClick={() => {
+                  setBtnActive("voiceWave")
+                  setShowVoiceRecorder((v) => !v)
+                }}
+                data-tooltip={t('voiceWave')}
+              >
+                <BlackMicrophone />
+              </button>
+            </HelpPopup>
+             {showVoiceRecorder && (
+                <>
+                  {!hasStoppedRecording && (
+                    <button onClick={() => {
+                      recorderRef.current?.stopRecording()
+                    }} data-tooltip={t('stop')}>⏹️</button>
+                  )}
+
+                  {hasStoppedRecording && (
+                    isPlaying ? (
+                      <button onClick={() => {
+                        recorderRef.current?.handlePause()
+                      }} data-tooltip={t('pause')}>⏸️ </button>
+                    ) : (
+                      <button onClick={() => {
+                        recorderRef.current?.handlePlay()
+                      }} data-tooltip={t('play')}>▶️ </button>
+                    )
+                  )}
+
+                  <button onClick={() => {
+                    recorderRef.current?.handleCancel()
+                  }} data-tooltip={t('delete')}>🗑️ </button>
+
+                  {hasStoppedRecording && (
+                    <button
+                      onClick={async () => {
+                        const recorder = recorderRef.current;
+                        if (!recorder) return;
+
+                        if (isRecording) {
+                          recorder.stopRecording();
+                        }
+
+                        await recorder.sendRecording();
+                      }} data-tooltip={t('send')}
+                    >
+                      📤
+                    </button>
+                  )}
+                </>
+              )}
+            <button className={btnActive =="waves" ? styles.selectedButton : ""}
+              onClick={()=> setBtnActive("waves")}>
               <IconWaves />
             </button>
             <button>
-              <IconArrowUp />
+              <IconArrowUp 
+              className={btnActive =="arrowup" ? styles.selectedButton : ""}
+              onClick={()=> setBtnActive("arrowup")}/>
             </button>
           </div>
         </div>
+        <ul>
+          {Array.isArray(lista) &&
+            lista.length > 0 &&
+            lista.map((li, index) => (
+              <li
+                key={index}
+                style={{ cursor: 'pointer' }}
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
+                    e.preventDefault();
+                    setSearchValueTextArea(li.message);
+                }}
+              >
+                {li.message}
+              </li>
+            ))}
+        </ul>
+         
         <div className={styles.itemsCategories}>
           <ul>
             <li
@@ -765,7 +1218,7 @@ const PopUpNews = ({ }) => {
                 ))}
               </div>
               <span className={styles.results}>
-                Aproximadamente 44.444 resultados (0.23s)
+                Aproximadamente 44.444 resultados ({item.searchTime}s)
               </span>
               <div className={styles.labels}>
                 <ul>
@@ -780,17 +1233,42 @@ const PopUpNews = ({ }) => {
                 </ul>
               </div>
               <div className={styles.section}>
-                {item.data.map((element, index) => (
-                  <>
-                    {item.type === 'web' && <WebComponent element={element} />}
-                    {item.type === 'new' && <NewComponent element={element} />}
-                    {item.type === 'image' && <ImageComponent element={element} />}
-                    {item.type === 'video' && <VideoComponent element={element} />}
-                    {item.type === 'stock' && <StockComponent element={element} />}
-                    {item.type === 'opportunity' && <OpportunityComponent element={element} />}
-                  </>
-                ))}
-              </div>
+                  {item.data.length === 0 ? (
+                    <div className={styles.loadingMessage}>
+                      Cargando noticias...
+                    </div>
+                  ) : (
+                    item.data.map((itemData, index) => {
+                      let ComponentToRender = null;
+
+                      if (item.type === 'web') {
+                        ComponentToRender = WebComponent;
+                      } else if (item.type === 'new') {
+                        ComponentToRender = NewComponent;
+                      } else if (item.type === 'image') {
+                        ComponentToRender = ImageComponent;
+                      } else if (item.type === 'video') {
+                        ComponentToRender = VideoComponent;
+                      } else if (item.type === 'stock') {
+                        ComponentToRender = StockComponent;
+                      } else if (item.type === 'opportunity') {
+                        ComponentToRender = OpportunityComponent;
+                      }
+
+                      // Solo pasamos `loading` a NewComponent. Para los demás, lo dejamos en `false`.
+                      const isLoading = item.type === 'new' && item.data.length === 0;
+
+                      return ComponentToRender ? (
+                        <ComponentToRender
+                          key={index}
+                          loading={isLoading} // <-- Aquí se pasa la prop `loading`
+                          news={itemData}
+                          data={itemData}
+                        />
+                      ) : null;
+                    })
+                  )}
+                </div>
             </div>
           ))}
         </div>
@@ -804,3 +1282,323 @@ const PopUpNews = ({ }) => {
 };
 
 export default PopUpNews;
+
+
+const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
+  const [recording, setRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [samples, setSamples] = useState([]);
+  const [mediaRecorder, setMediaRecorder] = useState(null);
+  const [audioChunks, setAudioChunks] = useState([]);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef(null);
+  const analyserRef = useRef(null);
+  const dataArrayRef = useRef([]);
+  const animationRef = useRef(null);
+  const [visualSamples, setVisualSamples] = useState([]);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [hoverBar, setHoverBar] = useState(null);
+  const recordingRef = useRef(recording);
+  const playingRef = useRef(playing);
+  const audioUrlRef = useRef(audioUrl);
+
+
+  const startRecording = async () => {
+    setSamples([]);
+    setVisualSamples([]);
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setAudioChunks([]);
+    setCurrentTime(0);
+    setDuration(0);
+    setPlaying(false);
+    setRecordingTime(0);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new window.MediaRecorder(stream);
+      setMediaRecorder(mediaRecorder);
+      let localChunks = [];
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) localChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(localChunks, { type: "audio/webm" });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        setDuration(blob.duration);
+      };
+
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      analyserRef.current = analyser;
+      dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount);
+      let lastSampleTime = 0;
+      let tempSamples = [];
+      let tempMax = 0;
+      let startTimestamp = Date.now();
+
+      const capture = () => {
+        analyser.getByteTimeDomainData(dataArrayRef.current);
+
+        const max = Math.max(...dataArrayRef.current.map(v => Math.abs(v - 128)));
+
+        const scaled = Math.min(1, max / 64);
+        tempMax = Math.max(tempMax, scaled);
+        const now = Date.now();
+        if (now - lastSampleTime >= 250) {
+          tempSamples.push(tempMax);
+          setVisualSamples([...tempSamples]);
+          tempMax = 0;
+          lastSampleTime = now;
+        }
+        if (mediaRecorder.state === "recording") {
+          setRecordingTime(((now - startTimestamp) / 1000));
+          animationRef.current = requestAnimationFrame(capture);
+        } else {
+          setSamples([...tempSamples]);
+        }
+      };
+      mediaRecorder.onstart = () => {
+        setRecording(true);
+        animationRef.current = requestAnimationFrame(capture);
+      };
+      mediaRecorder.onstop = () => {
+        setRecording(false);
+        cancelAnimationFrame(animationRef.current);
+        setSamples([...tempSamples]);
+        setVisualSamples([...tempSamples]);
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(localChunks, { type: "audio/webm" });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+      };
+      mediaRecorder.start();
+    } catch (err) {
+      alert("No se pudo acceder al micrófono");
+      setRecording(false);
+    }
+  };
+
+
+  const stopRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+  };
+
+
+  const handleCancel = () => {
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setSamples([]);
+    setVisualSamples([]);
+    setAudioChunks([]);
+    setRecording(false);
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (onCancel) onCancel();
+  };
+
+
+  const handlePlay = () => {
+    if (!audioUrl) return;
+    setPlaying(true);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+    }
+  };
+  const handlePause = () => {
+    setPlaying(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  };
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    const onEnded = () => {
+      setPlaying(false);
+      setCurrentTime(0);
+    };
+    const onTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+    };
+    const onLoadedMetadata = () => {
+
+      if (!isFinite(audio.duration) || audio.duration === 0) {
+        const fixDuration = () => {
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            setDuration(audio.duration);
+            audio.removeEventListener('timeupdate', fixDuration);
+            audio.currentTime = 0;
+          }
+        };
+        audio.addEventListener('timeupdate', fixDuration);
+        audio.currentTime = 1e101;
+      } else {
+        setDuration(audio.duration);
+      }
+    };
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    return () => {
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+    };
+  }, [audioUrl]);
+
+
+  const bars = audioUrl ? samples : visualSamples;
+
+  let currentBar = 0;
+  if (audioUrl && duration > 0 && bars.length > 0) {
+    currentBar = Math.floor((currentTime / duration) * bars.length);
+    if (currentBar < 0) currentBar = 0;
+    if (currentBar > bars.length - 1) currentBar = bars.length - 1;
+  }
+
+
+  useEffect(() => {
+    let raf;
+    if (playing) {
+      const update = () => {
+        setCurrentTime(audioRef.current.currentTime);
+        raf = requestAnimationFrame(update);
+      };
+      raf = requestAnimationFrame(update);
+    }
+    return () => raf && cancelAnimationFrame(raf);
+  }, [playing]);
+
+
+  const handleBarClick = (i) => {
+    if (!audioRef.current || !duration || !audioUrl) return;
+    const newTime = (i / bars.length) * duration;
+    audioRef.current.currentTime = newTime;
+    setCurrentTime(newTime);
+
+    if (!playing) {
+      setTimeout(() => setCurrentTime(audioRef.current.currentTime), 10);
+    } else {
+      setPlaying(true);
+      audioRef.current.play();
+    }
+  };
+
+
+  const formatTime = (s) => {
+    if (!isFinite(s) || isNaN(s) || s < 0) return "00:00";
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  };
+
+  useEffect(() => {
+    startRecording()
+  }, [])
+  const audioBlobRef = useRef(null);
+  const samplesRef = useRef([]);
+
+  const audioBlobReadyRef = useRef(null);
+
+  useEffect(() => {
+    if (audioBlob && audioBlobReadyRef.current) {
+      audioBlobReadyRef.current(audioBlob);
+      audioBlobReadyRef.current = null;
+    }
+  }, [audioBlob]);
+  useEffect(() => {
+    audioBlobRef.current = audioBlob;
+    samplesRef.current = samples;
+  }, [audioBlob, samples]);
+
+
+  useEffect(() => {
+    recordingRef.current = recording;
+  }, [recording]);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
+  useEffect(() => {
+    audioUrlRef.current = audioUrl;
+  }, [audioUrl]);
+
+  useImperativeHandle(ref, () => ({
+    startRecording,
+    stopRecording,
+    handlePlay,
+    handlePause,
+    handleCancel,
+    sendRecording: async () => {
+
+      if (audioBlobRef.current) {
+        onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+        return;
+      }
+
+
+      await new Promise((resolve) => {
+        audioBlobReadyRef.current = resolve;
+      });
+
+      onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+    },
+
+    isRecording: () => recordingRef.current,
+    isPlaying: () => playingRef.current,
+    hasAudio: () => !!audioUrlRef.current,
+  }));
+  return (
+    <div className={styles.chatRecorder}>
+      <div className={styles.chatRecorderPlay}>
+
+        <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
+      </div>
+      <div className={styles.chatRecorderBars}>
+        {bars.map((amp, i) => {
+          let color = "#bbb";
+          if (audioUrl && duration > 0 && i <= currentBar) color = "rgb(16 163 127)";
+          if (hoverBar === i) color = "#81c784";
+          return (
+            <div
+              key={i}
+              style={{
+                width: 6,
+                height: Math.max(amp * 40, 4),
+                background: color,
+                borderRadius: 2,
+                transition: "background 0.1s, height 0.1s",
+              }}
+              onClick={() => handleBarClick(i)}
+              onMouseEnter={() => setHoverBar(i)}
+              onMouseLeave={() => setHoverBar(null)}
+            />
+          );
+        })}
+      </div>
+      <div className={styles.chatRecorderBarsBar}>
+        {recording && !audioUrl && (
+          <span>{formatTime(recordingTime)}</span>
+        )}
+        {audioUrl && (
+          <span style={{ marginLeft: 8 }}>
+            {formatTime(currentTime)} / {formatTime(isFinite(duration) && !isNaN(duration) && duration > 0 ? duration : (audioRef.current && !isNaN(audioRef.current.duration) && isFinite(audioRef.current.duration) && audioRef.current.duration > 0 ? audioRef.current.duration : 0))}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+});

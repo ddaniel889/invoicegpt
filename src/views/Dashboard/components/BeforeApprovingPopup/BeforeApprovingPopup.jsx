@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./BeforeApprovingPopup.module.css";
-import Button from "../Button/Button";
-import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "./BeforeApprovingPopup.module.css";
+import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
+import Button from "../Button/Button";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import useCloseOnEsc from "../../../../utils/useClose";
 
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,

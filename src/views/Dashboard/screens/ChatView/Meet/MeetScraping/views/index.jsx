@@ -1,25 +1,16 @@
 import React, { useState } from 'react';
-
 import styles from './index.module.css';
-
-
-
-import { ReactComponent as IconPlus } from './assets/icon-plus.svg'
-import { ReactComponent as IconVariable } from './assets/icon-var.svg'
-import { ReactComponent as IconOperator } from './assets/icon-operator.svg'
-import { ReactComponent as IconValue } from './assets/icon-value.svg'
-import { ReactComponent as IconBrackets } from './assets/icon-brackets.svg'
 import { ReactComponent as IconAutomate } from './assets/icon-automate.svg'
-
-
-
-
+import { ReactComponent as IconBrackets } from './assets/icon-brackets.svg'
+import { ReactComponent as IconOperator } from './assets/icon-operator.svg'
+import { ReactComponent as IconPlus } from './assets/icon-plus.svg'
+import { ReactComponent as IconValue } from './assets/icon-value.svg'
+import { ReactComponent as IconVariable } from './assets/icon-var.svg'
 import ActionsView from './actions'
+import AutomateView from './automate'
 import OperatorView from './operator'
 import ValueView from './value'
-import AutomateView from './automate'
 import VariableView from './variable'
-
 
 const ViewerContainer = ({
     path, 

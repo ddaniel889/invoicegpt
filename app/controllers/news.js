@@ -16,34 +16,26 @@ const getFormattedDate = () => {
 
 const getNews = async (req, res) => {
   const dbName = `db_${getFormattedDate()}_notices`;
-  let db;
-
+  const db = await connectDB(dbName);
   try {
-    db = await connectDB(dbName);
-  } catch (err) {
-    try {
-      const syncRes = await axios.get("http://localhost:3006/api/sync-news");
-      db = await connectDB(dbName); 
-    } catch (error) {
-      return res.status(500).json({ error: "No se pudo sincronizar noticias" });
-    }
-  }
+    const response = await db.list({ include_docs: true });
+    console.log("soy la respuesta",response)
+    let allNews = response.rows.map(row => row.doc);
 
-  try {
-    const view = await db.list({ include_docs: true });
-    const news = view.rows
-      .map(row => row.doc)
-      .filter(doc => doc.type === "news");
-
+    // const { category } = req.query;
+    // if (category) {
+    //   allNews = allNews.filter(news => 
+    //     news.category && news.category.toLowerCase() === category.toLowerCase()
+    //   );
+    // }
     return res.status(200).json({
       success: true,
       message: "Noticias obtenidas correctamente",
-      count: news.length,
-      data: news
+      allNews
     });
   } catch (err) {
     console.error("❌ Error al leer noticias:", err.message);
-    return res.status(500).json({ error: "Error al leer noticias" });
+    return res.status(500).json({ error: "Error al leer noticias de la base de datos" });
   }
 };
 
@@ -73,84 +65,59 @@ const syncNews = async (req, res) => {
     const dbName = `db_${getFormattedDate()}_notices`;
     const db = await connectDB(dbName);
 
-    const user_category = [
-      "Noticias",
-      "Finanzas",
-    ];
+    const newsArray = req.body;
 
-    try {
-      const existingNews = await db.find({
-        selector: {
-          type: { $in: user_category }
-        }
+    if (newsArray.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No se recibieron noticias para guardar",
+        count: 0,
+        data: [],
+        db: dbName
       });
-
-
-      if (existingNews.docs.length > 0) {
-        return res.status(200).json({
-          success: true,
-          message: "Noticias encontradas en la base de datos",
-          count: existingNews.docs.length,
-          data: existingNews.docs,
-          db: dbName
-        });
-      }
-    } catch (error) {
-      console.error("No se encontraron noticias existentes, procediendo a buscar nuevas");
     }
-
-
-    const response = await axios.get(`https://newsapi.ai/api/v1/article/getArticles`, {
-      params: {
-        lang: 'spa',
-        sortBy: 'date',
-        resultType: 'articles',
-        articlesCount: 20,
-        apiKey: API_KEY,
-        keyword: categories
-      }
+    const docsToInsert = newsArray.map((item, index) => {
+      return {
+        _id: item._id,
+        type: item.type || "news",
+        ...item
+      };
     });
-
-    
-    const allArticles = response.data?.articles?.results
-    
-
-    const inserted = await Promise.all(
-      allArticles.map((article, i) => {
-        const doc = {
-          type: user_category,
-          _id: `news_${i}_${Date.now()}`,
-          title: article.title?.slice(0, 100) || "Sin título",
-          description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
-          source: article.source?.title || "newsapi.ai",
-          publishedAt: article.dateTime || article.publishedAt || new Date().toISOString(),
-          url: article.url,
-          image: article.image || "",
-          language: article.lang || "es",
-        };
-        return db.insert(doc);
-      })
+    const insertedResults = await Promise.all(
+      docsToInsert.map(doc =>
+        db.insert(doc).catch(err => {
+          console.error(`❌ Error insertando documento ${doc._id}:`, err.message);
+          return null;
+        })
+      )
     );
+    console.log("DOCUMENTOS PARA INSERT", docsToInsert);
 
-    const userCategoryNews = inserted.filter(doc => user_category.includes(doc.category));
+    const successfulInserts = insertedResults.filter(r => r !== null);
+    const failedCount = docsToInsert.length - successfulInserts.length;
+
+    if (failedCount > 0) {
+      console.warn(`⚠️ ${failedCount} documentos no se pudieron insertar.`);
+    }
 
     res.status(200).json({
       success: true,
       message: "Noticias sincronizadas y almacenadas correctamente",
-      count: inserted.length,
-      userCategoryCount: userCategoryNews.length,
-      userCategoryNews: userCategoryNews,
-      db: dbName
+      count: successfulInserts.length,
+       docsToInsert,
+      db: dbName,
+      failed: failedCount
     });
 
   } catch (error) {
-    console.error("❌ Error:", error?.response?.data || error.message);
+    console.error("❌ Error general en syncNews:", error.message);
     res.status(500).json({ error: "Error al sincronizar noticias" });
   }
 };
 
 module.exports = {
-  syncNews
+  syncNews,
+  getNews
 };
 
 

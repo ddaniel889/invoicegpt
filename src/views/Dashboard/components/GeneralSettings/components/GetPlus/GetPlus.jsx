@@ -1,6 +1,6 @@
-import Button from '../../../Button/Button';
 import styles from './GetPlus.module.css';
 import { ReactComponent as ArrowRigth } from "../../../../assets/littleArrowRight.svg"
+import Button from '../../../Button/Button';
 
 export default function GetPlus() {
   const nextBillingDate = new Date();

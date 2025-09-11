@@ -1,22 +1,20 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./FiltersAndVariablesOut2.module.css";
-import { ReactComponent as WindMagic } from "../../../../assets/WindMagic.svg";
-import { ReactComponent as Editor } from "../../../../assets/editor.svg";
-import { ReactComponent as Retry } from "../../../../assets/Retryvetor.svg";
 import { ReactComponent as DragDrop } from "../../../../assets/DragAndDrop3.svg";
+import { ReactComponent as Editor } from "../../../../assets/editor.svg";
 import { ReactComponent as IconCamera } from "../../../../assets/camera-solid.svg";
-import { useDispatch, useSelector } from "react-redux";
-import { createLabelTitleDescription } from "../../../../../../actions/automate";
-import { setLabelTitleDescription } from "../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
-import {formatAgoDate} from "../../../../../../utils/agoDateUtil";
-
-
-import { setNotification } from "@src/slices/notificationsSlices";
-import { filterImageGpt } from "@src/actions/automate";
+import { ReactComponent as Retry } from "../../../../assets/Retryvetor.svg";
+import { ReactComponent as WindMagic } from "../../../../assets/WindMagic.svg";
 import Button from "../../../Button/Button";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
+import { createLabelTitleDescription } from "../../../../../../actions/automate";
+import { filterImageGpt } from "@src/actions/automate";
+import { setLabelTitleDescription } from "../../../../../../slices/automateSlices";
+import { setNotification } from "@src/slices/notificationsSlices";
+import {formatAgoDate} from "../../../../../../utils/agoDateUtil";
 
 const FiltersAndVariablesOut2 = ({
   configuration,
@@ -877,7 +875,7 @@ const FiltersAndVariablesOut2 = ({
                   )}
                 </div>
 
-                <div className={styles.filtersLabelOptions}>
+                <div className={`${styles.filtersLabelOptions} ${styles.relationshipsContainer}`}>
                   {promptIncorrect && (
                     <div
                       style={{ margin: "-5% 0% 0% 40%", position: "absolute" }}
@@ -886,7 +884,7 @@ const FiltersAndVariablesOut2 = ({
                     </div>
                   )}
                   {label.filters.map((filter, filterIndex) => (
-                    <React.Fragment key={`${filter.id}-${filterIndex}`}>
+                    <div key={`${filter.id}-${filterIndex}`}>
                       {filter.type !== "Condition" ? (
                         <div className={styles.changeTypeContainerButton}>
                           <button
@@ -982,7 +980,7 @@ const FiltersAndVariablesOut2 = ({
                             : t("filtersNeededBeAdded")
                         }
                       />
-                    </React.Fragment>
+                    </div>
                   ))}
                   <div className={styles.buttonsAddFilter}>
                     <button

@@ -1,35 +1,75 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./Transactions.module.css";
-import optionDots from "../../assets/optionDots.svg";
-import plusIcon from "../../assets/Plus Icon.svg";
-import pdf from "../../assets/fileIcon.svg";
-import KIcon from "../../assets/KIcon.svg";
-import emptyimage from "../../assets/ImageEmpty.svg";
-import { useDispatch, useSelector } from "react-redux";
-import { deleteDocs, getAllDocsByContact } from "../../../../actions/docs";
-import { ReactComponent as Dots } from "../../assets/S3/horizontalDots.svg";
-import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
-import { useNavigate, useParams } from "react-router-dom";
-import { clearContact } from "../../../../slices/contactsSlices";
-import NewBIll from "../../components/NewBIll/NewBIll";
-import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
+import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
-import NewContact from "../../components/NewContact/NewContact";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
-import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
+import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
+import { ReactComponent as CategoryIcon } from "../../assets/CategoryIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../assets/ChecklistIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../assets/ChronometerIcon.svg";
+import { ReactComponent as ContactIcon } from "../../assets/ContactIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as DateIcon } from "../../assets/DateIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../assets/DateRangesIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../assets/DiscountIcon.svg";
+import { ReactComponent as Dots } from "../../assets/S3/horizontalDots.svg";
+import { ReactComponent as EmailIcon } from "../../assets/EmailIconNew.svg";
+import { ReactComponent as EyePassword } from "../../assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "../../assets/eyePasswordSlash.svg";
+import { ReactComponent as FilesMediaIcon } from "../../assets/FilesMediaIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
+import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { ReactComponent as GrayTagIcon } from "../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
+import { ReactComponent as Icon1OfText } from "../../assets/icon1OfText.svg";
+import { ReactComponent as Icon2OfText } from "../../assets/icon2OfText.svg";
+import { ReactComponent as Icon3OfText } from "../../assets/icon3OfText.svg";
+import { ReactComponent as Icon4OfText } from "../../assets/icon4OfText.svg";
+import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
+import { ReactComponent as listIcon } from "../../assets/ListIconNew.svg";
+import { ReactComponent as LocationIcon } from "../../assets/LocationIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../assets/LocationParamIcon.svg";
+import { ReactComponent as NumberIcon } from "../../assets/NumberIcon.svg";
+import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
+import { ReactComponent as PercentageIcon } from "../../assets/PercentageIcon.svg";
+import { ReactComponent as PhoneIcon } from "../../assets/phoneIcon.svg";
+import { ReactComponent as StatusIcon } from "../../assets/StatusIcon.svg";
+import { ReactComponent as TagIcon } from "../../assets/TagIconNew.svg";
+import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
+import emptyimage from "../../assets/ImageEmpty.svg";
+import KIcon from "../../assets/KIcon.svg";
+import optionDots from "../../assets/optionDots.svg";
+import pdf from "../../assets/fileIcon.svg";
+import plusIcon from "../../assets/Plus Icon.svg";
+import Button from "../../components/Button/Button";
+import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
+import DeleteButton from "../../components/DeleteButton/DeleteButton";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
+import NewBIll from "../../components/NewBIll/NewBIll";
+import NewContact from "../../components/NewContact/NewContact";
+import NewTag from "../../components/NewTag/NewTag";
+import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import { useTranslation } from "react-i18next";
+import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
+import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
+import { clearContact } from "../../../../slices/contactsSlices";
+import { deleteDocs, getAllDocsByContact } from "../../../../actions/docs";
+import { getOneContact } from "../../../../actions/contacts";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
 import {
   selectDocument,
   setDocsTableLength,
@@ -38,47 +78,8 @@ import {
 import {
   createVariable,
   getVariable,
-  updateAccount,
 } from "../../../../actions/user";
-import { formatAgoDate } from "../../../../utils/agoDateUtil";
-import { getOneContact } from "../../../../actions/contacts";
-import Button from "../../components/Button/Button";
-import NewTag from "../../components/NewTag/NewTag";
-import DeleteButton from "../../components/DeleteButton/DeleteButton";
-import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
-import { ReactComponent as EyePassword } from "../../assets/eyePassword.svg";
-import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
-import { ReactComponent as Icon1OfText } from "../../assets/icon1OfText.svg";
-import { ReactComponent as Icon2OfText } from "../../assets/icon2OfText.svg";
-import { ReactComponent as Icon3OfText } from "../../assets/icon3OfText.svg";
-import { ReactComponent as Icon4OfText } from "../../assets/icon4OfText.svg";
-import { ReactComponent as EyePasswordSlash } from "../../assets/eyePasswordSlash.svg";
-import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
-import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
-import { ReactComponent as NumberIcon } from "../../assets/NumberIcon.svg";
-import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeasurementIcon.svg";
-import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
-import { ReactComponent as DiscountIcon } from "../../assets/DiscountIcon.svg";
-import { ReactComponent as PercentageIcon } from "../../assets/PercentageIcon.svg";
-import { ReactComponent as DateIcon } from "../../assets/DateIcon.svg";
-import { ReactComponent as DateRangesIcon } from "../../assets/DateRangesIcon.svg";
-import { ReactComponent as LocationIcon } from "../../assets/LocationIcon.svg";
-import { ReactComponent as FilesMediaIcon } from "../../assets/FilesMediaIcon.svg";
-import { ReactComponent as listIcon } from "../../assets/ListIconNew.svg";
-import { ReactComponent as CategoryIcon } from "../../assets/CategoryIcon.svg";
-import { ReactComponent as TagIcon } from "../../assets/TagIconNew.svg";
-import { ReactComponent as StatusIcon } from "../../assets/StatusIcon.svg";
-import { ReactComponent as ChecklistIcon } from "../../assets/ChecklistIcon.svg";
-import { ReactComponent as EmailIcon } from "../../assets/EmailIconNew.svg";
-import { ReactComponent as PhoneIcon } from "../../assets/phoneIcon.svg";
-import { ReactComponent as ContactIcon } from "../../assets/ContactIcon.svg";
-import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
-import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
-import { ReactComponent as ChronometerIcon } from "../../assets/ChronometerIcon.svg";
-import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
-import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
-import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
-import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
+
 const Docs = () => {
   const [t] = useTranslation(["Transctions","Preview"]);
   const [transactionSelected, setTransactionSelected] = useState([]);
@@ -954,7 +955,7 @@ const Docs = () => {
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
-                <img src={KIcon} alt="kIcon" />
+                k
               </div>
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}

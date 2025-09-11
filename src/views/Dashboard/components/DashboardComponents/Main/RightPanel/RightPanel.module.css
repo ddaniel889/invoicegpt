@@ -1,7 +1,7 @@
 .rightPanel {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     position: sticky;
     width: 100%;
     top: 20px;
@@ -9,27 +9,28 @@
     align-self: flex-start;
     max-height: calc(100vh - 40px);
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .chartCard {
     background: var(--white-color);
-    /* border: 1px solid #e2e8f0; */
     border-radius: 12px;
     padding: 10px;
-    /* box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); */
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .chartHeader {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    /* margin-bottom: 20px; */
 }
 
 
 
 .chartTitle {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     color: var(--1e293b-color);
     margin-bottom: 4px;
@@ -38,18 +39,21 @@
 
 .chartSubtitle {
     color: #727272;
-
     font-size: 16px;
     font-weight: 600;
+    display: flex;
+    gap: 4px;
 
     button {
-        color: #0000004D
-;
+        color: #0000004D;
         background: none;
         border: none;
         cursor: pointer;
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 600;
+        text-align: left;
+        padding: 0px;
+
         &.active {
             color: var(--black);
         }
@@ -63,7 +67,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    /* margin-right: 18%; */
 }
 
 
@@ -79,7 +82,7 @@
     display: flex;
     align-items: end;
     height: 120px;
-    gap: 8px;
+    gap: 4px;
     margin-bottom: 8px;
 }
 
@@ -107,7 +110,7 @@
     font-size: 11px;
     color: var(--_67-color);
     font-weight: 500;
-    gap:10px;
+    gap: 10px;
 }
 
 .sectionHeader {
@@ -164,7 +167,7 @@
 .chatButton {
     width: 100%;
     padding: 10px 20px;
-    
+
     background: linear-gradient(135deg, var(var(--_10a37f-background)) 0%, var(--_10a37f-background) 100%);
     color: var(--white-color);
     border: none;
@@ -217,6 +220,7 @@
         width: 22px;
         height: 22px;
     }
+
     &.pause {
         svg {
             width: 32px;
@@ -273,9 +277,9 @@
     font-weight: 700;
 }
 
-.month{
+.month {
     display: flex;
-    flex:1  
+    flex: 1
 }
 
 
@@ -285,6 +289,7 @@
     .mainGrid {
         padding: 10px;
     }
+
     .chartHeader {
         flex-direction: column;
         gap: 10px;
@@ -292,14 +297,14 @@
 }
 
 
-.chronometersOptions{
+.chronometersOptions {
     display: flex;
     align-items: center;
     gap: 10px;
-  }
+}
 
 
-  .playButton{
+.playButton {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -308,34 +313,36 @@
     height: 30px;
     width: 30px;
     cursor: pointer;
-    svg{
+
+    svg {
         height: 90%;
         width: 90%;
     }
-  }
+}
 
-  .playButton.pause{
+.playButton.pause {
     background-color: #A7A7A7;
-  }
+}
 
-  .playButton.play{
+.playButton.play {
     background-color: #10A37F;
-  }
-  .timeDisplayContainer{
+}
+
+.timeDisplayContainer {
     display: flex;
     flex-direction: column;
     gap: 10px;
     align-items: center;
 
-    .chronometerControls{
+    .chronometerControls {
         display: flex;
         align-items: center;
         gap: 30px;
     }
-  }
+}
 
 
-  .timeDisplay{
+.timeDisplay {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -347,58 +354,60 @@
     font-size: 1.5rem;
     background: #fff;
 
-    span{
+    span {
         color: #4A5565;
         font-size: 12px;
     }
-  }
+}
 
-  .chronometerContainer{
+.chronometerContainer {
     display: flex;
     align-items: start;
     margin-left: 20px;
-  }
+}
 
-  .infoChronometer{
+.infoChronometer {
     display: flex;
     flex-direction: column;
     gap: 10px;
-width: 60%;
-    .section{
+    width: 60%;
+
+    .section {
         display: flex;
         flex-direction: column;
         gap: 10px;
 
-        .sectionTitle{
+        .sectionTitle {
             color: #6A7282;
             font-size: 13px;
         }
 
-        .activityContainer{
+        .activityContainer {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             grid-template-rows: repeat(2, 1fr);
             gap: 10px;
-            .activity{
+
+            .activity {
                 border: 1px solid #E5E7EB;
                 color: #4A5565;
-                padding:8px 24px;
+                padding: 8px 24px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 border-radius: 12px;
             }
         }
-.sessionHeader{
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
 
-    span{
+        .sessionHeader {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
 
-    }
-}
-        .lap{
+            span {}
+        }
+
+        .lap {
             border: 1px solid #F3F4F6;
             background-color: #f9fafb54;
             padding: 12px;
@@ -407,35 +416,36 @@ width: 60%;
             align-items: center;
             justify-content: space-between;
 
-            >div{
+            >div {
                 display: flex;
                 align-items: center;
                 gap: 10px;
 
-                span{
+                span {
                     font-size: 14px;
                     color: #0A0A0A;
                 }
 
-                span:nth-child(2){
+                span:nth-child(2) {
                     color: #6A7282;
                     font-size: 12px;
                 }
             }
         }
 
-        .bestLap{
-            border:1px solid #B9F8CF;
+        .bestLap {
+            border: 1px solid #B9F8CF;
             background-color: #f0fdf4b3;
-            span{
+
+            span {
                 color: #016630;
             }
         }
     }
-  }
+}
 
-  .btnSectionsSelector {
-    background-color: var(--ed-background);
+.btnSectionsSelector {
+    background-color: var(--f5-background);
     display: flex;
     padding: 4px;
     border-radius: 12px;
@@ -443,127 +453,146 @@ width: 60%;
     -moz-border-radius: 12px;
     -ms-border-radius: 12px;
     -o-border-radius: 12px;
-    svg{
-      fill: var(--_9b-color);
-      height: 20px;
-      width: 20px;
+
+    svg {
+        fill: var(--_9b-color);
+        height: 20px;
+        width: 20px;
     }
-    
+
     button:nth-child(2) svg {
-      height: 30px;
-      width: 30px;
+        height: 30px;
+        width: 30px;
     }
+
     button {
-      flex: 1;
-      border-radius: 8px;
-      -webkit-border-radius: 8px;
-      -moz-border-radius: 8px;
-      -ms-border-radius: 8px;
-      -o-border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      border: 1px solid transparent;
-      background-color: transparent;
-      color: var(--_9b-color);
-      padding: 5px 0;
+        flex: 1;
+        border-radius: 8px;
+        -webkit-border-radius: 8px;
+        -moz-border-radius: 8px;
+        -ms-border-radius: 8px;
+        -o-border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        border: 1px solid transparent;
+        background-color: transparent;
+        color: var(--_9b-color);
+        padding: 0;
     }
+
     .sectionSelect {
-      background-color: var(--white-color);
-      color: var(--black);
-      border: 1px solid var(--_00000033-background);
-      svg{
-        fill: var(--_292d32-color);
-      
-      }
+        background-color: var(--white-color);
+        color: var(--black);
+        border: 1px solid var(--_00000033-background);
+
+        svg {
+            fill: var(--_292d32-color);
+
+        }
     }
-  }
-  .contactAssetItem{
+}
+
+.contactAssetItem {
     padding: 10px 0;
     border-bottom: 1px solid #0000000e;
-  }
+}
 
 
-  .rightSectionAssetContactHeader{
+.rightSectionAssetContactHeader {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 10px 0;
-    .rightSectionAssetContactHeaderInfo{
+
+    .rightSectionAssetContactHeaderInfo {
         display: flex;
         align-items: center;
         gap: 10px;
-        p,h3{
+
+        p,
+        h3 {
             margin: 0;
         }
-        h3{
+
+        h3 {
             color: #222222;
             font-weight: 500;
             margin: 5px 0;
         }
-        img{
+
+        img {
             width: 40px;
             height: 40px;
             border-radius: 50%;
         }
-        span{
+
+        span {
             color: #ACACAC;
         }
 
     }
 }
-.tagsContainer{
+
+.tagsContainer {
     display: flex;
     align-items: center;
     gap: 10px;
-    .tagItem{
+
+    .tagItem {
         padding: 5px 10px;
         border-radius: 4px;
-        p{
+
+        p {
             margin: 0;
             display: inline-block;
             font-weight: bold;
         }
-        span{
+
+        span {
             cursor: pointer;
         }
     }
 }
 
-.btnContactInfoContainer{
+.btnContactInfoContainer {
     display: flex;
     align-items: center;
     gap: 5px;
     width: 100%;
     pointer-events: auto;
-    button{
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      padding: 0;
-      svg{
-        color: #FFFFFF;
-        fill: #FFFFFF;
-      }
-      .activeBtn{
-        color: #FFFFFF;
-        fill: #FFFFFF;
-      }
-    }
-    svg{
-      width: 20px;
-      height: 20px;
-    }
-  }
 
-  .rightSectionAssetContactFooter{
+    button {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        padding: 0;
+
+        svg {
+            color: #FFFFFF;
+            fill: #FFFFFF;
+        }
+
+        .activeBtn {
+            color: #FFFFFF;
+            fill: #FFFFFF;
+        }
+    }
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.rightSectionAssetContactFooter {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-  }
+}
 
-  .percentageContainer{
+.percentageContainer {
     display: flex;
     flex-direction: column;
     width: 100%;
-  }
+}

@@ -1,17 +1,17 @@
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./InfoClientBill.module.css";
-import emptyImage from "../../../assets/ImageEmpty.svg";
+import { ReactComponent as LIcon } from "../../../assets/lIcon.svg";
 import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
+import emptyImage from "../../../assets/ImageEmpty.svg";
 import ContactsPopup from "../../ContactsPopup/ContactsPopup";
-import { useDispatch } from "react-redux";
-import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
-import { createAsset } from "../../../../../actions/assets";
-import { useTranslation } from "react-i18next";
 import NewAsset from "../../NewAsset/NewAsset";
 import NewContact from "../../NewContact/NewContact";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import { createAsset } from "../../../../../actions/assets";
+import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import { ReactComponent as LIcon } from "../../../assets/lIcon.svg";
 
 const InfoClientBill = ({
   setShowNewContact,

@@ -1,35 +1,34 @@
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./Solutions.module.css";
-import { useTranslation } from "react-i18next";
-import { ReactComponent as LegalGptIcon } from "../../../assets/LegalGPT.svg";
-import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGPT.svg";
-import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGPT.svg";
-import { ReactComponent as EduGptIcon } from "../../../assets/EduGPT.svg";
-import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGPT.svg";
 import { ReactComponent as AgroGptIcon } from "../../../assets/AgroGPT.svg";
-import { ReactComponent as TiendaGptIcon } from "../../../assets/TiendaGPT.svg";
-import { ReactComponent as SaludGptIcon } from "../../../assets/SaludGPT.svg";
-import { ReactComponent as DeporteGptIcon } from "../../../assets/DeporteGPT.svg";
-import { ReactComponent as TalentoGptIcon } from "../../../assets/TalentoGPT.svg";
-import { ReactComponent as ImmoGptIcon } from "../../../assets/ImmoGPT.svg";
-import { ReactComponent as LogisticaGptIcon } from "../../../assets/LogisticaGPT.svg";
-import { ReactComponent as StartupGptIcon } from "../../../assets/StartupGPT.svg";
-import { ReactComponent as HorecaGptIcon } from "../../../assets/HorecaGPT.svg";
-import { ReactComponent as EventosGptIcon } from "../../../assets/EventosGPT.svg";
-import { ReactComponent as TurismoGptIcon } from "../../../assets/TurismoGPT.svg";
-import { ReactComponent as ReciboGptIcon } from "../../../assets/ReciboGPT.svg";
-import { ReactComponent as HogarGptIcon } from "../../../assets/HogarGPT.svg";
-import { ReactComponent as FinanzasGptIcon } from "../../../assets/FinanzasGPT.svg";
+import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGPT.svg";
 import { ReactComponent as ConfigurationIcon } from "../../../assets/ConfigurationSolutionsIcon.svg";
-import { ReactComponent as StarPlusIcon } from "../../../assets/starPlus.svg";
-
+import { ReactComponent as DeporteGptIcon } from "../../../assets/DeporteGPT.svg";
+import { ReactComponent as EduGptIcon } from "../../../assets/EduGPT.svg";
+import { ReactComponent as EventosGptIcon } from "../../../assets/EventosGPT.svg";
+import { ReactComponent as FinanzasGptIcon } from "../../../assets/FinanzasGPT.svg";
+import { ReactComponent as HogarGptIcon } from "../../../assets/HogarGPT.svg";
+import { ReactComponent as HorecaGptIcon } from "../../../assets/HorecaGPT.svg";
+import { ReactComponent as ImmoGptIcon } from "../../../assets/ImmoGPT.svg";
+import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGPT.svg";
+import { ReactComponent as LegalGptIcon } from "../../../assets/LegalGPT.svg";
+import { ReactComponent as LogisticaGptIcon } from "../../../assets/LogisticaGPT.svg";
+import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGPT.svg";
+import { ReactComponent as ReciboGptIcon } from "../../../assets/ReciboGPT.svg";
+import { ReactComponent as SaludGptIcon } from "../../../assets/SaludGPT.svg";
 import { ReactComponent as SolutionsDevelopmentIcon } from "../../../assets/SolutionsDevelopmentIcon.svg";
+import { ReactComponent as StarPlusIcon } from "../../../assets/starPlus.svg";
+import { ReactComponent as StartupGptIcon } from "../../../assets/innovagpticon.svg";
+import { ReactComponent as TalentoGptIcon } from "../../../assets/TalentoGPT.svg";
 import { ReactComponent as TechnicalSupport } from "../../../assets/TechnicalSupport.svg";
+import { ReactComponent as TiendaGptIcon } from "../../../assets/TiendaGPT.svg";
+import { ReactComponent as TurismoGptIcon } from "../../../assets/TurismoGPT.svg";
 import Button from "../../Button/Button";
-import { useNavigate } from "react-router-dom";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 
-const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = true }) => {
+const Solutions = ({ showSolutions, setShowSolutions, isMobile,totalScreen = true, setShowClass }) => {
   const [t] = useTranslation("Landing");
 
   const solutions = [
@@ -226,9 +225,10 @@ const Solutions = ({ showSolutions, setShowSolutions, isMobile, totalScreen = tr
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (setShowSolutions) {  // ✅ Verifica el valor del estado, no la función
+                    if (setShowSolutions) { 
                       setShowSolutions(false);
                       localStorage.setItem('translationId', solution.name);
+                      setShowClass(false)
                       navigate(solution.url);
                     }
                   }}

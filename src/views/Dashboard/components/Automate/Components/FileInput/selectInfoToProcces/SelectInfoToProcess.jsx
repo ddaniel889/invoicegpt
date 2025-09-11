@@ -1,33 +1,29 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./selectInfoToProcces.module.css";
-import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as ArrowSquare } from "../../../../../assets/whiteArrowSquareIn.svg";
-import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as ArrowSquareInGreen } from "../../../../../assets/ArrowSquareInGreen.svg";
-import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
-import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
-import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
-import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
+import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as DragDrop } from "../../../../../assets/DragAndDrop3.svg";
+import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
+import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as IconCamera } from "../../../../../assets/camera-solid.svg";
 import { ReactComponent as LittleCheck } from "../../../../../assets/LittleCheck.svg";
+import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
+import { ReactComponent as WindMagic } from "../../../../../assets/WindMagic.svg";
 import Button from "../../../../Button/Button";
+import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
+import FilterDocs from "./FilterDocs.jsx";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
-import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
-import { useTranslation } from "react-i18next";
-import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
-
-
-import { setNotification } from "@src/slices/notificationsSlices";
-
 import { filterImageGpt } from "@src/actions/automate";
-
-import FilterDocs from "./FilterDocs.jsx";
+import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
+import { setNotification } from "@src/slices/notificationsSlices";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 const SelectInfoToProcess = ({
   configuration,
@@ -38,7 +34,7 @@ const SelectInfoToProcess = ({
   setShowVariableModal,
   setTypeVariableModal
 }) => {
-  const [t] = useTranslation(["AutomatesComponent",'Preview']);
+  const [t] = useTranslation(["AutomatesComponent", 'Preview']);
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);
@@ -639,8 +635,8 @@ const SelectInfoToProcess = ({
             >
               <div
                 className={`${editIndex === null || editIndex !== index
-                    ? styles.labelName
-                    : styles.labelNameFromRulesFilter
+                  ? styles.labelName
+                  : styles.labelNameFromRulesFilter
                   } ${(() => {
                     const conditions = labels[index].conditions || [];
                     const validConditions = conditions.filter(
@@ -750,7 +746,7 @@ const SelectInfoToProcess = ({
                             const updatedLabels = [...configuration.labels];
                             const updatedConditions = [...updatedLabels[index].conditions];
 
-                            updatedConditions.splice(i, 1); 
+                            updatedConditions.splice(i, 1);
 
                             updatedLabels[index] = {
                               ...updatedLabels[index],
@@ -767,7 +763,10 @@ const SelectInfoToProcess = ({
                             return null;
                           }
                           return (
-                            <div key={i} className={styles.condition}>
+                            <div
+                              key={i}
+                              className={`${styles.condition} ${editConditionIndex === i && styles.active}`}
+                            >
                               {editIndex === index && editConditionIndex === i ? (
                                 <textarea
                                   key={i}
@@ -787,7 +786,7 @@ const SelectInfoToProcess = ({
                                                     return {
                                                       ...condition,
                                                       title: e.target.value,
-                                                    }; 
+                                                    };
                                                   }
                                                   return condition;
                                                 }
@@ -988,7 +987,7 @@ const SelectInfoToProcess = ({
                         </div>
                       )}
                       {label.filters.map((filter, filterIndex) => (
-                        <React.Fragment key={`${filter.id}-${filterIndex}`}>
+                        <div key={`${filter.id}-${filterIndex}`}>
                           {filter.type !== "Condition" ? (
                             <div className={styles.changeTypeContainerButton}>
                               <button
@@ -1082,7 +1081,7 @@ const SelectInfoToProcess = ({
                                 : t("filtersNeededBeAdded")
                             }
                           />
-                        </React.Fragment>
+                        </div>
                       ))}
                       <div className={styles.buttonsAddFilter}>
                         <button
@@ -1157,7 +1156,7 @@ const SelectInfoToProcess = ({
           style={{
             transform: showContent.info9 ? "rotate(180deg)" : "",
             transition: "transform 0.3s ease-in-out",
-            fill:'#71717A'
+            fill: '#71717A'
           }}
         />
       </div>
@@ -1199,7 +1198,7 @@ const SelectInfoToProcess = ({
             style={{
               transform: showContent.info1 ? "rotate(180deg)" : "",
               transition: "transform 0.3s ease-in-out",
-              fill:'#71717A'
+              fill: '#71717A'
             }}
           />
         </div>

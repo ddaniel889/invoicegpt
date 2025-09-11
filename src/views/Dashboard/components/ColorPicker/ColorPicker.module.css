@@ -1,15 +1,9 @@
 .colorPickerContainer {
-  width: 80%;
-  max-width: 500px;
-
-  margin: 10px auto;
+  width: 100%;
+  max-width: 300px;
   border-radius: 8px;
   padding: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  -webkit-border-radius: 8px;
-  -moz-border-radius: 8px;
-  -ms-border-radius: 8px;
-  -o-border-radius: 8px;
 }

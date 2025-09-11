@@ -1,14 +1,6 @@
-import React, { useState, useEffect } from "react";
-
-import styles from "./ApiPage.module.css";
-
 import { useDispatch } from "react-redux";
-
-import readmeData from './read.js';
-
-
-import { apiUrl } from "../../../../../../apiBackend";
-
+import React, { useState, useEffect } from "react";
+import styles from "./ApiPage.module.css";
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
 import { ReactComponent as IconInfo } from "./assets/icon-info.svg";
 import { ReactComponent as IconPlay } from "./assets/icon-play.svg";
@@ -18,8 +10,8 @@ import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconWarningOrange } from "./assets/icon-warning-orange.svg";
 import { ReactComponent as IconWarningRed } from "./assets/icon-warning-red.svg";
 import AddEndpointPopup from "./AddEndpointPopup";
-
-
+import readmeData from './read.js';
+import { apiUrl } from "../../../../../../apiBackend";
 
 const ApiPage = ({
     web,

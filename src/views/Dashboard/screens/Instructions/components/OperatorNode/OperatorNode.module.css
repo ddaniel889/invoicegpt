@@ -7,11 +7,9 @@
   max-width: 300px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
-  /* position: absolute !important; */
   position: relative !important;
-  /* contain: layout style paint; */
   will-change: transform;
-  transform: translateZ(0); /* Force hardware acceleration */
+  transform: translateZ(0);
   visibility: visible !important;
   opacity: 1 !important;
   display: block !important;
@@ -303,9 +301,7 @@
   word-break: break-all;
 }
 
-.inputIndicator {
-  /* position: absolute; */
-  /* top: -25px; */
+.inputIndicator { 
   right: 0;
   background: #10b981;
   color: white;

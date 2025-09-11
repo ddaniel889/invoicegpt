@@ -1,12 +1,11 @@
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./AddAdminModal.module.css";
-import { useTranslation } from "react-i18next";
-import { useDispatch } from "react-redux";
-
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-
+import HeaderCard from "../HeaderCard/HeaderCard";
 import { 
+
   updateAccount,
   createAccount,
   checkPinExists
@@ -33,7 +32,6 @@ const AddAdminModal = ({
   const [discount, setDiscount] = useState("");
   const [role, setRole] = useState("admin");
 
-  // Estado para manejar errores
   const [pinError, setPinError] = useState("");
 
   useEffect(() => {
@@ -60,7 +58,6 @@ const AddAdminModal = ({
   const handlePINChange = (e) => {
     const newPIN = e.target.value;
     setPIN(newPIN);
-    // Limpiar error cuando el usuario cambie el PIN
     if (pinError) {
       setPinError("");
     }
@@ -68,9 +65,8 @@ const AddAdminModal = ({
 
   const handleAddAdmin = async () => {
     setIsLoading(true);
-    setPinError(""); // Limpiar errores previos
+    setPinError(""); 
     
-    // Variable local para rastrear si hubo un error
     let hasError = false;
     
     if (email.length === 0 || password.length === 0 || nombre.length === 0) {
@@ -78,7 +74,6 @@ const AddAdminModal = ({
       return;
     }
 
-    // Validar que el PIN tenga 4 dígitos
     if (PIN.length !== 4) {
       setPinError(t('pinMustBe4Digits') || "El PIN debe tener 4 dígitos");
       hasError = true;
@@ -87,7 +82,6 @@ const AddAdminModal = ({
     }
 
     try {
-      // Verificar si el PIN ya existe en otra cuenta
       const pinCheckResult = await dispatch(checkPinExists({
         pin: PIN,
         excludeAccountId: isNew ? null : account.id
@@ -100,7 +94,6 @@ const AddAdminModal = ({
         return;
       }
 
-      // Si no hay PIN duplicado, proceder con la creación/actualización
       if(isNew) {
         await dispatch(createAccount({
           nombre,
@@ -128,7 +121,6 @@ const AddAdminModal = ({
       hasError = true;
     } finally {
       setIsLoading(false);
-      // Solo cerrar si no hubo errores
       if (!hasError) {
         getAccounts();
         handleClose();

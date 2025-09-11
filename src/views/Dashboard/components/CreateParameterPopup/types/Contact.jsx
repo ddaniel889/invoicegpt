@@ -1,16 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { FaChevronDown } from "react-icons/fa";
-import imageEmpty from '../../../assets/ImageEmpty.svg';
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as SearchGray } from '../../../assets/searchGray.svg';
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import imageEmpty from '../../../assets/ImageEmpty.svg';
 import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import styles from "../CreateParameterPopup.module.css";
 import LabelParameters from "../LabelParameters";
 import { getAllContacts } from "../../../../../actions/contacts";
-import { useDispatch } from "react-redux";
-
 
 const Contact = ({
   parameterData,

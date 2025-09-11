@@ -1,32 +1,30 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
-
 import styles from "../HelpCenter.module.css";
+import { ReactComponent as AddTag } from "../../../assets/AddTagIcon.svg";
 import { ReactComponent as GreenDotsAppIcon } from "../../../assets/GreenDotsAppIcon.svg";
 import { ReactComponent as GreenExclamationIcon } from "../../../assets/GreenExclamationIcon.svg";
 import { ReactComponent as Lockicon } from "../../../assets/LockIconHelp.svg";
 import { ReactComponent as LockiconOpen } from "../../../assets/LockOpenIcon.svg";
 import { ReactComponent as MenuNavigationIcon } from "../../../assets/MenuNavigationIcon.svg";
-import { ReactComponent as AddTag } from "../../../assets/AddTagIcon.svg";
-
-import { useTranslation } from "react-i18next";
 import ParameterNavigation from "../../../components/NavigationPopups/ParameterNavigation/ParameterNavigation";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
+import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
-const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
+const Table = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
   const { t } = useTranslation("helpPage");
 
   return (
     <div>
       <TemplateArticleHelp
-        title={t("dynamic_tables")}
+        title={t("dynamic_tablesss")}
         Icon={GreenDotsAppIcon}
         setSelectedCategory={setSelectedCategory}
         validate={false}
       />
 
       <div className={styles.SteepCategory}>
-        <section {...(!removeIds && { id: "dynamicTables" })}>
+        <section {...(!removeIds && { id: "dynamicTables" })} ref={(el) => registerSectionRef && registerSectionRef("dynamicTables")(el)}>
           <h2>{t('dynamic_tables')}</h2>
           <p>{t('dynamic_tables_description')}</p>
           <p>{t('tables_as_smart_repositories')}</p>
@@ -47,7 +45,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "accessPermissions" })}>
+        <section {...(!removeIds && { id: "accessPermissions" })} ref={(el) => registerSectionRef && registerSectionRef("accessPermissions")(el)}>
           <h3>{t('access_and_permissions')}</h3>
           <p>{t('you_can_access_tables_via')}</p>
           <ul>
@@ -66,7 +64,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "limits_by_plan" })}>
+        <section {...(!removeIds && { id: "limits_by_plan" })} ref={(el) => registerSectionRef && registerSectionRef("limits_by_plan")(el)}>
           <h3>{t('limits_by_plan')}</h3>
           <p>{t('limits_depend_on_subscription')}</p>
           <ul>
@@ -85,7 +83,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
             <li>{t('pay_for_extra_tables')}</li>
             <li>
               {t('upgrade_plan')}{' '}
-              <a href="https://tudominio.com/ayuda/suscripcion" target="_blank">
+              <a href="#" target="_blank">
                 {t('help_center_subscription')}
               </a>
             </li>
@@ -99,7 +97,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "table_types_and_use_cases" })}>
+        <section {...(!removeIds && { id: "table_types_and_use_cases" })} ref={(el) => registerSectionRef && registerSectionRef("table_types_and_use_cases")(el)}>
           <h3>{t('table_types_and_use_cases')}</h3>
           <div className={styles.tableWrapper}>
             <table className={styles.customTable}>
@@ -131,7 +129,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "defaultTables" })}>
+        <section {...(!removeIds && { id: "defaultTables" })} ref={(el) => registerSectionRef && registerSectionRef("defaultTables")(el)}>
           <h3 className={styles.textGray}>{t('default_tables')}</h3>
           <p>{t('default_tables_on_workspace_creation')}</p>
           <ul>
@@ -148,7 +146,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "customTables" })}>
+        <section {...(!removeIds && { id: "customTables" })} ref={(el) => registerSectionRef && registerSectionRef("customTables")(el)}>
           <h3 className={styles.textGray}>{t('custom_tables')}</h3>
           <p>{t('beyond_defaults_create_custom')}</p>
           <div className={styles.card}>
@@ -174,7 +172,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "what_you_can_do_in_tables" })}>
+        <section {...(!removeIds && { id: "what_you_can_do_in_tables" })} ref={(el) => registerSectionRef && registerSectionRef("what_you_can_do_in_tables")(el)}>
           <h3>{t('what_you_can_do_in_tables')}</h3>
           <ul>
             <li>{t('edit_table_name_color_icon')}</li>
@@ -204,7 +202,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "create_new_table_step_by_step" })}>
+        <section {...(!removeIds && { id: "create_new_table_step_by_step" })} ref={(el) => registerSectionRef && registerSectionRef("create_new_table_step_by_step")(el)}>
           <h3>{t('create_new_table_step_by_step')}</h3>
           <ol className={styles.olstyle}>
             <li>
@@ -257,7 +255,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "documentsTable" })}>
+        <section {...(!removeIds && { id: "documentsTable" })} ref={(el) => registerSectionRef && registerSectionRef("documentsTable")(el)}>
           <h3>{t('documents_table')}</h3>
           <p>{t('documents_table_registers_all')}</p>
           <p>{t('every_time_you_upload')}</p>
@@ -274,7 +272,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "linkDocumentToDynamicTable" })}>
+        <section {...(!removeIds && { id: "linkDocumentToDynamicTable" })} ref={(el) => registerSectionRef && registerSectionRef("linkDocumentToDynamicTable")(el)}>
           <h3>{t('link_new_document_to_table')}</h3>
           <ol className={styles.olstyle}>
             <li>
@@ -326,7 +324,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "contacts" })}>
+        <section {...(!removeIds && { id: "contacts" })} ref={(el) => registerSectionRef && registerSectionRef("contacts")(el)}>
           <h3>{t('contacts')}</h3>
           <p>{t('contacts_table_centralizes_info')}</p>
           <p>{t('although_create_custom_tables')}</p>
@@ -352,7 +350,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "createNewContact" })}>
+        <section {...(!removeIds && { id: "createNewContact" })} ref={(el) => registerSectionRef && registerSectionRef("createNewContact")(el)}>
           <h3>{t('how_to_create_new_contact')}</h3>
           <ol className={styles.olstyle}>
             <li>
@@ -387,7 +385,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
               </ul>
               <span>
                 {t('learnind_to_do')}
-                <a style={{ color: '#10A37F' }} href="https://tudominio.com/ayuda/automatizaciones" target="_blank">
+                <a style={{ color: '#10A37F' }} href="https://tudominio.com/ayuda/automatizaciones    " target="_blank">
                   {t('help_center_automations')}
                 </a>
               </span>
@@ -405,7 +403,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "assets" })}>
+        <section {...(!removeIds && { id: "assets" })} ref={(el) => registerSectionRef && registerSectionRef("assets")(el)}>
           <h3>{t('assets')}</h3>
           <p>{t('assets_table_manage_inventory')}</p>
           <p>{t('each_asset_impacts_directly')}</p>
@@ -419,7 +417,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
             <li>{t('automate_management_processes')}</li>
           </ul>
 
-          <section {...(!removeIds && { id: "assetActions" })}>
+          <section {...(!removeIds && { id: "assetActions" })} ref={(el) => registerSectionRef && registerSectionRef("assetActions")(el)}>
             <h3 className={styles.textGray}>{t('asset_actions')}</h3>
             <ul>
               <li>{t('edit_delete_assets')}</li>
@@ -436,7 +434,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </section>
         </section>
 
-        <section {...(!removeIds && { id: "createNewAsset" })}>
+        <section {...(!removeIds && { id: "createNewAsset" })} ref={(el) => registerSectionRef && registerSectionRef("createNewAsset")(el)}>
           <h3>{t('how_to_create_new_asset')}</h3>
           <ol className={styles.olstyle}>
             <div className={styles.InLine}>
@@ -482,7 +480,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "table_visibility" })}>
+        <section {...(!removeIds && { id: "table_visibility" })} ref={(el) => registerSectionRef && registerSectionRef("table_visibility")(el)}>
           <h3>{t('table_visibility')}</h3>
           <ul>
             <li><span className={styles.semibold}>{t('public')}</span> → {t('visible_to_all_members')}</li>
@@ -496,7 +494,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "import_export_data" })}>
+        <section {...(!removeIds && { id: "import_export_data" })} ref={(el) => registerSectionRef && registerSectionRef("import_export_data")(el)}>
           <h3>{t('import_export_data')}</h3>
           <ul>
             <li><span className={styles.semibold}>{t('import')}</span>: {t('from_csv_excel_google_sheets_api')}</li>
@@ -510,7 +508,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
             </div>
           </div>
 
-          <section {...(!removeIds && { id: "variablesTypesAndBestPractices" })}>
+          <section {...(!removeIds && { id: "variablesTypesAndBestPractices" })} ref={(el) => registerSectionRef && registerSectionRef("variablesTypesAndBestPractices")(el)}>
             <h3>{t('variables_types_and_best_practices')}</h3>
             <p>{t('variables_are_the_base')}</p>
 
@@ -549,14 +547,14 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </section>
         </section>
 
-        <section {...(!removeIds && { id: "availableVariableTypes" })}>
+        <section {...(!removeIds && { id: "availableVariableTypes" })} ref={(el) => registerSectionRef && registerSectionRef("availableVariableTypes")(el)}>
           <h3 className={styles.textGray}>{t('available_variable_types')}</h3>
           <div className={styles.variableTypesGrid}>
             <ParameterNavigation FunctionsValidation={false} />
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "howToAddVariables" })}>
+        <section {...(!removeIds && { id: "howToAddVariables" })} ref={(el) => registerSectionRef && registerSectionRef("howToAddVariables")(el)}>
           <h3 className={styles.textGray}>{t('how_to_add_variables')}</h3>
           <span>{t('can_add_variables_fast_shape')}</span>
           <ol className={styles.olstyle}>
@@ -607,7 +605,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "data_table_relationships" })}>
+        <section {...(!removeIds && { id: "data_table_relationships" })} ref={(el) => registerSectionRef && registerSectionRef("data_table_relationships")(el)}>
           <h3>{t('data_table_relationships')}</h3>
           <p>{t('relationships_allow_connect')}</p>
 
@@ -639,7 +637,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "createRelationshipFromChat" })}>
+        <section {...(!removeIds && { id: "createRelationshipFromChat" })} ref={(el) => registerSectionRef && registerSectionRef("createRelationshipFromChat")(el)}>
           <h3 className={styles.textGray}>{t('create_relationship_from_chat')}</h3>
           <div>
             <p>{t('use_mentions_with_at')}</p>
@@ -647,7 +645,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </div>
         </section>
 
-        <section {...(!removeIds && { id: "createRelationshipFromTables" })}>
+        <section {...(!removeIds && { id: "createRelationshipFromTables" })} ref={(el) => registerSectionRef && registerSectionRef("createRelationshipFromTables")(el)}>
           <h3 className={styles.textGray}>{t('create_relationship_from_tables')}</h3>
           <ol className={styles.olstyle}>
             <li>{t('go_to')}<em>{t('go_to_tables_select_table_add_relation')}</em></li>
@@ -657,7 +655,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ol>
         </section>
 
-        <section {...(!removeIds && { id: "advanced_functions_with_ia_and_best_practices" })}>
+        <section {...(!removeIds && { id: "advanced_functions_with_ia_and_best_practices" })} ref={(el) => registerSectionRef && registerSectionRef("advanced_functions_with_ia_and_best_practices")(el)}>
           <h3>{t('advanced_functions_with_ia_and_best_practices')}</h3>
           <ul>
             <h3 className={styles.textGray}>{t('advanced_functions_with_ia')}</h3>
@@ -668,7 +666,7 @@ const Table = ({ setSelectedCategory, articles, removeIds = false }) => {
           </ul>
         </section>
 
-        <section {...(!removeIds && { id: "bestPracticesAndUsageTips" })}>
+        <section {...(!removeIds && { id: "bestPracticesAndUsageTips" })} ref={(el) => registerSectionRef && registerSectionRef("bestPracticesAndUsageTips")(el)}>
           <h3 className={styles.textGray}>{t('best_practices_and_usage_tips')}</h3>
           <ul>
             <span className={styles.semibold}>{t('table_structure_and_setup')}</span>

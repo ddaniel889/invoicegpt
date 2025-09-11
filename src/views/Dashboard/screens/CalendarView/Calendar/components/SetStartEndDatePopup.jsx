@@ -1,6 +1,6 @@
+import { FaRegCircle, FaRegCircleDot } from 'react-icons/fa6'
 import React, { useState } from 'react'
 import styles from './SetStartEndDatePopup.module.css'
-import { FaRegCircle, FaRegCircleDot } from 'react-icons/fa6'
 import CalendarPopup from './CalendarPopup'
 
 const SetStartEndDatePopup = ({

@@ -1,21 +1,21 @@
-import { ReactComponent as Flag_of_Venezuela } from "../views/Dashboard/assets/Flag_of_Venezuela.svg";
 import { ReactComponent as Flag_of_Argentina } from "../views/Dashboard/assets/Flag_of_Argentina.svg";
-import { ReactComponent as Flag_of_UnitedStates } from "../views/Dashboard/assets/Flag_of_UnitedStates.svg";
-import { ReactComponent as Flag_of_Spain } from "../views/Dashboard/assets/Flag_of_Spain.svg";
 import { ReactComponent as Flag_of_Bolivia } from "../views/Dashboard/assets/Flag_of_Bolivia.svg";
 import { ReactComponent as Flag_of_Brasil } from "../views/Dashboard/assets/Flag_of_Brasil.svg";
 import { ReactComponent as Flag_of_Chile } from "../views/Dashboard/assets/Flag_of_Chile.svg";
+import { ReactComponent as Flag_of_China } from "../views/Dashboard/assets/Flag_of_China.svg";
 import { ReactComponent as Flag_of_Ecuador } from "../views/Dashboard/assets/Flag_of_Ecuador.svg";
-import { ReactComponent as Flag_of_Guyana } from "../views/Dashboard/assets/Flag_of_Guyana.svg";
-import { ReactComponent as Flag_of_Peru } from "../views/Dashboard/assets/Flag_of_Peru.svg";
-import { ReactComponent as Flag_of_Suriname } from "../views/Dashboard/assets/Flag_of_Suriname.svg";
-import { ReactComponent as Flag_of_Uruguay } from "../views/Dashboard/assets/Flag_of_Uruguay.svg";
-import { ReactComponent as Flag_of_Portugal } from "../views/Dashboard/assets/Flag_of_Portugal.svg";
-import { ReactComponent as Flag_of_Italy } from "../views/Dashboard/assets/Flag_of_Italy.svg";
 import { ReactComponent as Flag_of_French } from "../views/Dashboard/assets/Flag_of_French.svg";
 import { ReactComponent as Flag_of_German } from "../views/Dashboard/assets/Flag_of_German.svg";
+import { ReactComponent as Flag_of_Guyana } from "../views/Dashboard/assets/Flag_of_Guyana.svg";
+import { ReactComponent as Flag_of_Italy } from "../views/Dashboard/assets/Flag_of_Italy.svg";
 import { ReactComponent as Flag_of_Japan } from "../views/Dashboard/assets/Flag_of_Japan.svg";
-import { ReactComponent as Flag_of_China } from "../views/Dashboard/assets/Flag_of_China.svg";
+import { ReactComponent as Flag_of_Peru } from "../views/Dashboard/assets/Flag_of_Peru.svg";
+import { ReactComponent as Flag_of_Portugal } from "../views/Dashboard/assets/Flag_of_Portugal.svg";
+import { ReactComponent as Flag_of_Spain } from "../views/Dashboard/assets/Flag_of_Spain.svg";
+import { ReactComponent as Flag_of_Suriname } from "../views/Dashboard/assets/Flag_of_Suriname.svg";
+import { ReactComponent as Flag_of_UnitedStates } from "../views/Dashboard/assets/Flag_of_UnitedStates.svg";
+import { ReactComponent as Flag_of_Uruguay } from "../views/Dashboard/assets/Flag_of_Uruguay.svg";
+import { ReactComponent as Flag_of_Venezuela } from "../views/Dashboard/assets/Flag_of_Venezuela.svg";
 
 export const countryFlags = [
   {

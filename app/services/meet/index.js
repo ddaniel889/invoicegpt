@@ -4,6 +4,7 @@ const { meetApi } = require("./api");
 const { meetScript } = require("./script.js");
 const { meetAudio } = require("./audio");
 const { meetAutomate } = require("./automate");
+const { meetWorkflow } = require("./workflow");
 const { meetDoc } = require("./doc");
 const { meetGraph } = require("./graph");
 const { meetGym } = require("./gym");
@@ -27,12 +28,14 @@ const { meetClock } = require("./clock");
 const { meetHelper } = require("./helper");
 
 module.exports = {
+    meetAction,
     meetComingSoon,
     meetApi,
     meetScript,
     meetApp,
     meetExitAgent,
     meetAudio,
+    meetWorkflow,
     meetAutomate,
     meetDoc,
     meetGraph,

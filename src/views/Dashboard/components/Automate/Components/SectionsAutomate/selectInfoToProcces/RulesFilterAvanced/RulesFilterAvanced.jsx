@@ -1,9 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./RulesFilterAvanced.module.css";
 import CustomAutomationsWrapper from "../../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 import FiltersAndVariablesOut from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut";
-import { useTranslation } from "react-i18next";
 import FiltersAndVariablesOut2 from "../../../FiltersAndVariablesOut/FiltersAndVariablesOut2";
 
 const RulesFilterAvanced = ({

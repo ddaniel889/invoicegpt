@@ -1,6 +1,5 @@
 import apiBackend from "../apiBackend"; 
 
-
 export const handleFileUpload = async (file, location,nameDoc,id,type,infoBill,currentPath) => {
 
 

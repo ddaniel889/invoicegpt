@@ -1,19 +1,22 @@
-import React, { useEffect, useState } from "react";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./AddTax.module.css";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import Button from "../Button/Button";
-import DiscardChange from "../DiscardChange/DiscardChange";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./AddTax.module.css";
+import Button from "../Button/Button";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import DiscardChange from "../DiscardChange/DiscardChange";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import { createVariable, getVariable } from "../../../../actions/user";
+import useCloseOnEsc from "../../../../utils/useClose";
+
 const AddTax = ({
   setShowTaxModal,
   isAnimating,
   setTaxQuantity,
   setEditingTax,
-  fatherSelectedTax
+  fatherSelectedTax,
+  customStyleBg,
+  customAddTaxContainer
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -34,9 +37,6 @@ const AddTax = ({
     if (taxName.trim() === "" || taxRate.trim() === "") return;
 
     const newTax = {
-      // title: taxName,
-      // quantity: `${taxRate}`,
-      // compound: isCompound ? "Si" : "No",
       taxes: [...(variables?.data[0]?.taxes || []), { title: taxName, quantity: taxRate, compound: isCompound ? "Si" : "No" }],
       type: "taxes",
       category: "taxes",
@@ -74,7 +74,6 @@ const AddTax = ({
       title: "taxes"}}));
     setTaxes(taxes.filter((_, i) => i !== index));
     setSelectedRow(null);
-    // await dispatch(getVariable({ type: "taxes" }));
 
   };
   const [showDiscardChange, setShowDiscardChange] = useState(false);
@@ -90,7 +89,7 @@ const AddTax = ({
 
   return (
     <div className={styles.overlay}>
-      <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
+      <div className={styles.bg} style={customStyleBg} onClick={() => handleCloseNewClient()}></div>
       {showDiscardChange && (
         <DiscardChange
           actionSave={() => handleCloseNewClient()}
@@ -102,6 +101,7 @@ const AddTax = ({
       )}
       <div
         className={`${styles.addTaxContainer}  ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        style={customAddTaxContainer}
       >
         <HeaderCard title={t('selectTax')} setState={setShowTaxModal}>
           <Button type="white" action={() => handleCloseNewClient()}>

@@ -9,6 +9,7 @@
 
 .inputContainer label {
   width: 100%;
+  height: 70%;
   color: var(--_67-color);
   display: flex;
   justify-content: center;

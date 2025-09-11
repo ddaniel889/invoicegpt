@@ -1,8 +1,8 @@
+import { useDispatch } from "react-redux";
 import React, { useState, useRef } from "react";
-import emptyImage from "../../assets/ImageEmpty.svg";
 import styles from "./ProfileModalTemplate.module.css";
 import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
-import { useDispatch } from "react-redux";
+import emptyImage from "../../assets/ImageEmpty.svg";
 
 const ProfileModalTemplate = ({
   id,
@@ -11,8 +11,8 @@ const ProfileModalTemplate = ({
   handleAssetData,
   initials,
   letters,
-  customStyle={},
-  camStyles={},
+  customStyle = {},
+  camStyles = {},
   sticky,
   type,
   farher
@@ -71,7 +71,7 @@ const ProfileModalTemplate = ({
         initials
           ? handleContactData({ name: "profileImage", newValue: base64Image })
           : handleContactData("image", base64Image);
-      } 
+      }
       if (handleAssetData) handleAssetData("image", base64Image);
     }
   };
@@ -80,11 +80,11 @@ const ProfileModalTemplate = ({
     fileInputRef.current.click();
   };
 
-    React.useEffect(() => {
-      setImgSrc(image || emptyImage);
-    }, [image]);
+  React.useEffect(() => {
+    setImgSrc(image || emptyImage);
+  }, [image]);
 
-    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   React.useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -93,12 +93,12 @@ const ProfileModalTemplate = ({
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-  
+
 
   return (
     <div className={styles.profileModalContainer} style={{
-      position:sticky &&'initial', width: type === "popup" && " 70%",
-    marginLeft: type === "popup" && farher !== "doc" &&  windowWidth > 500 && "40px", pointerEvents: type === "popup" && "auto"
+      position: sticky && 'initial', width: type === "popup" && " 70%",
+      marginLeft: type === "popup" && farher !== "doc" && windowWidth > 500 && "40px", pointerEvents: type === "popup" && "auto"
     }}>
       <div className={styles.profileModalTemplate} style={customStyle}>
         {initials && !image ? (
@@ -107,22 +107,22 @@ const ProfileModalTemplate = ({
           </div>
         ) : (
           <img
-          src={imgSrc}
-          alt="Profile"
-          onError={() => setImgSrc(emptyImage)}
-        />
+            src={imgSrc}
+            alt="Profile"
+            onError={() => setImgSrc(emptyImage)}
+          />
         )}
-      {type !== "navbarAdmin" && 
-        <div className={styles.camContainer} style={camStyles} onClick={triggerFileInput}>
-          <CameraIcon className={styles.icon} />
-        </div>}
+        {type !== "navbarAdmin" &&
+          <div className={styles.camContainer} style={camStyles} onClick={triggerFileInput}>
+            <CameraIcon className={styles.icon} />
+          </div>}
 
         <input
           type="file"
           accept="image/*"
           ref={fileInputRef}
           onChange={handleImageUpload}
-          style={{ display: "none" }} 
+          style={{ display: "none" }}
         />
       </div>
     </div>

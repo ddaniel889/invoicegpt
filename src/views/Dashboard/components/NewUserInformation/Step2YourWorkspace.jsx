@@ -1,9 +1,10 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./NewUserInformation.module.css";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
-import { useTranslation } from "react-i18next";
-import Button from "../Button/Button";
 import {ReactComponent as WorkspaceIcon} from '../../assets/WorkspaceIcon.svg'
+import Button from "../Button/Button";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+
 const Step2YourWorkspace = () => {
   const { t } = useTranslation("navbarAdmin");
   return (

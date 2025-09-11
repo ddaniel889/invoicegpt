@@ -1,14 +1,11 @@
 import React from 'react';
-import { ReactComponent as GreenPhoneIcon } from "../../views/Dashboard/assets/greenPhoneIcon.svg";
-import { ReactComponent as Pencil } from "../../views/Dashboard/assets/pencilEdit.svg";
-import { ReactComponent as GrayTagIcon } from "../../views/Dashboard/assets/grayTagIcon.svg";
-import { ReactComponent as GreenMailIcon } from "../../views/Dashboard/assets/greenMailIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../views/Dashboard/assets/greenWebIcon.svg";
-import { ReactComponent as GreenCopyIcon } from "../../views/Dashboard/assets/greenCopyIcon.svg";
-
-
-
 import './SymbolDesign.css';
+import { ReactComponent as GrayTagIcon } from "../../views/Dashboard/assets/grayTagIcon.svg";
+import { ReactComponent as GreenCopyIcon } from "../../views/Dashboard/assets/greenCopyIcon.svg";
+import { ReactComponent as GreenMailIcon } from "../../views/Dashboard/assets/greenMailIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../views/Dashboard/assets/greenPhoneIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../views/Dashboard/assets/greenWebIcon.svg";
+import { ReactComponent as Pencil } from "../../views/Dashboard/assets/pencilEdit.svg";
 
 const SymbolDesign = ({
                           setShowAddTags,

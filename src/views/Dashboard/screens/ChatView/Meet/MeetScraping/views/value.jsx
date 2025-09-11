@@ -1,5 +1,4 @@
 import styles from './index.module.css'
-
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 
 const Value1View = () => {

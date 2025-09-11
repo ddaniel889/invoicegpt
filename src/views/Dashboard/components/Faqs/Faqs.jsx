@@ -1,8 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./Faqs.module.css";
-import showMoreIcon from "../../assets/showMoreIcon.svg";
 import arrowDown from "../../assets/arrowRightContact.png";
-import { useTranslation } from "react-i18next";
+import showMoreIcon from "../../assets/showMoreIcon.svg";
+
 const FAQ = ({father,showContactButton, primaryColor}) => {
   const { t } = useTranslation("Landing");
 

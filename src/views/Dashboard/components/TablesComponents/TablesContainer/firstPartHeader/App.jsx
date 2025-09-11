@@ -1,5 +1,5 @@
-import DatabaseTableCard from './components/DatabaseTableCard';
 import styles from './App.module.css';
+import DatabaseTableCard from './components/DatabaseTableCard';
 
 export default function App({
   table,

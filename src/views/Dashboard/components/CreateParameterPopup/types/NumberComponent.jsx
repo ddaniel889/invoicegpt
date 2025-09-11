@@ -1,11 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import styles from '../CreateParameterPopup.module.css'
-import { useTranslation } from 'react-i18next';
 import { ReactComponent as PencilEdit } from '../../../assets/pencilEdit.svg'
-import LabelParameters from '../LabelParameters';
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
-import EditableField from '../components/EditableField';
 import Button from '../../Button/Button';
+import EditableField from '../components/EditableField';
+import LabelParameters from '../LabelParameters';
 
 const NumberComponent = ({ parameterData, handleChange, editingInput, setEditingInput }) => {
   const [t] = useTranslation("Contacts");
@@ -24,8 +24,7 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
       newValue = Math.max(0, currentValue - 1);
     }
 
-
-    // Validación especial para decimales (máximo 10 decimales)
+    
     if (fieldName === 'decimals') {
       newValue = Math.min(10, Math.max(0, newValue));
     }
@@ -40,13 +39,11 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
     });
   };
 
-  // Función para validar y formatear números con decimales
   const handleDecimalChange = (e) => {
     const { name, value } = e.target;
     let newValue = value;
 
     if (name === 'decimals') {
-      // Validar que sea un número entero entre 0 y 10
       const intValue = parseInt(value);
       if (isNaN(intValue) || intValue < 0) {
         newValue = 0;
@@ -60,7 +57,6 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
     handleChange({ target: { name, value: newValue } });
   };
 
-  // Función para formatear números según los decimales configurados
   const formatNumberWithDecimals = (number, decimals) => {
     if (decimals === 0) {
       return Math.round(number).toString();
@@ -68,17 +64,14 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
     return number.toFixed(decimals);
   };
 
-  // Ejemplo de número formateado
   const exampleNumber = 123.456789;
   const formattedExample = formatNumberWithDecimals(exampleNumber, parameterData.decimals || 0);
 
-  // Función para aplicar formato de decimales al número principal
   const handleNumberChange = (e) => {
     const { name, value } = e.target;
     let newValue = value;
 
     if (name === 'number' && parameterData.decimals > 0) {
-      // Aplicar formato de decimales al número ingresado
       const numValue = parseFloat(value);
       if (!isNaN(numValue)) {
         newValue = formatNumberWithDecimals(numValue, parameterData.decimals);

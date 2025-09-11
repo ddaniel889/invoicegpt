@@ -56,5 +56,6 @@
   "company": "Empresa",
   "contact": "Contacto",
   "ooopsConnectionInterrupted":"¡Ooops...conexión interrumpida!",
-  "theNotificationCouldNotBe":"No se ha podido recuperar la notificación porque se perdió la conexión."
+  "theNotificationCouldNotBe":"No se ha podido recuperar la notificación porque se perdió la conexión.",
+  "spainCountryPhone": "España, (+34)"
 }

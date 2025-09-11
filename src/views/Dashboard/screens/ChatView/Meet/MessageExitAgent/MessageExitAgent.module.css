@@ -27,6 +27,7 @@
         padding-left: 10px;
 
         button {
+            color: var(--1e293b-color);
             display: flex;
             gap: 10px;
             align-items: center;
@@ -39,17 +40,20 @@
             cursor: pointer;
 
             &:first-child {
-                background: var(--_073f31-color);
+                border-color: var(--_16c09821-background);
+                background: var(--_16c09821-background);
             }
 
             &:nth-child(2) {
+                color: var(--10b981-background);
                 color: var(--white-color);
-                background: var(--ed-background);
+                background: var(--009f7a-color);
             }
 
             svg {
                 width: 14px;
                 height: 14px;
+                color: var(--009f7a-color);
             }
 
         }
@@ -62,7 +66,7 @@
     justify-content: center;
     gap: 18px;
     padding: 10px;
-    background: var(--_073f31-color);
+    background: var(--_16c09821-background);
     border-radius: 10px;
 
     svg {
@@ -70,11 +74,12 @@
         height: 30px;
         min-width: 30px;
         min-height: 30px;
+        color: var(--10b981-background);
     }
 
     p {
         font-size: 14px;
         line-height: 22px;
-        color: var(--_10a37f-background);
+        color:var(--1e293b-color);
     }
 }

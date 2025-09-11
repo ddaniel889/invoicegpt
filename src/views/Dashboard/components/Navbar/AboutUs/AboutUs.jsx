@@ -1,78 +1,80 @@
+import { useTranslation } from 'react-i18next'
 import React from 'react'
 import styles from '../SaaS/SaaS.module.css'
-import HeaderCard from '../../HeaderCard/HeaderCard'
-import { useTranslation } from 'react-i18next'
-import { ReactComponent as DynamicTables } from "../../../assets/DynamicTablesProductSectionIcon.svg";
-import { ReactComponent as MultiAgent } from "../../../assets/MultiAgentProductSectionIcon.svg";
-import { ReactComponent as Documents } from "../../../assets/DocumentsProductSectionIcon.svg";
-import { ReactComponent as Scraping } from "../../../assets/ScrapingProductSectionIcon.svg";
-import { ReactComponent as Apps } from "../../../assets/AppsProductSectionIcon.svg";
+import { ReactComponent as Adn } from "../../../assets/adnIcon.svg";
+import { ReactComponent as Click} from "../../../assets/ClickIndicator.svg";
+import { ReactComponent as Clock } from "../../../assets/clockTwoIcon.svg";
+import { ReactComponent as Code } from "../../../assets/Code.svg";
+import { ReactComponent as Command } from "../../../assets/Command.svg";
 import { ReactComponent as Connection } from "../../../assets/ConnectionProductSectionIcon.svg";
-import { ReactComponent as Activity } from "../../../assets/ActiviryProductSectionIcon.svg";
-import { ReactComponent as Variables } from "../../../assets/VariablesProductSectionIcon.svg";
+import { ReactComponent as DynamicTables } from "../../../assets/DynamicTablesProductSectionIcon.svg";
+import { ReactComponent as GitDiff } from "../../../assets/GitDiff.svg";
+import { ReactComponent as GitFork} from "../../../assets/GitFork.svg";
+import { ReactComponent as Lupe} from "../../../assets/lupeIcon.svg";
+import { ReactComponent as Mission } from "../../../assets/vissionIcon.svg";
+import { ReactComponent as Object } from "../../../assets/objectivesIcon.svg";
 import { ReactComponent as PrivateEnviroment } from "../../../assets/PrivateEnviromentProductSectionIcon.svg";
-import { ReactComponent as Synchronization } from "../../../assets/SynchronizationProductSectionIcon.svg";
-import { ReactComponent as InternalRegistration } from "../../../assets/InternalRegistrationProductSectionIcon.svg";
-import { ReactComponent as Calendar } from "../../../assets/CalendarProductSectionIcon.svg";
-import { ReactComponent as Task } from "../../../assets/TasksProductSectionIcon.svg";
-import { ReactComponent as Notifications } from "../../../assets/NotificationsProductSectionIcon.svg";
-import { ReactComponent as YourData } from "../../../assets/YourDataProductSectionIcon.svg";
-const AboutUs = ({setShowAboutUs, showAboutUs, isMobile}) => {
-    const [t] = useTranslation("Landing");
+import { ReactComponent as Sincronization } from "../../../assets/SincronizationComplete.svg";
+import { ReactComponent as Subtract } from "../../../assets/Subtract.svg";
+import { ReactComponent as Vission } from "../../../assets/missionIcon.svg";
+import HeaderCard from '../../HeaderCard/HeaderCard'
+
+const AboutUs = ({setShowAboutUs, showAboutUs, isMobile, setShowSolutions}) => {
+    const [t] = useTranslation("AboutUs");
     const solutionsPlatform2 = [
         {
           name: t("mission"),
           desc: t("missionDesc"),
-          icon: <DynamicTables />,
+          icon: <Mission />,
           subOptions: [
          
             {
               name: t("unleashThePotential"),
               desc: t("unleashThePotentialDesc"),
-              icon: <DynamicTables />,
+              icon: <GitDiff />,
             },
             {
               name: t("timeSaving"),
               desc: t("timeSavingDesc"),
-              icon: <DynamicTables />,
+              icon: <Clock style={{fill:"none"}}/>,
             },
             {
               name: t("frictionLessIntegration"),
               desc: t("frictionLessIntegrationDesc"),
-              icon: <DynamicTables />,
+              icon: <Sincronization style={{fill:"none"}}/>,
             },
             {
-                name: t("accessibleAutomation"),
-                desc: t("accessibleAutomationDesc"),
-                icon: <DynamicTables />,
-              },
+              name: t("accessibleAutomation"),
+              desc: t("accessibleAutomationDesc"),
+              icon: <Command />,
+            },
           ],
         },
         {
           name: t("vision"),
           desc: t("visionDesc"),
-          icon: <DynamicTables />,
+          icon: <Vission />,
           subOptions: [
             {
               name: t("multiSectorImpact"),
               desc: t("multiSectorImpactDesc"),
-              icon: <DynamicTables />,
+              icon: <Adn />,
             },
             {
               name: t("reinventYourData"),
               desc: t("reinventYourDataDesc"),
-              icon: <DynamicTables />,
+              icon: <Connection />,
             },
             {
               name: t("digitalCulture"),
               desc: t("digitalCultureDesc"),
-              icon: <DynamicTables />,
+              icon: <Subtract />,
             },
             
             {
               name: t("universalAccess"),
               desc: t("universalAccessDesc"),
-              icon: <DynamicTables />,
+              icon: <Code />,
             },
             
           ],
@@ -80,28 +82,28 @@ const AboutUs = ({setShowAboutUs, showAboutUs, isMobile}) => {
         {
           name: t("values"),
           desc: t("valuesDesc"),
-          icon: <DynamicTables />,
+          icon: <Object />,
           subOptions: [
             {
               name: t("scalabilityConscious"),
               desc: t("scalabilityConsciousDesc"),
-              icon: <DynamicTables />,
+              icon: <Lupe style={{fill:"none"}}/>,
             },
             {
               name: t("innovateWithPurpose"),
               desc: t("innovateWithPurposeDesc"),
-              icon: <DynamicTables />,
+              icon: <Click />,
             },
             {
               name: t("humanTechnology"),
               desc: t("humanTechnologyDesc"),
-              icon: <DynamicTables />,
+              icon: <GitFork />,
             },
             
             {
               name: t("constantSecurity"),
               desc: t("constantSecurityDesc"),
-              icon: <DynamicTables />,
+              icon: <PrivateEnviroment />,
             },
             
           ],
@@ -141,12 +143,12 @@ headerStyle={{
             {solutionsPlatform2.map((solution, index) => (
               <div key={index} className={styles.solutionCard} >
                    <div className={styles.infoSolution}>
-                  <div className={styles.icon}>{solution.icon}</div>
+                  <span className={styles.containerIcon}>{solution.icon}</span>
                   <h3>{solution.name}</h3>
                 </div>
                 <div className={styles.subOptionsContainer}>
                 {solution?.subOptions?.map((subOption, index) => (
-                    <div key={index} className={styles.subOption}>
+                    <div key={index} className={styles.subOption} style={{background:"#F8F8F8"}}>
                       <div className={styles.subOptionHeader}>
                       <div className={styles.icon}>{subOption.icon}</div>
                       <h3>{subOption.name} {subOption.name == 'task' && <span className={styles.soon}>({t("soon")})</span>}</h3>

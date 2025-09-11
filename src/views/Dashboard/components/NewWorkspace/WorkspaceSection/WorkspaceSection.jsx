@@ -1,21 +1,22 @@
+import { Pencil } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./WorkspaceSection.module.css";
-import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
-import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
-import ImageEmpty from "../../../assets/ImageEmpty.svg";
-import { ReactComponent as TwoPeopleWhite } from "../../../assets/twoPeopleWhite.svg";
-import { useTranslation } from "react-i18next";
-import Button from "../../Button/Button";
-import { useDispatch, useSelector } from "react-redux";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { ReactComponent as WorldIcon } from "../../../assets/WorldIcon.svg";
 import { ReactComponent as Padlock } from "../../../assets/PadlockOutlineIcon.svg";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import InputWithTitle from "../../InputWithTitle/InputWithTitle";
-import Tab from "../../NewAgentComponent/Tab";
-import { Pencil } from "lucide-react";
+import { ReactComponent as TwoPeopleWhite } from "../../../assets/twoPeopleWhite.svg";
+import { ReactComponent as WorldIcon } from "../../../assets/WorldIcon.svg";
+import ImageEmpty from "../../../assets/ImageEmpty.svg";
 import AvailableRoles from "./AvailableRoles";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
+import InputWithTitle from "../../InputWithTitle/InputWithTitle";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
+import Tab from "../../NewAgentComponent/Tab";
 import { getVariable } from "../../../../../actions/user";
+
 const WorkspaceSection = ({
   setSelectedOption,
   newWorkspace,

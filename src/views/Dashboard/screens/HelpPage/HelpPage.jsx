@@ -1,64 +1,66 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
-import html2pdf from "html2pdf.js";
-import Navbar from "../../components/Navbar/Navbar";
-import FooterLanding from "../../components/FooterLanding/FooterLanding";
-import styles from "./HelpPage.module.css";
-import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
-import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
-import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
-import { ReactComponent as ControlPanelIcon } from "../../assets/ControlPanelIcon.svg";
-import { ReactComponent as WebNewsOportunityIcon } from "../../assets/WebNewsOportunityIcon.svg";
-import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
-import { ReactComponent as BlackProfileIcon } from "../../assets/BlackProfileIcon.svg";
-import { ReactComponent as ManagementIcon } from "../../assets/ManagementIcon.svg";
-import { ReactComponent as SpeechAndAccesibilityIcon } from "../../assets/SpeechAndAccesibilityIcon.svg";
-import { ReactComponent as CubeIcon } from "../../assets/CubeIcon.svg";
-import { ReactComponent as InviteMembersIcon } from "../../assets/InviteMembersIcon.svg";
-import { ReactComponent as AppsMOdelAndLanguage } from "../../assets/AppsMOdelAndLanguage.svg";
-import { ReactComponent as DataControlHelpIcon } from "../../assets/DataControlHelpIcon.svg";
-
-import { ReactComponent as Rocket } from "../../assets/Rocket.svg";
-import { ReactComponent as Account } from "../../assets/account.svg";
-import { ReactComponent as Bd } from "../../assets/bd.svg";
-import { ReactComponent as Workflows } from "../../assets/code-pull-req.svg";
-import { ReactComponent as Agent } from "../../assets/Frame.svg";
-import { ReactComponent as ClipPath } from "../../assets/Clippathgroup.svg";
-import { ReactComponent as ButtonIcon } from "../../assets/buttonicon.svg";
-import { ReactComponent as Vector } from "../../assets/Vector.svg";
-import { ReactComponent as SecurityIcon } from "../../assets/Security.svg";
-import { ReactComponent as Star } from "../../assets/star-alt.svg";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
-import TemplateArticleHelp from "./TemplateArticleHelp/TemplateArticleHelp";
-import YourAccount from "./YourAccount/YourAccount";
-import Team from "./Team/Team";
-import Table from "./Table/Table";
-import DocumentManagement from "./DocumentManagement/DocumentManagement";
-import ContactManagement from "./ContactManagement/ContactManagement";
-import AssetManagement from "./AssetManagement/AssetManagement";
-import Transactions from "./Transactions/Transactions";
-import ControlPanel from "./ControlPanel/ControlPanel";
-import Security from "./Security/Security";
-import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import HelpCategory from "./HelpCategory/HelpCategory";
-import { Frame, Subscript } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import html2pdf from "html2pdf.js";
+import React, { useEffect, useRef, useState, useMemo } from "react";
+import styles from "./HelpPage.module.css";
+import { ReactComponent as Account } from "../../assets/account.svg";
+import { ReactComponent as Agent } from "../../assets/Frame.svg";
+import { ReactComponent as AppsMOdelAndLanguage } from "../../assets/AppsMOdelAndLanguage.svg";
+import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
+import { ReactComponent as Bd } from "../../assets/bd.svg";
+import { ReactComponent as BlackProfileIcon } from "../../assets/BlackProfileIcon.svg";
+import { ReactComponent as ButtonIcon } from "../../assets/buttonicon.svg";
+import { ReactComponent as ClipPath } from "../../assets/Clippathgroup.svg";
+import { ReactComponent as ControlPanelIcon } from "../../assets/ControlPanelIcon.svg";
+import { ReactComponent as CubeIcon } from "../../assets/CubeIcon.svg";
+import { ReactComponent as DataControlHelpIcon } from "../../assets/DataControlHelpIcon.svg";
+import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
+import { ReactComponent as IconPrint } from "../../assets/printIcon.svg";
+import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
+import { ReactComponent as InviteMembersIcon } from "../../assets/InviteMembersIcon.svg";
+import { ReactComponent as KIcon } from "../../assets/KIcon.svg";
+import { ReactComponent as ManagementIcon } from "../../assets/ManagementIcon.svg";
+import { ReactComponent as Rocket } from "../../assets/Rocket.svg";
+import { ReactComponent as SecurityIcon } from "../../assets/Security.svg";
+import { ReactComponent as SpeechAndAccesibilityIcon } from "../../assets/SpeechAndAccesibilityIcon.svg";
+import { ReactComponent as Star } from "../../assets/star-alt.svg";
+import { ReactComponent as Vector } from "../../assets/Vector.svg";
+import { ReactComponent as WebNewsOportunityIcon } from "../../assets/WebNewsOportunityIcon.svg";
+import { ReactComponent as Workflows } from "../../assets/code-pull-req.svg";
+import AllCategoryList from "./AllCategoryList/AllCategoryList";
+import AssetManagement from "./AssetManagement/AssetManagement";
+import ContactManagement from "./ContactManagement/ContactManagement";
+import ControlPanel from "./ControlPanel/ControlPanel";
+import DocumentManagement from "./DocumentManagement/DocumentManagement";
 import FirstSteeps from "./FirstSteeps/FirstSteeps";
+import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import HelpCategory from "./HelpCategory/HelpCategory";
+import Navbar from "../../components/Navbar/Navbar";
+import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
+import Security from "./Security/Security";
 import SubcategoriesList from "./SubcategoriesList/SubcategoriesList";
 import Subscription from "./Subscription/Subscription";
-import AllCategoryList from "./AllCategoryList/AllCategoryList";
+import Table from "./Table/Table";
+import Team from "./Team/Team";
+import Transactions from "./Transactions/Transactions";
+import YourAccount from "./YourAccount/YourAccount";
 import { useIntersectionObserver } from "../../../../hooks/useIntersectionObserver";
-const HelpPage = () => {
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+
+const HelpPage = ({
+  appTheme = false
+}) => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
+  const navigate = useNavigate();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
   const searchInputRef = useRef();
   const { categoryId } = useParams();
-  const navigate = useNavigate();
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
   const pdfRef = useRef(null);
- const [activeSection, setActiveSection] = useState("");
+  const [activeSection, setActiveSection] = useState("");
 
   const pageAdmin = useMemo(() => {
     if (location.pathname.includes('/admin')) {
@@ -66,7 +68,7 @@ const HelpPage = () => {
     }
     return false;
   })
- 
+
   const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
 
   const UpdateHelpCategory = (category) => {
@@ -75,76 +77,76 @@ const HelpPage = () => {
   }
 
 
- const articles = [
-  {
-    key: "firstSteeps",
-    icon: <Rocket />,
-    title: t("firstSteeps"),
-    quantity: 3,
-  },
-  {
-    key: "yourAccount",
-    icon: <Account />,
-    title: t("yourAccount"),
-    quantity: 5,
-  },
-  {
-    key: "tables",
-    icon: <Bd />,
-    title: t("tables"),
-    quantity: 3,
-  },
-  {
-    key: "automatize",
-    icon: <Workflows />,
-    title: t("automatize"),
-    quantity: 3,
-  },
-  {
-    key: "agents",
-    icon: <Agent />,
-    title: t("agents"),
-    quantity: 5,
-  },
-  {
-    key: "docs",
-    icon: <ClipPath />,
-    title: t("docs"),
-    quantity: 5,
-  },
-  {
-    key: "activity",
-    icon: <ButtonIcon />,
-    title: t("activity"),
-    quantity: 6,
-  },
-  {
-    key: "comunity",
-    icon: <Vector />,
-    title: t("comunity"),
-    quantity: 3,
-  },
-  {
-    key: "security",
-    icon: <SecurityIcon />,
-    title: t("security"),
-    quantity: 3,
-  },
-  {
-    key: "subscription",
-    icon: <Star />,
-    title: t("subscription"),
-    quantity: 3,
-  },
-];
+  const articles = [
+    {
+      key: "firstSteeps",
+      icon: <Rocket />,
+      title: t("firstSteeps"),
+      quantity: 3,
+    },
+    {
+      key: "yourAccount",
+      icon: <Account />,
+      title: t("yourAccount"),
+      quantity: 5,
+    },
+    {
+      key: "tables",
+      icon: <Bd />,
+      title: t("tables"),
+      quantity: 3,
+    },
+    {
+      key: "automatize",
+      icon: <Workflows />,
+      title: t("automatize"),
+      quantity: 3,
+    },
+    {
+      key: "agents",
+      icon: <Agent />,
+      title: t("agents"),
+      quantity: 5,
+    },
+    {
+      key: "docs",
+      icon: <ClipPath />,
+      title: t("docs"),
+      quantity: 5,
+    },
+    {
+      key: "activity",
+      icon: <ButtonIcon />,
+      title: t("activity"),
+      quantity: 6,
+    },
+    {
+      key: "comunity",
+      icon: <Vector />,
+      title: t("comunity"),
+      quantity: 3,
+    },
+    {
+      key: "security",
+      icon: <SecurityIcon />,
+      title: t("security"),
+      quantity: 3,
+    },
+    {
+      key: "subscription",
+      icon: <Star />,
+      title: t("subscription"),
+      quantity: 3,
+    },
+  ];
   const handleScrollTo = (id) => {
-   
+
     const element = document.getElementById(id);
     if (element) {
-      
+
       const offset = -100;
       const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset + offset;      
+      const offsetPosition = elementPosition + window.pageYOffset + offset;
       window.scrollTo({
         top: offsetPosition,
         behavior: "smooth",
@@ -152,7 +154,7 @@ const HelpPage = () => {
     }
     setTimeout(() => {
       setActiveScroll(true);
-    }, 1000)
+    }, 2000)
   };
   const categories = [
     {
@@ -340,9 +342,9 @@ const HelpPage = () => {
     setSelectedSubCategory(subcategory);
   }
 
- const currentCategory = categories.find(cat => cat.id === selectedCategory);
-  
-const articleIds = useMemo(() => {
+  const currentCategory = categories.find(cat => cat.id === selectedCategory);
+
+  const articleIds = useMemo(() => {
     return currentCategory?.articles.map(a => a.id) || [];
   }, [currentCategory]);
 
@@ -384,7 +386,6 @@ const articleIds = useMemo(() => {
       if (!printWindow) return;
 
       const headHtml = document.head ? document.head.innerHTML : '';
-      // Ensure visibility in print window (override hidden styles)
       const printableHtml = node.outerHTML
         .replace(/display:\s*none/gi, 'display: block')
         .replace(/visibility:\s*hidden/gi, 'visibility: visible')
@@ -400,114 +401,112 @@ const articleIds = useMemo(() => {
       </style></head><body>${printableHtml}</body></html>`);
       printWindow.document.close();
 
-      // Wait for resources
       await new Promise((resolve) => setTimeout(resolve, 500));
       printWindow.focus();
       printWindow.print();
       setTimeout(() => {
-        try { printWindow.close(); } catch (_) {}
+        try { printWindow.close(); } catch (_) { }
       }, 500);
     } catch (err) {
       console.error('Error while printing:', err);
     }
   };
 
-const contentRef = useRef(null);
-const componentMap = {
-  firstSteeps: FirstSteeps,
-  yourAccount: YourAccount,
-  tables: Table,
-  automatize: DocumentManagement,
-  agents: ContactManagement,
-  docs: AssetManagement,
-  activity: Transactions,
-  comunity: ControlPanel,
-  security: Security,
-  subscription: Subscription,
-};
-const RenderedComponent = componentMap[selectedCategory];
+  const contentRef = useRef(null);
+  const componentMap = {
+    firstSteeps: FirstSteeps,
+    yourAccount: YourAccount,
+    tables: Table,
+    automatize: DocumentManagement,
+    agents: ContactManagement,
+    docs: AssetManagement,
+    activity: Transactions,
+    comunity: ControlPanel,
+    security: Security,
+    subscription: Subscription,
+  };
+  const RenderedComponent = componentMap[selectedCategory];
   return (
-    <div className={styles.HelpPage}>
+    <div className={`${styles.HelpPage} ${appTheme ? styles.app : ""}`}>
       {!pageAdmin && <Navbar />}
       <div className={styles.HelpPageContent} >
-        <h2>
-          <HelpIcon /> {t("helpCenter")}
-        </h2>
-        <div className={styles.searchArticleContainer}>
-          <h3>{t("howCanWeHelp")}</h3>
-          <p>{t("detailedInfo")}</p>
-          <div className={styles.inputContainer}>
-            <SearchIconWithIcon
-              ref={searchInputRef}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              classNameIconRight={styles.searchContainerL}
-              placeholder={t("searchPlaceholder")}
-              onFocusP={() => setIsFocused(true)}
-              onBlurP={() => setIsFocused(false)}
-            >
-           
-              <div className={styles.searchContainerIcon}>
-                <KIcon />
-              </div>
-            </SearchIconWithIcon>
-            {searchTerm && isFocused && filteredCategories.length > 0 && (
-              <div className={styles.recomendQuestions}>
-                {filteredCategories.map((category, index) => (
-                  <div key={index} className={styles.recommendationItem}>
-                    {category.articles.map((article, articleIndex) => (
-                      <div
-                        key={articleIndex}
-                        onMouseDown={() => {
-                          navigate(`${baseHelpPath}/${category.id}`);
-                          setSelectedCategory(category.id);
-                          setTimeout(() => {
-                            handleScrollTo(article.id);
-                          }, 100);
-                        }}
-                        className={styles.articleItem}
-                      >
-                        <div>
-                        {article.id}
-                          <p>
-                            <strong>{category.name}</strong>
-                          </p>
-                          <span>{article.title}</span>
-                        </div>
-                        <Arrow />
+        {!selectedCategory && (
+          <>
+            <h2>
+              <HelpIcon /> {t("helpCenter")}
+            </h2>
+            <div className={styles.searchArticleContainer}>
+              <h3>{t("howCanWeHelp")}</h3>
+              <p>{t("detailedInfo")}</p>
+              <div className={styles.inputContainer}>
+                <SearchIconWithIcon
+                  ref={searchInputRef}
+                  searchTerm={searchTerm}
+                  setSearchTerm={setSearchTerm}
+                  classNameIconRight={styles.searchContainerL}
+                  placeholder={t("searchPlaceholder")}
+                  onFocusP={() => setIsFocused(true)}
+                  onBlurP={() => setIsFocused(false)}
+                >
+
+                  <div className={styles.searchContainerIcon}>
+                    <KIcon />
+                  </div>
+                </SearchIconWithIcon>
+                {searchTerm && isFocused && filteredCategories.length > 0 && (
+                  <div className={styles.recomendQuestions}>
+                    {filteredCategories.map((category, index) => (
+                      <div key={index} className={styles.recommendationItem}>
+                        {category.articles.map((article, articleIndex) => (
+                          <div
+                            key={articleIndex}
+                            onMouseDown={() => {
+                              navigate(`${baseHelpPath}/${category.id}`);
+                              setSelectedCategory(category.id);
+                              setTimeout(() => {
+                                handleScrollTo(article.id);
+                              }, 100);
+                            }}
+                            className={styles.articleItem}
+                          >
+                            <div>
+                              {article.id}
+                              <p>
+                                <strong>{category.name}</strong>
+                              </p>
+                              <span>{article.title}</span>
+                            </div>
+                            <Arrow />
+                          </div>
+                        ))}
                       </div>
                     ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
-    
+
               <button
-                type="button"
+                className={styles.printButton}
                 onClick={() => handlePrint()}
               >
+                <IconPrint />
                 Imprimir/Guardar PDF (nativo)
               </button>
-          {/* <div onClick={handleDownload}>
-            download here
-          </div> */}
-          <div
-            ref={pdfRef}
-            style={{
-              // Keep it in the DOM for native print, but hide visually when not downloading
-              // visibility: `${!isDownloading ? "hidden" : "visible"}`,
-              // position: 'relative'
-              display: 'none'
-            }}
-          >
-            <AllCategoryList
-              // ref={pdfRef}
-              setSelectedCategory={setSelectedCategory}
-            />
-          </div>
+              <div
+                ref={pdfRef}
+                style={{
 
-        </div>
+                  display: 'none'
+                }}
+              >
+                <AllCategoryList
+                  setSelectedCategory={setSelectedCategory}
+                />
+              </div>
+
+            </div>
+          </>
+        )}
         {!selectedCategory ? (
           <div className={styles.articlesContainer}>
             {articles.map((article, index) => {
@@ -536,14 +535,14 @@ const RenderedComponent = componentMap[selectedCategory];
           <div className={styles.selectedCategoryContainer}>
             <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory} />
             <div className={styles.categoryArticles} ref={contentRef}>
-                {RenderedComponent && (
-                    <RenderedComponent
-                      setSelectedCategory={setSelectedCategory}
-                      setSelectedSubCategory={setSelectedSubCategory}
-                      articles={articles}
-                      registerSectionRef={registerRef}
-                    />
-                )}                  
+              {RenderedComponent && (
+                <RenderedComponent
+                  setSelectedCategory={setSelectedCategory}
+                  setSelectedSubCategory={setSelectedSubCategory}
+                  articles={articles}
+                  registerSectionRef={registerRef}
+                />
+              )}
             </div>
             <SubcategoriesList
               subcategories={categories.find(cat => cat.id === selectedCategory)?.articles || []}

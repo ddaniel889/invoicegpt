@@ -1,7 +1,7 @@
-
+import { useNavigate } from "react-router-dom";
 import { useRef, useState } from "react";
 import styles from "./TokenInput.module.css";
-import { useNavigate } from "react-router-dom";
+
 export const TokenInput = ({ currentToken, roleType, routes }) => {
   const navigate = useNavigate();
 

@@ -1,20 +1,18 @@
-import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import styles from "./ContactForm.module.css";
-import Navbar from "../Navbar/Navbar";
-import wsIcon from "../../assets/whatsappIcon.svg";
 import { useTranslation } from "react-i18next";
-import CookiePopup from "../CookiePopup/CookiePopup";
-import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
-import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
-
+import React, { useEffect, useState } from "react";
+import styles from "./ContactForm.module.css";
+import wsIcon from "../../assets/whatsappIcon.svg";
 import apiBackend from "@src/apiBackend.js";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-
-import { sendEmail } from "@src/actions/user";
+import CookiePopup from "../CookiePopup/CookiePopup";
 import FooterLanding from "../FooterLanding/FooterLanding";
+import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import Navbar from "../Navbar/Navbar";
+import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
+import { sendEmail } from "@src/actions/user";
 
 const ContactForm = () => {
   const { t } = useTranslation("contactForm");

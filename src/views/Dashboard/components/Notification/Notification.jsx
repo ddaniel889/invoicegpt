@@ -1,14 +1,11 @@
+import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import React from 'react'
-
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
+import styles from './Notification.module.css'
 import { ReactComponent as CloseMenu } from "../../assets/closeMenu.svg";
 import { ReactComponent as PdfIcon2 } from "../../assets/pdfIcon2.svg";
-
-import styles from './Notification.module.css'
-import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
-
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
 
 const Notification = ({notification}) => {
     const { t } = useTranslation("navbarAdmin");

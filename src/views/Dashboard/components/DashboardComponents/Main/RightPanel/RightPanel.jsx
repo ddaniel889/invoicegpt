@@ -1,26 +1,25 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
-import styles from './RightPanel.module.css';
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import { useSelector } from 'react-redux';
+import { useState, useEffect } from 'react';
 import { useTranslation } from "react-i18next";
-import { ReactComponent as IconOpenAi } from '../assets/icon-openai.svg';
-import { ReactComponent as IconChat } from '../assets/icon-chat.svg';
-import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
-import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
-import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
-import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
-import { InputCalendar } from '../../../../screens/CalendarView/Calendar/components/InputCalendar';
-import { CalendarContext, CalendarContextProvider } from '../../../../screens/CalendarView/CalendarContext';
-import { ReactComponent as DocSectionIcon } from '../../../../assets/DocSectionIcon.svg';
-import { ReactComponent as ContactSectionIcon } from '../../../../assets/ContactSectionIcon.svg';
+import styles from './RightPanel.module.css';
 import { ReactComponent as AssettSectionIcon } from '../../../../assets/AssettSectionIcon.svg';
 import { ReactComponent as AutomateSectionIcon } from '../../../../assets/automateBlack.svg';
-import { useSelector } from 'react-redux';
-import ContactsSection from './ContactsSection/ContactsSection';
+import { ReactComponent as ContactSectionIcon } from '../../../../assets/ContactSectionIcon.svg';
+import { ReactComponent as DocSectionIcon } from '../../../../assets/DocSectionIcon.svg';
+import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
+import { ReactComponent as IconChat } from '../assets/icon-chat.svg';
+import { ReactComponent as IconOpenAi } from '../assets/icon-openai.svg';
+import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
+import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
+import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
+import { CalendarContext, CalendarContextProvider } from '../../../../screens/CalendarView/CalendarContext';
+import { InputCalendar } from '../../../../screens/CalendarView/Calendar/components/InputCalendar';
 import AssetsSection from './AssetsSection/AssetsSection';
 import AutomateSection from './AutomateSection/AutomateSection';
+import ContactsSection from './ContactsSection/ContactsSection';
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import DocSection from './DocSection/DocSection';
-
 
 const ChartCard = () => {
     const { t } = useTranslation("dashboard");
@@ -40,26 +39,7 @@ const ChartCard = () => {
     return (
         <div className={styles.chartCard}>
             <div className={styles.chartHeader}>
-                <div>
-                    <h3 className={styles.chartTitle}>{t('yourEvolution')}</h3>
-                    <div className={styles.chartSubtitle}>
-                        <button style={{ paddingLeft: "0px" }}
-                            className={showIncome ? styles.active : ''}
-                            onClick={() => setShowIncome(true)}
-                        >
-                            {t('incomeAndExpenses')}
-                        </button>
-
-                        <button
-                            className={!showIncome ? styles.active : ''}
-                            onClick={() => setShowIncome(false)}
-                        >
-                            {t('creditHistory')}
-                        </button>
-
-
-                    </div>
-                </div>
+                <h3 className={styles.chartTitle}>{t('yourEvolution')}</h3>
                 <div className={styles.chartControls}>
 
                     <CalendarContextProvider>
@@ -73,6 +53,23 @@ const ChartCard = () => {
                         />
                     </CalendarContextProvider>
                 </div>
+            </div>
+            <div className={styles.chartSubtitle}>
+                <button style={{ paddingLeft: "0px" }}
+                    className={showIncome ? styles.active : ''}
+                    onClick={() => setShowIncome(true)}
+                >
+                    {t('incomeAndExpenses')}
+                </button>
+
+                <button
+                    className={!showIncome ? styles.active : ''}
+                    onClick={() => setShowIncome(false)}
+                >
+                    {t('creditHistory')}
+                </button>
+
+
             </div>
             <div className={styles.chartValue}>0,00€</div>
             <BarChart incomeData={incomeData} data={showIncome ? incomeData : expenseData} expenseData={expenseData} labels={labels} />
@@ -113,7 +110,23 @@ const PanelsSection = () => {
     const { userAutomations } = useSelector((state) => state.automate);
 
 
-    const [selectedSection, setSelectedSection] = useState(0);
+    const [selectedSection, setSelectedSection] = useState(() => {
+
+        let section = 0;
+        if (docsTable.length > 0) {
+            section = 0;
+        } else if (contactsTable.length > 0) {
+            section = 1;
+        } else if (assetsTable.length > 0) {
+            section = 2;
+        } else if (userAutomations.length > 0) {
+            section = 3;
+        }
+
+        return section;
+    });
+
+
     return (
         <div className={styles.panelsSection}>
             <div className={styles.btnSectionsSelector}>

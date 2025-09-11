@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./InputComponent.module.css";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as CloseVector } from "../../assets/CloseVector.svg";
+import DeleteButton from "../DeleteButton/DeleteButton";
 
 const InputComponent = ({
   icon,
@@ -17,7 +17,8 @@ const InputComponent = ({
   fromImport,
   fromRemitentes,
   graySelectLocationBtn,
-  whiteSelectLocationBtn
+  whiteSelectLocationBtn,
+  customInputValueDefaultStyle
 }) => {
 
   return (
@@ -49,6 +50,9 @@ const InputComponent = ({
             <input
               readOnly={readOnly}
               className={styles.inputField}
+              style={{
+                ...customInputValueDefaultStyle
+              }}
               value={
                 value === "/Inicio/"
                   ? "/Inicio/"

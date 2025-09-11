@@ -1,27 +1,10 @@
-import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
 import styles from "./UpgradePlan.module.css";
-import greenStar from "../../assets/greenStar.svg";
-import grayCard from "../../assets/grayCard.svg";
-import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
-import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
-import greenTagIcon from "../../assets/greenTagIcon.svg";
-import { ReactComponent as MoreInfoIcon } from "../../assets/moreInfoIcon.svg";
-import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
-import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
-import HeaderCard from "../../components/HeaderCard/HeaderCard";
-import useCloseOnEsc from "../../../../utils/useClose";
+import { loadStripe } from "@stripe/stripe-js";
 
-import { paymentMethods, plansPricing } from "./consts";
-
-import visaIcon from "../../assets/visaIcon.svg";
-
-import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
-
-import { updateAccount } from "@src/actions/user";
-import { attachCustomPaymentMethod } from "@src/actions/stripe";
-
-import Button from "../../components/Button/Button";
 import {
   CardCvcElement,
   CardElement,
@@ -32,10 +15,26 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 
-import { loadStripe } from "@stripe/stripe-js";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import grayCard from "../../assets/grayCard.svg";
+import greenTagIcon from "../../assets/greenTagIcon.svg";
+import visaIcon from "../../assets/visaIcon.svg";
+import { ReactComponent as IconGreenStar } from "../../assets/greenStar.svg";
+import { ReactComponent as MoreInfoIcon } from "../../assets/moreInfoIcon.svg";
+
+import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
+import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
+import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
+import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
+import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
+import HeaderCard from "../../components/HeaderCard/HeaderCard";
+import Button from "../../components/Button/Button";
+
+import { paymentMethods, plansPricing } from "./consts";
+import useCloseOnEsc from "../../../../utils/useClose";
+
 import { handleSaveUpgrade } from "../../../../utils/createPaymethod";
+import { updateAccount } from "@src/actions/user";
+import { attachCustomPaymentMethod } from "@src/actions/stripe";
 
 const UpgradePlanModal = ({
   user,
@@ -75,63 +74,7 @@ const UpgradePlanModal = ({
   }, [user]);
   const [message, setMessage] = useState("");
 
-  // const handleSaveUpgrade = async () => {
-  //   alert(1)
-  //   const { paymentMethod } = await stripe.createPaymentMethod({
-  //     type: 'card',
-  //     card: elements.getElement(CardNumberElement),
-  //     billing_details: {
-  //       email: billingDetails.email,
-  //       address: {
-  //         country: billingDetails.country,
-  //         postal_code: billingDetails.zipCode
-  //       }
-  //     }
-  //   });
 
-
-  //   if (paymentMethod) {
-
-  //     const userDataToSave = {
-  //       payMethod: [
-  //         ...(user.payMethod || []),
-  //         {
-  //           id: paymentMethod?.id,
-  //           brand: paymentMethod?.card?.brand,
-  //           last4: paymentMethod?.card?.last4,
-  //           exp_month: paymentMethod?.card?.exp_month,
-  //           exp_year: paymentMethod?.card?.exp_year,
-  //           country: paymentMethod?.card?.country,
-  //           funding: paymentMethod?.card?.funding,
-  //           type: "creditCard",
-  //           createdAt: Date.now()
-  //         }],
-  //       billingDetails: billingDetails,
-  //     };
-  //     ("saving1 user data 2", userDataToSave);
-      
-  //     const response = await dispatch(attachCustomPaymentMethod({
-  //       id: paymentMethod.id,
-  //       type: paymentMethod.type,
-  //       brand: paymentMethod.card.brand,
-  //       last4: paymentMethod.card.last4,
-  //       exp_month: paymentMethod.card.exp_month,
-  //       exp_year: paymentMethod.card.exp_year,
-  //       country: paymentMethod.card.country,
-  //     }));
-
-
-  //     console.log("response", response)
-      
-  //     if (response?.payload?.success) {
-  //       dispatch(updateAccount({ data: userDataToSave }));
-  //       setMessage("Se valido el metodo de pago correctamente");
-  //     } else {
-  //       setMessage(result?.error?.message);
-  //     }
-  //   }
-
-  // };
 
   const handleCardNumberChange = (event) => {
     setCardNumber(event.complete);
@@ -168,7 +111,7 @@ const UpgradePlanModal = ({
         title={
           <div className={styles.titleWithIcon}>
             <h3>{t("improvePlan")}</h3>
-            <img src={greenStar} alt="greenStar" />
+            <IconGreenStar />
           </div>
         }
         setState={handleClose}
@@ -417,7 +360,7 @@ const ShowPaymentMethodsModal = ({
         title={
           <div className={styles.titleWithIcon}>
             <h3>{t("improvePlan")}</h3>
-            <img src={greenStar} alt="greenStar" />
+            <IconGreenStar />
           </div>
         }
         setState={handleClose}
@@ -597,11 +540,6 @@ const UpgradePlan = ({
           data: afiliatedCode,
         })
       );
-
-
-
-
-
 
       setShowUpdatedSuccessfully(true);
     } catch (error) {

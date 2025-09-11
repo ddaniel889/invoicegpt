@@ -1,16 +1,16 @@
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./ArticlesTransactions.module.css";
+import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
+import { ReactComponent as DownloadIcon } from "../../assets/downloadIcon.svg";
+import emptyimage from "../../assets/ImageEmpty.svg";
+import KIcon from "../../assets/KIcon.svg";
 import optionDots from "../../assets/optionDots.svg";
+import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
-import KIcon from "../../assets/KIcon.svg";
-import emptyimage from "../../assets/ImageEmpty.svg";
-import { useSelector } from "react-redux";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIcon.svg";
-import { useTranslation } from "react-i18next";
 
 const ArticlesTransactions = () => {
   const {t} = useTranslation('ArticlesTransactions')
@@ -183,7 +183,7 @@ const ArticlesTransactions = () => {
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
-                <img src={KIcon} alt="kIcon" />
+                k
               </div>
             </>
           }

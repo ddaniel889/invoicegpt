@@ -1,14 +1,15 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./NewWorkspace.module.css";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import Button from "../Button/Button";
 import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
-import { useTranslation } from "react-i18next";
-import WorkspaceSection from "./WorkspaceSection/WorkspaceSection";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import TeamWorkspaceSection from "./TeamWorkspaceSection/TeamWorkspaceSection";
-import { useDispatch, useSelector } from "react-redux";
+import WorkspaceSection from "./WorkspaceSection/WorkspaceSection";
 import {
+
   createWorkspacesAction,
   getWorkspacesByIdAction,
   updateWorkspaceAction,

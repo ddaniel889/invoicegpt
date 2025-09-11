@@ -3,8 +3,7 @@
   display: flex;
   justify-content: space-between;
   flex-direction: row;
-  padding: 6px 18px;
-  /* background-color: var(--f5-background); */
+  padding: 6px 10px;
   position: sticky;
   top: 0;
   @media (width<=768px) {

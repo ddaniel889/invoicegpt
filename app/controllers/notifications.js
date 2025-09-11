@@ -15,6 +15,25 @@ webpush.setVapidDetails(
   vapidKeys.publicKey,
   vapidKeys.privateKey
 );
+const sendPushNotification = async (subscription, title, body) => {
+  try {
+    const payload = JSON.stringify({
+      title: title,
+      body: body,
+      icon: '/favicon.ico',
+      badge: '/favicon.ico'
+    });
+
+    await webpush.sendNotification(subscription, payload);
+    console.log('✅ Notificación push enviada');
+  } catch (error) {
+    console.error('Error enviando notificación push:', error);
+  
+    if (error.statusCode === 410) {
+      console.log(' Token expirado o inválido. Deberías eliminarlo de la DB.');
+    }
+  }
+};
 
 const sendTestNotification = async (req, res) => {
   try {
@@ -129,24 +148,24 @@ const updateSubscriptionController = async (req, res) => {
 
 
 
-    account.subscription.push({ keys: subscription, deviceInfo });
+      account.subscription.push({ keys: subscription, deviceInfo });
 
 
 
-    const result = await db.insert(account);
+      const result = await db.insert(account);
 
-    return res.status(200).json({
-      success: true,
-      message: "Suscripción actualizada correctamente"
-    });
-  } catch (error) {
-    console.error("Error actualizando la suscripción:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Error al actualizar la suscripción"
-    });
-  }
-};
+      return res.status(200).json({
+        success: true,
+        message: "Suscripción actualizada correctamente"
+      });
+    } catch (error) {
+      console.error("Error actualizando la suscripción:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Error al actualizar la suscripción"
+      });
+    }
+  };
 
 
 const deleteSubscriptionController = async (req, res) => {
@@ -274,5 +293,5 @@ module.exports = {
 
   sendNotification: sendNotification,
   deleteNotification: deleteNotification,
-
+  sendPushNotification: sendPushNotification,
 };

@@ -10,17 +10,17 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0;
+  gap: 4px;
   padding: 0;
   div {
     color: #1f184b;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
   }
   span {
     max-width: 360px;
     color: #1f184b;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 300;
   }
 }
@@ -40,9 +40,6 @@
   gap: 14px;
 }
 
-/* .variablesContainer  {
-  display: flex;
-} */
 
 .variableItemContainer {
   border-bottom: 1px solid var(--db-background);
@@ -135,8 +132,6 @@
   padding: 0px 10px;
   margin: 0px;
   height: 20px;
-  /* width: 100%; */
-  /* max-width: 160px; */
   border-radius: 8px;
   border: none;
   outline: none;

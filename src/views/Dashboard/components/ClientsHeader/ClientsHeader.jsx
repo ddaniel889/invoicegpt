@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import styles from "./ClientsHeader.module.css";
-import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import Button from "../Button/Button";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 
 const ClientsHeader = ({
   title,

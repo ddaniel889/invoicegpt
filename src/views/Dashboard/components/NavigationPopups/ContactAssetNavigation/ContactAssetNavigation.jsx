@@ -1,7 +1,10 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./ContactAssetNavigation.module.css";
-import Button from "../../Button/Button";
 import {
+
   DndContext,
   closestCenter,
   useSensor,
@@ -14,33 +17,17 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from '@dnd-kit/utilities';
-import { useTranslation } from "react-i18next";
-import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import { clearDoc } from "@src/slices/docsSlices";
+
 import lIcon from "../../../assets/lIcon.svg";
-import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
-import { ReactComponent as Phone } from "../../../assets/phoneIcon.svg";
 import { ReactComponent as GreenMailIcon } from "../../../assets/greenMailIcon.svg";
 import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg";
 import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
-import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
 import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
-import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
-import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
-import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import { ReactComponent as AddAssetIcon } from "../../../assets/addAssetIcon.svg";
-import k from "../../../assets/k.svg";
-import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import { ReactComponent as CharacterParamIcon } from "../../../assets/CharacterParamIcon.svg";
-import { ReactComponent as TextBoxParamIcon } from "../../../assets/TextBoxParamIcon.svg";
-import { ReactComponent as UnitMeasureParamIcon } from "../../../assets/UnitMeasureParamIcon.svg";
-import { ReactComponent as DateParamIcon } from "../../../assets/DateParamIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
@@ -48,7 +35,6 @@ import { ReactComponent as NumberIcon } from "../../../assets/NumberIcon.svg";
 import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
 import { ReactComponent as AmountIcon } from "../../../assets/AmountIcon.svg";
 import { ReactComponent as CheckCircleFeatures } from "../../../assets/checkCircleFeatures.svg";
-import { ReactComponent as DiscountIcon } from "../../../assets/DiscountIcon.svg";
 import { ReactComponent as PercentageIcon } from "../../../assets/PercentageIcon.svg";
 import { ReactComponent as DateIcon } from "../../../assets/DateIcon.svg";
 import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
@@ -69,19 +55,24 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
-import { ReactComponent as PencilEditIcon } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as NewTagsIcon } from '../../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
+
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
-import { useLocation, useNavigate } from "react-router-dom";
-
-import { useDispatch, useSelector } from "react-redux";
-import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
+import Button from "../../Button/Button";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import { deleteRowTable } from "../../../../../actions/user";
+import LocationTooltip from "../../../../../components/type/LocationTooltip";
+import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
+import WebTooltip from "../../../../../components/type/WebTooltip";
+import EmailTooltip from "../../../../../components/type/EmailTooltip";
 
+import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
+import { clearDoc } from "@src/slices/docsSlices";
 
 const ContactAssetNavigation = ({
   type,
@@ -144,7 +135,73 @@ const ContactAssetNavigation = ({
   const [showEye, setShowEye] = useState(false)
   const [showEyes, setShowEyes] = useState(false)
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null)
+  const [showVariableTooltip, setShowVariableTooltip] = useState(false)
+  const [buttonPositions, setButtonPositions] = useState(null)
+  const [showPhoneTooltip, setShowPhoneTooltip] = useState(false)
+  const [showUrlTooltip, setShowUrlTooltip] = useState(false)
+  const [showEmailTooltip, setShowEmailTooltip] = useState(false)
   const dispatch = useDispatch()
+  // Función para obtener las posiciones de los botones
+  const getButtonPositions = () => {
+    const container = document.querySelector(`.${styles.btnContactInfoContainer}`);
+    if (!container) return null;
+
+    const buttons = container.querySelectorAll('button');
+    const positions = [];
+    const containerRect = container.getBoundingClientRect();
+
+    buttons.forEach((button, index) => {
+      const rect = button.getBoundingClientRect();
+      
+      // Posición relativa al contenedor
+      const relativePosition = {
+        index,
+        left: rect.left - containerRect.left,
+        top: rect.top - containerRect.top,
+        right: rect.right - containerRect.left,
+        bottom: rect.bottom - containerRect.top,
+        width: rect.width,
+        height: rect.height,
+        centerX: rect.left - containerRect.left + (rect.width / 2),
+        centerY: rect.top - containerRect.top + (rect.height / 2)
+      };
+
+      positions.push(relativePosition);
+    });
+
+    const positionsData = {
+      container: {
+        width: containerRect.width,
+        height: containerRect.height,
+        left: containerRect.left,
+        top: containerRect.top
+      },
+      buttons: positions
+    };
+
+    // Actualizar el estado automáticamente
+    setButtonPositions(positionsData);
+    // console.log('🔄 Posiciones actualizadas automáticamente:', positionsData);
+    return positionsData;
+  };
+
+  // Función de ejemplo para probar las posiciones
+  const logButtonPositions = () => {
+    if (buttonPositions) {
+      // console.log('Posiciones de los botones (desde estado):', buttonPositions);
+      // console.log('Información del contenedor:', buttonPositions.container);
+      // buttonPositions.buttons.forEach((button, index) => {
+      //   console.log(`Botón ${index}:`, {
+      //     posición: `(${button.left}, ${button.top})`,
+      //     centro: `(${button.centerX}, ${button.centerY})`,
+      //     tamaño: `${button.width}x${button.height}`
+      //   });
+      // });
+    } else {
+      // Forzar actualización
+      getButtonPositions();
+    }
+  };
 
   const currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
 
@@ -163,6 +220,30 @@ const ContactAssetNavigation = ({
       dispatch(getVariable({ type: "tableView" }))
     }
   }, [])
+
+  // useEffect para actualizar las posiciones automáticamente
+  useEffect(() => {
+    const updatePositions = () => {
+      // Pequeño delay para asegurar que el DOM esté renderizado
+      setTimeout(() => {
+        getButtonPositions();
+      }, 100);
+    };
+
+    // Actualizar posiciones al montar el componente
+    updatePositions();
+
+    // Actualizar posiciones cuando cambien los datos o el tipo
+    updatePositions();
+
+    // Escuchar cambios de tamaño de ventana
+    window.addEventListener('resize', updatePositions);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('resize', updatePositions);
+    };
+  }, [data, type, typeContainer]);
 
 
   const handleDragStart = (event) => {
@@ -204,14 +285,14 @@ const ContactAssetNavigation = ({
   };
 
   const addParameterColumn = async (name, id, type) => {
-
+    console.log(assetTableId, contactTableId)
     await dispatch(updateVariableTableData({
-      tableId: assetTableId,
-      mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      tableId: assetTableId || contactTableId,
+      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { addParameter: { name: name, id: id, type: type } }
     }))
 
-    await dispatch(getTableDataFiltered({ tableId: assetTableId }))
+    await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
 
 
   }
@@ -221,7 +302,7 @@ const ContactAssetNavigation = ({
 
       await dispatch(updateVariableTableData({
         tableId: assetTableId || contactTableId,
-        mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+        mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
         data: { editParameter: { name: parameterName, id: parameter.id } }
       }))
       await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
@@ -235,12 +316,12 @@ const ContactAssetNavigation = ({
   const handleHidden = async (boolean, parameter) => {
 
     await dispatch(updateVariableTableData({
-      tableId: assetTableId,
-      mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      tableId: assetTableId || contactTableId,
+      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { hidden: boolean, parameter: parameter }
     }))
 
-    await dispatch(getTableDataFiltered({ tableId: assetTableId }))
+    await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
 
 
   }
@@ -266,7 +347,6 @@ const ContactAssetNavigation = ({
   const contactItems = [
     { id: "contactIdentification", label: t('contactIdentification'), Icon: ContactIdentification, ref: contactRef },
     { id: "billingDetails", label: t('billingDetails'), Icon: BillingDetailIcon, ref: billingRef },
-    { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref: parametersRef },
   ];
 
   const assetItems = [
@@ -277,8 +357,6 @@ const ContactAssetNavigation = ({
     { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
     { id: "productsOrServicesRelated", label: t('productsOrServicesRelated'), Icon: BillingDetailIcon, ref: productsOrServicesRelatedRef },
     { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
-    // { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute, ref: complementaryRef },
-    // { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref: parameterAssetRef },
   ];
 
   const addParameter = () => {
@@ -675,11 +753,11 @@ const ContactAssetNavigation = ({
 
       const fn = async () => {
         await dispatch(updateVariableTableData({
-          tableId: assetTableId,
-          mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          tableId: assetTableId || contactTableId,
+          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
           data: { reorderParameters: { newParameters: newParameters } }
         }))
-        await dispatch(getTableDataFiltered({ tableId: assetTableId }))
+        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
       }
       fn()
 
@@ -715,11 +793,11 @@ const ContactAssetNavigation = ({
       }))
       const fn = async () => {
         await dispatch(updateVariableTableData({
-          tableId: assetTableId,
-          mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          tableId: assetTableId || contactTableId,
+          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
           data: { reorderParameters: { newParameters: finalArray } }
         }))
-        await dispatch(getTableDataFiltered({ tableId: assetTableId }))
+        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
       }
       fn()
 
@@ -752,12 +830,12 @@ const ContactAssetNavigation = ({
 
   const deleteParameter = async (id) => {
     await dispatch(deleteVariableTableData({
-      tableId: assetTableId,
-      mainId: tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      tableId: assetTableId || contactTableId,
+      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { id }
     }))
 
-    await dispatch(getTableDataFiltered({ tableId: assetTableId }))
+    await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
 
   }
 
@@ -817,7 +895,7 @@ const ContactAssetNavigation = ({
 
 
 
-    saveParameter(newCategory, contactTableId || assetTableId);
+    // saveParameter(newCategory, contactTableId || assetTableId);
   }
 
   let parametersGlobals = []
@@ -830,11 +908,28 @@ const ContactAssetNavigation = ({
       return item
 
     })
-
   }
 
+  useEffect(() => {
+    if(data.companyPhoneNumber?.length > 0 ){
+     setShowPhoneTooltip(true)
+    } else {
+      setShowPhoneTooltip(false)
+    }
+    if(data.webSite){
+      setShowUrlTooltip(true)
+    } else {
+      setShowUrlTooltip(false)
+    }
+    if(data.companyEmail){
+      setShowEmailTooltip(true)
+    } else {
+      setShowEmailTooltip(false)
+    }
+  }, [data])
+
   return (
-    <div className={styles.ContactAssetNavigation}>
+    <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
       <ProfileModalTemplate
         type={typeContainer}
         image={data.image}
@@ -845,14 +940,13 @@ const ContactAssetNavigation = ({
           width: "150px",
           height: "150px",
           borderRadius: father === "asset" && "8px" ,
-
-          marginTop: typeContainer !== "popup" && "60px"
+          marginTop: typeContainer !== "popup" && "20px"
         }}
       />
       <div className={styles.dataInfo}>
         <p>
           {type === "contact"
-            ? data.contactName || t("contactName")
+            ? data.name || t("contactName")
             : data.name || t("assetName")}
         </p>
 
@@ -900,7 +994,7 @@ const ContactAssetNavigation = ({
           </Button>
           {canEdit && (
 
-            <Button
+            <Button 
             
             action={() => {
               if(canEdit){
@@ -908,14 +1002,21 @@ const ContactAssetNavigation = ({
               }
             }}
             >
-            <GrayTagIcon
-              className={showAddTags && styles.activeBtn}
+              <div className={styles.newTagsIcon}>
+            <NewTagsIcon
+                className={showAddTags && styles.activeBtn}
               />
+              </div>
           </Button>
             )}
           {data?.companyPhoneNumber?.length > 0 && canEdit && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+                setShowVariableTooltip("phone")
+              }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
             <Button
-              type="border"
               action={() => {
                 if(canEdit){
                   handleBtnsActions("callPhoneNumber")
@@ -924,10 +1025,22 @@ const ContactAssetNavigation = ({
             >
               <GreenPhoneIcon />
             </Button>
+            {showVariableTooltip &&
+              showVariableTooltip === "phone" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><PhoneTooltip
+                data={data.companyPhoneNumber}
+                array={true}
+                className={"contactAssetNavigation"}
+              /></div>}
+              </div>
           )}
           {data?.webSite && canEdit && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("url")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
             <Button
-              type="border"
               action={() => {
                 if(canEdit){
                   handleBtnsActions("website")
@@ -936,10 +1049,22 @@ const ContactAssetNavigation = ({
             >
               <GreenWebIcon />
             </Button>
+            {showVariableTooltip && showVariableTooltip === "url" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><WebTooltip
+                data={[data.webSite]}
+                array={true}
+                className={"contactAssetNavigation"}
+                left={showPhoneTooltip ? -17 : 0}
+              /></div>}
+              </div>
           )}
           {data?.companyEmail && canEdit && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("email")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
             <Button
-              type="border"
               action={() => {
                 if(canEdit){
                   handleBtnsActions("email")
@@ -948,7 +1073,50 @@ const ContactAssetNavigation = ({
             >
               <GreenMailIcon />
             </Button>
+            {showVariableTooltip &&
+              showVariableTooltip === "email" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><EmailTooltip
+                data={[{email: data.companyEmail}]}
+                array={true}
+                className={"contactAssetNavigation"}
+                left={(showPhoneTooltip && showUrlTooltip) ? -65 : (showPhoneTooltip || showUrlTooltip ? -40 : 0)}
+                minWidth={"160px"}
+              /></div>}
+              </div>
           )}
+          {canEdit && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("location")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
+           <Button
+
+           action={() => {
+             if(canEdit){
+              //  setTypeLocation('location')
+              //  setLocationState(true)
+             }
+           }}
+         >
+           <LocationParamIcon
+             className={showAddTags && styles.activeBtn}
+           />
+         </Button>
+         {showVariableTooltip && showVariableTooltip === "location" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><LocationTooltip
+            data={data.infoBill}
+            array={true}
+            left={(showPhoneTooltip && showUrlTooltip && showEmailTooltip )? -100 
+              : (showPhoneTooltip && showUrlTooltip ? -90 : 
+                showPhoneTooltip && showEmailTooltip ? -90 :
+                showUrlTooltip && showEmailTooltip ? -90 :
+                  (showPhoneTooltip || showUrlTooltip || showEmailTooltip ? -65
+                : -40))}
+            width={"240px"}
+            className={"contactAssetNavigation"}
+          /></div>}
+          </div>
+         )}
         </div>
       ) : (
 
@@ -977,9 +1145,13 @@ const ContactAssetNavigation = ({
              }
            }}
          >
-           <GrayTagIcon
-             className={showAddTags && styles.activeBtn}
-           />
+
+<div className={styles.newTagsIcon}>
+            <NewTagsIcon
+                className={showAddTags && styles.activeBtn}
+              />
+              </div>
+          
          </Button> 
           )}
          {canEdit && (
@@ -1000,22 +1172,7 @@ const ContactAssetNavigation = ({
 
         </div>
       )}
-      {/* {typeContainer !== "popup" &&
-
-        <SearchIconWithIcon>
-          <>
-            <FilterIcon1InExplore />
-            <div onClick={() => searchInputRef.current.focus()}
-              style={{ marginLeft: "7px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={k} alt="kIcon" />
-            </div>
-
-          </>
-        </SearchIconWithIcon>
-      } */}
-
+      
 
 
       <div style={{ pointerEvents: "auto" }}>
@@ -1033,7 +1190,7 @@ const ContactAssetNavigation = ({
         />
       </div>
 
-     {assetId && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
+     {(assetId || contactId) && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
         handleDelete()
       }}>
         <DeleteButton
@@ -1105,17 +1262,6 @@ const ContactAssetNavigation = ({
           slash={true}
         >
 
-
-          {/* <>
-            <FilterIcon1InExplore />
-            <div onClick={() => searchInputRef.current.focus()}
-              style={{ marginLeft: "7px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={k} alt="kIcon" />
-            </div>
-
-          </> */}
         </SearchIconWithIcon>
       </div>
 
@@ -1263,26 +1409,18 @@ const ContactAssetNavigation = ({
         >
           {t("newParameterLinkeram")}
         </Button>
-        {/* <Button
-          type="white"
-          headerStyle={{
-            borderRadius: "4px",
-            padding: "8px",
-            width: "50px",
-            fontSize: "10px"
-          }}
-        >
-          <PencilEditIcon style={{ width: "12px", height: "12px" }} />
-        </Button> */}
+
+
+
       </div>
 
 
       {
         !newContact && typeContainer !== "popup" && (assetTableId || contactTableId) && (
           <>
-            <div className={styles.deleteContact} onClick={handleDelete}>
+            {/* <div className={styles.deleteContact} onClick={handleDelete}>
               <RedTrash className={styles.icon} /> {t("delete")} {text}
-            </div>
+            </div> */}
             <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
           </>
 
@@ -1290,7 +1428,6 @@ const ContactAssetNavigation = ({
       }
 
       {showDeleteTableModal !== null && (
-        console.log("showDeleteTableModal", showDeleteTableModal),
         <DeleteChatAgents
           user={user}
           variant={'confirm'}

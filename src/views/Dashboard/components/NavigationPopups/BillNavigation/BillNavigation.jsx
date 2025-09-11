@@ -1,8 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./BillNavigation.module.css";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
-import { useTranslation } from "react-i18next";
 import {
+
   DndContext,
   closestCenter,
   useSensor,
@@ -778,7 +779,7 @@ const BillNavigation = ({
             background: "rgba(255, 255, 255, 0.59)", border: "none"
 
           }}
-          action={console.log()}
+          // action={console.log()}
         >
           <AddBlack />  <span style={{ color: "#666666" }}>{t("addSectionTitle")}</span>
         </Button>

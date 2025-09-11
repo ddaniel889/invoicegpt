@@ -1,7 +1,7 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./BillingSlider.module.css";
 import star from "../../assets/star.svg";
-import { useTranslation } from "react-i18next";
 
 const BillingSlider = ({ sliderValue, setSliderValue,additionalInfo, setAdditionalInfo,displayValue, setDisplayValue }) => {
   const { t } = useTranslation("billingSlider");

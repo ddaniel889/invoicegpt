@@ -1,20 +1,19 @@
+import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import styles from "./TagsLanding.module.css";
 import { ReactComponent as Arrow } from "../../assets/grayArrow.svg";
-import { useTranslation } from "react-i18next";
-
-import sandClockIcon from "../../assets/sandClockIcon.svg";
 import checkedIconGreen from "../../assets/checkedIconGreen.svg";
-import trafficLightIcon from "../../assets/trafficLightIcon.svg";
 import ManagePartner from "../../assets/managePartner.svg";
 import MedalIcon from "../../assets/medalIcon.svg";
-import RingIcon from "../../assets/ringIcon.svg";
-import PencilPaperIcon from "../../assets/pencilPaperIcon.svg";
-import StadisticsIcon from "../../assets/stadisticsIcon.svg";
 import MoneyIcon from "../../assets/moneyIcon.svg";
 import PaperClipsIcon from "../../assets/paperClipsIcon.svg";
+import PencilPaperIcon from "../../assets/pencilPaperIcon.svg";
+import RingIcon from "../../assets/ringIcon.svg";
 import RocketIcon from "../../assets/rocketIcon.svg";
-import { useState, useEffect } from "react";
+import sandClockIcon from "../../assets/sandClockIcon.svg";
+import StadisticsIcon from "../../assets/stadisticsIcon.svg";
+import trafficLightIcon from "../../assets/trafficLightIcon.svg";
 import Scroller from "../../screens/ChatView/ChatTags/Scroller";
 
 const TagsLanding = () => {

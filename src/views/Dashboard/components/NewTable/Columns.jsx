@@ -1,9 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import React, { useState } from 'react'
 import styles from './NewTable.module.css'
-import { useTranslation } from 'react-i18next'
-import CustomDropdown from '../CustomDropdown/CustomDropdown'
-import Button from '../Button/Button'
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
+import Button from '../Button/Button'
+import CustomDropdown from '../CustomDropdown/CustomDropdown'
 import DeleteButton from '../DeleteButton/DeleteButton'
 
 const Columns = ({tableData,setTableData,columnsOptions}) => {

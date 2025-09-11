@@ -1,15 +1,8 @@
-import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import { useEffect, useState } from "react";
 import styles from "./News.module.css";
-
-import ImageExample from "./asset/example-image.png";
-import ImageLogoExample from "./asset/example-logo.png";
-import { syncNews } from "../../../../actions/news";
-
-
-import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
-import { ReactComponent as IconSearch } from "./asset/icon-search.svg";
-
+import { ReactComponent as IconAlert } from "./asset/icon-alert.svg";
+import { ReactComponent as IconArrow } from "./asset/icon-arrow.svg";
 import { ReactComponent as IconCategoryEmployee } from "./asset/icon-category-employee.svg";
 import { ReactComponent as IconCategoryFintech } from "./asset/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./asset/icon-category-health.svg";
@@ -18,23 +11,25 @@ import { ReactComponent as IconCategorySport } from "./asset/icon-category-sport
 import { ReactComponent as IconCategoryTech } from "./asset/icon-category-tech.svg";
 import { ReactComponent as IconCategoryTravel } from "./asset/icon-category-travel.svg";
 import { ReactComponent as IconCategoryVehicle } from "./asset/icon-category-vehicle.svg";
-
-import { ReactComponent as IconAlert } from "./asset/icon-alert.svg";
-import { ReactComponent as IconArrow } from "./asset/icon-arrow.svg";
 import { ReactComponent as IconContact } from "./asset/icon-contact.svg";
 import { ReactComponent as IconDelete } from "./asset/icon-delete.svg";
 import { ReactComponent as IconFilter } from "./asset/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./asset/icon-grid.svg";
 import { ReactComponent as IconLine } from "./asset/icon-line.svg";
 import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
+import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
 import { ReactComponent as IconMaker } from "./asset/icon-maker.svg";
 import { ReactComponent as IconMap } from "./asset/icon-map.svg";
 import { ReactComponent as IconMessage } from "./asset/icon-message.svg";
 import { ReactComponent as IconNew } from "./asset/icon-new.svg";
 import { ReactComponent as IconOportunity } from "./asset/icon-oportunity.svg";
+import { ReactComponent as IconSearch } from "./asset/icon-search.svg";
 import { ReactComponent as IconStars } from "./asset/icon-stars.svg";
 import { ReactComponent as IconUpload } from "./asset/icon-upload.svg";
 import { ReactComponent as IconVisible } from "./asset/icon-visible.svg";
+import ImageExample from "./asset/example-image.png";
+import ImageLogoExample from "./asset/example-logo.png";
+import { syncNews } from "../../../../actions/news";
 
 const PopUpNews = ({ }) => {
 

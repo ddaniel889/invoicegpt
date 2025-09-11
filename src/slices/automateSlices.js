@@ -1,5 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
+
 import {
+  getAuths,
+  updateAuth,
   createAutomation,
   deleteAutomation,
   getAllUserAutomations,
@@ -30,6 +33,7 @@ import { file } from "jszip";
 const automationsSlices = createSlice({
   name: "automate",
   initialState: {
+    auths: [],
     userAutomations: [],
     addConnectionAutomationsByGmail: "",
     whatsappQr: "",
@@ -103,41 +107,42 @@ const automationsSlices = createSlice({
       state.selectedEmailConnection = action.payload;
     },
     setConfigurationData: (state, action) => {
-      function clearObject(obj) {
-        return Object.fromEntries(
-          Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
-        );
-      }
-      const newConfigurationData = clearObject(action.payload);
-      delete newConfigurationData._rev;
-      delete newConfigurationData._id;
-      delete newConfigurationData.id;
-      delete newConfigurationData.userId;
-      delete newConfigurationData.email;
-      state.userAutomations = [newConfigurationData];
+      state.configurationData = action.payload;
+      // function clearObject(obj) {
+      //   return Object.fromEntries(
+      //     Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+      //   );
+      // }
+      // const newConfigurationData = clearObject(action.payload);
+      // delete newConfigurationData._rev;
+      // delete newConfigurationData._id;
+      // delete newConfigurationData.id;
+      // delete newConfigurationData.userId;
+      // delete newConfigurationData.email;
+      // state.userAutomations = [newConfigurationData];
     },
     setAutomateSelected: (state, action) => {
       const type = action?.payload?.type;
-      if(type){
-      function clearObject(obj) {
-        if (obj && typeof obj === "object" && !Array.isArray(obj)) {
-          return Object.fromEntries(
-            Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
-          );
+      if (type) {
+        function clearObject(obj) {
+          if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+            return Object.fromEntries(
+              Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
+            );
+          }
+          return "";
         }
-        return "";
+        const newConfigurationData = clearObject(action.payload);
+        newConfigurationData.type = type;
+        newConfigurationData.automateSelected = [];
+        newConfigurationData.labels = [];
+        delete newConfigurationData._rev;
+        delete newConfigurationData._id;
+        delete newConfigurationData.id;
+        delete newConfigurationData.userId;
+        delete newConfigurationData.email;
+        state.automateSelected = newConfigurationData;
       }
-      const newConfigurationData = clearObject(action.payload);
-      newConfigurationData.type = type;
-      newConfigurationData.automateSelected = [];
-      newConfigurationData.labels = [];
-      delete newConfigurationData._rev;
-      delete newConfigurationData._id;
-      delete newConfigurationData.id;
-      delete newConfigurationData.userId;
-      delete newConfigurationData.email;
-      state.automateSelected = newConfigurationData;
-    }
     },
     setVariablesSelectedToRenameFiles: (state, action) => {
       const newVariables = state.variablesSelectedToRenameFiles.find(
@@ -203,6 +208,12 @@ const automationsSlices = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(updateAuth.fulfilled, (state, action) => {
+        state.auths = action.payload;
+      })
+      .addCase(getAuths.fulfilled, (state, action) => {
+        state.auths = action.payload;
+      })
       .addCase(createAutomation.pending, (state) => {
         state.loading = true;
       })
@@ -221,7 +232,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          
+
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -249,7 +260,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          
+
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -289,7 +300,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          
+
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -317,7 +328,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          
+
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -396,7 +407,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          
+
         }
 
         state.tryConnectionAutomate = { success: true, data };
@@ -565,7 +576,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          
+
         }
         state.tryConnectionAutomate = { data, success: true };
         state.loadingTryConnectionAutomate = false;
@@ -603,7 +614,7 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      
+
       .addCase(telematelFiles.pending, (state) => {
         state.loading = true;
       })

@@ -1,18 +1,18 @@
-import styles from './headerSecondPart.module.css';
-import Button from '../../../Button/Button';
-import DeleteButton from '../../../DeleteButton/DeleteButton';
-import { ReactComponent as SaveIcon } from '../../../../assets/saveIcon.svg';
-import { ReactComponent as HeaderTableIcon1 } from '../firstPartHeader/assets/headerTableIcon1.svg';
-import { useState, useEffect } from 'react';
-import { ReactComponent as TableLockOpen } from '../../../../assets/tableLockOpen.svg';
-import { ReactComponent as TableLockClose } from '../../../../assets/tableLockClose.svg';
-import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
-import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
-import { useTranslation } from 'react-i18next';
-import { ReactComponent as PencilEdit } from '../../../../assets/pencilEdit.svg';
-import NewTag from '../../../NewTag/NewTag';
-import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
 import { useDispatch } from 'react-redux';
+import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import styles from './headerSecondPart.module.css';
+import { ReactComponent as HeaderTableIcon1 } from '../firstPartHeader/assets/headerTableIcon1.svg';
+import { ReactComponent as PencilEdit } from '../../../../assets/pencilEdit.svg';
+import { ReactComponent as SaveIcon } from '../../../../assets/saveIcon.svg';
+import { ReactComponent as TableLockClose } from '../../../../assets/tableLockClose.svg';
+import { ReactComponent as TableLockOpen } from '../../../../assets/tableLockOpen.svg';
+import Button from '../../../Button/Button';
+import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
+import DeleteButton from '../../../DeleteButton/DeleteButton';
+import NewTag from '../../../NewTag/NewTag';
+import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
+import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
 
 export default function HeaderSecondPart({ table,
   handleTableAccessPermitTypeUpdate,
@@ -42,7 +42,8 @@ export default function HeaderSecondPart({ table,
   selectedTags,
   setSelectedTags,
   tags,
-  setTags
+  setTags,
+  setFeedBackIsOpen
 }) {
 
   const { t } = useTranslation(["Contacts", "Assets"]);
@@ -71,18 +72,33 @@ export default function HeaderSecondPart({ table,
 
   const typeIndex = typesArray.indexOf(table.type)
 
+  const secondOptions = [
+    "#0000ff",
+    "#10a37f",
+    "#F6851b",
+    "#000000",
+    "#d4af37",
+  ]
+
   const [initialTablesColorMapArray, setInitialTablesColorMapArray] = useState([
     "#0000ff",
     "#10a37f",
     "#F6851b",
     "#000000",
     "#d4af37",
-  ].map((color, index) => {
-    if (index == typeIndex) {
-      return table.color || color
-    }
-    return color
-  }))
+    "#FF6B6B",  
+    "#4ECDC4",
+    "#45B7D1",
+    "#96CEB4",
+    "#FFEAA7",
+    "#DDA0DD",
+    "#98D8C8",
+    "#F7DC6F",
+    "#BB8FCE",
+    "#85C1E9"
+  ]
+
+)
 
 
   return (
@@ -96,10 +112,11 @@ export default function HeaderSecondPart({ table,
               typeIcons={typeIcons}
               height="25px"
               options={optionsDropdown}
+              secondOptions={secondOptions}
               selectedOption={currentType || "cargando..."}
               setSelectedOption={(options) => {
                 setColorAndType(options)
-                setCurrentType(options.type)
+                setCurrentType(options.type || table?.type)
               }}
               father={"tablesType"}
               placeholder={"Seleccione color"}
@@ -112,7 +129,10 @@ export default function HeaderSecondPart({ table,
               stateStripe={false}
               tableSelectedColor={tableSelectedColor}
               setTableSelectedColor={setTableSelectedColor}
+              setFeedBackIsOpen={setFeedBackIsOpen}
+              doubleScroll={true}
               initialTablesColorMapArray={initialTablesColorMapArray} />
+              
           </div>
 
           <div className={styles.tableNameEditContainer}>
@@ -184,29 +204,7 @@ export default function HeaderSecondPart({ table,
           }
           }>
           <SaveIcon /> Guardar</Button> <DeleteButton action={() => setShowDeleteTableModal(index)} /> </div>
-        {/* <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
-          <div className={styles.tagsSection}>
-            {selectedTags.map((tag, index) => (
-              <div key={index} className={styles.tag} style={{ backgroundColor: tag.color + '50' }}>
-                <div className={styles.tagText}>
-                  <p style={{ color: tag.color }}>{tag.name}</p>
-                </div>
-                <button style={{ backgroundColor: "transparent" }}
-                  className={styles.tagCloseButton}
-                  onClick={() => handleRemoveTag(index)}
-                >
-                  <div className={styles.tagCloseText}>
-                    <p style={{ color: tag.color }}>×</p>
-                  </div>
-                </button>
-              </div>
-            ))}
-
-            <button onClick={() => setShowAddTags(index)} className={styles.addTagButton}>
-              <HeaderTableIcon1 />
-            </button>
-          </div>
-        </div> */}
+    
       </div>
 
 

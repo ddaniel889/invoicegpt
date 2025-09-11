@@ -1,6 +1,6 @@
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import React, { useEffect, useRef } from 'react'
 import styles from './CalendarPopup.module.css'
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { MiniCalendar } from '../event'
 
 const CalendarPopup = ({
@@ -19,7 +19,6 @@ const CalendarPopup = ({
 
 	const handleClickOutside = (event) => {
 		if (calendarRef.current && !calendarRef.current.contains(event.target)) {
-			console.log('cerrando calendar popup')
 			onClose()
 		}
 	}

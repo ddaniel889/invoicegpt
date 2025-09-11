@@ -1,39 +1,45 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useMemo, useEffect } from "react";
-import HeaderCard from "../HeaderCard/HeaderCard";
 import styles from "./GeneralSettings.module.css";
-import { ReactComponent as GeneralIcon } from "../../assets/GeneralSettingIcon.svg";
 import { ReactComponent as AccountSettingIcon } from "../../assets/AccountSettingIcon.svg";
-import { ReactComponent as TeamSettingIcon } from "../../assets/TeamSettingIcon.svg";
-import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
-import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
-import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
-import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
-import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
+import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataControlsSettingIcon.svg";
+import { ReactComponent as GeneralIcon } from "../../assets/GeneralSettingIcon.svg";
 import { ReactComponent as NotificationIcon } from "../../assets/notificationIcon.svg";
-import General from "./components/General";
-import Team from "./components/Team/Team";
+import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
+import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
+import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
+import { ReactComponent as TeamIcon } from "../../assets/TeamIcon.svg";
+import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
 import AccountSettings from "../AccountSettings/AccountSettings";
-import DataControls from "./components/DataControls/DataControls";
+import Button from "../Button/Button";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
+import DataControls from "./components/DataControls/DataControls";
+import Device from "./components/Device/Device.jsx";
+import General from "./components/General";
+import GetPlus from "./components/GetPlus/GetPlus";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import Security from "./components/Security/Security";
 import Speech from "./components/Speech/Speech"
-import Button from "../Button/Button";
-import { updateAccount, getTokens } from "../../../../actions/user";
-import { useDispatch, useSelector } from "react-redux";
-import i18n from "../../../../i18";
-import { useTranslation } from "react-i18next";
-import GetPlus from "./components/GetPlus/GetPlus";
-import { useLocation, useNavigate } from "react-router-dom";
-import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
+import Team from "./components/Team/Team";
 import Workspace from "./components/Workspace/Workspace";
-import Device from "./components/Device/Device.jsx";
-
 import WorkspaceSection from "../NewWorkspace/WorkspaceSection/WorkspaceSection.jsx";
-import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
+import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
+import i18n from "../../../../i18";
 
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import { 
+  createWorkspacesAction, 
+  getSelectedWorkspace, 
+  getWorkspacesByIdAction, 
+  updateWorkspaceAction 
+} from "../../../../actions/workspaces";
 
+import { updateAccount } from "../../../../actions/user";
+
+import { getAuths } from "../../../../actions/automate";
 
 const GeneralSettings = ({
   showSidebar,
@@ -96,7 +102,7 @@ const GeneralSettings = ({
   }, [location, navigate]);
 
   useEffect(() => {
-    dispatch(getTokens({ id: user?.id?.split("_").pop() }))
+    dispatch(getAuths({ id: user?.id?.split("_").pop() }))
   }, [])
 
 
@@ -147,7 +153,7 @@ const GeneralSettings = ({
     },
     {
       id: "team",
-      icon: <WorkspaceIcon />,
+      icon: <TeamIcon />,
       label: t("team"),
     },
 
@@ -200,7 +206,6 @@ const GeneralSettings = ({
         setDefaultPayMethod={setDefaultPayMethod}
       />
     ),
-    devices: () => (<Device />),
     speech: () => (<Speech userData={userData} setUserData={setUserData} />),
     getPlus: () => (<GetPlus />),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
@@ -218,14 +223,21 @@ const GeneralSettings = ({
         >
           {helpId ? (
             <HelpPopup helpId={helpId}>
-              <>{icon} {label}</>
+              <>
+                <div className={styles.icon}>
+                  {icon}
+                </div>
+                {label}
+              </>
             </HelpPopup>
           ) : (
             <>
-              {icon} {label}
+              <div className={styles.icon}>
+                {icon}
+              </div>
+              {label}
             </>
           )}
-          {/* {icon} {label} */}
         </li>
       )),
     [selectedOption, handleClick, t]
@@ -316,10 +328,10 @@ const GeneralSettings = ({
       }}>
         {currentSetting === 'workspace' ? (
           billingStatus !== 'failed' && (
-          <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
-            setNewWorkspace(true)
-            handleClick('newWorkspace')
-          }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
+            <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
+              setNewWorkspace(true)
+              handleClick('newWorkspace')
+            }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
           )
         ) : currentSetting == 'newWorkspace' ? (
           <Button type="green" action={handleCreateUpdateWorkspaces}>
@@ -354,8 +366,12 @@ const GeneralSettings = ({
             <Team />
           ) : SelectedComponent ? (
             <SelectedComponent />
+          ) : selectedOption === "devices" ? (
+            <Device />
           ) : (
-            t("selectAnOption")
+            <div>
+              t("selectAnOption")
+            </div>
           )}
         </div>
 

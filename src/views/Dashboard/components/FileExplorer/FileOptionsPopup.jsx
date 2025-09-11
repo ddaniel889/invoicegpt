@@ -1,7 +1,7 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import styles from "./FileExplorer.module.css";
-import { useTranslation } from "react-i18next";
 
 const PopupBase = ({ onClose, style, options, parentRef }) => {
   const popupRef = useRef(null);

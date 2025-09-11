@@ -1,7 +1,8 @@
-import React, { createContext, useEffect, useRef, useState } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
+import React, { createContext, useEffect, useRef, useState } from 'react'
 import {
+
 	checkForCalendarDB,
 	deleteEvent,
 	getAcceptedInvitationsEvents,
@@ -962,12 +963,8 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const handleEvent = () => {
-		dispatch(
-			setModal({
-				component: <Event />,
-				option: { close: false },
-			})
-		)
+		alert(1)
+
 	}
 
 	const [selectedOption, setSelectedOption] = useState('Evento')

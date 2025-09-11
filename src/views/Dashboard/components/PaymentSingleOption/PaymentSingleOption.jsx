@@ -1,20 +1,17 @@
-import React, { useState } from "react";
-import styles from "./PaymentSingleOption.module.css";
-import visaIcon from "../../assets/visaIcon.svg";
-
-import mastercardIcon from "../../assets/mastercardIcon.svg";
-import americanIcon from "../../assets/americanIcon.svg";
-import paypalIcon from "../../assets/paypalIcon.svg";
-import gPayIcon from "../../assets/gPayIcon.svg";
-import applePayIcon from "../../assets/applePayIcon.svg";
-import stripeIcon from "../../assets/stripeIcon.svg";
-import metamaskIcon from "../../assets/metamaskIcon.svg";
-import coinbaseIcon from "../../assets/coinbaseIcon.svg";
-import { formatAgoDate } from "../../../../utils/agoDateUtil";
-
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
-
+import React, { useState } from "react";
+import styles from "./PaymentSingleOption.module.css";
+import americanIcon from "../../assets/americanIcon.svg";
+import applePayIcon from "../../assets/applePayIcon.svg";
+import coinbaseIcon from "../../assets/coinbaseIcon.svg";
+import gPayIcon from "../../assets/gPayIcon.svg";
+import mastercardIcon from "../../assets/mastercardIcon.svg";
+import metamaskIcon from "../../assets/metamaskIcon.svg";
+import paypalIcon from "../../assets/paypalIcon.svg";
+import stripeIcon from "../../assets/stripeIcon.svg";
+import visaIcon from "../../assets/visaIcon.svg";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
 
 const PaymentSingleOption = ({
   icons,
@@ -40,8 +37,9 @@ const PaymentSingleOption = ({
   const paymentIcons = [
     { type: "visa", icon: visaIcon },
     { type: "creditCard", icon: visaIcon },
-    { type: "creditCard", icon: mastercardIcon },
-    { type: "creditCard", icon: americanIcon },
+    { type: "visaCard", icon: visaIcon },
+    { type: "mastercardCard", icon: mastercardIcon },
+    { type: "americanCard", icon: americanIcon },
     { type: "paypal", icon: paypalIcon },
     { type: "gPay", icon: gPayIcon },
     { type: "applePay", icon: applePayIcon },

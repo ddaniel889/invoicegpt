@@ -1,9 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react'
-import styles from './SelectHourMinuteDropdown.module.css'
-import {ReactComponent as ClockIcon} from '../../assets/GrayClock.svg'
-import {ReactComponent as BlackCheckboxIcon} from '../../assets/blackCheckboxIcon.svg'
 import { FaChevronDown } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import React, { useState, useRef, useEffect } from 'react'
+import styles from './SelectHourMinuteDropdown.module.css'
+import {ReactComponent as BlackCheckboxIcon} from '../../assets/blackCheckboxIcon.svg'
+import {ReactComponent as ClockIcon} from '../../assets/GrayClock.svg'
 
 const SelectHourMinuteDropdown = ({type="hour", value, onChange}) => {
     const [t] = useTranslation("Contacts");
@@ -11,7 +11,6 @@ const SelectHourMinuteDropdown = ({type="hour", value, onChange}) => {
     const [selectedValue, setSelectedValue] = useState(value );
     const dropdownRef = useRef(null);
 
-    // Generar números según el tipo
     const generateNumbers = () => {
         if (type === 'hour') {
             return Array.from({length: 24}, (_, i) => i.toString().padStart(2, '0'));
@@ -22,7 +21,6 @@ const SelectHourMinuteDropdown = ({type="hour", value, onChange}) => {
 
     const numbers = generateNumbers();
 
-    // Manejar clic fuera del dropdown para cerrarlo
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -36,7 +34,6 @@ const SelectHourMinuteDropdown = ({type="hour", value, onChange}) => {
         };
     }, []);
 
-    // Actualizar valor seleccionado cuando cambie el prop value
     useEffect(() => {
         if (value !== undefined) {
             setSelectedValue(value);

@@ -1,15 +1,14 @@
-
-import React, { useEffect, useState } from "react";
-import { v4 as uuidv4 } from 'uuid';
-import styles from "../DetailsBillLabel.module.css";
-import DetailsBillInputs from "../../DetailsBillInputs/DetailsBillInputs";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { deleteBillingDetail } from "../../../../../../actions/user";
-import Button from "../../../Button/Button";
-import {ReactComponent as PencilEdit} from '../../../../assets/pencilEdit.svg'
-import {ReactComponent as BlackCheckboxIcon} from '../../../../assets/blackCheckboxIcon.svg'
+import { v4 as uuidv4 } from 'uuid';
+import React, { useEffect, useState } from "react";
+import styles from "../DetailsBillLabel.module.css";
 import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
+import {ReactComponent as BlackCheckboxIcon} from '../../../../assets/blackCheckboxIcon.svg'
+import {ReactComponent as PencilEdit} from '../../../../assets/pencilEdit.svg'
+import Button from "../../../Button/Button";
+import DetailsBillInputs from "../../DetailsBillInputs/DetailsBillInputs";
+import { deleteBillingDetail } from "../../../../../../actions/user";
 
 const DetailsBillLabelCorporative = ({
   user, 
@@ -177,7 +176,6 @@ const DetailsBillLabelCorporative = ({
                       selectedBillIndex === index
                       ? handleSaveBillingDetail()
                       : handleEditBillingDetail(index);
-                      // handleSave()
                     }}>
                         {t("save")}
                       </Button>

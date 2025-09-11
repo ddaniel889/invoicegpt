@@ -1,8 +1,8 @@
 import React from "react";
 import styles from "./NavigationPopups.module.css";
-import ContactAssetNavigation from "./ContactAssetNavigation/ContactAssetNavigation";
-import BillNavigation from "./BillNavigation/BillNavigation";
 import AgentNavigation from "./AgentNavigation/AgentNavigation";
+import BillNavigation from "./BillNavigation/BillNavigation";
+import ContactAssetNavigation from "./ContactAssetNavigation/ContactAssetNavigation";
 import ParameterNavigation from "./ParameterNavigation/ParameterNavigation";
 
 const NavigationPopups = ({
@@ -178,7 +178,10 @@ const NavigationPopups = ({
   const matched = components.find((item) => item.types.includes(type));
 
   return (
-    <div style={{maxWidth: typeContainer === "popup" && "100%"}} className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}  ${  typeContainer === 'popup' &&( father === "contact" || father === "asset")&& styles.navigationPopupsContainerContactAsset}`}>
+    <div style={{maxWidth: typeContainer === "popup" && "100%"}} 
+    className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}
+      ${  typeContainer === 'popup' &&( father === "contact" || father === "asset")&& styles.navigationPopupsContainerContactAsset} 
+      `}>
       {matched ? matched.Component() : null}
     </div>
   );

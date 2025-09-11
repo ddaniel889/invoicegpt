@@ -1,52 +1,42 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AutomateCreateOut.module.css";
-import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
-import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
-import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
 import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
-import EditableInput from "../FileInput/Input";
-import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-
+import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
+import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
+import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
+import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
+import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
+import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
+import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
+import KIcon from "../../../../assets/KIcon.svg";
+import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
+import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
+import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
 import ConfigDataKey from "../SectionsAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
-import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-import CustomNotify from "../SectionsAutomate/CustomNotify/CustomNotify";
-import CustomAgent from "../SectionsAutomate/CustomAgent/CustomAgent";
-
+import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
+import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
+import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
+import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
-import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import {
+
   cleanTryConnectionAutomate,
   setAutomateNameTitleOut,
   setSelectedEmailConnection,
   setShowEndPointVariables,
   setVariableSelectedToEnpoint,
 } from "../../../../../../slices/automateSlices";
-import { useDispatch, useSelector } from "react-redux";
-import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
-import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
-import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
-import { useTranslation } from "react-i18next";
-import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
-import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
-
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
-
-import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
-import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
-import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
-import KIcon from "../../../../assets/KIcon.svg";
-import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
-import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-import VariableModal from "../../../VariableModal/VariableModal";
-import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
-import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
-import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
 
 
 const AutomateCreateOut = ({
@@ -175,13 +165,13 @@ const AutomateCreateOut = ({
   };
 
 
-  const handleModalAddConnection = (modalType) => {
-    if (modalType === "Gmail") {
-      setShowGmailModalAddConnection(true);
-    } else if (modalType === "Outlook") {
-      setShowOutlookModalAddConnection(true);
-    }
-  };
+  // const handleModalAddConnection = (modalType) => {
+  //   if (modalType === "Gmail") {
+  //     setShowGmailModalAddConnection(true);
+  //   } else if (modalType === "Outlook") {
+  //     setShowOutlookModalAddConnection(true);
+  //   }
+  // };
 
 
   const searchInputRef = useRef(null);
@@ -342,7 +332,7 @@ const AutomateCreateOut = ({
 
       {toggleChatSettings == 'setting' ? (
         <>
-        
+
           <ConfigDataKey
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
@@ -373,7 +363,7 @@ const AutomateCreateOut = ({
             setShowVariableModal={setShowVariableModal}
             setTypeVariableModal={setTypeVariableModal}
           />
-        
+
 
         </>
       ) : (
@@ -390,7 +380,7 @@ const AutomateCreateOut = ({
           }}
         />
       )}
-      
+
       {showAddConnection && (() => {
         const sharedProps = {
           close: () => setShowAddConnection(false),
@@ -402,15 +392,21 @@ const AutomateCreateOut = ({
         };
 
         const componentsMap = {
-          "esPúblico Gestiona": OutDefaultModalAddConnection,
-          "XML": OutDefaultModalAddConnection,
-          "Odoo": OutDefaultModalAddConnection,
-          "Wolters": OutDefaultModalAddConnection,
-          "Notificaciones Whatsapp": OutDefaultModalAddConnection,
-          "Holded": OutDefaultModalAddConnection,
+          // "esPúblico Gestiona": OutDefaultModalAddConnection,
+          // "XML": OutDefaultModalAddConnection,
+          // "Odoo": OutDefaultModalAddConnection,
+          // "Wolters": OutDefaultModalAddConnection,
+          // "Notificaciones Whatsapp": OutDefaultModalAddConnection,
+          // "Holded": OutDefaultModalAddConnection,
+          "esPúblico Gestiona": ModalAddConnection,
+          "XML": ModalAddConnection,
+          "Odoo": ModalAddConnection,
+          "Wolters": ModalAddConnection,
+          "Notificaciones Whatsapp": ModalAddConnection,
+          "Holded": ModalAddConnection,
           "Google Sheets": ModalAddConnection,
-          "Agencia Tributaria": LeyAntifraudeModalAddConnection,
-          "FTP": FTPModalAddConnection,
+          // "Agencia Tributaria": LeyAntifraudeModalAddConnection,
+          "FTP": ModalAddConnection,
           "Telematel": ModalAddConnection,
         };
 
@@ -429,7 +425,22 @@ const AutomateCreateOut = ({
           extraProps.IconType = iconType;
         }
 
-        return <Component {...sharedProps} {...extraProps} />;
+
+
+        return <Component
+          // {...sharedProps} 
+          // {...extraProps}
+          type={"Outlook"}
+          IconHeader={CircleOutlook}
+          IconLogin={MicrosoftLogo}
+          textLogin={t("signinWithMicrosoft")}
+          IconLogin2={EmailGray}
+          TextLogin2={t("emailConnectionImapSmtp")}
+          close={() => setShowOutlookModalAddConnection(false)}
+          addType={t("imapSmtp")}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
+        />;
       })()}
 
 

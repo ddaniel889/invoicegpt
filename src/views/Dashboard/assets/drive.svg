@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="50" height="51" viewBox="0 0 50 51" fill="none">
-<mask id="path-1-inside-1_1781_7929" fill="white">
-<path d="M0 25.5C0 11.6929 11.1929 0.5 25 0.5C38.8071 0.5 50 11.6929 50 25.5C50 39.3071 38.8071 50.5 25 50.5C11.1929 50.5 0 39.3071 0 25.5Z"/>
-</mask>
-<path d="M0 25.5C0 11.6929 11.1929 0.5 25 0.5C38.8071 0.5 50 11.6929 50 25.5C50 39.3071 38.8071 50.5 25 50.5C11.1929 50.5 0 39.3071 0 25.5Z" fill="white"/>
-<path d="M0 0.5H50H0ZM50 50.5H0H50ZM0 50.5V0.5V50.5ZM26 0.5C39.8071 0.5 51 11.6929 51 25.5C51 39.3071 39.8071 50.5 26 50.5H25C38.2548 50.5 49 39.3071 49 25.5C49 11.6929 38.2548 0.5 25 0.5H26Z" fill="white" mask="url(#path-1-inside-1_1781_7929)"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M16.314 36.4125L20.3909 29.175H36.7001L32.6227 36.4125H16.314Z" fill="#3777E3"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M28.5455 29.175H36.6998L28.5455 14.7H20.3906L28.5455 29.175Z" fill="#FFCF63"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M12.2363 29.175L16.3138 36.4125L24.4681 21.9375L20.3908 14.7L12.2363 29.175Z" fill="#11A861"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="none" viewBox="0 0 20 18">
+  <path fill="#3777E3" fill-rule="evenodd" d="m3.976 17.829 3.062-5.854h12.25l-3.063 5.854H3.975Z" clip-rule="evenodd"/>
+  <path fill="#FFCF63" fill-rule="evenodd" d="M13.163 11.972h6.125L13.163.264H7.038l6.125 11.708Z" clip-rule="evenodd"/>
+  <path fill="#11A861" fill-rule="evenodd" d="m.913 11.972 3.063 5.855L10.1 6.118 7.038.264.913 11.972Z" clip-rule="evenodd"/>
 </svg>

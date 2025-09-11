@@ -1,9 +1,7 @@
 import React from 'react'
-
 import styles from './Alert.module.css'
-
-import { ReactComponent as IconAlertSuccess } from './assets/icon-alert-success.svg'
 import { ReactComponent as IconAlertError } from './assets/icon-alert-error.svg'
+import { ReactComponent as IconAlertSuccess } from './assets/icon-alert-success.svg'
 
 const Alert = ({ message, status }) => {
     return (

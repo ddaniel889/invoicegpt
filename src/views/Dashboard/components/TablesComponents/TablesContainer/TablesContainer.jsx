@@ -1,22 +1,21 @@
-import { updateTableType } from "../../../../../actions/user";
-import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
-
+import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as TableLockClose } from "../../../assets/tableLockClose.svg";
 import { ReactComponent as TableLockOpen } from "../../../assets/tableLockOpen.svg";
+import App from "./firstPartHeader/App";
 import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import TypedTable from "../TypedTable/TypedTable";
-import App from "./firstPartHeader/App";
-import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
-import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
-import PaginationTables from "../../PaginationTables/PaginationTables";
-import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
-import { useEffect, useState } from "react";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import { useSelector } from "react-redux";
 import NewTag from "../../NewTag/NewTag";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+import PaginationTables from "../../PaginationTables/PaginationTables";
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import TypedTable from "../TypedTable/TypedTable";
+import { updateTableType } from "../../../../../actions/user";
+import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
+import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
 
 export default function TablesContainer({
   tables,
@@ -66,6 +65,8 @@ export default function TablesContainer({
   tableDataMap,
   id,
   tablesSidebar,
+  feedBackIsOpen,
+  setFeedBackIsOpen,
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -87,7 +88,6 @@ export default function TablesContainer({
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
-  const [feedBackIsOpen, setFeedBackIsOpen] = useState(false);
 
 
 
@@ -101,7 +101,6 @@ export default function TablesContainer({
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
   }
-  // Ordenar: primero sin order, luego por order ascendente
   tableDataMapArray = tableDataMapArray.slice().sort((a, b) => {
     const aMissing = a?.order === undefined || a?.order === null || a?.order === '';
     const bMissing = b?.order === undefined || b?.order === null || b?.order === '';
@@ -210,10 +209,12 @@ export default function TablesContainer({
             setSelectedTags={setSelectedTags}
             tags={tags}
             setTags={setTags}
+            setFeedBackIsOpen={setFeedBackIsOpen}
           />
         }
         <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
           readOnly={showDeleteTableModal !== null}
+          feedBackIsOpen={feedBackIsOpen}
           {...typedTableProps} />
 
 

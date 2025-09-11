@@ -70,7 +70,6 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
   <ul className={styles.ItemNavigation}>
   {FunctionsValidation ? (
 
-    // Si FunctionsValidation es true: mostramos los items
     items.map(({ id, label, Icon, desc, ref }, index) => (
 
       <li
@@ -126,7 +125,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
                 }}/>}
         </div>
         </div>
-        {desc && <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C"}}>{desc}</p>}
+        {desc && <p className={styles.truncate} >{desc}</p>}
         </div>
         </button>
 
@@ -152,9 +151,9 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
               <Icon/>
             </div>
             <div>
-            <span style={{display:"flex", flexDirection:"column",justifyContent:"center",alignItems:"baseline"}}>
+            <span >
               <p>{label}</p>
-              <p className={styles.truncate} style={{fontSize:"10px", color:"#8C8C8C",width:"150px"}}>{desc}</p>
+              <p className={styles.truncate} >{desc}</p>
             </span>
             </div>
           </button>

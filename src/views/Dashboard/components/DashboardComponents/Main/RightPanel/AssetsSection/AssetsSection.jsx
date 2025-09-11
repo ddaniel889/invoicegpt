@@ -1,6 +1,6 @@
+import { useSelector } from "react-redux";
 import React, { useState } from "react";
 import styles from "../RightPanel.module.css";
-import { useSelector } from "react-redux";
 import DataItemCard from "../DataItemCard/DataItemCard";
 
 const AssetsSection = () => {

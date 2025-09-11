@@ -1,18 +1,20 @@
+import { useNavigate, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
+import { ReactComponent as ArrowGray } from "../../assets/arrowGrayNavbar.svg";
+import { ReactComponent as ArrowGreen } from "../../assets/arrowGreen.svg";
 import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
 import menuIcon from "../../assets/menuIconBlack.svg";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
-import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
-import { languageFlags } from "../../../../utils/flags";
-import { useTranslation } from "react-i18next";
-import i18n from "../../../../i18";
-import { useSelector } from "react-redux";
+import AboutUs from "./AboutUs/AboutUs";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import Solutions from "./Solutions/Solutions";
 import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
 import SaaS from "./SaaS/SaaS";
-import AboutUs from "./AboutUs/AboutUs";
+import Solutions from "./Solutions/Solutions";
+import { languageFlags } from "../../../../utils/flags";
+import i18n from "../../../../i18";
+
 const Navbar = ({ variant }) => {
   const [t] = useTranslation("Landing");
 
@@ -20,22 +22,16 @@ const Navbar = ({ variant }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showSolutions, setShowSolutions] = useState(false);
   const [showAboutUs, setShowAboutUs] = useState(false);
-  const [showSaas, setShowSaas] = useState(false)
+  const [showSaas, setShowSaas] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
 
   const { user } = useSelector((state) => state.user);
-
-  useEffect(() => {
-    console.log('user', user);
-  }, [user]); 
-
-
+  
   useEffect(() => {
     const idTest = localStorage.getItem("translationId");
-
     if (location.pathname === "/home" && idTest !== 'null' && idTest !== null) {
       navigate(`/go/${idTest}`);
     }
@@ -66,28 +62,25 @@ const Navbar = ({ variant }) => {
   const handleProfileClick = () => {
     navigate("/admin/chat");
   };
+
   const [width, setWidth] = useState(window.innerWidth);
 
   useEffect(() => {
     const handleResize = () => {
       setWidth(window.innerWidth);
     };
-
     window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
   const [showlanguageMobile, setShowlanguageMobile] = useState(false);
 
-
-const [primaryColor, setPrimaryColor] = useState(() => {
+  const [primaryColor, setPrimaryColor] = useState(() => {
     return localStorage.getItem("primaryColor") || "#4DA387";
   });
-  const [idVariant, setIdVariant] = useState(() => {
 
+  const [idVariant, setIdVariant] = useState(() => {
     return localStorage.getItem("translationId") || "Factura";
   });
 
@@ -98,12 +91,14 @@ const [primaryColor, setPrimaryColor] = useState(() => {
         setIdVariant(translationId);
         const primaryColor = localStorage.getItem("primaryColor");
         setPrimaryColor(primaryColor);
-      }else{
+      } else {
         setPrimaryColor("#10a37f");
       }
     }
   }, [localStorage.getItem("translationId")]);
- 
+
+  const currentPath = location.pathname.slice(1);
+  const [showClass, setShowClass] = useState(true)
   return (
     <nav className={styles.navbar}>
       {showSolutions && isMobile ? (
@@ -125,7 +120,7 @@ const [primaryColor, setPrimaryColor] = useState(() => {
         <div className={styles.name}>
           <img
             onClick={() => {
-              navigate("/home")
+              navigate("/home");
             }}
             src={facturaLogo}
             alt="FacturaGPT"
@@ -134,144 +129,207 @@ const [primaryColor, setPrimaryColor] = useState(() => {
           {idVariant == "Factura" ? idVariant : idVariant?.slice(0, -3)}
           <span><strong>Gpt</strong></span>
         </div>
-
-
       )}
+
       <button className={styles.hamburger} onClick={toggleMenu}>
         <img src={menuIcon} alt="Menu Icon" />
       </button>
+
       {menuOpen && (
         <div className={styles.ScreenOut} onClick={toggleMenu}></div>
       )}
+
       <div
         className={`${styles.navLinks} ${menuOpen ? styles.navLinksOpen : styles.navLinksClosed} ${user && styles.profileStart}`}
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
             {["home", "product", "solutions", "aboutUs", "demo", "rates"].map(
-              (link, index) => (
-                <div
-                  key={index}
-                  {...(link !== "solutions"
-                    ? {
-                      onClick: () => {
-                        if (link === 'demo') {
-                          navigate('/contact');
-                        } else if (link === 'rates') {
-                          navigate('/pricing');
-                        } else {
-                          navigate(`/${link == 'home' ? 'home' : link}`);
+              (link, index) => {
+                const isActive = currentPath === link;
+
+                return (
+                  <div
+                    key={index}
+                    {...(link !== "solutions"
+                      ? {
+                        onClick: () => {
+                          setShowClass(true);
+                          if (link === 'demo') {
+                            navigate('/contact');
+                          } else if (link === 'rates') {
+                            navigate('/pricing');
+                          } else {
+                            navigate(`/${link === 'home' ? 'home' : link}`);
+                          }
                         }
                       }
-                    }
-                    : {})}
-                  className={`${location.pathname.slice(1) !== link
-                    ? styles.disabledBtn
-                    : ""
-                    }`}
-                >
-                  {link === "solutions" ? (
-                    <div
-                      className={styles.solucionesWrapper}
-
-                    >
-                      <span
-                        className={styles.solucionesHover}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          isMobile && setShowSolutions(true)
-                          setMenuOpen(false)
+                      : {}
+                    )}
+                  >
+                    {link === "solutions" ? (
+                      <div
+                        className={styles.solucionesWrapper}
+                        >
+                        <span
+                        onMouseEnter={() => {
+                          if (!isMobile) setShowSolutions(true);
+                        }}
+                        onMouseLeave={() => {
+                          if (!isMobile) setShowSolutions(false);
+                        }}
+                          className={`${styles.solucionesHover} ${showClass ? styles.disabledBtn : styles.enabledBtn
+                            }`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowSolutions(false);
+                          }}
+                        >
+                          {t(`${link}`)}
+                          {showClass ? (
+                            <ArrowGray />
+                          ) : (
+                            <ArrowGreen />
+                          )}
+                        </span>
+                        <div
+                        >
+                          <Solutions
+                            showSolutions={showSolutions}
+                            setShowSolutions={setShowSolutions}
+                            isMobile={isMobile}
+                            setShowClass={setShowClass}
+                          />
+                        </div>
+                      </div>
+                    ) : link === "product" ? (
+                      <div
+                        className={styles.solucionesWrapper}
+                      >
+                        <span
+                          onMouseEnter={() => {
+                            if (!isMobile) setShowSaas(true);
+                          }}
+                          onMouseLeave={() => {
+                            if (!isMobile) setShowSaas(false);
+                          }}
+                          className={`${styles.solucionesHover} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                            }`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowSaas(false);
+                          }}
+                        >
+                          {t(`${link}`)}
+                          {!isActive ? (
+                            <ArrowGray />
+                          ) : (
+                            <ArrowGreen />
+                          )}
+                        </span>
+                        <div
+                        >
+                          <SaaS
+                            setShowSolutions={setShowSolutions}
+                            setShowSaas={setShowSaas}
+                            showSaas={showSaas}
+                            isMobile={isMobile}
+                          />
+                        </div>
+                      </div>
+                    ) : link === "aboutUs" ? (
+                      <div
+                        className={styles.solucionesWrapper}
+                        onMouseEnter={() => {
+                          if (!isMobile) setShowAboutUs(true);
+                        }}
+                        onMouseLeave={() => {
+                          if (!isMobile) setShowAboutUs(false);
                         }}
                       >
-                        {t(`${link}`)}
-                        <ArrowGray className={styles.icon} />
-                      </span>
-                      <Solutions
-                        showSolutions={showSolutions}
-                        setShowSolutions={setShowSolutions}
-                        isMobile={isMobile}
-                      />
-                    </div>
-                  ) : link === "product" ? (
-                    <>
-                      <div
-                        className={styles.solucionesWrapper}
-
-                      >
                         <span
-                          className={styles.solucionesHover}
+                          className={`${styles.solucionesHover} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                            }`}
                           onClick={(e) => {
-                            e.stopPropagation()
-                            isMobile && setShowSaas(true)
-                            setMenuOpen(false)
+                            e.stopPropagation();
+                            setShowAboutUs(false);
                           }}
                         >
                           {t(`${link}`)}
-                          <ArrowGray className={styles.icon} />
+                          {!isActive ? (
+                            <ArrowGray />
+                          ) : (
+                            <ArrowGreen />
+                          )}
                         </span>
-                        <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile} />
-
-                      </div></>
-                  ) : link === 'aboutUs' ? (
-                    <>
-                      <div
-                        className={styles.solucionesWrapper}
-
-                      >
-                        <span
-                          className={styles.solucionesHover}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            isMobile && setShowAboutUs(true)
-                            setMenuOpen(false)
+                        <div
+                          onMouseEnter={() => {
+                            if (!isMobile) setShowAboutUs(true);
+                          }}
+                          onMouseLeave={() => {
+                            if (!isMobile) setShowAboutUs(false);
                           }}
                         >
-                          {t(`${link}`)}
-                          <ArrowGray className={styles.icon} />
-                        </span>
-                        <AboutUs setShowAboutUs={setShowAboutUs} showAboutUs={showAboutUs} isMobile={isMobile} />
-
-                      </div></>
-                  ) : link === "language" ? (
-                    <div
-                      className={`${styles.language} ${styles.languagecontainer}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (width >= 768) {
-
-                          setShowLanguageOptions(true);
-                        } else {
-                          setShowlanguageMobile(true);
-                        }
-                      }}
-                    >
-                      <span className={styles.languageHover}>
-                        {t(`${link}`)}
-                        <ArrowGray className={styles.icon} />
-                      </span>
-                      <div
-                        className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions}`}
-                      >
-                        {languageFlags.map((item) => (
-                          <div
-                            key={item.code || item.value}
-                            className={styles.dropdownItem}
-                            onClick={() => {
-                              handleLanguage(item.text)
-                            }}
-                          >
-                            {item.flag}
-                            {item.value}
-                            {item.label}
-                          </div>
-                        ))}
+                          <AboutUs
+                            setShowSolutions={setShowSolutions}
+                            setShowAboutUs={setShowAboutUs}
+                            showAboutUs={showAboutUs}
+                            isMobile={isMobile}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className={styles.test}>{t(`${link}`)}</div>
-                  )}
-                </div>
-              )
+                    ) : link === "language" ? (
+                      <div
+                        className={`${styles.language} ${styles.languagecontainer}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (width >= 768) {
+                            setShowLanguageOptions(true);
+                          } else {
+                            setShowlanguageMobile(true);
+                          }
+                        }}
+                      >
+                        <span
+                          className={`${styles.languageHover} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                            }`}
+                        >
+                          {t(`${link}`)}
+                          <ArrowGray />
+                        </span>
+                        <div
+                          className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions
+                            }`}
+                        >
+                          {languageFlags.map((item) => (
+                            <div
+                              key={item.code || item.value}
+                              className={styles.dropdownItem}
+                              onClick={() => {
+                                handleLanguage(item.text);
+                              }}
+                            >
+                              {item.flag}
+                              {item.value}
+                              {item.label}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                      onMouseEnter={() => {
+                        if (!isMobile) setMenuOpen(false);
+                      }}
+                        className={`${styles.test} ${!isActive ? styles.disabledBtn : styles.enabledBtn
+                          }`}
+                      >
+                        {t(`${link}`)}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
             )}
           </div>
         </div>
@@ -287,7 +345,7 @@ const [primaryColor, setPrimaryColor] = useState(() => {
             <button
               className={styles.button}
               onClick={() => navigate("/freetrial")}
-              style={{ backgroundColor:primaryColor}}
+              style={{ backgroundColor: primaryColor }}
             >
               {t("button")}
             </button>
@@ -295,10 +353,14 @@ const [primaryColor, setPrimaryColor] = useState(() => {
         ) : (
           <div onClick={handleProfileClick} className={styles.profileContainer}>
             <div className={styles.profileText}>
-              {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
-
-              {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
-
+              {user?.nombre?.length >= 23 && (
+                <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>
+                  {`${user?.nombre.slice(0, 22)}..`}
+                </p>
+              )}
+              {user?.nombre?.length <= 22 && (
+                <p>{user?.nombre || t("noFound")}</p>
+              )}
               <span>{user?.role}</span>
             </div>
             {user?.profileImage && !imageError ? (
@@ -315,7 +377,10 @@ const [primaryColor, setPrimaryColor] = useState(() => {
           </div>
         )}
       </div>
-      {showlanguageMobile && <LanguagesPopup setShowlanguageMobile={setShowlanguageMobile} />}
+
+      {showlanguageMobile && (
+        <LanguagesPopup setShowlanguageMobile={setShowlanguageMobile} />
+      )}
     </nav>
   );
 };

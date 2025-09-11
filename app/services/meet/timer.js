@@ -13,7 +13,8 @@ const meetTimer = async ({
         const { 
             userId, 
             agentId, 
-            chatId 
+            chatId,
+            selectedWorkspace
         } = conf;
 
         await sendTextData({
@@ -25,7 +26,8 @@ const meetTimer = async ({
             conf: {
                 userId: userId,
                 agentId: agentId,
-                chatId: chatId
+                chatId: chatId,
+                selectedWorkspace: selectedWorkspace
             }
         })
     } catch (error) {

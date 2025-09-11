@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { v4 as uuidv4 } from 'uuid';
-import styles from "./DetailsBillLabel.module.css";
-import DetailsBillInputs from "../DetailsBillInputs/DetailsBillInputs";
-import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { deleteBillingDetail } from "../../../../../actions/user";
+import { v4 as uuidv4 } from 'uuid';
+import React, { useEffect, useState } from "react";
+import styles from "./DetailsBillLabel.module.css";
 import Button from "../../Button/Button";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import DetailsBillInputs from "../DetailsBillInputs/DetailsBillInputs";
+import { deleteBillingDetail } from "../../../../../actions/user";
 
 const DetailsBillLabel = ({
   user, 

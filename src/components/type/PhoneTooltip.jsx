@@ -1,10 +1,8 @@
 import React from 'react';
-import BaseTooltip from './BaseTooltip';
-import styles from './Tooltip.module.css';
 import phoneStyles from './PhoneTooltip.module.css';
+import styles from './Tooltip.module.css';
 import { ReactComponent as PhoneIcon } from "../../views/Dashboard/assets/phoneIcon.svg";
-
-
+import BaseTooltip from './BaseTooltip';
 
 const PhoneField = ({ title, number }) => {
   return (
@@ -38,7 +36,6 @@ const PhoneTooltip= ({ className, data, array }) => {
       <PhoneField title="Teléfono" number={`${phone.code} ${phone.number}`} />
     )) ) : (
       <PhoneField title="Teléfono" number="999999" />
-      // <PhoneField title="phonetitle" number="999999" /> 
       )}
     </BaseTooltip>
   );

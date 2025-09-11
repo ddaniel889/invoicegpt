@@ -1,29 +1,21 @@
-/* Only hide tooltip ::after while HelpPopup is active */
+
 .help-indicator.suppress-tooltips [data-tooltip]::after, .help-indicator.suppress-tooltips [data-tooltip]::before {
   display: none !important;
-  /* content: "111" !important; */
-
 }
 
-/* Fallback: hide any ::after pseudo-elements inside the wrapper to prevent stray arrows */
 .help-indicator.suppress-tooltips *::after, .help-indicator.suppress-tooltips *::before {
   display: none !important;
-  /* content: "----" !important; */
 }
 
-/* Fallback: hide any ::after pseudo-elements inside the wrapper to prevent stray arrows */
 .help-indicator.suppress-tooltips::after, .help-indicator.suppress-tooltips::before {
   display: none !important;
-  /* content: "----" !important; */
 }
 
-/* Indicador de ayuda */
 .help-indicator {
   position: relative;
   display: inline-block;
 }
 
-/* Runner container hugs the trigger's border box */
 .help-runner {
   position: absolute;
   left: 0;
@@ -34,12 +26,11 @@
   z-index: 1001;
 }
 
-/* Arrow dot that travels along the border */
 .help-runner-arrow {
   position: absolute;
   width: 10px;
   height: 10px;
-  margin-left: -5px; /* center on the border path */
+  margin-left: -5px;
   margin-top: -5px;
   border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, #ffffff, #ff6666 60%, #ff3333 100%);
@@ -68,7 +59,7 @@
 
 .help-indicator.visible::after {
   opacity: 1;
-  transform: scale(1);
+  transform: scale(0.7);
   animation: pulse 2s infinite;
 }
 
@@ -76,19 +67,17 @@
   animation: flyAway 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-/* Animación de parpadeo */
 @keyframes pulse {
   0%, 100% {
-    transform: scale(1);
+    transform: scale(0.7);
     box-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
   }
   50% {
-    transform: scale(1.2);
+    transform: scale(1);
     box-shadow: 0 0 20px rgba(255, 68, 68, 0.8);
   }
 }
 
-/* Animación de vuelo */
 @keyframes flyAway {
   0% {
     transform: scale(1) rotate(0deg);
@@ -112,7 +101,6 @@
   }
 }
 
-/* Popup de ayuda */
 .help-popup {
   position: fixed;
   z-index: 10000;
@@ -155,7 +143,7 @@
 .help-popup-close {
   background: none;
   border: none;
-  color: #888;
+  color: var(--ed-background);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -186,7 +174,6 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-/* Flecha del popup */
 .help-popup-arrow {
   position: absolute;
   bottom: -8px;
@@ -211,26 +198,8 @@
   border-bottom: 8px solid #2a2a2a;
   border-top: none;
 }
-/* 
-.help-popup.arrow-bottom .help-popup-arrow::before {
-  top: -7px;
-  border-bottom: 8px solid #444;
-  border-top: none;
-}
 
-.help-popup-arrow::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: -8px;
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 8px solid #444;
-} */
 
-/* Animación de aparición del popup */
 @keyframes popupAppear {
   0% {
     opacity: 0;
@@ -245,7 +214,6 @@
   }
 }
 
-/* Efectos de hover para el popup */
 .help-popup:hover .help-popup-content {
   box-shadow: 
     0 25px 50px rgba(0, 0, 0, 0.4),
@@ -255,7 +223,6 @@
   transition: all 0.3s ease;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .help-popup {
     left: 20px !important;
@@ -269,11 +236,9 @@
   }
 }
 
-/* Tema claro */
 [data-theme="light"] .help-popup-content {
-  /* background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); */
   background: linear-gradient(135deg, var(--black) 0%, var(--1e293b-color) 100%);
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--black);
   box-shadow: 
     0 20px 40px rgba(0, 0, 0, 0.1),
     0 0 0 1px rgba(0, 0, 0, 0.05),
@@ -282,7 +247,7 @@
 
 [data-theme="light"] .help-popup-header {
   background: linear-gradient(135deg, var(--black) 0%, var(--1e293b-color) 100%);
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--black);
 }
 
 [data-theme="light"] .help-popup-header h3 {
@@ -303,7 +268,6 @@
   border-top-color: #e0e0e0;
 } 
 
-/* Ensure correct color when the arrow is at the top of the popup (popup below target) */
 [data-theme="light"] .help-popup.arrow-bottom .help-popup-arrow {
   border-bottom-color: #ffffff;
 }

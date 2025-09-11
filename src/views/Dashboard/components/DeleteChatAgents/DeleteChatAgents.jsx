@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from "react";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import styles from "./DeleteChatAgents.module.css";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import { useTranslation } from "react-i18next";
-import Button from "../Button/Button";
-import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./DeleteChatAgents.module.css";
+import { ReactComponent as WhiteLock } from "../../assets/WhiteLock.svg";
+import Button from "../Button/Button";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import {
+
   deleteAgent,
   deleteAllChatsAgent,
   deleteChat,
@@ -133,6 +134,8 @@ const DeleteChatAgents = ({
         handleDeleteCategory(deleteCategory);
       } else if (type == "asset") {
         handleDeleteCategory(deleteCategory);
+      } else if (type == "contact") {
+        handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
         handleDeleteCategory();
       } else if (type == "folder") {
@@ -182,9 +185,11 @@ const DeleteChatAgents = ({
     }
   };
   const close = () => {
+
     dispatch(setShowModal(false));
    closeModal && closeModal()
-    if (type == "folder" || type == "fileS3" || type == "asset") setDeleteChats(false);
+    if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact") setDeleteChats(false);
+
 
   };
 
@@ -208,6 +213,10 @@ const DeleteChatAgents = ({
     assets: {
       title: t("deleteAllAssetsTitle"),
       description: t("deleteAssetDescription"),
+    },
+    contact: {
+      title: t("deleteContactTitle"),
+      description: t("deleteOneContactDescription"),
     },
     account: {
       title: t("deleteAccountTitle"),
@@ -308,7 +317,7 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal" || type == "asset") setShowDeleteTableModal(null)
+          if (type == "table" || type == "parameterGlobal" || type == "asset" || type == "contact") setShowDeleteTableModal(null)
 
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}

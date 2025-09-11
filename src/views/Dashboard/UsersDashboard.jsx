@@ -1,51 +1,39 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
-
-import styles from "./Dashboard.module.css";
+import React, { useEffect, useRef, useState } from "react";
 import style from "./UsersDashboard.module.css";
-import userTick from "./assets/profile-tick.svg";
-import userPlus from "./assets/userPlus.svg";
-import monitor from "./assets/monitor.svg";
-import profilePlus from "./assets/profilePlus.svg";
-import circuit from "./assets/circuit.svg";
-import magnify from "./assets/magnify.svg";
-import openEmail from "./assets/openEmail.svg";
-import plus from "./assets/plus.svg";
-import listIcon from "./assets/listIcon.svg";
-import profiles from "./assets/profiles.svg";
-import dbIcon from "./assets/dbIcon.svg";
-import analyticsIcon from "./assets/analyticsIcon.svg";
+import styles from "./Dashboard.module.css";
+import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import { ReactComponent as EyePassword } from "./assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "./assets/eyePasswordSlash.svg";
-import monitorIcon from "./assets/monitorIcon.svg";
-import greenArrow from "./assets/greenArrow.svg";
-import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
 import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
-import redArrow from "./assets/redArrow.svg";
-import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
+import {ReactComponent as IconAnalytics} from "./assets/analyticsIcon.svg";
+import {ReactComponent as IconDb} from "./assets/dbIcon.svg";
+import {ReactComponent as IconMonitor} from "./assets/monitorIcon.svg";
+import {ReactComponent as IconProfilePlus} from "./assets/profilePlus.svg";
+import {ReactComponent as IconProfiles} from "./assets/profiles.svg";
+import greenArrow from "./assets/greenArrow.svg";
 import KIcon from "./assets/KIcon.svg";
-import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
-import DynamicTable from "./components/DynamicTable/DynamicTable";
+import plus from "./assets/plus.svg";
+import profilePlus from "./assets/profilePlus.svg";
+import redArrow from "./assets/redArrow.svg";
 import Button from "./components/Button/Button";
-
-
+import DynamicTable from "./components/DynamicTable/DynamicTable";
+import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
 import PaginationTables from "./components/PaginationTables/PaginationTables";
-
-import { useNavigate } from "react-router-dom";
+import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import {
+
   deleteAccount,
   getAllAccounts,
   getImageAccunt,
   updateAccount,
 } from "../../actions/user";
-import { useDispatch, useSelector } from "react-redux";
 
 import { MdOutlineMarkEmailRead } from "react-icons/md";
 import Payment from "./screens/AccountSettings/StripeComponents/Payment";
-import { getPreviousPaymentDate, hasDatePassed } from "./utils/constants";
-import { Elements } from "@stripe/react-stripe-js";
 import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPayment";
-import { loadStripe } from "@stripe/stripe-js";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
 
 import { useTranslation } from "react-i18next";
@@ -95,7 +83,7 @@ const UsersDashboard = () => {
   const stats = [
     {
       key: "users",
-      icon: profiles,
+      icon: <IconProfiles />,
       title: `# ${t("users")}`,
       value: totalAccounts,
       change: "16%",
@@ -105,7 +93,7 @@ const UsersDashboard = () => {
     },
     {
       key: "usersStatistics",
-      icon: profilePlus,
+      icon: <IconProfilePlus />,
       multiple: [
         {
           title: `# ${t("plusUsers")}`,
@@ -129,7 +117,7 @@ const UsersDashboard = () => {
     },
     {
       key: "recognitions",
-      icon: monitorIcon,
+      icon: <IconMonitor />,
       title: `# ${t("recognitions")}`,
       value: 0,
       change: "16%",
@@ -137,7 +125,7 @@ const UsersDashboard = () => {
     },
     {
       key: "income",
-      icon: analyticsIcon,
+      icon: <IconAnalytics />,
       title: t("eurGenerated"),
       change: "16%",
       isPositive: true,
@@ -146,7 +134,7 @@ const UsersDashboard = () => {
     },
     {
       key: "storage",
-      icon: dbIcon,
+      icon: <IconDb />,
       title: "# GB",
       change: "16%",
       isPositive: true,
@@ -252,17 +240,17 @@ const UsersDashboard = () => {
     setSearchQuery(event.target.value);
   };
 
-  const toggleUserActive = (user) => {
-    dispatch(
-      updateAccount({
-        data: {
-          accountId: account.id,
-          toUpdate: { active: !account.active },
-        }
-      })
-    );
+  // const toggleUserActive = (user) => {
+  //   dispatch(
+  //     updateAccount({
+  //       data: {
+  //         accountId: account.id,
+  //         toUpdate: { active: !account.active },
+  //       }
+  //     })
+  //   );
     
-  };
+  // };
 
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
@@ -453,7 +441,6 @@ const UsersDashboard = () => {
           </div>
           <span onClick={(e) => {
             e.stopPropagation()
-            console.log('row',row)
             setShowAccountSettings(row)
           }}>
             {row?.email}
@@ -572,7 +559,7 @@ const UsersDashboard = () => {
                 }
                 className={styles.iconWrapper}
               >
-                <img src={stat.icon} alt={stat.title} />
+                {stat.icon}
               </div>
               {stat.multiple ? (
                 stat.multiple.map((item, index) => (

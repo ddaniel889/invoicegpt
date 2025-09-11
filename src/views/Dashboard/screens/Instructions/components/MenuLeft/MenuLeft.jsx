@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react';
 import styles from './MenuLeft.module.css';
-import { operatorsData } from '../../data/operatorsData';
-import SearchInput from '../SearchInput/SearchInput';
 import CategoryAccordion from '../CategoryAccordion/CategoryAccordion';
+import SearchInput from '../SearchInput/SearchInput';
+import { operatorsData } from '../../data/operatorsData';
 
 const MenuLeft = () => {
   const [t] = useTranslation("ChatView");

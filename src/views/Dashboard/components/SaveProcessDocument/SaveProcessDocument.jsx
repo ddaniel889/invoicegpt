@@ -1,29 +1,25 @@
-import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import { ReactComponent as FileDir } from "../../assets/FileCarpet.svg";
-import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
-import { ReactComponent as SearchSVG } from "../../assets/searchGray.svg";
-import { ReactComponent as TtGreen } from "../../assets/TtGreen.svg";
-import { ReactComponent as TtWhite } from "../../assets/TtWhite.svg";
-import { ReactComponent as SettingsGreen } from "../../assets/SettingsGreen.svg";
-import { ReactComponent as SettingsWhite } from "../../assets/SettingsWhite.svg";
-import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
-import styles from "./SaveProcessDocument.module.css";
-import React, { useEffect, useState } from "react";
-import InputComponent from "../InputComponent/InputComponent";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import Advertency from "../Automate/Components/Advertency/Advertency";
-import Button from "../Button/Button";
-import SelectLocation from "../SelectLocation/SelectLocation";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";
-import CreateNote from "../Automate/Components/CreateNote/CreateNote";
+import React, { useEffect, useState } from "react";
+import styles from "./SaveProcessDocument.module.css";
+import { ReactComponent as FileDir } from "../../assets/FileCarpet.svg";
+import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
+import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
+import { ReactComponent as SearchSVG } from "../../assets/searchGray.svg";
+import { ReactComponent as SettingsGreen } from "../../assets/SettingsGreen.svg";
+import { ReactComponent as SettingsWhite } from "../../assets/SettingsWhite.svg";
+import { ReactComponent as TtGreen } from "../../assets/TtGreen.svg";
+import { ReactComponent as TtWhite } from "../../assets/TtWhite.svg";
+import Advertency from "../Automate/Components/Advertency/Advertency";
 import ColorPicker from "../ColorPicker/ColorPicker";
-
+import CreateNote from "../Automate/Components/CreateNote/CreateNote";
+import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import DeleteButton from "../DeleteButton/DeleteButton";
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-
+import InputComponent from "../InputComponent/InputComponent";
+import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";
+import SelectLocation from "../SelectLocation/SelectLocation";
 
 const SaveProcessDocument = ({
   configuration,
@@ -103,100 +99,100 @@ const SaveProcessDocument = ({
   }, [configuration?.categoryConcept]);
 
   return (
-    <HelpPopup helpId="2-28">
-    <CustomAutomationsWrapper
-      Icon={<FileDir />}
-      showContent={showContent.info1}
-    >
-      <div
-        className={styles.infoContainerWrapper}
-        onClick={() => handleSetShowContent("info1")}
+    <HelpPopup helpId="2-28" width>
+      <CustomAutomationsWrapper
+        Icon={<FileDir />}
+        showContent={showContent.info1}
       >
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-          }}
+          className={styles.infoContainerWrapper}
+          onClick={() => handleSetShowContent("info1")}
         >
-          {showContent.info1 && <GreenFileDir />}
-          <div className={styles.infoContainer}>
-            <div>{t("decideWhereSave")}</div>
-            <span>{t("chooseLocation")}</span>
-          </div>
-        </div>
-        <GrayChevron
-          style={{
-            transform: showContent.info1 ? "rotate(180deg)" : "",
-            transition: "transform 0.3s ease-in-out",
-            fill: '#71717A'
-          }}
-        />
-      </div>
-      <div
-        className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
-      >
-        <div>
-          <label className={styles.formLabel}>{t("selectLocation")}</label>
-          <InputComponent
-            readOnly={true}
-            value={configuration?.docsProcessedFolderLocation || ""}
-            setValue={(value) => {
-              handleConfigurationChange("docsProcessedFolderLocation", value);
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
             }}
-            textButton={t("selectLocation")}
-            placeholder={t("home")}
-            icon={<SearchSVG />}
-            action={() => setShowSelectOutputLocation(true)}
-            fromImport={"fromImport"}
+          >
+            {showContent.info1 && <GreenFileDir />}
+            <div className={styles.infoContainer}>
+              <div>{t("decideWhereSave")}</div>
+              <span>{t("chooseLocation")}</span>
+            </div>
+          </div>
+          <GrayChevron
+            style={{
+              transform: showContent.info1 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+              fill: '#71717A'
+            }}
           />
         </div>
-
-        <CustomAutomationsWrapper
-          Icon={<TtWhite />}
-          showContent={showContent.info2}
+        <div
+          className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
-          <div
-            className={styles.infoContainerWrapper}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
+          <div>
+            <label className={styles.formLabel}>{t("selectLocation")}</label>
+            <InputComponent
+              readOnly={true}
+              value={configuration?.docsProcessedFolderLocation || ""}
+              setValue={(value) => {
+                handleConfigurationChange("docsProcessedFolderLocation", value);
               }}
-            >
-              {showContent.info2 && <TtGreen />}
-              <div className={styles.infoContainer}>
-                <div>{t("automaticallyRenameFiles")}</div>
-                <span>{t("setClearCustomNames")}</span>
-              </div>
-            </div>
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"auto"}
-              isChecked={showContent.info2}
-              setIsChecked={(value) => {
-                handleSetShowContent("info2");
-              }}
+              textButton={t("selectLocation")}
+              placeholder={t("home")}
+              icon={<SearchSVG />}
+              action={() => setShowSelectOutputLocation(true)}
+              fromImport={"fromImport"}
             />
           </div>
-          <div
-            className={`${styles.contentContainer} ${showContent.info2 ? styles.active : styles.disabled}`}
+
+          <CustomAutomationsWrapper
+            Icon={<TtWhite />}
+            showContent={showContent.info2}
           >
             <div
-              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+              className={styles.infoContainerWrapper}
             >
-              <InputComponent
-                value={configuration?.docsProcessedFilesKeyWords}
-                setValue={(value) =>
-                  handleConfigurationChange("docsProcessedFilesKeyWords", value)
-                }
-                placeholder={t("fileName[]")}
-                typeInput="text"
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {showContent.info2 && <TtGreen />}
+                <div className={styles.infoContainer}>
+                  <div>{t("automaticallyRenameFiles")}</div>
+                  <span>{t("setClearCustomNames")}</span>
+                </div>
+              </div>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={showContent.info2}
+                setIsChecked={(value) => {
+                  handleSetShowContent("info2");
+                }}
               />
-              <Advertency
-                text={`${t("write")} ${automate.allVariablesFromEnPointUse.length > 3
+            </div>
+            <div
+              className={`${styles.contentContainer} ${showContent.info2 ? styles.active : styles.disabled}`}
+            >
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+              >
+                <InputComponent
+                  value={configuration?.docsProcessedFilesKeyWords}
+                  setValue={(value) =>
+                    handleConfigurationChange("docsProcessedFilesKeyWords", value)
+                  }
+                  placeholder={t("fileName[]")}
+                  typeInput="text"
+                />
+                <Advertency
+                  text={`${t("write")} ${automate.allVariablesFromEnPointUse.length > 3
                     ? automate.allVariablesFromEnPointUse.map(
                       (variable, index) => {
                         if (index >= 6) {
@@ -210,87 +206,87 @@ const SaveProcessDocument = ({
                         (variable) => ` [${variable.title}]`
                       )} [id], [title], [date], [totalamount]`
                       : "[id], [title], [date], [totalamount], [contactid], [category]"
-                  } ${t("toCustomizeUploadedDocuments")}`}
-              />
-            </div>
-          </div>
-        </CustomAutomationsWrapper>
-        <CustomAutomationsWrapper
-          Icon={<SettingsWhite />}
-          showContent={showContent.info3}
-        >
-          <div
-            className={styles.infoContainerWrapper}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-              }}
-            >
-              {showContent.info3 && <SettingsGreen />}
-              <div className={styles.infoContainer}>
-                <div>{t("configureCategoryStatusProcessed")}</div>
-                <span>{t("ifThisOptionNotSelected")}</span>
+                    } ${t("toCustomizeUploadedDocuments")}`}
+                />
               </div>
             </div>
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"auto"}
-              isChecked={showContent.info3}
-              setIsChecked={(value) => {
-                handleSetShowContent("info3");
-              }}
-            />
-          </div>
-          <div
-            className={`${styles.contentContainer} ${showContent.info3 ? styles.active : styles.disabled}`}
+          </CustomAutomationsWrapper>
+          <CustomAutomationsWrapper
+            Icon={<SettingsWhite />}
+            showContent={showContent.info3}
           >
-            <div className={styles.selectedVariablesContainer}>
-              {configuration?.selectedVariables?.map((variable, index) => (
-                <div key={index} className={styles.selectedVariables}>
-                  {variable.title}{" "}
-                  <DeleteButton
-                    action={() => console.log(`eliminando ${variable.title}`)}
-                  />
+            <div
+              className={styles.infoContainerWrapper}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
+                {showContent.info3 && <SettingsGreen />}
+                <div className={styles.infoContainer}>
+                  <div>{t("configureCategoryStatusProcessed")}</div>
+                  <span>{t("ifThisOptionNotSelected")}</span>
                 </div>
-              ))}
-            </div>
-            <div>
-              <SelectCategoryAndConcept
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModal}
-                setShowVariableModal={setShowVariableModal}
+              </div>
+              <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"auto"}
+                isChecked={showContent.info3}
+                setIsChecked={(value) => {
+                  handleSetShowContent("info3");
+                }}
               />
             </div>
-            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote} />
+            <div
+              className={`${styles.contentContainer} ${showContent.info3 ? styles.active : styles.disabled}`}
+            >
+              <div className={styles.selectedVariablesContainer}>
+                {configuration?.selectedVariables?.map((variable, index) => (
+                  <div key={index} className={styles.selectedVariables}>
+                    {variable.title}{" "}
+                    <DeleteButton
+                      action={() => console.log(`eliminando ${variable.title}`)}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div>
+                <SelectCategoryAndConcept
+                  typeVariableModal={typeVariableModal}
+                  setTypeVariableModal={setTypeVariableModal}
+                  showVariableListModal={showVariableListModal}
+                  setShowVariableListModal={setShowVariableListModal}
+                  showVariableModal={showVariableModal}
+                  setShowVariableModal={setShowVariableModal}
+                />
+              </div>
+              <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote} />
 
-            {showColorPicker && (
-              <ColorPicker
-                setShowColorPicker={() => setShowColorPicker(null)}
-                color={configuration.colorNote}
-                setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
-                presetColors={presetColors}
-                setPresetColors={setPresetColors}
-              />
-            )}
+              {showColorPicker && (
+                <ColorPicker
+                  setShowColorPicker={() => setShowColorPicker(null)}
+                  color={configuration.colorNote}
+                  setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
+                  presetColors={presetColors}
+                  setPresetColors={setPresetColors}
+                />
+              )}
 
-          </div>
-        </CustomAutomationsWrapper>
-      </div>
-      {showSelectOutputLocation && (
-        <SelectLocation
-          onClose={() => setShowSelectOutputLocation(false)}
-          pickLocation={(location) => {
-            handleConfigurationChange("docsProcessedFolderLocation", location);
-          }}
-        />
-      )}
-    </CustomAutomationsWrapper>
+            </div>
+          </CustomAutomationsWrapper>
+        </div>
+        {showSelectOutputLocation && (
+          <SelectLocation
+            onClose={() => setShowSelectOutputLocation(false)}
+            pickLocation={(location) => {
+              handleConfigurationChange("docsProcessedFolderLocation", location);
+            }}
+          />
+        )}
+      </CustomAutomationsWrapper>
     </HelpPopup>
   );
 };

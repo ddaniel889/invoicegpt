@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+
   CardCvcElement,
   CardExpiryElement,
   CardNumberElement,
@@ -39,62 +40,10 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
 
 
 
-  // const handleSaveUpgrade = async () => {
-  //   const { paymentMethod } = await stripe.createPaymentMethod({
-  //     type: 'card',
-  //     card: elements.getElement(CardNumberElement),
-  //     billing_details: {
-  //       email: billingDetails.email,
-  //       address: {
-  //         country: billingDetails.country,
-  //         postal_code: billingDetails.zipCode
-  //       }
-  //     }
-  //   });
 
 
-  //   if (paymentMethod) {
-
-  //     const userDataToSave = {
-  //       payMethod: [
-  //         ...(user.payMethod || []),
-  //         {
-  //           id: paymentMethod?.id,
-  //           brand: paymentMethod?.card?.brand,
-  //           last4: paymentMethod?.card?.last4,
-  //           exp_month: paymentMethod?.card?.exp_month,
-  //           exp_year: paymentMethod?.card?.exp_year,
-  //           country: paymentMethod?.card?.country,
-  //           funding: paymentMethod?.card?.funding,
-  //           type: "creditCard",
-  //           createdAt: Date.now()
-  //         }],
-  //       billingDetails: billingDetails,
-  //     };
-  //     ("saving1 user data 2", userDataToSave);
-      
-  //     const response = await dispatch(attachCustomPaymentMethod({
-  //       id: paymentMethod.id,
-  //       type: paymentMethod.type,
-  //       brand: paymentMethod.card.brand,
-  //       last4: paymentMethod.card.last4,
-  //       exp_month: paymentMethod.card.exp_month,
-  //       exp_year: paymentMethod.card.exp_year,
-  //       country: paymentMethod.card.country,
-  //     }));
 
 
-  //     console.log("response", response)
-      
-  //     if (response?.payload?.success) {
-  //       dispatch(updateAccount({ data: userDataToSave }));
-  //       setMessage("Se valido el metodo de pago correctamente");
-  //     } else {
-  //       setMessage(result?.error?.message);
-  //     }
-  //   }
-
-  // };
   
   const handleCardNumberChange = (event) => {
     setCardNumber(event.complete);
@@ -223,7 +172,6 @@ const AddPaymethodPopup = ({ setShowAddPayMethodPopup }) => {
   const [message, setMessage] = useState("");
   const [stripePromise, setStripePromise] = useState(null);
 
-  // const publicKey = "pk_live_51RU836ArbxvCEfvZCcefKJ0VvOkw9ZxQa5XsZiltbdqoA21LcGKLJU6WkKZUJuUge4g34NEoURvF41n9KcFGe79y00vmB4eBWo";
   const publicKey = "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG";
 
   useEffect(() => {

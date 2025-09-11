@@ -1,40 +1,33 @@
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import styles from "./Tables.module.css";
-
-
+import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
+import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import Button from "../../components/Button/Button";
-import NewContact from "../../components/NewContact/NewContact";
+import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
+import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
-import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
+import NewContact from "../../components/NewContact/NewContact";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
-
-
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
-import { useParams } from "react-router-dom";
+import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
+import { usePermissions } from "../../../../utils/usePermissions";
+import useTables from "../../../../hooks/useTables";
 
 import {
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
-
-
-
-import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
-import useTables from "../../../../hooks/useTables";
-import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
-import { useSelector } from "react-redux";
-import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
-import { usePermissions } from "../../../../utils/usePermissions";
-import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
+import { getVariable } from "../../../../actions/user";
 
 
 
 
-
-const Tables = () => {  
+const Tables = () => {
   const { id } = useParams();
 
   const {
@@ -168,40 +161,43 @@ const Tables = () => {
     reloadVariable,
     setReloadVariable,
     createTypeOfAssetVariables,
-    typeOfAsset
+    typeOfAsset,
+    feedBackIsOpen,
+    setFeedBackIsOpen,
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
   const { user } = useSelector((state) => state.user);
 
   useEffect(() => {
-    if(tableView?.title === "tableView" && (tableView?.assetVariablesDefault?.length == 0 || !(tableView?.assetVariablesDefault ))){
-         createAssetVariables()
-}
-  }, [tableView])
-
-  useEffect(() => {
-    if(tableView === undefined){
-         createAssetVariables()
-}
+    if (tableView === undefined || tableView.length === 0) {
+      const fn = async () => {
+     const response = await dispatch(getVariable({ type: 'tableView' }))
+      if (response?.payload?.data === undefined || response?.payload?.data?.length === 0) {
+        createAssetVariables()
+      }
+      }
+      fn()
+    }
   }, [])
 
   useEffect(() => {
-    if(typeOfAsset?.length == 0 || !(typeOfAsset )) createTypeOfAssetVariables()
+    if (typeOfAsset?.length == 0 || !(typeOfAsset)) createTypeOfAssetVariables()
   }, [typeOfAsset])
 
 
   useEffect(() => {
     getAllTables();
-  }, [id,workspaceSelected]);
+  }, [id, workspaceSelected]);
 
-  const {canCreateTables,canDeleteTables} = usePermissions();
-  
+  const { canCreateTables, canDeleteTables } = usePermissions();
+
 
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (selectRef.current && !selectRef.current.contains(event.target)) {
         setActiveSelectIndex(null);
+        setFeedBackIsOpen(false);
       }
     };
 
@@ -264,7 +260,7 @@ const Tables = () => {
     };
   }, []);
 
- 
+
 
 
   const clientsHeaderObjectProps = {
@@ -282,35 +278,35 @@ const Tables = () => {
         setLimit={setLimit}
         father={"contact"} />
     ),
-    localSearchParameters : {
+    localSearchParameters: {
       ref: searchInputRef,
       searchTerm: searchTerm,
       setSearchTerm: setSearchTerm,
     },
-     filterButtonAndDropdown : (<>
-        <Button
-          headerStyle={{
-            all: "unset",
-            background: "var(--f0-border)",
-            color: "var(--_6-color)",
-            padding: "1.5px 4.5px",
-            borderRadius: "4px",
-            fontWeight: 300,
-            cursor: "pointer",
-            fontSize: "12px",
-            marginRight: "4px",
-          }}
-          type="white"
-          action={() => searchInputRef.current.focus()}
-        >
-          K
-        </Button>
+    filterButtonAndDropdown: (<>
+      <Button
+        headerStyle={{
+          all: "unset",
+          background: "var(--f0-border)",
+          color: "var(--_6-color)",
+          padding: "1.5px 4.5px",
+          borderRadius: "4px",
+          fontWeight: 300,
+          cursor: "pointer",
+          fontSize: "12px",
+          marginRight: "4px",
+        }}
+        type="white"
+        action={() => searchInputRef.current.focus()}
+      >
+        K
+      </Button>
 
-        <FiltersDropdownContainer
-          setSelectedFilters={setSelectedOption}
-          selectedFilters={selectedOption}
-          options={options} />
-      </>)
+      <FiltersDropdownContainer
+        setSelectedFilters={setSelectedOption}
+        selectedFilters={selectedOption}
+        options={options} />
+    </>)
 
   };
 
@@ -325,10 +321,9 @@ const Tables = () => {
 
   if (!shouldShowTables) {
     return (
-     <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
+      <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
     )
   }
-  // console.log(stats)
 
   return (
     <div
@@ -337,24 +332,24 @@ const Tables = () => {
       <div className={`${styles.tablesContainer}`}>
         {!id && (
           <div className={styles.headerInfoAccount}>
-            <TableStatsComponent 
-              stats={stats} 
-              styles={styles} 
-              typeIcons={typeIcons} 
-              tables={tables} 
+            <TableStatsComponent
+              stats={stats}
+              styles={styles}
+              typeIcons={typeIcons}
+              tables={tables}
               setTablesFiltered={setTablesFiltered}
-              
+
               createNewTable={createNewTable}
-             />
+            />
           </div>
         )}
 
 
 
         <div className={styles.tablesContent}>
-        { tables.length == 0 &&   <div className={styles.defaultMessage}> <span style={{fontWeight:"500"}}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
-          <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
-           </div>}
+          {tables.length == 0 && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+            <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
+          </div>}
           <TablesContainer
             tablesFiltered={tablesFiltered}
             tables={tables}
@@ -371,15 +366,15 @@ const Tables = () => {
             toggleEditTable={toggleEditTable}
             id={id}
             toggleEditTableProps={{
-                editingTableId,
-                setEditingTableId,
-                handleSaveName,
-                setEditedTableName,
-                inputRefs
+              editingTableId,
+              setEditingTableId,
+              handleSaveName,
+              setEditedTableName,
+              inputRefs
             }}
 
 
-            
+
             handleTableTypedUpdate={handleTableTypedUpdate}
             handleTableTypedUpdateProps={{
               headersByType,
@@ -438,12 +433,14 @@ const Tables = () => {
               recient,
             }}
             options={options}
-             getTableWithFilter={getTableWithFilter}
-             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
-             setCurrentTableId={setCurrentTableId}
-             setInitialParameterType={setInitialParameterType}
+            getTableWithFilter={getTableWithFilter}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            setCurrentTableId={setCurrentTableId}
+            setInitialParameterType={setInitialParameterType}
             tableDataMap={tableDataMap}
             tablesSidebar={tablesSidebar}
+            feedBackIsOpen={feedBackIsOpen}
+            setFeedBackIsOpen={setFeedBackIsOpen}
           />
 
 
@@ -483,7 +480,7 @@ const Tables = () => {
             tableType={activeTable.type}
             tableId={activeTable.tableId}
             headers={activeTable.headers}
-            fn={() => {}}
+            fn={() => { }}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
           />
@@ -491,7 +488,7 @@ const Tables = () => {
         {showNewBill && (
           <NewBIll
             setShowNewBill={setShowNewBill}
-            getDocuments={() => {}}
+            getDocuments={() => { }}
             isGlobalTables={true}
             createData={createData}
             tableType={activeTable.type}
@@ -676,8 +673,8 @@ const Tables = () => {
             canDeleteTables={canDeleteTables}
           />
         </div>
-      </div> 
-      
+      </div>
+
 
       {showCreateParameterFromPopup && (
         <CreateParameterPopup
@@ -696,8 +693,8 @@ const Tables = () => {
         />
       )}
 
-{showDeleteTableModalParameter && (
-      <DeleteChatAgents
+      {showDeleteTableModalParameter && (
+        <DeleteChatAgents
           user={user}
           variant={'confirm'}
           type={'parameterGlobal'}

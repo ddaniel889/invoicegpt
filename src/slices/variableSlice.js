@@ -1,5 +1,5 @@
-import { createSlice } from "@reduxjs/toolkit";
 import { createVariable, getVariable } from "../actions/user";
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
     variables: [],

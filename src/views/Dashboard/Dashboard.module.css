@@ -51,7 +51,7 @@
 
         b {
           font-size: 30px;
-          color:var(--black);
+          color: var(--black);
         }
 
         span {
@@ -137,15 +137,15 @@
   bottom: -20px;
   font-size: 18px;
   font-weight: 600;
-  color: var(--_292d32-color);
+  color: var(--white-color);
   position: absolute;
   width: 30px;
   height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--white-color);
-  border-radius: 60px;
+  background: var(--10b981-background);
+  border-radius: 10px;
 }
 
 .statChange {
@@ -414,8 +414,14 @@ input:checked+.slider:before {
   height: 55px;
   min-width: 55px;
   min-height: 55px;
-  border-radius: 50%;
-  background: linear-gradient(to right, var(--_c2f2d3-background) 0%, var(--db-background) 37%, var(--db-background) 100%);
+  border-radius: 10px;
+  border: 1px solid var(--16C097-fill);
+
+  svg {
+    width: 28px;
+    height: 28px;
+    color: var(--10b981-background);
+  }
 }
 
 .pageNumber:hover {
@@ -554,8 +560,6 @@ input:checked+.slider:before {
 
 .homeContainer {
   width: 100%;
-  /* background-color: var(--white-color); */
-  /* border-radius: 20px 0px 0px 0px; */
   min-height: 100vh;
   overflow-y: scroll;
 }
@@ -688,8 +692,7 @@ input:checked+.slider:before {
   flex: 1;
   border-radius: 8px;
   background: var(--_10a37f-background);
-  box-shadow:
-    0px 0px 2px 0px var(--_00000033-background),
+  box-shadow: 0px 0px 2px 0px var(--_00000033-background),
     0px 0px 0px 0px var(--_00000033-background),
     0px 0px 0px 0px var(--_00000033-background);
   color: var(--white-color);
@@ -864,8 +867,7 @@ input:checked+.slider:before {
   .selectedTabBtn {
     color: var(--black);
     border: 1px solid var(--_00000033-background);
-    box-shadow:
-      0px 0px 2px 0px var(--_00000033-background),
+    box-shadow: 0px 0px 2px 0px var(--_00000033-background),
       0px 0px 0px 0px var(--_00000033-background),
       0px 0px 0px 0px var(--_00000033-background);
   }
@@ -882,9 +884,11 @@ input:checked+.slider:before {
   display: flex;
   align-items: center;
   gap: 10px;
+
   label {
-     margin: 0px;
+    margin: 0px;
   }
+
   button {
     background-color: transparent;
     border: none;
@@ -898,6 +902,12 @@ input:checked+.slider:before {
     border-radius: 5px;
     background-color: var(--white-color);
     border: 1px solid var(--_00000033-background);
+
+    svg {
+      width: 16px;
+      height: 16px;
+      color: var(--_00000033-background);
+    }
   }
 }
 
@@ -970,34 +980,38 @@ input:checked+.slider:before {
   margin-top: 24px;
 }
 
-.paymentMethodInfo{
+.paymentMethodInfo {
   display: flex;
   align-items: center;
   object-fit: contain;
   gap: 5px;
-  img{
+
+  img {
     height: 10px;
     width: 20px;
   }
-  .cardInfo{
+
+  .cardInfo {
     display: flex;
     flex-direction: column;
   }
 }
 
-.succeeded{
+.succeeded {
   color: var(--_10a37f-background);
 }
-.failed{
+
+.failed {
   color: rgb(197, 34, 31);
 }
 
-.referralCodeCell{
-  button{
+.referralCodeCell {
+  button {
     color: #666666;
     font-size: 12px;
   }
-  svg{
+
+  svg {
     color: #0E1318;
     fill: #0E1318;
     height: 12px;

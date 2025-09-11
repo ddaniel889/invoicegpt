@@ -1,46 +1,44 @@
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState } from "react";
 import styles from "./CreateApiConnection.module.css";
+import { ReactComponent as AgencyIcon } from "../../../assets/agenciaTributariaCircle.svg";
+import { ReactComponent as DriveIcon } from "../../../assets/driveCircle.svg";
+import { ReactComponent as Dropbox } from "../../../assets/dropbox-icon.svg";
+import { ReactComponent as DropboxIcon } from "../../../assets/dropbox-icon.svg";
+import { ReactComponent as EmailIcon } from "../../../assets/email.svg";
+import { ReactComponent as EsPublico } from "../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+import { ReactComponent as FTPIcon } from "../../../assets/WhiteFTPCircle.svg";
+import { ReactComponent as Gmail } from "../../../assets/gmail-icon.svg";
+import { ReactComponent as GmailIcon } from "../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as GoogleCalendar } from "../../../assets/GoogleCalenar-icon.svg";
+import { ReactComponent as GoogleDrive } from "../../../assets/drive-icon.svg";
+import { ReactComponent as GoogleMeet } from "../../../assets/googleMeet-icon.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../assets/excelCircle.svg";
+import { ReactComponent as HoldedIcon } from "../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as IconFacturaGPT } from "../../../assets/FacturaLogoIconGreen.svg";
-import { useTranslation } from "react-i18next";
+import { ReactComponent as OdooIcon } from "../../../assets/OdooCircleNew.svg";
+import { ReactComponent as OneDrive } from "../../../assets/onedrive-icon.svg";
+import { ReactComponent as OneDriveIcon } from "../../../assets/oneDriveCircle.svg";
+import { ReactComponent as Outlook } from "../../../assets/outlook-icon.svg";
+import { ReactComponent as OutlookIcon } from "../../../assets/outlook.svg";
+import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
+import { ReactComponent as SearchIcon } from "../../../assets/searchGray.svg";
+import { ReactComponent as SharepointIcon } from "../../../assets/sharePointCircle.svg";
+import { ReactComponent as StarsIcon } from "../../../assets/StarsIcon.svg";
+import { ReactComponent as Stripe } from "../../../assets/stripePurple.svg";
+import { ReactComponent as Teams } from "../../../assets/MicrosoftTeams-icon.svg";
+import { ReactComponent as TelematelIcon } from "../../../assets/telematel.svg";
+import { ReactComponent as TestingEndpointIcon } from "../../../assets/TestingEndpointIcon.svg";
+import { ReactComponent as WarningBlackIcon } from "../../../assets/WarningBlackIcon.svg";
+import { ReactComponent as Whatsapp } from "../../../assets/whatsappIcon.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../assets/whatsappIcon.svg";
+import { ReactComponent as WoltersIcon } from "../../../assets/wolters-icon.svg";
+import { ReactComponent as XMLIcon } from "../../../assets/XMLBig.svg";
+import KIcon from "../../../assets/KIcon.svg";
 import Button from "../../../components/Button/Button";
 import SearchIconWithIcon from "../../../components/SearchIconWithIcon/SearchIconWithIcon";
-import KIcon from "../../../assets/KIcon.svg";
-import { ReactComponent as Outlook } from "../../../assets/outlook-icon.svg";
-import { ReactComponent as GoogleDrive } from "../../../assets/drive-icon.svg";
-import { ReactComponent as Gmail } from "../../../assets/gmail-icon.svg";
-import { ReactComponent as Stripe } from "../../../assets/stripePurple.svg";
-import { ReactComponent as GoogleMeet } from "../../../assets/googleMeet-icon.svg";
-import { ReactComponent as OneDrive } from "../../../assets/onedrive-icon.svg";
-import { ReactComponent as Dropbox } from "../../../assets/dropbox-icon.svg";
-import { ReactComponent as Whatsapp } from "../../../assets/whatsappIcon.svg";
-import { ReactComponent as GoogleCalendar } from "../../../assets/GoogleCalenar-icon.svg";
-import { ReactComponent as Teams } from "../../../assets/MicrosoftTeams-icon.svg";
-import { ReactComponent as SearchIcon } from "../../../assets/searchGray.svg";
-import { ReactComponent as WarningBlackIcon } from "../../../assets/WarningBlackIcon.svg";
-import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
-import { ReactComponent as TestingEndpointIcon } from "../../../assets/TestingEndpointIcon.svg";
 
-
-import { ReactComponent as GmailIcon } from "../../../assets/gmailwithoutbg.svg";
-import { ReactComponent as OutlookIcon } from "../../../assets/outlook.svg";
-import { ReactComponent as EmailIcon } from "../../../assets/email.svg";
-import { ReactComponent as DriveIcon } from "../../../assets/driveCircle.svg";
-import { ReactComponent as DropboxIcon } from "../../../assets/dropbox-icon.svg";
-import { ReactComponent as SharepointIcon } from "../../../assets/sharePointCircle.svg";
-import { ReactComponent as OneDriveIcon } from "../../../assets/oneDriveCircle.svg";
-import { ReactComponent as TelematelIcon } from "../../../assets/telematel.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../assets/excelCircle.svg";
-import { ReactComponent as XMLIcon } from "../../../assets/XMLBig.svg";
-
-import { ReactComponent as OdooIcon } from "../../../assets/OdooCircleNew.svg";
-import { ReactComponent as WoltersIcon } from "../../../assets/wolters-icon.svg";
-import { ReactComponent as AgencyIcon } from "../../../assets/agenciaTributariaCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../assets/whatsappIcon.svg";
-import { ReactComponent as FTPIcon } from "../../../assets/WhiteFTPCircle.svg";
-import { ReactComponent as HoldedIcon } from "../../../assets/WhiteHoldedCircle.svg";
-import { ReactComponent as EsPublico } from "../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-import { ReactComponent as StarsIcon } from "../../../assets/StarsIcon.svg";
-import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
 const CreateApiConnection = ({selectedAutomate}) => {
   const [step, setStep] = useState(1);
   const [t] = useTranslation();
@@ -158,7 +156,7 @@ const CreateApiConnection = ({selectedAutomate}) => {
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
               >
-                <img src={KIcon} alt="kIcon" />
+                k
               </div>
             </>
           </SearchIconWithIcon>

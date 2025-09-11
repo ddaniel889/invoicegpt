@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from "react";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import styles from "./AddLocation.module.css";
-import Button from "../Button/Button";
-import DiscardChange from "../DiscardChange/DiscardChange";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import React, { useEffect, useState } from "react";
+import styles from "./AddLocation.module.css";
+import Button from "../Button/Button";
 import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
-import { updateVariableTableData } from "../../../../actions/user";
+import DiscardChange from "../DiscardChange/DiscardChange";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import { createVariable, getVariable } from "../../../../actions/user";
 import { getTableDataFiltered } from "../../../../actions/user";
+import { updateVariableTableData } from "../../../../actions/user";
+import useCloseOnEsc from "../../../../utils/useClose";
+
 const AddLocation = ({
   setShowLocationModal,
   isAnimating,
@@ -35,34 +36,17 @@ const AddLocation = ({
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
 
-  console.log("selectedBill", selectedBill)
 
   const handleRowClick = (index) => {
     setSelectedRow(index === selectedRow ? null : index);
   };
   
   const handleAddLocation = async (billingDetailsUpdated) => {
-    console.log("billingDetailsUpdated", billingDetailsUpdated)
     if (billingDetailsUpdated.length > 0) {
-      // await Promise.all(
-      //   billingDetailsUpdated.map((detail) =>
-      //     dispatch(
-      //       createVariable({
-      //         variableData: {
-      //           ...detail,
-      //           type: "location",
-      //           category: "location",
-      //           title: "location",
-      //         },
-      //       })
-      //     ).unwrap() 
-      //   )
-      // );
-
+     
       await dispatch(createVariable({
         variableData: {
           locations: billingDetailsUpdated,
-          // selectedLocation: selectedBill,
           type: "location",
           category: "location",
           title: "location",
@@ -72,15 +56,17 @@ const AddLocation = ({
     }
     setUserData((prev) => ({
       ...prev,
-      // locations: billingDetailsUpdated,
       selectedLocation: selectedBill,
     }))
   
     await dispatch(getVariable({ type: "location" }));
-
+    console.log("userData", userData)
     let tableMain = tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+    console.log("tableMain", tableMain)
     let parameter = tableMain.variables.find(param => param.name === "locations")
     let newbillingDetailsUpdated = []
+    console.log("parameter", parameter)
+    console.log("billingDetailsUpdated", billingDetailsUpdated)
     if(billingDetailsUpdated.length > 0){
       newbillingDetailsUpdated = billingDetailsUpdated.map(detail => ({ ...detail, id: detail._id }))
     }
@@ -88,7 +74,6 @@ const AddLocation = ({
       ...parameter,
       infoBill: newbillingDetailsUpdated
     }
-    console.log("parameter", parameter)
 
 
     await dispatch(updateVariableTableData({tableId: userData.tableId,
@@ -106,14 +91,7 @@ const AddLocation = ({
       const clonedData = variables.data[0].locations.map(detail => ({ ...detail }));
       setBillingDetails(clonedData);
     }
-    // if (variables?.data?.[0]?.selectedLocation?._id && selectedBill === null) {
-    //   setSelectedBill(variables.data[0].selectedLocation);
-    // }
 
-    // if(userData?.locations?.length > 0 && billingDetails?.length === 0){
-    //   setBillingDetails(userData.locations)
-    // } 
-    console.log("userData", userData)
     if(userData?.selectedLocation && selectedBill === null){
       setSelectedBill(userData.selectedLocation)
     }
