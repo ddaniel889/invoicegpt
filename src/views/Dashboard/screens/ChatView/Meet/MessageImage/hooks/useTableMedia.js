@@ -28,7 +28,7 @@ const useTableMedia = ({ id }) => {
           { key: "fecha", label: "Fecha" },
           { key: "costo", label: "Costo" }
         ],
-        type: "media",
+        type: "blank",
         color: "#160ea5"
       });
     }
@@ -52,7 +52,7 @@ const useTableMedia = ({ id }) => {
 
     const data = { imageId, prompt, model, fecha, costo };
 
-    const type = "media";
+    const type = "blank";
 
     console.log("tableId", tableId);
     console.log("headers", headers);
