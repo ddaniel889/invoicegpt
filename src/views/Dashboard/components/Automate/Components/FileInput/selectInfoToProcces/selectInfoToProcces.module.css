@@ -420,7 +420,9 @@
     margin: 5px;
   }
 }
-
+.filtersLabelTable{
+  align-items: normal;
+}
 .changeTypeContainerButton {
   display: flex;
   width: 100%;

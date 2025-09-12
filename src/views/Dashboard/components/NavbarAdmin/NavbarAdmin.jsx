@@ -122,6 +122,7 @@ import { usePermissions } from "../../../../utils/usePermissions.js";
 import {
   setConfigurationData
 } from "../../../../slices/automateSlices.js";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup.jsx";
 
 
 
@@ -1445,6 +1446,9 @@ useEffect(() => {
     setSelectedLocationNew(workspaceSelected?._id + "/")
   }, [workspaceSelected])
 
+  const saveParameter = async (parameter) => {
+    await dispatch(createVariable({ variableData: { category: "global", title: parameter.name, type: "global", variables: [parameter] } }))
+  }
 
   return (
     <>
@@ -2430,12 +2434,18 @@ useEffect(() => {
       )}
 
       {showVariableModal && (
-        <VariableModal
-          setShowVariableModal={setShowVariableModal}
-          VariableModal={showVariableModal}
-          type={typeVariableModal}
-          fromAutomateOut={"SelectCategoryAndConcept"}
-        />
+            <CreateParameterPopup
+            saveParameter={saveParameter}
+            setShowCreateParameter={setShowVariableModal}
+            setState={() => {}}
+            setInitialParameterType={() => {}}
+          />
+        // <VariableModal
+        //   setShowVariableModal={setShowVariableModal}
+        //   VariableModal={showVariableModal}
+        //   type={typeVariableModal}
+        //   fromAutomateOut={"SelectCategoryAndConcept"}
+        // />
       )}
 
 

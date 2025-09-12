@@ -35,15 +35,18 @@ const migrateResponse = (response) => {
 };
 
 const migrateEntry = (entry) => {
-  if (!entry.id) {
-    entry.id = generateId();
+  // Crear una copia del objeto para evitar modificar el original
+  const migratedEntry = { ...entry };
+  
+  if (!migratedEntry.id) {
+    migratedEntry.id = generateId();
   }
 
-  if (entry.responses && Array.isArray(entry.responses)) {
-    entry.responses = entry.responses.map(migrateResponse);
+  if (migratedEntry.responses && Array.isArray(migratedEntry.responses)) {
+    migratedEntry.responses = migratedEntry.responses.map(migrateResponse);
   }
 
-  return entry;
+  return migratedEntry;
 };
 
 const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setUserData, editing, t }) => {
@@ -131,6 +134,14 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
       const updated = [...userData.scheduledResponses];
       const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
       if (index !== -1) {
+        // Asegurar que la respuesta sea un objeto, no un string
+        if (typeof updated[index].entries[entryIndex].responses[respIdx] === 'string') {
+          updated[index].entries[entryIndex].responses[respIdx] = {
+            id: generateId(),
+            text: updated[index].entries[entryIndex].responses[respIdx]
+          };
+        }
+        
         if (!updated[index].entries[entryIndex].responses[respIdx].actions) {
           updated[index].entries[entryIndex].responses[respIdx].actions = [
             {
@@ -156,17 +167,49 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      if (!updated[index].entries[entryIndex].responses[respIdx].actions) {
-        updated[index].entries[entryIndex].responses[respIdx].actions = [];
+      // Crear copia profunda del objeto scheduledItem
+      const updatedScheduledItem = {
+        ...updated[index],
+        entries: [...updated[index].entries]
+      };
+      
+      // Crear copia profunda del entry
+      const updatedEntry = {
+        ...updatedScheduledItem.entries[entryIndex],
+        responses: [...updatedScheduledItem.entries[entryIndex].responses]
+      };
+      
+      // Crear copia profunda de la respuesta
+      let updatedResponse = { ...updatedEntry.responses[respIdx] };
+      
+      // Asegurar que la respuesta sea un objeto, no un string
+      if (typeof updatedResponse === 'string') {
+        updatedResponse = {
+          id: generateId(),
+          text: updatedResponse
+        };
+      }
+      
+      // Asegurar que actions existe y es un array
+      if (!updatedResponse.actions) {
+        updatedResponse.actions = [];
+      } else {
+        updatedResponse.actions = [...updatedResponse.actions];
       }
 
-      updated[index].entries[entryIndex].responses[respIdx].actions.push({
+      // Agregar la nueva acción
+      updatedResponse.actions.push({
         id: generateId(),
         type: 'newChat',
         action: '',
         code: '',
         text: migratedResp.text
       });
+
+      // Actualizar las referencias
+      updatedEntry.responses[respIdx] = updatedResponse;
+      updatedScheduledItem.entries[entryIndex] = updatedEntry;
+      updated[index] = updatedScheduledItem;
 
       setUserData((prev) => ({
         ...prev,
@@ -179,16 +222,26 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      const actionIndex = updated[index].entries[entryIndex].responses[respIdx].actions.findIndex(
-        action => action.id === actionId
-      );
-      if (actionIndex !== -1) {
-        updated[index].entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
+      // Asegurar que la respuesta sea un objeto, no un string
+      if (typeof updated[index].entries[entryIndex].responses[respIdx] === 'string') {
+        updated[index].entries[entryIndex].responses[respIdx] = {
+          id: generateId(),
+          text: updated[index].entries[entryIndex].responses[respIdx]
+        };
+      }
+      
+      if (updated[index].entries[entryIndex].responses[respIdx].actions) {
+        const actionIndex = updated[index].entries[entryIndex].responses[respIdx].actions.findIndex(
+          action => action.id === actionId
+        );
+        if (actionIndex !== -1) {
+          updated[index].entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
 
-        setUserData((prev) => ({
-          ...prev,
-          scheduledResponses: updated,
-        }));
+          setUserData((prev) => ({
+            ...prev,
+            scheduledResponses: updated,
+          }));
+        }
       }
     }
   };
@@ -197,17 +250,61 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      const actionIndex = updated[index].entries[entryIndex].responses[respIdx].actions.findIndex(
-        action => action.id === actionId
-      );
-      if (actionIndex !== -1) {
-        updated[index].entries[entryIndex].responses[respIdx].actions[actionIndex][field] = newValue;
-
-        setUserData((prev) => ({
-          ...prev,
-          scheduledResponses: updated,
-        }));
+      // Crear copia profunda del objeto scheduledItem
+      const updatedScheduledItem = {
+        ...updated[index],
+        entries: [...updated[index].entries]
+      };
+      
+      // Crear copia profunda del entry
+      const updatedEntry = {
+        ...updatedScheduledItem.entries[entryIndex],
+        responses: [...updatedScheduledItem.entries[entryIndex].responses]
+      };
+      
+      // Crear copia profunda de la respuesta
+      let updatedResponse = { ...updatedEntry.responses[respIdx] };
+      
+      // Asegurar que la respuesta sea un objeto, no un string
+      if (typeof updatedResponse === 'string') {
+        updatedResponse = {
+          id: generateId(),
+          text: updatedResponse
+        };
       }
+      
+      if (updatedResponse.actions) {
+        // Crear copia profunda del array de acciones
+        const updatedActions = [...updatedResponse.actions];
+        const actionIndex = updatedActions.findIndex(action => action.id === actionId);
+        
+        if (actionIndex !== -1) {
+          // Crear copia profunda de la acción específica
+          const updatedAction = {
+            ...updatedActions[actionIndex],
+            [field]: newValue
+          };
+          
+          // Actualizar la acción en el array
+          updatedActions[actionIndex] = updatedAction;
+          
+          // Actualizar la respuesta con las nuevas acciones
+          updatedResponse = {
+            ...updatedResponse,
+            actions: updatedActions
+          };
+        }
+      }
+
+      // Actualizar las referencias
+      updatedEntry.responses[respIdx] = updatedResponse;
+      updatedScheduledItem.entries[entryIndex] = updatedEntry;
+      updated[index] = updatedScheduledItem;
+
+      setUserData((prev) => ({
+        ...prev,
+        scheduledResponses: updated,
+      }));
     }
   };
 

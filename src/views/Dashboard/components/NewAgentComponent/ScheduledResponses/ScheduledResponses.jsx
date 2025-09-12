@@ -14,8 +14,10 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
   const [maxCharacters, setMaxCharacters] = useState(10000);
   const [currentTotal, setCurrentTotal] = useState(0);
 
-  const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
+  console.log('userData', userData)
 
+  const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
+console.log('debouncedScheduledResponses', debouncedScheduledResponses)
   useEffect(() => {
     const total = (debouncedScheduledResponses || []).reduce((acc, item) => {
       const entries = item.entries || [];

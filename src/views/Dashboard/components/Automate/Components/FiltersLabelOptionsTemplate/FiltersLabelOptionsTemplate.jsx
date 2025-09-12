@@ -10,6 +10,40 @@ import MentionInput from "../MentionInput/MentionInput";
 import RelationshipsFormulas from "../../../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas";
 import { getVariable } from "../../../../../../actions/user";
 import { setShowModal } from "../../../../../../slices/userSlices";
+import { ReactComponent as AmountIcon } from "../../../../assets/AmountIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../../../assets/AssessmentIcon.svg";
+import { ReactComponent as AssetIcon } from "../../../../assets/AssetIcon.svg";
+import { ReactComponent as BlackCircleChecked } from "../../../../assets/blackCircleChecked.svg";
+import { ReactComponent as CategoryIcon } from "../../../../assets/CategoryIcon.svg";
+import { ReactComponent as CharacterParamIcon } from "../../../../assets/CharacterParamIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../../../assets/ChecklistIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../../../assets/ChronometerIcon.svg";
+import { ReactComponent as ContactIcon } from "../../../../assets/ContactIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as DateIcon } from "../../../../assets/DateIcon.svg";
+import { ReactComponent as DateParamIcon } from "../../../../assets/DateParamIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../../../assets/DateRangesIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../../../assets/DiscountIcon.svg";
+import { ReactComponent as EmailIcon } from "../../../../assets/EmailIconNew.svg";
+import { ReactComponent as FilesMediaIcon } from "../../../../assets/FilesMediaIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../../../assets/FormulaIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../../../assets/LanguageIcon.svg";
+import { ReactComponent as listIcon } from "../../../../assets/ListIconNew.svg";
+import { ReactComponent as LocationIcon } from "../../../../assets/LocationIcon.svg";
+import { ReactComponent as LocationParamIcon } from "../../../../assets/LocationParamIcon.svg";
+import { ReactComponent as NumberIcon } from "../../../../assets/NumberIcon.svg";
+import { ReactComponent as PencilEditIcon } from "../../../../assets/pencilEdit.svg";
+import { ReactComponent as PercentageIcon } from "../../../../assets/PercentageIcon.svg";
+import { ReactComponent as PhoneIcon } from "../../../../assets/phoneIcon.svg";
+import { ReactComponent as StatusIcon } from "../../../../assets/StatusIcon.svg";
+import { ReactComponent as TagIcon } from "../../../../assets/TagIconNew.svg";
+import { ReactComponent as TextBoxIcon } from "../../../../assets/TextBoxIcon.svg";
+import { ReactComponent as TextBoxParamIcon } from "../../../../assets/TextBoxParamIcon.svg";
+import { ReactComponent as UnitMeasureParamIcon } from "../../../../assets/UnitMeasureParamIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as UrlIcon } from "../../../../assets/UrlIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../../../assets/VoiceRecorderIcon.svg";
+
 
 const FiltersLabelOptionsTemplate = ({
   conditionOperator,
@@ -33,11 +67,55 @@ const FiltersLabelOptionsTemplate = ({
 
   const inputRef = useRef(null);
   useEffect(() => {
-    dispatch(getVariable({ type: 'global', search: searchTerm }));
+   const getVariables = async () => {
+    const res = await dispatch(getVariable({ search: searchTerm }));
+    console.log('variablesssss',res)
+   }
+   getVariables()
   }, [dispatch, searchTerm]);
 
   const variables = useSelector((state) => state.variables.variables);
 
+  const typeVariable = {
+    textBox: <TextBoxIcon />,
+    number: <NumberIcon />,
+    unitOfMeasurement: <UnitOfMeasurementIcon />,
+    amount: <AmountIcon />,
+    percentage: <PercentageIcon />,
+    email: <EmailIcon />,
+    url: <UrlIcon />,
+    phone: <PhoneIcon />,
+    date: <DateIcon />,
+    hour: <DateIcon />,
+    dateAndHour: <DateIcon />,
+    chronometer: <ChronometerIcon />,
+    richTextEditor: <ChronometerIcon />,
+    tag: <TagIcon />,
+    html: <TagIcon />,
+    array: <TagIcon />,
+    object: <TagIcon />,
+    filesMedia: <FilesMediaIcon />,
+    voiceRecorder: <VoiceRecorderIcon />,
+    checklist: <ChecklistIcon />,
+    json: <ChecklistIcon />,
+    xml: <ChecklistIcon />,
+    currency: <ChecklistIcon />,
+    uuid: <ChecklistIcon />,
+    qr: <ChecklistIcon />,
+    barCode: <ChecklistIcon />,
+    digitalSignature: <ChecklistIcon />,
+    coordinates: <ChecklistIcon />,
+    location: <LocationIcon />,
+    colorList: <ContactIdentification />,
+    status: <StatusIcon />,
+    contact: <ContactIcon />,
+    asset: <AssetIcon />,
+    language: <LanguageIcon />,
+    audio: <LanguageIcon />,
+    formula: <FormulaIcon />,
+    assessment: <AssessmentIcon />,
+  };
+  
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -179,7 +257,11 @@ const FiltersLabelOptionsTemplate = ({
                 className={styles.carouselInput}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                onFocus={() => setShowCarousel(true)}
+                onFocus={async () =>{
+
+                  setShowCarousel(true)
+                   await dispatch(getVariable({ search: searchTerm }));
+                }}
                 placeholder={t("searchVariable")}
               />
               <FaChevronDown
@@ -218,10 +300,14 @@ const FiltersLabelOptionsTemplate = ({
                         }}
                       />
 
-                      <div>
-                        <p>
-                          {variable.title} <span>{variable.type || "name"}</span>
-                        </p>
+                        <div>
+                          <p className={styles.variableName}>
+                           {/* {variable?.variables?.[0]?.type} */}
+                        <span className={styles.variableIcon}>
+                        {typeVariable[variable?.variables?.[0]?.type]}
+                        </span>
+                            {variable.title} <span>{variable.type || "name"}</span>
+                          </p>
                         <span>{variable.description}</span>
                       </div>
                     </div>
@@ -229,6 +315,15 @@ const FiltersLabelOptionsTemplate = ({
                 ) : (
                   <div>{t("noResultsInVariableAutomates")}</div>
                 )}
+                   <button
+            className={styles.btnNewVariable}
+            onClick={() => {
+              setShowVariableModal(true);
+              // setTypeVariableModal("global");
+            }}
+          >
+            {t("newVariable")}
+          </button>
               </div>
             )}
           </div>
@@ -260,7 +355,10 @@ const FiltersLabelOptionsTemplate = ({
               />
 
               <div>
-                <p>
+                <p className={styles.variableName}>
+                <span className={styles.variableIcon}>
+                        {typeVariable[variable?.variables?.[0]?.type]}
+                        </span>
                   {variable.title} <span>{variable.type || "name"}</span>
                 </p>
                 <span>{variable.description}</span>
@@ -268,15 +366,7 @@ const FiltersLabelOptionsTemplate = ({
             </div>
           ))}
 
-          <button
-            className={styles.btnNewVariable}
-            onClick={() => {
-              setShowVariableModal(true);
-              setTypeVariableModal("global");
-            }}
-          >
-            {t("newVariable")}
-          </button>
+       
         </div>
       ) : (
         <></>

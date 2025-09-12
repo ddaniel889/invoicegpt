@@ -97,13 +97,13 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
         switch (type) {
             case 'newChat':
             case 'searchChat':
-                return t("table/Variable");
+                return t("chatActions");
             case 'table':
-                return t("tableAction");
+                return t("table/Variable");
             case 'search':
                 return t("searchAction");
             case 'searchTable':
-                return t("tableSearchAction");
+                return t("table/Variable");
             case 'workflow':
                 return t("workflowAction");
             default:
@@ -115,10 +115,10 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
         const type = response?.type || 'newChat';
         const options = getOptionsByType(type);
         const placeholder = getPlaceholderByType(type);
-
+        
         return (
             <div className={styles.actionsDropdownContainer}>
-                {(response?.type === 'newChat' || response?.type === 'searchChat') && (
+                {/* {(response?.type === 'newChat' || response?.type === 'searchChat') && (
                     <ActionDropdown
                         type={type}
                         data={response?.action}
@@ -126,15 +126,16 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
                         placeholder={t('agent')}
                         options={options}
                     />
-                )}
+                )} */}
                 <ActionDropdown
                     type={type}
                     data={response?.action}
                     handleOptionChange={handleActionChange}
                     placeholder={placeholder}
                     options={options}
-                    showVariableModal={type === 'newChat' || type === 'searchChat'}
+                    showVariableModal={ type === 'table' || type === 'searchTable'}
                     onVariableSelect={handleVariableSelect}
+                    initialVariable={selectedVariable}
                 />
             </div>
         );
@@ -196,31 +197,31 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
             <div className={styles.headerActions}>
                 <div className={styles.actionsButtonContainer}>
                     <Button
-                        type={response?.type === 'newChat' ? 'primary' : 'white'}
+                        type={response?.type !== 'newChat' ? 'primary' : 'white'}
                         action={() => handleTypeChange('newChat')}
                     >
                         {t('newChat')}
                     </Button>
                     <Button
-                        type={response?.type === 'searchChat' ? 'primary' : 'white'}
+                        type={response?.type !== 'searchChat' ? 'primary' : 'white'}
                         action={() => handleTypeChange('searchChat')}
                     >
                         {t('searchChat')}
                     </Button>
                     <Button
-                        type={response?.type === 'table' ? 'primary' : 'white'}
+                        type={response?.type !== 'table' ? 'primary' : 'white'}
                         action={() => handleTypeChange('table')}
                     >
                         {t('newTable')}
                     </Button>
                     <Button
-                        type={response?.type === 'searchTable' ? 'primary' : 'white'}
+                        type={response?.type !== 'searchTable' ? 'primary' : 'white'}
                         action={() => handleTypeChange('searchTable')}
                     >
                         {t('searchTable')}
                     </Button>
                     <Button
-                        type={response?.type === 'workflow' ? 'primary' : 'white'}
+                        type={response?.type !== 'workflow' ? 'primary' : 'white'}
                         action={() => handleTypeChange('workflow')}
                     >
                         {t('runWorkflow')}

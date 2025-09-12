@@ -180,6 +180,7 @@ userManagerRouter
 
 
   .post("/create-variable", authenticateToken, createVariable)
+  .post("/get-variable", authenticateToken, getVariablesByType)
   .post("/get-variable/:type", authenticateToken, getVariablesByType)
   .put("/update-selectedVariable/:variableId", authenticateToken, updateVariableSelected)
   .delete("/delete-variable/:variableId", authenticateToken, deleteVariable)
