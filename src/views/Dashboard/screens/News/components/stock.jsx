@@ -8,7 +8,29 @@ import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
 import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 
-const Stock = () => {
+const Stock = ({ data,  onHide, hiddenNewsIds}) => {
+  const {
+    name = "Sin nombre",
+    description = "Sin descripción",
+    parameters = [],
+    createdAt = new Date().toISOString(),
+    tableId,
+    type
+  } = data;
+
+  const formattedDate = new Date(createdAt).toLocaleDateString('es-ES', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: 'numeric',
+    month: 'short'
+  });
+
+  const carParams = parameters.map(param => param.value || param.name || "Desconocido");
+
+  const displayedParams = carParams.slice(0, 6);
+if (hiddenNewsIds.has(data._id)) {
+    return null; 
+  }
   return (
     <div className={styles.stockContainer}>
       <div className={styles.stockHeader}>
@@ -22,7 +44,7 @@ const Stock = () => {
           <IconDownload />
         </button>
         <button>
-          <IconView />
+          <IconView  onClick={onHide}/>
         </button>
         <button>
           <IconAlert />
@@ -30,42 +52,29 @@ const Stock = () => {
       </div>
       <div className={styles.stockInfo}>
         <b>
-          Audi A4 2019 - Oportunidad Única
+          {name}
         </b>
         <span>
-          €28,500
+          €{data.parameters?.find(p => p.key === 'price')?.value || 'No disponible'}
         </span>
       </div>
       <div className={styles.stockDescription}>
         <p>
-          Audi A4 con mantenimiento completo, único propietario, precio negociable
+          {description}
         </p>
         <ul>
-          <li>
-            BMW
-          </li>
-          <li>
-            Sedán
-          </li>
-          <li>
-            Automático
-          </li>
-          <li>
-            Diesel
-          </li>
-          <li>
-            Color
-          </li>
-          <li>
-            Neumático
-          </li>
+          {displayedParams.map((param, index) => (
+            <li key={index}>{param}</li>
+          ))}
+          {carParams.length > 6 && <li>+ {carParams.length - 6} más</li>}
         </ul>
         <div className={styles.stockFooter}>
           <span>
-            Hace 15 minutos
+           {formattedDate}
           </span>
           <div>
             <IconPeriodico />
+            {/* {tableId ? tableId.substring(0, 8) + '...' : 'Fuente desconocida'} */}
             autocasion.com
           </div>
         </div>

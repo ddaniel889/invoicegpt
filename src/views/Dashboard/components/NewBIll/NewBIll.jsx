@@ -50,6 +50,7 @@ import { getUserFiles } from "../../../../actions/scaleway";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
 
 import {
   DndContext,
@@ -133,6 +134,73 @@ const NewBIll = ({ setShowNewBill,
     t("empty"),
   ];
 
+  const incomeTypeOptions = [
+    {
+      title: t("unclassified"),
+      description: ""
+    },
+    {
+      title: t("salesOfProducts"),
+      description: t("salesOfProductsDescription")
+    },
+    {
+      title: t("salesOfServices"), 
+      description: t("salesOfServicesDescription")
+    },
+    {
+      title: t("subscriptions"),
+      description: t("subscriptionsDescription")
+    },
+    {
+      title: t("implementationAndConfiguration"),
+      description: t("implementationAndConfigurationDescription")
+    },
+    {
+      title: t("supportAndMaintenance"),
+      description: t("supportAndMaintenanceDescription")
+    },
+    {
+      title: t("training"),
+      description: t("trainingDescription")
+    },
+    {
+      title: t("commissions"),
+      description: t("commissionsDescription")
+    },
+    {
+      title: t("soldAdvertisingAndSponsorships"),
+      description: t("soldAdvertisingAndSponsorshipsDescription")
+    },
+    {
+      title: t("licenses, royalties and IP"),
+      description: t("licenses, royalties and IPDescription")
+    },
+    {
+      title: t("rented"),
+      description: t("rentedDescription")
+    },
+    {
+      title: t("otherExploitation"),
+      description: t("otherExploitationDescription")
+    },
+    {
+      title: t("subsidiesAndReceivedAid"),
+      description: t("subsidiesAndReceivedAidDescription")
+    },
+    {
+      title: t("financial"),
+      description: t("financialDescription")
+    },
+    {
+      title: t("extraordinary"),
+      description: t("extraordinaryDescription")
+    },
+    {
+      title: t("salesAdjustments"),
+      description: t("salesAdjustmentsDescription")
+    }
+  ];
+
 
   useEffect(() => {
     if (docsId || idDOcument) {
@@ -175,141 +243,69 @@ const NewBIll = ({ setShowNewBill,
     setNoteText("");
   };
 
-
-  const sensors = useSensors(useSensor(PointerSensor)); 
-
-  const handleDragStart = (event) => {
-    const { active } = event;
-    setActiveId(active.id);
+  const [activeId, setActiveId] = useState(null);
 
 
-    if (showSubtitlesOnly) {
-      const activeObject = parameters.find((p) => p.id === active.id);
-      if (activeObject && activeObject.code) {
-        console.log('🔄 Iniciando arrastre grupal para:', activeObject.code);
-      }
-    }
-  };
+  const sensors = useSensors(useSensor(PointerSensor));
 
   const handleDragEnd = (event) => {
     const { active, over } = event;
-    if (!over) { setActiveId(null); return; }
+    if (!over) return;
 
-    let newCategory = null
-    let activeObject = parameters.find((p) => p.id === active.id)
-    const overObject = parameters.find((p) => p.id === over.id)
+    if (active.id !== over.id) {
+        const oldIndex = infoBill.localAssets.findIndex((p) => p.id === active.id);
+        const newIndex = infoBill.localAssets.findIndex((p) => p.id === over.id);
+        const activeItem = infoBill.localAssets[oldIndex];
+        const overItem = infoBill.localAssets[newIndex];
 
-    if (!activeObject) return;
+        let reordered = arrayMove(infoBill.localAssets, oldIndex, newIndex);
 
-    if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("category")) {
-      newCategory = overObject.category
-    } else if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
-      newCategory = overObject.code
-    }
-
-    if (newCategory) {
-      activeObject = { ...activeObject, category: newCategory };
-    }
-
-
-    const oldIndex = parameters.findIndex((p) => p.id === active.id);
-    const newIndex = parameters.findIndex((p) => p.id === over.id);
-
-
-
-    if (oldIndex === newIndex) return;
-
-    if (!activeObject.code) {
-      let updatedActiveObject = { ...activeObject };
-      if (newCategory) {
-        updatedActiveObject = { ...activeObject, category: newCategory };
-      }
-
-      const updatedParameters = parameters.map(param =>
-        param.id === activeObject.id ? updatedActiveObject : param
-      );
-      let newParameters = []
-      if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
-        const codeIndex = updatedParameters.findIndex(p => p.id === overObject.id);
-        const categoryParams = updatedParameters.filter(p => p.category === overObject.code);
-        const finalPosition = codeIndex + categoryParams.length;
-
-        newParameters = arrayMove(updatedParameters, oldIndex, finalPosition);
-
-        setParameters((prev) => ({
-          ...prev,
-          parameters: newParameters
-        }));
-      } else {
-        newParameters = arrayMove(updatedParameters, oldIndex, newIndex);
-
-        setParameters((prev) => ({
-          ...prev,
-          parameters: newParameters
-        }));
-      }
-
-
-
-      const fn = async () => {
-        await dispatch(updateVariableTableData({
-          tableId: assetTableId || contactTableId,
-          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-          data: { reorderParameters: { newParameters: newParameters } }
-        }))
-        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
-      }
-      fn()
-
-      if (showSubtitlesOnly) {
-        handleCancelSubtitleMode();
-      }
-      return;
-    }
-
-    if (activeObject.code) {
-      const reorderedArray = arrayMove(parameters, oldIndex, newIndex);
-
-      const finalArray = [];
-      const processedSubtitles = new Set();
-
-      for (let i = 0; i < reorderedArray.length; i++) {
-        const item = reorderedArray[i];
-
-        if (item.code && !processedSubtitles.has(item.code)) {
-          finalArray.push(item);
-          processedSubtitles.add(item.code);
-
-          const associatedParameters = reorderedArray.filter(p => p.category === item.code);
-          finalArray.push(...associatedParameters);
-        } else if (!item.code && !item.category) {
-          finalArray.push(item);
+        // Si el elemento activo es un título (type: "title")
+        if (activeItem.type === "title") {
+          // Buscar todos los assets que tienen fatherTitleId igual al id del título
+          const assetsWithFatherTitleId = infoBill.localAssets.filter(
+            (item) => item.fatherTitleId === activeItem.id
+          );
+          
+          if (assetsWithFatherTitleId.length > 0) {
+            // Encontrar la nueva posición del título en el array reordenado
+            const newTitleIndex = reordered.findIndex((item) => item.id === activeItem.id);
+            
+            // Remover los assets que tenían fatherTitleId del array reordenado
+            reordered = reordered.filter((item) => item.fatherTitleId !== activeItem.id);
+            
+            // Insertar los assets después del título en su nueva posición
+            reordered.splice(newTitleIndex + 1, 0, ...assetsWithFatherTitleId);
+          }
         }
-      }
+        // Si el elemento activo tiene fatherTitleId (es un asset)
+        else if (activeItem.fatherTitleId) {
+          const newActiveIndex = reordered.findIndex((item) => item.id === activeItem.id);
+          
+          // Verificar el elemento anterior (index - 1)
+          const previousItem = reordered[newActiveIndex - 1];
+          
+          if (previousItem && previousItem.type === "title") {
+            // Si el elemento anterior es un título, mantener el fatherTitleId
+            reordered[newActiveIndex] = {
+              ...reordered[newActiveIndex],
+              fatherTitleId: previousItem.id
+            };
+          } else {
+            // Si el elemento anterior no es un título, remover fatherTitleId
+            reordered[newActiveIndex] = {
+              ...reordered[newActiveIndex],
+              fatherTitleId: undefined
+            };
+          }
+        }
 
-      setParameters((prev) => ({
-        ...prev,
-        parameters: finalArray
-      }))
-      const fn = async () => {
-        await dispatch(updateVariableTableData({
-          tableId: assetTableId || contactTableId,
-          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-          data: { reorderParameters: { newParameters: finalArray } }
-        }))
-        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
-      }
-      fn()
-
+        setInfoBill((prev) => ({
+          ...prev,
+          localAssets: reordered
+        }));
     }
-
-
-    if (showSubtitlesOnly) {
-      handleCancelSubtitleMode();
-    }
-
-    setActiveId(null);
-  };
+};
 
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
@@ -596,7 +592,7 @@ const NewBIll = ({ setShowNewBill,
   const handleInputChange = (id, field, value) => {
     setInfoBill((prev) => ({
       ...prev,
-      assetLines: prev.assetLines.map((article) =>
+      localAssets: prev?.localAssets?.map((article) =>
         article.id === id ? { ...article, [field]: value } : article
       ),
     }));
@@ -604,11 +600,14 @@ const NewBIll = ({ setShowNewBill,
 
   const handleInputChangeDiscount = (id, value) => {
     setInfoBill((prev) =>
-      prev.map((article) =>
-        article._id === id
-          ? { ...article, DiscountQuantity: { quantity: value } }
-          : article
-      )
+      ({
+        ...prev,
+        localAssets: prev.localAssets.map((article) =>
+          article._id === id
+            ? { ...article, DiscountQuantity: { quantity: value } }
+            : article
+        ),
+      })
     );
   };
 
@@ -870,7 +869,108 @@ const NewBIll = ({ setShowNewBill,
     }
   };
 
-  console.log(infoBill)
+  const handleContactPopupClick = (asset) => {
+    console.log(asset)
+    // setInfoBill((prev) => ({
+    //   ...prev,
+    //   localAssets: prev.localAssets.map((item) =>
+    //     item.id === contact.id ? { ...item, contact: contact } : item
+    //   ),
+    // }));
+  };
+  const handleAddAssetWithTitle = (id) => {
+
+    const index = infoBill.localAssets.findIndex((item) => item.id === id);
+
+      const newAsset = {
+        id: uuidv4(), type: "asset", asset: "load", fatherTitleId: id
+      }
+    setInfoBill({
+      ...infoBill,
+      localAssets: [...infoBill.localAssets.slice(0, index + 1), newAsset, ...infoBill.localAssets.slice(index + 1)],
+    });
+  };
+
+
+  const handleAddAsset = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      localAssets: [{ id: uuidv4(),type: "asset", asset: "load" }, ...(prev.localAssets || [])],
+    }));
+  };
+
+  const handleAddTitle = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4(), type: "title" }, ...(prev.localAssets || [])],
+    }));
+  };
+
+  const handleOpenAsset = (asset) => {
+    navigate(`/admin/assets/${asset.id}`)
+  }
+  dispatch(setFatherNewAsset("docs"));
+  dispatch(setIdFatherNewAsset({id:infoBill._id, tableId:infoBill.tableId}));
+
+  useEffect(() => {
+    if (!infoBill?.localAssets || infoBill.localAssets.length === 0) return;
+    
+    // Sumar todos los totales de los assets
+    const allImport = infoBill.localAssets.reduce((acc, item) => {
+      const total = Number(item?.total) || 0;
+      return acc + total;
+    }, 0);
+    
+    // Sumar todos los impuestos
+    const allTaxes = infoBill.localAssets.reduce((acc, item) => {
+      const tax = Number(item?.taxQuantity?.quantity) || 0;
+      const baseImport = Number(item?.baseImport) || 0;
+      const taxAmount = (baseImport * tax) / 100;
+      return acc + taxAmount;
+    }, 0);
+
+    const allIPercentageTax = infoBill.localAssets.reduce((acc, item) => {
+      const total = Number(item?.taxQuantity?.quantity) || 0;
+      return acc + total;
+    }, 0);
+    
+    setInfoBill((prev) => ({
+      ...prev,
+      totalBaseImport: allImport,
+      totalTaxes: allTaxes,
+      totalIPercentageTax: allIPercentageTax,
+    }));
+  }, [infoBill?.localAssets]);
+
+  useEffect(() => {
+    const allExpensesCovered = infoBill?.expensesCovered?.reduce((acc, item) => {
+      const total = Number(item?.import || 0);
+      return acc + total;
+    }, 0);
+
+    setInfoBill((prev) => ({
+      ...prev,
+      totalExpensesCovered: allExpensesCovered,
+    }));
+  }, [infoBill?.expensesCovered]);
+
+  useEffect(() => {
+    const allSubtotal = (infoBill?.totalBaseImport + (infoBill?.totalBaseImport * infoBill?.equivalenceSurcharge / 100 || 0) 
+      - (infoBill?.totalBaseImport * infoBill?.retention / 100 || 0) 
+      - (infoBill?.totalExpensesCovered || 0)).toFixed(2) || 0
+    setInfoBill((prev) => ({
+      ...prev,
+      subtotal: Number(allSubtotal),
+    }));
+  }, [infoBill?.totalBaseImport, infoBill?.equivalenceSurcharge, infoBill?.retention, infoBill?.totalExpensesCovered]);
+
+  useEffect(() => {
+    const amountAlreadyPaid = (infoBill?.totalBaseImport * infoBill?.retention / 100 || 0) + (infoBill?.totalExpensesCovered || 0)
+    setInfoBill((prev) => ({
+      ...prev,
+      amountAlreadyPaid: Number(amountAlreadyPaid),
+    }));
+  }, [infoBill?.subtotal, infoBill?.discountGlobal, infoBill?.amountAlreadyPaid]);
 
 
   return (
@@ -979,746 +1079,337 @@ const NewBIll = ({ setShowNewBill,
                       ></EditableInput>
 
                     </div>
-                        <div className={styles.rowContainer}>
-                    <div className={styles.type}>
-                      <p>{t("documentType")}</p>
-                      <div className={styles.dropdownContainer}>
+                    <div className={styles.rowContainer}>
+                      <div className={styles.type}>
+                        <p>{t("documentType")}</p>
+                        <div className={styles.dropdownContainer}>
+                          <CustomDropdown
+                            height="32px"
+                            options={["a", "b"]}
+                            placeholder={t("salesInvoice")}
+                            arrowColorCustom={"#757575"}
+                            generalStyleFilterSort={{ color: "#757575" }}
+                            selectedOption={infoBill?.documentType || []}
+                            setSelectedOption={(selected) =>
+                              setInfoBill((prev) => ({
+                                ...prev,
+                                documentType: selected,
+                              }))
+                            }
+                          />
+                          
+                        </div>
+                      </div>
+
+                      <div className={styles.contentInnerContainer}>
+                        <span className={styles.titleContentInput}>
+                          {t("ubication")} <p>{t("whereSaveDocument")}</p>
+                        </span>
+                        <InputComponent
+                          readOnly={true}
+                          customInputValueDefaultStyle={{ color: "#1E0045", fontWeight: "600" }}
+                          value={infoBill?.location?.replace(user.id, "/" + t('accountName'))}
+                          textButton={
+                            true === "dont show" ? "" : t("selectUbication")
+                          }
+                          placeholder={"/" + t('accountName')}
+                          icon={<SearchSVG />}
+                          action={() => setShowLocationModal(true)}
+                          graySelectLocationBtn={true}
+
+                        />
+                 
+                      </div>
+
+                      <div className={styles.stateContainer}>
+                        <p>{t("state")}</p>
                         <CustomDropdown
                           height="32px"
-                          options={["a", "b"]}
-                          placeholder={t("salesInvoice")}
+                          options={stateOptions}
+                          placeholder={'onlyState'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={selectedOptionState}
+                          father={"stateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px" }}
                           arrowColorCustom={"#757575"}
-                          generalStyleFilterSort={{color:"#757575"}}
-                          selectedOption={infoBill?.documentType || []}
-                          setSelectedOption={(selected) =>
-                            setInfoBill((prev) => ({
-                              ...prev,
-                              documentType: selected,
-                            }))
-                          }
                         />
-                        {/* <div className={styles.dropdownsLeft} style={customStyleColumnDirection}>
-                          <div
-                            className={styles.dropdown}
-                            onClick={() => {
-                              if(canCreateTables){
-                              setTypeVariableModal("category");
-                              setShowVariableListModal(true);
-                              }
-                            }}
-                          >
-                            {infoBill?.category ? (
-                              <>
-                                {infoBill?.category?.title}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            ) : (
-                              <>
-                                {t("selectCategory")}{" "}
-                                <img
-                                  src={AiIcon2}
-                                  alt="Icono"
-                                  height={"15px"}
-                                />{" "}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            )}
-                          </div>
-                          <div
-                            className={styles.dropdown}
-                            onClick={() => {
-                              if(canCreateTables){
-                              setTypeVariableModal("concept");
-                              setShowVariableListModal(true);
-                              }
-                            }}
-                          >
-                            {infoBill?.concept ? (
-                              <>
-                                {infoBill?.concept?.title}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            ) : (
-                              <>
-                                {t("concept")}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            )}
-                          </div>
-                          {showVariableListModal && (
-                            <VariableListModal
-                              type={typeVariableModal}
-                              setShowVariableListModal={
-                                setShowVariableListModal
-                              }
-                              setShowVariableModal={setShowVariableModal}
-                              setSelectedVariable={setInfoBill}
-                              customStyles={{
-                                left:
-                                  typeVariableModal == "category"
-                                    ? "0px"
-                                    : "450px",
-                                top: "100%",
-                                width: "49%",
-                              }}
-                            />
-                          )}
-                          {showVariableModal && (
-                            <VariableModal
-                              setShowVariableModal={setShowVariableModal}
-                              VariableModal={showVariableModal}
-                              type={typeVariableModal}
-                            />
-                          )}
-                        </div> */}
                       </div>
-                    </div>
-
-                    <div className={styles.contentInnerContainer}>
-                      <span className={styles.titleContentInput}>
-                        {t("ubication")} <p>{t("whereSaveDocument")}</p>
-                      </span>
-                      <InputComponent
-                        readOnly={true}
-                        customInputValueDefaultStyle={{color: "#1E0045", fontWeight: "600"}}
-                        value={infoBill?.location?.replace(user.id, "/" + t('accountName'))}
-                        textButton={
-                          true === "dont show" ? "" : t("selectUbication")
-                        }
-                        placeholder={"/" + t('accountName')}
-                        icon={<SearchSVG />}
-                        action={() => setShowLocationModal(true)}
-                        graySelectLocationBtn={true}
-
-                      />
-                      {/* <span className={styles.infoSpan}>
-                        {t("selectSaveDocument")}
-                      </span>
-                      <Advertency text={t("firtsDayMonth")} /> */}
-                    </div>
-                    
-                    <div className={styles.stateContainer}>
-                    <p>{t("state")}</p>
-                    <CustomDropdown
-                    height="32px"
-                  options={stateOptions}
-                  placeholder={'onlyState'}
-                  setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
-                  father={"stateNewBill"}
-                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{borderRadius:"8px"}}
-                  arrowColorCustom={"#757575"}
-                />
-                    </div>
                     </div>
 
                     <div className={styles.rowContainer}>
-                    <div className={styles.stateContainer}>
-                    <p>{t("issueDate2")}</p>
-                    <CustomDropdown
-                    height="32px"
-                  options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
-                  placeholder={'today'}
-                  setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
-                  father={"dateNewBill"}
-                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{borderRadius:"8px"}}
-                  arrowColorCustom={"#757575"}
-                />
-                    </div>
-                    <div className={styles.stateContainer}>
-                    <p>{t("expirationDate2")}</p>
-                    <CustomDropdown
-                    height="32px"
-                  options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
-                  placeholder={'25 Dec 2025'}
-                  setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
-                  father={"dateNewBill"}
-                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{borderRadius:"8px"}}
-                  arrowColorCustom={"#757575"}
-                />
-                    </div>
-                    <div className={styles.stateContainer}>
-                    <EditableInput
-                        label={t("purchaseOrder")}
-                        purchaseOrder={true}
-                        nameInput={"invoiceNumber"}
-                        placeholderInput={
-                          infoBill?.invoiceNumber || t("optional")
-                        }
-                        isEditing={inputsEditing.invoiceNumber}
-                        value={infoBill?.invoiceNumber}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            invoiceNumber: e.target.value,
-                          }));
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            invoiceNumber: !prev.invoiceNumber,
-                          }))
-                        }
-                        newFormat={true}
-                      />
-                    {/* <p>{t("purchaseOrder")}</p>
-                    
-                    <input className={styles.inputOptional} type="text" placeholder={t("optional")} /> */}
-                    </div>
-                      </div>
-
-                    {/* <InfoClientBill
-                      textareaPlaceHolder={t("billingAddressRecipient")}
-                      urlImg={profileImage}
-                      placeholderInput={t("searchContact")}
-                      setShowNewContact={setShowNewContactPopup}
-                      contact={infoBill?.contact}
-                      setStateContact={(option) => {
-                        setInfoBill((prev) => ({
-                          ...prev,
-                          contact: option,
-                        }));
-                      }}
-                      textHeader={t("contact")}
-                      type="contact"
-                    />
-
-                    <div className={styles.sendByMail}>
-                      <input
-                        type="checkbox"
-                        checked={infoBill?.sendByMail}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            sendByMail: e.target.checked,
-                          }));
-                        }}
-                      />
-                      <span className={styles.infoSpan}>{t("sendByMail")}</span>
-                    </div> */}
-
-                    {/* <CustomAutomationsWrapper
-                      Icon={<WhiteFolder />}
-                      showContent={showContent.info2}
-                    >
-                      <div
-                        className={`${styles.infoContainerWrapper}`}
-
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "10px",
-                          }}
-                        >
-                          {showContent.info2 && <GreenFileDesk />}
-                          <div className={styles.infoContainer}>
-                            <div>{t("wantSaveRecurrentDoc")}</div>
-                            <span>{t("selectFrequencyRecurrentDoc")}</span>
-                          </div>
-                        </div>
-                        <OptionsSwitchComponent
-                          border={"none"}
-                          marginLeft={"auto"}
-                          isChecked={infoBill?.createRecurrentDocument || false}
-                          setIsChecked={(value) =>
-                            handleConfigurationChange(
-                              "createRecurrentDocument",
-                              value
-                            )
-                          }
-                          blackBg={true}
+                      <div className={styles.stateContainer}>
+                        <p>{t("issueDate2")}</p>
+                        <CustomDropdown
+                          height="32px"
+                          options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
+                          placeholder={'today'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={selectedOptionState}
+                          father={"dateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px" }}
+                          arrowColorCustom={"#757575"}
                         />
                       </div>
-                      <div
-                        className={`${styles.contentContainer} ${infoBill?.createRecurrentDocument ? styles.active : styles.disabled}`}
-                      >
-                        <div className={styles.contentInput}>
-                          <span className={styles.quantityContainer}>
-                            <div className={styles.quantityContent}>
-                              <div
-                                className={styles.quantityContent}
-                                style={{ position: "relative" }}
-                                onClick={() => setShowStartDate(!showStartDate)}
-                              >
-                                <p>{t("issueDate")}</p>
-                                <label
-                                  onClick={handleLabelClickStartDate}
-                                  style={{
-                                    cursor: "pointer",
-                                    width: "100%",
-                                    background: "#f4f4f4",
-                                    height: "35px",
-                                    borderRadius: "8px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    margin: 0,
-                                  }}
-                                >
-                                  {startDate ? startDate : t("from")}
-                                </label>
-                                <input
-                                  ref={startDateInputRef}
-                                  id="startDate"
-                                  type="date"
-                                  onChange={(e) => {
-                                    setStartDate(e.target.value);
-                                    handleConfigurationChange(
-                                      "startDate",
-                                      e.target.value
-                                    );
-                                  }}
-                                  value={startDate}
-                                  style={{
-                                    position: "absolute",
-                                    top: "100%",
-                                    left: "0",
-                                    width: "1px",
-                                    height: "1px",
-                                    opacity: 0,
-                                    pointerEvents: "none",
-                                  }}
-                                />
-                              </div>
-                            </div>
+                      <div className={styles.stateContainer}>
+                        <p>{t("expirationDate2")}</p>
+                        <CustomDropdown
+                          height="32px"
+                          options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
+                          placeholder={'25 Dec 2025'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={selectedOptionState}
+                          father={"dateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px" }}
+                          arrowColorCustom={"#757575"}
+                        />
+                      </div>
+                      <div className={styles.stateContainer}>
+                        <EditableInput
+                          label={t("purchaseOrder")}
+                          purchaseOrder={true}
+                          nameInput={"invoiceNumber"}
+                          placeholderInput={
+                            infoBill?.invoiceNumber || t("optional")
+                          }
+                          isEditing={inputsEditing.invoiceNumber}
+                          value={infoBill?.invoiceNumber}
+                          onChange={(e) => {
+                            setInfoBill((prev) => ({
+                              ...prev,
+                              invoiceNumber: e.target.value,
+                            }));
+                          }}
+                          onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              invoiceNumber: !prev.invoiceNumber,
+                            }))
+                          }
+                          newFormat={true}
+                        />
 
-                            <div
-                              className={styles.quantityContent}
-                              style={{ position: "relative" }}
-                              onClick={() => setShowEndDate(!showEndDate)}
-                            >
-                              {t("ending")}
-                              <label
-                                onClick={handleLabelClickEndDate}
-                                style={{
-                                  cursor: "pointer",
-                                  width: "100%",
-                                  background: "#f4f4f4",
-                                  height: "35px",
-                                  borderRadius: "8px",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  margin: 0,
+                      </div>
+                    </div>
+
+
+                    <div className={styles.rowContainer}>
+                      <div className={styles.logoSelectorContainer}>
+                        <LogoSelector
+                          text={t("logo")}
+                          flexBetWeen={true}
+                          logos={infoBill?.corporativeLogos}
+                          selectedLogo={infoBill?.selectedCorporativeLogo}
+                          onAddLogo={() =>
+                            handleAddImageClick("corporativeLogos")
+                          }
+                          onDeleteLogo={(logo) =>
+                            handleDeleteLogo(logo, "corporativeLogos")
+                          }
+                          onSelectLogo={(logo) =>
+                            handleChange({
+                              name: "selectedCorporativeLogo",
+                              newValue: logo,
+                            })
+                          }
+                          fileInputRef={corporativeFileInputRef}
+                          onFileChange={(e) =>
+                            handleFileChange(e, "corporativeLogos")
+                          }
+                          buttonDown={true}
+                        />
+
+                        <LogoSelector
+                          text={t("signature")}
+                          flexBetWeen={true}
+                          logos={infoBill?.signatureImages}
+                          selectedLogo={infoBill?.selectedSignatureImage}
+                          onAddLogo={() => handleAddImageClick("signatureImages")}
+                          onDeleteLogo={(logo) =>
+                            handleDeleteLogo(logo, "signatureImages")
+                          }
+                          onSelectLogo={(logo) =>
+                            handleChange({
+                              name: "selectedSignatureImage",
+                              newValue: logo,
+                            })
+                          }
+                          fileInputRef={signatureFileInputRef}
+                          onFileChange={(e) =>
+                            handleFileChange(e, "signatureImages")
+                          }
+                          buttonDown={true}
+                        />
+                      </div>
+
+                      <div className={styles.addNote}>
+                        {createdNote && (
+                          <div className={`${styles.note} ${styles[noteColor]}`}>
+                            <div className={styles.text}>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: editorContentFinal,
                                 }}
-                              >
-                                {endDate ? endDate : t("until")}
-                              </label>
-                              <input
-                                ref={endDateInputRef}
-                                id="endDate"
-                                type="date"
-                                min={startDate}
-                                onChange={(e) => {
-                                  setEndDate(e.target.value);
-                                  handleConfigurationChange(
-                                    "endDate",
-                                    e.target.value
-                                  );
-                                }}
-                                value={endDate}
-                                style={{
-                                  position: "absolute",
-                                  top: "100%",
-                                  left: "0",
-                                  width: "1px",
-                                  height: "1px",
-                                  opacity: 0,
-                                  pointerEvents: "none",
-                                }}
-                                onBlur={() => setShowEndDate(false)}
-                              />
+                              ></span>
                             </div>
-                          </span>
-                        </div>
-                        {true && (
-                          <>
-                            <CustomAutomationsWrapper
-                              Icon={<ArrowSquare />}
-                              showContent={infoBill?.renameFilesAutomatically}
+                            <div
+                              className={styles.button}
+                              onClick={() => {
+                                handleAddNote();
+                                setEditingNote(true);
+                              }}
                             >
-                              <div
-                                className={styles.infoContainerWrapper}
-                              >
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "10px",
-                                  }}
-                                >
-                                  {infoBill?.renameFilesAutomatically && (
-                                    <ArrowSquareInGreen
-                                      height="65px"
-                                      width="65px"
-                                    />
-                                  )}
-                                  <div className={styles.infoContainer}>
-                                    <div>{t("automaticallyRenameFiles")}</div>
-                                    <span>{t("setClearCustomNames")}</span>
-                                  </div>
-                                </div>
-                                <OptionsSwitchComponent
-                                  border={"none"}
-                                  marginLeft={"auto"}
-                                  isChecked={
-                                    infoBill?.renameFilesAutomatically || false
-                                  }
-                                  setIsChecked={(value) =>{
-                                    if(canCreateTables){
-                                    handleConfigurationChange(
-                                      "renameFilesAutomatically",
-                                      value
-                                      )
-                                    }
-                                    }
-                                  }
-                                  blackBg={true}
-                                />
-                              </div>
-                              <div
-                                className={`${styles.contentContainer} ${infoBill?.renameFilesAutomatically ? styles.active : styles.disabled}`}
-                              >
-                                <InputComponent
-                                  value={infoBill?.renameFile}
-                                  setValue={(value) =>
-                                    handleConfigurationChange(
-                                      "renameFileValue",
-                                      value
-                                    )
-                                  }
-                                  placeholder={t(
-                                    "write[id][title]toCustomDocuments"
-                                  )}
-                                />
-                              </div>
-                            </CustomAutomationsWrapper>
-                          </>
+                              {t("editNote")}
+                            </div>
+                          </div>
                         )}
                       </div>
-                    </CustomAutomationsWrapper>
-
-                    <Button type="white">
-                      <GreenMailIcon /> {t("seeMessage")}
-                    </Button> */}
-                    <div className={styles.rowContainer}>
-                    <div className={styles.logoSelectorContainer}>
-                      <LogoSelector
-                        text={t("logo")}
-                        flexBetWeen={true}
-                        logos={infoBill?.corporativeLogos}
-                        selectedLogo={infoBill?.selectedCorporativeLogo}
-                        onAddLogo={() =>
-                          handleAddImageClick("corporativeLogos")
-                        }
-                        onDeleteLogo={(logo) =>
-                          handleDeleteLogo(logo, "corporativeLogos")
-                        }
-                        onSelectLogo={(logo) =>
-                          handleChange({
-                            name: "selectedCorporativeLogo",
-                            newValue: logo,
-                          })
-                        }
-                        fileInputRef={corporativeFileInputRef}
-                        onFileChange={(e) =>
-                          handleFileChange(e, "corporativeLogos")
-                        }
-                        buttonDown={true}
-                      />
-
-                      <LogoSelector
-                        text={t("signature")}
-                        flexBetWeen={true}
-                        logos={infoBill?.signatureImages}
-                        selectedLogo={infoBill?.selectedSignatureImage}
-                        onAddLogo={() => handleAddImageClick("signatureImages")}
-                        onDeleteLogo={(logo) =>
-                          handleDeleteLogo(logo, "signatureImages")
-                        }
-                        onSelectLogo={(logo) =>
-                          handleChange({
-                            name: "selectedSignatureImage",
-                            newValue: logo,
-                          })
-                        }
-                        fileInputRef={signatureFileInputRef}
-                        onFileChange={(e) =>
-                          handleFileChange(e, "signatureImages")
-                        }
-                        buttonDown={true}
-                      />
-                    </div>
-
-                    {/* <Button
-                      type="button"
-                      action={() => {
-                        setHasNote(true);
-                        setEditingNote(false);
-                      }}
-                      headerStyle={{
-                        width: "fit-content",
-                      }}
-                    >
-                      {t("addNote")}
-                    </Button> */}
-
-                    <div className={styles.addNote}>
-                      {createdNote && (
-                        <div className={`${styles.note} ${styles[noteColor]}`}>
-                          <div className={styles.text}>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: editorContentFinal,
-                              }}
-                            ></span>
-                          </div>
-                          <div
-                            className={styles.button}
-                            onClick={() => {
-                              handleAddNote();
-                              setEditingNote(true);
-                            }}
-                          >
-                            {t("editNote")}
-                          </div>
+                      <div className={styles.qrCodeContainer}>
+                        <div className={styles.qrCodeHeader}>
+                          <p>{t("QR")}</p>
                         </div>
-                      )}
-                    </div>
-                    <div className={styles.qrCodeContainer}>
-                      <div className={styles.qrCodeHeader}>
-                      <p>{t("QR")}</p>
+                        <QRCodeGenerator littleSize={true} url={`https://facturagpt.com${currentLocation?.pathname}`} />
                       </div>
-                    <QRCodeGenerator littleSize={true} url={`https://facturagpt.com${currentLocation?.pathname}`} />
-                    </div>
                     </div>
                   </div>
                 </div>
 
-                {/* <div className={styles.sectionContact}>
-                  <h3 id="invoiceHeader">{t("invoiceHeader")}</h3>
-                  <div className={styles.infoLabelIdentification}>
-                    <div className={styles.datesInvoiceHeaderContainer} style={customStyleColumnDirection}>
-                      <div className={styles.datesInvoiceHeader}>
-                        <p>{t("date")}</p>
-                        <CustomDropdown
-                          options={[
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                          ]}
-                          selectedOption={infoBill?.date || []}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) =>
-                            setInfoBill((prev) => ({
-                              ...prev,
-                              date: selected,
-                            }))
-                          }
-                        />
-                      </div>
-
-                      <div className={styles.datesInvoiceHeader}>
-                        <p>{t("experationDate")}</p>
-                        <CustomDropdown
-                          options={[
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                          ]}
-                          selectedOption={infoBill?.experationDate || []}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) =>
-                            setInfoBill((prev) => ({
-                              ...prev,
-                              experationDate: selected,
-                            }))
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <div className={styles.invoiceInfo}>
-                      <EditableInput
-                        label={t("invoiceNumber")}
-                        nameInput={"invoiceNumber"}
-                        placeholderInput={
-                          infoBill?.invoiceNumber || t("autogenerated")
-                        }
-                        isEditing={inputsEditing.invoiceNumber}
-                        value={infoBill?.invoiceNumber}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            invoiceNumber: e.target.value,
-                          }));
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            invoiceNumber: !prev.invoiceNumber,
-                          }))
-                        }
-                        newFormat={true}
-                      />
-                      <EditableInput
-                        label={t("reference")}
-                        nameInput={"reference"}
-                        placeholderInput={infoBill?.reference || "F0001"}
-                        isEditing={inputsEditing.reference}
-                        value={infoBill?.reference}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            reference: e.target.value,
-                          }));
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            reference: !prev.reference,
-                          }))
-                        }
-                        newFormat={true}
-                      />
-                    </div>
-                  </div>
-                </div> */}
-<div className={styles.sectionContact}>
+      
+                <div className={styles.sectionContact}>
                   <h4 id="client">{t("client")}</h4>
                   <div className={styles.infoLabelIdentification}>
-                  <div className={styles.ClientRow1}>
-                  <p>{t("client")}</p> 
-                  <div className={styles.ClientRow1Buttons}>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600"}}> <Lupa /> {t("search")}</Button>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600"}}> <Pencil /> {t("text")}</Button>
-                  </div>
-                  </div>
-                  <div className={styles.ClientRow2}>
-                 <SearchIconWithIcon
-                  searchTerm={inputValue}
-                  setSearchTerm={setInputValue}
-                  placeholder={t("searchContact")}
-                  father="clientNewBill"
+                    <div className={styles.ClientRow1}>
+                      <p>{t("client")}</p>
+                      <div className={styles.ClientRow1Buttons}>
+                        <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600" }}> <Lupa /> {t("search")}</Button>
+                        <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600" }}> <Pencil /> {t("text")}</Button>
+                      </div>
+                    </div>
+                    <div className={styles.ClientRow2}>
+                      <SearchIconWithIcon
+                        searchTerm={inputValue}
+                        setSearchTerm={setInputValue}
+                        placeholder={t("searchContact")}
+                        father="clientNewBill"
 
-                  // onFocusP={() => setIsFocused(true)}
-                  // onBlurP={handleBlur}
-                 />
+                      />
+                    </div>
+                    <div className={styles.ClientRow3}>
+                      <p>{t("searchContact3")}</p>
+                    </div>
+                    <div className={styles.ClientRow4}>
+                      <textarea type="text" placeholder={t("billingAddressRecipient")} />
+                    </div>
+                    <div className={styles.ClientRow5}>
+                      <p>{t("language")} :</p>
+                      <CustomDropdown
+                        options={[t("defaultLanguage"), t("english"), t("spanish")]}
+                        selectedOption={infoBill?.language || []}
+                        height="31px"
+                        placeholder={t("defaultLanguage")}
+                        customdropdownContainerStyles={{ maxWidth: "200px" }}
+                        generalStyleFilterSort={{
+                          maxWidth: "200px",
+                          backgroundColor: "transparent", color: "#264F88", fontWeight: "600", fontSize: "14px"
+                        }}
+                        textStyles={{
+                          fontWeight: 700,
+                          color: "#264F88",
+                          fontSize: "14px",
+                          marginLeft: "6px",
+                          userSelect: "none",
+                          textDecoration: "underline",
+                        }}
+                        arrowColorCustom={"#264F88"}
+                      />
+                    </div>
+                    <div className={styles.ClientRow5}>
+                      <p>{t("currency")} :</p>
+                      <CustomDropdown
+                        options={[t("euro"), t("dollar"), t("pound")]}
+                        selectedOption={infoBill?.language || []}
+                        height="31px"
+                        placeholder={t("euro")}
+                        customdropdownContainerStyles={{ maxWidth: "200px", display: "flex", justifyContent: "end" }}
+                        generalStyleFilterSort={{
+                          maxWidth: "200px", width: "fit-content",
+                          backgroundColor: "transparent", color: "#264F88", fontWeight: "600", fontSize: "14px"
+                        }}
+                        textStyles={{
+                          fontWeight: 700,
+                          color: "#264F88",
+                          fontSize: "14px",
+                          marginLeft: "6px",
+                          userSelect: "none",
+                          textDecoration: "underline",
+                        }}
+                        arrowColorCustom={"#264F88"}
+                      />
+                    </div>
                   </div>
-                  <div className={styles.ClientRow3}>
-                    <p>{t("searchContact3")}</p>
-                  </div>
-                  <div className={styles.ClientRow4}>
-                    <textarea type="text" placeholder={t("billingAddressRecipient")} />
-                  </div>
-                  <div className={styles.ClientRow5}>
-                    <p>{t("language")} :</p>
-                    <CustomDropdown
-                      options={[t("defaultLanguage"), t("english"), t("spanish")]}
-                      selectedOption={infoBill?.language || []}
-                      height="31px"
-                      placeholder={t("defaultLanguage")}
-                      customdropdownContainerStyles={{maxWidth: "200px"}}
-                      generalStyleFilterSort={{maxWidth: "200px", 
-                        backgroundColor: "transparent", color:"#264F88", fontWeight: "600", fontSize: "14px"}}
-                      textStyles={{
-                        fontWeight: 700,
-                        color: "#264F88",
-                        fontSize: "14px",
-                        marginLeft: "6px",
-                        userSelect: "none",
-                        textDecoration: "underline",
-                      }}
-                      arrowColorCustom={"#264F88"}
-                    />
-                  </div>
-                  <div className={styles.ClientRow5}>
-                    <p>{t("currency")} :</p>
-                    <CustomDropdown
-                      options={[t("euro"), t("dollar"), t("pound")]}
-                      selectedOption={infoBill?.language || []}
-                      height="31px"
-                      placeholder={t("euro")}
-                      customdropdownContainerStyles={{maxWidth: "200px",display: "flex", justifyContent: "end"}}
-                      generalStyleFilterSort={{maxWidth: "200px", width:"fit-content",
-                        backgroundColor: "transparent", color:"#264F88", fontWeight: "600", fontSize: "14px"}}
-                      textStyles={{
-                        fontWeight: 700,
-                        color: "#264F88",
-                        fontSize: "14px",
-                        marginLeft: "6px",
-                        userSelect: "none",
-                        textDecoration: "underline",
-                      }}
-                      arrowColorCustom={"#264F88"}
-                    />
-                  </div>
-                </div>
                 </div>
 
                 <div className={styles.invoicesLinesContainer}>
                   <div className={styles.invoicesLinesHeader}>
+
                   <h4 id="invoicesLines">{t("invoicesLines")}</h4>
                   <div className={styles.invoicesLinesButtons}>
                   <Button type="white" 
                   headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}} action={() => {
-                    console.log("addSectionTitle2")
-                    setInfoBill((prev) => ({
-                      ...prev,
-                      localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4() }, ...(prev.localAssets || [])],
-                    }));
+                    handleAddTitle();
                   }}> 
                   <AddBlack /> {t("addSectionTitle2")}</Button>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
+                  <Button action={() => {
+                    handleAddAsset();
+                  }} type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
                   </div>
+
                   </div>
                   <div className={styles.infoLabelIdentification}>
-                  <div className={styles.invoiceRow1}>
-                    <div className={styles.invoiceRow1Search}>
-                 <SearchIconWithIcon
-                 ref={searchInputRefInvoice}
-                  searchTerm={inputValue2}
-                  setSearchTerm={setInputValue2}
-                  placeholder={t("search")}
-                  father="InvoiceNewBill"
-                 >
-                  <div className={styles.slash} onClick={() => {setInputValue2(""); searchInputRefInvoice.current.focus();}}>
-                    /
+                    <div className={styles.invoiceRow1}>
+                      <div className={styles.invoiceRow1Search}>
+                        <SearchIconWithIcon
+                          ref={searchInputRefInvoice}
+                          searchTerm={inputValue2}
+                          setSearchTerm={setInputValue2}
+                          placeholder={t("search")}
+                          father="InvoiceNewBill"
+                        >
+                          <div className={styles.slash} onClick={() => { setInputValue2(""); searchInputRefInvoice.current.focus(); }}>
+                            /
+                          </div>
+                        </SearchIconWithIcon>
+                      </div>
+                      <p> X {t("results")}</p>
+                    </div>
+
                   </div>
-                 </SearchIconWithIcon>
-                 </div>
-                 <p> X {t("results")}</p>
-                  </div>
-                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+
+                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
-            <ul>
-              {infoBill?.localAssets?.map((item, index) =>
+            <ul className={styles.displayList}>
+               {infoBill?.localAssets?.filter(p =>
+                  inputValue2 === "" ? true : 
+                 (p?.name?.toLowerCase()?.includes(inputValue2.toLowerCase()) || 
+                        p?.description?.toLowerCase()?.includes(inputValue2.toLowerCase()))).map((item, index) =>
                 (
                 <NewBillSortableItem
                   key={item.id}
                   parameter={item}
                   index={index}
+                  setInputsEditing ={setInputsEditing}
+                  inputsEditing={inputsEditing}
+                  setInfoBill={setInfoBill}
+                  infoBill={infoBill}
+                  setShowDiscountModal={setShowDiscountModal}
+                  showDiscountModal={showDiscountModal}
+                  setShowTaxModal={setShowTaxModal}
+                  showTaxModal={showTaxModal}
+                  setSelectedAssetLine={setSelectedAssetLine}
+                  handleOpenAsset={handleOpenAsset}
+                  handleAddAssetWithTitle={handleAddAssetWithTitle}
               
                 />
               ))}
@@ -1727,7 +1418,332 @@ const NewBIll = ({ setShowNewBill,
         </DndContext>
         
                 </div>
+
+                <div className={styles.sectionContact}>
+                  <h4 id="detailsFinancial">{t("detailsFinancial")}</h4>
+                  <div className={styles.infoLabelIdentification}>
+                    <div className={styles.detailsFinancialContainer}>
+                    <div className={styles.detailsContainer}>
+                      <div className={styles.textAndImport}>
+                      <p>{t("taxBase")}</p>
+                      <p>{t(infoBill?.totalBaseImport || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("tax")}</p>
+                      <p>{t((infoBill?.totalTaxes || 0)?.toFixed(2) || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("equivalenceSurcharge")} (0%)</p>
+                        <p>{t((infoBill?.totalBaseImport * infoBill?.equivalenceSurcharge / 100 || 0)?.toFixed(2) || "0,00 ")} €</p>
+                        </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("retention")} (0%)</p>
+                      <p>- {t((infoBill?.totalBaseImport * infoBill?.retention / 100 || 0)?.toFixed(2) || "0,00 ")} €</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("expensesCovered")}</p>
+                      <p>-{t((infoBill?.totalExpensesCovered || 0)?.toFixed(2) || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.textAndImportBlack}>
+                      <p>{t("subtotal")}</p>
+                      <p>{t((infoBill?.subtotal || 0)?.toFixed(2) || "0,00")} €</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("discount")}</p>
+                      <p> - { t(infoBill?.totalBaseImport * infoBill?.discountGlobal / 100 || "0,00 ")} €</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("amountAlreadyPaid")}</p>
+                      <p> - {t((infoBill?.amountAlreadyPaid || 0)?.toFixed(2) || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.totalToPay}>
+                      <p>{t("totalToPay")}</p>
+                      <p>{t((infoBill?.subtotal - (infoBill?.totalBaseImport * infoBill?.discountGlobal / 100 || 0) )?.toFixed(2) || "0,00")} €</p>
+                      </div>
+                      </div>
+                  <div className={styles.checkboxTextContainer}>
+                  <div className={styles.textAndInputContainer}>
+                  <p>{t("incomeType")}</p>
+
+                  <CustomDropdown
+                        options={incomeTypeOptions}
+                        selectedOption={infoBill?.incomeType || ""}
+                        setSelectedOption={(selected) => setInfoBill((prev) => ({
+                          ...prev,
+                          incomeType: selected,
+                        }))}
+                        height="31px"
+                        father="typeIncome"
+                        placeholder={t("unclassified")}
+                        customdropdownContainerStyles={{ width: "100%" }}
+                        customStylesOptions={{background: "white", height: "230px",
+                          overflowY: "scroll", scrollbarWidth: "none", // Firefox
+                          msOverflowStyle: "none", // IE and Edge
+                          WebkitScrollbar: "none" // Chrome, Safari, Opera}}
+                        }}
+                        generalStyleFilterSort={{
+                          width: "auto",
+                          color: "#757575",
+                        }}
+                        textStyles={{
+                          color: "#757575",
+                          fontSize: "14px",
+                          userSelect: "none",
+                        }}
+                        arrowColorCustom={"#757575"}
+                      />
+                     
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.discountGlobalChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          discountGlobalChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("discountGlobal")} (%)</p>
+                  </div>
+                  {infoBill?.discountGlobalChecked && (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"percentage"}
+                      placeholderInput={t(infoBill.discountGlobal)  || t("percentage")}
+                      isEditing={inputsEditing.discountGlobal}
+                      value={t(infoBill.discountGlobal)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          discountGlobal: e.target.value,
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          discountGlobal:!prev.discountGlobal,
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.textContainer}>
+                    <p>- {t(infoBill?.totalBaseImport * infoBill?.discountGlobal / 100 || "0,00 ")} €</p>
+                    </div>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.equivalenceSurchargeChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          equivalenceSurchargeChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("equivalenceSurcharge")} (%)</p>
+                  </div>
+                  {infoBill?.equivalenceSurchargeChecked && (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"percentage"}
+                      placeholderInput={t(infoBill.equivalenceSurcharge)  || t("percentage")}
+                      isEditing={inputsEditing.equivalenceSurcharge}
+                      value={t(infoBill.equivalenceSurcharge)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          equivalenceSurcharge: e.target.value,
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          equivalenceSurcharge:!prev.equivalenceSurcharge,
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.textContainer}>
+                    <p>{t(infoBill?.totalBaseImport * infoBill?.equivalenceSurcharge / 100 || "0,00 ")} €</p>
+                    </div>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.retentionChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          retentionChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("retention")}</p>
+                  </div>
+                  {infoBill?.retentionChecked && (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"percentage"}
+                      placeholderInput={t(infoBill.retention)  || t("percentage")}
+                      isEditing={inputsEditing.retention}
+                      value={t(infoBill.retention)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          retention: e.target.value,
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          retention:!prev.retention,
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.textContainer}>
+                    <p>- {t(infoBill?.totalBaseImport * infoBill?.retention / 100 || "0,00 ")} €</p>
+                    </div>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.expensesCoveredChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          expensesCoveredChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("expensesCovered")}</p>
+                  </div>
+                  {infoBill?.expensesCoveredChecked && (
+                    <div className={styles.expensesCoveredContainer}>
+                      { infoBill?.expensesCovered?.length > 0 && infoBill?.expensesCovered?.map((expense, index) => (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"currency"}
+                      doubleInput={true}
+                      placeholderInput={t(expense.expensesCovered)  || t("expensesCovered")}
+                      placeholderInput2={t(expense.import)  || t("import")}
+                      spanInput2={t("0,00")}
+                      isEditing={inputsEditing[expense.id]}
+                      value={t(expense.expensesCovered)}
+                      value2={t(expense.import)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customInputTextareaContainer={{width: "100%"}}
+                      customSpan2={{fontSize:"14px", color:"#222222", display: "flex", alignItems: "center", justifyContent: "end"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          expensesCovered: infoBill.expensesCovered.map((item) =>
+                            item.id === expense.id ? { ...item, expensesCovered: e.target.value } : item
+                          ),
+                        });
+                      }}
+                      onChange2={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          expensesCovered: infoBill.expensesCovered.map((item) =>
+                            item.id === expense.id ? { ...item, import: e.target.value } : item
+                          ),
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          [expense.id]:!prev[expense.id],
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.deleteButtonContainer}>
+                    <DeleteButton
+                      customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F"}}
+                      action={() => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          expensesCovered: prev.expensesCovered.filter((_, i) => i !== index),
+                        }));
+                      }}
+                    />
+                    </div>
+                    </div>
+                     ))}
+                    <Button headerStyle={{ borderRadius: "100%", backgroundColor: "#343330",
+                     color: "white", padding: "2px",
+                      width: "20px", height: "20px", fontSize: "20px"}} 
+                      action={() => setInfoBill((prev)   => ({
+                        ...prev, expensesCovered: [...(prev.expensesCovered || []), { expensesCovered: "", import: "" , id: Date.now()}],
+                      }))}>
+                      +
+                    </Button>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.amountAlreadyPaidChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          amountAlreadyPaidChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("amountAlreadyPaid")} </p>
+                  </div>
+                  {infoBill?.amountAlreadyPaidChecked && (
+                    <div className={styles.amountAlreadyPaidContainer}>
+                      <span >- {t((infoBill?.amountAlreadyPaid || 0)?.toFixed(2) || "0,00")}</span>
+                      <span >€</span>
+                    </div>
+                  )}
+
+                  </div>
+                  </div>
+                    </div>
+                  </div>
                 </div>
+
+              
 
                 <div className={styles.sectionContact}>
                   <div className={styles.sectionHeader}>
@@ -2296,12 +2312,15 @@ const NewBIll = ({ setShowNewBill,
         {showDiscountModal && (
           <AddDiscount
             setShowDiscountModal={setShowDiscountModal}
+            customStyleBg={{top: "-50vh", left: "-50vw"}}
+            customAddTaxContainer={{width: "550px"}}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setEditingDiscount={setEditingDiscount}
             setDiscountQuantity={(value) => {
-              handleInputChange(selectedAssetLine, "DiscountQuantity", value);
+              handleInputChange(selectedAssetLine, "discountQuantity", value);
             }}
+            fatherSelectedDiscount={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.discountQuantity}
           />
 
 
@@ -2309,12 +2328,16 @@ const NewBIll = ({ setShowNewBill,
         {showTaxModal && (
           <AddTax
             setShowTaxModal={setShowTaxModal}
+            customStyleBg={{top: "-50vh", left: "-50vw"}}
+            customAddTaxContainer={{width: "550px"}}
             isAnimating={isAnimating}
             setIsAnimating={setIsAnimating}
             setTaxQuantity={(value) => {
               handleInputChange(selectedAssetLine, "taxQuantity", value);
             }}
+            fatherSelectedTax={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.taxQuantity}
             setEditingTax={setEditingTax}
+            
           />
         )}
 

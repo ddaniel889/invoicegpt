@@ -1,8 +1,13 @@
 import { FaChevronDown } from 'react-icons/fa';
+import { useNavigate } from "react-router-dom";
 import { IoShareSocialSharp } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import React, { use, useEffect, useRef, useState } from "react";
+import { v4 as uuidv4 } from 'uuid';
+
 import styles from "./automate.module.css";
+
 import { ReactComponent as AdministrationAndLegaldcategoryIcon } from "../../assets/AdministrationAndLegal.svg";
 import { ReactComponent as AIAndMachineLearningcategoryIcon } from "../../assets/AIAndMachineLearning.svg";
 import { ReactComponent as AnalitycsReportscategoryIcon } from "../../assets/AnalitycsReportsCategoryIcon.svg";
@@ -40,18 +45,30 @@ import { ReactComponent as QualityAssurancecategoryIcon } from "../../assets/Qua
 import { ReactComponent as SecurityMonitoringcategoryIcon } from "../../assets/SecurityMonitoringCategoryIcon.svg";
 import { ReactComponent as SocialMediacategoryIcon } from "../../assets/SocialMediaCategoryIcon.svg";
 import { ReactComponent as SystemMonitoringcategoryIcon } from "../../assets/SystemMonitoringCategoryIcon.svg";
-import { ReactComponent as WalletGreenicon } from "../../assets/walletGreenIcon.svg";
+// import { ReactComponent as WalletGreenicon } from "../../assets/walletGreenIcon.svg";
 import { ReactComponent as WorkflowApprovalcategoryIcon } from "../../assets/WorkflowApprovalCategoryIcon.svg";
 import { ReactComponent as XGreenIcon } from "../../assets/xGreenIcon.svg";
+
 import automation from "../../assets/automation.svg";
 import k from "../../assets/k.svg";
+
 import searchMagnify from "../../assets/searchMagnify.svg";
 import Button from "../Button/Button";
 import CardAutomate from "./Components/CardAutomate/CardAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import IniAutomate from "./panelAutomate/IniAutomate";
-import { AutomateDataComponent } from "./utils/automatesJson";
+import PaginationTables from "../PaginationTables/PaginationTables";
+import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import DontHavePermissions from "../DontHavePermissions/DontHavePermissions";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { AutomateDataComponent } from "./utils/automatesJson";
+import { setAutomateSelected } from "../../../../slices/automateSlices";
+import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+// import { Background } from "reactflow";
+import { usePermissions } from "../../../../utils/usePermissions";
 
 import {
   driveIsAuthenticated,
@@ -62,19 +79,7 @@ import {
   outlookIsAuthenticated,
   telematelIsAuthenticated,
 } from "../../../../actions/automate";
-import { useTranslation } from "react-i18next";
-import PaginationTables from "../PaginationTables/PaginationTables";
-import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
-import { setAutomateSelected } from "../../../../slices/automateSlices";
-import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import { Background } from "reactflow";
-import { usePermissions } from "../../../../utils/usePermissions";
-import DontHavePermissions from "../DontHavePermissions/DontHavePermissions";
 
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-
-import { useNavigate } from "react-router-dom";
 
 const Automate = ({
   close,
@@ -303,7 +308,7 @@ const Automate = ({
       'systemMonitoring': <SystemMonitoringcategoryIcon />
     };
     
-    return iconMap[category] || <ImportCategoryIcon />; // Icono por defecto
+    return iconMap[category] || <ImportCategoryIcon />; 
   };
 
   const getCategoryCount = (category) => {
@@ -895,74 +900,78 @@ const Automate = ({
             </HelpPopup>
             {canCreateWorkflows && (
               <Button
-                action={() => {
-                  typeContent ? (
-                    typeContent("workflow", {
-                      labels: [
-                        {
-                          name: "",
-                          conditions: [
-                            {
-                              title: "",
-                              description: "",
-                            },
-                          ],
-                          newCondition: {
-                            title: "",
-                            description: "",
-                          },
-                          filters: [
-                            {
-                              id: Date.now(),
-                              conditionCurrency: {
-                                title: "",
-                                description: "",
-                              },
-                              conditionOperator: "CONTAINS",
-                              conditionValue: "",
-                              type: "Condition",
-                            },
-                          ],
-                        },
-                      ],
+                // action={() => {
+                //   typeContent ? (
+                //     navigate(`/admin/workflow?id=${uuidv4()}`),
+                //     typeContent("workflow", {
+                //       labels: [
+                //         {
+                //           name: "",
+                //           conditions: [
+                //             {
+                //               title: "",
+                //               description: "",
+                //             },
+                //           ],
+                //           newCondition: {
+                //             title: "",
+                //             description: "",
+                //           },
+                //           filters: [
+                //             {
+                //               id: Date.now(),
+                //               conditionCurrency: {
+                //                 title: "",
+                //                 description: "",
+                //               },
+                //               conditionOperator: "CONTAINS",
+                //               conditionValue: "",
+                //               type: "Condition",
+                //             },
+                //           ],
+                //         },
+                //       ],
 
-                    })) : handleShowContentAutomate("Gmail", {
-                      labels: [
-                        {
-                          name: "",
-                          conditions: [
-                            {
-                              title: "",
-                              description: "",
-                            },
-                          ],
-                          newCondition: {
-                            title: "",
-                            description: "",
-                          },
-                          filters: [
-                            {
-                              id: Date.now(),
-                              conditionCurrency: {
-                                title: "",
-                                description: "",
-                              },
-                              conditionOperator: "CONTAINS",
-                              conditionValue: "",
-                              type: "Condition",
-                            },
-                          ],
-                        },
-                      ],
-                    })
-                  setRoleAutomate && setRoleAutomate("workflow")
-                  dispatch(setRoleAutomateSlice("workflow"))
+                //     })) : handleShowContentAutomate("Gmail", {
+                //       labels: [
+                //         {
+                //           name: "",
+                //           conditions: [
+                //             {
+                //               title: "",
+                //               description: "",
+                //             },
+                //           ],
+                //           newCondition: {
+                //             title: "",
+                //             description: "",
+                //           },
+                //           filters: [
+                //             {
+                //               id: Date.now(),
+                //               conditionCurrency: {
+                //                 title: "",
+                //                 description: "",
+                //               },
+                //               conditionOperator: "CONTAINS",
+                //               conditionValue: "",
+                //               type: "Condition",
+                //             },
+                //           ],
+                //         },
+                //       ],
+                //     })
+                //   setRoleAutomate && setRoleAutomate("workflow")
+                //   dispatch(setRoleAutomateSlice("workflow"))
+                // }}
+
+                action={() => {
+                  navigate(`/admin/workflow?automation=${uuidv4()}`)
                 }}
               >
                 <div className={styles.automationIconContainer}>
                   <AutomateWhiteGrey />
                 </div>
-                {" "}
                 {t("newWorkflow")}
               </Button>
             )}

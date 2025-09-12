@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './MessageScript.module.css';
 import { AutomateDataComponent } from "../../../../components/Automate/utils/automatesJson.js";
+import IconFacturagpt from "../../../../assets/icon/facturagpt.png";
 
 const MessageScript = ({ message, messageContainerRef }) => {
     
@@ -12,6 +13,9 @@ const MessageScript = ({ message, messageContainerRef }) => {
     const [isTyping, setIsTyping] = useState(false);
     const [currentBot, setCurrentBot] = useState('');
     const chatContainerRef = useRef(null);
+    const [fastForward, setFastForward] = useState(false);
+
+    const THRESHOLD_MS = 30 * 1000; // 30 seconds
 
   
     const scriptData = message?.text?.data || message?.data?.data || message?.data;
@@ -20,11 +24,8 @@ const MessageScript = ({ message, messageContainerRef }) => {
 
 
     const getDefaultAgent = (name) => {
-        console.log('🎤 defaultAgents', name, automateData)
-
         const index = automateData.findIndex(agent => agent.type === name);
 
-        console.log('🎤 index', index)
         if (index !== -1) {
             return {
                 color: automateData[index]?.color,
@@ -33,7 +34,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         } else {
             return {
                 color: '#6c757d',
-                avatar: '🤖'
+                avatar: automateData[0]?.image
             }
         }
     }
@@ -46,40 +47,12 @@ const MessageScript = ({ message, messageContainerRef }) => {
             temperature: interlocutor.temperature,
             personality: interlocutor.personality,
             ...getDefaultAgent(interlocutor.name),
-            // color: getBotColor(interlocutor.name),
-            // avatar: getBotAvatar(interlocutor.name)
         };
         return acc;
     }, {});
 
 
    
-
-    // function getBotColor(name) {
-    //     const colorMap = {
-    //         'Whatsapp': '#25D366',
-    //         'WhatsApp': '#25D366',
-    //         'Gmail': '#EA4335',
-    //         'OpenAi': '#412991',
-    //         'OpenAI': '#412991',
-    //         'FacturaGPT': '#007bff'
-    //     };
-    //     return colorMap[name] || '#6c757d';
-    // }
-
-
-    // function getBotAvatar(name) {
-    //     const avatarMap = {
-    //         'Whatsapp': '📱',
-    //         'WhatsApp': '📱',
-    //         'Gmail': '📧',
-    //         'OpenAi': '🤖',
-    //         'OpenAI': '🤖',
-    //         'FacturaGPT': '📊'
-    //     };
-    //     return avatarMap[name] || '🤖';
-    // }
-
     const scrollToBottom = () => {
         if (messageContainerRef && messageContainerRef.current) {
             messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
@@ -90,7 +63,59 @@ const MessageScript = ({ message, messageContainerRef }) => {
         scrollToBottom();
     }, [messages]);
 
+    function normalizeTimestampToMs(ts) {
+        if (!ts) return null;
+        if (typeof ts === 'number') {
+            return ts < 1e12 ? ts * 1000 : ts;
+        }
+        const parsed = Date.parse(ts);
+        return isNaN(parsed) ? null : parsed;
+    }
+
+    function shouldSkipAnimation(msg) {
+        const candidates = [msg?.timestamp, msg?.text?.timestamp, msg?.data?.timestamp];
+        for (const candidate of candidates) {
+            const ms = normalizeTimestampToMs(candidate);
+            if (ms) {
+                return (Date.now() - ms) > THRESHOLD_MS;
+            }
+        }
+        return false;
+    }
+
     useEffect(() => {
+        if (!allMessages || allMessages.length === 0) {
+            setFastForward(false);
+            return;
+        }
+
+        const skip = shouldSkipAnimation(message);
+        setFastForward(skip);
+
+        if (skip) {
+            const initialMessages = allMessages.map((m, idx) => ({
+                id: idx,
+                bot: m.speaker,
+                text: m.text,
+                emotion: m.emotion,
+                timestamp: formatTimestamp(m.timestamp),
+                originalTimestamp: m.timestamp
+            }));
+            setMessages(initialMessages);
+            setCurrentMessageIndex(allMessages.length);
+            setIsTyping(false);
+            setCurrentBot('');
+        } else {
+            setMessages([]);
+            setCurrentMessageIndex(0);
+            setIsTyping(false);
+            setCurrentBot('');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [message, allMessages]);
+
+    useEffect(() => {
+        if (fastForward) return;
         if (currentMessageIndex >= allMessages.length || allMessages.length === 0) {
             return;
         }
@@ -124,7 +149,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         }, 1500);
 
         return () => clearTimeout(typingTimer);
-    }, [currentMessageIndex, allMessages.length]);
+    }, [fastForward, currentMessageIndex, allMessages.length]);
 
     function calculateMessageDelay(text) {
         const wordsCount = text.split(' ').length;
@@ -147,7 +172,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         const bot = interlocutorsMap[message.bot] || {
             name: message.bot,
             color: '#6c757d',
-            avatar: '🤖'
+            avatar: IconFacturagpt
         };
         
         return (
@@ -156,7 +181,11 @@ const MessageScript = ({ message, messageContainerRef }) => {
                     className={styles.avatar}
                     style={{ backgroundColor: bot.color }}
                 >
-                    {bot.avatar}
+                    {/* {bot.avatar} */}
+                    <img
+                        src={bot.avatar}
+                        alt={bot.name}
+                    />
                 </div>
                 <div className={styles.messageContent}>
                     <div className={`${styles.messageBubble} ${styles[message.emotion] || ''}`}>
@@ -177,7 +206,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
         const bot = interlocutorsMap[currentBot] || {
             name: currentBot,
             color: '#6c757d',
-            avatar: '🤖'
+            avatar: IconFacturagpt
         };
         
         return (
@@ -186,7 +215,10 @@ const MessageScript = ({ message, messageContainerRef }) => {
                     className={styles.avatar}
                     style={{ backgroundColor: bot.color }}
                 >
-                    {bot.avatar}
+                    <img
+                        src={bot.avatar}
+                        alt={bot.name}
+                    />
                 </div>
                 <div className={styles.typingIndicator}>
                     <div className={styles.typingDot}></div>

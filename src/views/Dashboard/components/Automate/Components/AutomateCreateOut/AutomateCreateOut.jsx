@@ -2,30 +2,35 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AutomateCreateOut.module.css";
-import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
+
+
+import TelematelIcon from "../../../../assets/icon/telematel.png";
+import GoogleSheetsIcon from "../../../../assets/icon/drive.png";
+import XMLIcon from "../../../../assets/icon/XmlsCircle.png";
+import OdooIcon from "../../../../assets/icon/WhiteOddoCircle.png";
+import WoltersIcon from "../../../../assets/icon/wolters-icon.png";
+import WhatsAppIcon from "../../../../assets/icon/whatsappIcon.png";
+import AgencyIcon from "../../../../assets/icon/agencia.png";
+import FTPIcon from "../../../../assets/icon/WhiteFTPCircle.png";
+import HoldedIcon from "../../../../assets/icon/WhiteHoldedCircle.png";
+import EsPublico from "../../../../assets/icon/WhiteGestionaEsPublicoCircle.png";
+
 import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
-import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
-import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
-import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
-import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
-import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
-import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
+
+
 import KIcon from "../../../../assets/KIcon.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
 import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
 import ConfigDataKey from "../SectionsAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
-import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
+// import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
+// import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
@@ -99,16 +104,16 @@ const AutomateCreateOut = ({
   });
 
   const iconComponents = {
-    "Telematel": <TelematelIcon />,
-    "Google Sheets": <GoogleSheetsIcon />,
-    "XML": <XMLIcon />,
-    "Odoo": <OdooIcon />,
-    "Wolters": <WoltersIcon />,
-    "Notificaciones Whatsapp": <WhatsAppIcon />,
-    "Agencia Tributaria": <AgencyIcon />,
-    "FTP": <FTPIcon />,
-    "Holded": <HoldedIcon />,
-    "esPúblico Gestiona": <EsPublico />,
+    "Telematel": TelematelIcon ,
+    "Google Sheets": GoogleSheetsIcon ,
+    "XML": XMLIcon ,
+    "Odoo": OdooIcon ,
+    "Wolters": WoltersIcon ,
+    "Notificaciones Whatsapp": WhatsAppIcon ,
+    "Agencia Tributaria": AgencyIcon ,
+    "FTP": FTPIcon ,
+    "Holded": HoldedIcon ,
+    "esPúblico Gestiona": EsPublico ,
   };
 
   const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
@@ -164,14 +169,6 @@ const AutomateCreateOut = ({
     setDataAddConnection(connection);
   };
 
-
-  // const handleModalAddConnection = (modalType) => {
-  //   if (modalType === "Gmail") {
-  //     setShowGmailModalAddConnection(true);
-  //   } else if (modalType === "Outlook") {
-  //     setShowOutlookModalAddConnection(true);
-  //   }
-  // };
 
 
   const searchInputRef = useRef(null);
@@ -392,12 +389,6 @@ const AutomateCreateOut = ({
         };
 
         const componentsMap = {
-          // "esPúblico Gestiona": OutDefaultModalAddConnection,
-          // "XML": OutDefaultModalAddConnection,
-          // "Odoo": OutDefaultModalAddConnection,
-          // "Wolters": OutDefaultModalAddConnection,
-          // "Notificaciones Whatsapp": OutDefaultModalAddConnection,
-          // "Holded": OutDefaultModalAddConnection,
           "esPúblico Gestiona": ModalAddConnection,
           "XML": ModalAddConnection,
           "Odoo": ModalAddConnection,
@@ -405,7 +396,6 @@ const AutomateCreateOut = ({
           "Notificaciones Whatsapp": ModalAddConnection,
           "Holded": ModalAddConnection,
           "Google Sheets": ModalAddConnection,
-          // "Agencia Tributaria": LeyAntifraudeModalAddConnection,
           "FTP": ModalAddConnection,
           "Telematel": ModalAddConnection,
         };
@@ -428,8 +418,6 @@ const AutomateCreateOut = ({
 
 
         return <Component
-          // {...sharedProps} 
-          // {...extraProps}
           type={"Outlook"}
           IconHeader={CircleOutlook}
           IconLogin={MicrosoftLogo}

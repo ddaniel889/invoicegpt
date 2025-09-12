@@ -9,7 +9,12 @@ import { ReactComponent as IconPhone } from '../assets/icon-phone.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconWeb } from '../assets/icon-web.svg'
 
-const Web = () => {
+const Web = ({data, onHide, hiddenNewsIds}) => {
+
+  if (hiddenNewsIds.has(data._id)) {
+    return null; 
+  }
+  
   return (
     <div className={styles.webContainer}>
       <div className={styles.header}>
@@ -28,7 +33,7 @@ const Web = () => {
             <IconMagic />
           </button>
           <button>
-            <IconView />
+            <IconView onClick={onHide}/>
           </button>
         </div>
       </div>

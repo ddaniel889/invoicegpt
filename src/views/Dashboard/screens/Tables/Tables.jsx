@@ -173,7 +173,7 @@ const Tables = () => {
     if (tableView === undefined || tableView.length === 0) {
       const fn = async () => {
      const response = await dispatch(getVariable({ type: 'tableView' }))
-      if (response.payload.data === undefined || response.payload.data.length === 0) {
+      if (response?.payload?.data === undefined || response?.payload?.data?.length === 0) {
         createAssetVariables()
       }
       }

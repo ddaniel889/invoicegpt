@@ -31,7 +31,6 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
     const handleVariableSelect = (type, variableData) => {
         setSelectedVariable(variableData);
         
-        // Crear el texto a mostrar en el ActionDropdown
         let displayText = '';
         if (variableData.tableName && variableData.variableName) {
             displayText = `${variableData.tableName}.${variableData.variableName}`;
@@ -169,7 +168,7 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
             }
         };
 
-        let buttons = conditionalButtons.chatTypes.buttons; // default
+        let buttons = conditionalButtons.chatTypes.buttons; 
 
         for (const group of Object.values(conditionalButtons)) {
             if (group.types.includes(type)) {

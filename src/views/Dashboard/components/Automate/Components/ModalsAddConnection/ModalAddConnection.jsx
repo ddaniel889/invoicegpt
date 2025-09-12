@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ModalAddConnection.module.css";
+import { v4 as uuidv4 } from 'uuid';
+
 import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
 import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
@@ -11,12 +13,22 @@ import Button from "../../../Button/Button";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import SMTPModalAddConnection from "./SMTPModalAddConnection";
 import WrongAlert from "../WrongAlert/WrongAlert";
+
 import { addAuth } from "@src/actions/automate";
 import { getTelematelToken } from "../../../../../../actions/automate";
 import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
 import { setQuestion } from "../../../../../../slices/userSlices";
 import { setShowModal } from "../../../../../../slices/userSlices";
 import { apiUrl } from "../../../../../../apiBackend";
+import { getDefaultAutomateAgent } from "../../../../../../actions/agents";
+
+import { createAgent } from "../../../../../../actions/chat";
+
+
+import {
+  setTypeContentAutomateSlice
+} from "../../../../../../slices/userSlices";
+
 
 const ModalAddConnection = ({
   close,
@@ -129,7 +141,7 @@ const ModalAddConnection = ({
       window.location.href = `${apiUrl}/api/automate/driveAuth?id=${userId}`;
     } else if (type === "One Drive") {
       window.location.href = `${apiUrl}/api/automate/oneDriveAuth?id=${userId}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
-    }else if(type == 'Gmail') {
+    } else if (type == 'Gmail') {
       window.location.href = `${apiUrl}/api/gmail/gmailLogin?id=${userId}`;
     }
   };
@@ -176,16 +188,74 @@ const ModalAddConnection = ({
               headerStyle={{ padding: "8px 0px" }}
               buttonHeaderStyle={{ padding: "6px 8px", marginRight: "10px" }}
               childrenLeft={
-                <Button headerStyle={{ all: "unset" }}
-                  action={() => {
-                    dispatch(setQuestion({
-                      type: 'automationQuestion',
-                      typeAutomate: type,
-                    }))
+                <Button
+                  headerStyle={{ all: "unset", cursor: "pointer" }}
+                  // action={() => {
+                  //   dispatch(setQuestion({
+                  //     type: 'automationQuestion',
+                  //     typeAutomate: type,
+                  //   }))
 
 
-                    dispatch(setShowModal('selectAgent'))
-           
+                  //   dispatch(setShowModal('selectAgent'))
+
+                  // }}>
+                  action={async () => {
+                    // dispatch(setShowModal(false))
+                    dispatch(setTypeContentAutomateSlice(""))
+
+                    const responseDefaultAgent = await dispatch(getDefaultAutomateAgent());
+                    if (responseDefaultAgent?.payload?.count == 0) {
+                      const updatedUserData = {
+                        name: 'agentDefault',
+                        description: '',
+                        category: '',
+                        createdBy: user._id,
+                        tone: 50,
+                        answer: 50,
+                        type: "public",
+                        isGlobal: false,
+                        isGlobalCopy: true,
+                        isAutomateDefault: true,
+                        recommended: true,
+                        systemAgent: true,
+                        Capabilities: [
+                          {
+                            webSearch: false,
+                            dallEImageGeneration: false,
+                            facturaGPTCodeInterpretor: false
+                          }
+                        ],
+                      }
+                      const responseCreateAgent = await dispatch(
+                        createAgent({ userData: updatedUserData })
+                      );
+    
+                      if (responseCreateAgent?.payload?.agent._id) {
+                        navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
+                          state: {
+                            rowId: type,
+                            useDefaultAgent: responseCreateAgent?.payload?.agent,
+                            auther: true,
+                          },
+                        });
+                        
+                        // await dispatch(getAgents({}))
+                        // setTimeout(() => {
+                        //   close();
+                        // }, 100);
+                      }
+                    
+                    } else {
+                      navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
+                        state: {
+                          rowId: `${t('automationQuestion', { type })}`,
+                          useDefaultAgent: responseDefaultAgent?.payload?.agents[0],
+                          auther: true,
+                        },
+                      });
+                    }
+                   
                   }}>
 
                   <MoreInfoIcon className={styles.moreInfoContainer} />

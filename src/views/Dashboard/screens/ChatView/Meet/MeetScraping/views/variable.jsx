@@ -1,3 +1,4 @@
+
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,18 +26,18 @@ const ValueView = ({
         dispatch(getTables());
     }, [dispatch]);
 
-    // Efecto para detectar cuando se cierra el componente
     useEffect(() => {
         return () => {
-            // Solo ejecutar si hay una tabla seleccionada y no se ha seleccionado una variable
             if (selectedTable && !hasSelectedVariableRef.current) {
                 console.log('creandola desde el useEffect', selectedTable)
                 const tableData = {
                     type: 'variable',
                     tableName: selectedTable.name || selectedTable.title,
                     table: selectedTable,
+
                     tableType: selectedTable.type,
                     // icon: typeIcons[selectedTable.type],
+
                     tableIcon: typeIcons[selectedTable.type],
                     color: selectedTable.color,
                 };

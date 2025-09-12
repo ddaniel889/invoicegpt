@@ -779,7 +779,6 @@ input[type="checkbox"] {
   .contactinfo {
     display: flex;
     align-items: center;
-    /* margin-bottom: 20px; */
 
     @media (width<=768px) {
       flex-direction: column;

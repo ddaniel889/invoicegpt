@@ -1,42 +1,157 @@
-  const agenciaTributariaAgent = {
-  "overview": "Integración con la Agencia Tributaria (AEAT) para SII (Suministro Inmediato de Información del IVA), Facturae y consultas. Autenticación mediante certificado digital y TLS mutuo (mTLS). Soporta Preproducción y Producción, firma electrónica y trazabilidad de envíos, consultas y correcciones.",
-  "auther": [
-    "Requisitos: certificado cualificado para empresa/representante (FNMT, Camerfirma, ACCV, etc.) y alta en el servicio (p. ej., SII).",
-    "Descarga de WSDL/Esquemas: obtén la definición oficial del servicio (SII/Facturae) y revisa operaciones y XSD.",
-    "Configurar mTLS: instala el certificado y clave privada en el cliente; añade cadena de confianza de AEAT.",
-    "Cliente SOAP (SII): implementa WS-Security según WSDL (cabeceras, firma cuando aplique) y controla timeouts/reintentos.",
-    "Firma electrónica: para Facturae/XAdES, aplica XAdES-EPES y considera sellado de tiempo (TSA).",
-    "Validación previa: valida XML contra XSD y reglas de negocio; genera logs y correlación (CSV/Número de asiento).",
-    "Entornos: prueba primero en Preproducción; cuando todo esté OK solicita Producción y actualiza endpoints.",
-    "Operación segura: protege claves en almacenes seguros, rota certificados antes de caducidad y monitoriza errores AEAT."
+const agenciaTributariaAgent = {
+  // VERI*FACTU (AEAT) — mismo esquema que el resto de agentes
+  overview: `VERI*FACTU integra FacturaGPT con la AEAT para remitir registros de facturación
+  en tiempo (casi) real, con huella encadenada (hash), firma electrónica y QR. Permite trazabilidad,
+  control de errores y operación multiempresa en Preproducción/Producción con mTLS.`,
+
+  // settings de automate de FacturaGPT — mismo esquema estándar
+  data: {
+    "title": {
+      "description": "cadena de texto describiendo el nombre de la automatización",
+      "required": true,
+      "type": "ejemplo.pdf"
+    },
+    "category": {
+      "description": "tipo de categoria una de estas: armani | dior",
+      "type": "string"
+    },
+    "remitentes": {
+      "description": "un array [email@info.com | email@info.com]",
+      "default": 0,
+      "type": "0"
+    },
+    "asunto": {
+      "description": "una cadena de texto",
+      "type": "string"
+    },
+    "typeFile": {
+      "description": "una cadena de texto",
+      "type": "string"
+    },
+    "shippingDate": {
+      "description": "una cadena de texto",
+      "type": "[1 día, 2 días]"
+    },
+    "frequency": {
+      "description": "una cadena de texto",
+      "type": "[por defecto, 1 hora, 6 horas, 12 horas]"
+    },
+    "rulesAndFiles": {
+      "description": "una cadena de texto",
+      "type": "[tags]"
+    },
+    "variables": {
+      "description": "una cadena de texto",
+      "type": "[variables]"
+    }
+  },
+
+  // pasos/variables para activar VERI*FACTU
+  auther: [
+    "Certificado cualificado (FNMT, Camerfirma, ACCV…) para la empresa/representante. Almacén seguro de clave privada.",
+    "Selecciona entorno AEAT_ENV (pre|prod) y carga endpoints/WSDL/XSD oficiales.",
+    "Configura mTLS: instala certificado cliente + cadena de confianza; verifica handshake bidireccional.",
+    "Valida XML con XSD y reglas de negocio antes del envío (estructura y campos obligatorios).",
+    "Implementa huella encadenada: calcula SHA-256 del registro y referencia la huella anterior.",
+    "Firma electrónica del registro (p. ej., XAdES-EPES) y sellado de tiempo si procede.",
+    "Generación del código QR a partir de los datos del registro para impresión en la factura.",
+    "Idempotencia y correlación: guarda identificadores (hash, número, CSV/respuesta AEAT).",
+    "Backoff y reintentos ante errores temporales; cola de reenvío para estados ‘Con errores’.",
+    "Trazabilidad: logs con requestId/resultado, auditoría y retención de XML/acuse."
   ],
-  "helper": [
-    "Configurar certificados y mTLS para conectar con AEAT (SII/Facturae)",
-    "Enviar libros del SII (emitidas/recibidas) de forma automática",
-    "Consultar estados (Aceptada/Parcial/Con errores) y reintentos guiados",
-    "Validar y firmar XML (XAdES/Facturae) antes del envío",
-    "Orquestar envíos por ejercicio/periodo y cierre de IVA",
-    "Alertas y dashboard de errores y rechazos de AEAT",
-    "Conciliar respuestas AEAT con mi ERP (marcar estados/correcciones)",
-    "Pasar de Preproducción a Producción sin interrupciones"
+
+  // ayudas rápidas del conector
+  helper: [
+    "Configurar certificados y mTLS en el cliente de transporte.",
+    "Generar y validar XML de alta/rectificación/anulación del registro.",
+    "Calcular la huella encadenada y verificar integridad del histórico.",
+    "Aplicar firma XAdES y (opcional) sello de tiempo.",
+    "Imprimir/insertar QR en el PDF de la factura.",
+    "Consultar estado y motivos de rechazo; preparar reenvíos selectivos.",
+    "Operar multiempresa con certificados y rutas segregadas.",
+    "Conciliar respuestas de AEAT con el ERP (marcar aceptadas/errores)."
   ],
-  "automater": [
-    "Reintento automático de errores: filtro estadoAEAT='Con errores'; variables: ejercicio, periodo, csv, nifContraparte.",
-    "Envío incremental diario: filtro fechaEmision>=ayer; variables: loteEnvio, numRegistros, empresaId.",
-    "Selección por importe: filtro baseImponible>1000; variables: tipoIVA, claveRegimen, etiquetaCliente.",
-    "Retener rectificativas: filtro tipoFactura='R'; variables: numFacturaRectificada, causaRectificacion.",
-    "Cierre de periodo: filtro ejercicio=YYYY y periodo='MM'/'Tn'; variables: totalBase, totalCuota, asientoDesdeHasta.",
-    "Alerta de rechazo inmediata: filtro estadoAEAT='Con errores'; variables: errorCode, errorMessage, csv; acción: notificar (email/Slack).",
-    "Conciliación ERP↔AEAT: filtro enviadosHoy; variables: idERP, csv, estadoAEAT; acción: actualizar ERP.",
-    "Segmentación por NIF: filtro nifReceptor in lista; variables: prioridad, etiqueta; acción: priorizar envío.",
-    "Multiempresa: filtro empresaId in ['A','B']; variables: certificadoAsociado, endpoint; acción: enrutar por empresa.",
-    "Archivado de XML firmados: filtro enviados=Sí; variables: rutaDestino, nombreArchivo; acción: guardar almacenamiento.",
-    "Control de duplicados: filtro hashFactura o (numFactura+fecha) duplicado; acción: bloquear y notificar; variables: hash, csv.",
-    "Lote de rectificativas: filtro tipoFactura='R'; variables: importeRectificacion, referencia; acción: enviar en lote."
+
+  // ideas listas para activar como automatizaciones (id, title, description)
+  suggestions: [
+    {
+      id: "vf-realtime-post",
+      title: "⚡ Alta en tiempo real",
+      description: "Al emitir una factura, genera XML, huella encadenada, firma y remite a AEAT inmediatamente."
+    },
+    {
+      id: "vf-nightly-batch",
+      title: "🌙 Lote nocturno",
+      description: "Envía en bloque los registros del día con control de número máximo y ventana temporal."
+    },
+    {
+      id: "vf-retry-errors",
+      title: "🔁 Reintento de errores",
+      description: "Detecta ‘Con errores’, corrige causa y reenvía con backoff e idempotencia."
+    },
+    {
+      id: "vf-rectifications",
+      title: "↩️ Rectificativas",
+      description: "Genera registro de rectificación referenciando la factura origen y su huella previa."
+    },
+    {
+      id: "vf-cancellations",
+      title: "🛑 Anulaciones",
+      description: "Emite registro de anulación con motivo y referencias (CSV/identificador previo)."
+    },
+    {
+      id: "vf-period-close",
+      title: "📅 Cierre de periodo",
+      description: "Consolida totales y verifica continuidad de la cadena de huellas del mes/trimestre."
+    },
+    {
+      id: "vf-priority-nif",
+      title: "⭐ Prioridad por NIF",
+      description: "Prioriza envíos de determinados clientes/proveedores críticos."
+    },
+    {
+      id: "vf-multi-company",
+      title: "🏢 Multiempresa",
+      description: "Enruta por empresaId usando su certificado y endpoint correspondientes."
+    },
+    {
+      id: "vf-archive-xml",
+      title: "🗂️ Archivado seguro",
+      description: "Guarda XML firmados y acuses en almacenamiento con retención y versionado."
+    },
+    {
+      id: "vf-hash-check",
+      title: "🔗 Verificación de cadena",
+      description: "Recorre registros y valida integridad de huellas; alerta si detecta roturas."
+    },
+    {
+      id: "vf-alerts",
+      title: "🚨 Alertas operativas",
+      description: "Notifica por email/Slack ante rechazos AEAT o ausencia de acuses en X minutos."
+    },
+    {
+      id: "vf-qr-stamping",
+      title: "🏷️ Estampado de QR",
+      description: "Inserta el QR y referencias AEAT en el PDF generado antes de su envío al cliente."
+    },
+    {
+      id: "vf-selective-by-amount",
+      title: "💶 Selección por importe",
+      description: "Remite primero facturas con base imponible > umbral configurable."
+    },
+    {
+      id: "vf-dedup-guard",
+      title: "🧪 Anti-duplicados",
+      description: "Bloquea reenvíos si coincide hash/número+fecha y registra incidencia."
+    },
+    {
+      id: "vf-dashboard",
+      title: "📊 Dashboard de estados",
+      description: "Panel con aceptadas, parciales y con errores por empresa/periodo."
+    }
   ]
 }
 
 module.exports = {
   agenciaTributariaAgent
 }
-

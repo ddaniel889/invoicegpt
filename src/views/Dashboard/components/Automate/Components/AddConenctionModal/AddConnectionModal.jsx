@@ -2,14 +2,22 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect } from "react";
+import { v4 as uuidv4 } from 'uuid';
 import styles from "./addConnection.module.css";
+
 import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
+
 import Button from "../../../Button/Button";
 import Header from "./components/Header";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
+
 import { getUserDevices } from "../../../../../../actions/automate";
 import { setShowModal } from "../../../../../../slices/userSlices";
 import { setWhatsappQr } from "../../../../../../slices/automateSlices";
+import { createAgent } from "../../../../../../actions/chat";
+
+import { getDefaultAutomateAgent } from "../../../../../../actions/agents";
+
 
 const AddConnectionModal = ({
   children,
@@ -30,7 +38,7 @@ const AddConnectionModal = ({
   const navigate = useNavigate()
 
   const userId = useSelector((state) => state.user.user.id);
- 
+
   useEffect(() => {
     return () => {
       dispatch(setWhatsappQr());
@@ -57,20 +65,59 @@ const AddConnectionModal = ({
             }
             childrenLeft={showHelpButton && (
 
-              <Button headerStyle={{ all: "unset" }}
-                action={() => {
-                  setQuestion(`${t('automationQuestion', { type })}`)
-                  if (selectedAgent._id) {
-                    navigate(`/admin/chat/${selectedAgent._id}`, {
+              <Button headerStyle={{ all: "unset", cursor: "pointer" }}
+                action={async () => {
+                  const responseDefaultAgent = await dispatch(getDefaultAutomateAgent());
+                  if (responseDefaultAgent?.payload?.count == 0) {
+                    const updatedUserData = {
+                      name: 'agentDefault',
+                      description: '',
+                      category: '',
+                      createdBy: user._id,
+                      tone: 50,
+                      answer: 50,
+                      type: "public",
+                      isGlobal: false,
+                      isGlobalCopy: true,
+                      isAutomateDefault: true,
+                      recommended: true,
+                      systemAgent: true,
+                      Capabilities: [
+                        {
+                          webSearch: false,
+                          dallEImageGeneration: false,
+                          facturaGPTCodeInterpretor: false
+                        }
+                      ],
+                    }
+                    const responseCreateAgent = await dispatch(
+                      createAgent({ userData: updatedUserData })
+                    );
+
+                    if (responseCreateAgent?.payload?.agent._id) {
+                      navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
+                        state: {
+                          rowId: type,
+                          useDefaultAgent: responseCreateAgent?.payload?.agent,
+                          auther: true,
+                        },
+                      });
+                    }
+                  } else {
+                    navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
                       state: {
-                        rowId: `${t('automationQuestion', { type })}`,
-                        selectedAgentState: selectedAgent
+                        rowId: type,
+                        useDefaultAgent: responseDefaultAgent?.payload?.agents[0],
+                        auther: true,
                       },
                     });
-                    dispatch(setShowModal(false))
-                  } else {
-                    dispatch(setShowModal('selectAgent'))
                   }
+                  // setQuestion(`${t('automationQuestion', { type })}`)
+                  // if (selectedAgent._id) {
+                  dispatch(setShowModal(false))
+                  // } else {
+                  //   dispatch(setShowModal('selectAgent'))
+                  // }
 
                 }}>
 
@@ -88,6 +135,7 @@ const AddConnectionModal = ({
           className={styles.children_content}
           style={customCssChildernContent}
         >
+          --
           {children}
         </div>
       </div>
