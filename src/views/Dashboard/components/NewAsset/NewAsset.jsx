@@ -33,7 +33,7 @@ import {
 import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
-import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import VariableModal from "../VariableModal/VariableModal";
 import Location from "../CreateParameterPopup/types/Location";
@@ -56,6 +56,7 @@ import {
 } from "../../../../actions/user";
 import { setContactTableId } from "../../../../slices/contactsSlices";
 import { setShowModal } from "../../../../slices/userSlices";
+import { getOneDocsById } from "../../../../actions/docs";
 
 
 const LabelCommponent = ({ textHeader, children }) => {
@@ -271,6 +272,7 @@ const NewProduct = ({
   const [currentLocalParameter, setCurrentLocalParameter] = useState(null)
   const [initialParameterType, setInitialParameterType] = useState(null)
   const [showPopupNewTable, setShowPopupNewTable] = useState(false)
+  const [docData, setDocData] = useState(null)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
 
@@ -541,7 +543,20 @@ const NewProduct = ({
   ];
 
   useEffect(() => {
-    if (!asset && assetId && father !== "productsOrServicesRelated") {
+    if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
+      const fn = async () => {
+        let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
+
+        if(response?.payload?.data?.length > 0) {
+         const currentAsset = response.payload.data[0]?.localAssets.find(asset => asset.id === assetId)
+         setDocData(response.payload.data[0])
+         setUserData(currentAsset)
+        }
+
+      }
+      fn();
+    }
+    else if (!asset && assetId && father !== "productsOrServicesRelated") {
 
       const fn = async () => {
         let response
@@ -669,6 +684,8 @@ const NewProduct = ({
                   ? `/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`
                   : fatherNewAsset === "agentId"
                     ? `/admin/chat/${idFatherNewAsset}`
+                    : fatherNewAsset === "docs"
+                      ? `/admin/docs/undefined/${idFatherNewAsset.id}`
                     : fatherNewAsset !== null
                       ? `/admin/${fatherNewAsset}`
                       : `/admin/tables`;
@@ -695,6 +712,7 @@ const NewProduct = ({
       }, 100);
       setTimeout(() => {
         dispatch(setFatherNewAsset(""));
+        dispatch(setIdFatherNewAsset(""));
         dispatch(setAsset(""));
         setIsAnimating(false);
       }, 300);
@@ -834,7 +852,13 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-    if (isGlobalTables) {
+
+    if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
+      let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
+      await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
+      await dispatch(getTableDataFiltered({ tableId: idFatherNewAsset.tableId }));
+
+    } else if (isGlobalTables) {
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
     } else {

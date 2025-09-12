@@ -50,6 +50,7 @@ import { getUserFiles } from "../../../../actions/scaleway";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
 
 import {
   DndContext,
@@ -133,6 +134,73 @@ const NewBIll = ({ setShowNewBill,
     t("empty"),
   ];
 
+  const incomeTypeOptions = [
+    {
+      title: t("unclassified"),
+      description: ""
+    },
+    {
+      title: t("salesOfProducts"),
+      description: t("salesOfProductsDescription")
+    },
+    {
+      title: t("salesOfServices"), 
+      description: t("salesOfServicesDescription")
+    },
+    {
+      title: t("subscriptions"),
+      description: t("subscriptionsDescription")
+    },
+    {
+      title: t("implementationAndConfiguration"),
+      description: t("implementationAndConfigurationDescription")
+    },
+    {
+      title: t("supportAndMaintenance"),
+      description: t("supportAndMaintenanceDescription")
+    },
+    {
+      title: t("training"),
+      description: t("trainingDescription")
+    },
+    {
+      title: t("commissions"),
+      description: t("commissionsDescription")
+    },
+    {
+      title: t("soldAdvertisingAndSponsorships"),
+      description: t("soldAdvertisingAndSponsorshipsDescription")
+    },
+    {
+      title: t("licenses, royalties and IP"),
+      description: t("licenses, royalties and IPDescription")
+    },
+    {
+      title: t("rented"),
+      description: t("rentedDescription")
+    },
+    {
+      title: t("otherExploitation"),
+      description: t("otherExploitationDescription")
+    },
+    {
+      title: t("subsidiesAndReceivedAid"),
+      description: t("subsidiesAndReceivedAidDescription")
+    },
+    {
+      title: t("financial"),
+      description: t("financialDescription")
+    },
+    {
+      title: t("extraordinary"),
+      description: t("extraordinaryDescription")
+    },
+    {
+      title: t("salesAdjustments"),
+      description: t("salesAdjustmentsDescription")
+    }
+  ];
+
 
   useEffect(() => {
     if (docsId || idDOcument) {
@@ -175,141 +243,69 @@ const NewBIll = ({ setShowNewBill,
     setNoteText("");
   };
 
+  const [activeId, setActiveId] = useState(null);
+
 
   const sensors = useSensors(useSensor(PointerSensor));
 
-  const handleDragStart = (event) => {
-    const { active } = event;
-    setActiveId(active.id);
-
-
-    if (showSubtitlesOnly) {
-      const activeObject = parameters.find((p) => p.id === active.id);
-      if (activeObject && activeObject.code) {
-        console.log('🔄 Iniciando arrastre grupal para:', activeObject.code);
-      }
-    }
-  };
-
   const handleDragEnd = (event) => {
     const { active, over } = event;
-    if (!over) { setActiveId(null); return; }
+    if (!over) return;
 
-    let newCategory = null
-    let activeObject = parameters.find((p) => p.id === active.id)
-    const overObject = parameters.find((p) => p.id === over.id)
+    if (active.id !== over.id) {
+        const oldIndex = infoBill.localAssets.findIndex((p) => p.id === active.id);
+        const newIndex = infoBill.localAssets.findIndex((p) => p.id === over.id);
+        const activeItem = infoBill.localAssets[oldIndex];
+        const overItem = infoBill.localAssets[newIndex];
 
-    if (!activeObject) return;
+        let reordered = arrayMove(infoBill.localAssets, oldIndex, newIndex);
 
-    if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("category")) {
-      newCategory = overObject.category
-    } else if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
-      newCategory = overObject.code
-    }
-
-    if (newCategory) {
-      activeObject = { ...activeObject, category: newCategory };
-    }
-
-
-    const oldIndex = parameters.findIndex((p) => p.id === active.id);
-    const newIndex = parameters.findIndex((p) => p.id === over.id);
-
-
-
-    if (oldIndex === newIndex) return;
-
-    if (!activeObject.code) {
-      let updatedActiveObject = { ...activeObject };
-      if (newCategory) {
-        updatedActiveObject = { ...activeObject, category: newCategory };
-      }
-
-      const updatedParameters = parameters.map(param =>
-        param.id === activeObject.id ? updatedActiveObject : param
-      );
-      let newParameters = []
-      if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
-        const codeIndex = updatedParameters.findIndex(p => p.id === overObject.id);
-        const categoryParams = updatedParameters.filter(p => p.category === overObject.code);
-        const finalPosition = codeIndex + categoryParams.length;
-
-        newParameters = arrayMove(updatedParameters, oldIndex, finalPosition);
-
-        setParameters((prev) => ({
-          ...prev,
-          parameters: newParameters
-        }));
-      } else {
-        newParameters = arrayMove(updatedParameters, oldIndex, newIndex);
-
-        setParameters((prev) => ({
-          ...prev,
-          parameters: newParameters
-        }));
-      }
-
-
-
-      const fn = async () => {
-        await dispatch(updateVariableTableData({
-          tableId: assetTableId || contactTableId,
-          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-          data: { reorderParameters: { newParameters: newParameters } }
-        }))
-        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
-      }
-      fn()
-
-      if (showSubtitlesOnly) {
-        handleCancelSubtitleMode();
-      }
-      return;
-    }
-
-    if (activeObject.code) {
-      const reorderedArray = arrayMove(parameters, oldIndex, newIndex);
-
-      const finalArray = [];
-      const processedSubtitles = new Set();
-
-      for (let i = 0; i < reorderedArray.length; i++) {
-        const item = reorderedArray[i];
-
-        if (item.code && !processedSubtitles.has(item.code)) {
-          finalArray.push(item);
-          processedSubtitles.add(item.code);
-
-          const associatedParameters = reorderedArray.filter(p => p.category === item.code);
-          finalArray.push(...associatedParameters);
-        } else if (!item.code && !item.category) {
-          finalArray.push(item);
+        // Si el elemento activo es un título (type: "title")
+        if (activeItem.type === "title") {
+          // Buscar todos los assets que tienen fatherTitleId igual al id del título
+          const assetsWithFatherTitleId = infoBill.localAssets.filter(
+            (item) => item.fatherTitleId === activeItem.id
+          );
+          
+          if (assetsWithFatherTitleId.length > 0) {
+            // Encontrar la nueva posición del título en el array reordenado
+            const newTitleIndex = reordered.findIndex((item) => item.id === activeItem.id);
+            
+            // Remover los assets que tenían fatherTitleId del array reordenado
+            reordered = reordered.filter((item) => item.fatherTitleId !== activeItem.id);
+            
+            // Insertar los assets después del título en su nueva posición
+            reordered.splice(newTitleIndex + 1, 0, ...assetsWithFatherTitleId);
+          }
         }
-      }
+        // Si el elemento activo tiene fatherTitleId (es un asset)
+        else if (activeItem.fatherTitleId) {
+          const newActiveIndex = reordered.findIndex((item) => item.id === activeItem.id);
+          
+          // Verificar el elemento anterior (index - 1)
+          const previousItem = reordered[newActiveIndex - 1];
+          
+          if (previousItem && previousItem.type === "title") {
+            // Si el elemento anterior es un título, mantener el fatherTitleId
+            reordered[newActiveIndex] = {
+              ...reordered[newActiveIndex],
+              fatherTitleId: previousItem.id
+            };
+          } else {
+            // Si el elemento anterior no es un título, remover fatherTitleId
+            reordered[newActiveIndex] = {
+              ...reordered[newActiveIndex],
+              fatherTitleId: undefined
+            };
+          }
+        }
 
-      setParameters((prev) => ({
-        ...prev,
-        parameters: finalArray
-      }))
-      const fn = async () => {
-        await dispatch(updateVariableTableData({
-          tableId: assetTableId || contactTableId,
-          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-          data: { reorderParameters: { newParameters: finalArray } }
-        }))
-        await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
-      }
-      fn()
-
+        setInfoBill((prev) => ({
+          ...prev,
+          localAssets: reordered
+        }));
     }
-
-
-    if (showSubtitlesOnly) {
-      handleCancelSubtitleMode();
-    }
-
-    setActiveId(null);
-  };
+};
 
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
@@ -873,8 +869,6 @@ const NewBIll = ({ setShowNewBill,
     }
   };
 
-  console.log(infoBill)
-
   const handleContactPopupClick = (asset) => {
     console.log(asset)
     // setInfoBill((prev) => ({
@@ -884,6 +878,19 @@ const NewBIll = ({ setShowNewBill,
     //   ),
     // }));
   };
+  const handleAddAssetWithTitle = (id) => {
+
+    const index = infoBill.localAssets.findIndex((item) => item.id === id);
+
+      const newAsset = {
+        id: uuidv4(), type: "asset", asset: "load", fatherTitleId: id
+      }
+    setInfoBill({
+      ...infoBill,
+      localAssets: [...infoBill.localAssets.slice(0, index + 1), newAsset, ...infoBill.localAssets.slice(index + 1)],
+    });
+  };
+
 
   const handleAddAsset = () => {
     setInfoBill((prev) => ({
@@ -898,6 +905,72 @@ const NewBIll = ({ setShowNewBill,
       localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4(), type: "title" }, ...(prev.localAssets || [])],
     }));
   };
+
+  const handleOpenAsset = (asset) => {
+    navigate(`/admin/assets/${asset.id}`)
+  }
+  dispatch(setFatherNewAsset("docs"));
+  dispatch(setIdFatherNewAsset({id:infoBill._id, tableId:infoBill.tableId}));
+
+  useEffect(() => {
+    if (!infoBill?.localAssets || infoBill.localAssets.length === 0) return;
+    
+    // Sumar todos los totales de los assets
+    const allImport = infoBill.localAssets.reduce((acc, item) => {
+      const total = Number(item?.total) || 0;
+      return acc + total;
+    }, 0);
+    
+    // Sumar todos los impuestos
+    const allTaxes = infoBill.localAssets.reduce((acc, item) => {
+      const tax = Number(item?.taxQuantity?.quantity) || 0;
+      const baseImport = Number(item?.baseImport) || 0;
+      const taxAmount = (baseImport * tax) / 100;
+      return acc + taxAmount;
+    }, 0);
+
+    const allIPercentageTax = infoBill.localAssets.reduce((acc, item) => {
+      const total = Number(item?.taxQuantity?.quantity) || 0;
+      return acc + total;
+    }, 0);
+    
+    setInfoBill((prev) => ({
+      ...prev,
+      totalBaseImport: allImport,
+      totalTaxes: allTaxes,
+      totalIPercentageTax: allIPercentageTax,
+    }));
+  }, [infoBill?.localAssets]);
+
+  useEffect(() => {
+    const allExpensesCovered = infoBill?.expensesCovered?.reduce((acc, item) => {
+      const total = Number(item?.import || 0);
+      return acc + total;
+    }, 0);
+
+    setInfoBill((prev) => ({
+      ...prev,
+      totalExpensesCovered: allExpensesCovered,
+    }));
+  }, [infoBill?.expensesCovered]);
+
+  useEffect(() => {
+    const allSubtotal = (infoBill?.totalBaseImport + (infoBill?.totalBaseImport * infoBill?.equivalenceSurcharge / 100 || 0) 
+      - (infoBill?.totalBaseImport * infoBill?.retention / 100 || 0) 
+      - (infoBill?.totalExpensesCovered || 0)).toFixed(2) || 0
+    setInfoBill((prev) => ({
+      ...prev,
+      subtotal: Number(allSubtotal),
+    }));
+  }, [infoBill?.totalBaseImport, infoBill?.equivalenceSurcharge, infoBill?.retention, infoBill?.totalExpensesCovered]);
+
+  useEffect(() => {
+    const amountAlreadyPaid = (infoBill?.totalBaseImport * infoBill?.retention / 100 || 0) + (infoBill?.totalExpensesCovered || 0)
+    setInfoBill((prev) => ({
+      ...prev,
+      amountAlreadyPaid: Number(amountAlreadyPaid),
+    }));
+  }, [infoBill?.subtotal, infoBill?.discountGlobal, infoBill?.amountAlreadyPaid]);
 
 
   return (
@@ -1311,28 +1384,16 @@ const NewBIll = ({ setShowNewBill,
                       </div>
                       <p> X {t("results")}</p>
                     </div>
-                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-                      <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
-                        <ul>
-                          {infoBill?.localAssets?.map((item, index) =>
-                          (
-                            <NewBillSortableItem
-                              key={item.id}
-                              parameter={item}
-                              index={index}
-
-                            />
-                          ))}
-                        </ul>
-                      </SortableContext>
-                    </DndContext>
 
                   </div>
 
-                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
             <ul className={styles.displayList}>
-              {infoBill?.localAssets?.map((item, index) =>
+               {infoBill?.localAssets?.filter(p =>
+                  inputValue2 === "" ? true : 
+                 (p?.name?.toLowerCase()?.includes(inputValue2.toLowerCase()) || 
+                        p?.description?.toLowerCase()?.includes(inputValue2.toLowerCase()))).map((item, index) =>
                 (
                 <NewBillSortableItem
                   key={item.id}
@@ -1347,6 +1408,8 @@ const NewBIll = ({ setShowNewBill,
                   setShowTaxModal={setShowTaxModal}
                   showTaxModal={showTaxModal}
                   setSelectedAssetLine={setSelectedAssetLine}
+                  handleOpenAsset={handleOpenAsset}
+                  handleAddAssetWithTitle={handleAddAssetWithTitle}
               
                 />
               ))}
@@ -1354,6 +1417,330 @@ const NewBIll = ({ setShowNewBill,
           </SortableContext>
         </DndContext>
         
+                </div>
+
+                <div className={styles.sectionContact}>
+                  <h4 id="detailsFinancial">{t("detailsFinancial")}</h4>
+                  <div className={styles.infoLabelIdentification}>
+                    <div className={styles.detailsFinancialContainer}>
+                    <div className={styles.detailsContainer}>
+                      <div className={styles.textAndImport}>
+                      <p>{t("taxBase")}</p>
+                      <p>{t(infoBill?.totalBaseImport || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("tax")}</p>
+                      <p>{t((infoBill?.totalTaxes || 0)?.toFixed(2) || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("equivalenceSurcharge")} (0%)</p>
+                        <p>{t((infoBill?.totalBaseImport * infoBill?.equivalenceSurcharge / 100 || 0)?.toFixed(2) || "0,00 ")} €</p>
+                        </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("retention")} (0%)</p>
+                      <p>- {t((infoBill?.totalBaseImport * infoBill?.retention / 100 || 0)?.toFixed(2) || "0,00 ")} €</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("expensesCovered")}</p>
+                      <p>-{t((infoBill?.totalExpensesCovered || 0)?.toFixed(2) || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.textAndImportBlack}>
+                      <p>{t("subtotal")}</p>
+                      <p>{t((infoBill?.subtotal || 0)?.toFixed(2) || "0,00")} €</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("discount")}</p>
+                      <p> - { t(infoBill?.totalBaseImport * infoBill?.discountGlobal / 100 || "0,00 ")} €</p>
+                      </div>
+                      <div className={styles.textAndImport}>
+                      <p>{t("amountAlreadyPaid")}</p>
+                      <p> - {t((infoBill?.amountAlreadyPaid || 0)?.toFixed(2) || "0,00 €")}</p>
+                      </div>
+                      <div className={styles.totalToPay}>
+                      <p>{t("totalToPay")}</p>
+                      <p>{t((infoBill?.subtotal - (infoBill?.totalBaseImport * infoBill?.discountGlobal / 100 || 0) )?.toFixed(2) || "0,00")} €</p>
+                      </div>
+                      </div>
+                  <div className={styles.checkboxTextContainer}>
+                  <div className={styles.textAndInputContainer}>
+                  <p>{t("incomeType")}</p>
+
+                  <CustomDropdown
+                        options={incomeTypeOptions}
+                        selectedOption={infoBill?.incomeType || ""}
+                        setSelectedOption={(selected) => setInfoBill((prev) => ({
+                          ...prev,
+                          incomeType: selected,
+                        }))}
+                        height="31px"
+                        father="typeIncome"
+                        placeholder={t("unclassified")}
+                        customdropdownContainerStyles={{ width: "100%" }}
+                        customStylesOptions={{background: "white", height: "230px",
+                          overflowY: "scroll", scrollbarWidth: "none", // Firefox
+                          msOverflowStyle: "none", // IE and Edge
+                          WebkitScrollbar: "none" // Chrome, Safari, Opera}}
+                        }}
+                        generalStyleFilterSort={{
+                          width: "auto",
+                          color: "#757575",
+                        }}
+                        textStyles={{
+                          color: "#757575",
+                          fontSize: "14px",
+                          userSelect: "none",
+                        }}
+                        arrowColorCustom={"#757575"}
+                      />
+                     
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.discountGlobalChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          discountGlobalChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("discountGlobal")} (%)</p>
+                  </div>
+                  {infoBill?.discountGlobalChecked && (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"percentage"}
+                      placeholderInput={t(infoBill.discountGlobal)  || t("percentage")}
+                      isEditing={inputsEditing.discountGlobal}
+                      value={t(infoBill.discountGlobal)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          discountGlobal: e.target.value,
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          discountGlobal:!prev.discountGlobal,
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.textContainer}>
+                    <p>- {t(infoBill?.totalBaseImport * infoBill?.discountGlobal / 100 || "0,00 ")} €</p>
+                    </div>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.equivalenceSurchargeChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          equivalenceSurchargeChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("equivalenceSurcharge")} (%)</p>
+                  </div>
+                  {infoBill?.equivalenceSurchargeChecked && (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"percentage"}
+                      placeholderInput={t(infoBill.equivalenceSurcharge)  || t("percentage")}
+                      isEditing={inputsEditing.equivalenceSurcharge}
+                      value={t(infoBill.equivalenceSurcharge)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          equivalenceSurcharge: e.target.value,
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          equivalenceSurcharge:!prev.equivalenceSurcharge,
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.textContainer}>
+                    <p>{t(infoBill?.totalBaseImport * infoBill?.equivalenceSurcharge / 100 || "0,00 ")} €</p>
+                    </div>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.retentionChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          retentionChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("retention")}</p>
+                  </div>
+                  {infoBill?.retentionChecked && (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"percentage"}
+                      placeholderInput={t(infoBill.retention)  || t("percentage")}
+                      isEditing={inputsEditing.retention}
+                      value={t(infoBill.retention)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          retention: e.target.value,
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          retention:!prev.retention,
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.textContainer}>
+                    <p>- {t(infoBill?.totalBaseImport * infoBill?.retention / 100 || "0,00 ")} €</p>
+                    </div>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.expensesCoveredChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          expensesCoveredChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("expensesCovered")}</p>
+                  </div>
+                  {infoBill?.expensesCoveredChecked && (
+                    <div className={styles.expensesCoveredContainer}>
+                      { infoBill?.expensesCovered?.length > 0 && infoBill?.expensesCovered?.map((expense, index) => (
+                    <div className={styles.inputAndText}>
+                      <div className={styles.inputContainer}>
+                  <EditableInput
+                      nameInput={"currency"}
+                      doubleInput={true}
+                      placeholderInput={t(expense.expensesCovered)  || t("expensesCovered")}
+                      placeholderInput2={t(expense.import)  || t("import")}
+                      spanInput2={t("0,00")}
+                      isEditing={inputsEditing[expense.id]}
+                      value={t(expense.expensesCovered)}
+                      value2={t(expense.import)}
+                      showEditButton={true}
+                      customInput={{fontSize:"14px", color:"#71717a"}}
+                      customSpan={{fontSize:"14px", color:"#222222"}}
+                      customInputTextareaContainer={{width: "100%"}}
+                      customSpan2={{fontSize:"14px", color:"#222222", display: "flex", alignItems: "center", justifyContent: "end"}}
+                      customLabelEditableInput={{gap:"0"}}
+                      placeholderColor="#71717a"
+                      onChange={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          expensesCovered: infoBill.expensesCovered.map((item) =>
+                            item.id === expense.id ? { ...item, expensesCovered: e.target.value } : item
+                          ),
+                        });
+                      }}
+                      onChange2={(e) => {
+                        setInfoBill({
+                          ...infoBill,
+                          expensesCovered: infoBill.expensesCovered.map((item) =>
+                            item.id === expense.id ? { ...item, import: e.target.value } : item
+                          ),
+                        });
+                      }}
+                      onClick={() =>
+                        setInputsEditing((prev) => ({
+                          ...prev,
+                          [expense.id]:!prev[expense.id],
+                        }))
+                      }
+                      newFormat={true}
+                    ></EditableInput>
+                    </div>
+                    <div className={styles.deleteButtonContainer}>
+                    <DeleteButton
+                      customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F"}}
+                      action={() => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          expensesCovered: prev.expensesCovered.filter((_, i) => i !== index),
+                        }));
+                      }}
+                    />
+                    </div>
+                    </div>
+                     ))}
+                    <Button headerStyle={{ borderRadius: "100%", backgroundColor: "#343330",
+                     color: "white", padding: "2px",
+                      width: "20px", height: "20px", fontSize: "20px"}} 
+                      action={() => setInfoBill((prev)   => ({
+                        ...prev, expensesCovered: [...(prev.expensesCovered || []), { expensesCovered: "", import: "" , id: Date.now()}],
+                      }))}>
+                      +
+                    </Button>
+                    </div>
+                  )}
+
+                  </div>
+                  <div className={styles.textAndInputContainer}>
+                    <div className={styles.checkBoxAndText}>
+                      <input type="checkbox" checked={infoBill?.amountAlreadyPaidChecked}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          amountAlreadyPaidChecked: e.target.checked,
+                        }));
+                      }}
+                      />
+                  <p>{t("amountAlreadyPaid")} </p>
+                  </div>
+                  {infoBill?.amountAlreadyPaidChecked && (
+                    <div className={styles.amountAlreadyPaidContainer}>
+                      <span >- {t((infoBill?.amountAlreadyPaid || 0)?.toFixed(2) || "0,00")}</span>
+                      <span >€</span>
+                    </div>
+                  )}
+
+                  </div>
+                  </div>
+                    </div>
+                  </div>
                 </div>
 
               

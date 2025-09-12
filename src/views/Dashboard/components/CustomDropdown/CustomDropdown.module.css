@@ -481,3 +481,47 @@
   font-weight: 600;
   color: #757575;
 }
+
+.typeIncomeOption{
+  display: flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 4px;
+
+  .typeIncomeOptionIcon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 4px;
+
+    svg{
+      width: 18px;
+      height: 18px;
+    }
+
+  }
+
+  .typeIncomeOptionText{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  p{
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0d0d0d;
+  }
+  span{
+    font-size: 12px;
+    font-weight: 400;
+    color: #868686;
+  }
+
+}

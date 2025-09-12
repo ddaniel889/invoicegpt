@@ -18,9 +18,11 @@ import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import Button from "../Button/Button";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
-
+import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as AssetIconColor } from "../../assets/AssettSectionIcon.svg";
+import OptionsPopup from "../OptionsPopup/OptionsPopup";
+import { TbBackground } from "react-icons/tb";
 
 
 
@@ -66,6 +68,8 @@ const SortableItem = ({ parameter,
   setShowTaxModal,
   showTaxModal,
   setSelectedAssetLine,
+  handleOpenAsset,
+  handleAddAssetWithTitle
 }) => {
   const {
     attributes,
@@ -77,8 +81,6 @@ const SortableItem = ({ parameter,
 
   } = useSortable({ id: parameter.id || parameter._id });
 
-  console.log(parameter)
-
   const [t] = useTranslation("navbarAdmin");
   const [isEditing, setIsEditing] = useState(false);
   const [showContactPopup, setShowContactPopup] = useState(false);
@@ -88,6 +90,8 @@ const SortableItem = ({ parameter,
   const firstInputRef = useRef(null);
   const [showAsset, setShowAsset] = useState(false);
   const dotsButtonRef = useRef(null);
+  const popupButtonRef = useRef([]);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   useEffect(() => {
     if (isEditing && firstInputRef.current) {
       firstInputRef.current.focus();
@@ -133,7 +137,19 @@ const SortableItem = ({ parameter,
   };
 
   const handleContactPopupClick = (asset) => {
-    console.log(asset)
+    const {_id, _rev, createdAt, tableId, type, ...rest} = asset
+    const newAsset = {
+      ...rest,
+      asset: "edit",
+    }
+    setInfoBill({
+      ...infoBill,
+      localAssets: infoBill.localAssets.map((item) =>
+        item.id === parameter.id ? { ...item, ...newAsset } : item
+      ),
+    });
+  }
+  const handleEmptyEditAsset = () => {
     setInfoBill({
       ...infoBill,
       localAssets: infoBill.localAssets.map((item) =>
@@ -141,6 +157,7 @@ const SortableItem = ({ parameter,
       ),
     });
   }
+
 
   const handleImageData = (key, value) => {
     setInfoBill({
@@ -158,6 +175,46 @@ const SortableItem = ({ parameter,
       localAssets: infoBill.localAssets.map((item) =>
         item.id === parameter.id ? { ...item, asset: "save" } : item
       ),
+    });
+  }
+
+  const handleDeleteAsset = () => {
+    setInfoBill({
+      ...infoBill,
+      localAssets: infoBill.localAssets.filter((item) => item.id !== parameter.id),
+    });
+  }
+  const handleDeleteTitleAndAsset = () => {
+
+    setInfoBill({
+      ...infoBill,
+      localAssets: infoBill.localAssets.filter((item) => item.id !== parameter.id && item.fatherTitleId !== parameter.id),
+    });
+  }
+
+  const handleAssetEdit = () => {
+    setInfoBill({
+      ...infoBill,
+      localAssets: infoBill.localAssets.map((item) =>
+        item.id === parameter.id ? { ...item, asset: "edit" } : item
+      ),
+    });
+  }
+
+  const handleActions = (rowIndex) => {
+    setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
+  };
+
+  const handleDoubleAsset = () => {
+
+    const index = infoBill.localAssets.findIndex((item) => item.id === parameter.id);
+    const {id, ...rest} = parameter
+    const newAsset = {
+      ...rest, id: uuidv4()
+    }
+    setInfoBill({
+      ...infoBill,
+      localAssets: [...infoBill.localAssets.slice(0, index + 1), newAsset, ...infoBill.localAssets.slice(index + 1)],
     });
   }
 
@@ -180,6 +237,46 @@ const SortableItem = ({ parameter,
     });
   }
   }, [parameter.baseImport, parameter.discountQuantity, parameter.taxQuantity]);
+
+  // ---- Context menu positioning helpers ----
+  const MENU_ESTIMATED_HEIGHT = 100;
+  const VERTICAL_GAP = 2;
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+
+  const computeMenuPosition = (triggerEl) => {
+    if (!triggerEl) return null;
+    const rect = triggerEl.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    const canOpenBelow = rect.bottom + VERTICAL_GAP + MENU_ESTIMATED_HEIGHT <= viewportHeight;
+    const top = canOpenBelow
+      ? rect.bottom + VERTICAL_GAP
+      : Math.max(8, rect.top - VERTICAL_GAP - MENU_ESTIMATED_HEIGHT);
+
+    const left = rect.left -80;
+    return { top, left };
+  };
+
+  // Recompute menu position when opening and on scroll/resize while visible
+  useEffect(() => {
+    if (selectedRowIndex !== null) {
+      const triggerEl = popupButtonRef.current?.[parameter.id]?.[index];
+      const pos = computeMenuPosition(triggerEl);
+      if (pos) setMenuPosition(pos);
+
+      const handleReposition = () => {
+        const el = popupButtonRef.current?.[parameter.id]?.[index];
+        const p = computeMenuPosition(el);
+        if (p) setMenuPosition(p);
+      };
+      window.addEventListener('scroll', handleReposition, true);
+      window.addEventListener('resize', handleReposition);
+      return () => {
+        window.removeEventListener('scroll', handleReposition, true);
+        window.removeEventListener('resize', handleReposition);
+      };
+    }
+  }, [selectedRowIndex, index, parameter?.id]);
 
     return (
 
@@ -208,17 +305,18 @@ const SortableItem = ({ parameter,
                 <div className={styles.contentContainer}>
 
                    {parameter.type === "title" && <div className={styles.textContainer}>
+                    <div className={styles.titleContainer}>
                 <EditableInput
                           nameInput={"title"}
 
                           placeholderInput={t(parameter.title)  || t("title")}
-                          placeholderSpan={t(parameter.title)  || t("title")}
-                          isEditing={inputsEditing[parameter.id]?.title}
-                          value={t(parameter.title)}
+                          placeholderSpan={t(parameter?.title)  || t("title")}
+                          isEditing={inputsEditing[parameter?.id]?.title}
+                          value={t(parameter?.title)}
                           showEditButton={true}
                           inputVisible={true}
                           customSpan={{fontSize:"14px", color:"black", fontWeight:"700"}}
-                          customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600"}}
+                          customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600", background:"white"}}
                           onChange={(e) => {
                             setInfoBill({
                               ...infoBill,
@@ -247,7 +345,7 @@ const SortableItem = ({ parameter,
                           showEditButton={true}
                           inputVisible={true}
                           customSpan={{fontSize:"14px", color:"black", fontWeight:"700"}}
-                          customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600"}}
+                          customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600", background:"white"}}
                           onChange={(e) => {
                             setInfoBill({
                               ...infoBill,
@@ -264,6 +362,24 @@ const SortableItem = ({ parameter,
                           }
                           newFormat={true}
                         ></EditableInput>
+                        </div>
+                        </div>
+                        <div className={styles.btnsContainer}>
+                        <DeleteButton
+                        customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F"}}
+                          action={() => {
+                            handleDeleteTitleAndAsset()
+                          }}
+                        />
+                        <Button
+                        type="white"
+                        headerStyle={{borderRadius: "999px"}}
+                          action={() => {
+                            handleAddAssetWithTitle(parameter.id)
+                          }}
+                        >
+                          + {t("addAsset")}
+                        </Button>
                         </div>
                     </div>}
                     {parameter.type === "asset" && <div className={styles.assetContainer}>
@@ -287,6 +403,7 @@ const SortableItem = ({ parameter,
     setShowNewContact={setShowContactPopup}
     type="asset"
     father={"productsOrServicesRelated"}
+    customAssetAction={handleEmptyEditAsset}
     inputValue={searchTerm}
     customStyle={{
       bottom: "inherit",
@@ -464,35 +581,6 @@ const SortableItem = ({ parameter,
                       ></EditableInput> 
                       <span>+ {t("supplement")}</span>
                       </div>
-                      {/* <div className={styles.textAndInputContainer}>
-                      <p>{t("supplement")}</p>
-                      <EditableInput
-                      nameInput={"currency"}
-                      placeholderInput={parameter.supplement  || "0.0 €"}
-                      placeholderSpan={parameter.supplement  || "0.0"}
-                      isEditing={inputsEditing[parameter.id]?.assetSupplement}
-                      value={t(parameter.supplement)}
-                      showEditButton={true}
-                      customSpan={{fontSize:"12px", color:"black", fontWeight:"600"}}
-                      customInput={{fontSize:"12px", color:"black", fontWeight:"600", maxWidth:"60px"}}
-                      placeholderColor="black"
-                      onChange={(e) => {
-                        setInfoBill({
-                          ...infoBill,
-                          localAssets: infoBill.localAssets.map((item) =>
-                            item.id === parameter.id ? { ...item, supplement: e.target.value } : item
-                          ),
-                        });
-                      }}
-                      onClick={() =>
-                        setInputsEditing((prev) => ({
-                          ...prev,
-                          [parameter.id]: {assetSupplement:!prev[parameter.id]?.assetSupplement},
-                        }))
-                      }
-                      newFormat={true}
-                    ></EditableInput>
-                    </div> */}
                          <div className={styles.discount}>
                           <p>{t("discountPercentage")}</p>
                       <Button
@@ -536,9 +624,9 @@ const SortableItem = ({ parameter,
                           
 
                           <DeleteButton
+                          customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F"}}
                            action={() => {
-                            setSelectedAssetLine(parameter.id)
-                            setShowTaxModal(true)
+                            handleDeleteAsset()
                            }}
                           />
                 
@@ -546,34 +634,6 @@ const SortableItem = ({ parameter,
                         
 </div>
                         
-                        {/* 
-                        <div className={styles.column5}>
-                          <div className={styles.total}>
-                            <p>{t("total")}</p>
-                            <p> € {parameter.baseImport} </p>
-                          </div>
-                          <Button
-                           headerStyle={{}} 
-                            action={() => {
-                              setSelectedAssetLine(parameter.id)
-                              setShowTaxModal(true)
-                            }}
-                          >
-                            {t("save")}
-                          </Button>
-                          <Button type="white" headerStyle={{padding: "6px 6px"}} >
-                <div ref={dotsButtonRef}  >
-                <HorizontalDots />
-              </div>
-                </Button>
-
-                          <DeleteButton
-                           action={() => {
-                            setSelectedAssetLine(parameter.id)
-                            setShowTaxModal(true)
-                           }}
-                          />
-                        </div> */}
                       </div>
                     )}
 
@@ -629,7 +689,7 @@ const SortableItem = ({ parameter,
                         type="white"
                         headerStyle={{padding: "8px", borderRadius: "8px"}} 
                         action={() => {
-                          handleSaveAsset()
+                          handleOpenAsset(parameter)
                         }}
                       >
                         <div className={styles.iconContainer}>
@@ -643,20 +703,60 @@ const SortableItem = ({ parameter,
                         type="white"
                         headerStyle={{padding: "8px", borderRadius: "8px"}} 
                         action={() => {
-                          handleSaveAsset()
+                          handleAssetEdit()
                         }}
                       >
                         <Pencil />
                       </Button>
                       </div>
-                      <div className={styles.buttonsContainer}>
-                      <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} >
+                      <div className={styles.buttonsContainer} ref={(el) => {
+                if (!popupButtonRef.current[parameter.id]) {
+                  popupButtonRef.current[parameter.id] = {};
+                }
+                return (popupButtonRef.current[parameter.id][index] = el);
+              }} >
+                      <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={() => handleActions(index)}>
                 <div ref={dotsButtonRef}  >
                 <HorizontalDots />
               </div>
                 </Button>
                 </div>
                     </div>
+                    {selectedRowIndex === index &&  (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              style={{ position: "fixed", top: menuPosition.top, left: menuPosition.left }}
+              close={setSelectedRowIndex}
+              options={[
+                {
+                  label: t("openAsset"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleOpenAsset(parameter)
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: `${t("double")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDoubleAsset();
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDeleteAsset()
+                    setSelectedRowIndex(null);
+                  },
+                },
+             
+              ]}
+            />
+          </div>
+        )}
                     </div>
                     }
                   
