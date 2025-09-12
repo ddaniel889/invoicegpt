@@ -17,7 +17,6 @@ import { ReactComponent as IconFilter } from "./asset/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./asset/icon-grid.svg";
 import { ReactComponent as IconLine } from "./asset/icon-line.svg";
 import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
-import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
 import { ReactComponent as IconMaker } from "./asset/icon-maker.svg";
 import { ReactComponent as IconMap } from "./asset/icon-map.svg";
 import { ReactComponent as IconMessage } from "./asset/icon-message.svg";

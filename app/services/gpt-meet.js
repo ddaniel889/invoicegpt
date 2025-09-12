@@ -7,7 +7,7 @@ const {
 } = require("./automate/utils");
 
 
-const { sendTextData, sendRealTime, getUserById, updateAccount, updateAuth } = require('./processChat.js');
+const { sendTextData, sendRealTime, updateAccount, updateAuth } = require('./processChat.js');
 
 const {
   createApiScraping,
@@ -15,7 +15,9 @@ const {
   createTableFromApi,
   addDoc,
   openDoc,
-  cancelDoc
+  cancelDoc,
+  addToken,
+  cancelToken
 } = require("./meet/fn");
 
 const {
@@ -26,8 +28,8 @@ const {
   meetApp,
   meetExitAgent,
   meetAudio,
-  meetWorkflow,
   meetAutomate,
+  meetWorkflow,
   meetDoc,
   meetGraph,
   meetGym,
@@ -101,7 +103,17 @@ const meetGPT = async ({
           })
 
 
-          const userData = await getUserById(id)
+          // const userData = await getUserById(id)
+
+          const db = await connectDB("db_accounts");
+          const result = await db.find({
+            selector: {
+              _id: { $regex: `${id}$` }
+            },
+            limit: 1,
+          });
+          const userData = result.docs[0];
+
 
           const updated = await updateAccount({
             data: {
@@ -136,9 +148,27 @@ const meetGPT = async ({
       }
 
 
+      console.log('🎤 prompt', prompt)
 
       if (typeof prompt === 'string' && prompt?.startsWith('fn-')) {
-        await fnPrompt(prompt)
+        await fnPrompt({
+          res,
+          prompt,
+          userId: id,
+          agentId: agentId,
+          chatId: chatId,
+          selectedWorkspace: selectedWorkspace,
+          threadId: threadId,
+          docId: docId,
+          token: token,
+          timestamp: timestamp,
+        })
+
+        resolve({
+          success: true,
+          text: 'fn'
+        })
+
       }
 
 
@@ -178,7 +208,7 @@ const meetGPT = async ({
         `
       }
 
-      let systemPrompt = `
+      let systemPromptChat = `
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
@@ -257,11 +287,38 @@ const meetGPT = async ({
       Devuelveme el JSON completo, no me devuelvas nada más.
       `
 
+      let systemPromptAutomate = `
+      Eres un agente que tiene que devolverme un JSON con el siguiente formato:
+
+      {
+        "type": "action" | "other" || "automate-auth" | "automate-connect" | "automate-delete" | "automate-modify"
+      
+        "data": {
+          "key": "value"
+          "lyrics": "Extraer el texto de la cancion si es type audio",
+        }
+      }
+
+      TYPE según la consulta del cliente:
+      - action: Si el usuario te pide una acción
+      - other: Si no está buscando nada en especifico o no se puede determinar el tipo
+      - automate-auth-connect: Si el usuario te pide conectar el token, api, oauth2, cualquier cosa que sea de autenticación
+      - automate-auth-help: Si el usuario te pide ayuda para conectar el token, api, oauth2, cualquier cosa que sea de autenticación
+      - automate-connect: Si el usuario te pide conectar o crear una automatización o workflow
+      - automate-help: Si el usuario te pide ayuda para conectar o crear una automatización o workflow
+      - automate-delete: Si el usuario te pide eliminar una automatización o workflow
+      - automate-modify: Si el usuario te pide modificar una automatización o workflow
+      
+      ${promptRAG}
+      Devuelveme el JSON completo, no me devuelvas nada más.
+      `
+      
+
 
       let json_response = null
 
 
-      if(isHelper) {
+      if (isHelper) {
         await meetHelper({
           res,
           type: prompt,
@@ -277,25 +334,14 @@ const meetGPT = async ({
         return false
       }
 
+      if (!replyId && typeof prompt !== 'object') {
+        let systemPrompt = systemPromptChat
 
-      console.log('🎤 type', type, selectedAutomate)
-      if(type == 'automate' && selectedAutomate) {
-        console.log('🎤 gpt-meet', prompt)
+        if (selectedAutomate) {
+          systemPrompt = systemPromptAutomate
+        }
 
-        await meetWorkflow({
-          res,
-          text: prompt,
-          type: 'workflow',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            token: token,
-            selectedAutomate: selectedAutomate
-          }
-        })
-        return false
-      } else if (!replyId && typeof prompt !== 'object') {
+
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
             model: "gpt-4o-mini",
@@ -326,6 +372,28 @@ const meetGPT = async ({
       }
 
 
+      console.log('🎤 json_response', json_response)
+      // console.log('🎤 type', type, selectedAutomate)
+      // if(type == 'automate' && selectedAutomate) {
+      // if (json_response?.type === 'automate' && selectedAutomate) {
+      if (selectedAutomate && json_response?.type.startsWith('automate-')) {
+        await meetAutomate({
+          res,
+          text: prompt,
+          type: json_response.type,
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+            selectedWorkspace: selectedWorkspace,
+            selectedAutomate: selectedAutomate,
+            token: token,
+          }
+        })
+        return false
+      }
+
+
 
       if (json_response?.type === 'exit-agent') {
         await meetExitAgent({
@@ -345,7 +413,7 @@ const meetGPT = async ({
           text: 'Agente salido correctamente'
         })
         return false
-      } 
+      }
 
       if (json_response?.type === 'coming-soon') {
         await meetComingSoon({
@@ -553,9 +621,9 @@ const meetGPT = async ({
         })
 
       } else if (
-        imageId || 
-        json_response?.type === 'image' || 
-        json_response?.type === 'edit-image' || 
+        imageId ||
+        json_response?.type === 'image' ||
+        json_response?.type === 'edit-image' ||
         json_response?.type === 'improve-image' ||
         json_response?.type === 'image-variation' || 
         json_response?.type === 'image-save' || 
@@ -605,11 +673,11 @@ const meetGPT = async ({
             selectedWorkspace: selectedWorkspace
           }
         })
-      } else if (json_response?.type === 'automate') {
-        await meetAutomate({
+      } else if (json_response?.type === 'worklow') {
+        await meetWorkflow({
           res,
           text: prompt,
-          type: 'automate',
+          type: 'worfklow',
           conf: {
             userId: id,
             agentId: agentId,
@@ -671,7 +739,8 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId,
-            selectedWorkspace: selectedWorkspace
+            selectedWorkspace: selectedWorkspace,
+            selectedAutomate: selectedAutomate
           }
         })
       } else if (json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
@@ -759,42 +828,57 @@ const meetGPT = async ({
 
 
 const fnPrompt = async ({
+  res,
   prompt,
   userId,
   agentId,
   chatId,
+  selectedWorkspace,
   threadId,
-  docId
+  docId,
+  token,
+  timestamp
 }) => {
   try {
+
+    console.log('userId---', userId)
+    // const id = userId._id.split('_')[1]
     const fn = prompt.split('-')[1]
 
     switch (fn) {
       case 'createApiScraping':
-        createApiScraping({ res, userId: id, agentId, chatId, timestamp, })
+        createApiScraping({ res, userId, agentId, chatId, selectedWorkspace, timestamp, })
         break
       case 'cancelApiScraping':
-        cancelApiScraping({ res, userId: id, chatId, timestamp })
+        cancelApiScraping({ res, userId, chatId, selectedWorkspace, timestamp })
         break
       case 'createTableFromApi':
-        createTableFromApi({ res, userId: id, agentId, chatId, timestamp, })
+        createTableFromApi({ res, userId, agentId, chatId, selectedWorkspace, timestamp, })
         break
+
       case 'addDoc':
-        addDoc({ res, userId: id, token, prompt, agentId, chatId, timestamp, })
+        addDoc({ res, userId, token, prompt, agentId, chatId, selectedWorkspace, timestamp, })
         break
       case 'openDoc':
-        openDoc({ res, userId: id, chatId, timestamp, })
+        openDoc({ res, userId, chatId, selectedWorkspace, timestamp, })
         break
       case 'cancelDoc':
-        cancelDoc({ res, userId: id, chatId, timestamp, })
+        cancelDoc({ res, userId, chatId, selectedWorkspace, timestamp, })
+        break
+
+      case 'addToken':
+        addToken({ res, userId, token, prompt, agentId, chatId, selectedWorkspace, timestamp, })
+        break
+      case 'cancelToken':
+        cancelToken({ res, userId, chatId, selectedWorkspace, timestamp, })
         break
 
     }
 
-    resolve({
-      success: true,
-      text: 'fn-' + fn
-    })
+    // resolve({
+    //   success: true,
+    //   text: 'fn-' + fn
+    // })
 
     return false
   } catch (error) {
@@ -811,7 +895,7 @@ const languageToLan = async ({ text, language = 'spanish', token }) => {
       throw new Error('Missing OpenAI token')
     }
 
-    const languages = ['spanish','english','portuguese','italian','french','german','chinese','japanese']
+    const languages = ['spanish', 'english', 'portuguese', 'italian', 'french', 'german', 'chinese', 'japanese']
 
     const translations = await Promise.all(languages.map(async (lang) => {
       if (lang === language) {
@@ -819,7 +903,7 @@ const languageToLan = async ({ text, language = 'spanish', token }) => {
       }
       try {
         const translated = await assistantLanguage({ text, language: lang, token })
-      // console.log('translated', lang, translated);
+        // console.log('translated', lang, translated);
         return [lang, JSON.parse(translated)]
       } catch (e) {
         console.error(`Error translating to ${lang}:`, e)
@@ -833,7 +917,7 @@ const languageToLan = async ({ text, language = 'spanish', token }) => {
     console.error('Error in translateTo8Languages:', error)
     return {
       spanish: language === 'spanish' ? text : '',
-      english: language === 'english' ? text : '', 
+      english: language === 'english' ? text : '',
       portuguese: language === 'portuguese' ? text : '',
       italian: language === 'italian' ? text : '',
       french: language === 'french' ? text : '',

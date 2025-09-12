@@ -2086,11 +2086,6 @@ const NewProduct = ({
                 fontSize:"12px",
                 color:"#676767",
               }}
-              // generalStyleFilterSort={{
-              //   background: "transparent",
-              //   minWidth: "10px",
-              //   color: "var(--black)",
-              // }}
               arrowSizeCustom={12}
               arrowColorCustom={"#676767"}
               stateStripe={false}

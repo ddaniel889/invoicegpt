@@ -2,17 +2,20 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
+
+import { v4 as uuidv4 } from 'uuid';
+
 import styles from "./cardAutomate.module.css";
+
 import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
+
 import OptionsPopup from "../../../OptionsPopup/OptionsPopup";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { usePermissions } from "../../../../../../utils/usePermissions";
-
 import {
   setRoleAutomateSlice,
-  // setSelectedAutomationDataSlice, 
-  // setTypeContentAutomateSlice, 
   setShowModal,
   setSelectedAutomateToDeleteSlice,
   setIsEditingAutomation
@@ -288,7 +291,7 @@ const CardAutomate = ({
         window.history.pushState(
           {},
           "",
-          `${window.location.pathname}`
+          `${window.location.pathname}?automation=${uuidv4()}`
         );
 
       }
@@ -452,18 +455,13 @@ const CardAutomate = ({
             )}
             <div
               className={styles.image}
-              // style={contentTelematel ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
-              // style={true ? { width: "45px", height: "40px" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
               onLoad={() => setIconSkeleton(true)}
             >
 
-              {/* {image} */}
               <img
-                // className={styles.image}
                 src={image}
                 alt="logo"
                 onLoad={() => setIconSkeleton(true)}
-                // style={contentTelematel ? { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" } : { width: "34px", height: "34px", border: "1px solid var(--f0-border)", borderRadius: "100%" }}
               />
             </div>
           </div>
@@ -511,13 +509,8 @@ const CardAutomate = ({
             ) : (
               <p
                 style={{
-                  // marginBottom: !fromPanel && "4px",
-                  // marginTop: nameTitle && "4px",
                   ...customStyles,
                   fontWeight: searchTerm ? "300" : "400",
-                  // margin: "4px 0px",
-                  // fontSize: description ? "12px" : "13px",
-                  // color: "#717171"
                 }}
                 className={styles.automate_name}
               >

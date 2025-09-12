@@ -76,7 +76,7 @@
 
 .leftContainer {
   background: var(--f5-background);
-  padding: 0px 10px;
+  padding: 0px 4px;
   overflow-y: auto;
   height:100%;
 }

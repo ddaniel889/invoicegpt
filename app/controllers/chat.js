@@ -355,6 +355,7 @@ const restartLastMessageController = async (req, res) => {
     const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
+    console.log('chatId', chatId)
     const result = await db.find({
       selector: {
         _id: chatId,
@@ -502,6 +503,7 @@ const sendMessageController = async (req, res) => {
 
   const {
     type,
+    typeChat,
     timestamp,
     isAutomate,
     isRAG,
@@ -521,7 +523,7 @@ const sendMessageController = async (req, res) => {
     // typeChat
   } = JSON.parse(req.body);
 
-  console.log('🎤 selectedAutomate', selectedAutomate)
+  // console.log('🎤 selectedAutomate', selectedAutomate)
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   console.log('🎤 uu selectedWorkspace', selectedWorkspace)
@@ -547,6 +549,7 @@ const sendMessageController = async (req, res) => {
     agent = agent.docs[0];
   }
 
+  console.log('🎤 type', type)
   // if(type !== 'fn' && type !== 'automate'){
   if(type !== 'fn'){
     await sendTextData({
@@ -557,8 +560,8 @@ const sendMessageController = async (req, res) => {
         userId: id,
         agentId: agent?._id || agentId,
         selectedWorkspace: selectedWorkspace,
-        // typeChat,
         chatId: chatId,
+        ...(typeChat && { typeChat: typeChat }),
         ...(selectedAutomate && { selectedAutomate: selectedAutomate }),
         ...(threadId && { threadId: threadId }),
         ...(isRAG && { isRAG: isRAG }),

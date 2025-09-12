@@ -32,7 +32,6 @@ import {
   getAllAccounts,
   getBackup,
   getImageAccunt,
-  // updateAccount,
   updateAcount,
   uploadBackup,
   processBackupImport,

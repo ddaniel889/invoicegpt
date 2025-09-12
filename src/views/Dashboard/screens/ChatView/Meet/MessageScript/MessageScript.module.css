@@ -107,10 +107,14 @@
     flex-shrink: 0;
     background: var(--f5-background) !important;
 
-    svg {
+    img {
+        width: 36px;
+        height: 36px;
+    }
+    /* svg {
         width: 30px;
         height: 30px;
-    }
+    } */
 }
 
 .messageContent {

@@ -813,9 +813,7 @@ const getImageState = async (userId, agentId, chatId, selectedWorkspace) => {
 	}
 };
 
-/**
- * Establece la última imagen generada para un usuario, agente y chat específicos
- */
+
 const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	try {
 		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;

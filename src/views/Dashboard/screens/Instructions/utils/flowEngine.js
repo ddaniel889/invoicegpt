@@ -300,14 +300,14 @@ export class FlowEngine {
         const maxWhileIterations = config.maxIterations || 1000;
         const timeout = config.timeout || 30000;
         const startTime = Date.now();
-        let iterations = 0;
+        let _iterations = 0;
         
-        while (iterations < maxWhileIterations && (Date.now() - startTime) < timeout) {
-          this.context['loopIndex'] = iterations;
-          iterations++;
+        while ( _iterations < maxWhileIterations && (Date.now() - startTime) < timeout) {
+          this.context['loopIndex'] = _iterations;
+          _iterations++;
           await this.sleep(100);
         }
-        return { success: true, data: `Ejecutado bucle while ${iterations} veces` };
+        return { success: true, data: `Ejecutado bucle while ${_iterations} veces` };
       
       default:
         return { success: true, data: null };

@@ -557,6 +557,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   }, [showAutomation])
   useEffect(() => {
+    typeContentAutomateSlice == "" && closeModalAutomate()
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
   }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
@@ -798,7 +799,6 @@ useEffect(() => {
 
     console.log('setConfigurationData', configuration, typeContentAutomate)
     dispatch(setConfigurationData({
-      // ...prev,
       ...configuration,
       type: typeContentAutomate,
     }))

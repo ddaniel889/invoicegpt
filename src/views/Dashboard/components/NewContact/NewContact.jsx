@@ -916,9 +916,7 @@ const NewContact = ({
 
   useCloseOnEsc(handleCloseNewContact);
   const handleDelete = async () => {
-    // await dispatch(deleteContacts({ contactsSelected: contact._id })).unwrap();
     setShowDeleteContact(true)
-    // handleCloseNewContact();
   };
 
   const handleDeleteContact = async () => {
@@ -1199,153 +1197,6 @@ const NewContact = ({
                 {type !== "popup" &&
                   <div className={styles.contactinfo} style={customStyleContactinfo}>
 
-
-
-                    {/* <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
-
-                      <div id="typeContact" className={`${styles.typeContact}`}>
-                        {category ? (
-                          category?.contacts?.map((cat, index) => (
-                            <div key={cat}>
-                              <button
-                                className={`${styles.categoryButton} ${contactData.type == cat && styles.selected}`}
-                                onClick={() => {
-                                  setContactData((prev) => ({
-                                    ...prev,
-                                    type: cat,
-                                  }));
-                                  if (cat === "other") {
-                                    setShowInput(true);
-                                  } else {
-                                    setShowInput(false);
-                                  }
-                                }}
-                                type="button"
-                              >
-                                {t(cat)}
-                                {cat !== "other" && cat !== "contact" && cat !== "company" &&
-                                  cat !== "worker" && cat !== "client" && cat !== "supplier" &&
-                                  <div className={styles.deleteButtonContainer} >
-                                    <DeleteButton action={(e) => {
-                                      e.stopPropagation();
-                                      setDeleteCategory(cat)
-                                    }} />
-                                  </div>}
-
-                              </button>
-
-                              {index === 0 && showInput && (
-                                <input
-                                  value={inputValue}
-                                  ref={inputRef}
-                                  type="text"
-                                  onChange={(event) =>
-                                    setInputValue(event.target.value)
-                                  }
-                                  placeholder="Nueva categoria"
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                      handleCategory();
-                                    }
-                                  }}
-                                  onBlur={(e) => {
-                                    handleCategory();
-                                  }}
-                                  style={{
-                                    marginLeft: "8px",
-                                    background: "white",
-                                    width: "fit-content",
-                                  }}
-                                />
-                              )}
-                            </div>
-                          ))
-                        ) : (
-                          <>
-                            <button
-                              className={
-                                contactData.type == "other" && styles.selected
-                              }
-                              type="button"
-                            >
-                              {t("other")}
-                            </button>
-                            <button
-                              className={
-                                contactData.type == "contact" && styles.selected
-                              }
-                              onClick={() =>
-                                setContactData((prev) => ({
-                                  ...prev,
-                                  type: "contact",
-                                }))
-                              }
-                              type="button"
-                            >
-                              {t("contact")}
-                            </button>
-
-                            <button
-                              className={
-                                contactData.type == "company" && styles.selected
-                              }
-                              onClick={() =>
-                                setContactData((prev) => ({
-                                  ...prev,
-                                  type: "company",
-                                }))
-                              }
-                              type="button"
-                            >
-                              {t("company")}
-                            </button>
-                            <button
-                              className={
-                                contactData.type == "worker" && styles.selected
-                              }
-                              onClick={() =>
-                                setContactData((prev) => ({
-                                  ...prev,
-                                  type: "worker",
-                                }))
-                              }
-                              type="button"
-                            >
-                              {t("worker")}
-                            </button>
-                            <button
-                              className={
-                                contactData.type == "client" && styles.selected
-                              }
-                              onClick={() =>
-                                setContactData((prev) => ({
-                                  ...prev,
-                                  type: "client",
-                                }))
-                              }
-                              type="button"
-                            >
-                              {t("client")}
-                            </button>
-                            <button
-                              className={
-                                contactData.type == "supplier" && styles.selected
-                              }
-                              onClick={() =>
-                                setContactData((prev) => ({
-                                  ...prev,
-                                  type: "supplier",
-                                }))
-                              }
-                              type="button"
-                            >
-                              {t("supplier")}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div> */}
-
                   </div>
                 }
 
@@ -1588,19 +1439,7 @@ const NewContact = ({
                                 headerStyle: { borderRadius: "999px" },
                               }}
                             />
-
-
-                            {/* <Button
-                              className={styles.button}
-                              action={() =>
-                                setInputsEditing((prev) => ({
-                                  ...prev,
-                                  phone: !prev.phone,
-                                }))
-                              }
-                            >
-                              {inputsEditing.phone ? t("save") : t("edit")}
-                            </Button> */}
+                           
                           </div>
                         </div>
                         <div
@@ -1792,11 +1631,6 @@ const NewContact = ({
                 fontSize:"12px",
                 color:"#676767",
               }}
-              // generalStyleFilterSort={{
-              //   background: "transparent",
-              //   minWidth: "10px",
-              //   color: "var(--black)",
-              // }}
               arrowSizeCustom={12}
               arrowColorCustom={"#676767"}
               stateStripe={false}
@@ -1924,9 +1758,6 @@ const NewContact = ({
                                       >
                                         <input
                                           type="checkbox"
-                                          // onChange={(e) =>
-                                          //   console.log("Checkbox clicked")
-                                          // }
                                         />
                                         <p style={{ margin: "0px" }}>
 
@@ -2324,17 +2155,7 @@ const NewContact = ({
 
                 }
 
-             {/* <div ref={parametersRef}>
-                  <ParametersLabel
-                    parameters={contactData.parameters}
-                    setContactDataInputs={setContactData}
-                    editingIndices={editingIndices}
-                    setEditingIndices={setEditingIndices}
-                    showCreateParameter={showCreateParameter}
-                    setShowCreateParameter={setShowCreateParameter}
-                    customStyleColumnDirection={customStyleColumnDirection}
-                  />
-                </div> */}   
+   
               </form>
             </div>
           </div>

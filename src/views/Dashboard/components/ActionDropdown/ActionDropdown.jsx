@@ -37,7 +37,6 @@ const ActionDropdown = ({type, options, placeholder, data, handleOptionChange, o
     }
   }, [searchTerm, options]);
 
-  // Limpiar variable seleccionada cuando showVariableModal cambia a false
   useEffect(() => {
       setSelectedVariable(null);
       setSearchTerm('');
@@ -96,7 +95,6 @@ const ActionDropdown = ({type, options, placeholder, data, handleOptionChange, o
     setSelectedVariable(variableData);
     setShowVariableModalInternal(false);
     
-    // Crear el texto a mostrar en el ActionDropdown
     let displayText = '';
     if (variableData.tableName && variableData.variableName) {
       displayText = `${variableData.tableName}.${variableData.variableName}`;

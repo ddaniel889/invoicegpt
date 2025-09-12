@@ -10,13 +10,11 @@ import {
   useSensors,
   DragOverlay,
 } from "@dnd-kit/core";
-// import {
-  //   arrayMove,
-  //   SortableContext,
-  // } from "@dnd-kit/sortable";
-  import {
-    verticalListSortingStrategy,
-    useSortable,
+
+
+import {
+  verticalListSortingStrategy,
+  useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
@@ -64,25 +62,21 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
   const allButtonOptions = [
     { key: 'variable', label: t('variable'), icon: <IconVariable />, description: t('Add a variable to the formula') },
     { key: 'operator', label: t('operator'), icon: <IconOperator />, description: t('Add an operator to the formula') },
-    // { key: 'value', label: t('value'), icon: <IconValue />, description: t('Add a specific value') },
-    // { key: 'action', label: t('action'), icon: <IconAction />, description: t('Add an action or function') },
-    // { key: 'automate', label: t('automate'), icon: <IconAutomate />, description: t('Add automation logic') },
     { key: 'constant', label: t('constants'), icon: <IconConstants />, description: t('Add a constant') }
   ];
 
-  // Filtrar la opción de operator si ya existe rightOperatorData
-  const buttonOptions = hasRightOperator 
+  const buttonOptions = hasRightOperator
     ? allButtonOptions.filter(option => option.key !== 'operator')
     : allButtonOptions;
 
   const handleButtonOptionClick = useCallback((optionKey) => {
     setSelectedOptionType(optionKey);
-    
+
     closeButtonOptions();
-    
+
     window.isUpdatingOperator = false;
     openOptionContent(relationshipId);
-    
+
     setSelectedOptionType(optionKey);
     return optionKey;
   }, [closeButtonOptions, openOptionContent, relationshipId]);
@@ -97,14 +91,14 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
 
   return {
     showButtonsOptions: isButtonOptionsOpen,
-    selectedOption: selectedOptionType, 
+    selectedOption: selectedOptionType,
     buttonOptions,
     handleButtonOptionClick,
     closeButtonsOptions: closeButtonOptions,
     openButtonsOptions: () => openButtonOptions(relationshipId),
     closeOptionContent: () => {
       closeOptionContent();
-      clearSelectedOptionType(); 
+      clearSelectedOptionType();
     },
     isOptionContentOpen,
     clearSelectedOptionType,
@@ -169,26 +163,26 @@ const OptionsProvider = ({ children }) => {
 };
 
 
-const ButtonOptions = React.memo(({ 
-  showButtonsOptions, 
-  buttonOptions, 
-  onButtonClick, 
-  onClose 
+const ButtonOptions = React.memo(({
+  showButtonsOptions,
+  buttonOptions,
+  onButtonClick,
+  onClose
 }) => {
   if (!showButtonsOptions) return null;
 
   return (
-    <div 
+    <div
       className={styles.buttonsOptions}
       role="dialog"
       aria-label="Opciones de fórmula"
       aria-modal="true"
     >
       {buttonOptions.map(({ key, label, icon, description }) => (
-        <Button 
+        <Button
           key={key}
           action={() => onButtonClick(key)}
-          headerStyle={{ 
+          headerStyle={{
             borderRadius: "999px",
             transition: "all 0.2s ease-in-out",
             minWidth: "120px",
@@ -212,11 +206,11 @@ const ButtonOptions = React.memo(({
 ButtonOptions.displayName = 'ButtonOptions';
 
 
-const SortableRelationship = React.memo(({ 
+const SortableRelationship = React.memo(({
   id,
-  level, 
-  data, 
-  onDataChange, 
+  level,
+  data,
+  onDataChange,
   isFirstLevel = false,
   onMoveRelationship,
   maxLevels = 2,
@@ -245,9 +239,9 @@ const SortableRelationship = React.memo(({
   } = useButtonOptions(id, !!localData?.rightOperatorData);
 
 
-  
+
   const headerRef = useRef(null);
-  
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (showButtonsOptions && headerRef.current && !headerRef.current.contains(event.target)) {
@@ -263,16 +257,15 @@ const SortableRelationship = React.memo(({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [showButtonsOptions, closeButtonsOptions]);
-  
+
   const handleOptionConfirm = useCallback((optionType, selectedValue) => {
     const isUpdatingOperator = window.isUpdatingOperator || false;
     const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
     console.log('isUpdatingOperator', isUpdatingOperator)
     console.log('isUpdatingRightOperator', isUpdatingRightOperator)
-    
+
     if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable' || optionType === 'constant') && selectedValue) {
       if (isUpdatingRightOperator) {
-        // Actualizar el operador a la derecha
         const updatedData = {
           ...localData,
           rightOperatorData: {
@@ -280,11 +273,10 @@ const SortableRelationship = React.memo(({
             type: optionType
           }
         };
-        
+
         setLocalData(updatedData);
         onDataChange(updatedData);
       } else if (isUpdatingOperator) {
-        // Si es una variable y el operatorData actual no es de tipo variable, solo actualizar tableName e icono
         if (optionType === 'variable' && localData.operatorData && localData.operatorData.type !== 'variable') {
           const updatedData = {
             ...localData,
@@ -295,18 +287,15 @@ const SortableRelationship = React.memo(({
               tableColor: selectedValue.table?.color || selectedValue.color
             }
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         } else {
-          // Actualizar el operador existente sin crear nuevo children
-          // Preservar datos de tabla si existen
           const updatedData = {
             ...localData,
             operatorData: {
               ...selectedValue,
               type: optionType,
-              // Preservar datos de tabla si existen en el operatorData actual
               ...(localData.operatorData?.tableName && {
                 tableName: localData.operatorData.tableName,
                 tableIcon: localData.operatorData.tableIcon,
@@ -314,13 +303,12 @@ const SortableRelationship = React.memo(({
               })
             }
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         }
 
       } else {
-        // Solo crear rightOperatorData para operadores y acciones
         if (optionType === 'operator' || optionType === 'action') {
           const updatedData = {
             ...localData,
@@ -329,11 +317,10 @@ const SortableRelationship = React.memo(({
               type: optionType
             }
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         } else {
-          // Para otros tipos (variable, value, constant, etc.), crear children
           const newChild = {
             id: `relationship-${Date.now()}-${Math.random()}`,
             level: level + 1,
@@ -344,21 +331,20 @@ const SortableRelationship = React.memo(({
             },
             children: []
           };
-          
+
           const updatedData = {
             ...localData,
             children: [...(localData.children || []), newChild]
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         }
       }
     }
-    
+
     closeOptionContent();
     clearSelectedOptionType();
-    // Limpiar las banderas después de usar
     window.isUpdatingOperator = false;
     window.isUpdatingRightOperator = false;
   }, [closeOptionContent, clearSelectedOptionType, level, localData, onDataChange]);
@@ -369,7 +355,7 @@ const SortableRelationship = React.memo(({
 
   const handleCloseOptionContent = useCallback(() => {
     closeOptionContent();
-    clearSelectedOptionType(); 
+    clearSelectedOptionType();
   }, [closeOptionContent, clearSelectedOptionType]);
 
   const {
@@ -387,35 +373,35 @@ const SortableRelationship = React.memo(({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  
+
   useEffect(() => {
     setLocalData(data);
   }, [data]);
 
   const handleAddChild = useCallback(() => {
     if (level >= maxLevels) {
-      return; 
+      return;
     }
-    
+
     const newChild = {
       id: `relationship-${Date.now()}-${Math.random()}`,
       level: level + 1,
       selectedOption: "",
       children: []
     };
-    
+
     const updatedData = {
       ...localData,
       children: [...(localData.children || []), newChild]
     };
-    
+
     setLocalData(updatedData);
     onDataChange(updatedData);
   }, [level, localData, onDataChange, maxLevels]);
 
   const handleRemove = useCallback(() => {
     if (!isFirstLevel) {
-      onDataChange(null); 
+      onDataChange(null);
     }
   }, [isFirstLevel, onDataChange]);
 
@@ -424,7 +410,7 @@ const SortableRelationship = React.memo(({
       ...localData,
       selectedOption: option
     };
-    
+
     setLocalData(updatedData);
     onDataChange(updatedData);
   }, [localData, onDataChange]);
@@ -436,7 +422,7 @@ const SortableRelationship = React.memo(({
         ...localData,
         children: newChildren
       };
-      
+
       setLocalData(updatedData);
       onDataChange(updatedData);
     } else {
@@ -446,7 +432,7 @@ const SortableRelationship = React.memo(({
         ...localData,
         children: newChildren
       };
-      
+
       setLocalData(updatedData);
       onDataChange(updatedData);
     }
@@ -462,17 +448,17 @@ const SortableRelationship = React.memo(({
   const isLastInLevel = isLastSibling;
   const hasMultipleSiblings = totalSiblingsInLevel > 1;
   const hasChildren = localData.children && localData.children.length > 0;
-  
-  const firstOpenCloseOperationActive = isFirstInLevel ;
-  
+
+  const firstOpenCloseOperationActive = isFirstInLevel;
+
   const secondOpenCloseOperationActive = (totalSiblingsInLevel === 1 || isLastInLevel) && !hasChildren;
-  
+
 
   const thirdOpenCloseOperationVisible = hasMultipleSiblings && lastSiblingHasChildren || hasChildren;
 
   return (
-    <div 
-      ref={setNodeRef} 
+    <div
+      ref={setNodeRef}
       className={`${styles.relationship} ${styles[`relationshipLevel${level}`]}`}
       data-dragging={isDragging}
       data-over={isOver}
@@ -484,7 +470,7 @@ const SortableRelationship = React.memo(({
         {!showButtonsOptions && (
           <>
             {!isFirstLevel && (
-              <div 
+              <div
                 className={styles.grabHandle}
                 {...attributes}
                 {...listeners}
@@ -493,65 +479,11 @@ const SortableRelationship = React.memo(({
                 <IconGrab />
               </div>
             )}
-                <div className={`${styles.openCloseOperation} ${styles.firstOpenCloseOperation} ${!firstOpenCloseOperationActive ? styles.disabled : ''}`}>
-                 ( 
-                </div>
-            {/* {!isFirstLevel  && (
-              <div className={styles.operationDropdownContainer}>
-                {localData?.operatorData ? (
-                  <div 
-                    className={styles.relationshipDropdownContainer}
-                    onClick={() => {
-                      setSelectedOptionType(localData.operatorData.type || 'operator');
-                      window.isUpdatingOperator = true;
-                      openOptionContent(data.id);
-                    }}
-                    // style={{ 
-                    //   display: 'flex', 
-                    //   alignItems: 'center', 
-                    //   gap: '8px',
-                    //   cursor: 'pointer',
-                    //   padding: '8px 12px',
-                    //   border: '1px solid #ddd',
-                    //   borderRadius: '4px',
-                    //   backgroundColor: '#f9f9f9',
-                    //   minWidth: 'fit-content',
-                     
-                    // }}
-                  >
-                   <div style={{color: localData.operatorData.color}}>
-                   {localData.operatorData.icon}
-                   </div>
-                    <span>{ localData.operatorData.variableName || localData.operatorData.name}</span>
-                  </div>
-                ) : (
-                  <div 
-                    className={styles.operatorPlaceholder}
-                    onClick={() => {
-                      setSelectedOptionType(localData.operatorData.type || 'operator');
-                      window.isUpdatingOperator = true;
-                      openOptionContent(data.id);
-                    }}
-                    style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      padding: '8px 12px',
-                      border: '1px solid #ddd',
-                      borderRadius: '4px',
-                      backgroundColor: '#f9f9f9',
-                      minWidth: '40px',
-                      fontSize: '18px',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    +
-                  </div>
-                )}
-              </div>
-            )} */}
-            <div 
+            <div className={`${styles.openCloseOperation} ${styles.firstOpenCloseOperation} ${!firstOpenCloseOperationActive ? styles.disabled : ''}`}>
+              (
+            </div>
+
+            <div
               className={styles.relationshipDropdownContainer}
               onClick={() => {
                 setSelectedOptionType('variable');
@@ -560,16 +492,14 @@ const SortableRelationship = React.memo(({
               }}
               style={{ cursor: 'pointer' }}
             >
-              <div className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.icon ? styles.defaultIcon : styles.customIcon}`} style={{color: localData?.operatorData?.tableColor || localData?.operatorData?.color}}>
+              <div className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.icon ? styles.defaultIcon : styles.customIcon}`} style={{ color: localData?.operatorData?.tableColor || localData?.operatorData?.color }}>
                 {localData?.operatorData?.tableIcon || <IconClock />}
               </div>
               {localData?.operatorData?.tableName || localData?.operatorData?.name || 'table/Variable'} {localData?.operatorData?.variableName && `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
             </div>
-
-            {/* Operador a la derecha del secondOpenCloseOperation */}
             {localData?.rightOperatorData && (
               <div className={styles.rightOperatorContainer}>
-                <div 
+                <div
                   className={styles.relationshipDropdownContainer}
                   onClick={() => {
                     setSelectedOptionType(localData?.rightOperatorData?.type || 'operator');
@@ -578,7 +508,7 @@ const SortableRelationship = React.memo(({
                   }}
                   style={{ cursor: 'pointer' }}
                 >
-                  <div style={{color: localData.rightOperatorData.color}}>
+                  <div style={{ color: localData.rightOperatorData.color }}>
                     {localData.rightOperatorData.icon}
                   </div>
                   <span>{localData.rightOperatorData.variableName || localData.rightOperatorData.name}</span>
@@ -587,69 +517,69 @@ const SortableRelationship = React.memo(({
             )}
 
             <div className={`${styles.openCloseOperation} ${styles.secondOpenCloseOperation} ${!secondOpenCloseOperationActive ? styles.disabled : ''}`}>
-             )
+              )
             </div>
-          
-          {!isFirstLevel && (
-            <DeleteButton
-            action={() => handleRemove()}
-            type={"black"}
-            CustonIcon={WhiteXCloseIcon}
-            customIconStyles={{
-              height: "20px",
-              minWidth: "20px",
-              maxWidth:"20px",
-              background: "#6E6E80",
+
+            {!isFirstLevel && (
+              <DeleteButton
+                action={() => handleRemove()}
+                type={"black"}
+                CustonIcon={WhiteXCloseIcon}
+                customIconStyles={{
+                  height: "20px",
+                  minWidth: "20px",
+                  maxWidth: "20px",
+                  background: "#6E6E80",
+                }}
+              />
+            )}
+          </>
+        )}
+
+        {level < maxLevels && (
+          <div
+            className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
+            onClick={showButtonsOptions ? closeButtonsOptions : openButtonsOptions}
+            title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : showButtonsOptions ? 'Cerrar opciones' : `Agregar relación de nivel ${level + 1}`}
+            style={{
+              opacity: level >= maxLevels ? 0.5 : 1,
+              cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
             }}
-            />
-          )}
-        </>
-      )}
-      
-      {level < maxLevels && (
-      <div 
-        className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
-        onClick={showButtonsOptions ? closeButtonsOptions : openButtonsOptions}
-        title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : showButtonsOptions ? 'Cerrar opciones' : `Agregar relación de nivel ${level + 1}`}
-        style={{ 
-          opacity: level >= maxLevels ? 0.5 : 1,
-          cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
-        }}
-      >
-        <IconPlus />
+          >
+            <IconPlus />
+          </div>
+        )}
+
+        {showButtonsOptions && (
+          <ButtonOptions
+            showButtonsOptions={showButtonsOptions}
+            buttonOptions={buttonOptions}
+            onButtonClick={handleButtonOptionClick}
+            onClose={closeButtonsOptions}
+          />
+        )}
+
+        {isOptionContentOpen && (
+          <OptionContent
+            selectedOption={selectedOption}
+            onClose={handleCloseOptionContent}
+            onConfirm={handleOptionConfirm}
+            customContent={customContent}
+            onOperatorSelect={handleOptionConfirm}
+            position={{
+              top: '100%',
+              left: '0'
+            }}
+          />
+        )}
       </div>
-      )}
-      
-      {showButtonsOptions && (
-        <ButtonOptions
-          showButtonsOptions={showButtonsOptions}
-          buttonOptions={buttonOptions}
-          onButtonClick={handleButtonOptionClick}
-          onClose={closeButtonsOptions}
-        />
-      )}
-      
-      {isOptionContentOpen && (
-        <OptionContent
-          selectedOption={selectedOption} 
-          onClose={handleCloseOptionContent}
-          onConfirm={handleOptionConfirm}
-          customContent={customContent}
-          onOperatorSelect={handleOptionConfirm} 
-          position={{
-            top: '100%', 
-            left: '0'
-          }}
-        />
-      )}
-    </div>
-      
+
       {localData.children && localData.children.length > 0 && (
         <div className={styles.relationshipChildren}>
           {localData.children.map((child, index) => {
             const isLastChild = index === localData.children.length - 1;
             const lastChildHasChildren = isLastChild && child.children && child.children.length > 0;
-            
+
             return (
               <SortableRelationship
                 key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
@@ -670,29 +600,23 @@ const SortableRelationship = React.memo(({
           })}
         </div>
       )}
-{/*       
-      {isOver && (
-        <div className={styles.dropZone}>
-          <span>📥 Soltar aquí</span>
+
+
+      {thirdOpenCloseOperationVisible && (
+        <div className={`${styles.openCloseOperation} ${styles.thirdOpenCloseOperation}`}>
+          )
         </div>
-      )} */}
-      
-      
-        {thirdOpenCloseOperationVisible && (
-          <div className={`${styles.openCloseOperation} ${styles.thirdOpenCloseOperation}`}>
-            ) 
-          </div>
-        )}
+      )}
     </div>
   );
 });
 
 SortableRelationship.displayName = 'SortableRelationship';
 
-const Relationship = React.memo(({ 
-  level, 
-  data, 
-  onDataChange, 
+const Relationship = React.memo(({
+  level,
+  data,
+  onDataChange,
   isFirstLevel = false,
   onMoveRelationship,
   maxLevels = 2,
@@ -705,7 +629,7 @@ const Relationship = React.memo(({
 }) => {
   const [localData, setLocalData] = useState(data);
   const { t } = useTranslation();
-    const {
+  const {
     showButtonsOptions,
     buttonOptions,
     handleButtonOptionClick,
@@ -718,9 +642,9 @@ const Relationship = React.memo(({
     setSelectedOptionType,
     openOptionContent
   } = useButtonOptions(data.id, !!localData?.rightOperatorData);
-  console.log('localData',localData);
+  console.log('localData', localData);
 
-  
+
   const headerRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -737,7 +661,7 @@ const Relationship = React.memo(({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [showButtonsOptions, closeButtonsOptions]);
-  
+
   useEffect(() => {
     setLocalData(data);
   }, [data]);
@@ -748,10 +672,9 @@ const Relationship = React.memo(({
     const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
     console.log('isUpdatingOperator', isUpdatingOperator)
     console.log('isUpdatingRightOperator', isUpdatingRightOperator)
-    
+
     if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable' || optionType === 'constant') && selectedValue) {
       if (isUpdatingRightOperator) {
-        // Actualizar el operador a la derecha
         const updatedData = {
           ...localData,
           rightOperatorData: {
@@ -759,33 +682,29 @@ const Relationship = React.memo(({
             type: optionType
           }
         };
-        
+
         setLocalData(updatedData);
         onDataChange(updatedData);
       } else if (isUpdatingOperator) {
-        // Si es una variable y el operatorData actual no es de tipo variable, solo actualizar tableName e icono
         if (optionType === 'variable' && localData.operatorData && localData.operatorData.type !== 'variable') {
           const updatedData = {
             ...localData,
             operatorData: {
               ...localData.operatorData,
               tableName: selectedValue.table?.name || selectedValue.table?.title || '',
-              tableIcon:selectedValue.tableIcon,
+              tableIcon: selectedValue.tableIcon,
               tableColor: selectedValue.table?.color || selectedValue.color
             }
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         } else {
-          // Actualizar el operador existente sin crear nuevo children
-          // Preservar datos de tabla si existen
           const updatedData = {
             ...localData,
             operatorData: {
               ...selectedValue,
               type: optionType,
-              // Preservar datos de tabla si existen en el operatorData actual
               ...(localData.operatorData?.tableName && {
                 tableName: localData.operatorData.tableName,
                 tableIcon: localData.operatorData.tableIcon,
@@ -793,13 +712,12 @@ const Relationship = React.memo(({
               })
             }
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         }
 
       } else {
-        // Solo crear rightOperatorData para operadores y acciones
         if (optionType === 'operator' || optionType === 'action') {
           const updatedData = {
             ...localData,
@@ -808,11 +726,10 @@ const Relationship = React.memo(({
               type: optionType
             }
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         } else {
-          // Para otros tipos (variable, value, constant, etc.), crear children
           const newChild = {
             id: `relationship-${Date.now()}-${Math.random()}`,
             level: level + 1,
@@ -823,21 +740,20 @@ const Relationship = React.memo(({
             },
             children: []
           };
-          
+
           const updatedData = {
             ...localData,
             children: [...(localData.children || []), newChild]
           };
-          
+
           setLocalData(updatedData);
           onDataChange(updatedData);
         }
       }
     }
-    
+
     closeOptionContent();
     clearSelectedOptionType();
-    // Limpiar las banderas después de usar
     window.isUpdatingOperator = false;
     window.isUpdatingRightOperator = false;
   }, [closeOptionContent, clearSelectedOptionType, level, localData, onDataChange]);
@@ -848,33 +764,33 @@ const Relationship = React.memo(({
 
   const handleCloseOptionContent = useCallback(() => {
     closeOptionContent();
-    clearSelectedOptionType(); 
+    clearSelectedOptionType();
   }, [closeOptionContent, clearSelectedOptionType]);
 
   const handleAddChild = useCallback(() => {
     if (level >= maxLevels) {
-      return; 
+      return;
     }
-    
+
     const newChild = {
       id: `relationship-${Date.now()}-${Math.random()}`,
       level: level + 1,
       selectedOption: "",
       children: []
     };
-    
+
     const updatedData = {
       ...localData,
       children: [...(localData.children || []), newChild]
     };
-    
+
     setLocalData(updatedData);
     onDataChange(updatedData);
   }, [level, localData, onDataChange, maxLevels]);
 
   const handleRemove = useCallback(() => {
     if (!isFirstLevel) {
-      onDataChange(null); 
+      onDataChange(null);
     }
   }, [isFirstLevel, onDataChange]);
 
@@ -883,7 +799,7 @@ const Relationship = React.memo(({
       ...localData,
       selectedOption: option
     };
-    
+
     setLocalData(updatedData);
     onDataChange(updatedData);
   }, [localData, onDataChange]);
@@ -895,7 +811,7 @@ const Relationship = React.memo(({
         ...localData,
         children: newChildren
       };
-      
+
       setLocalData(updatedData);
       onDataChange(updatedData);
     } else {
@@ -905,7 +821,7 @@ const Relationship = React.memo(({
         ...localData,
         children: newChildren
       };
-      
+
       setLocalData(updatedData);
       onDataChange(updatedData);
     }
@@ -915,12 +831,12 @@ const Relationship = React.memo(({
   const isLastInLevel = isLastSibling;
   const hasMultipleSiblings = totalSiblingsInLevel > 1;
   const hasChildren = localData.children && localData.children.length > 0;
-  
+
   const firstOpenCloseOperationActive = isFirstInLevel && !hasChildren;
-  
+
   const secondOpenCloseOperationActive = (totalSiblingsInLevel === 1 || isLastInLevel) && !hasChildren;
-  
-  const thirdOpenCloseOperationVisible = hasMultipleSiblings ;
+
+  const thirdOpenCloseOperationVisible = hasMultipleSiblings;
 
   return (
     <div className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}>
@@ -928,11 +844,11 @@ const Relationship = React.memo(({
       <div className={styles.relationshipHeader} ref={headerRef}>
         {!showButtonsOptions && (
           <>
-              {isFirstLevel && hasChildren && (
-                <div className={`${styles.openCloseOperation} ${styles.firstOpenCloseOperation} ${!isFirstInLevel ? styles.disabled : ''}`}>
-                 (
-                </div>
-              )}
+            {isFirstLevel && hasChildren && (
+              <div className={`${styles.openCloseOperation} ${styles.firstOpenCloseOperation} ${!isFirstInLevel ? styles.disabled : ''}`}>
+                (
+              </div>
+            )}
             {!isFirstLevel && (
               <div className={styles.grabHandle}>
                 <IconGrab />
@@ -940,64 +856,13 @@ const Relationship = React.memo(({
             )}
             {!isFirstLevel && (
               <div className={`${styles.openCloseOperation} ${styles.secondOpenCloseOperation} ${!secondOpenCloseOperationActive ? styles.disabled : ''}`}>
-               (
+                (
               </div>
             )}
-            
-            {/* {!isFirstLevel && (
-              <div className={styles.operationDropdownContainer}>
-                {localData?.operatorData ? (
-                  <div 
-                    className={styles.relationshipDropdownContainer}
-                    onClick={() => {
-                      setSelectedOptionType(localData.operatorData.type || 'operator');
-                      window.isUpdatingOperator = true;
-                      openOptionContent(data.id);
-                    }}
-                    // style={{ 
-                    //   display: 'flex', 
-                    //   alignItems: 'center', 
-                    //   gap: '8px',
-                    //   cursor: 'pointer',
-                    //   padding: '8px 12px',
-                    //   border: '1px solid #ddd',
-                    //   borderRadius: '4px',
-                    //   backgroundColor: '#f9f9f9',
-                    //   minWidth: 'fit-content'
-                    // }}
-                  >
-                    {localData.operatorData.icon}
-                    <span>{localData.operatorData.variableName || localData.operatorData.name}</span>
-                  </div>
-                ) : (
-                  <div 
-                    className={styles.operatorPlaceholder}
-                    onClick={() => {
-                      setSelectedOptionType(localData.operatorData.type || 'operator');
-                      window.isUpdatingOperator = true;
-                      openOptionContent(data.id);
-                    }}
-                    style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      padding: '8px 12px',
-                      border: '1px solid #ddd',
-                      borderRadius: '4px',
-                      backgroundColor: '#f9f9f9',
-                      minWidth: '40px',
-                      fontSize: '18px',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    +
-                  </div>
-                )}
-              </div>
-            )} */}
-            
-            <div 
+
+
+
+            <div
               className={styles.relationshipDropdownContainer}
               onClick={() => {
                 setSelectedOptionType('variable');
@@ -1006,16 +871,15 @@ const Relationship = React.memo(({
               }}
               style={{ cursor: 'pointer' }}
             >
-              <div className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.icon ? styles.defaultIcon : styles.customIcon}`} style={{color: localData?.operatorData?.color}}>
-               {localData?.operatorData?.icon || <IconClock />}
+              <div className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.icon ? styles.defaultIcon : styles.customIcon}`} style={{ color: localData?.operatorData?.color }}>
+                {localData?.operatorData?.icon || <IconClock />}
               </div>
               {localData?.operatorData?.tableName || localData?.operatorData?.name || 'table/Variable'} {localData?.operatorData?.variableName && `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
             </div>
 
-            {/* Operador a la derecha del secondOpenCloseOperation */}
             {localData?.rightOperatorData && (
               <div className={styles.rightOperatorContainer}>
-                <div 
+                <div
                   className={styles.relationshipDropdownContainer}
                   onClick={() => {
                     setSelectedOptionType(localData.rightOperatorData.type || 'operator');
@@ -1024,42 +888,42 @@ const Relationship = React.memo(({
                   }}
                   style={{ cursor: 'pointer' }}
                 >
-                  <div style={{color: localData?.rightOperatorData?.color}}>
+                  <div style={{ color: localData?.rightOperatorData?.color }}>
                     {localData.rightOperatorData.icon}
                   </div>
                   <span>{localData?.rightOperatorData?.variableName || localData?.rightOperatorData?.name}</span>
                 </div>
               </div>
             )}
-          
+
             {!isFirstLevel && (
               <DeleteButton
-              action={() => handleRemove()}
-              type={"black"}
-              CustonIcon={WhiteXCloseIcon}
-              customIconStyles={{
-                height: "20px",
-                minWidth: "20px",
-                maxWidth:"20px",
-                background: "#6E6E80",
-              }}
+                action={() => handleRemove()}
+                type={"black"}
+                CustonIcon={WhiteXCloseIcon}
+                customIconStyles={{
+                  height: "20px",
+                  minWidth: "20px",
+                  maxWidth: "20px",
+                  background: "#6E6E80",
+                }}
               />
             )}
           </>
         )}
-        
-        <div 
+
+        <div
           className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
           onClick={showButtonsOptions ? closeButtonsOptions : openButtonsOptions}
           title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : showButtonsOptions ? 'Cerrar opciones' : `Agregar relación de nivel ${level + 1}`}
-          style={{ 
+          style={{
             opacity: level >= maxLevels ? 0.5 : 1,
             cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
           }}
         >
           <IconPlus />
         </div>
-        
+
         {showButtonsOptions && (
           <ButtonOptions
             showButtonsOptions={showButtonsOptions}
@@ -1068,14 +932,14 @@ const Relationship = React.memo(({
             onClose={closeButtonsOptions}
           />
         )}
-        
+
         {isOptionContentOpen && (
           <OptionContent
-            selectedOption={selectedOption} 
+            selectedOption={selectedOption}
             onClose={handleCloseOptionContent}
             onConfirm={handleOptionConfirm}
             customContent={customContent}
-            onOperatorSelect={handleOptionConfirm} 
+            onOperatorSelect={handleOptionConfirm}
             position={{
               top: '100%',
               left: '0'
@@ -1083,13 +947,13 @@ const Relationship = React.memo(({
           />
         )}
       </div>
-      
+
       {localData.children && localData.children.length > 0 && (
         <div className={styles.relationshipChildren}>
           {localData.children.map((child, index) => {
             const isLastChild = index === localData.children.length - 1;
             const lastChildHasChildren = isLastChild && child.children && child.children.length > 0;
-            
+
             return (
               <SortableRelationship
                 key={child.id || `${level}-${index}-${child.selectedOption || 'empty'}`}
@@ -1110,7 +974,7 @@ const Relationship = React.memo(({
           })}
         </div>
       )}
-      
+
       {isFirstLevel && hasChildren && (
         <div className={`${styles.openCloseOperation} ${styles.thirdOpenCloseOperation}`}>
           )
@@ -1122,19 +986,19 @@ const Relationship = React.memo(({
 
 Relationship.displayName = 'Relationship';
 
-const RelationshipsFormulas = ({ 
-  parameterData, 
-  handleChange, 
+const RelationshipsFormulas = ({
+  parameterData,
+  handleChange,
   maxLevels = 2,
-  customContent = {} 
+  customContent = {}
 }) => {
   const { t } = useTranslation();
-  
+
   const [relationships, setRelationships] = useState(() => {
     if (parameterData?.relationships) {
       return parameterData.relationships;
     }
-    
+
     return {
       id: 'main-relationship',
       level: 1,
@@ -1146,7 +1010,7 @@ const RelationshipsFormulas = ({
   const [mainSelectedOption, setMainSelectedOption] = useState(null);
 
   const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
-    
+
     if ((optionType === 'operator' || optionType === 'action' || optionType === 'variable' || optionType === 'constant') && selectedValue) {
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
@@ -1158,13 +1022,13 @@ const RelationshipsFormulas = ({
         },
         children: []
       };
-      
+
       setRelationships(prev => ({
         ...prev,
         children: [...(prev.children || []), newChild]
       }));
     }
-    
+
     setMainSelectedOption(null);
   }, []);
 
@@ -1179,7 +1043,7 @@ const RelationshipsFormulas = ({
 
   const moveRelationship = useCallback((draggedId, targetId) => {
     if (draggedId === targetId) return;
-    
+
     const findRelationship = (data, id) => {
       if (data.id === id) return data;
       if (data.children) {
@@ -1230,11 +1094,11 @@ const RelationshipsFormulas = ({
     if (!draggedRelationship) return;
 
     const newRelationships = JSON.parse(JSON.stringify(relationships));
-    
+
     removeRelationship(newRelationships, draggedId);
-    
+
     addRelationshipToTarget(newRelationships, targetId, draggedRelationship);
-    
+
     const updateLevels = (data, level) => {
       data.level = level;
       if (data.children) {
@@ -1242,15 +1106,15 @@ const RelationshipsFormulas = ({
       }
     };
     updateLevels(newRelationships, 1);
-    
+
     setRelationships(newRelationships);
   }, [relationships]);
 
   const addFirstLevelRelationship = useCallback(() => {
     if (maxLevels < 1) {
-      return; 
+      return;
     }
-    
+
     const newRelationship = {
       id: `relationship-${Date.now()}-${Math.random()}`,
       level: 1,
@@ -1268,9 +1132,9 @@ const RelationshipsFormulas = ({
     if (newData === null) {
       return;
     }
-    
+
     setRelationships(newData);
-    
+
     if (newData.selectedOption !== relationships.selectedOption) {
       handleChange({
         name: "oneToOneSelectedOption",
@@ -1290,16 +1154,14 @@ const RelationshipsFormulas = ({
     }
   }, [parameterData?.relationships, parameterData?.oneToOneSelectedOption, relationships.selectedOption]);
 
-  // Función para generar el string de la fórmula
   const generateFormulaString = (data) => {
     if (!data) return '';
-    
+
     let formula = '';
-    
-    // Función auxiliar para obtener el string de un operador
+
     const getOperatorString = (operatorData) => {
       if (!operatorData) return '';
-      
+
       if (operatorData.type === 'variable') {
         if (operatorData.variableName) {
           return `${operatorData.tableName}:${operatorData.variableName}`;
@@ -1318,30 +1180,27 @@ const RelationshipsFormulas = ({
         return operatorData.name || operatorData.displayName || 'operador';
       }
     };
-    
-    // Si tiene operatorData, agregar la información principal
+
     if (data.operatorData) {
       formula += getOperatorString(data.operatorData);
     }
-    
-    // Si tiene rightOperatorData, agregar el operador y su información
+
     if (data.rightOperatorData) {
       const operator = getOperatorString(data.rightOperatorData);
       formula += operator;
     }
-    
-    // Si tiene children, procesarlos recursivamente
+
     if (data.children && data.children.length > 0) {
       formula += '(';
       data.children.forEach((child, index) => {
         if (index > 0) {
-          formula += '+'; // Operador por defecto entre children
+          formula += '+'; 
         }
         formula += generateFormulaString(child);
       });
       formula += ')';
     }
-    
+
     return formula;
   };
 
@@ -1353,12 +1212,10 @@ const RelationshipsFormulas = ({
         newValue: relationships,
       });
     }
-    
-    // Generar y guardar el string de la fórmula
+
     const formulaString = generateFormulaString(relationships);
     console.log('Fórmula generada:', formulaString);
-    
-    // Aquí puedes guardar la fórmula en el estado o pasarla al componente padre
+
     handleChange({
       name: "formulaString",
       newValue: formulaString,
@@ -1378,7 +1235,7 @@ const RelationshipsFormulas = ({
     >
       <OptionsProvider>
         <div className={styles.relationshipsFormulasContainer}>
-          
+
           <Relationship
             level={1}
             data={relationships}
@@ -1393,22 +1250,22 @@ const RelationshipsFormulas = ({
             totalSiblingsInLevel={1}
             lastSiblingHasChildren={relationships.children && relationships.children.length > 0}
           />
-          
+
           {mainSelectedOption && (
             <OptionContent
               selectedOption={mainSelectedOption}
               onClose={handleCloseMainOption}
               onConfirm={handleMainOptionConfirm}
               customContent={customContent}
-              onOperatorSelect={handleMainOptionConfirm} 
+              onOperatorSelect={handleMainOptionConfirm}
               position={{
-                top: '50px', 
+                top: '50px',
                 left: '20px'
               }}
             />
           )}
-          
-        
+
+
         </div>
       </OptionsProvider>
     </DndContext>

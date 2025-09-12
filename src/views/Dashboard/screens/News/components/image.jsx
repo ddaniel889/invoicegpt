@@ -7,7 +7,11 @@ import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconYoutube } from '../assets/icon-youtube.svg'
 
-const Image = () => {
+const Image = ({data, onHide, hiddenNewsIds}) => {
+
+  if (hiddenNewsIds.has(data._id)) {
+    return null; 
+  }
   return (
     <div className={styles.imageContainer}>
       <div className={styles.image}>
@@ -27,7 +31,7 @@ const Image = () => {
           <IconAlert />
         </button>
         <button>
-          <IconView />
+          <IconView onClick={onHide}/>
         </button>
       </div>
       <div className={styles.footer}>
