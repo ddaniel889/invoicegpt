@@ -67,13 +67,7 @@ const SMTPModalAddConnection = ({ addConnection }) => {
     <div className={styles.gridContainer}>
 
       <div className={styles.serverConfigContainer}>
-        {/* <LabelInputComponent
-          value={imapServer}
-          setValue={setImapServer}
-          label={t('imapServer')}
-          placeholder="imap.domain.com"
-          inputType="text"
-        /> */}
+        
         <div>
           <label htmlFor="email" className={styles.labelInput}>
             {t("imapServer")}
@@ -96,16 +90,6 @@ const SMTPModalAddConnection = ({ addConnection }) => {
             />
           </div>
         </div>
-
-
-        {/* <LabelInputComponent
-          value={smtpServer}
-          setValue={setSmtpServer}
-          label={t('smtpServer')}
-          placeholder="smtp.domain.com"
-          inputType="text"
-        /> */}
-
         <div>
           <label htmlFor="email" className={styles.labelInput}>
             {t("smtpServer")}
@@ -129,14 +113,6 @@ const SMTPModalAddConnection = ({ addConnection }) => {
           </div>
         </div>
 
-        {/* <LabelInputComponent
-          value={imapPort}
-          setValue={setImapPort}
-          label={t('imapServer')}
-          placeholder="993"
-          inputType="number"
-          maxLength="3"
-        /> */}
 
         <div>
           <label htmlFor="email" className={styles.labelInput}>
@@ -160,16 +136,6 @@ const SMTPModalAddConnection = ({ addConnection }) => {
             />
           </div>
         </div>
-
-        {/* <LabelInputComponent
-          value={smtpPort}
-          setValue={setSmtpPort}
-          label={t('smtpServer')}
-          placeholder="587"
-          inputType="number"
-          maxLength="3"
-        /> */}
-
 
         <div>
           <label htmlFor="email" className={styles.labelInput}>
@@ -224,78 +190,6 @@ const SMTPModalAddConnection = ({ addConnection }) => {
     </div>
   )
 
-  // return (
-  //   <AddConnectionModal
-  //     type="Outlook"
-  //     icon={<EmailIcon />}
-  //     iconHeader={Outlook}
-  //   >
-  //     <div className={styles.gridContainer}>
-  //       <div className={styles.serverConfigContainer}>
-  //         <LabelInputComponent
-  //           value={imapServer}
-  //           setValue={setImapServer}
-  //           label={t('imapServer')}
-  //           placeholder="imap.domain.com"
-  //           inputType="text"
-  //         />
-
-  //         <LabelInputComponent
-  //           value={smtpServer}
-  //           setValue={setSmtpServer}
-  //           label={t('smtpServer')}
-  //           placeholder="smtp.domain.com"
-  //           inputType="text"
-  //         />
-
-  //         <LabelInputComponent
-  //           value={imapPort}
-  //           setValue={setImapPort}
-  //           label={t('imapServer')}
-  //           placeholder="993"
-  //           inputType="number"
-  //           maxLength="3"
-  //         />
-
-  //         <LabelInputComponent
-  //           value={smtpPort}
-  //           setValue={setSmtpPort}
-  //           label={t('smtpServer')}
-  //           placeholder="587"
-  //           inputType="number"
-  //           maxLength="3"
-  //         />
-
-  //         <div className={styles.dropdownContainer}>
-  //           <label>{t('imapEncryptionMethod')}</label>
-  //           <CustomDropdown
-  //             borderRadius="8px"
-  //             height="31px"
-  //             selectedOption={selectedImapEncryption}
-  //             setSelectedOption={setSelectedImapEncryption}
-  //             label={t('imapEncryptionMethod')}
-  //             options={[t('tlsSslOrNone'), t('other')]}
-  //           />
-  //         </div>
-
-  //         <div className={styles.dropdownContainer}>
-  //           <label>{t('smtpEncryptionMethod')}</label>
-  //           <CustomDropdown
-  //             borderRadius="8px"
-  //             height="31px"
-  //             selectedOption={selectedSmtpEncryption}
-  //             setSelectedOption={setSelectedSmtpEncryption}
-  //             label={t('smtpEncryptionMethod')}
-  //             options={[t('tlsSslOrNone'), t('other')]}
-  //           />
-  //         </div>
-  //       </div>
-  //       <Button action={handleAddConnection}>
-  //         <span>{t('addConnection')}</span>
-  //       </Button>
-  //     </div>
-  //   </AddConnectionModal>
-  // );
 };
 
 export default SMTPModalAddConnection;

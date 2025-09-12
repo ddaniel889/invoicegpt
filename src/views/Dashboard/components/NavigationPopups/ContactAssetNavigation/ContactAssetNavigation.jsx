@@ -141,7 +141,6 @@ const ContactAssetNavigation = ({
   const [showUrlTooltip, setShowUrlTooltip] = useState(false)
   const [showEmailTooltip, setShowEmailTooltip] = useState(false)
   const dispatch = useDispatch()
-  // Función para obtener las posiciones de los botones
   const getButtonPositions = () => {
     const container = document.querySelector(`.${styles.btnContactInfoContainer}`);
     if (!container) return null;
@@ -153,7 +152,6 @@ const ContactAssetNavigation = ({
     buttons.forEach((button, index) => {
       const rect = button.getBoundingClientRect();
       
-      // Posición relativa al contenedor
       const relativePosition = {
         index,
         left: rect.left - containerRect.left,
@@ -179,26 +177,13 @@ const ContactAssetNavigation = ({
       buttons: positions
     };
 
-    // Actualizar el estado automáticamente
     setButtonPositions(positionsData);
-    // console.log('🔄 Posiciones actualizadas automáticamente:', positionsData);
     return positionsData;
   };
 
-  // Función de ejemplo para probar las posiciones
   const logButtonPositions = () => {
     if (buttonPositions) {
-      // console.log('Posiciones de los botones (desde estado):', buttonPositions);
-      // console.log('Información del contenedor:', buttonPositions.container);
-      // buttonPositions.buttons.forEach((button, index) => {
-      //   console.log(`Botón ${index}:`, {
-      //     posición: `(${button.left}, ${button.top})`,
-      //     centro: `(${button.centerX}, ${button.centerY})`,
-      //     tamaño: `${button.width}x${button.height}`
-      //   });
-      // });
     } else {
-      // Forzar actualización
       getButtonPositions();
     }
   };
@@ -221,25 +206,19 @@ const ContactAssetNavigation = ({
     }
   }, [])
 
-  // useEffect para actualizar las posiciones automáticamente
   useEffect(() => {
     const updatePositions = () => {
-      // Pequeño delay para asegurar que el DOM esté renderizado
       setTimeout(() => {
         getButtonPositions();
       }, 100);
     };
 
-    // Actualizar posiciones al montar el componente
     updatePositions();
 
-    // Actualizar posiciones cuando cambien los datos o el tipo
     updatePositions();
 
-    // Escuchar cambios de tamaño de ventana
     window.addEventListener('resize', updatePositions);
     
-    // Cleanup
     return () => {
       window.removeEventListener('resize', updatePositions);
     };
@@ -893,9 +872,6 @@ const ContactAssetNavigation = ({
     }))
     await dispatch(getTableDataFiltered({ tableId: contactTableId || assetTableId }))
 
-
-
-    // saveParameter(newCategory, contactTableId || assetTableId);
   }
 
   let parametersGlobals = []
@@ -1418,9 +1394,6 @@ const ContactAssetNavigation = ({
       {
         !newContact && typeContainer !== "popup" && (assetTableId || contactTableId) && (
           <>
-            {/* <div className={styles.deleteContact} onClick={handleDelete}>
-              <RedTrash className={styles.icon} /> {t("delete")} {text}
-            </div> */}
             <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
           </>
 

@@ -209,6 +209,7 @@ const SortableItem = ({ parameter,
                    {parameter.type === "title" && <div className={styles.textContainer}>
                 <EditableInput
                           nameInput={"title"}
+
                           placeholderInput={t(parameter.title)  || t("title")}
                           placeholderSpan={t(parameter.title)  || t("title")}
                           isEditing={inputsEditing[parameter.id]?.title}
@@ -231,11 +232,13 @@ const SortableItem = ({ parameter,
                               [parameter.id]: {title:!prev[parameter.id]?.title},
                             }))
                           }
+
                           newFormat={true}
                         ></EditableInput>
   <div>
 <EditableInput
                           nameInput={"description"}
+
                           placeholderInput={t(parameter.description) || t("description")}
                           placeholderSpan={t(parameter.description) || t("description")}
                           isEditing={inputsEditing[parameter.id]?.description}
@@ -335,6 +338,7 @@ const SortableItem = ({ parameter,
                               [parameter.id]: {assetName:!prev[parameter.id]?.assetName},
                             }))
                           }
+
                           newFormat={true}
                         ></EditableInput>
                         

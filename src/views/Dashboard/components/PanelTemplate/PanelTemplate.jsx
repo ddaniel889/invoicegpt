@@ -44,14 +44,6 @@ const PanelTemplate = ({
   const contentRef = useRef(null);
   const scrollTimeoutRef = useRef(null);
 
-  // const [fromPath, setFromPath] = useState(() => {
-  //   const savedPath = localStorage.getItem("lastPath");
-  //   const currentPath = window.location.pathname.split("/admin/")[1];
-  //   return currentPath && currentPath !== savedPath
-  //     ? currentPath
-  //     : savedPath || "chat";
-  // });
-
   const [fromPath, setFromPath] = useState("chat");
 
   const [pagePath, setPagePath] = useState(() => {
@@ -172,44 +164,6 @@ const PanelTemplate = ({
 
 
 
-  // useEffect(() => {
-  //   const handleBeforeUnload = () => {
-  //     navigate(`/admin/${fromPath}${location?.search}`);
-
-  //   };
-
-  //   window.addEventListener("beforeunload", handleBeforeUnload);
-
-  //   return () => {
-  //     window.removeEventListener("beforeunload", handleBeforeUnload);
-  //   };
-  // }, []);
-
-  // useEffect(() => {
-  //   const path = window.location.pathname;
-  //   if (path === '/admin' || path === '/admin/') {
-  //     if (agentId && chatId && fromPath === 'chat') {
-  //       navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
-  //     } else if (agentId && fromPath === 'chat') {
-  //       navigate(`/admin/${fromPath}/${agentId}`);
-  //     } else {
-  //       navigate(`/admin/${fromPath}`);
-  //     }
-  //   }
-  // }, []);
-
-
-  // useEffect(() => {
-  //   const handleResize = () => {
-  //     setWindowWidth(window.innerWidth);
-  //   };
-
-  //   window.addEventListener("resize", handleResize);
-  //   return () => {
-  //     window.removeEventListener("resize", handleResize);
-  //   };
-  // }, []);
-
 
   useEffect(() => {
 
@@ -244,18 +198,6 @@ const PanelTemplate = ({
 
     handleScroll();
 
-
-    // window.addEventListener("resize", handleResize);
-    // return () => {
-    //   window.removeEventListener("resize", handleResize);
-    // };
-
-    // window.addEventListener("beforeunload", handleBeforeUnload);
-
-    // return () => {
-    //   window.removeEventListener("beforeunload", handleBeforeUnload);
-    // };
-
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("resize", handleResize);
@@ -265,34 +207,12 @@ const PanelTemplate = ({
 
 
 
-  // useEffect(() => {
-  //   const handleResize = () => {
-  //     setWindowWidth(window.innerWidth);
-  //   };
-
-  //   window.addEventListener("resize", handleResize);
-
-  //   return () => {
-  //     window.removeEventListener("resize", handleResize);
-  //   };
-  // }, []);
-
 
   useEffect(() => {
 
 
     const path = window.location.pathname;
-    // if (path === '/admin' || path === '/admin/') {
-    //   if (agentId && chatId && fromPath === 'chat') {
-    //     navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
-    //   } else if (agentId && fromPath === 'chat') {
-    //     navigate(`/admin/${fromPath}/${agentId}`);
-    //   } 
-    //   // else {
-    //   //   navigate(`/admin/${fromPath}`);
-    //   // }
-    // }
-
+  
 
     if (path && path.includes('panel')) {
       setActiveFileExplore(true);
@@ -332,24 +252,8 @@ const PanelTemplate = ({
 
 
 
-  // useEffect(() => {
-  //   if (path && path.includes('panel')) {
-  //     setActiveFileExplore(true);
-  //   }
-
-  //   const params = new URLSearchParams(window.location.search);
-  //   if (params.get('open')) {
-  //     setActiveFileExplore(false);
-  //     setIsOpen(true);
-  //   }
-
-  //   setPath(window.location.pathname.split("/")[2]);
-  // }, [window.location.pathname]);
-
-
 
   useEffect(() => {
-    // localStorage.setItem("lastPath", fromPath);
 
     if (agentId && chatId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`, { state: location?.state });

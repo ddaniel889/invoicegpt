@@ -53,7 +53,7 @@ export default function DatabaseTableCard({
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
 
-  const { canCreateTables,permissionsUserInWorkspace,canDeleteTables } = usePermissions();
+  const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
   const { handleExcelFile } = useExcelFile();
 
 
@@ -82,7 +82,7 @@ export default function DatabaseTableCard({
     {
       title: t("differentFrom"),
       description: t("differentFromValue"),
-      icon: "DifferentToIcon" 
+      icon: "DifferentToIcon"
     },
     {
       title: t("contains"),
@@ -197,58 +197,51 @@ export default function DatabaseTableCard({
       if (!file) return;
       try {
         const data = await handleExcelFile(file);
-        // Integración posterior del resultado en la tabla (pendiente de requisitos)
-        console.log('Excel parsed rows:', data);
+
+        let headersArray = [];
+        if (data && data.length > 0) {
+          const firstObject = data[0];
+          const properties = Object.keys(firstObject);
+          headersArray = properties.map(prop => ({
+            title: prop,
+            key: prop,
+            label: prop,
+            type: "textBox",
+            selected: false,
+            editing: false
+          }));
+
+        }
 
 
-         // Extraer propiedades del primer objeto y crear array de objetos
 
-      let headersArray = [];
-      if (data && data.length > 0) {
-        const firstObject = data[0];
-        const properties = Object.keys(firstObject);
-         headersArray = properties.map(prop => ({
-          title: prop,
-          key: prop,
-          label: prop,
-          type: "textBox",
-          selected: false,
-          editing: false
+        const allPromise = Promise.all(data.map(async (item, index) => {
+          const stringItem = Object.fromEntries(
+            Object.entries(item).map(([key, value]) => [
+              key,
+              value !== null && value !== undefined ? String(value) : ''
+            ])
+          );
+
+          const shouldUpdateHeaders = index === 0 ? "update" : false;
+
+          return await dispatch(
+            createTableData({
+              tableId: table.tableId,
+              headers: headersArray,
+              data: stringItem,
+              type: "blank",
+              changeHeaders: shouldUpdateHeaders
+            })
+          );
         }));
 
-      }
+        await allPromise;
 
-      
-       
-       const allPromise = Promise.all(data.map(async (item, index) => {
-         // Convertir todos los valores a strings de forma eficiente
-         const stringItem = Object.fromEntries(
-           Object.entries(item).map(([key, value]) => [
-             key, 
-             value !== null && value !== undefined ? String(value) : ''
-           ])
-         );
-         
-         // Solo el primer elemento actualiza los headers
-         const shouldUpdateHeaders = index === 0 ? "update" : false;
-         
-         return await dispatch(
-           createTableData({ 
-             tableId: table.tableId, 
-             headers: headersArray, 
-             data: stringItem, 
-             type: "blank",
-             changeHeaders: shouldUpdateHeaders
-           })
-         );
-       }));
-       
-       await allPromise;
-
-       dispatch(refreshTableInfo({ tableId: table.tableId }));
-       dispatch(getTableDataFiltered({
-        tableId: table.tableId,
-       }));
+        dispatch(refreshTableInfo({ tableId: table.tableId }));
+        dispatch(getTableDataFiltered({
+          tableId: table.tableId,
+        }));
 
       } catch (err) {
         console.error('Error processing Excel:', err);
@@ -410,7 +403,7 @@ export default function DatabaseTableCard({
                     <div
 
 
-                      onClick={() =>{
+                      onClick={() => {
                         handleImportClick()
 
                       }

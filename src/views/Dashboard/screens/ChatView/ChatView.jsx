@@ -3,11 +3,16 @@ import { format, isToday, isYesterday } from "date-fns";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { v4 as uuidv4 } from "uuid";
 import * as XLSX from "xlsx";
-import React, { useState } from "react";
+import { apiUrl } from "../../../../apiBackend.js";
+import i18n from "../../../../i18.js";
+
 import styles from "./ChatView.module.css";
+
 import { ReactComponent as AddPlus } from "../../assets/Plus Icon Black.svg";
 import { ReactComponent as AnalizeBill } from "../../assets/analizeBill.svg";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
@@ -38,39 +43,36 @@ import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
-import { apiUrl } from "../../../../apiBackend.js";
-import AppIndicator from "./Meet/FileExplorer/AppIndicator.jsx";
-import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
-import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
-import ChatMenu from "./ChatMenu.jsx";
+
+import AppIndicator from "./Meet/FileExplorer/AppIndicator";
+import AudioWaves from "../../components/AudioWaves/AudioWaves";
+import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage";
+import ChatMenu from "./ChatMenu";
 import ChatTags from "./ChatTags/ChatTags";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
-import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
-import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions.jsx";
-import DonutTimer from "./DonutTimer/DonutTimer.jsx";
+import CreateApiConnection from "./CreateApiConnection/CreateApiConnection";
+import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
+import DonutTimer from "./DonutTimer/DonutTimer";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import FolderIndicator from "./Meet/FileExplorer/FolderIndicator.jsx";
-import Google from "../../../../translation/AutomatesComponent/ch/google.js";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup.jsx";
-import i18n from "../../../../i18.js";
-import Meet from "./Meet/index.jsx";
+import FolderIndicator from "./Meet/FileExplorer/FolderIndicator";
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import Meet from "./Meet/index";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
-import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel.jsx";
-import Scroller from "./ChatTags/Scroller.jsx";
-import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
+import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
+import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent";
+import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel";
+import Scroller from "./ChatTags/Scroller";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal";
+import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio";
+
+import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
-
 const { defaultAgents } = await import("../../../../utils/agentsModule.js");
-
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
-
-import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio.jsx";
 
 import {
   fetchByChat,
@@ -80,16 +82,16 @@ import {
   validateTokenGPT
 } from "../../../../actions/chat";
 
+import { getAgents } from "../../../../actions/agents";
+
+
 import {
   updateAuth,
   getAuths
 } from "../../../../actions/automate";
 
-
 import {
-  // getTokens,
   updateAccount,
-  // updateTokens
 } from "../../../../actions/user";
 
 import {
@@ -110,35 +112,32 @@ import {
   setFatherNewContact
 } from "../../../../slices/contactsSlices";
 
-// import { setAppFiles } from "../../../../slices/docsSlices";
-
-
 import {
   setAppFiles,
   setMessageDocsShow,
-  setMessageDocsData,
-  setMessageDocsDocId,
+  // setMessageDocsData,
+  // setMessageDocsDocId,
   setMessageDocsSelectedSection,
   createAppFile
 } from "../../../../slices/docsSlices";
 
 import {
-  setChatList,
+  // setChatList,
   setEmptyChat
 } from "../../../../slices/chatSlices";
 
-import { getAgents } from "../../../../actions/agents";
 
 
 
 export const ChatBody = ({
   typingUsers,
-  setTypingUsers,
+  // setTypingUsers,
   emitTyping,
+  configurationData,
 
   insertMessage,
-  scrap,
-  setScrap,
+  // scrap,
+  // setScrap,
   itemsSelected,
   setItemsSelected,
   handleSendMessage,
@@ -151,7 +150,7 @@ export const ChatBody = ({
   messageContainerRef,
   inputValue,
   setInputValue,
-  userData,
+  // userData,
   isAgentPopup,
   hiddeCarousel,
   chatId,
@@ -185,8 +184,8 @@ export const ChatBody = ({
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
-  chatList,
-  scrapingPanelActive,
+  // chatList,
+  // scrapingPanelActive,
   typeChat
 }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
@@ -403,7 +402,7 @@ export const ChatBody = ({
 
   let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
 
-  console.log('!!auths', auths)
+
 
   const currentToken = auths?.auths?.find(tok => tok.active)?.token
 
@@ -661,14 +660,34 @@ export const ChatBody = ({
 
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
-    const res = await dispatch(restartLastMessage({ chatId }));
+    let automate = { ...configurationData };
+    console.log('automate', automate)
+    if (!automate._id) {
+      const params = new URLSearchParams(window.location.search);
+      const automationId = params.get('automation');
+      if (automationId) {
+        automate._id = automationId;
+      }
+    }
 
+    console.log('configurationData', automate._id)
+    const res = await dispatch(restartLastMessage({ chatId: automate ? automate?._id : chatId }));
   };
 
   const searchInWebFn = async () => {
     setSearchInWeb((prev) => !prev)
 
-    const res = await dispatch(searchInWebAction({ chatId }));
+    let automate = { ...configurationData };
+    console.log('automate', automate)
+    if (!automate._id) {
+      const params = new URLSearchParams(window.location.search);
+      const automationId = params.get('automation');
+      if (automationId) {
+        automate._id = automationId;
+      }
+    }
+
+    const res = await dispatch(searchInWebAction({ chatId: automate ? automate?._id : chatId }));
   }
 
 
@@ -1909,7 +1928,7 @@ export const ChatBody = ({
         setLastMessageTime(Date.now())
       }
 
-      if (messageContainerRef?.current) {
+      if (messageContainerRef && messageContainerRef.current && messageContainerRef.current.scrollTop) {
         setTimeout(() => {
           messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
         }, 100);
@@ -3008,10 +3027,6 @@ export const ChatBody = ({
                               className={`${styles.message} ${styles.botMessage}`}
                             >
                               <div className={styles.message}>
-                                {/* <img
-                                  className={styles.avatarBot}
-                                  src={message.imageId ? `${apiUrl}/api/chat/image/${message.imageId}` : ''}
-                                /> */}
                                 <div className={styles.avatarBot}>
                                   <FacturaGPTBlack />
                                 </div>
@@ -3102,6 +3117,12 @@ export const ChatBody = ({
                                   <Meet
                                     type="token"
                                     message={message}
+                                    setMessages={setMessages}
+                                    // insertMessage={insertMessage}
+                                    conf={{
+                                      agentId: selectedAgent?._id,
+                                      chatId: chatId,
+                                    }}
                                   />
                                 ) : message.isTable ? (
                                   <Meet
@@ -3265,26 +3286,7 @@ export const ChatBody = ({
             )}
           </div>
 
-          {/* {(messages?.length === 0 || typeChat === 'chat') && (
-            <div className={styles.buttonContainer}>
-              {(selectedAgent?.instructions?.length > 0
-                ? selectedAgent.instructions
-                : userData?.instructions
-              )?.map((instruction, index) => (
-                <button
-                  key={index}
-                  onClick={() =>
-                    handleChat({
-                      text: instruction.title,
-                      agent: selectedAgent?.name || null,
-                    })
-                  }
-                >
-                  {instruction.title}
-                </button>
-              ))}
-            </div>
-          )} */}
+
           <div
             ref={chatTextContainerRef}
             className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
@@ -3582,179 +3584,182 @@ export const ChatBody = ({
                   </div>
                 )}
 
-                {typeChat !== 'automate' && (
-                  <div className={styles.optionsChat}>
-                    <div>
-                      <button
-                        data-tooltip={t("moreOptionsHere")}
-                        onClick={() => setIsOpen((prev) => !prev)}
-                      >
-                        <AddPlus
-                          style={{
-                            height: "14px",
-                            width: "14px",
-                          }}
-                        />
-                      </button>
-
-                      {isOpen && (
-                        <ChatMenu setOpen={setIsOpen} />
-                      )}
-
-                      {inputValue && !isAgentPopup && (
-                        <>
-                          <button
-                            data-tooltip={t("searchTheWeb")}
-                            onClick={searchInWebFn}
-                          >
-                            <InternetIconChat
-                              className={searchInWeb && styles.activeIcon}
-                            />
-                          </button>
-                        </>
-                      )}
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".pdf, .jpg, .jpeg, .xlsx, .xls, .csv, .png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
-                        style={{ display: "none" }}
-                        onChange={handleFileChange}
-                      />
-
-                      <button
-                        data-tooltip={t("attachFile")}
-                        onClick={handleButtonClick}
-                      >
-                        <BlackClip />
-                      </button>
-                      <button
-                        data-tooltip={
-                          !isListening ? t("speakByVoice") : t("stopVoice")
-                        }
-                        onClick={handleClick}
-                        onMouseLeave={() => {
-                          if (voiceChat) startCountdown();
-                        }}
-                        onMouseEnter={cancelCountdown}
-                      >
-                        <AudioWaves
-                          isRecording={voiceChat}
-                          setIsRecording={setVoiceChat}
-                        />
-                        {countdownNumber && (
-                          <span className={styles.notificationTotal}>
-                            {countdownNumber}
-                          </span>
-                        )}
-                      </button>
-
-                      <HelpPopup helpId="2-4">
+                <div className={styles.optionsChat}>
+                  <div>
+                    {typeChat !== 'automate' && (
+                      <>
                         <button
-                          data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
-                          onClick={handleToggleSound}
+                          data-tooltip={t("moreOptionsHere")}
+                          onClick={() => setIsOpen((prev) => !prev)}
                         >
-                          {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
-                        </button>
-                      </HelpPopup>
-
-                      <HelpPopup helpId="2-4">
-                        <button
-                          onClick={() => {
-
-                            setShowVoiceRecorder((v) => !v)
-                          }}
-                          data-tooltip={t('voiceWave')}
-                        >
-                          <BlackMicrophone />
-                        </button>
-                      </HelpPopup>
-
-                      {showVoiceRecorder && (
-                        <>
-                          {!hasStoppedRecording && (
-                            <button onClick={() => {
-                              recorderRef.current?.stopRecording()
-                            }} data-tooltip={t('stop')}>⏹️</button>
-                          )}
-
-                          {hasStoppedRecording && (
-                            isPlaying ? (
-                              <button onClick={() => {
-                                recorderRef.current?.handlePause()
-                              }} data-tooltip={t('pause')}>⏸️ </button>
-                            ) : (
-                              <button onClick={() => {
-                                recorderRef.current?.handlePlay()
-                              }} data-tooltip={t('play')}>▶️ </button>
-                            )
-                          )}
-
-                          <button onClick={() => {
-                            recorderRef.current?.handleCancel()
-                          }} data-tooltip={t('delete')}>🗑️ </button>
-
-                          {hasStoppedRecording && (
-                            <button
-                              onClick={async () => {
-                                const recorder = recorderRef.current;
-                                if (!recorder) return;
-
-                                if (isRecording) {
-                                  recorder.stopRecording();
-                                }
-
-                                await recorder.sendRecording();
-                              }} data-tooltip={t('send')}
-                            >
-                              📤
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                    <div>
-                      {messages?.length >= 1 && (
-                        <div
-                          onClick={restartLastMessageFn}
-                          className={styles.restartButton}
-                          style={{
-                            color: autoClear && "black",
-                          }}
-                        >
-                          Auto-clear
-                        </div>
-                      )}
-                      {(showReply?.text ||
-                        inputValue.length >= 1 ||
-                        (isLoadBot && !finishedResponseBot)) && (
-                          <button
-                            data-tooltip={
-                              !isLoadBot ? t("sendMessage") : isPaused ? t("resumeChat") : t("pauseChat")
-                            }
-                            className={`${styles.sendMessageBtn}`}
-                            onClick={() => {
-                              if (!isLoadBot) {
-                                handleChat({
-                                  text: inputValue,
-                                  agent: selectedAgent?.name,
-                                  agentId: selectedAgent?._id,
-                                  file: filePayload,
-                                });
-                              } else {
-                                setIsPaused((prev) => !prev);
-                              }
+                          <AddPlus
+                            style={{
+                              height: "14px",
+                              width: "14px",
                             }}
-                          >
-                            {(!isLoadBot || isPaused) ? (
-                              <ArrowUp className={styles.ArrowUp} />
-                            ) : (
-                              <PauseIcon className={styles.PauseIcon} />
-                            )}
-                          </button>
+                          />
+                        </button>
+
+                        {isOpen && (
+                          <ChatMenu setOpen={setIsOpen} />
                         )}
-                    </div>
+
+                        {inputValue && !isAgentPopup && (
+                          <>
+                            <button
+                              data-tooltip={t("searchTheWeb")}
+                              onClick={searchInWebFn}
+                            >
+                              <InternetIconChat
+                                className={searchInWeb && styles.activeIcon}
+                              />
+                            </button>
+                          </>
+                        )}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept=".pdf, .jpg, .jpeg, .xlsx, .xls, .csv, .png, .jpg, j.peg, .gif, .bmp, .svg, .webp"
+                          style={{ display: "none" }}
+                          onChange={handleFileChange}
+                        />
+
+                        <button
+                          data-tooltip={t("attachFile")}
+                          onClick={handleButtonClick}
+                        >
+                          <BlackClip />
+                        </button>
+                        <button
+                          data-tooltip={
+                            !isListening ? t("speakByVoice") : t("stopVoice")
+                          }
+                          onClick={handleClick}
+                          onMouseLeave={() => {
+                            if (voiceChat) startCountdown();
+                          }}
+                          onMouseEnter={cancelCountdown}
+                        >
+                          <AudioWaves
+                            isRecording={voiceChat}
+                            setIsRecording={setVoiceChat}
+                          />
+                          {countdownNumber && (
+                            <span className={styles.notificationTotal}>
+                              {countdownNumber}
+                            </span>
+                          )}
+                        </button>
+
+                        <HelpPopup helpId="2-4">
+                          <button
+                            data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
+                            onClick={handleToggleSound}
+                          >
+                            {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
+                          </button>
+                        </HelpPopup>
+
+                        <HelpPopup helpId="2-4">
+                          <button
+                            onClick={() => {
+
+                              setShowVoiceRecorder((v) => !v)
+                            }}
+                            data-tooltip={t('voiceWave')}
+                          >
+                            <BlackMicrophone />
+                          </button>
+                        </HelpPopup>
+
+                        {showVoiceRecorder && (
+                          <>
+                            {!hasStoppedRecording && (
+                              <button onClick={() => {
+                                recorderRef.current?.stopRecording()
+                              }} data-tooltip={t('stop')}>⏹️</button>
+                            )}
+
+                            {hasStoppedRecording && (
+                              isPlaying ? (
+                                <button onClick={() => {
+                                  recorderRef.current?.handlePause()
+                                }} data-tooltip={t('pause')}>⏸️ </button>
+                              ) : (
+                                <button onClick={() => {
+                                  recorderRef.current?.handlePlay()
+                                }} data-tooltip={t('play')}>▶️ </button>
+                              )
+                            )}
+
+                            <button onClick={() => {
+                              recorderRef.current?.handleCancel()
+                            }} data-tooltip={t('delete')}>🗑️ </button>
+
+                            {hasStoppedRecording && (
+                              <button
+                                onClick={async () => {
+                                  const recorder = recorderRef.current;
+                                  if (!recorder) return;
+
+                                  if (isRecording) {
+                                    recorder.stopRecording();
+                                  }
+
+                                  await recorder.sendRecording();
+                                }} data-tooltip={t('send')}
+                              >
+                                📤
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
                   </div>
-                )}
+                  <div>
+                    {messages?.length >= 1 && (
+                      <div
+                        onClick={restartLastMessageFn}
+                        className={styles.restartButton}
+                        style={{
+                          color: autoClear && "black",
+                        }}
+                      >
+                        Auto-clear
+                      </div>
+                    )}
+                    {(showReply?.text ||
+                      inputValue.length >= 1 ||
+                      (isLoadBot && !finishedResponseBot)) && (
+                        <button
+                          data-tooltip={
+                            !isLoadBot ? t("sendMessage") : isPaused ? t("resumeChat") : t("pauseChat")
+                          }
+                          className={`${styles.sendMessageBtn}`}
+                          onClick={() => {
+                            if (!isLoadBot) {
+                              handleChat({
+                                text: inputValue,
+                                agent: selectedAgent?.name,
+                                agentId: selectedAgent?._id,
+                                file: filePayload,
+                              });
+                            } else {
+                              setIsPaused((prev) => !prev);
+                            }
+                          }}
+                        >
+                          {(!isLoadBot || isPaused) ? (
+                            <ArrowUp className={styles.ArrowUp} />
+                          ) : (
+                            <PauseIcon className={styles.PauseIcon} />
+                          )}
+                        </button>
+                      )}
+                  </div>
+                </div>
+
                 {messages?.length === 0 &&
                   inputValue &&
                   isFocused &&
@@ -3849,7 +3854,7 @@ export const ChatBody = ({
                 {actions.map((action, index) => (
                   <button
                     key={index}
-                    onClick={() =>{
+                    onClick={() => {
                       console.log('action', action)
                       handleChat({
                         text: action.text,
@@ -3900,37 +3905,6 @@ export const ChatBody = ({
             null
           )}
 
-          {/* {!inputValue && !hiddeCarousel &&
-            messages?.length === 0 &&
-            !isAgentPopup &&
-            shouldRenderActions || typeChat === 'chat' && <ChatTags handleChat={handleChat} />} */}
-
-          {/* {!inputValue && !hiddeCarousel &&
-            messages?.length === 0 &&
-            !isAgentPopup &&
-            shouldRenderActions || typeChat === 'chat' && (
-              <div className={styles.footerChat}>
-                <div className={styles.languageContainer}>
-                  {languageFlags.map((item) => (
-                    <span
-                      key={item.code || item.value}
-                      className={styles.dropdownItem}
-                      onClick={() => {
-                        i18n.changeLanguage(item.label);
-                      }}
-                    >
-                      {item.label}
-                    </span>
-                  ))}
-                </div>
-                <div className={styles.linksContainerFooterChat}>
-                  <a href="/terms">{t("cookies")}</a>
-                  <a href="/terms">{t("privacy")}</a>
-                  <a href="/home">{t("home")}</a>
-                  <a href="/contact">{t("more")}</a>
-                </div>
-              </div>
-            )} */}
         </div>
       </div>
     </>
@@ -3944,8 +3918,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
   const dispatch = useDispatch();
 
   const { selectedSectionId } = useSelector((state) => state.docs);
-
-  // const { selectedWorkspaceId } = useSelector((state) => state.workspace);
 
   const {
     automateSelected, configurationData, auths
@@ -4084,7 +4056,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       let accumulatedText = "";
 
-      if (imageId || scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent) {
+      if (imageId || scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent || isToken) {
         accumulatedText = text;
       } else {
         accumulatedText += text;
@@ -4094,38 +4066,52 @@ const ChatView = ({ typeChat = 'chat' }) => {
         newMessages.length > 0 &&
         newMessages[newMessages.length - 1].type === "bot"
       ) {
-        newMessages.push({
-          text: accumulatedText,
-          type: "bot",
-          ...(timestamp && { timestamp: timestamp }),
-          ...(isRecord && { isAudio: isRecord }),
-          ...(isGraph && { isGraph: isGraph }),
-          ...(isApi && { isApi: isApi }),
-          ...(isAction && { isAction: isAction }),
-          ...(isTable && { isTable: isTable }),
-          ...(isAutomate && { isAutomate: isAutomate }),
-          ...(isAsset && { isAsset: isAsset }),
-          ...(isImage && { isImage: isImage }),
-          ...(isAudio && { isAudio: isAudio }),
-          ...(isOnline && { isOnline: isOnline }),
-          ...(isViewer && { isViewer: isViewer }),
-          ...(isRAG && { isRAG: isRAG }),
-          ...(threadId && { threadId: threadId }),
-          ...(apiId && { apiId: apiId }),
-          ...(docId && { docId: docId }),
-          ...(appId && { appId: appId }),
-          ...(scrapId && { scrapId: scrapId }),
-          ...(replyId && { replyId: replyId }),
-          ...(imageId && { imageId: imageId }),
-          ...(isLocation && { isLocation: isLocation }),
-          ...(isTimer && { isTimer: isTimer }),
-          ...(isClock && { isClock: isClock }),
-          ...(isScript && { isScript: isScript }),
-          ...(isToken && { isToken: isToken }),
-          ...(isHelper && { isHelper: isHelper }),
-          ...(isExitAgent && { isExitAgent: isExitAgent }),
-          ...(isComingSoon && { isComingSoon: isComingSoon }),
-        });
+
+        try {
+          if (timestamp) {
+            const index = newMessages.findIndex(message => message.timestamp === timestamp)
+            console.log('!!!!index', index)
+            if (index !== -1) {
+              newMessages[index].text += accumulatedText
+              return newMessages
+            }
+          }
+
+          throw new Error("Timestamp not found")
+        } catch (error) {
+          newMessages.push({
+            text: accumulatedText,
+            type: "bot",
+            ...(timestamp && { timestamp: timestamp }),
+            ...(isRecord && { isAudio: isRecord }),
+            ...(isGraph && { isGraph: isGraph }),
+            ...(isApi && { isApi: isApi }),
+            ...(isAction && { isAction: isAction }),
+            ...(isTable && { isTable: isTable }),
+            ...(isAutomate && { isAutomate: isAutomate }),
+            ...(isAsset && { isAsset: isAsset }),
+            ...(isImage && { isImage: isImage }),
+            ...(isAudio && { isAudio: isAudio }),
+            ...(isOnline && { isOnline: isOnline }),
+            ...(isViewer && { isViewer: isViewer }),
+            ...(isRAG && { isRAG: isRAG }),
+            ...(threadId && { threadId: threadId }),
+            ...(apiId && { apiId: apiId }),
+            ...(docId && { docId: docId }),
+            ...(appId && { appId: appId }),
+            ...(scrapId && { scrapId: scrapId }),
+            ...(replyId && { replyId: replyId }),
+            ...(imageId && { imageId: imageId }),
+            ...(isLocation && { isLocation: isLocation }),
+            ...(isTimer && { isTimer: isTimer }),
+            ...(isClock && { isClock: isClock }),
+            ...(isScript && { isScript: isScript }),
+            ...(isToken && { isToken: isToken }),
+            ...(isHelper && { isHelper: isHelper }),
+            ...(isExitAgent && { isExitAgent: isExitAgent }),
+            ...(isComingSoon && { isComingSoon: isComingSoon }),
+          });
+        }
       } else {
         newMessages.push({
           text: accumulatedText,
@@ -4219,7 +4205,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
             ...prevMessages,
             {
               text: text || "",
-              // type: type || "me",
               type: "me",
               agent: agentName,
               fileName: file?.name,
@@ -4241,10 +4226,10 @@ const ChatView = ({ typeChat = 'chat' }) => {
       }
 
       let automate = {};
-      if(typeChat == 'automate' && configurationData){
+      if (typeChat == 'automate' && configurationData) {
         automate = { ...configurationData };
         console.log('automate', automate)
-        if(!automate._id){
+        if (!automate._id) {
           const params = new URLSearchParams(window.location.search);
           const automationId = params.get('automation');
           if (automationId) {
@@ -4255,13 +4240,10 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
 
       try {
-        // console.log('send message ws111', automateSelected)
-        // console.log('send message configurationData', type, configurationData)
         const messageId = uuidv4();
-      
+
         if (timestamp) {
           wsMessageIdsRef.current.add(messageId);
-          // console.log('send message ws',)
           ws && wsConnected && chatId && ws.send(JSON.stringify({
             type: 'message',
             roomId: chatId,
@@ -4278,8 +4260,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
               fileName: file?.name,
               fileType: file?.type,
               timestamp: timestamp,
-              // ...(type == 'automate' && {automateSelected: configurationData}),
-              // ...(typeChat == 'automate' && { selectedAutomate: configurationData }),
               ...(typeChat == 'automate' && { selectedAutomate: automate }),
               ...(isRAG && { isRAG: isRAG }),
               ...(showReply.timestamp && { replyId: showReply }),
@@ -4299,8 +4279,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       if (!chatId) selectedChat = new_id;
       else selectedChat = chatId;
-
-      // navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
       let threadId = null
       let apiId = null
@@ -4326,9 +4304,9 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       const startTime = Date.now();
 
-      
 
-      console.log('tye type', type)
+
+      console.log('tye type', typeChat, automate)
       await fetch(`${apiUrl}/api/chat/${selectedAgent?._id || 'undefined'}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
@@ -4336,8 +4314,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
           file: file,
           ...(type && { type: type }),
           ...(typeChat == 'automate' && { selectedAutomate: automate }),
-
-          // workspaceId: selectedWorkspaceId,
           ...(timestamp && { timestamp: timestamp }),
           ...(record && { record: record }),
           ...(isRAG && { isRAG: isRAG }),
@@ -4395,7 +4371,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     const { text, type, threadId, docId, appId, scrapId, apiId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output?.token));
 
-                    console.log('🎤 chunk', chunk.data)
                     setShowInfoMessage(true)
 
                     const firstBackendResponseTime = Date.now();
@@ -4553,6 +4528,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
                       insertMessage({ text, isHelper: true, threadId, timestamp });
                     } else if (type == "me") {
                       // insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
+                    } else if (type == "stream") {
+                      insertMessage({ text: text.text, timestamp: text.timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     }
@@ -5040,21 +5017,20 @@ const ChatView = ({ typeChat = 'chat' }) => {
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
       console.log('location.state', location.state)
       let text = ''
-      if (location.state.rowId) {
-        if (!location.state.useDefaultAgent) {
-          text = location.state.rowId
-        } else {
-          text = `${defaultAgents?.[location.state.rowId]?.prompt[Math.floor(Math.random() * 5)]} \n${defaultAgents?.[location.state.rowId]?.overview}`
-        }
-        console.log('text', text)
+      if (location.state.rowId && !location.state.auther) {
+        console.log('location.state.rowId', location.state)
+        // if (!location.state.useDefaultAgent) {
+        //   text = location.state.rowId
+        // } else {
+        text = `Quiero que hagas una explicación de: ${defaultAgents?.[location.state.rowId]?.overview} \n
+${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).join('\n')} \n`
+        // }
+      } else if (location.state.rowId && location.state.auther) {
+        text = `Quiero que hagas una explicación para conectarte: \n
+  ${defaultAgents?.[location.state.rowId]?.auther.map(auther => `- ${auther}`).join('\n')} \n`
       }
-      console.log('🎤 Ejecutando handleSendMessage con:', {
-        text: text,
-        agentName: agentName,
-        agentId: selectedAgent?._id,
-        rowId: location.state.rowId,
-        newChat: true
-      });
+
+      console.log('text', text)
 
       handleSendMessage({
         text: text,
@@ -5107,6 +5083,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
           typingUsers={typingUsers}
           setTypingUsers={setTypingUsers}
           emitTyping={emitTyping}
+          configurationData={configurationData}
 
           insertMessage={insertMessage}
           scrap={scrap}

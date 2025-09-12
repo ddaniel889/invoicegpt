@@ -240,17 +240,6 @@ const UsersDashboard = () => {
     setSearchQuery(event.target.value);
   };
 
-  // const toggleUserActive = (user) => {
-  //   dispatch(
-  //     updateAccount({
-  //       data: {
-  //         accountId: account.id,
-  //         toUpdate: { active: !account.active },
-  //       }
-  //     })
-  //   );
-    
-  // };
 
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
