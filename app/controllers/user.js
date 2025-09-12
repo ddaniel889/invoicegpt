@@ -2767,10 +2767,6 @@ const getVariablesByType = async (req, res) => {
     const { search = '' } = req.body;
     const user = req.user;
 
-    if (!type) {
-      return res.status(400).json({ error: "El tipo es obligatorio." });
-    }
-
     console.log('type', type)
     console.log('search', search)
 
@@ -2779,7 +2775,15 @@ const getVariablesByType = async (req, res) => {
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
-    const selector = { category: type };
+    const selector = {};
+
+    // Solo agregar category al selector si type existe y no es undefined
+    if (type && type !== 'undefined') {
+      selector.category = type;
+    } else {
+      // Si no hay type o es undefined, excluir las variables de themeSettings
+      selector.category = { $ne: 'themeSettings' };
+    }
 
     if (search && typeof search === 'string' && search.trim() !== "" && search !== 'undefined') {
       const searchTerm = search.trim().toLowerCase();

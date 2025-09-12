@@ -29,14 +29,18 @@ const ValueView = ({
     useEffect(() => {
         return () => {
             if (selectedTable && !hasSelectedVariableRef.current) {
+                console.log('creandola desde el useEffect', selectedTable)
                 const tableData = {
                     type: 'variable',
                     tableName: selectedTable.name || selectedTable.title,
                     table: selectedTable,
+
+                    tableType: selectedTable.type,
+                    // icon: typeIcons[selectedTable.type],
+
                     tableIcon: typeIcons[selectedTable.type],
                     color: selectedTable.color,
                 };
-                console.log('creandola desde el useEffect')
 
                 if (onOperatorSelect) {
                     onOperatorSelect('variable', tableData);
@@ -100,7 +104,7 @@ const ValueView = ({
 
     const handleVariableSelect = (variable, table) => {
         hasSelectedVariableRef.current = true;
-        console.log('creandola desde el handleVariableSelect')
+        console.log('creandola desde el handleVariableSelect', table)
         const variableData = {
             type: 'variable',
             name: table.name || table.title,
@@ -108,7 +112,8 @@ const ValueView = ({
             variableName: variable.name || variable.key,
             table: table,
             variable: variable,
-            icon: typeIcons[table.type],
+            tableType: table.type,
+            // icon: typeIcons[table.type],
             tableIcon: typeIcons[table.type],
             color: table.color,
         };

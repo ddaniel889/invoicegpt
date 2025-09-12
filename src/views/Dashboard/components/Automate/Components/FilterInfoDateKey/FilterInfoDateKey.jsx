@@ -15,9 +15,12 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import InputComponent from "../../../InputComponent/InputComponent";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
+import { ReactComponent as IconPlus } from "../../.../../../../assets/addPlus.svg";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import { getTableDataFiltered, getTables } from "../../../../../../actions/user";
 import { MiniCalendar } from "../../../../screens/CalendarView/Calendar/event";
+import ActionDropdown from "../../../ActionDropdown/ActionDropdown";
+import ActionDropdownList from "../../../ActionDropdown/ActionDropdownList";
 
 const FilterInfoDateKeyComponent = ({
   configuration,
@@ -46,7 +49,77 @@ const FilterInfoDateKeyComponent = ({
 
     const allTables = selectedTableIds
     .map(id => tableDataMap[id])
-    .filter(tab => tab); 
+
+    .filter(tab => tab); // Filtramos las tablas que existen
+
+  // Función para transformar selectedTable al formato esperado por ActionDropdownList
+  const transformSelectedTableToItems = (selectedTable) => {
+    // console.log('transformSelectedTableToItems - input:', selectedTable);
+    
+    if (!Array.isArray(selectedTable) || selectedTable.length === 0) {
+      // Si no hay selectedTable o está vacío, crear un item vacío
+      const emptyItem = [{
+        id: `item-${Date.now()}-${Math.random()}`,
+        selectedOption: '',
+        selectedVariable: null,
+        data: null
+      }];
+      // console.log('transformSelectedTableToItems - empty item created:', emptyItem);
+      return emptyItem;
+    }
+    
+    const transformed = selectedTable.map((item, index) => {
+      // Reconstruir el objeto selectedVariable desde la estructura guardada
+      console.log('item',item)
+      const selectedVariable = {
+        type: item.type,
+        name: item.name,
+        tableName: item.tableName,
+        variableName: item.variableName,
+        tableType: item.tableType,
+        color: item.color,
+        _id: item.table?._id,
+        createdAt: item.table?.createdAt
+      };
+      
+      return {
+        id: item.id || `item-${index}-${Date.now()}`,
+        selectedOption: item.name || item.tableName || '',
+        selectedVariable: selectedVariable,
+        data: selectedVariable
+      };
+    });
+    // console.log('transformSelectedTableToItems - transformed:', transformed);
+    return transformed;
+  };
+
+  // Función para transformar items de ActionDropdownList al formato esperado por selectedTable
+  const transformItemsToSelectedTable = (items) => {
+    // console.log('transformItemsToSelectedTable - input:', items);
+    
+    const filtered = items.filter(item => item.selectedVariable); // Filtrar items que tengan selectedVariable
+    // console.log('transformItemsToSelectedTable - filtered:', filtered);
+    
+    const transformed = filtered.map(item => {
+      const variable = item.selectedVariable;
+      console.log('variablevariablevariablevariable',variable)
+      return {
+        id: item.id,
+        type: variable.type,
+        name: variable.name,
+        tableName: variable.tableName,
+        tableType: variable.tableType,
+        variableName: variable.variableName,
+        color: variable.color,
+      
+      };
+    });
+    console.log('transformItemsToSelectedTable - transformed:', transformed);
+    return transformed;
+  };
+  
+  // console.log('allTables',allTables)
+
   
   const flattenedTables = allTables.flat();
   
@@ -150,7 +223,7 @@ const FilterInfoDateKeyComponent = ({
   useEffect(() => {
     const getTablesFn = async () => {
       const res = await dispatch(getTables());
-      if (res.payload.tables) {
+      if (res?.payload?.tables) {
         setTables(res.payload.tables)
       }
     }
@@ -368,7 +441,29 @@ const FilterInfoDateKeyComponent = ({
 
         {type === "facturagpt" && (
           <>
-            <div className={styles.contentInput}>
+            {/* {console.log('Rendering ActionDropdownList - configuration?.selectedTable:', configuration?.selectedTable)} */}
+            <ActionDropdownList
+              initialItems={transformSelectedTableToItems(configuration?.selectedTable)}
+              onItemsChange={(newItems) => {
+                console.log('ActionDropdownList onItemsChange - newItems:', newItems);
+                const transformedItems = transformItemsToSelectedTable(newItems);
+                console.log('ActionDropdownList onItemsChange - transformedItems:', transformedItems);
+                handleConfigurationChange(
+                  "selectedTable",
+                  transformedItems,
+                );
+              }}
+              type="selectedTable"
+              options={[]}
+              placeholder={t("table/Variable")}
+              showVariableModal={true}
+              onVariableSelect={(itemId, type, variableData) => {
+                // Esta función se maneja automáticamente por el ActionDropdownList
+                // No necesitamos lógica adicional aquí
+              }}
+              maxItems={10}
+            />
+            {/* <div className={styles.contentInput}>
               <p className={styles.titleContentInput}>{t("tables")}</p>
               <CustomDropdown
                 options={Object.values(tableDataMap).flat().filter(tab => tab.main == true).map(tab => tab.name) || []}
@@ -438,7 +533,7 @@ const FilterInfoDateKeyComponent = ({
                   handleConfigurationChange("selectedVariables", newSelectedVariables);
                 }}
               />
-            </div>
+            </div> */}
           </>
         )}
 
