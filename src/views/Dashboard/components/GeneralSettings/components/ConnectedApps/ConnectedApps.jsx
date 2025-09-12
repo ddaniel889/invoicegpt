@@ -27,8 +27,6 @@ import {
   getAllUserAutomationsWithFilter, 
   uploadAuths, 
   downloadAuths, 
-  // updateToken, 
-  // getTokens 
 } from "../../../../../../actions/automate";
 import { updateAccount } from "../../../../../../actions/user";
 
@@ -199,7 +197,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     const file = e.target.files?.[0];
     if (!file) return;
     await dispatch(uploadAuths({ file }));
-    // refresh current list
     const local = await dispatch(
       getAllUserAutomationsWithFilter({
         search: searchTerm,

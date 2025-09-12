@@ -176,7 +176,7 @@ const NewBIll = ({ setShowNewBill,
   };
 
 
-  const sensors = useSensors(useSensor(PointerSensor)); 
+  const sensors = useSensors(useSensor(PointerSensor));
 
   const handleDragStart = (event) => {
     const { active } = event;
@@ -979,754 +979,328 @@ const NewBIll = ({ setShowNewBill,
                       ></EditableInput>
 
                     </div>
-                        <div className={styles.rowContainer}>
-                    <div className={styles.type}>
-                      <p>{t("documentType")}</p>
-                      <div className={styles.dropdownContainer}>
+                    <div className={styles.rowContainer}>
+                      <div className={styles.type}>
+                        <p>{t("documentType")}</p>
+                        <div className={styles.dropdownContainer}>
+                          <CustomDropdown
+                            height="32px"
+                            options={["a", "b"]}
+                            placeholder={t("salesInvoice")}
+                            arrowColorCustom={"#757575"}
+                            generalStyleFilterSort={{ color: "#757575" }}
+                            selectedOption={infoBill?.documentType || []}
+                            setSelectedOption={(selected) =>
+                              setInfoBill((prev) => ({
+                                ...prev,
+                                documentType: selected,
+                              }))
+                            }
+                          />
+                          
+                        </div>
+                      </div>
+
+                      <div className={styles.contentInnerContainer}>
+                        <span className={styles.titleContentInput}>
+                          {t("ubication")} <p>{t("whereSaveDocument")}</p>
+                        </span>
+                        <InputComponent
+                          readOnly={true}
+                          customInputValueDefaultStyle={{ color: "#1E0045", fontWeight: "600" }}
+                          value={infoBill?.location?.replace(user.id, "/" + t('accountName'))}
+                          textButton={
+                            true === "dont show" ? "" : t("selectUbication")
+                          }
+                          placeholder={"/" + t('accountName')}
+                          icon={<SearchSVG />}
+                          action={() => setShowLocationModal(true)}
+                          graySelectLocationBtn={true}
+
+                        />
+                 
+                      </div>
+
+                      <div className={styles.stateContainer}>
+                        <p>{t("state")}</p>
                         <CustomDropdown
                           height="32px"
-                          options={["a", "b"]}
-                          placeholder={t("salesInvoice")}
+                          options={stateOptions}
+                          placeholder={'onlyState'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={selectedOptionState}
+                          father={"stateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px" }}
                           arrowColorCustom={"#757575"}
-                          generalStyleFilterSort={{color:"#757575"}}
-                          selectedOption={infoBill?.documentType || []}
-                          setSelectedOption={(selected) =>
-                            setInfoBill((prev) => ({
-                              ...prev,
-                              documentType: selected,
-                            }))
-                          }
                         />
-                        {/* <div className={styles.dropdownsLeft} style={customStyleColumnDirection}>
-                          <div
-                            className={styles.dropdown}
-                            onClick={() => {
-                              if(canCreateTables){
-                              setTypeVariableModal("category");
-                              setShowVariableListModal(true);
-                              }
-                            }}
-                          >
-                            {infoBill?.category ? (
-                              <>
-                                {infoBill?.category?.title}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            ) : (
-                              <>
-                                {t("selectCategory")}{" "}
-                                <img
-                                  src={AiIcon2}
-                                  alt="Icono"
-                                  height={"15px"}
-                                />{" "}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            )}
-                          </div>
-                          <div
-                            className={styles.dropdown}
-                            onClick={() => {
-                              if(canCreateTables){
-                              setTypeVariableModal("concept");
-                              setShowVariableListModal(true);
-                              }
-                            }}
-                          >
-                            {infoBill?.concept ? (
-                              <>
-                                {infoBill?.concept?.title}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            ) : (
-                              <>
-                                {t("concept")}
-                                <FaChevronDown className={styles.chevronIcon} />
-                              </>
-                            )}
-                          </div>
-                          {showVariableListModal && (
-                            <VariableListModal
-                              type={typeVariableModal}
-                              setShowVariableListModal={
-                                setShowVariableListModal
-                              }
-                              setShowVariableModal={setShowVariableModal}
-                              setSelectedVariable={setInfoBill}
-                              customStyles={{
-                                left:
-                                  typeVariableModal == "category"
-                                    ? "0px"
-                                    : "450px",
-                                top: "100%",
-                                width: "49%",
-                              }}
-                            />
-                          )}
-                          {showVariableModal && (
-                            <VariableModal
-                              setShowVariableModal={setShowVariableModal}
-                              VariableModal={showVariableModal}
-                              type={typeVariableModal}
-                            />
-                          )}
-                        </div> */}
                       </div>
-                    </div>
-
-                    <div className={styles.contentInnerContainer}>
-                      <span className={styles.titleContentInput}>
-                        {t("ubication")} <p>{t("whereSaveDocument")}</p>
-                      </span>
-                      <InputComponent
-                        readOnly={true}
-                        customInputValueDefaultStyle={{color: "#1E0045", fontWeight: "600"}}
-                        value={infoBill?.location?.replace(user.id, "/" + t('accountName'))}
-                        textButton={
-                          true === "dont show" ? "" : t("selectUbication")
-                        }
-                        placeholder={"/" + t('accountName')}
-                        icon={<SearchSVG />}
-                        action={() => setShowLocationModal(true)}
-                        graySelectLocationBtn={true}
-
-                      />
-                      {/* <span className={styles.infoSpan}>
-                        {t("selectSaveDocument")}
-                      </span>
-                      <Advertency text={t("firtsDayMonth")} /> */}
-                    </div>
-                    
-                    <div className={styles.stateContainer}>
-                    <p>{t("state")}</p>
-                    <CustomDropdown
-                    height="32px"
-                  options={stateOptions}
-                  placeholder={'onlyState'}
-                  setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
-                  father={"stateNewBill"}
-                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{borderRadius:"8px"}}
-                  arrowColorCustom={"#757575"}
-                />
-                    </div>
                     </div>
 
                     <div className={styles.rowContainer}>
-                    <div className={styles.stateContainer}>
-                    <p>{t("issueDate2")}</p>
-                    <CustomDropdown
-                    height="32px"
-                  options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
-                  placeholder={'today'}
-                  setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
-                  father={"dateNewBill"}
-                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{borderRadius:"8px"}}
-                  arrowColorCustom={"#757575"}
-                />
-                    </div>
-                    <div className={styles.stateContainer}>
-                    <p>{t("expirationDate2")}</p>
-                    <CustomDropdown
-                    height="32px"
-                  options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
-                  placeholder={'25 Dec 2025'}
-                  setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
-                  father={"dateNewBill"}
-                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{borderRadius:"8px"}}
-                  arrowColorCustom={"#757575"}
-                />
-                    </div>
-                    <div className={styles.stateContainer}>
-                    <EditableInput
-                        label={t("purchaseOrder")}
-                        purchaseOrder={true}
-                        nameInput={"invoiceNumber"}
-                        placeholderInput={
-                          infoBill?.invoiceNumber || t("optional")
-                        }
-                        isEditing={inputsEditing.invoiceNumber}
-                        value={infoBill?.invoiceNumber}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            invoiceNumber: e.target.value,
-                          }));
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            invoiceNumber: !prev.invoiceNumber,
-                          }))
-                        }
-                        newFormat={true}
-                      />
-                    {/* <p>{t("purchaseOrder")}</p>
-                    
-                    <input className={styles.inputOptional} type="text" placeholder={t("optional")} /> */}
-                    </div>
-                      </div>
-
-                    {/* <InfoClientBill
-                      textareaPlaceHolder={t("billingAddressRecipient")}
-                      urlImg={profileImage}
-                      placeholderInput={t("searchContact")}
-                      setShowNewContact={setShowNewContactPopup}
-                      contact={infoBill?.contact}
-                      setStateContact={(option) => {
-                        setInfoBill((prev) => ({
-                          ...prev,
-                          contact: option,
-                        }));
-                      }}
-                      textHeader={t("contact")}
-                      type="contact"
-                    />
-
-                    <div className={styles.sendByMail}>
-                      <input
-                        type="checkbox"
-                        checked={infoBill?.sendByMail}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            sendByMail: e.target.checked,
-                          }));
-                        }}
-                      />
-                      <span className={styles.infoSpan}>{t("sendByMail")}</span>
-                    </div> */}
-
-                    {/* <CustomAutomationsWrapper
-                      Icon={<WhiteFolder />}
-                      showContent={showContent.info2}
-                    >
-                      <div
-                        className={`${styles.infoContainerWrapper}`}
-
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "10px",
-                          }}
-                        >
-                          {showContent.info2 && <GreenFileDesk />}
-                          <div className={styles.infoContainer}>
-                            <div>{t("wantSaveRecurrentDoc")}</div>
-                            <span>{t("selectFrequencyRecurrentDoc")}</span>
-                          </div>
-                        </div>
-                        <OptionsSwitchComponent
-                          border={"none"}
-                          marginLeft={"auto"}
-                          isChecked={infoBill?.createRecurrentDocument || false}
-                          setIsChecked={(value) =>
-                            handleConfigurationChange(
-                              "createRecurrentDocument",
-                              value
-                            )
-                          }
-                          blackBg={true}
+                      <div className={styles.stateContainer}>
+                        <p>{t("issueDate2")}</p>
+                        <CustomDropdown
+                          height="32px"
+                          options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
+                          placeholder={'today'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={selectedOptionState}
+                          father={"dateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px" }}
+                          arrowColorCustom={"#757575"}
                         />
                       </div>
-                      <div
-                        className={`${styles.contentContainer} ${infoBill?.createRecurrentDocument ? styles.active : styles.disabled}`}
-                      >
-                        <div className={styles.contentInput}>
-                          <span className={styles.quantityContainer}>
-                            <div className={styles.quantityContent}>
-                              <div
-                                className={styles.quantityContent}
-                                style={{ position: "relative" }}
-                                onClick={() => setShowStartDate(!showStartDate)}
-                              >
-                                <p>{t("issueDate")}</p>
-                                <label
-                                  onClick={handleLabelClickStartDate}
-                                  style={{
-                                    cursor: "pointer",
-                                    width: "100%",
-                                    background: "#f4f4f4",
-                                    height: "35px",
-                                    borderRadius: "8px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    margin: 0,
-                                  }}
-                                >
-                                  {startDate ? startDate : t("from")}
-                                </label>
-                                <input
-                                  ref={startDateInputRef}
-                                  id="startDate"
-                                  type="date"
-                                  onChange={(e) => {
-                                    setStartDate(e.target.value);
-                                    handleConfigurationChange(
-                                      "startDate",
-                                      e.target.value
-                                    );
-                                  }}
-                                  value={startDate}
-                                  style={{
-                                    position: "absolute",
-                                    top: "100%",
-                                    left: "0",
-                                    width: "1px",
-                                    height: "1px",
-                                    opacity: 0,
-                                    pointerEvents: "none",
-                                  }}
-                                />
-                              </div>
-                            </div>
+                      <div className={styles.stateContainer}>
+                        <p>{t("expirationDate2")}</p>
+                        <CustomDropdown
+                          height="32px"
+                          options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
+                          placeholder={'25 Dec 2025'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={selectedOptionState}
+                          father={"dateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px" }}
+                          arrowColorCustom={"#757575"}
+                        />
+                      </div>
+                      <div className={styles.stateContainer}>
+                        <EditableInput
+                          label={t("purchaseOrder")}
+                          purchaseOrder={true}
+                          nameInput={"invoiceNumber"}
+                          placeholderInput={
+                            infoBill?.invoiceNumber || t("optional")
+                          }
+                          isEditing={inputsEditing.invoiceNumber}
+                          value={infoBill?.invoiceNumber}
+                          onChange={(e) => {
+                            setInfoBill((prev) => ({
+                              ...prev,
+                              invoiceNumber: e.target.value,
+                            }));
+                          }}
+                          onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              invoiceNumber: !prev.invoiceNumber,
+                            }))
+                          }
+                          newFormat={true}
+                        />
 
-                            <div
-                              className={styles.quantityContent}
-                              style={{ position: "relative" }}
-                              onClick={() => setShowEndDate(!showEndDate)}
-                            >
-                              {t("ending")}
-                              <label
-                                onClick={handleLabelClickEndDate}
-                                style={{
-                                  cursor: "pointer",
-                                  width: "100%",
-                                  background: "#f4f4f4",
-                                  height: "35px",
-                                  borderRadius: "8px",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  margin: 0,
+                      </div>
+                    </div>
+
+
+                    <div className={styles.rowContainer}>
+                      <div className={styles.logoSelectorContainer}>
+                        <LogoSelector
+                          text={t("logo")}
+                          flexBetWeen={true}
+                          logos={infoBill?.corporativeLogos}
+                          selectedLogo={infoBill?.selectedCorporativeLogo}
+                          onAddLogo={() =>
+                            handleAddImageClick("corporativeLogos")
+                          }
+                          onDeleteLogo={(logo) =>
+                            handleDeleteLogo(logo, "corporativeLogos")
+                          }
+                          onSelectLogo={(logo) =>
+                            handleChange({
+                              name: "selectedCorporativeLogo",
+                              newValue: logo,
+                            })
+                          }
+                          fileInputRef={corporativeFileInputRef}
+                          onFileChange={(e) =>
+                            handleFileChange(e, "corporativeLogos")
+                          }
+                          buttonDown={true}
+                        />
+
+                        <LogoSelector
+                          text={t("signature")}
+                          flexBetWeen={true}
+                          logos={infoBill?.signatureImages}
+                          selectedLogo={infoBill?.selectedSignatureImage}
+                          onAddLogo={() => handleAddImageClick("signatureImages")}
+                          onDeleteLogo={(logo) =>
+                            handleDeleteLogo(logo, "signatureImages")
+                          }
+                          onSelectLogo={(logo) =>
+                            handleChange({
+                              name: "selectedSignatureImage",
+                              newValue: logo,
+                            })
+                          }
+                          fileInputRef={signatureFileInputRef}
+                          onFileChange={(e) =>
+                            handleFileChange(e, "signatureImages")
+                          }
+                          buttonDown={true}
+                        />
+                      </div>
+
+                      <div className={styles.addNote}>
+                        {createdNote && (
+                          <div className={`${styles.note} ${styles[noteColor]}`}>
+                            <div className={styles.text}>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: editorContentFinal,
                                 }}
-                              >
-                                {endDate ? endDate : t("until")}
-                              </label>
-                              <input
-                                ref={endDateInputRef}
-                                id="endDate"
-                                type="date"
-                                min={startDate}
-                                onChange={(e) => {
-                                  setEndDate(e.target.value);
-                                  handleConfigurationChange(
-                                    "endDate",
-                                    e.target.value
-                                  );
-                                }}
-                                value={endDate}
-                                style={{
-                                  position: "absolute",
-                                  top: "100%",
-                                  left: "0",
-                                  width: "1px",
-                                  height: "1px",
-                                  opacity: 0,
-                                  pointerEvents: "none",
-                                }}
-                                onBlur={() => setShowEndDate(false)}
-                              />
+                              ></span>
                             </div>
-                          </span>
-                        </div>
-                        {true && (
-                          <>
-                            <CustomAutomationsWrapper
-                              Icon={<ArrowSquare />}
-                              showContent={infoBill?.renameFilesAutomatically}
+                            <div
+                              className={styles.button}
+                              onClick={() => {
+                                handleAddNote();
+                                setEditingNote(true);
+                              }}
                             >
-                              <div
-                                className={styles.infoContainerWrapper}
-                              >
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "10px",
-                                  }}
-                                >
-                                  {infoBill?.renameFilesAutomatically && (
-                                    <ArrowSquareInGreen
-                                      height="65px"
-                                      width="65px"
-                                    />
-                                  )}
-                                  <div className={styles.infoContainer}>
-                                    <div>{t("automaticallyRenameFiles")}</div>
-                                    <span>{t("setClearCustomNames")}</span>
-                                  </div>
-                                </div>
-                                <OptionsSwitchComponent
-                                  border={"none"}
-                                  marginLeft={"auto"}
-                                  isChecked={
-                                    infoBill?.renameFilesAutomatically || false
-                                  }
-                                  setIsChecked={(value) =>{
-                                    if(canCreateTables){
-                                    handleConfigurationChange(
-                                      "renameFilesAutomatically",
-                                      value
-                                      )
-                                    }
-                                    }
-                                  }
-                                  blackBg={true}
-                                />
-                              </div>
-                              <div
-                                className={`${styles.contentContainer} ${infoBill?.renameFilesAutomatically ? styles.active : styles.disabled}`}
-                              >
-                                <InputComponent
-                                  value={infoBill?.renameFile}
-                                  setValue={(value) =>
-                                    handleConfigurationChange(
-                                      "renameFileValue",
-                                      value
-                                    )
-                                  }
-                                  placeholder={t(
-                                    "write[id][title]toCustomDocuments"
-                                  )}
-                                />
-                              </div>
-                            </CustomAutomationsWrapper>
-                          </>
+                              {t("editNote")}
+                            </div>
+                          </div>
                         )}
                       </div>
-                    </CustomAutomationsWrapper>
-
-                    <Button type="white">
-                      <GreenMailIcon /> {t("seeMessage")}
-                    </Button> */}
-                    <div className={styles.rowContainer}>
-                    <div className={styles.logoSelectorContainer}>
-                      <LogoSelector
-                        text={t("logo")}
-                        flexBetWeen={true}
-                        logos={infoBill?.corporativeLogos}
-                        selectedLogo={infoBill?.selectedCorporativeLogo}
-                        onAddLogo={() =>
-                          handleAddImageClick("corporativeLogos")
-                        }
-                        onDeleteLogo={(logo) =>
-                          handleDeleteLogo(logo, "corporativeLogos")
-                        }
-                        onSelectLogo={(logo) =>
-                          handleChange({
-                            name: "selectedCorporativeLogo",
-                            newValue: logo,
-                          })
-                        }
-                        fileInputRef={corporativeFileInputRef}
-                        onFileChange={(e) =>
-                          handleFileChange(e, "corporativeLogos")
-                        }
-                        buttonDown={true}
-                      />
-
-                      <LogoSelector
-                        text={t("signature")}
-                        flexBetWeen={true}
-                        logos={infoBill?.signatureImages}
-                        selectedLogo={infoBill?.selectedSignatureImage}
-                        onAddLogo={() => handleAddImageClick("signatureImages")}
-                        onDeleteLogo={(logo) =>
-                          handleDeleteLogo(logo, "signatureImages")
-                        }
-                        onSelectLogo={(logo) =>
-                          handleChange({
-                            name: "selectedSignatureImage",
-                            newValue: logo,
-                          })
-                        }
-                        fileInputRef={signatureFileInputRef}
-                        onFileChange={(e) =>
-                          handleFileChange(e, "signatureImages")
-                        }
-                        buttonDown={true}
-                      />
-                    </div>
-
-                    {/* <Button
-                      type="button"
-                      action={() => {
-                        setHasNote(true);
-                        setEditingNote(false);
-                      }}
-                      headerStyle={{
-                        width: "fit-content",
-                      }}
-                    >
-                      {t("addNote")}
-                    </Button> */}
-
-                    <div className={styles.addNote}>
-                      {createdNote && (
-                        <div className={`${styles.note} ${styles[noteColor]}`}>
-                          <div className={styles.text}>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: editorContentFinal,
-                              }}
-                            ></span>
-                          </div>
-                          <div
-                            className={styles.button}
-                            onClick={() => {
-                              handleAddNote();
-                              setEditingNote(true);
-                            }}
-                          >
-                            {t("editNote")}
-                          </div>
+                      <div className={styles.qrCodeContainer}>
+                        <div className={styles.qrCodeHeader}>
+                          <p>{t("QR")}</p>
                         </div>
-                      )}
-                    </div>
-                    <div className={styles.qrCodeContainer}>
-                      <div className={styles.qrCodeHeader}>
-                      <p>{t("QR")}</p>
+                        <QRCodeGenerator littleSize={true} url={`https://facturagpt.com${currentLocation?.pathname}`} />
                       </div>
-                    <QRCodeGenerator littleSize={true} url={`https://facturagpt.com${currentLocation?.pathname}`} />
-                    </div>
                     </div>
                   </div>
                 </div>
 
-                {/* <div className={styles.sectionContact}>
-                  <h3 id="invoiceHeader">{t("invoiceHeader")}</h3>
-                  <div className={styles.infoLabelIdentification}>
-                    <div className={styles.datesInvoiceHeaderContainer} style={customStyleColumnDirection}>
-                      <div className={styles.datesInvoiceHeader}>
-                        <p>{t("date")}</p>
-                        <CustomDropdown
-                          options={[
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                          ]}
-                          selectedOption={infoBill?.date || []}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) =>
-                            setInfoBill((prev) => ({
-                              ...prev,
-                              date: selected,
-                            }))
-                          }
-                        />
-                      </div>
-
-                      <div className={styles.datesInvoiceHeader}>
-                        <p>{t("experationDate")}</p>
-                        <CustomDropdown
-                          options={[
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                            "25 Dec 2025",
-                          ]}
-                          selectedOption={infoBill?.experationDate || []}
-                          height="31px"
-                          textStyles={{
-                            fontWeight: 300,
-                            color: "#1E0045",
-                            fontSize: "13px",
-                            marginLeft: "6px",
-                            userSelect: "none",
-                          }}
-                          setSelectedOption={(selected) =>
-                            setInfoBill((prev) => ({
-                              ...prev,
-                              experationDate: selected,
-                            }))
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <div className={styles.invoiceInfo}>
-                      <EditableInput
-                        label={t("invoiceNumber")}
-                        nameInput={"invoiceNumber"}
-                        placeholderInput={
-                          infoBill?.invoiceNumber || t("autogenerated")
-                        }
-                        isEditing={inputsEditing.invoiceNumber}
-                        value={infoBill?.invoiceNumber}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            invoiceNumber: e.target.value,
-                          }));
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            invoiceNumber: !prev.invoiceNumber,
-                          }))
-                        }
-                        newFormat={true}
-                      />
-                      <EditableInput
-                        label={t("reference")}
-                        nameInput={"reference"}
-                        placeholderInput={infoBill?.reference || "F0001"}
-                        isEditing={inputsEditing.reference}
-                        value={infoBill?.reference}
-                        onChange={(e) => {
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            reference: e.target.value,
-                          }));
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            reference: !prev.reference,
-                          }))
-                        }
-                        newFormat={true}
-                      />
-                    </div>
-                  </div>
-                </div> */}
-<div className={styles.sectionContact}>
+      
+                <div className={styles.sectionContact}>
                   <h4 id="client">{t("client")}</h4>
                   <div className={styles.infoLabelIdentification}>
-                  <div className={styles.ClientRow1}>
-                  <p>{t("client")}</p> 
-                  <div className={styles.ClientRow1Buttons}>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600"}}> <Lupa /> {t("search")}</Button>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600"}}> <Pencil /> {t("text")}</Button>
-                  </div>
-                  </div>
-                  <div className={styles.ClientRow2}>
-                 <SearchIconWithIcon
-                  searchTerm={inputValue}
-                  setSearchTerm={setInputValue}
-                  placeholder={t("searchContact")}
-                  father="clientNewBill"
+                    <div className={styles.ClientRow1}>
+                      <p>{t("client")}</p>
+                      <div className={styles.ClientRow1Buttons}>
+                        <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600" }}> <Lupa /> {t("search")}</Button>
+                        <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600" }}> <Pencil /> {t("text")}</Button>
+                      </div>
+                    </div>
+                    <div className={styles.ClientRow2}>
+                      <SearchIconWithIcon
+                        searchTerm={inputValue}
+                        setSearchTerm={setInputValue}
+                        placeholder={t("searchContact")}
+                        father="clientNewBill"
 
-                  // onFocusP={() => setIsFocused(true)}
-                  // onBlurP={handleBlur}
-                 />
+                      />
+                    </div>
+                    <div className={styles.ClientRow3}>
+                      <p>{t("searchContact3")}</p>
+                    </div>
+                    <div className={styles.ClientRow4}>
+                      <textarea type="text" placeholder={t("billingAddressRecipient")} />
+                    </div>
+                    <div className={styles.ClientRow5}>
+                      <p>{t("language")} :</p>
+                      <CustomDropdown
+                        options={[t("defaultLanguage"), t("english"), t("spanish")]}
+                        selectedOption={infoBill?.language || []}
+                        height="31px"
+                        placeholder={t("defaultLanguage")}
+                        customdropdownContainerStyles={{ maxWidth: "200px" }}
+                        generalStyleFilterSort={{
+                          maxWidth: "200px",
+                          backgroundColor: "transparent", color: "#264F88", fontWeight: "600", fontSize: "14px"
+                        }}
+                        textStyles={{
+                          fontWeight: 700,
+                          color: "#264F88",
+                          fontSize: "14px",
+                          marginLeft: "6px",
+                          userSelect: "none",
+                          textDecoration: "underline",
+                        }}
+                        arrowColorCustom={"#264F88"}
+                      />
+                    </div>
+                    <div className={styles.ClientRow5}>
+                      <p>{t("currency")} :</p>
+                      <CustomDropdown
+                        options={[t("euro"), t("dollar"), t("pound")]}
+                        selectedOption={infoBill?.language || []}
+                        height="31px"
+                        placeholder={t("euro")}
+                        customdropdownContainerStyles={{ maxWidth: "200px", display: "flex", justifyContent: "end" }}
+                        generalStyleFilterSort={{
+                          maxWidth: "200px", width: "fit-content",
+                          backgroundColor: "transparent", color: "#264F88", fontWeight: "600", fontSize: "14px"
+                        }}
+                        textStyles={{
+                          fontWeight: 700,
+                          color: "#264F88",
+                          fontSize: "14px",
+                          marginLeft: "6px",
+                          userSelect: "none",
+                          textDecoration: "underline",
+                        }}
+                        arrowColorCustom={"#264F88"}
+                      />
+                    </div>
                   </div>
-                  <div className={styles.ClientRow3}>
-                    <p>{t("searchContact3")}</p>
-                  </div>
-                  <div className={styles.ClientRow4}>
-                    <textarea type="text" placeholder={t("billingAddressRecipient")} />
-                  </div>
-                  <div className={styles.ClientRow5}>
-                    <p>{t("language")} :</p>
-                    <CustomDropdown
-                      options={[t("defaultLanguage"), t("english"), t("spanish")]}
-                      selectedOption={infoBill?.language || []}
-                      height="31px"
-                      placeholder={t("defaultLanguage")}
-                      customdropdownContainerStyles={{maxWidth: "200px"}}
-                      generalStyleFilterSort={{maxWidth: "200px", 
-                        backgroundColor: "transparent", color:"#264F88", fontWeight: "600", fontSize: "14px"}}
-                      textStyles={{
-                        fontWeight: 700,
-                        color: "#264F88",
-                        fontSize: "14px",
-                        marginLeft: "6px",
-                        userSelect: "none",
-                        textDecoration: "underline",
-                      }}
-                      arrowColorCustom={"#264F88"}
-                    />
-                  </div>
-                  <div className={styles.ClientRow5}>
-                    <p>{t("currency")} :</p>
-                    <CustomDropdown
-                      options={[t("euro"), t("dollar"), t("pound")]}
-                      selectedOption={infoBill?.language || []}
-                      height="31px"
-                      placeholder={t("euro")}
-                      customdropdownContainerStyles={{maxWidth: "200px",display: "flex", justifyContent: "end"}}
-                      generalStyleFilterSort={{maxWidth: "200px", width:"fit-content",
-                        backgroundColor: "transparent", color:"#264F88", fontWeight: "600", fontSize: "14px"}}
-                      textStyles={{
-                        fontWeight: 700,
-                        color: "#264F88",
-                        fontSize: "14px",
-                        marginLeft: "6px",
-                        userSelect: "none",
-                        textDecoration: "underline",
-                      }}
-                      arrowColorCustom={"#264F88"}
-                    />
-                  </div>
-                </div>
                 </div>
 
                 <div className={styles.invoicesLinesContainer}>
                   <div className={styles.invoicesLinesHeader}>
-                  <h4 id="invoicesLines">{t("invoicesLines")}</h4>
-                  <div className={styles.invoicesLinesButtons}>
-                  <Button type="white" 
-                  headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}} action={() => {
-                    console.log("addSectionTitle2")
-                    setInfoBill((prev) => ({
-                      ...prev,
-                      localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4() }, ...(prev.localAssets || [])],
-                    }));
-                  }}> 
-                  <AddBlack /> {t("addSectionTitle2")}</Button>
-                  <Button type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
-                  </div>
+                    <h4 id="invoicesLines">{t("invoicesLines")}</h4>
+                    <div className={styles.invoicesLinesButtons}>
+                      <Button type="white"
+                        headerStyle={{ fontSize: "14px", fontWeight: "600", borderRadius: "999px" }} action={() => {
+                          console.log("addSectionTitle2")
+                          setInfoBill((prev) => ({
+                            ...prev,
+                            localAssets: [{ title: "sectionTitle", description: "billingDetails", id: uuidv4() }, ...(prev.localAssets || [])],
+                          }));
+                        }}>
+                        <AddBlack /> {t("addSectionTitle2")}</Button>
+                      <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600", borderRadius: "999px" }}> <AddBlack /> {t("addAssetsLine")}</Button>
+                    </div>
                   </div>
                   <div className={styles.infoLabelIdentification}>
-                  <div className={styles.invoiceRow1}>
-                    <div className={styles.invoiceRow1Search}>
-                 <SearchIconWithIcon
-                 ref={searchInputRefInvoice}
-                  searchTerm={inputValue2}
-                  setSearchTerm={setInputValue2}
-                  placeholder={t("search")}
-                  father="InvoiceNewBill"
-                 >
-                  <div className={styles.slash} onClick={() => {setInputValue2(""); searchInputRefInvoice.current.focus();}}>
-                    /
+                    <div className={styles.invoiceRow1}>
+                      <div className={styles.invoiceRow1Search}>
+                        <SearchIconWithIcon
+                          ref={searchInputRefInvoice}
+                          searchTerm={inputValue2}
+                          setSearchTerm={setInputValue2}
+                          placeholder={t("search")}
+                          father="InvoiceNewBill"
+                        >
+                          <div className={styles.slash} onClick={() => { setInputValue2(""); searchInputRefInvoice.current.focus(); }}>
+                            /
+                          </div>
+                        </SearchIconWithIcon>
+                      </div>
+                      <p> X {t("results")}</p>
+                    </div>
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+                      <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
+                        <ul>
+                          {infoBill?.localAssets?.map((item, index) =>
+                          (
+                            <NewBillSortableItem
+                              key={item.id}
+                              parameter={item}
+                              index={index}
+
+                            />
+                          ))}
+                        </ul>
+                      </SortableContext>
+                    </DndContext>
+
                   </div>
-                 </SearchIconWithIcon>
-                 </div>
-                 <p> X {t("results")}</p>
-                  </div>
-                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-          <SortableContext items={infoBill?.localAssets?.map(p => p.id) || []} strategy={verticalListSortingStrategy}>
-            <ul>
-              {infoBill?.localAssets?.map((item, index) =>
-                (
-                <NewBillSortableItem
-                  key={item.id}
-                  parameter={item}
-                  index={index}
-              
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
-        
-                </div>
                 </div>
 
                 <div className={styles.sectionContact}>

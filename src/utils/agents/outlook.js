@@ -1,38 +1,175 @@
 const outlookAgent = {
-  "overview": "Outlook se integra mediante Microsoft Graph. La autenticación se realiza con OAuth 2.0 (v2.0) usando permisos delegados o de aplicación. Los endpoints clave son: autorización https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize, token https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token y API https://graph.microsoft.com/v1.0. Los ámbitos típicos incluyen Mail.Read, Mail.ReadWrite, Mail.Send y offline_access para refresh tokens.",
-  "auther": [
-    "1) Registra tu aplicación en Azure AD: Azure Portal → App registrations → New registration. Define si es single-tenant (solo tu organización) o multi-tenant.",
-    "2) Configura el Redirect URI (Web o SPA) que usará tu backend/frontend para completar el flujo OAuth 2.0 (Authorization Code con PKCE recomendado para SPA).",
-    "3) Crea un Client Secret (para backend/confidential client) y guárdalo de forma segura. Para SPA usa PKCE y evita secretos en el cliente.",
-    "4) Concede permisos a Microsoft Graph: delegados (Mail.Read, Mail.Send, Mail.ReadWrite, offline_access) para actuar como usuario; o de aplicación (Application) si necesitas acceso sin usuario (requiere consentimiento de administrador).",
-    "5) Flujo Authorization Code (delegated): redirige al usuario a https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize con client_id, scope, redirect_uri, response_type=code, response_mode=query y state/PKCE. Tras el login, intercambia el code en https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token por access_token y refresh_token.",
-    "6) Flujo Client Credentials (application): solicita token en el endpoint /token con grant_type=client_credentials, client_id, client_secret y scope=https://graph.microsoft.com/.default. Úsalo para operaciones de app (sin usuario) cuando los permisos lo permitan.",
-    "7) Almacena tokens de forma segura (access y refresh) cifrados. Implementa rotación de refresh_token y manejo de expiración (401 → renovar).",
-    "8) Variables recomendadas (env): AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, MS_GRAPH_SCOPES, MS_GRAPH_REDIRECT_URI, MS_GRAPH_AUTH_URL=https://login.microsoftonline.com/${AZURE_TENANT_ID}/oauth2/v2.0/authorize, MS_GRAPH_TOKEN_URL=https://login.microsoftonline.com/${AZURE_TENANT_ID}/oauth2/v2.0/token, MS_GRAPH_BASE_URL=https://graph.microsoft.com/v1.0.",
-    "9) Librerías: usa MSAL (@azure/msal-node para server, @azure/msal-browser para SPA) o Microsoft Graph SDK (@microsoft/microsoft-graph-client) para simplificar auth y llamadas.",
-    "10) Webhooks (Change Notifications): crea suscripciones en /subscriptions con resource (p. ej., /me/mailFolders('Inbox')/messages), changeType (created, updated), notificationUrl (https pública con validación), y renueva periódicamente la expiración. Implementa validación del validationToken en el alta."
+  // descripción clara de por qué usar Outlook (Microsoft Graph) en FacturaGPT
+  overview: `La integración con Outlook vía Microsoft Graph permite
+  escanear el buzón (Inbox y carpetas), capturar adjuntos (PDF, XML, ZIP, etc.)
+  y extraer variables clave para automatizaciones de FacturaGPT (proveedor, fechas,
+  importes, estados). Además, habilita el envío transaccional con texto/HTML y adjuntos
+  hacia clientes y proveedores, y la organización en OneDrive/SharePoint.`,
+
+  // settings de automate de FacturaGPT — mismo esquema
+  data: {
+    "title": {
+      "description": "cadena de texto describiendo el nombre de la automatización",
+      "required": true,
+      "type": "ejemplo.pdf"
+    },
+    "category": {
+      "description": "tipo de categoria una de estas: armani | dior",
+      "type": "string"
+    },
+    "remitentes": {
+      "description": "un array [email@info.com | email@info.com]",
+      "default": 0,
+      "type": "0"
+    },
+    "asunto": {
+      "description": "una cadena de texto",
+      "type": "string"
+    },
+    "typeFile": {
+      "description": "una cadena de texto",
+      "type": "string"
+    },
+    "shippingDate": {
+      "description": "una cadena de texto",
+      "type": "[1 día, 2 días]"
+    },
+    "frequency": {
+      "description": "una cadena de texto",
+      "type": "[por defecto, 1 hora, 6 horas, 12 horas]"
+    },
+    "rulesAndFiles": {
+      "description": "una cadena de texto",
+      "type": "[tags]"
+    },
+    "variables": {
+      "description": "una cadena de texto",
+      "type": "[variables]"
+    }
+  },
+
+  // pasos a seguir para obtener las claves de Outlook (Microsoft Graph)
+  auther: [
+    "En Azure Portal → App registrations, crea una aplicación y define si será single-tenant o multi-tenant. Toma nota de AZURE_TENANT_ID y AZURE_CLIENT_ID.",
+    "Configura Redirect URI (Web o SPA). Para SPA usa Authorization Code con PKCE; para backend (confidential client) crea un Client Secret y guárdalo de forma segura (AZURE_CLIENT_SECRET).",
+    "Concede permisos a Microsoft Graph: Mail.Read, Mail.ReadWrite, Mail.Send y offline_access para obtener refresh tokens. Si requieres acceso sin usuario, usa permisos de aplicación (requiere consentimiento de admin).",
+    "Completa el flujo OAuth 2.0 (v2.0): envía al usuario a /oauth2/v2.0/authorize (con scope, code_challenge/state) y canjea el code en /oauth2/v2.0/token. Guarda ACCESS_TOKEN y REFRESH_TOKEN cifrados.",
+    "Define variables de entorno recomendadas: MS_GRAPH_SCOPES, MS_GRAPH_REDIRECT_URI, MS_GRAPH_AUTH_URL, MS_GRAPH_TOKEN_URL, MS_GRAPH_BASE_URL=https://graph.microsoft.com/v1.0.",
+    "Opcional: Change Notifications (webhooks) para nuevos mensajes: crea suscripción en /subscriptions con resource /me/mailFolders('Inbox')/messages y renueva antes de expirar.",
+    "Buenas prácticas: aplicar backoff ante 429/Retry-After, registrar x-ms-request-id para correlación, y limitar $select/$top en consultas para eficiencia."
   ],
-  "helper": [
-    "Usa incremental consent: solicita solo los scopes necesarios y amplíalos cuando haga falta.",
-    "Incluye offline_access para obtener refresh_token y mantener sesiones de larga duración.",
-    "Aplica filtrado y paginación: /me/messages?$filter=, $select= campos mínimos, $top para páginas pequeñas.",
-    "Preferencia de idioma/contenido: añade encabezados Prefer para recibir cuerpos en texto o HTML según necesidad.",
-    "Delta query para sincronizaciones eficientes: /me/mailFolders('Inbox')/messages/delta para cambios incrementales.",
-    "Control de cuota y reintentos: respeta 429/Retry-After, usa backoff exponencial y registra correlación (x-ms-request-id).",
-    "Seguridad: cifra secretos en repositorio de secretos (p. ej., Azure Key Vault) y en base de datos. No expongas Client Secret en frontends.",
-    "Multi-tenant vs single-tenant: ajusta el issuer/authority y el parámetro tenant (organizations, consumers o tenant específico).",
-    "Testing seguro: utiliza cuentas y buzones de prueba; evita operar sobre buzones de producción durante el desarrollo.",
-    "Cumplimiento: revisa límites de tamaño de adjuntos y políticas de Exchange/Defender que puedan bloquear envíos o lecturas."
+
+  // cosas que puede hacer la API de Outlook en FacturaGPT (enfoque importación y envío)
+  helper: [
+    "Importar adjuntos desde la bandeja de entrada o carpetas filtrando por asunto, remitente, fechas, tamaño y extensión.",
+    "Guardar automáticamente adjuntos en OneDrive/SharePoint con estructura YYYY/MM/Proveedor y metadatos.",
+    "Enviar correos con texto/HTML, CC/BCC y adjuntos desde OneDrive/SharePoint.",
+    "Evitar duplicados con idempotencia (internetMessageId + nombre + tamaño) y registrar conversationId para seguimiento.",
+    "Usar Delta queries para sincronizar cambios incrementales sin re-leer todo el buzón."
   ],
-  "automate": [
-    "Clasificar y enrutar correos entrantes por remitente/asunto a carpetas específicas y aplicar categorías.",
-    "Extraer facturas adjuntas y guardarlas en OneDrive/SharePoint, registrando metadatos en una hoja o ERP.",
-    "Generar respuestas automáticas con plantillas (confirmaciones, solicitudes de información, seguimiento de pagos).",
-    "Crear resúmenes diarios/semanales de correo (top remitentes, pendientes, incidencias) y enviarlos al equipo.",
-    "Disparar workflows cuando lleguen nuevos correos (webhooks): crear tickets, actualizar CRM o lanzar ETL.",
-    "Detectar y marcar posibles duplicados o hilos inactivos para limpieza y archivado automatizado.",
-    "Programar envíos masivos controlados con seguimiento de aperturas/clicks (donde aplique) y reintentos.",
-    "Alertas por SLA: si un correo crítico no tiene respuesta en X horas, escalar y notificar a responsables."
+
+  // ideas listas para activar como automatizaciones
+  suggestions: [
+    {
+      id: "invoices-detection",
+      title: "📑 Detección de facturas",
+      description: "Detecto correos con facturas y las paso a tu sistema contable (OneDrive/SharePoint + registro)."
+    },
+    {
+      id: "orders-processing",
+      title: "🛒 Procesar pedidos",
+      description: "Leo pedidos por correo y creo registros en tu inventario/ERP."
+    },
+    {
+      id: "suppliers-tracking",
+      title: "📦 Seguimiento de proveedores",
+      description: "Identifico correos de proveedores y actualizo el estado de compras."
+    },
+    {
+      id: "client-tickets",
+      title: "🎫 Tickets de clientes",
+      description: "Convierto correos de soporte en tickets listos para gestión."
+    },
+    {
+      id: "expense-control",
+      title: "💸 Control de gastos",
+      description: "Detecto facturas de servicios y actualizo la contabilidad."
+    },
+    {
+      id: "alerts-vip",
+      title: "⭐ Alertas de clientes VIP",
+      description: "Destaco correos de clientes clave para que no se pierdan."
+    },
+    {
+      id: "contracts-detection",
+      title: "📜 Detección de contratos",
+      description: "Extraigo contratos adjuntos y los guardo en tu carpeta legal (SharePoint)."
+    },
+    {
+      id: "shipping-status",
+      title: "🚚 Seguimiento de envíos",
+      description: "Leo correos de transportistas y actualizo estados de entrega."
+    },
+    {
+      id: "newsletter-filter",
+      title: "📰 Filtrado de newsletters",
+      description: "Separo boletines de correos importantes automáticamente."
+    },
+    {
+      id: "bank-statements",
+      title: "🏦 Extractos bancarios",
+      description: "Recojo correos del banco y guardo los PDFs en tu contabilidad."
+    },
+    {
+      id: "reminders",
+      title: "⏰ Recordatorios de pagos",
+      description: "Detecto vencimientos y creo recordatorios a tiempo."
+    },
+    {
+      id: "offers-detection",
+      title: "🎁 Ofertas y descuentos",
+      description: "Encuentro promociones útiles para tu negocio."
+    },
+    {
+      id: "hr-applications",
+      title: "👔 Candidaturas de RRHH",
+      description: "Clasifico CVs y candidaturas recibidas por correo."
+    },
+    {
+      id: "partners-updates",
+      title: "🤝 Comunicaciones de socios",
+      description: "Identifico correos clave de partners estratégicos."
+    },
+    {
+      id: "compliance-legal",
+      title: "⚖️ Cumplimiento legal",
+      description: "Detecto notificaciones legales y las guardo para auditoría."
+    },
+    {
+      id: "quotes-management",
+      title: "📊 Gestión de presupuestos",
+      description: "Recojo presupuestos y los organizo automáticamente."
+    },
+    {
+      id: "calendar-integration",
+      title: "📅 Eventos en calendario",
+      description: "Detecto invitaciones y las paso a tu calendario de Microsoft 365."
+    },
+    {
+      id: "returns-handling",
+      title: "↩️ Gestión de devoluciones",
+      description: "Leo devoluciones y creo incidencias en tu sistema."
+    },
+    {
+      id: "projects-updates",
+      title: "📂 Seguimiento de proyectos",
+      description: "Detecto actualizaciones de proyecto enviadas por correo."
+    },
+    {
+      id: "fraud-alerts",
+      title: "🚨 Alertas de fraude",
+      description: "Identifico correos sospechosos y emito una alerta inmediata."
+    }
   ]
 }
 

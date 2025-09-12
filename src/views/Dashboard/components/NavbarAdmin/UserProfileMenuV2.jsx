@@ -288,55 +288,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
 
         <div className={styles.userHeaderSeparator}></div>
 
-        {/* <div className={styles.workspaceSection}>
-          <h4 className={styles.sectionTitle}>Switch Workspace</h4>
-          <div className={styles.workspaceList}>
-
-            {workspaces && workspaces.length > 0 ? [...workspaces]
-              .sort((a, b) =>
-                a._id === selectedWorkspaceId
-                  ? -1
-                  : b._id === selectedWorkspaceId
-                    ? 1
-                    : 0
-              ).map((workspace) => (
-                <div
-                  className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
-                  onClick={() => workspace?.currentMember?.status !== "pending" &&
-                    handleSaveUpgrade(workspace, workspace._id)}
-                >
-                  <div className={styles.workspaceIcon}>
-                    <img src={workspace?.image || ImageEmpty} alt="" />
-                  </div>
-                  <div className={styles.workspaceInfo}>
-                    <span className={styles.workspaceNamece}>{workspace.title || t('workspaceName')}</span>
-                    <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
-                  </div>
-                  {selectedWorkspaceId === workspace._id && (
-                    <div className={styles.checkmark}>
-                      <IconVerify />
-                    </div>
-                  )}
-                </div>
-              )) : (
-              <div className={styles.SkeletonScreenContainer}>
-                <SkeletonScreen
-                  labelText={t("workspacesNotFound")}
-                  helperText={t("workspacesListedHere")}
-                  showInput={true}
-                  enableLabelClick={false}
-                />
-              </div>)}
-              {billingStatus !== 'failed' && (
-                <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
-
-              <div className={styles.workspaceIcon}>+</div>
-              <span className={styles.workspaceName}>{t('newWorkspace')}</span>
-            </div>
-            )}
-          </div>
-        </div> */}
-
         <div className={styles.menuSection}>
           {allMenuOptions.map((option) => (
             <button

@@ -29,7 +29,6 @@
 .chatSection {
   display: flex;
   align-items: flex-start;
-  /* height: 100vh; */
   width: 100%;
   background: var(--f5-background);
 }
@@ -42,7 +41,6 @@
 .chatMainFullWidth {
   display: flex;
   width: 100%;
-  /* height: 100%; */
 }
 
 .inputContainer {
@@ -210,9 +208,6 @@
     }
   }
 
-  /* .messageAutomateContainer {
-    height: 100%;
-  } */
 
 }
 
@@ -1092,7 +1087,6 @@
 
 .chatContainerPage {
   overflow-y: auto;
-  /* height: 100vh; */
   background: var(--white-color);
   border-radius: 20px 0 0 0px !important;
   width: 100%;
@@ -2517,6 +2511,12 @@
 
   s {
     text-decoration: line-through;
+  }
+
+  br {
+    display: block;
+    margin: 2px 0;
+    line-height: 10px;
   }
 
   code {

@@ -1,49 +1,182 @@
 const googleDriveAgent = {
-  "overview": "La Google Drive API permite almacenar, compartir y gestionar archivos, con control de permisos y búsquedas avanzadas.",
-  "auther": [
-    "Habilita Google Drive API en Google Cloud. Variables: `GOOGLE_CLOUD_PROJECT`.",
-    "Configura la pantalla de consentimiento OAuth (tipo de usuario, dominios autorizados).",
-    "Crea credenciales OAuth 2.0 (Cliente Web/Escritorio). Variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`.",
-    "Define scopes mínimos. Recomendados: `drive.file` (archivos creados por tu app), `drive.readonly`, `drive.metadata.readonly`, `drive.appdata`. Variable: `GOOGLE_SCOPES` (lista separada por espacios).",
-    "Inicia Authorization Code Flow con acceso offline para obtener `refresh_token`. Parámetros: `response_type=code`, `access_type=offline`, `prompt=consent` (primera vez), PKCE opcional (`code_verifier`, `code_challenge`).",
-    "Intercambia el `code` en `https://oauth2.googleapis.com/token` (`grant_type=authorization_code`) y persiste `access_token`, `refresh_token`, `expiry_date`, `token_type`. Variables: `TOKEN_ENCRYPTION_KEY`, `TOKEN_STORE` (ruta/secret).",
-    "Renueva el `access_token` con `grant_type=refresh_token` antes de expirar. Variable: `TOKEN_REFRESH_WINDOW_SECONDS`. Maneja backoff exponencial y límites de cuota.",
-    "Alternativa servidor-servidor: Service Account. Variables: `GOOGLE_APPLICATION_CREDENTIALS` (ruta al JSON), `SERVICE_ACCOUNT_EMAIL`. Comparte la carpeta/Drive con el email del servicio o usa Delegación a nivel de dominio (Google Workspace). Variable opcional: `WORKSPACE_ADMIN_SUBJECT` (impersonación).",
-    "Shared Drives: usa `supportsAllDrives=true`, `includeItemsFromAllDrives=true` y especifica `driveId`/`corpora=drive` cuando aplique. Variables: `DRIVE_ID` (si operas en un Drive compartido).",
-    "Webhooks de cambios: crea un canal con `changes.watch` → envía a tu `WEBHOOK_PUBLIC_URL`. Variables: `DRIVE_CHANNEL_ID` (UUID), `DRIVE_CHANNEL_TOKEN` (secreto), `WEBHOOK_PUBLIC_URL`, `DRIVE_START_PAGE_TOKEN` (de `changes.getStartPageToken`). Procesa deltas con `changes.list` usando `pageToken` persistente.",
-    "Subidas robustas: usa `uploadType=resumable` para archivos grandes y reintentos idempotentes. Variables: `MAX_UPLOAD_MB`, `DRIVE_UPLOAD_CHUNK_MB`.",
-    "Seguridad: restringe scopes, cifra secretos, rota claves y limita orígenes/redirects. Variables de control: `ALLOWED_MIME_TYPES`, `MAX_FILE_CONCURRENCY`.",
-    "Permisos: crea `permissions` (lector/comentador/editor) y, si procede, define `expirationTime` para accesos temporales."
+  // descripción clara de por qué usar Google Drive en FacturaGPT
+  overview: `La Google Drive API encaja perfecto con FacturaGPT porque permite
+  almacenar, organizar y compartir documentos (PDF, XML, CSV, XLSX, imágenes) con
+  permisos finos y búsquedas avanzadas. Facilita flujos como: ingreso y clasificación
+  de facturas, versionado de reportes, aprobaciones por carpetas y sincronización
+  incremental sin reescanear todo.`,
+
+  // settings de automate de FacturaGPT — siempre el mismo esquema
+  data: {
+    "title": {
+      "description": "cadena de texto describiendo el nombre de la automatización",
+      "required": true,
+      "type": "ejemplo.pdf"
+    },
+    "category": {
+      "description": "tipo de categoria una de estas: armani | dior",
+      "type": "string"
+    },
+    "remitentes": {
+      "description": "un array [email@info.com | email@info.com]",
+      "default": 0,
+      "type": "0"
+    },
+    "asunto": {
+      "description": "una cadena de texto",
+      "type": "string"
+    },
+    "typeFile": {
+      "description": "una cadena de texto",
+      "type": "string"
+    },
+    "shippingDate": {
+      "description": "una cadena de texto",
+      "type": "[1 día, 2 días]"
+    },
+    "frequency": {
+      "description": "una cadena de texto",
+      "type": "[por defecto, 1 hora, 6 horas, 12 horas]"
+    },
+    "rulesAndFiles": {
+      "description": "una cadena de texto",
+      "type": "[tags]"
+    },
+    "variables": {
+      "description": "una cadena de texto",
+      "type": "[variables]"
+    }
+  },
+  
+  // pasos a seguir para obtener y preparar las claves de Google Drive
+  auther: [
+    "Crea un proyecto en Google Cloud y habilita Drive API (GOOGLE_CLOUD_PROJECT).",
+    "Crea credenciales OAuth 2.0 (Web/Escritorio) y configura GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REDIRECT_URI.",
+    "Selecciona scopes mínimos: drive.file (recomendado), drive.readonly, drive.metadata.readonly, drive.appdata. Define GOOGLE_SCOPES.",
+    "Completa Authorization Code Flow con acceso offline y guarda ACCESS_TOKEN/REFRESH_TOKEN cifrados (TOKEN_ENCRYPTION_KEY).",
+    "Alternativa servidor-servidor: Service Account (GOOGLE_APPLICATION_CREDENTIALS). Comparte la carpeta/Drive con el email del servicio o usa delegación de dominio (WORKSPACE_ADMIN_SUBJECT).",
+    "Si operas en Shared Drives, activa supportsAllDrives/includeItemsFromAllDrives y especifica DRIVE_ID.",
+    "Para cambios incrementales, usa changes.getStartPageToken y changes.list con pageToken persistido; opcional webhook (changes.watch) hacia WEBHOOK_PUBLIC_URL.",
+    "Subidas robustas: uploadType=resumable para archivos grandes, con reintentos idempotentes (MAX_UPLOAD_MB, DRIVE_UPLOAD_CHUNK_MB).",
+    "Buenas prácticas: limitar tipos (ALLOWED_MIME_TYPES), controlar concurrencia (MAX_FILE_CONCURRENCY), aplicar backoff ante cuotas y registrar fileId/md5Checksum."
   ],
-  "helper": [
-    "Configurar y verificar OAuth 2.0/Service Account end-to-end, con almacenamiento seguro de tokens.",
-    "Diseñar una taxonomía de carpetas (empresa/año/mes/proveedor) y reglas de nombrado.",
-    "Aplicar metadatos en `appProperties` para búsquedas contables y conciliación con FacturaGPT.",
-    "Optimizar búsquedas con `q` (name, mimeType, parents, owners, modifiedTime) y `fields` parciales.",
-    "Habilitar `watch`/cambios incrementales para detectar nuevas facturas sin escaneos completos.",
-    "Evitar duplicados con `md5Checksum`, tamaño y heurísticas de nombre/fecha.",
-    "Implementar subidas `resumable` para PDFs grandes y control de concurrencia.",
-    "Gestionar permisos finos por proveedor/asesoría con expiración programada y auditoría.",
-    "Compatibilidad con Shared Drives (Drive compartido) y cuentas corporativas (Workspace).",
-    "Buenas prácticas: cuotas, backoff, idempotencia y trazabilidad de movimientos entre carpetas."
+
+  // ayudas rápidas que puede resolver el chat del agente
+  helper: [
+    "Definir una taxonomía de carpetas (Empresa/Año/Mes/Proveedor) y naming FAC_{proveedor}_{yyyyMM}_{num}.pdf.",
+    "Usar appProperties para metadatos (proveedor, periodoFiscal, importe) y búsquedas contables.",
+    "Optimizar consultas con `q` (name, mimeType, parents, modifiedTime) y `fields` parciales para reducir cuota.",
+    "Evitar duplicados con md5Checksum/tamaño y heurísticas de nombre/fecha.",
+    "Configurar permisos temporales (expirationTime) para asesoría/auditoría y registrar accesos.",
+    "Implementar subidas resumables y control de concurrencia en lotes pesados.",
+    "Detectar nuevas facturas con changes.list + pageToken en lugar de re-explorar la carpeta completa."
   ],
-  "automater": [
-    "Ingreso de facturas: monitorizar carpeta 'Entrada' → validar tipo/duplicados → mover a estructura YYYY/MM/Proveedor y etiquetar metadatos (proveedor, periodoFiscal, importe).",
-    "Conciliación con FacturaGPT: tras procesar una factura, actualizar `appProperties` y enlazar el `fileId` al registro interno.",
-    "Compartición temporal con asesoría: crear permiso de lectura con `expirationTime` y notificar por email con enlace.",
-    "Aprobaciones: mover de 'Pendiente' → 'Aprobada' según validaciones y añadir comentarios/actividad.",
-    "Sincronización incremental diaria: usar `changes.list` con `pageToken` persistido para detectar altas/bajas/modificaciones.",
-    "Exportación automática: generar reportes (mensual/trimestral) y guardarlos en carpeta 'Reportes' con versionado.",
-    "Limpieza y retención: archivar a 'Histórico' o eliminar archivos obsoletos > N días según política.",
-    "Detección de duplicados: comparar `md5Checksum`/tamaño y consolidar en una única ubicación.",
-    "Enrutado por nombre: reglas tipo `FAC_{proveedor}_{yyyyMM}_{num}.pdf` → carpeta destino específica.",
-    "Alertas: webhook cuando llega una factura nueva o cambia un documento clave, con reintentos idempotentes."
+
+  // ideas listas para activar como automatizaciones (igual estructura que antes)
+  suggestions: [
+    {
+      id: "invoices-intake",
+      title: "📥 Ingreso de facturas",
+      description: "Monitoriza ‘Entrada’, valida tipo/duplicados y mueve a YYYY/MM/Proveedor con metadatos."
+    },
+    {
+      id: "sii-export",
+      title: "🧾 Exportación SII/AEAT",
+      description: "Deja en ‘SII/Salidas’ los XML/CSV necesarios para su presentación."
+    },
+    {
+      id: "approvals-folder",
+      title: "✅ Aprobaciones por carpeta",
+      description: "Flujo ‘Pendiente’ → ‘Aprobada’ con comentarios y trazabilidad."
+    },
+    {
+      id: "reports-archival",
+      title: "📊 Reportes periódicos",
+      description: "Genera y versiona reportes mensuales/trimestrales en ‘Reportes’."
+    },
+    {
+      id: "duplicates-merge",
+      title: "♻️ Detección de duplicados",
+      description: "Compara md5Checksum/tamaño y consolida en una única ubicación."
+    },
+    {
+      id: "temporary-sharing",
+      title: "🔗 Compartición temporal",
+      description: "Crea permisos de lectura con expiración para asesoría y notifica."
+    },
+    {
+      id: "incremental-sync",
+      title: "🔄 Sincronización incremental",
+      description: "Usa changes.list + pageToken para altas/bajas/modificaciones."
+    },
+    {
+      id: "webhook-alerts",
+      title: "🚨 Alertas por webhook",
+      description: "Notifica cuando llega una factura o cambia un documento clave."
+    },
+    {
+      id: "contracts-vault",
+      title: "📜 Bóveda de contratos",
+      description: "Clasifica, etiqueta y controla acceso a contratos y anexos."
+    },
+    {
+      id: "purchase-orders",
+      title: "🧾 Órdenes de compra",
+      description: "Guarda y relaciona OCs con facturas y recepciones."
+    },
+    {
+      id: "expense-receipts",
+      title: "🧾 Gastos y tickets",
+      description: "Clasifica tickets escaneados y extrae importes/IVA."
+    },
+    {
+      id: "bank-statements",
+      title: "🏦 Extractos bancarios",
+      description: "Deposita PDF/CSV de bancos en estructura segura y etiquetada."
+    },
+    {
+      id: "hr-docs",
+      title: "👔 Documentación RRHH",
+      description: "Organiza nóminas y contratos con permisos por empleado."
+    },
+    {
+      id: "projects-uploads",
+      title: "📂 Proyectos y entregables",
+      description: "Estructura por proyecto/sprint y mantiene versiones."
+    },
+    {
+      id: "inventory-files",
+      title: "📦 Inventario y catálogos",
+      description: "Centraliza CSV/XLSX de productos para ETL posteriores."
+    },
+    {
+      id: "legal-holds",
+      title: "⚖️ Legal hold",
+      description: "Bloquea edición/borrado de documentos bajo retención legal."
+    },
+    {
+      id: "retention-policy",
+      title: "🗄️ Política de retención",
+      description: "Archiva o elimina archivos obsoletos > N días según política."
+    },
+    {
+      id: "kpi-dashboards",
+      title: "📈 Dashboards de KPIs",
+      description: "Publica salidas de BI en carpetas compartidas por área."
+    },
+    {
+      id: "backup-exports",
+      title: "🗃️ Exportación/backup",
+      description: "Genera volcados programados de documentos clave."
+    },
+    {
+      id: "naming-router",
+      title: "🏷️ Enrutado por nombre",
+      description: "Mueve archivos según patrones (FAC_{proveedor}_{yyyyMM}_{num})."
+    }
   ]
 }
 
 module.exports = {
   googleDriveAgent
 }
-
-
-

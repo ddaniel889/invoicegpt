@@ -27,7 +27,6 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
   const [showPassword, setShowPassword] = useState(false);
   const [errorPopup, setErrorPopup] = useState("");
 
-  // const userId = useSelector((state) => state.user.user.id);
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -108,25 +107,7 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
           </HeaderCard>
 
           <div className={styles.children_content}>
-            {/* <p style={{ marginTop: "0px" }}>Fecha inicio obligación</p> */}
-            {/* <CustomDropdown
-              placeholder={"Categoría"}
-              options={[]}
-              selectedOption={() => {
-
-              }}
-              height="31px"
-              textStyles={{
-                display: "flex",
-                fontWeight: 300,
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) => {
-
-              }}
-            /> */}
-
+           
             <div className={styles.labelInput}>
               <label
                 htmlFor="email"
@@ -210,25 +191,7 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
                 </div>
               </div>
             </div>
-            {/* <InputWithTitle
-              onChange={() => {
-
-              }}
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
-              placeholder={"emaildelacuenta@email.com"}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "#3d3c42",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title="Email responsable técnico"
-            /> */}
-
+            
             <div className={styles.labelInput}>
               <label
                 htmlFor="email"
@@ -244,57 +207,20 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
                   onChange={(e) => {
                     setFile(e.target.value);
                   }}
-                // value={file}
                 />
               </div>
               <span >
                 Archivo emitido por FNMT o sede electrónica.
               </span>
             </div>
-            {/* <InputWithTitle
-              onChange={() => {
+         
 
-              }}
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
-              placeholder={"archivo.pem"}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "#3d3c42",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title="Subida de certificado digital (.p12 / .pem)"
-            /> */}
-
-            {/* <InputWithTitle
-              onChange={() => {
-
-              }}
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
-              placeholder={"***************"}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "#3d3c42",
-                marginLeft: "6px",
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title="Contraseña"
-            /> */}
             <div className={styles.grid2}>
               <span>
                 Clave establecida al descargar el archivo.
               </span>
 
               <button
-                // className={styles.buttonUpdate}
                 className={styles.signInOption}
                 onClick={() => {
 

@@ -1,3 +1,5 @@
+const { sendTextData } = require("../../processChat.js");
+const { connectDB } = require("../../../controllers/utils.js");
 
 const createApiScraping = async ({
     res,
@@ -644,11 +646,126 @@ const cancelDoc = async ({
     }
 }
 
+
+const addToken = async ({
+    res,
+    userId,
+    token,
+    prompt,
+    agentId,
+    chatId,
+    selectedWorkspace,
+    timestamp
+}) => {
+    try {
+
+        if (!selectedWorkspace) {
+            return {
+                success: false,
+                message: 'selectedWorkspace not found'
+            }
+        }
+
+        const type = prompt.split('-')[2]
+        
+        let status = 200
+        if (type == 'selected') {
+            status = 202
+        } else if (type == 'changed') {
+            status = 200
+        } else if (type == 'canceled') {
+            status = 300
+        }
+
+
+        await sendTextData({
+            res,
+            data: {
+                timestamp: timestamp,
+                status: status,
+                message: 'addToken',
+            },
+            type: 'token',
+            conf: {
+                userId: userId,
+                agentId: agentId,
+                chatId: chatId,
+                selectedWorkspace: selectedWorkspace
+            }
+        })
+
+        console.log('!selectedWorkspace!selectedWorkspace', selectedWorkspace)
+        const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
+        const chat = await dbChat.get(chatId)
+
+        if (!chat) {
+            return {
+                success: false,
+                message: 'Chat not found'
+            }
+        }
+
+        const updatedMessages = chat.messages.map(message => {
+            if (message && message.timestamp !== timestamp) {
+                return message
+            }
+        }).filter(Boolean)
+
+        chat.threadId = null
+        chat.messages = updatedMessages
+        chat.action.success = status
+
+        await dbChat.insert(chat)
+
+    }
+    catch (error) {
+        console.error('Error in addToken:', error);
+    }
+}
+
+
+const cancelToken = async ({
+    res,
+    userId,
+    chatId,
+    timestamp
+}) => {
+    try {
+        await sendTextData({
+            res,
+            data: {
+                timestamp: timestamp,
+                status: 204,
+                message: 'cancelToken',
+            },
+            type: 'token',
+            conf: {
+                userId: userId,
+                agentId: agentId,
+                chatId: chatId
+            }
+        })
+
+    } catch (error) {
+        console.error('Error in cancelToken:', error);
+    }
+}
+
+
+
+
+
+
+
+
+
 module.exports = {
     createApiScraping,
     cancelApiScraping,
     createTableFromApi,
     addDoc,
     openDoc,
-    cancelDoc
+    cancelDoc,
+    addToken,
+    cancelToken
 }

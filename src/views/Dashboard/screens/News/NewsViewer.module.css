@@ -865,7 +865,6 @@
 .selectedButton{
     border:1px solid #10A37F!important;
 }
-/* ========== LIST VIEW ========== */
 .items.itemsList {
   .itemsContainer {
     display: flex;
@@ -878,11 +877,11 @@
 
       .section {
         display: flex;
-        flex-direction: column; /* Apilado vertical */
+        flex-direction: column;
         gap: 16px;
 
         > div {
-          width: 100%; /* Cada item ocupa todo el ancho */
+          width: 100%; 
           background: white;
           border: 1px solid #e0e0e0;
           border-radius: 8px;
@@ -940,7 +939,6 @@
   }
 }
 
-/* ========== GRID VIEW (2 COLUMNAS) ========== */
 .items.itemsGrid {
   .itemsContainer {
     display: flex;
@@ -953,7 +951,7 @@
 
       .section {
         display: grid;
-        grid-template-columns: repeat(2, 1fr); /* 2 columnas fijas */
+        grid-template-columns: repeat(2, 1fr); 
         gap: 16px;
 
         > div {
@@ -1016,9 +1014,8 @@
   }
 }
 
-/* ========== RESPONSIVE: En pantallas pequeñas, grid se vuelve de 1 columna ========== */
 @media (max-width: 768px) {
   .items.itemsGrid .itemsContainer .categoryContainer .section {
-    grid-template-columns: 1fr; /* Una sola columna en móvil */
+    grid-template-columns: 1fr; 
   }
 }

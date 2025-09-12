@@ -106,13 +106,11 @@ console.log('workspaces',workspaces)
     setShowDropdown(false);
     setSearchTerm("");
     
-    // Buscar el workspace en workspaces globales
     const selectedWs = workspaces.find(ws => ws._id === id);
     if (selectedWs) {
       const existingWorkspace = localAgent.workspaces?.find(ws => ws._id === id);
       
       if (existingWorkspace) {
-        // El workspace ya existe en localAgent, actualizar con la información más reciente del workspace global
         const updatedWorkspace = {
           ...existingWorkspace,
           title: selectedWs.title,
@@ -120,7 +118,6 @@ console.log('workspaces',workspaces)
           createdAt: selectedWs.createdAt,
           image: selectedWs.image,
           currentMember: selectedWs.currentMember,
-          // Mantener las configuraciones específicas del agente (switches, automations, tables)
           switches: existingWorkspace.switches || { ...initialSwitchStates },
           automations: existingWorkspace.automations || [],
           tables: existingWorkspace.tables || []
@@ -136,7 +133,6 @@ console.log('workspaces',workspaces)
           selectedWorkspaceId: id
         });
       } else {
-        // Crear nuevo workspace en localAgent.workspaces con toda la información
         const newWorkspace = {
           _id: selectedWs._id,
           title: selectedWs.title,
@@ -159,21 +155,16 @@ console.log('workspaces',workspaces)
   };
 
   const selectedWorkspace = useMemo(() => {
-    // Primero buscar en localAgent.workspaces (información específica del agente)
     const localWorkspace = localAgent.workspaces?.find((ws) => ws._id === selectedWorkspaceId);
     if (localWorkspace) {
       console.log('selectedWorkspace desde localAgent:', localWorkspace);
       console.log('currentMember:', localWorkspace.currentMember);
       return localWorkspace;
     }
-    // Si no existe en localAgent, buscar en workspaces globales
     const globalWorkspace = workspaces?.find((ws) => ws._id === selectedWorkspaceId);
-    console.log('selectedWorkspace desde workspaces globales:', globalWorkspace);
-    console.log('currentMember global:', globalWorkspace?.currentMember);
     return globalWorkspace;
   }, [localAgent.workspaces, workspaces, selectedWorkspaceId]);
 
-  // Obtener el workspace actual del agente (con toda su información)
   const currentAgentWorkspace = useMemo(() => {
     return localAgent.workspaces?.find((ws) => ws._id === selectedWorkspaceId);
   }, [localAgent.workspaces, selectedWorkspaceId]);
@@ -187,7 +178,6 @@ console.log('workspaces',workspaces)
         [key]: value,
       });
     } else {
-      // Actualizar switches del workspace actual en localAgent.workspaces
       const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
         ws._id === selectedWorkspaceId
           ? {
@@ -228,7 +218,6 @@ console.log('workspaces',workspaces)
   const handleAddAutomationToWorkspace = (automation) => {
     const filteredAutomation = data.find((a) => a?.type === automation?.type);
 
-    // Verificar si la automatización ya existe en el workspace actual
     const currentWorkspace = localAgent.workspaces?.find(ws => ws._id === selectedWorkspaceId);
     const automationExists = currentWorkspace?.automations?.some(
       existingAutomation => existingAutomation.id === automation.id
@@ -241,12 +230,10 @@ console.log('workspaces',workspaces)
       return;
     }
 
-    // Agregar automatización al workspace actual en localAgent.workspaces
     const newAutomation = {
       id: automation.id,
       type: automation.type,
       inputValue: automation.inputValue || null,
-      // image: filteredAutomation?.image || null,
     };
 
     const updatedWorkspaces = localAgent.workspaces?.map((ws) =>
@@ -283,7 +270,6 @@ console.log('workspaces',workspaces)
   };
 
   const handleAddTableToWorkspace = (table) => {
-    // Verificar si la tabla ya existe en el workspace actual
     const currentWorkspace = localAgent.workspaces?.find(ws => ws._id === selectedWorkspaceId);
     const tableId = table.id || table._id;
     const tableExists = currentWorkspace?.tables?.some(
@@ -297,7 +283,6 @@ console.log('workspaces',workspaces)
       return;
     }
 
-    // Agregar tabla al workspace actual en localAgent.workspaces
     const newTable = {
       id: tableId,
       name: table.name || table.title,
@@ -360,23 +345,19 @@ console.log('workspaces',workspaces)
     getTotalContactsAssetsDocumentsFn()
   }, [])
 
-  // Sincronizar selectedWorkspaceId con localAgent.selectedWorkspaceId
   useEffect(() => {
     if (localAgent.selectedWorkspaceId && localAgent.selectedWorkspaceId !== selectedWorkspaceId) {
       setSelectedWorkspaceId(localAgent.selectedWorkspaceId);
     }
   }, [localAgent.selectedWorkspaceId, selectedWorkspaceId]);
 
-  // Cargar automáticamente el workspace si localAgent ya tiene selectedWorkspaceId
   useEffect(() => {
     if (localAgent.selectedWorkspaceId && workspaces.length > 0) {
       const workspaceExists = workspaces.find(ws => ws._id === localAgent.selectedWorkspaceId);
       if (workspaceExists) {
-        // Verificar si el workspace ya existe en localAgent.workspaces
         const existingWorkspace = localAgent.workspaces?.find(ws => ws._id === localAgent.selectedWorkspaceId);
         
         if (!existingWorkspace) {
-          // Si no existe en localAgent.workspaces, crearlo con la información del workspace global
           const newWorkspace = {
             _id: workspaceExists._id,
             title: workspaceExists.title,
@@ -395,19 +376,16 @@ console.log('workspaces',workspaces)
           });
         }
         
-        // Establecer el workspace como seleccionado
         setSelectedWorkspaceId(localAgent.selectedWorkspaceId);
       }
     }
   }, [localAgent.selectedWorkspaceId, workspaces.length]);
 
-  // Sincronizar información de workspaces cuando cambien los workspaces globales
   useEffect(() => {
     if (workspaces.length > 0 && localAgent.workspaces?.length > 0) {
       const updatedWorkspaces = localAgent.workspaces.map(localWs => {
         const globalWs = workspaces.find(ws => ws._id === localWs._id);
         if (globalWs) {
-          // Actualizar información básica del workspace global, manteniendo configuraciones específicas del agente
           return {
             ...localWs,
             title: globalWs.title,
@@ -420,7 +398,6 @@ console.log('workspaces',workspaces)
         return localWs;
       });
       
-      // Solo actualizar si hay cambios
       const hasChanges = updatedWorkspaces.some((ws, index) => 
         JSON.stringify(ws) !== JSON.stringify(localAgent.workspaces[index])
       );

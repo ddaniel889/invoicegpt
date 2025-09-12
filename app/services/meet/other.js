@@ -32,7 +32,8 @@ const meetOther = async ({
             userId,
             agentId,
             chatId,
-            selectedWorkspace
+            selectedWorkspace,
+            selectedAutomate
           } = conf
           
   
@@ -155,10 +156,11 @@ const meetOther = async ({
             res,
             token,
             systemPrompt,
+            selectedWorkspace,
+            selectedAutomate,
             userId,
             agentId,
             chatId,
-            selectedWorkspace
           })
   
 

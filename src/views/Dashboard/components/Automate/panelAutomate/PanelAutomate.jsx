@@ -1,12 +1,15 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { v4 as uuidv4 } from 'uuid';
 import React, { useEffect, useRef, useState } from "react";
+
+import { v4 as uuidv4 } from 'uuid';
 import styles from "./panelAutomate.module.css";
+
 import { ReactComponent as IconLock } from "../panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as IconWorflow } from "../../../assets/icon-workflow.svg";
 import { ReactComponent as MoreInfoIcon } from "../../../assets/moreInfoIcon.svg";
+
 import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesComponentIn";
 import AutomatesComponentOut from "../Components/AutomatesComponentOut/AutomatesComponentOut";
 import Button from "../../Button/Button";
@@ -17,6 +20,7 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup";
 import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
+
 import { createAgent } from "../../../../../actions/chat";
 import { getAgents, getDefaultAutomateAgent } from "../../../../../actions/agents";
 import { setIsEditingAutomation } from "../../../../../slices/userSlices";
@@ -467,26 +471,40 @@ const PanelAutomate = ({
                     navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
                       state: {
                         rowId: type,
-                        selectedAgentState: responseCreateAgent?.payload?.agent
+                        useDefaultAgent: responseCreateAgent?.payload?.agent
                       },
                     });
-                    await dispatch(getAgents({}))
-                    setTimeout(() => {
-                      close();
-                    }, 100);
+                    
+                    // await dispatch(getAgents({}))
+                    // setTimeout(() => {
+                    //   close();
+                    // }, 100);
                   }
                 } else {
                   navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
                     state: {
                       rowId: type,
-                      selectedAgentState: responseDefaultAgent?.payload?.agents[0]
+                      useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
                     },
                   });
-                  await dispatch(getAgents({}))
-                  setTimeout(() => {
-                    close();
-                  }, 100);
+                  // await dispatch(getAgents({}))
+                  // setTimeout(() => {
+                  //   close();
+                  // }, 100);
                 }
+
+
+                setHideAutomate(false);
+                // window.history.pushState({}, "", `${window.location.pathname}`);
+                
+                // setTimeout(() => {
+                  setTypeContentAutomate(false);
+                  setIsAnimating(false);
+                // }, 300);
+                // navigate({
+                //   pathname: location.pathname,
+                //   search: '',
+                // }, { replace: true });
 
               }}>
 
@@ -580,7 +598,7 @@ const PanelAutomate = ({
                       ? t("thereAreNoAutomationsAvailableInput")
                       : filterCategory ? categoryInput == 0 ? t("thereAreNoAutomationsAvailableInput") :
                         dataFilter
-                          .filter((card) => card.role === "input" && card.category == filterCategory)
+                          .filter((card) => (card.role === "input" && card.category == filterCategory) && card.enabled)
                           .map((card, index) => (
                             <div key={card.id}>
                               <CardAutomate
@@ -604,7 +622,7 @@ const PanelAutomate = ({
                               />
                             </div>
                           )) : dataFilter
-                            .filter((card) => card.role === "input")
+                            .filter((card) => (card.role === "input") && card.enabled)
                             .map((card, index) => (
                               <div key={card.id}>
                                 <CardAutomate
@@ -636,7 +654,7 @@ const PanelAutomate = ({
                     {t("outputAutomations")}
                   </p>
                   <div className={styles.cardsContainer}>
-                    {dataFilter.filter((card) => card.role === "output")
+                    {dataFilter.filter((card) => (card.role === "output") && card.enabled)
                       .length == 0
                       ? t("thereAreNoAutomationsAvailableOutput")
                       : filterCategory ? categoryOutput == 0 ? t("thereAreNoAutomationsAvailableOutput") :
@@ -664,7 +682,7 @@ const PanelAutomate = ({
                               />
                             </div>
                           )) : dataFilter
-                            .filter((card) => card.role === "output")
+                            .filter((card) => (card.role === "output") && card.enabled)
                             .map((card, index) => (
                               <div key={card.id}>
                                 <CardAutomate

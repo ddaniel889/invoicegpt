@@ -25,16 +25,13 @@ const ValueView = ({
         dispatch(getTables());
     }, [dispatch]);
 
-    // Efecto para detectar cuando se cierra el componente
     useEffect(() => {
         return () => {
-            // Solo ejecutar si hay una tabla seleccionada y no se ha seleccionado una variable
             if (selectedTable && !hasSelectedVariableRef.current) {
                 const tableData = {
                     type: 'variable',
                     tableName: selectedTable.name || selectedTable.title,
                     table: selectedTable,
-                    // icon: typeIcons[selectedTable.type],
                     tableIcon: typeIcons[selectedTable.type],
                     color: selectedTable.color,
                 };

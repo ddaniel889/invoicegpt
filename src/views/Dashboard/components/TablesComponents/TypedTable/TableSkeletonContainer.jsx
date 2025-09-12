@@ -166,12 +166,7 @@ const TableSkeletonContainer = ({
             AI Assistant
             <IconMagic />
           </button>
-          {/* <button
-            className={styles.mixedTableContentButtonAi}
-            onClick={() => dispatch(setShowModal(false))}
-          >
-            Cancelar
-          </button> */}
+     
           <div className={styles.navTab}>
             <button onClick={goPrev}>
               <IconArrowLeft />

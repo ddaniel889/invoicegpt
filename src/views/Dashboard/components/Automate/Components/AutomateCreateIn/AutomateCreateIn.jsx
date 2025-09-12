@@ -1,25 +1,38 @@
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
+
 import styles from "./AutomateCreateIn.module.css";
+
 import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
-import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
-import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
 import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
-import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
-import { ReactComponent as FacturagptIcon } from "../../../../assets/logo-facturagpt.svg";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
-import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as IconMagic } from "../../../../assets/icon-magic.svg";
 import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
 import { ReactComponent as OneDrive } from "../../../../assets/oneDriveCircle.svg";
-import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
-import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
-import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+
+// import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+// import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+// import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
+// import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
+// import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
+// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+// import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+// import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
+// import { ReactComponent as FacturagptIcon } from "../../../../assets/logo-facturagpt.svg";
+import GmailIcon from "../../../../assets/icon/gmail.png";
+import OutlookIcon from "../../../../assets/icon/outlook.png";
+import EmailIcon from "../../../../assets/icon/emailRecurrente.png";
+import DriveIcon from "../../../../assets/icon/drive.png";
+import DropboxIcon from "../../../../assets/icon/droopbox.png";
+import WhatsAppIcon from "../../../../assets/icon/whatsappIcon.png";
+import SharepointIcon from "../../../../assets/icon/sharePointCircle.png";
+import OneDriveIcon from "../../../../assets/icon/oneDriveCircle.png";
+import FacturagptIcon from "../../../../assets/icon/facturagpt.png";
+
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
 import ChatAutomate from "./ChatAutomate/ChatAutomate";
 import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
@@ -28,9 +41,10 @@ import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import StatsAutomate from "../StatsAutomate/StatsAutomate";
-import { promptAutomate } from "@src/actions/automate";
-import {
 
+import { promptAutomate } from "@src/actions/automate";
+
+import {
   cleanTryConnectionAutomate,
   setAutomateNameTitleIn,
   setSelectedEmailConnection,
@@ -64,15 +78,15 @@ const AutomateCreateIn = ({
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
   const iconComponents = {
-    "Gmail": <GmailIcon />,
-    "Outlook": <OutlookIcon />,
-    "SMTP": <EmailIcon />,
-    "Google Drive": <DriveIcon />,
-    "Dropbox": <DropboxIcon />,
-    "WhatsApp": <WhatsAppIcon />,
-    "Sharepoint": <SharepointIcon />,
-    "One Drive": <OneDriveIcon />,
-    "facturagpt": <FacturagptIcon />,
+    "Gmail": GmailIcon,
+    "Outlook": OutlookIcon,
+    "SMTP": EmailIcon,
+    "Google Drive": DriveIcon ,
+    "Dropbox": DropboxIcon,
+    "WhatsApp": WhatsAppIcon,
+    "Sharepoint": SharepointIcon,
+    "One Drive": OneDriveIcon,
+    "facturagpt": FacturagptIcon,
   };
 
   const [showContent, setShowContent] = useState({

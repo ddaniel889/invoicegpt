@@ -459,8 +459,6 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
 
 
 
-/* */
-
 wss.on("connection", (ws) => {
   console.log("Cliente conectado");
 

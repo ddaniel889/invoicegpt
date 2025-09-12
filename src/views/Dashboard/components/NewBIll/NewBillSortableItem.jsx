@@ -132,22 +132,10 @@ const SortableItem = ({ parameter,
                           nameInput={"title"}
                           placeholderInput={t(parameter.title) || t("enterANameAsset")}
                           placeholderSpan={t(parameter.title) || t("name")}
-                        //   isEditing={inputsEditing.name}
                           value={t(parameter.title)}
                           showEditButton={true}
                           inputVisible={true}
-                        //   onChange={(e) => {
-                        //     setParameter({
-                        //       ...parameter,
-                        //       name: e.target.value,
-                        //     });
-                        //   }}
-                        //   onClick={() =>
-                        //     setInputsEditing((prev) => ({
-                        //       ...prev,
-                        //       name: !prev.name,
-                        //     }))
-                        //   }
+                      
                           newFormat={true}
                         ></EditableInput>
 
@@ -155,22 +143,10 @@ const SortableItem = ({ parameter,
                           nameInput={"description"}
                           placeholderInput={t(parameter.description) || t("enterANameAsset")}
                           placeholderSpan={t(parameter.description) || t("name")}
-                        //   isEditing={inputsEditing.name}
                           value={t(parameter.description)}
                           showEditButton={true}
                           inputVisible={true}
-                        //   onChange={(e) => {
-                        //     setParameter({
-                        //       ...parameter,
-                        //       name: e.target.value,
-                        //     });
-                        //   }}
-                        //   onClick={() =>
-                        //     setInputsEditing((prev) => ({
-                        //       ...prev,
-                        //       name: !prev.name,
-                        //     }))
-                        //   }
+                    
                           newFormat={true}
                         ></EditableInput>
                     </div>

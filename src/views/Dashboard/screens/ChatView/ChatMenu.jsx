@@ -57,7 +57,6 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
     const { agentId, chatId } = useParams();
     const navigate = useNavigate();
 
-    // Función para cerrar el menú
     const closeMenu = () => {
         const closeSetter = setOpen || setIsOpen;
         if (typeof closeSetter === 'function') {
@@ -65,15 +64,11 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
         }
     };
 
-    // Función para verificar si hay agente seleccionado y manejar la navegación
     const handleNavigationWithAgent = (message, additionalState = {}) => {
         if (!selectedAgent || !selectedAgent._id) {
-            // No hay agente seleccionado, mostrar modal
             setMessageToSend(message);
             setShowSelectAgentModal(true);
-            // No llamamos closeMenu() aquí para mantener el componente renderizado
         } else {
-            // Hay agente seleccionado, navegar directamente
             navigate(`/admin/chat/${agentId}/${chatId || uuidv4()}`, {
                 state: {
                     rowId: message,
@@ -118,11 +113,11 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
                 <SelectAgentModal
                     close={() => {
                         setShowSelectAgentModal(false);
-                        closeMenu(); // Cerrar el menú principal cuando se cierra el modal
+                        closeMenu(); 
                     }}
                     setState={() => {
                         setShowSelectAgentModal(false);
-                        closeMenu(); // Cerrar el menú principal cuando se cierra el modal
+                        closeMenu(); 
                     }}
                     finalTranscript={messageToSend}
                     globalSearch={messageToSend}
@@ -150,7 +145,6 @@ const ChatMenuHome = ({ setState }) => {
   
       let result = [...userAutomations];
       
-      // Filtrar solo los elementos que tienen role "workflow"
       result = result.filter(item => item.role === "workflow");
   
       return result;
@@ -218,7 +212,6 @@ const ChatMenuHome = ({ setState }) => {
 
 
 const ChatMenuCreate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
-    // Configuración de elementos de creación optimizada
     const createItems = [
         {
             id: 'contact',
@@ -292,7 +285,6 @@ const ChatMenuAgent = ({ setState, closeMenu }) => {
  const { selectedAgent } = useSelector((state) => state.chat);
  const [localSelectedAgent, setLocalSelectedAgent] = useState(selectedAgent);
 
- // Función para manejar el cambio de configuración del agente
  const handleAgentConfigChange = async (field, value) => {
    if (!localSelectedAgent || !agentId) return;
    
@@ -314,7 +306,6 @@ const ChatMenuAgent = ({ setState, closeMenu }) => {
    }
  };
 
- // Función para manejar el toggle de los switches
  const handleToggle = (field) => {
    const currentValue = localSelectedAgent?.[field] || false;
    handleAgentConfigChange(field, !currentValue);
@@ -396,7 +387,6 @@ const ChatMenuAgent = ({ setState, closeMenu }) => {
 
 const ChatMenuContact = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    // Datos de ejemplo para contactos (en un proyecto real vendrían de una API o estado global)
     const [contacts] = useState([
         {
             id: 1,
@@ -421,7 +411,6 @@ const ChatMenuContact = ({ setState, closeMenu, handleNavigationWithAgent }) => 
         }
     ]);
 
-    // Filtrar contactos basado en el término de búsqueda
     const filteredContacts = contacts.filter(contact => 
         contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -476,7 +465,6 @@ const ChatMenuContact = ({ setState, closeMenu, handleNavigationWithAgent }) => 
 
 const ChatMenuAsset = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    // Datos de ejemplo para activos
     const [assets] = useState([
         {
             id: 1,
@@ -508,7 +496,6 @@ const ChatMenuAsset = ({ setState, closeMenu, handleNavigationWithAgent }) => {
         }
     ]);
 
-    // Filtrar activos basado en el término de búsqueda
     const filteredAssets = assets.filter(asset => 
         asset.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         asset.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -576,7 +563,6 @@ const ChatMenuTable = ({ setState, closeMenu, handleNavigationWithAgent }) => {
         blank: <TableIconColor />,
     };
 
-    // Filtrar tablas basado en el término de búsqueda
     const filteredTables = mainTables.filter(table => 
         table.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         table.type.toLowerCase().includes(searchTerm.toLowerCase())
@@ -637,7 +623,6 @@ const ChatMenuGraph = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const { selectedAgent } = useSelector(state => state.chat);
     const [searchTerm, setSearchTerm] = useState('');
 
-    // Datos de gráficos optimizados
     const graphTypes = [
         {
             id: 'circular',
@@ -683,7 +668,6 @@ const ChatMenuGraph = ({ setState, closeMenu, handleNavigationWithAgent }) => {
         }
     ];
 
-    // Filtrar gráficos basado en el término de búsqueda
     const filteredGraphs = graphTypes.filter(graph => 
         graph.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         graph.description.toLowerCase().includes(searchTerm.toLowerCase())
@@ -756,7 +740,6 @@ const ChatMenuGraph = ({ setState, closeMenu, handleNavigationWithAgent }) => {
 
 const ChatMenuDocument = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    // Datos de ejemplo para documentos
     const [documents] = useState([
         {
             id: 1,
@@ -792,7 +775,6 @@ const ChatMenuDocument = ({ setState, closeMenu, handleNavigationWithAgent }) =>
         }
     ]);
 
-    // Filtrar documentos basado en el término de búsqueda
     const filteredDocuments = documents.filter(doc => 
         doc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         doc.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -861,13 +843,11 @@ const ChatMenuAutomate = ({ setState, closeMenu, handleNavigationWithAgent }) =>
   
       let result = [...userAutomations];
       
-      // Filtrar solo los elementos que tienen role "workflow"
       result = result.filter(item => item.role === "workflow");
   
       return result;
     }, [userAutomations]);
 
-    // Filtrar automatizaciones basado en el término de búsqueda
     const filteredAutomations = useMemo(() => {
         if (!filteredData || filteredData.length === 0) {
             return [];
@@ -913,16 +893,7 @@ const ChatMenuAutomate = ({ setState, closeMenu, handleNavigationWithAgent }) =>
                         }}>
                             <div className={styles.image}>
                                 {filteredAutomation?.image}
-                                {/* <img
-                                    src={}
-                                    alt="automation icon"
-                                    style={{ 
-                                        width: "34px", 
-                                        height: "34px", 
-                                        borderRadius: "100%",
-                                        border: "1px solid var(--f0-border)"
-                                    }}
-                                /> */}
+                              
                             </div>
                             <div className={styles.info}>
                                 <b>
@@ -959,7 +930,6 @@ const ChatMenuAutomate = ({ setState, closeMenu, handleNavigationWithAgent }) =>
 const ChatMenuApp = ({ setState }) => {
     const [searchTerm, setSearchTerm] = useState('');
     
-    // Datos de ejemplo para apps
     const [apps] = useState([
         {
             id: 1,
@@ -995,7 +965,6 @@ const ChatMenuApp = ({ setState }) => {
         }
     ]);
 
-    // Filtrar apps basado en el término de búsqueda
     const filteredApps = apps.filter(app => 
         app.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         app.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -1054,7 +1023,6 @@ const ChatMenuApp = ({ setState }) => {
 const ChatMenuScrap = ({ setState }) => {
     const [searchTerm, setSearchTerm] = useState('');
     
-    // Datos de ejemplo para scraping
     const [scrapingJobs] = useState([
         {
             id: 1,
@@ -1090,7 +1058,6 @@ const ChatMenuScrap = ({ setState }) => {
         }
     ]);
 
-    // Filtrar trabajos de scraping basado en el término de búsqueda
     const filteredScrapingJobs = scrapingJobs.filter(job => 
         job.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         job.website.toLowerCase().includes(searchTerm.toLowerCase()) ||

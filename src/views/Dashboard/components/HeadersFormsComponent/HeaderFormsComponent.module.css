@@ -22,6 +22,10 @@
   border-bottom-left-radius: 8px;
   height: 27px;
   width: 30px;
+  img {
+    width: 30px;
+    height: 30px;
+  }
 }
 
 .addConnection {
@@ -53,7 +57,6 @@
         min-width: 18px;
         width: 18px;
         height: 18px;
-        /* color: var(--10b981-background); */
         color: var(--_9b-color);
       }
 
@@ -71,13 +74,13 @@
         }
       }
 
-      &.iconAuth {
+      /* &.iconAuth {
         background: var(--1e293b-color);
         border-color: var(--1e293b-color);
         svg {
           color: var(--white-color);
         }
-      }
+      } */
     }
   }
 }
