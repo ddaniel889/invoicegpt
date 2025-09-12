@@ -94,6 +94,7 @@
     "cross-env": "^7.0.3",
     "eslint": "^9.3.0",
     "eslint-plugin-hooks": "^0.4.3",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-hooks-order": "^0.1.2",
     "madge": "^8.0.0",
     "nodemon": "^3.1.10",

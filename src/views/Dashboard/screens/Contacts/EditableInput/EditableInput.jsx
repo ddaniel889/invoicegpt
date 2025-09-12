@@ -74,6 +74,13 @@ const EditableInput = ({
   customInput,
   placeholderColor,
   customLabelEditableInput,
+  doubleInput,
+  customInputTextareaContainer,
+  placeholderInput2,
+  spanInput2,
+  customSpan2,
+  onChange2,
+  value2,
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
@@ -98,8 +105,6 @@ const EditableInput = ({
     if (isEditing)
       setPhoneInputs((prevInputs) => prevInputs.filter((_, i) => i !== index));
   };
-
-  console.log('newFormat', newFormat)
 
   return (
     <label className={`${styles.labelEditableInput} ${purchaseOrder && styles.purchaseOrder}`} style={customLabelEditableInput} >
@@ -255,7 +260,7 @@ const EditableInput = ({
           <div
             className={`${newFormat && styles.inputTextareaContainer} ${inputVisible && styles.inputTextareaContainerVisible}`}
             style={{
-              width: isEditing && "100%",
+              width: isEditing && "100%", ...customInputTextareaContainer
             }}
           >
            { containerType === 'popup' && (!isEditing ? (
@@ -311,9 +316,13 @@ const EditableInput = ({
               )}
               </div>
 
-            ):  (containerType !== 'popup' && (!isEditing ? (
+            ): doubleInput ? (containerType !== 'popup' && (!isEditing ? (
+              <div className={styles.doubleSpanContainer}>
               <span style={customSpan} className={placeholderCustom && styles.placeholderCustom}>{value || placeholderInput} {nameInput === "percentage" && "%"} </span>
+              <span style={customSpan2} className={placeholderCustom && styles.placeholderCustom}>{nameInput === "currency" && "-"} {value2 || spanInput2} {nameInput === "currency" && " €"} </span>
+              </div>
             ) : (
+              <div className={styles.doubleInputContainer}>
               <input style={{ ...customInput, '--placeholder-color': placeholderColor }}
                 type={type}
                 placeholder={placeholderInput}
@@ -325,6 +334,37 @@ const EditableInput = ({
                 onBlur={onBlur}
                 onKeyDown={onKeyDown}
               />
+              <input style={{ ...customInput, '--placeholder-color': placeholderColor }}
+                type={type}
+                placeholder={placeholderInput2}
+                value={value2}
+                disabled={!isEditing}
+                name={nameInput}
+                onChange={onChange2}
+                className={`${newFormat && styles.newFormatInputTextarea} ${placeholderCustom && styles.placeholderCustom}`}
+                onBlur={onBlur}
+                onKeyDown={onKeyDown}
+              />
+                 <span className={styles.percentageSpanInput}>€</span>
+              </div>
+            ))) : 
+              (containerType !== 'popup' && (!isEditing ? (
+              <span style={customSpan} className={placeholderCustom && styles.placeholderCustom}>{value || placeholderInput} {nameInput === "percentage" && "%"} </span>
+            ) : (
+              <>
+              <input style={{ ...customInput, '--placeholder-color': placeholderColor }}
+                type={type}
+                placeholder={placeholderInput}
+                value={value}
+                disabled={!isEditing}
+                name={nameInput}
+                onChange={onChange}
+                className={`${newFormat && styles.newFormatInputTextarea} ${placeholderCustom && styles.placeholderCustom}`}
+                onBlur={onBlur}
+                onKeyDown={onKeyDown}
+              />
+              {nameInput === "percentage" && <span className={styles.percentageSpanInput}>%</span>}
+              </>
             )))}
 
             {newFormat && !inputVisible && showEditButton && (

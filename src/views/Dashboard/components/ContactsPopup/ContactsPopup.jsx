@@ -23,7 +23,9 @@ const ContactsPopup = forwardRef(
     customStyle,
     handleClickFocus,
     father,
-    currentAsset
+    currentAsset,
+    customAssetAction
+
   }, ref) => {
     const dispatch = useDispatch();
     const { contacts } = useSelector((state) => state.contacts);
@@ -256,6 +258,9 @@ const ContactsPopup = forwardRef(
                 dispatch(setFatherNewContact('panel'))
                 setNewContact(true)
               } else if (type === 'asset') {
+                if (customAssetAction) {
+                  customAssetAction()
+                }else{
                 dispatch(setAsset(null))
                 if (father === 'productsOrServicesRelated') {
                   dispatch(setFatherNewAsset('tables'))
@@ -263,6 +268,7 @@ const ContactsPopup = forwardRef(
                   dispatch(setFatherNewAsset('panel'))
                 }
                 setNewAsset(true)
+              }
               }
             }}
           >

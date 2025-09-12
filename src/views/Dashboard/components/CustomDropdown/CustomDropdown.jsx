@@ -10,6 +10,7 @@ import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
 import { ReactComponent as CalendarIcon } from "../../assets/calendarGreyIcon.svg";
 import { ReactComponent as CategoryIcon } from "../../assets/CategoryIcon.svg";
 import { ReactComponent as CheckDropdown } from "../../assets/checkCustomDropdown.svg";
+import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
 import { ReactComponent as ChecklistIcon } from "../../assets/ChecklistIcon.svg";
 import { ReactComponent as ChronometerIcon } from "../../assets/ChronometerIcon.svg";
 import { ReactComponent as ContactIcon } from "../../assets/ContactIcon.svg";
@@ -480,6 +481,10 @@ const CustomDropdown = ({
                   father == "operators" ? <span style={customSelectedOption} >
                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
                   </span>
+                  :
+                  father == "typeIncome" ? <span style={customSelectedOption} >
+                    {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                  </span>
                     :
                     father == "dateNewBill" ? <span style={customSelectedOption} >
                       <div className={styles.dateNewBillContainer}>
@@ -837,6 +842,16 @@ const CustomDropdown = ({
                                     <span> {t(option.description)}</span>
                                   </div>
                                 </div>
+                                : father == "typeIncome" ? <div className={styles.typeIncomeOption}>
+                                <div className={styles.typeIncomeOptionText}> <p>{option.title}</p>
+                                  <span> {t(option.description)}</span>
+                                </div>
+                                <div className={styles.typeIncomeOptionIcon}>
+                                    {console.log('selectedOption',selectedOption)}
+                                    {console.log('option',option)}
+                                     {selectedOption.title == option.title ? <CheckCircleBlack /> : null}
+                                  </div>
+                              </div>
                                   : tableSelectedColor ? <div style={{ display: "flex", gap: "5px" }}>
                                     <div style={{
                                       background: tablesColorMap[option],
