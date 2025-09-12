@@ -38,6 +38,76 @@ const getNews = async (req, res) => {
     return res.status(500).json({ error: "Error al leer noticias de la base de datos" });
   }
 };
+const getStock = async (req, res) => {
+  const dbName = `db_workspaces`;
+  let allWorkspace = [];
+
+  try {
+    const db = await connectDB(dbName);
+    const response = await db.find({ selector: {} });
+    allWorkspace = response.docs || [];
+
+    const allStockPromises = allWorkspace.flatMap(async (workspace) => {
+      const workspaceId = workspace._id;
+      const tableDbName = `db_${workspaceId}_table`;
+
+      try {
+        const tableDb = await connectDB(tableDbName);
+        const responseTable = await tableDb.find({ selector: {} });
+
+        return Promise.all(
+          responseTable.docs.map(async (productDoc) => {
+            const productId = productDoc._id;
+            const stockDbName = `db_${workspaceId}_table_${productId}`;
+
+            try {
+              const stockDb = await connectDB(stockDbName);
+              const mainResponse = await stockDb.find({
+                selector: { main: true, type: "assets", accessPermitType: "public"},
+                limit: 1
+              });
+
+              if (mainResponse.docs.length === 0) {
+                console.log(`⚠️ ${stockDbName}: No se encontró documento principal (main: true). Saltando stock.`);
+                return [];
+              }
+              
+             const stockResponse = await stockDb.find({
+                selector: { main: { $exists: false } }
+              });              
+              return stockResponse.docs;
+
+            } catch (error) {
+              console.error(`❌ Error accediendo a ${stockDbName}:`, error.message);
+              return;
+            }
+          })
+        );
+      } catch (error) {
+        console.error(`❌ Error accediendo a ${tableDbName}:`, error.message);
+        return; 
+      }
+    });
+
+    const allStockArrays = await Promise.all(allStockPromises);
+    console.log("PRUEBAA",allStockArrays)
+     const allStockData = allStockArrays.flat(2); 
+
+    return res.status(200).json({
+      success: true,
+      message: "Datos de stock obtenidos correctamente",
+      data: allStockData
+    });
+
+  } catch (err) {
+    console.error("❌ Error al leer la base principal:", err.message);
+    return res.status(500).json({
+      success: false,
+      message: "Error al leer la base de datos principal",
+      data: []
+    });
+  }
+};
 
 
 
@@ -117,7 +187,8 @@ const syncNews = async (req, res) => {
 
 module.exports = {
   syncNews,
-  getNews
+  getNews,
+  getStock
 };
 
 

@@ -853,3 +853,6 @@
     }
 
 }
+.hideNew{
+    display: none;
+}

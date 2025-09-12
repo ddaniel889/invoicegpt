@@ -8,7 +8,10 @@ import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg'
 import { ReactComponent as IconQuestion } from '../assets/icon-question.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 
-const Opportunity = () => {
+const Opportunity = ({data, onHide, hiddenNewsIds}) => {
+   if (hiddenNewsIds.has(data._id)) {
+    return null; 
+  }
   return (
     <div className={styles.opportunityContainer}>
       <div className={styles.opportunityLeft}>
@@ -64,7 +67,7 @@ const Opportunity = () => {
               <IconAlert />
             </button>
             <button>
-              <IconView />
+              <IconView onClick={onHide}/>
             </button>
           </div>
         </div>

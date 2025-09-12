@@ -41,4 +41,24 @@ export const getNews = createAsyncThunk(
     }
   }
 );
-  
+
+export const getStock = createAsyncThunk(
+    "news/getStock",
+    async () => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+        
+        const response = await apiBackend.post(`/news/getStock`,{}, {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      });
+        return response.data;
+      } catch (error) {
+        throw error;
+      }
+    }
+  );  

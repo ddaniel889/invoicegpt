@@ -34,16 +34,21 @@ import ImageExample from "./assets/example-image.png";
 import { apiUrl } from "../../../../apiBackend.js";
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
-import { getNews, syncNews } from "../../../../actions/news";
+import { getNews, getStock, syncNews } from "../../../../actions/news";
 import ImageComponent from "./components/image";
 import NewComponent from "./components/new";
 import OpportunityComponent from "./components/opportunity";
 import StockComponent from "./components/stock";
 import VideoComponent from "./components/video";
 import WebComponent from "./components/web";
+import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal.jsx";
+import { setSelectedAgent } from "../../../../slices/chatSlices.js";
+import { useNavigate } from "react-router-dom";
+import { setGlobalSearch } from "../../../../slices/userSlices.js";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
+    const navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
   const [t] = useTranslation(["ChatView", "Preview"]);
   const [showSearchInput, setShowSearchInput] = useState(false);
@@ -59,8 +64,6 @@ const PopUpNews = ({ }) => {
 const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
-
-  
 
 const handleSendVoice = async ({ audioBlob, samples }) => {
   setShowVoiceRecorder(false);
@@ -729,10 +732,12 @@ const getNewsSet = async () => {
     let searchStats = {
       totalResults: 0,
       searchTime: "0.00",
-      followedNews: "0" 
+
+      followedNews: "0"
     };
 
     if (res.payload?.allNews?.length > 0) {
+
       processedNews = await Promise.all(
         res.payload.allNews.slice(0, 20).map(async (newsItem) => {
           if (newsItem.image && !newsItem.image.startsWith('data:image')) {
@@ -751,10 +756,13 @@ const getNewsSet = async () => {
       
       searchStats = {
         totalResults: res.payload.allNews.length,
-        searchTime: "0.15",
+
+        searchTime: "0.15", 
         followedNews: "1.2M" 
       };
     } else {
+
+
       const startTime = performance.now();
       
       const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
@@ -770,9 +778,6 @@ const getNewsSet = async () => {
       
       const endTime = performance.now();
       const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
-
-      console.log("PRUEBAA", articles);
-      console.log("METADATA COMPLETA", data);
 
       if (articles.length === 0) {
         console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
@@ -830,11 +835,9 @@ const getNewsSet = async () => {
           };
         })
       );
+      dispatch(syncNews(processedNews));
     }
-    
-    dispatch(syncNews(processedNews));
-    setNews(processedNews);
-    
+
     _setCategories(prev =>
       prev.map(cat =>
         cat.type === 'new'
@@ -877,15 +880,41 @@ const getNewsSet = async () => {
     );
   }
 };
-console.log("AQUII",_categories)
+
+
+const syncStock = async () =>{
+  const res = await dispatch(getStock())
+  const data = res.payload.data
+  _setCategories(prev =>
+    prev.map(cat =>
+      cat.type === 'stock'
+      ? { 
+        ...cat, 
+        data: data,
+        stats: [{
+          value: '0',
+          label: 'Noticias seguidas'
+        }, {
+          value: '0',
+          label: 'resultados'
+        }],
+        searchTime: "0.00"
+      }
+      : cat
+    )
+  );  
+  }
+
   useEffect(() => {
     if (selectedCategory?.name) {
       getNewsSet();
+      syncStock()
     }
   }, [selectedCategory]);
   useEffect(() => {
     if (selectedCategory?.name) {
       getNewsSet();
+      syncStock()
     }
   }, []);
 
@@ -954,6 +983,47 @@ useEffect(() => {
     return () => clearInterval(interval);
   }, []);
   const [btnActive,setBtnActive] = useState()
+  const [hiddenNewsIds, setHiddenNewsIds] = useState(new Set());
+  const [selectAgentModalData, setSelectAgentModalData] = useState(null); 
+  const handleSelectAgent = (data) => {
+    setSelectAgentModalData(data);
+  };
+  const handleOpenInChat = (news) => {
+      const finalTranscript = news.title;
+  
+      if (!selectedAgent) {
+        handleSelectAgent({
+          transcript: finalTranscript,
+          source: news.source || "Desconocido",
+          type: "new",
+          id: news._id || news.title
+        });
+      } else {
+        dispatch(
+          setSelectedAgent({
+            _id: selectedAgent._id,
+            ImageEmpty: selectedAgent.image,
+            name: selectedAgent.name,
+            pinned: selectedAgent.pinned,
+            instructions: selectedAgent.instructions,
+          })
+        );
+        navigate(`/admin/chat/${selectedAgent._id}/${uuidv4()}`, {
+          state: {
+            typeAutomate: true,
+            rowId: finalTranscript,
+          },
+        });
+        dispatch(setGlobalSearch(""));
+      }
+    };
+  const [PopupNew, setPopupNew] = useState(false); 
+    console.log(PopupNew,"PopupNew")
+    
+   const setPopupModalShow = () => {
+    console.log("AQUUII", PopupNew);
+    setPopupNew(true);
+  };
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -1231,7 +1301,6 @@ useEffect(() => {
                   ) : (
                     item.data.map((itemData, index) => {
                       let ComponentToRender = null;
-
                       if (item.type === 'web') {
                         ComponentToRender = WebComponent;
                       } else if (item.type === 'new') {
@@ -1251,9 +1320,17 @@ useEffect(() => {
                       return ComponentToRender ? (
                         <ComponentToRender
                           key={index}
+
                           loading={isLoading} 
+
                           news={itemData}
                           data={itemData}
+                          onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
+                          hiddenNewsIds={hiddenNewsIds}
+                          selectedAgent={selectedAgent}
+                          onSelectAgent={handleSelectAgent}
+                          handleOpenInChat={handleOpenInChat}
+                          setPopupModalShow={setPopupModalShow}
                         />
                       ) : null;
                     })
@@ -1263,6 +1340,20 @@ useEffect(() => {
           ))}
         </div>
       </div>
+      {selectAgentModalData && (
+        <SelectAgentModal
+          close={() => setSelectAgentModalData(null)}
+          finalTranscript={selectAgentModalData.transcript}
+          globalSearch={selectAgentModalData.transcript}
+          globalSearchValidate={false}
+          setState={false}
+        />
+      )}
+      {PopupNew &&(
+        <div style={{background:"red"}}>
+          hola
+        </div>
+      )}
     </div>
 
   )
