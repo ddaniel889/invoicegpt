@@ -89,6 +89,11 @@
     width: 100% !important;
     color: var(--black);
   }
+
+  .newFormatInputTextarea::placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea::-webkit-input-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea::-moz-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea:-ms-input-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
   textarea {
     field-sizing: content;
     min-height: 100px;

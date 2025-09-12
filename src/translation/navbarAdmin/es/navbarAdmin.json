@@ -305,6 +305,21 @@
   "invoicesLines":"Líneas de factura",
   "addSectionTitle2":"Añadir titulo de sección",
   "addAssetsLine":"Añadir línea de activos",
-  "results":"resultados"
+  "results":"resultados",
+  "title":"Título",
+  "addOrCreateAsset":"Añadir o crear activo",
+  "assetName2":"Nombre Activo",
+  "assetName3":"Nombre del Activo",
+  "assetReferenceCode":"Código: SRV-001",
+  "assetReferenceCode2":"Código #",
+  "quantity":"Cant.",
+  "price":"Precio",
+  "supplement":"Suplemento",
+  "discountPercentage":"Desc.%",
+  "addDiscount":"Añadir Descuento",
+  "addTax":"Añadir Impuesto",
+  "taxPercentage":"Imp.%",
+  "open":"Abrir"
+
 
 }

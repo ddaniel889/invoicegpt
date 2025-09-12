@@ -184,13 +184,15 @@
 
     .littleSizeCopyContainer {
       font-size: 12px;
+      justify-content: space-between;
       svg {
         width: 22px;
         height: 22px;
-        min-width: 22px;
+        color:#b4b4b4;
       }
       b {
         font-size: 28px;
+        letter-spacing: 10px;
       }
     }
   }
