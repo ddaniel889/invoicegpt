@@ -1,11 +1,26 @@
+// New.jsx - Versión optimizada (solo notifica, no renderiza modal)
 import React from 'react';
+import { useDispatch } from "react-redux";
 import styles from './index.module.css';
 import { ReactComponent as IconCog } from '../assets/icon-cog.svg';
 import { ReactComponent as IconMagic } from '../assets/icon-magic.svg';
 import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg';
 import { ReactComponent as IconView } from '../assets/icon-view.svg';
+import { setSelectedAgent } from '../../../../../slices/chatSlices';
+import { v4 as uuidv4 } from "uuid";
+import { setGlobalSearch } from '../../../../../slices/userSlices';
 
-const New = ({ news = {}, loading = false }) => {
+const New = ({ 
+  news = {}, 
+  loading = false, 
+  onHide, 
+  hiddenNewsIds, 
+  selectedAgent,
+  onSelectAgent,
+  handleOpenInChat,
+  setPopupModalShow,
+}) => {
+
   if (loading) {
     return (
       <div className={styles.newContainer}>
@@ -15,7 +30,6 @@ const New = ({ news = {}, loading = false }) => {
       </div>
     );
   }
-
 
   if (!news || (!news.title && !news._id)) {
     return (
@@ -27,14 +41,18 @@ const New = ({ news = {}, loading = false }) => {
     );
   }
 
+  if (hiddenNewsIds.has(news._id || news.title)) {
+    return null;
+  }
   return (
-    <div className={styles.newContainer}>
+    <div className={styles.newContainer}
+      onClick={() => setPopupModalShow()}
+    >
       <div key={news._id || news.title} className={styles.newsItem} style={{ display: "flex", gap: "5px", alignItems: "center", marginBottom: "10px" }}>
-        <div className={styles.image} style={{ height: "100%", flexDirection:"column"}}>
-          
+        <div className={styles.image} style={{ height: "100%", flexDirection: "column" }}>
           {news.image ? (
             <img
-              src={`${news.image}`}
+              src={news.image}
               style={{
                 objectFit: "cover",
                 borderRadius: "4px"
@@ -73,10 +91,10 @@ const New = ({ news = {}, loading = false }) => {
               <button>
                 <IconCog />
               </button>
-              <button>
+              <button onClick={()=>handleOpenInChat(news)}>
                 <IconMagic />
               </button>
-              <button>
+              <button onClick={onHide}>
                 <IconView />
               </button>
             </div>

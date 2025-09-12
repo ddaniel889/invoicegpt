@@ -9,7 +9,10 @@ import { ReactComponent as IconUpload } from '../assets/icon-upload.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconYoutube } from '../assets/icon-youtube.svg'
 
-const Video = () => {
+const Video = ({data, onHide, hiddenNewsIds}) => {
+  if (hiddenNewsIds.has(data._id)) {
+    return null; 
+  }
   return (
     <div className={styles.videoContainer}>
       <div className={styles.video}>
@@ -23,7 +26,7 @@ const Video = () => {
           00:00
         </span>
         <button>
-          <IconView />
+          <IconView onClick={onHide}/>
         </button>
         <button>
           <IconDownload />
