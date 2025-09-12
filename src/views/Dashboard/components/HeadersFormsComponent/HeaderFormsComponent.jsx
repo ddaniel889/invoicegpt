@@ -1,10 +1,13 @@
+import React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import { useTranslation } from "react-i18next";
-import React from "react";
+
 import styles from "./HeaderFormsComponent.module.css";
+
 import { ReactComponent as IconAuth } from "../../assets/icon-auth.svg";
 import { ReactComponent as IconChat } from "../../assets/icon-chat.svg";
 import { ReactComponent as IconSetting } from "../../assets/icon-settings.svg";
+
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const HeaderFormsComponent = ({
@@ -38,7 +41,14 @@ const HeaderFormsComponent = ({
     <div className={styles.header} style={headerStyle}>
       {roleAutomate !== 'workflow' && (
         <div className={styles.headerMail}>
-          <div className={styles.iconContainer}>{icon}</div>
+          {/* <div className={styles.iconContainer}>{icon}</div> */}
+          <div className={styles.iconContainer}>
+            <img
+              src={icon}
+              alt="icon"
+            />
+            {/* {icon} */}
+          </div>
           <CustomDropdown
             options={emailConnections}
             isEmail={true}
@@ -76,7 +86,6 @@ const HeaderFormsComponent = ({
         </div>
         {(type !== 'facturagpt' && roleAutomate !== 'workflow') && (
           <div>
-            {/* {t('addConnection')}  */}
             {type !== "XML" ? (
               <button className={styles.iconAuth} onClick={() => type !== "XML" && action()}>
                 <IconAuth />

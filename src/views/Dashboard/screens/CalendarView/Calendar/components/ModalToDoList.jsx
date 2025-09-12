@@ -174,7 +174,6 @@ const ModalToDoList = ({ ticket: _ticket, task: _task }) => {
     <div className={styles.modal}>
       <div className={styles.header}>
         <input type="text" placeholder={"What do you neet to do?"} spellCheck={false} value={inputToDo} onChange={(e) => handleInputToDo(e)} onKeyDown={(e) => handleInputToDo(e)} />
-        {/* prettier-ignore */}
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"> <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12h14m-7 7V5" /> </svg>
       </div>
       <div className={styles.tags}>
@@ -208,7 +207,6 @@ const ModalToDoList = ({ ticket: _ticket, task: _task }) => {
         {filteredListDo.map((toDo, index) => (
           <li key={index} className={`${toDo.status == 101 ? styles.ended : ""}`} onClick={() => handleSelectToDo(index)}>
             <div className={styles.checkout}>
-              {/* prettier-ignore */}
               <svg width="24" height="24" fill="none" viewBox="0 0 24 24"> <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 11.917 9.724 16.5 19 7.5" /> </svg>
             </div>
             <div className={styles.input}>

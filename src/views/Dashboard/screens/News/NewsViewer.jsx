@@ -123,7 +123,6 @@ const transcribeAudioOnly = async (audioBlob) => {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
-        // NO pongas Content-Type — el navegador lo establece automáticamente
       },
       body: formData
     });
@@ -733,11 +732,12 @@ const getNewsSet = async () => {
     let searchStats = {
       totalResults: 0,
       searchTime: "0.00",
+
       followedNews: "0"
     };
 
     if (res.payload?.allNews?.length > 0) {
-  
+
       processedNews = await Promise.all(
         res.payload.allNews.slice(0, 20).map(async (newsItem) => {
           if (newsItem.image && !newsItem.image.startsWith('data:image')) {
@@ -756,10 +756,12 @@ const getNewsSet = async () => {
       
       searchStats = {
         totalResults: res.payload.allNews.length,
+
         searchTime: "0.15", 
         followedNews: "1.2M" 
       };
     } else {
+
 
       const startTime = performance.now();
       
@@ -1318,7 +1320,9 @@ useEffect(() => {
                       return ComponentToRender ? (
                         <ComponentToRender
                           key={index}
-                          loading={isLoading}
+
+                          loading={isLoading} 
+
                           news={itemData}
                           data={itemData}
                           onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}

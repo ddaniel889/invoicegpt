@@ -113,7 +113,7 @@ const ChatExplorer = ({
           })
         );
 
-        console.log('response agentIdParam', agentIdParam, response)
+        // console.log('response agentIdParam', agentIdParam, response)
         if (response.payload && response.payload.success) {
           dispatch(setSelectedAgent(response.payload.agent));
         }

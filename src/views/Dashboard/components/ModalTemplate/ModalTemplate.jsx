@@ -147,9 +147,6 @@ const ModalTemplate = ({
                   generalStyleFilterSort={{background:"white", border: "1px solid #00000010", borderRadius:"8px"}}
                   arrowColorCustom={"#757575"}
                 />
-                {/* <Button type="white" action={saveDraft}>
-                  {t('saveDraft')}
-                </Button> */}
                 <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setSeeBill(true)}>
                   <OpenEyeNewBill />
                   {t('preview')}

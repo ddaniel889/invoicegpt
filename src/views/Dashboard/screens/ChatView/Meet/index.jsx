@@ -105,6 +105,9 @@ const Meet = ({
       />}
       {type === 'token' && <MessageToken
         message={message}
+        setMessages={setMessages}
+        insertMessage={insertMessage}
+        conf={conf}
       />}
       {type === 'deliver' && <MessageDeliver
         message={message}

@@ -396,9 +396,7 @@ const SortableItem = ({ parameter,
 
               />
             )}
-            {/* {parameter.code && canEdit && <button className={styles.plusCategory}>
-              +
-            </button>} */}
+   
           </div>
         </div>
         {showVariableTooltip &&

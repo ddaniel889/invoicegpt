@@ -678,7 +678,7 @@ export default function FileExplorer({
             return true;
           }
         }
-        const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
+        const fileKeyName = item.Key.split("/").pop(); 
         const matchesAssetId = filteredAssetIds.some(id => fileKeyName.includes(id));
         if (!matchesAssetId) return false;
       }
@@ -1006,7 +1006,7 @@ export default function FileExplorer({
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
-  const [customColors, setCustomColors] = useState({}); // key: color
+  const [customColors, setCustomColors] = useState({}); 
   const inputRefs = useRef({});
 
   useEffect(() => {
@@ -1021,7 +1021,7 @@ export default function FileExplorer({
     if (!files || files.length === 0) return [];
 
     const cleanETags = files
-      .filter(file => !file.Key.endsWith("/") && file.ETag) // Solo archivos, no carpetas
+      .filter(file => !file.Key.endsWith("/") && file.ETag) 
       .map(file => cleanETag(file.ETag))
       .filter(etag => etag);
 
@@ -1071,7 +1071,7 @@ export default function FileExplorer({
 
     const customBgColor = matchedDoc?.bgColor;
 
-    const color = customBgColor || getBackground(key); // Usa el color personalizado o el por defecto
+    const color = customBgColor || getBackground(key);
 
     return (
       <>

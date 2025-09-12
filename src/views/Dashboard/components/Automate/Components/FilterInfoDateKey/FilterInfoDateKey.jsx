@@ -40,30 +40,20 @@ const FilterInfoDateKeyComponent = ({
 
   const { tableDataMap } = useSelector((state) => state.user);
 
-  // configuration.selectedTable es un arreglo de objetos, obtenemos los tableId de esos objetos
   const selectedTableIds = Array.isArray(configuration.selectedTable)
     ? configuration?.selectedTable?.map(table => table?.tableId)
     : [];
-  // console.log('selectedTableIds',selectedTableIds)
-  // Obtenemos todas las tablas del tableDataMap
-  const allTables = selectedTableIds
+
+    const allTables = selectedTableIds
     .map(id => tableDataMap[id])
-    .filter(tab => tab); // Filtramos las tablas que existen
+    .filter(tab => tab); 
   
-  // console.log('allTables',allTables)
-  
-  // Aplanamos el arreglo de arreglos para obtener todos los objetos
   const flattenedTables = allTables.flat();
   
-  // Buscamos TODAS las tablas que tengan main: true
   const mainTables = flattenedTables.filter(tab => tab.main === true);
   
-  // console.log('mainTables',mainTables)
-  
-  // Obtenemos las variables de todas las tablas principales
   const currentVariables = mainTables.flatMap(table => table.variables || []);
 
-  // console.log('currentVariables',currentVariables)
 
   const startDateRef = useRef(null);
   const endDateRef = useRef(null);
@@ -167,8 +157,6 @@ const FilterInfoDateKeyComponent = ({
     getTablesFn()
   }, []);
 
-  console.log('tables',tables)
-  // Llamar a getTableDataFiltered cuando las tablas estén disponibles
   useEffect(() => {
     if (tables.length > 0) {
       const getTableDataFn = async () => {
@@ -407,7 +395,6 @@ const FilterInfoDateKeyComponent = ({
                       (table) => table?.name !== selectedName
                     );
                   } else {
-                    // Guardamos el objeto completo de la tabla para mantener toda la información
                     newSelectedTables = [
                       ...(configuration?.selectedTable || []),
                       selectedTableObj,

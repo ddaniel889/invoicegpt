@@ -51,7 +51,6 @@ const DetailsBillInputs = ({
             <input className={styles.inputOfTypeBill}
               type="text"
               value={address}
-              // placeholder={t("address")}
               onChange={(e) => handleChange("address", e.target.value)}
             />
           </div>
@@ -66,7 +65,6 @@ const DetailsBillInputs = ({
 
                   type="text"
                   value={population}
-                  // placeholder={t("population")}
                   onChange={(e) => handleChange("population", e.target.value)}
                 />
               </div>
@@ -78,7 +76,6 @@ const DetailsBillInputs = ({
                 <input className={styles.inputOfTypeBill}
                   type="text"
                   value={province}
-                  // placeholder={t("province")}
                   onChange={(e) => handleChange("province", e.target.value)}
                 />
               </div>
@@ -92,7 +89,6 @@ const DetailsBillInputs = ({
                 <input className={styles.inputOfTypeBill}
                   type="text"
                   value={zipCode}
-                  // placeholder={t("zipCode")}
                   onChange={(e) => handleChange("zipCode", e.target.value)}
                 />
               </div>

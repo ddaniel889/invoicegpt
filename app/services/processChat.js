@@ -6,9 +6,9 @@ const tiktoken = require('tiktoken');
 
 const sendTextData = async ({
   res,
+  type,
   text = '',
   data = null,
-  type,
   conf = {}
 }) => {
   try {
@@ -41,15 +41,29 @@ const sendTextData = async ({
     const timestamp = new Date().toISOString()
 
     console.log('1234', selectedWorkspace, chatId)
+    // console.log('333333333', selectedAutomate)
     if ((selectedWorkspace && chatId) || (selectedWorkspace && selectedAutomate._id)) {
-      console.log('!!selectedWorkspace', selectedWorkspace)
-      console.log('!!chatId', chatId)
+      // console.log('!!selectedWorkspace', selectedWorkspace)
+      console.log('!!chatId', chatId, selectedAutomate?._id)
       const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
       let chat;
 
       try {
-        chat = await dbChat.get(chatId);
-        console.log('!!chat', chat)
+        chat = await dbChat.find({
+          selector: {
+            _id: selectedAutomate ? selectedAutomate._id : chatId
+          }
+        });
+
+        if (chat.docs.length > 0) {
+          chat = chat.docs[0];
+        } else {
+          throw {
+            statusCode: 404,
+            message: "Chat no encontrado"
+          };
+        }
+
       } catch (err) {
         if (err.statusCode === 404) {
           chat = {
@@ -71,8 +85,13 @@ const sendTextData = async ({
         }
       }
 
+
+      // console.log('🎤 chat', chat)
+      // console.log('🎤 type', type)
+
       if (type == "me" && chat?.autoClear) chat.messages = []
 
+      // console.log('🎤 data chatttt', chat)
       const message = {
         type: type == "me" ? "me" : "bot",
         userId: "1234",
@@ -85,11 +104,14 @@ const sendTextData = async ({
         ...(scrapId ? { scrapId: scrapId } : null),
         ...(replyId ? { replyId: replyId } : null),
         ...(record ? { isRecord: record } : null),
+        // ...(selectedAutomate ? { isScript: true } : null),
+        ...((type == "script" && typeof data == "object") ? { isScript: true } : {}),
         ...((type == "table" && typeof data == "object") ? { isTable: true } : {}),
         ...((type == "graph" && typeof data == "object") ? { isGraph: true } : {}),
         ...((type == "api" && typeof data == "object") ? { isApi: true } : {}),
         ...((type == "action") ? { isAction: true } : {}),
         ...((type == "online") ? { isOnline: true } : {}),
+        ...((type == "automate") ? { isAutomate: true } : {}),
         ...((type == "automate") ? { isAutomate: true } : {}),
         ...((type == "active") ? { isActive: true } : {}),
         ...((type == "image") ? { isImage: true } : {}),
@@ -99,10 +121,14 @@ const sendTextData = async ({
         ...((type == "token") ? { isToken: true } : {}),
       };
 
+
+      if(!chat.messages){
+        chat.messages = []
+      }
       
       chat.messages.push(message)
       
-      console.log("message", chat)
+      // console.log("message", chat)
 
       chat.updatedAt = new Date().toISOString()
 
@@ -124,9 +150,9 @@ const sendTextData = async ({
 
       let n = 1
 
-      console.log('🎤 data type', type)
+      // console.log('🎤 data type', type)
       if (
-        data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent'
+        data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent' || type == 'stream'
       ) {
         n = 2
       }
@@ -162,12 +188,12 @@ const sendTextData = async ({
         },
       }
 
-      console.log('sendData', sendData.data)
+      // console.log('sendData', sendData.data)
       for (let i = 0; i < n; i++) {
         res.write(
           JSON.stringify(sendData) + '\n'
         );
-        console.log('data', data)
+        // console.log('data', data)
       }
     }
 
@@ -181,10 +207,11 @@ const sendRealTime = async ({
   res,
   token,
   systemPrompt,
+  selectedWorkspace = null,
+  selectedAutomate = null,
   userId = null,
   agentId = null,
   chatId = null,
-  selectedWorkspace = null,
   threadId = null,
   docId = null,
   appId = null,
@@ -213,7 +240,8 @@ const sendRealTime = async ({
 
       let text = ''
       let buffer = ''
-      const MIN_CHUNK_SIZE = 50
+      const MIN_CHUNK_SIZE = 30
+      let timestamp = new Date().toISOString()
 
       response.data.on('data', async chunk => {
         const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
@@ -222,22 +250,22 @@ const sendRealTime = async ({
           if (line.startsWith('data: ')) {
             const jsonStr = line.replace('data: ', '');
             if (jsonStr === '[DONE]') {
-              if (buffer.length > 0) {
-                await sendTextData({
-                  res,
-                  text: buffer,
-                  type: 'text',
-                  conf: {
-                    threadId: threadId,
-                    docId: docId,
-                    appId: appId,
-                    scrapId: scrapId,
-                    imageId: imageId
-                  }
-                })
-                text += buffer
-                buffer = ''
-              }
+              // if (buffer.length > 0) {
+              //   await sendTextData({
+              //     res,
+              //     text: buffer,
+              //     type: 'text',
+              //     conf: {
+              //       threadId: threadId,
+              //       docId: docId,
+              //       appId: appId,
+              //       scrapId: scrapId,
+              //       imageId: imageId
+              //     }
+              //   })
+              //   text += buffer
+              //   buffer = ''
+              // }
             }
 
             try {
@@ -248,17 +276,20 @@ const sendRealTime = async ({
                 buffer += content
 
                 if (buffer.length >= MIN_CHUNK_SIZE) {
+                  console.log('buffer', buffer)
                   await sendTextData({
                     res,
-                    text: buffer,
-                    type: 'text',
+                    data: {
+                      text: buffer,
+                      timestamp
+                    },
+                    type: 'stream',
                     conf: {
                       threadId: threadId,
                       docId: docId,
                       appId: appId,
                       scrapId: scrapId,
                       imageId: imageId
-
                     }
                   })
                   text += buffer
@@ -284,6 +315,7 @@ const sendRealTime = async ({
               chatId: chatId,
               threadId: threadId,
               selectedWorkspace: selectedWorkspace,
+              selectedAutomate: selectedAutomate,
               docId: docId,
               appId: appId,
               scrapId: scrapId,
@@ -314,25 +346,18 @@ const sendRealTime = async ({
   })
 }
 
-// const getTokensById = async (id) => {
-//   const db = await connectDB(`db_${id}_auth`);
+
+
+// const getUserById = async (id) => {
+//   const db = await connectDB("db_accounts");
 //   const result = await db.find({
-//     selector: {},
-//     limit: 999999,
+//     selector: {
+//       _id: { $regex: `${id}$` }
+//     },
+//     limit: 1,
 //   });
 //   return result.docs[0];
 // }
-
-const getUserById = async (id) => {
-  const db = await connectDB("db_accounts");
-  const result = await db.find({
-    selector: {
-      _id: { $regex: `${id}$` }
-    },
-    limit: 1,
-  });
-  return result.docs[0];
-}
 
 const updateAccount = async ({ data }) => {
   const db = await connectDB("db_accounts");
@@ -383,7 +408,7 @@ module.exports = {
   sendTextData,
   sendRealTime,
   // getTokensById,
-  getUserById,
+  // getUserById,
   updateAccount,
   // updsateTokens
 }
