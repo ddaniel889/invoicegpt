@@ -1356,7 +1356,7 @@ const NewBIll = ({ setShowNewBill,
         
                 </div>
 
-                </div>
+              
 
                 <div className={styles.sectionContact}>
                   <div className={styles.sectionHeader}>

@@ -1,23 +1,24 @@
-import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./NewBIll.module.css";
-import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import {
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from "react-i18next";
+
+import styles from "./NewBIll.module.css";
+
+import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
+import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
+import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
+
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import Button from "../Button/Button";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
-import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
-import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
 
-import {
-
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from '@dnd-kit/utilities';
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as AssetIconColor } from "../../assets/AssettSectionIcon.svg";
 
