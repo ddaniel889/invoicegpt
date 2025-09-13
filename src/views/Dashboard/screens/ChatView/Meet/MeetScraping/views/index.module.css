@@ -81,7 +81,8 @@
     border-radius: 8px;
     margin: 0px 10px 4px;
     align-items: center;
-
+    position: sticky;
+    top: 0;
     .icon {
         display: flex;
         align-items: center;
@@ -378,4 +379,57 @@
 
 .input:focus {
     border-color: var(--primary-color, #3B82F6);
+}
+.variablesContent{
+    padding: 5px 8px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    p{
+      color: var(--_292d32-color);
+      margin: 0;
+      span{
+        margin: 0;
+        background-color: #656b74;
+        border-radius: 8px;
+        color: var(--white-color);
+        padding: 3px 10px;
+        font-size: 9px;
+      }
+    }
+    
+    >div >span{
+      color: #000000;
+      font-weight: 300;
+    }
+    .variableName{
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .variableIcon{
+      background-color: transparent;
+      padding: 0px;
+      border: none;
+      svg{
+        fill: #656b74;
+      }
+    }
+&:first-child {
+border-top-left-radius: 8px;
+border-top-right-radius: 8px;
+}
+
+
+&:last-child {
+border-bottom-left-radius: 8px;
+border-bottom-right-radius: 8px;
+}
+  }
+
+.variableIcon{
+    svg{
+        fill: #656b74;
+    }
 }
