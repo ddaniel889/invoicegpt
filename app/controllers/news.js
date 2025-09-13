@@ -19,7 +19,6 @@ const getNews = async (req, res) => {
   const db = await connectDB(dbName);
   try {
     const response = await db.list({ include_docs: true });
-    console.log("soy la respuesta",response)
     let allNews = response.rows.map(row => row.doc);
 
     // const { category } = req.query;
@@ -134,7 +133,7 @@ const syncNews = async (req, res) => {
   try {
     const dbName = `db_${getFormattedDate()}_notices`;
     const db = await connectDB(dbName);
-
+    console.log("ASDDD", db)
     const newsArray = req.body;
 
     if (newsArray.length === 0) {

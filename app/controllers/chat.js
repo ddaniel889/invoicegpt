@@ -2291,11 +2291,14 @@ const getDefaultAutomateAgentController = async (req, res) => {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
 
+
+    const { type = "isAutomateDefault" } = req.query;
+
     const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
     const result = await dbAgent.find({
       selector: {
-        isAutomateDefault: true
+        [type]: true
       }
     });
 

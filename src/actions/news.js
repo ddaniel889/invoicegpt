@@ -2,13 +2,12 @@ import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const syncNews = createAsyncThunk(
-    "news/syncNews",
+    "news/sync",
     async (data, { dispatch }) => {
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
         const token = userJson.accessToken;
-        
          const response = await apiBackend.post(`/news/sync`, data, {
         headers: {
           "Authorization": `Bearer ${token}`,

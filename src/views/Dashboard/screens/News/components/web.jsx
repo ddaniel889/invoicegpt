@@ -9,7 +9,7 @@ import { ReactComponent as IconPhone } from '../assets/icon-phone.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconWeb } from '../assets/icon-web.svg'
 
-const Web = ({data, onHide, hiddenNewsIds}) => {
+const Web = ({data, onHide, hiddenNewsIds, formatDate}) => {
 
   if (hiddenNewsIds.has(data._id)) {
     return null; 
@@ -20,10 +20,10 @@ const Web = ({data, onHide, hiddenNewsIds}) => {
       <div className={styles.header}>
         <label>
           <IconPeriodico />
-          periodico.es
+          {data.source}
         </label>
         <span>
-          Hace 1 hora
+         {formatDate}
         </span>
         <div className={styles.headerButtons}>
           <button>
@@ -38,10 +38,10 @@ const Web = ({data, onHide, hiddenNewsIds}) => {
         </div>
       </div>
       <b>
-        Cientos de comercios de barrio de Barcelona amplían ingresos con puntos de recogida de compras online
+        {data.title}
       </b>
       <p>
-        Cientos de comercios de barrio de Barcelona amplían ingresos con puntos de recogida de compras online
+        {data.description}    
       </p>
       <div className={styles.footer}>
         <button>

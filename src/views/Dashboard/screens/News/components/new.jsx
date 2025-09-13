@@ -1,7 +1,7 @@
 // New.jsx - Versión optimizada (solo notifica, no renderiza modal)
 import React from 'react';
 import { useDispatch } from "react-redux";
-import styles from './index.module.css';
+import styles from './new.module.css';
 import { ReactComponent as IconCog } from '../assets/icon-cog.svg';
 import { ReactComponent as IconMagic } from '../assets/icon-magic.svg';
 import { ReactComponent as IconPeriodico } from '../assets/icon-periodico.svg';
@@ -19,6 +19,9 @@ const New = ({
   onSelectAgent,
   handleOpenInChat,
   setPopupModalShow,
+  SetShowModalNew,
+  iconModal,
+  formatDate
 }) => {
 
   if (loading) {
@@ -45,8 +48,15 @@ const New = ({
     return null;
   }
   return (
-    <div className={styles.newContainer}
-      onClick={() => setPopupModalShow()}
+    <div className={styles.newContainer} style={{cursor:"pointer"}}
+      onClick={() => {
+        setPopupModalShow()
+        SetShowModalNew({
+          category: "Noticias",
+          icon: iconModal,
+          newsList: news
+        });
+      }}
     >
       <div key={news._id || news.title} className={styles.newsItem} style={{ display: "flex", gap: "5px", alignItems: "center", marginBottom: "10px" }}>
         <div className={styles.image} style={{ height: "100%", flexDirection: "column" }}>
@@ -85,13 +95,16 @@ const New = ({
           </label>
           <div className={styles.infoFooter}>
             <span>
-              {formatTimeAgo(news.publishedAt) || "Hace 1 hora"}
+              {formatDate || "Hace 1 hora"}
             </span>
             <div className={styles.infoButtons}>
               <button>
                 <IconCog />
               </button>
-              <button onClick={()=>handleOpenInChat(news)}>
+              <button onClick={(e)=>{
+                e.stopPropagation();
+                handleOpenInChat(news)
+              }}>
                 <IconMagic />
               </button>
               <button onClick={onHide}>
@@ -105,19 +118,5 @@ const New = ({
   );
 };
 
-const formatTimeAgo = (dateString) => {
-  if (!dateString) return "Hace un momento";
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now - date;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffDays > 0) return `Hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
-  if (diffHours > 0) return `Hace ${diffHours} hora${diffHours > 1 ? 's' : ''}`;
-  if (diffMins > 0) return `Hace ${diffMins} minuto${diffMins > 1 ? 's' : ''}`;
-  return "Hace un momento";
-};
 
 export default New;
