@@ -45,6 +45,9 @@ import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal.jsx"
 import { setSelectedAgent } from "../../../../slices/chatSlices.js";
 import { useNavigate } from "react-router-dom";
 import { setGlobalSearch } from "../../../../slices/userSlices.js";
+import ModalBlackBgTemplate from "../../components/ModalBlackBgTemplate/ModalBlackBgTemplate.jsx";
+import { getDefaultAutomateAgent } from "../../../../actions/agents.js";
+import { createAgent } from "../../../../actions/chat.js";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
@@ -327,7 +330,9 @@ const transcribeAudioOnly = async (audioBlob) => {
 
     return generateGradient(baseColor, lighterColor, Math.random() * 360);
   };
-
+ const close = () => {
+    setApproveDocument(false);
+  };
   const createConfetti = (color) => {
     const confettiContainer = document.createElement('div');
     confettiContainer.style.cssText = `
@@ -727,7 +732,6 @@ const urlToBlob = async (url) => {
 const getNewsSet = async () => {
   try {
     const res = await dispatch(getNews({ category: selectedCategory.name }));
-
     let processedNews = [];
     let searchStats = {
       totalResults: 0,
@@ -766,8 +770,7 @@ const getNewsSet = async () => {
       const startTime = performance.now();
       
       const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&apiKey=${API_KEY}`;
-
+      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}`;
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -784,7 +787,7 @@ const getNewsSet = async () => {
         setNews(fallbackNews);
         _setCategories(prev =>
           prev.map(cat =>
-            cat.type === 'new'
+            cat.type != 'stock' && cat.type != 'opportunity' 
               ? { 
                 ...cat, 
                 data: fallbackNews,
@@ -820,7 +823,7 @@ const getNewsSet = async () => {
               base64Image = "";
             }
           }
-
+          console.log(articles, 'articles')
           return {
             _id: article.uri,
             title: article.title?.slice(0, 100) || "Sin título",
@@ -835,12 +838,14 @@ const getNewsSet = async () => {
           };
         })
       );
+      
       dispatch(syncNews(processedNews));
+      console.log("processedNews",processedNews)
     }
 
     _setCategories(prev =>
       prev.map(cat =>
-        cat.type === 'new'
+         cat.type != 'stock' && cat.type != 'opportunity' 
           ? { 
               ...cat, 
               data: processedNews,
@@ -862,7 +867,7 @@ const getNewsSet = async () => {
     setNews(fallbackNews);
     _setCategories(prev =>
       prev.map(cat =>
-        cat.type === 'new'
+        cat.type != 'stock'
           ? { 
               ...cat, 
               data: fallbackNews,
@@ -887,7 +892,7 @@ const syncStock = async () =>{
   const data = res.payload.data
   _setCategories(prev =>
     prev.map(cat =>
-      cat.type === 'stock'
+      cat.type === 'stock' 
       ? { 
         ...cat, 
         data: data,
@@ -905,7 +910,7 @@ const syncStock = async () =>{
   );  
   }
 
-  useEffect(() => {
+  useEffect( () => {
     if (selectedCategory?.name) {
       getNewsSet();
       syncStock()
@@ -917,7 +922,7 @@ const syncStock = async () =>{
       syncStock()
     }
   }, []);
-
+  console.log("_categories",_categories)
   const [activeCategory, setActiveCategory] = useState('new');
   const initialCategoriesRef = useRef([]);
 
@@ -972,7 +977,7 @@ const syncStock = async () =>{
   const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-useEffect(() => {
+  useEffect(() => {
     const interval = setInterval(() => {
       if (!recorderRef.current) return;
       setHasStoppedRecording(!recorderRef.current.isRecording());
@@ -988,16 +993,53 @@ useEffect(() => {
   const handleSelectAgent = (data) => {
     setSelectAgentModalData(data);
   };
-  const handleOpenInChat = (news) => {
+  const handleOpenInChat = async (news) => {
       const finalTranscript = news.title;
   
       if (!selectedAgent) {
-        handleSelectAgent({
-          transcript: finalTranscript,
-          source: news.source || "Desconocido",
-          type: "new",
-          id: news._id || news.title
-        });
+         const responseDefaultAgent = await dispatch(getDefaultAutomateAgent({type:"isAutomateDefaultNews"}));
+          if (responseDefaultAgent?.payload?.count == 0) {
+            const updatedUserData = {
+              name: 'agentDefault',
+              description: '',
+              category: '',
+              createdBy: user._id,
+              tone: 50,
+              answer: 50,
+              type: "public",
+              isGlobal: false,
+              isGlobalCopy: true,
+              isAutomateDefaultNews: true,
+              recommended: true,
+              systemAgent: true,
+              Capabilities: [
+                {
+                  webSearch: false,
+                  dallEImageGeneration: false,
+                  facturaGPTCodeInterpretor: false
+                }
+              ],
+            }
+            const responseCreateAgent = await dispatch(
+              createAgent({ userData: updatedUserData })
+            );
+
+            if (responseCreateAgent?.payload?.agent._id) {
+              navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
+                state: {
+                  rowId: finalTranscript,
+                  useDefaultAgent: responseCreateAgent?.payload?.agent
+                },
+              });
+            }
+          }else {
+            navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
+              state: {
+                rowId: type,
+                useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
+              },
+            });
+          }
       } else {
         dispatch(
           setSelectedAgent({
@@ -1018,12 +1060,14 @@ useEffect(() => {
       }
     };
   const [PopupNew, setPopupNew] = useState(false); 
-    console.log(PopupNew,"PopupNew")
-    
-   const setPopupModalShow = () => {
-    console.log("AQUUII", PopupNew);
+  
+  const setPopupModalShow = () => {
     setPopupNew(true);
   };
+  const setPopupModalClose = () => {
+    setPopupNew(false);
+  };
+  const [ShowModalNew, SetShowModalNew] = useState(); 
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -1135,18 +1179,6 @@ useEffect(() => {
               />
             )}
           <div className={styles.itemsSearchButtons}>
-            <button
-              className={btnActive =="sound" ? styles.selectedButton : ""}
-              onClick={()=> setBtnActive("sound")}
-            >
-              <IconSound />
-            </button>
-            <button
-              className={btnActive =="nosound" ? styles.selectedButton : ""}
-            >
-              
-              <IconNoSound onClick={()=> setBtnActive("nosound")}/>
-            </button>
           
             <HelpPopup helpId="2-4">
               <button
@@ -1157,7 +1189,7 @@ useEffect(() => {
                 }}
                 data-tooltip={t('voiceWave')}
               >
-                <BlackMicrophone />
+                <IconWaves />
               </button>
             </HelpPopup>
              {showVoiceRecorder && (
@@ -1202,10 +1234,6 @@ useEffect(() => {
                   )}
                 </>
               )}
-            <button className={btnActive =="waves" ? styles.selectedButton : ""}
-              onClick={()=> setBtnActive("waves")}>
-              <IconWaves />
-            </button>
             <button>
               <IconArrowUp 
               className={btnActive =="arrowup" ? styles.selectedButton : ""}
@@ -1315,14 +1343,12 @@ useEffect(() => {
                         ComponentToRender = OpportunityComponent;
                       }
 
-                      const isLoading = item.type === 'new' && item.data.length === 0;
-
+                      const formatDate = formatTimeAgo(itemData.publishedAt)
+                   
                       return ComponentToRender ? (
                         <ComponentToRender
                           key={index}
-
-                          loading={isLoading} 
-
+                          // loading={isLoading} 
                           news={itemData}
                           data={itemData}
                           onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
@@ -1331,6 +1357,10 @@ useEffect(() => {
                           onSelectAgent={handleSelectAgent}
                           handleOpenInChat={handleOpenInChat}
                           setPopupModalShow={setPopupModalShow}
+                          SetShowModalNew={SetShowModalNew}
+                          iconModal={item.icon}
+                          formatDate={formatDate}
+                          handleDownloadImage={handleDownloadImage}
                         />
                       ) : null;
                     })
@@ -1350,18 +1380,73 @@ useEffect(() => {
         />
       )}
       {PopupNew &&(
-        <div style={{background:"red"}}>
-          hola
+        <div style={{zIndex:"2"}}>
+          <ModalBlackBgTemplate
+            close={setPopupModalClose}
+            customStyle={{
+              maxHeight: "fit-content",
+              minHeight: "fit-content",
+              width: "600px",
+            }}
+           >
+           {ShowModalNew && (
+              <div className={styles.containerModalNews}>
+                <h2 style={{display:"flex", gap:"5px", alignItems:"center"}}>
+                  {ShowModalNew.icon} 
+                  {ShowModalNew.category}
+                </h2>
+
+                <h3>{ShowModalNew.newsList.title}</h3>
+                <label>{ShowModalNew.newsList.description}</label>
+                <p><a className={styles.containerLinkNew} href={ShowModalNew.newsList.url} target="_blank" >{ShowModalNew.newsList.source}</a></p>
+                <img src={ShowModalNew.newsList.image}/>
+              </div>
+            )}
+
+          </ModalBlackBgTemplate>
         </div>
       )}
     </div>
 
   )
-
-
-
 };
+const formatTimeAgo = (dateString) => {
+  if (!dateString) return "Hace un momento";
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
 
+  if (diffDays > 0) return `Hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
+  if (diffHours > 0) return `Hace ${diffHours} hora${diffHours > 1 ? 's' : ''}`;
+  if (diffMins > 0) return `Hace ${diffMins} minuto${diffMins > 1 ? 's' : ''}`;
+  return "Hace un momento";
+};
+const handleDownloadImage = (data) => {
+  if (!data.image) return;
+
+  const link = document.createElement('a');
+  link.href = data.image;
+  let fileName = 'imagen-noticia.jpg';
+
+  if (data.title && typeof data.title === 'string') {
+    let cleanTitle = data.title.trim().substring(0, 30);
+    cleanTitle = cleanTitle.replace(/[^\w\s.-]/g, '')
+                          .replace(/\s+/g, '_');     
+    cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');    
+    if (cleanTitle.length === 0) {
+      cleanTitle = 'imagen';
+    }
+    fileName = `${cleanTitle}.jpg`;
+  }
+
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
 export default PopUpNews;
 
 
