@@ -565,7 +565,6 @@ const SelectInfoToProcess = ({
     }
   };
 
-
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <Button

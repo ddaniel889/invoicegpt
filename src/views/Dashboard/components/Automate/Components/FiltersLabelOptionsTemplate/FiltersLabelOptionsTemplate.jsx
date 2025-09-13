@@ -58,7 +58,8 @@ const FiltersLabelOptionsTemplate = ({
   setShowVariableModal,
   setTypeVariableModal,
   selectedAutomates,
-  setSelectedAutomates
+  setSelectedAutomates,
+  labels
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
@@ -68,8 +69,7 @@ const FiltersLabelOptionsTemplate = ({
   const inputRef = useRef(null);
   useEffect(() => {
    const getVariables = async () => {
-    const res = await dispatch(getVariable({ search: searchTerm }));
-    console.log('variablesssss',res)
+    const res = await dispatch(getVariable({type: 'global',search: searchTerm }));
    }
    getVariables()
   }, [dispatch, searchTerm]);
@@ -115,7 +115,6 @@ const FiltersLabelOptionsTemplate = ({
     formula: <FormulaIcon />,
     assessment: <AssessmentIcon />,
   };
-  
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -374,7 +373,7 @@ const FiltersLabelOptionsTemplate = ({
       )}
 
       <RelationshipsFormulas parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} handleChange={(name, text) =>
-        handleConfigurationChange(name, text, index, filterIndex)} maxLevels={99} />
+        handleConfigurationChange(name, text, index, filterIndex)} maxLevels={99} labels={labels}/>
 
 
     </div>

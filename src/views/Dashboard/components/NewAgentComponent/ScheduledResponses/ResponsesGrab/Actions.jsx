@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styles from './ResponsesGrab.module.css'
 import ActionDropdown from '../../../ActionDropdown/ActionDropdown'
 import Button from '../../../Button/Button'
@@ -9,6 +9,44 @@ import DeleteButton from '../../../DeleteButton/DeleteButton'
 const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) => {
     const [t] = useTranslation("Contacts");
     const [selectedVariable, setSelectedVariable] = useState(null);
+
+    // Función para extraer información de variable desde response.action
+    const extractVariableFromAction = (action) => {
+        if (!action) return null;
+        
+        // Si action es un string que contiene información de tabla/variable
+        if (typeof action === 'string') {
+            // Buscar patrones como "Tabla1.campo1" o "Tabla1/campo1"
+            const match = action.match(/^([^./]+)[./](.+)$/);
+            if (match) {
+                return {
+                    tableName: match[1],
+                    variableName: match[2],
+                    name: action
+                };
+            }
+            // Si no tiene el patrón, asumir que es solo el nombre de la tabla
+            return {
+                tableName: action,
+                name: action
+            };
+        }
+        
+        // Si action es un objeto, verificar si tiene la estructura de variable
+        if (typeof action === 'object' && action !== null) {
+            if (action.tableName || action.variableName || action.name) {
+                return action;
+            }
+        }
+        
+        return null;
+    };
+
+    // Inicializar selectedVariable basándose en response.action
+    useEffect(() => {
+        const variable = extractVariableFromAction(response?.action);
+        setSelectedVariable(variable);
+    }, [response?.action]);
 
     const handleTypeChange = (newType) => {
         if (onUpdateResponse) {

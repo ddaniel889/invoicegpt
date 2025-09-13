@@ -19,6 +19,39 @@ import { json as Wolters } from "../../utils/endPoints/Wolters";
 import { json as Xml } from "../../utils/endPoints/Xml";
 import CardAutomate from "../CardAutomate/CardAutomate";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
+import { ReactComponent as AmountIcon } from "../../../../assets/AmountIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../../../assets/AssessmentIcon.svg";
+import { ReactComponent as AssetIcon } from "../../../../assets/AssetIcon.svg";
+import { ReactComponent as BlackCircleChecked } from "../../../../assets/blackCircleChecked.svg";
+import { ReactComponent as CategoryIcon } from "../../../../assets/CategoryIcon.svg";
+import { ReactComponent as CharacterParamIcon } from "../../../../assets/CharacterParamIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../../../assets/ChecklistIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../../../assets/ChronometerIcon.svg";
+import { ReactComponent as ContactIcon } from "../../../../assets/ContactIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as DateIcon } from "../../../../assets/DateIcon.svg";
+import { ReactComponent as DateParamIcon } from "../../../../assets/DateParamIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../../../assets/DateRangesIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../../../assets/DiscountIcon.svg";
+import { ReactComponent as EmailIcon } from "../../../../assets/EmailIconNew.svg";
+import { ReactComponent as FilesMediaIcon } from "../../../../assets/FilesMediaIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../../../assets/FormulaIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../../../assets/LanguageIcon.svg";
+import { ReactComponent as listIcon } from "../../../../assets/ListIconNew.svg";
+import { ReactComponent as LocationIcon } from "../../../../assets/LocationIcon.svg";
+import { ReactComponent as LocationParamIcon } from "../../../../assets/LocationParamIcon.svg";
+import { ReactComponent as NumberIcon } from "../../../../assets/NumberIcon.svg";
+import { ReactComponent as PencilEditIcon } from "../../../../assets/pencilEdit.svg";
+import { ReactComponent as PercentageIcon } from "../../../../assets/PercentageIcon.svg";
+import { ReactComponent as PhoneIcon } from "../../../../assets/phoneIcon.svg";
+import { ReactComponent as StatusIcon } from "../../../../assets/StatusIcon.svg";
+import { ReactComponent as TagIcon } from "../../../../assets/TagIconNew.svg";
+import { ReactComponent as TextBoxIcon } from "../../../../assets/TextBoxIcon.svg";
+import { ReactComponent as TextBoxParamIcon } from "../../../../assets/TextBoxParamIcon.svg";
+import { ReactComponent as UnitMeasureParamIcon } from "../../../../assets/UnitMeasureParamIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as UrlIcon } from "../../../../assets/UrlIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../../../assets/VoiceRecorderIcon.svg";
 import {
 
   setShowEndPointVariables,
@@ -90,6 +123,46 @@ const DataToSync = ({
 
   const inputSearchEnpointRef = useRef(null);
 
+  const typeVariable = {
+    textBox: <TextBoxIcon />,
+    number: <NumberIcon />,
+    unitOfMeasurement: <UnitOfMeasurementIcon />,
+    amount: <AmountIcon />,
+    percentage: <PercentageIcon />,
+    email: <EmailIcon />,
+    url: <UrlIcon />,
+    phone: <PhoneIcon />,
+    date: <DateIcon />,
+    hour: <DateIcon />,
+    dateAndHour: <DateIcon />,
+    chronometer: <ChronometerIcon />,
+    richTextEditor: <ChronometerIcon />,
+    tag: <TagIcon />,
+    html: <TagIcon />,
+    array: <TagIcon />,
+    object: <TagIcon />,
+    filesMedia: <FilesMediaIcon />,
+    voiceRecorder: <VoiceRecorderIcon />,
+    checklist: <ChecklistIcon />,
+    json: <ChecklistIcon />,
+    xml: <ChecklistIcon />,
+    currency: <ChecklistIcon />,
+    uuid: <ChecklistIcon />,
+    qr: <ChecklistIcon />,
+    barCode: <ChecklistIcon />,
+    digitalSignature: <ChecklistIcon />,
+    coordinates: <ChecklistIcon />,
+    location: <LocationIcon />,
+    colorList: <ContactIdentification />,
+    status: <StatusIcon />,
+    contact: <ContactIcon />,
+    asset: <AssetIcon />,
+    language: <LanguageIcon />,
+    audio: <LanguageIcon />,
+    formula: <FormulaIcon />,
+    assessment: <AssessmentIcon />,
+  };
+  
 
   const handleClick = () => {
     if (clickTimeout.current !== null) {
@@ -156,7 +229,32 @@ const DataToSync = ({
       JSON.stringify(configuration.variablesEnpoints) !==
       JSON.stringify(variablesEnpoints)
     ) {
-      setVariablesEnpoints(configuration.variablesEnpoints);
+      // Verificar si ya tiene la propiedad show, si no, inicializarla
+      const hasShowProperty = configuration.variablesEnpoints.some(group => 
+        group.some(endpoint => endpoint.hasOwnProperty('show'))
+      );
+      
+      if (hasShowProperty) {
+        setVariablesEnpoints(configuration.variablesEnpoints);
+      } else {
+        const initializedEndpoints = configuration.variablesEnpoints.map(endpointGroup => 
+          endpointGroup.map(endpoint => ({
+            ...endpoint,
+            show: false,
+            data: endpoint.data ? endpoint.data.map(variable => ({
+              ...variable,
+              show: false,
+              nameVariable: "",
+              data: variable.data ? variable.data.map(item => ({
+                ...item,
+                show: false,
+                nameVariable: ""
+              })) : undefined
+            })) : []
+          }))
+        );
+        setVariablesEnpoints(initializedEndpoints);
+      }
       setShowAllEndPoints(true);
     } else if (!configuration.variablesEnpoints) {
       setVariablesEnpoints([]);
@@ -200,24 +298,31 @@ const DataToSync = ({
     }
   }, [configuration.showContentDataToSync]);
 
-  const findTerm = (text, highlight, index) => {
+  const findTerm = (text, highlight, index, automateIndex, internoIndex) => {
     const truncatedText =
       showAllInfoFormAutomatel === index
         ? text
-        : text.length > 120
-          ? text.slice(0, 120) + "..."
+        : text?.length > 120
+          ? text?.slice(0, 120) + "..."
           : text;
     if (!highlight.trim())
       return (
         <span className={styles.infoContainerSpan}>
           {truncatedText}{" "}
-          {text.length > 120 ? (
+          {text?.length > 120 ? (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 setShowAllInfoFormAutomatel((prev) =>
                   prev === index ? null : index
                 );
+                // También mostrar/ocultar las variables del endpoint
+                setVariablesEnpoints((prev) => {
+                  const updated = JSON.parse(JSON.stringify(prev));
+                  updated[automateIndex][internoIndex].show = showAllInfoFormAutomatel !== index;
+                  handleConfigurationChange("variablesEnpoints", updated);
+                  return updated;
+                });
               }}
               className={styles.buttonShowMore}
             >
@@ -255,6 +360,13 @@ const DataToSync = ({
               setShowAllInfoFormAutomatel((prev) =>
                 prev === index ? null : index
               );
+              // También mostrar/ocultar las variables del endpoint
+              setVariablesEnpoints((prev) => {
+                const updated = JSON.parse(JSON.stringify(prev));
+                updated[automateIndex][internoIndex].show = showAllInfoFormAutomatel !== index;
+                handleConfigurationChange("variablesEnpoints", updated);
+                return updated;
+              });
             }}
             className={styles.buttonShowMore}
           >
@@ -279,7 +391,8 @@ const DataToSync = ({
   useFocusShortcut(searchInputRef, "/");
   const searchInputRefEndpoint = useRef(null);
 
-
+// console.log('endpoints', endpoints)
+console.log('variables', variables)
 
   return (
     <CustomAutomationsWrapper
@@ -347,7 +460,21 @@ const DataToSync = ({
                         return endpoint[0].type === type;
                       });
                       if (moduleSelected === "Selecciona un Module") {
-                        setVariablesEnpoints([findEndPoints]);
+                        const initializedEndpoints = [findEndPoints.map(endpoint => ({
+                          ...endpoint,
+                          show: false,
+                          data: endpoint.data ? endpoint.data.map(variable => ({
+                            ...variable,
+                            show: false,
+                            nameVariable: "",
+                            data: variable.data ? variable.data.map(item => ({
+                              ...item,
+                              show: false,
+                              nameVariable: ""
+                            })) : undefined
+                          })) : []
+                        }))];
+                        setVariablesEnpoints(initializedEndpoints);
                       }
                     }
                     setInputSearchEnpoints(value);
@@ -391,7 +518,21 @@ const DataToSync = ({
                             return endpoint[0].type === type;
                           });
 
-                          setVariablesEnpoints([findEndPoints]);
+                          const initializedEndpoints = [findEndPoints.map(endpoint => ({
+                            ...endpoint,
+                            show: false,
+                            data: endpoint.data ? endpoint.data.map(variable => ({
+                              ...variable,
+                              show: false,
+                              nameVariable: "",
+                              data: variable.data ? variable.data.map(item => ({
+                                ...item,
+                                show: false,
+                                nameVariable: ""
+                              })) : undefined
+                            })) : []
+                          }))];
+                          setVariablesEnpoints(initializedEndpoints);
                           setShowAllEndPoints(true);
                         }
                         handleConfigurationChange("showAllEndPoints", true);
@@ -430,17 +571,30 @@ const DataToSync = ({
                                 <div
                                   onClick={(e) => {
                                     setModuleSelected(endpoint.module);
-                                    if (!configuration.showAllEndPoints || configuration.variablesEnpoints?.length === 0 || !configuration.variablesEnpoints) {
-                                      const findEndPoints = endpoints.find(
-                                        (endpoint) => { return endpoint[0].type === type; }
-                                      );
-                                      const findEndPointsModule =
-                                        findEndPoints.find((point) => {
-                                          return (point.module === endpoint.module);
-                                        });
-                                      setVariablesEnpoints([[findEndPointsModule],]);
-                                      setShowSelectorModule(false);
-                                    }
+                                    // Siempre actualizar cuando se selecciona un módulo diferente
+                                    const findEndPoints = endpoints.find(
+                                      (endpointGroup) => { return endpointGroup[0].type === type; }
+                                    );
+                                    const findEndPointsModule =
+                                      findEndPoints.find((point) => {
+                                        return (point.module === endpoint.module);
+                                      });
+                                    const initializedEndpoints = [[{
+                                      ...findEndPointsModule,
+                                      show: false,
+                                      data: findEndPointsModule.data ? findEndPointsModule.data.map(variable => ({
+                                        ...variable,
+                                        show: false,
+                                        nameVariable: "",
+                                        data: variable.data ? variable.data.map(item => ({
+                                          ...item,
+                                          show: false,
+                                          nameVariable: ""
+                                        })) : undefined
+                                      })) : []
+                                    }]];
+                                    setVariablesEnpoints(initializedEndpoints);
+                                    setShowSelectorModule(false);
                                   }}
                                   className={styles.option}
                                 >
@@ -488,14 +642,14 @@ const DataToSync = ({
                       endpoint.description.toLowerCase().includes(inputSearchEnpoints.toLowerCase())
                     ) {
                       return (
-                        <div key={internoIndex}>
-                          <div className={styles.cardContainer}>
-                            <CardAutomate
-                              name={findTerm(endpoint.description, inputSearchEnpoints, internoIndex)}
+                          <div key={internoIndex}>
+                            <div className={styles.cardContainer}>
+                              <CardAutomate
+                              name={findTerm(endpoint.description, inputSearchEnpoints, internoIndex, automateIndex, internoIndex)}
                               image={endpointImage}
                               nameTitle={
                                 <>
-                                  {findTerm(endpointName, inputSearchEnpoints)}{" "}
+                                  {findTerm(endpointName, inputSearchEnpoints, internoIndex, automateIndex, internoIndex)}{" "}
                                   <button className={styles["method" + endpoint.method]} >
                                     {endpoint.method}
                                   </button>
@@ -507,6 +661,7 @@ const DataToSync = ({
                                 borderTopLeftRadius: "8px",
                                 height: "100%",
                               }}
+                              handleShowContentAutomate={() => {}}
                               action={() => {
                                 setVariablesEnpoints((prev) => {
                                   const updated = JSON.parse(JSON.stringify(prev));
@@ -576,8 +731,9 @@ const DataToSync = ({
                                             gap: "5px",
                                           }}
                                         >
+                                              <span className={styles.variableIcon}>{typeVariable[variable.variables?.[0]?.type]}</span>
                                           <b className={styles.title}>
-                                            {findTerm(variable.title, inputSearchEnpoints)}
+                                            {findTerm(variable.title, inputSearchEnpoints, varIndex, automateIndex, internoIndex)}
                                           </b>
                                           <div
                                             style={{
@@ -634,7 +790,7 @@ const DataToSync = ({
                                           )}
                                         </div>
                                         <div style={{ fontSize: "12px" }}>
-                                          {findTerm(variable.description, inputSearchEnpoints)}
+                                          {findTerm(variable.description, inputSearchEnpoints, varIndex, automateIndex, internoIndex)}
                                         </div>
                                       </div>
                                     </div>
@@ -760,8 +916,9 @@ const DataToSync = ({
                                           </SearchIconWithIcon>
                                         </div>
 
-                                        {variables.data.map((variable) => (
-                                          <label key={variable._id} className={styles.variableItem}>
+                                        {variables.data.map((variable) => {
+                                          return(
+                                            <label key={variable._id} className={styles.variableItem}>
                                             <input
                                               checked={
                                                 variablesEnpoints?.[automateIndex]?.[internoIndex]?.data?.some(
@@ -790,9 +947,9 @@ const DataToSync = ({
 
                                               }}
                                             />
-
                                             <div className={styles.infoVariable}>
                                               <div className={styles.infoVariableTop}>
+                                              <span>{typeVariable[variable.variables[0].type]}</span>
                                                 <p>{variable.title}</p>
                                                 <span className={styles.typeVariable}>{variable.type}</span>
                                                 {variable.required && (<span className={styles.required}>*</span>)}
@@ -801,7 +958,9 @@ const DataToSync = ({
                                             </div>
 
                                           </label>
-                                        ))}
+                                          )
+                                        }
+                                      )}
                                         <Button type="white" headerStyle={{ width: "100%" }} action={() => {
                                           setShowVariableModal(true);
                                           setTypeVariableModal('global');
@@ -844,12 +1003,12 @@ const DataToSync = ({
                         return (
                           <div key={internoIndex}>
                             <div className={styles.cardContainer}>
-                              <CardAutomate
-                                name={findTerm(endpoint.description, inputSearchEnpoints, automateIndex)}
+                                <CardAutomate
+                                name={findTerm(endpoint.description, inputSearchEnpoints, automateIndex, automateIndex, internoIndex)}
                                 image={endpointImage}
                                 nameTitle={
                                   <>
-                                    {findTerm(endpointName, inputSearchEnpoints)}{" "}
+                                    {findTerm(endpointName, inputSearchEnpoints, automateIndex, automateIndex, internoIndex)}{" "}
                                     <button className={styles["method" + endpoint.method]} >
                                       {endpoint.method}
                                     </button>
@@ -941,7 +1100,7 @@ const DataToSync = ({
                                                 }}
                                               >
                                                 <b className={styles.title}>
-                                                  {findTerm(variable.title, inputSearchEnpoints)}
+                                                  {findTerm(variable.title, inputSearchEnpoints, varIndex, automateIndex, internoIndex)}
                                                 </b>
                                                 <div
                                                   style={{
@@ -990,7 +1149,7 @@ const DataToSync = ({
                                                   )}
                                               </div>
                                               <div className={styles.infoDescription} >
-                                                {findTerm(variable.description, inputSearchEnpoints)}
+                                                {findTerm(variable.description, inputSearchEnpoints, varIndex, automateIndex, internoIndex)}
                                               </div>
                                             </div>
                                           </div>

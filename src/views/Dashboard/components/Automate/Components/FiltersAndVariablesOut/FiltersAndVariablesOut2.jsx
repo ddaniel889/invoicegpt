@@ -659,21 +659,22 @@ const FiltersAndVariablesOut2 = ({
 <div className={styles.conditionsContainer}>
                   <div className={styles.conditions}>
                     {label.conditions.map((condition, i) => {
-                      if (
-                        condition.title === "" &&
-                        editConditionIndex === null
-                      ) {
-                        const updatedLabels = [...labels];
-                        updatedLabels[index].conditions.splice(i, 1);
-                        setLabels(updatedLabels);
-                        return null;
-                      }
-                      if (
-                        condition.description === "Prompt enviado incorrecto"
-                      ) {
-                        setPromptIncorrectFunction();
-                        return null;
-                      }
+                   if (
+                    condition.title === "" &&
+                    editConditionIndex === null
+                  ) {
+                    const updatedLabels = labels.map((label, idx) =>
+                      idx === index
+                        ? {
+                            ...label,
+                            conditions: label.conditions.filter((_, conditionIndex) => conditionIndex !== i),
+                          }
+                        : label
+                    );
+                  
+                    setLabels(updatedLabels);
+                    return null;
+                  }
                       return (
                         <div key={i} className={styles.condition}>
                           {editIndex === index && editConditionIndex === i ? (
@@ -748,7 +749,7 @@ const FiltersAndVariablesOut2 = ({
                           )}
                         </div>
                       );
-                    })}
+                      })}
                   </div>
                   <input
                     type="text"

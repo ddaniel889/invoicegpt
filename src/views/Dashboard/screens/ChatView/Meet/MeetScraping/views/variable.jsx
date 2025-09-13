@@ -1,6 +1,6 @@
 
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef,  } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './index.module.css'
 import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
@@ -127,7 +127,14 @@ const ValueView = ({
         }
     };
 
+    const inputRef = useRef(null);
 
+    useEffect(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, []);
+  
     return (
         <div className={styles.container}>
             <div className={styles.search}>
@@ -135,6 +142,7 @@ const ValueView = ({
                     <IconSearch />
                 </div>
                 <input 
+                    ref={inputRef}
                     type="text" 
                     placeholder="Buscar..." 
                     value={searchFilter}

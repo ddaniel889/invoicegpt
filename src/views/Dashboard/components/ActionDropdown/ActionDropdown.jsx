@@ -37,17 +37,9 @@ const ActionDropdown = ({type, options, placeholder, data, handleOptionChange, o
     blank: <TableIconColor />,
 };
 
-const {
-  agents,
-  loading: loadingAgent,
-  error,
-} = useSelector((state) => state.agents);
-const { selectedAgent, currentChat, chatList, searchTerm: searchTermState, messages } = useSelector(
-  (state) => state.chat
-);
+const { agents } = useSelector((state) => state.agents);
+const { chatList } = useSelector((state) => state.chat);
 
-console.log('agents', agents)
-console.log('chatList', chatList)
   useEffect(() => {
     if (type === 'workflow' && userAutomations) {
       // Para workflow, filtrar userAutomations por role === 'workflow'
@@ -135,7 +127,7 @@ console.log('chatList', chatList)
       let displayText = '';
       if (initialVariable.tableName && initialVariable.variableName) {
         displayText = `${initialVariable.tableName}/${initialVariable.variableName}`;
-      } else if (initialVariable.tableName) {a
+      } else if (initialVariable.tableName) {
         displayText = initialVariable.tableName;
       } else if (initialVariable.name) {
         displayText = initialVariable.name;
@@ -277,9 +269,6 @@ console.log('chatList', chatList)
     setSearchTerm(e.target.value);
     setIsOpen(true);
   };
-
-  console.log('userAutomations', userAutomations);
-  console.log('workflowAutomations', userAutomations?.filter(automation => automation?.role === 'workflow'));
 
   // Función para obtener el icono correcto
   const getDisplayIcon = () => {

@@ -57,11 +57,19 @@
   gap: 5px;
   min-height: 50px;
 }
-
+.variableIcon{
+  svg{
+    fill: #656b74;
+  }
+}
 .infoVariableTop{
   display: flex;
   align-items: center;
   gap: 10px;
+  svg{
+    fill: #656b74;
+  }
+
   p{
     margin: 0;
     font-size: 10px;

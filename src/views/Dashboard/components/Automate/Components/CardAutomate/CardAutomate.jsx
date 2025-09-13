@@ -298,8 +298,7 @@ const CardAutomate = ({
     } else {
 
       if (!labelsNames && available) {
-        typeContent ? typeContent(type, automationData) :
-          handleShowContentAutomate(type, automationData)
+        typeContent ? typeContent(type, automationData) : handleShowContentAutomate && handleShowContentAutomate(type, automationData)
       } else {
         action && action();
       }
@@ -369,7 +368,7 @@ const CardAutomate = ({
 
     onCardClick && onCardClick(id)
     if (fromPanel) {
-      available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate(type, automateWithLabels)
+      available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate && handleShowContentAutomate(type, automateWithLabels)
       if (automationData.id && window.location.search) {
 
         addFilterPath()
@@ -393,7 +392,7 @@ const CardAutomate = ({
 
       if (!labelsNames && available) {
         typeContent ? typeContent(type, automationData) :
-          handleShowContentAutomate(type, automationData)
+          handleShowContentAutomate && handleShowContentAutomate(type, automationData)
       } else {
         action && action();
       }
@@ -598,7 +597,7 @@ const CardAutomate = ({
                   if (setRoleAutomate) setRoleAutomate(rol)
                   else dispatch(setRoleAutomateSlice(rol))
                   typeContent ? typeContent(automationData.type, automationData, true) :
-                    handleShowContentAutomate(automationData.type, automationData, true)
+                    handleShowContentAutomate && handleShowContentAutomate(automationData.type, automationData, true)
                   setSelectedRowIndex(null);
                 },
               }] : []),
