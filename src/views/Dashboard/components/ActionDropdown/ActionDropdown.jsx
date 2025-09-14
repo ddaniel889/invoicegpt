@@ -7,11 +7,11 @@ import { ReactComponent as ContactIconColor } from "../../assets/contactIconColo
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as IconClock } from "../../assets/ClockTimerIcon.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
-import ValueView from '../../screens/ChatView/Meet/MeetScraping/views/variable';
+import OptionContent from '../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/OptionContent';
 import AutomateDataComponent from '../Automate/utils/automatesJson';
 import { ReactComponent as IconSearch } from "../../assets/searchGray.svg";
 
-const ActionDropdown = ({type, options, placeholder, data, handleOptionChange, onFocus, showVariableModal = false, onVariableSelect, initialVariable = null }) => {
+const ActionDropdown = ({type, options, placeholder, data, handleOptionChange, onFocus, showVariableModal = false, onVariableSelect, initialVariable = null, blockScrollClasses = ['NewAgentContainer']}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchFilter, setSearchFilter] = useState('');
@@ -25,7 +25,9 @@ const ActionDropdown = ({type, options, placeholder, data, handleOptionChange, o
   const dropdownRef = useRef(null);
   const inputRef = useRef(null);
   const modalRef = useRef(null);
-  
+  console.log('initialVariable',initialVariable)
+  console.log('selectedVariable',selectedVariable)
+  console.log('searchTerm',searchTerm)
   // Obtener userAutomations del store de Redux
   const { userAutomations } = useSelector((state) => state.automate);
   const automateData = AutomateDataComponent();
@@ -122,20 +124,52 @@ const { chatList } = useSelector((state) => state.chat);
   // Manejar cambios en initialVariable
   useEffect(() => {
     if (initialVariable) {
-      setSelectedVariable(initialVariable);
-      // Crear el texto a mostrar basado en la variable inicial
-      let displayText = '';
-      if (initialVariable.tableName && initialVariable.variableName) {
-        displayText = `${initialVariable.tableName}/${initialVariable.variableName}`;
-      } else if (initialVariable.tableName) {
-        displayText = initialVariable.tableName;
-      } else if (initialVariable.name) {
-        displayText = initialVariable.name;
+      if (type === 'workflow') {
+        // Para workflows, extraer solo los campos específicos
+        const workflowData = {
+          inputValue: initialVariable?.inputValue,
+          _id: initialVariable?._id,
+          userId: initialVariable?.userId,
+          email: initialVariable?.email,
+          automateName: initialVariable?.automateName,
+          type: initialVariable?.type,
+          role: initialVariable?.role,
+          createdAt: initialVariable?.createdAt
+        };
+        
+        setSelectedAutomation(workflowData);
+        const displayName = workflowData?.inputValue || workflowData?.type || 'Sin nombre';
+        setSelectedOption(displayName);
+        setSearchTerm(displayName);
+      } else {
+        // Para variables, crear el objeto completo con toda la información necesaria
+        const completeInitialVariable = {
+          ...initialVariable,
+          type: initialVariable.type || 'variable',
+          tableType: initialVariable.tableType || initialVariable.table?.type,
+          tableName: initialVariable.tableName || initialVariable.table?.name || initialVariable.table?.title,
+          variableName: initialVariable.variableName || initialVariable.name,
+          variableType: initialVariable.variableType || initialVariable.type,
+          tableIcon: initialVariable.tableIcon,
+          tableColor: initialVariable.tableColor || initialVariable.color || initialVariable.table?.color,
+        };
+        
+        setSelectedVariable(completeInitialVariable);
+        
+        // Crear el texto a mostrar basado en la variable inicial
+        let displayText = '';
+        if (completeInitialVariable.tableName && completeInitialVariable.variableName) {
+          displayText = `${completeInitialVariable.tableName}/${completeInitialVariable.variableName}`;
+        } else if (completeInitialVariable.tableName) {
+          displayText = completeInitialVariable.tableName;
+        } else if (completeInitialVariable.name) {
+          displayText = completeInitialVariable.name;
+        }
+        setSelectedOption(displayText);
+        setSearchTerm(displayText);
       }
-      setSelectedOption(displayText);
-      setSearchTerm(displayText);
     }
-  }, [initialVariable]);
+  }, [initialVariable, type]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -151,21 +185,21 @@ const { chatList } = useSelector((state) => state.chat);
     };
   }, []);
 
-  useEffect(() => {
-    const handleClickOutsideModal = (event) => {
-      if (modalRef.current && !modalRef.current.contains(event.target) && showVariableModalInternal) {
-        setShowVariableModalInternal(false);
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutsideModal = (event) => {
+  //     if (modalRef.current && !modalRef.current.contains(event.target) && showVariableModalInternal) {
+  //       setShowVariableModalInternal(false);
+  //     }
+  //   };
 
-    if (showVariableModalInternal) {
-      document.addEventListener('mousedown', handleClickOutsideModal);
-    }
+  //   if (showVariableModalInternal) {
+  //     document.addEventListener('mousedown', handleClickOutsideModal);
+  //   }
 
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutsideModal);
-    };
-  }, [showVariableModalInternal]);
+  //   return () => {
+  //     document.removeEventListener('mousedown', handleClickOutsideModal);
+  //   };
+  // }, [showVariableModalInternal]);
 
   const handleAgentSelect = (agent) => {
     setSelectedAgentId(agent._id);
@@ -199,6 +233,34 @@ const { chatList } = useSelector((state) => state.chat);
     setSelectedOption('');
   };
 
+  const handleWorkflowSelect = (workflow) => {
+    const displayName = workflow?.inputValue || workflow?.type || 'Sin nombre';
+    setSelectedOption(displayName);
+    setSearchTerm(displayName);
+    setSearchFilter('');
+    
+    // Guardar solo los campos específicos del workflow que necesitas
+    const workflowData = {
+      inputValue: workflow?.inputValue,
+      _id: workflow?._id,
+      userId: workflow?.userId,
+      email: workflow?.email,
+      automateName: workflow?.automateName,
+      type: workflow?.type,
+      role: workflow?.role,
+      createdAt: workflow?.createdAt
+    };
+    
+    setSelectedAutomation(workflowData);
+    setIsOpen(false);
+    handleOptionChange(workflowData);
+    
+    // Llamar a onVariableSelect para workflows también
+    if (onVariableSelect) {
+      onVariableSelect('workflow', workflowData);
+    }
+  };
+
   const handleOptionSelect = (option) => {
     if ((type === 'newChat' || type === 'searchChat') && currentView === 'agents') {
       // Si estamos en la vista de agentes, seleccionar agente
@@ -207,14 +269,8 @@ const { chatList } = useSelector((state) => state.chat);
       // Si estamos en la vista de chats, seleccionar chat
       handleChatSelect(option);
     } else if (type === 'workflow' && userAutomations) {
-      // Para workflow, option es un objeto userAutomation
-      const displayName = option?.inputValue || option?.type || 'Sin nombre';
-      setSelectedOption(displayName);
-      setSearchTerm(displayName);
-      setSearchFilter(''); // Limpiar el filtro de búsqueda
-      setSelectedAutomation(option); // Guardar la automatización seleccionada
-      setIsOpen(false);
-      handleOptionChange(option); // Pasar el objeto completo
+      // Para workflow, usar la función específica
+      handleWorkflowSelect(option);
     } else {
       // Para otros tipos, option es un string
       setSelectedOption(option);
@@ -239,25 +295,38 @@ const { chatList } = useSelector((state) => state.chat);
   };
 
   const handleVariableSelect = (type, variableData) => {
-    setSelectedVariable(variableData);
+    // Crear el objeto completo con toda la información necesaria
+    const completeVariableData = {
+      ...variableData,
+      type: type,
+      tableType: variableData.tableType || variableData.table?.type,
+      tableName: variableData.tableName || variableData.table?.name || variableData.table?.title,
+      variableName: variableData.variableName || variableData.name,
+      variableType: variableData.variableType || variableData.type,
+      tableIcon: variableData.tableIcon,
+      tableColor: variableData.tableColor || variableData.color || variableData.table?.color,
+    };
+    
+    setSelectedVariable(completeVariableData);
+    console.log('completeVariableData', completeVariableData);
     setShowVariableModalInternal(false);
     
     let displayText = '';
-    if (variableData.tableName && variableData.variableName) {
-      displayText = `${variableData.tableName}.${variableData.variableName}`;
-    } else if (variableData.tableName) {
-      displayText = variableData.tableName;
+    if (completeVariableData.tableName && completeVariableData.variableName) {
+      displayText = `${completeVariableData.tableName}.${completeVariableData.variableName}`;
+    } else if (completeVariableData.tableName) {
+      displayText = completeVariableData.tableName;
     }
     
     setSelectedOption(displayText);
     setSearchTerm(displayText);
     
     if (handleOptionChange) {
-      handleOptionChange(displayText);
+      handleOptionChange(completeVariableData);
     }
     
     if (onVariableSelect) {
-      onVariableSelect(type, variableData);
+      onVariableSelect(type, completeVariableData);
     }
   };
 
@@ -297,15 +366,17 @@ const { chatList } = useSelector((state) => state.chat);
     ? `${styles.relationshipDropdownContainer} ${styles.workflowSelected}`
     : styles.relationshipDropdownContainer;
 
+    
   return (
-    <div className={containerClassName}>
+    <div className={styles.actionDropdownWrapper} ref={dropdownRef}>
+      <div className={containerClassName} >
       {/* Solo mostrar el icono si es workflow y hay automatización seleccionada, o si no es workflow */}
       {!(type === 'workflow' && !selectedAutomation) && (
         <div className={styles.relationshipDropdownIcon} style={{color: selectedVariable?.color || '#fff',backgroundColor: (!selectedVariable?.color && type !== 'workflow') && '#fff' && '#10a37f'}}>
           {getDisplayIcon()}
         </div>
       )}
-      <div className={styles.searchInputContainer} ref={dropdownRef}>
+      <div className={styles.searchInputContainer} >
         <span
           ref={inputRef}
           className={styles.searchInput}
@@ -425,16 +496,25 @@ const { chatList } = useSelector((state) => state.chat);
             )}
           </div>
         )}
+    
+        </div>
       </div>
       
       {showVariableModalInternal && (
-        <div className={styles.variableModalOverlay} ref={modalRef}>
-          <div className={styles.variableModal}>
-            <ValueView
-              onOperatorSelect={handleVariableSelect}
-              onClose={handleVariableModalClose}
-            />
-          </div>
+        <div ref={modalRef}>
+          <OptionContent
+            selectedOption="variable"
+            onClose={handleVariableModalClose}
+            onConfirm={handleVariableSelect}
+            onOperatorSelect={handleVariableSelect}
+            blockScrollClasses={blockScrollClasses}
+            triggerElement={dropdownRef.current}
+            position={{
+              top: "100%",
+              left: "0",
+              transform: "none"
+            }}
+          />
         </div>
       )}
     </div>

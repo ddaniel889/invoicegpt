@@ -6,7 +6,7 @@ import Button from '../../../Button/Button'
 import CodeEditor from '../../../CodeEditor/CodeEditor'
 import DeleteButton from '../../../DeleteButton/DeleteButton'
 
-const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) => {
+const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, blockScrollClasses  }) => {
     const [t] = useTranslation("Contacts");
     const [selectedVariable, setSelectedVariable] = useState(null);
 
@@ -32,8 +32,13 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
             };
         }
         
-        // Si action es un objeto, verificar si tiene la estructura de variable
+        // Si action es un objeto, verificar si tiene la estructura de variable o workflow
         if (typeof action === 'object' && action !== null) {
+            // Verificar si es un workflow (tiene campos específicos de workflow)
+            if (action.inputValue || action._id || action.userId || action.type || action.role) {
+                return action; // Es un workflow, devolver tal como está
+            }
+            // Verificar si es una variable (tiene campos de tabla/variable)
             if (action.tableName || action.variableName || action.name) {
                 return action;
             }
@@ -44,6 +49,7 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
 
     // Inicializar selectedVariable basándose en response.action
     useEffect(() => {
+        console.log('response?.action',response?.action)
         const variable = extractVariableFromAction(response?.action);
         setSelectedVariable(variable);
     }, [response?.action]);
@@ -67,17 +73,43 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
     };
 
     const handleVariableSelect = (type, variableData) => {
-        setSelectedVariable(variableData);
-        
-        let displayText = '';
-        if (variableData.tableName && variableData.variableName) {
-            displayText = `${variableData.tableName}.${variableData.variableName}`;
-        } else if (variableData.tableName) {
-            displayText = variableData.tableName;
-        }
-        
-        if (onUpdateResponse) {
-            onUpdateResponse(displayText, 'action');
+        if (type === 'workflow') {
+            // Para workflows, manejar de manera diferente
+            setSelectedVariable(variableData);
+            
+            let displayText = '';
+            if (variableData.inputValue || variableData.type) {
+                displayText = variableData.inputValue || variableData.type || 'Sin nombre';
+            }
+            
+            if (onUpdateResponse) {
+                onUpdateResponse(variableData, 'action');
+            }
+        } else {
+            // Para variables, crear el objeto completo con toda la información necesaria
+            const completeVariableData = {
+                ...variableData,
+                type: type,
+                tableType: variableData.tableType || variableData.table?.type,
+                tableName: variableData.tableName || variableData.table?.name || variableData.table?.title,
+                variableName: variableData.variableName || variableData.name,
+                variableType: variableData.variableType || variableData.type,
+                tableIcon: variableData.tableIcon,
+                tableColor: variableData.tableColor || variableData.color || variableData.table?.color,
+            };
+            
+            setSelectedVariable(completeVariableData);
+            
+            let displayText = '';
+            if (completeVariableData.tableName && completeVariableData.variableName) {
+                displayText = `${completeVariableData.tableName}.${completeVariableData.variableName}`;
+            } else if (completeVariableData.tableName) {
+                displayText = completeVariableData.tableName;
+            }
+            
+            if (onUpdateResponse) {
+                onUpdateResponse(completeVariableData, 'action');
+            }
         }
     };
 
@@ -173,6 +205,7 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
                     showVariableModal={ type === 'table' || type === 'searchTable'}
                     onVariableSelect={handleVariableSelect}
                     initialVariable={selectedVariable}
+                    blockScrollClasses={blockScrollClasses}
                 />
             </div>
         );

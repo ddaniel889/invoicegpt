@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./ResponsesGrab.module.css";
 import { ReactComponent as AddGreen } from "../../../../assets/addPlus.svg";
 import { ReactComponent as ArrowDown } from "../../../../assets/arrowDownBold.svg";
@@ -50,7 +50,7 @@ const migrateEntry = (entry) => {
 };
 
 const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, userData, setUserData, editing, t }) => {
-  const migratedResp = useMemo(() => migrateResponse(resp), [resp]);
+  const migratedResp = migrateResponse(resp);
   const [showDetails, setShowDetails] = useState(false);
   const [showActions, setShowActions] = useState(false);
   const responseRef = useRef(null);
@@ -116,7 +116,7 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
     transition,
   };
 
-  const handleChangeResponse = useCallback((id, entryIndex, responseIndex, value, field) => {
+  const handleChangeResponse = (id, entryIndex, responseIndex, value, field) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
@@ -127,9 +127,9 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
       ...prev,
       scheduledResponses: updated,
     }));
-  }, [userData.scheduledResponses, setUserData]);
+  };
 
-  const handleToggleDetails = useCallback(() => {
+  const handleToggleDetails = () => {
     if (!showDetails) {
       const updated = [...userData.scheduledResponses];
       const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
@@ -161,9 +161,9 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
       }
     }
     setShowDetails(!showDetails);
-  }, [showDetails, userData.scheduledResponses, setUserData, item.id, entryIndex, respIdx, migratedResp.text]);
+  };
 
-  const handleAddAction = useCallback(() => {
+  const handleAddAction = () => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
@@ -216,26 +216,44 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         scheduledResponses: updated,
       }));
     }
-  }, [userData.scheduledResponses, setUserData, item.id, entryIndex, respIdx, migratedResp.text]);
+  };
 
-  const handleRemoveAction = useCallback((actionId) => {
+  const handleRemoveAction = (actionId) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
+      // Crear una copia profunda del objeto de entrada
+      const updatedEntry = { ...updated[index] };
+      updatedEntry.entries = [...updatedEntry.entries];
+      updatedEntry.entries[entryIndex] = { ...updatedEntry.entries[entryIndex] };
+      updatedEntry.entries[entryIndex].responses = [...updatedEntry.entries[entryIndex].responses];
+      
       // Asegurar que la respuesta sea un objeto, no un string
-      if (typeof updated[index].entries[entryIndex].responses[respIdx] === 'string') {
-        updated[index].entries[entryIndex].responses[respIdx] = {
+      if (typeof updatedEntry.entries[entryIndex].responses[respIdx] === 'string') {
+        updatedEntry.entries[entryIndex].responses[respIdx] = {
           id: generateId(),
-          text: updated[index].entries[entryIndex].responses[respIdx]
+          text: updatedEntry.entries[entryIndex].responses[respIdx]
+        };
+      } else {
+        updatedEntry.entries[entryIndex].responses[respIdx] = { 
+          ...updatedEntry.entries[entryIndex].responses[respIdx] 
         };
       }
       
-      if (updated[index].entries[entryIndex].responses[respIdx].actions) {
-        const actionIndex = updated[index].entries[entryIndex].responses[respIdx].actions.findIndex(
+      if (updatedEntry.entries[entryIndex].responses[respIdx].actions) {
+        // Crear una copia del array de acciones
+        updatedEntry.entries[entryIndex].responses[respIdx].actions = [
+          ...updatedEntry.entries[entryIndex].responses[respIdx].actions
+        ];
+        
+        const actionIndex = updatedEntry.entries[entryIndex].responses[respIdx].actions.findIndex(
           action => action.id === actionId
         );
         if (actionIndex !== -1) {
-          updated[index].entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
+          updatedEntry.entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
+          
+          // Actualizar el array principal
+          updated[index] = updatedEntry;
 
           setUserData((prev) => ({
             ...prev,
@@ -244,9 +262,9 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         }
       }
     }
-  }, [userData.scheduledResponses, setUserData, item.id, entryIndex, respIdx]);
+  };
 
-  const handleUpdateAction = useCallback((actionId, newValue, field) => {
+  const handleUpdateAction = (actionId, newValue, field) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
@@ -306,36 +324,35 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         scheduledResponses: updated,
       }));
     }
-  }, [userData.scheduledResponses, setUserData, item.id, entryIndex, respIdx]);
+  };
 
-  // Memoizar estilos que no cambian
-  const buttonStyle = useMemo(() => ({ 
+  const buttonStyle = { 
     borderRadius: '999px', 
     padding: '12px' 
-  }), []);
+  };
 
-  const addGreenStyle = useMemo(() => ({ 
+  const addGreenStyle = { 
     fill: "white", 
     color: "white" 
-  }), []);
+  };
 
-  const actionItemStyle = useMemo(() => ({ 
+  const actionItemStyle = { 
     marginBottom: '16px', 
     position: 'relative' 
-  }), []);
+  };
 
-  const handleDeleteResponse = useCallback(() => {
+  const handleDeleteResponse = () => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((el) => el.id === item.id);
     if (index !== -1) {
       updated[index].entries[entryIndex].responses.splice(respIdx, 1);
       setUserData({ ...userData, scheduledResponses: updated });
     }
-  }, [userData, setUserData, item.id, entryIndex, respIdx]);
+  };
 
-  const handleToggleActions = useCallback(() => {
+  const handleToggleActions = () => {
     setShowActions(!showActions);
-  }, [showActions]);
+  };
 
   return (
     <div className={`${styles.responseContainer} ${migratedResp.actions && migratedResp.actions.length > 0 && showActions ? styles.hasActions : ''}`}>
@@ -386,6 +403,7 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
                 onUpdateResponse={(newValue, field) => handleUpdateAction(action.id, newValue, field)}
                 handleRemoveAction={handleRemoveAction}
                 editing={editing}
+                blockScrollClasses={['NewAgentContainer','infoAgentSection']}
               />
 
             </div>
@@ -398,8 +416,8 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
   );
 });
 
-const DraggableEntry = React.memo(({ entry, entryIndex, item, userData, setUserData, editing, t, onDragEndResponses }) => {
-  const migratedEntry = useMemo(() => migrateEntry(entry), [entry]);
+const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editing, t, onDragEndResponses }) => {
+  const migratedEntry = migrateEntry(entry);
   const [showResponses, setShowResponses] = useState(true);
   const entryRef = useRef(null);
 
@@ -468,7 +486,7 @@ const DraggableEntry = React.memo(({ entry, entryIndex, item, userData, setUserD
     transition, 
   };
 
-  const handleChangeQuestion = useCallback((id, entryIndex, value) => {
+  const handleChangeQuestion = (id, entryIndex, value) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
@@ -479,9 +497,9 @@ const DraggableEntry = React.memo(({ entry, entryIndex, item, userData, setUserD
       ...prev,
       scheduledResponses: updated,
     }));
-  }, [userData.scheduledResponses, setUserData]);
+  };
 
-  const handleRemoveEntry = useCallback((id, entryIndex) => {
+  const handleRemoveEntry = (id, entryIndex) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
@@ -492,54 +510,62 @@ const DraggableEntry = React.memo(({ entry, entryIndex, item, userData, setUserD
       ...prev,
       scheduledResponses: updated,
     }));
-  }, [userData.scheduledResponses, setUserData]);
+  };
 
-  const handleAddAnswer = useCallback((id, entryIndex) => {
-    const updated = [...userData.scheduledResponses];
-    const index = updated.findIndex((item) => item.id === id);
-    if (index === -1) return;
+  const handleAddAnswer = (id, entryIndex) => {
+    setUserData((prev) => {
+      const updated = [...prev.scheduledResponses];
+      const index = updated.findIndex((item) => item.id === id);
+      if (index === -1) return prev;
 
-    if (!updated[index].entries || !updated[index].entries[entryIndex]) return;
+      if (!updated[index].entries || !updated[index].entries[entryIndex]) return prev;
 
-    updated[index].entries[entryIndex].responses.push({
-      id: generateId(),
-      text: ""
+      // Crear una copia profunda del objeto de entrada
+      const updatedEntry = { ...updated[index] };
+      updatedEntry.entries = [...updatedEntry.entries];
+      updatedEntry.entries[entryIndex] = { ...updatedEntry.entries[entryIndex] };
+      updatedEntry.entries[entryIndex].responses = [...updatedEntry.entries[entryIndex].responses];
+      
+      // Agregar la nueva respuesta al array copiado
+      updatedEntry.entries[entryIndex].responses.push({
+        id: generateId(),
+        text: ""
+      });
+
+      // Actualizar el array principal
+      updated[index] = updatedEntry;
+
+      return {
+        ...prev,
+        scheduledResponses: updated,
+      };
     });
+  };
 
-    setUserData((prev) => ({
-      ...prev,
-      scheduledResponses: updated,
-    }));
-  }, [userData.scheduledResponses, setUserData]);
-
-  // Memoizar estilos que no cambian
-  const buttonStyle = useMemo(() => ({ 
+  const buttonStyle = { 
     borderRadius: '999px', 
     padding: '12px' 
-  }), []);
+  };
 
-  const addGreenStyle = useMemo(() => ({ 
+  const addGreenStyle = { 
     fill: "white", 
     color: "white" 
-  }), []);
+  };
 
-  const entryContainerStyle = useMemo(() => ({ 
+  const entryContainerStyle = { 
     background: !editing && 'transparent' 
-  }), [editing]);
+  };
 
-  const handleToggleResponses = useCallback(() => {
+  const handleToggleResponses = () => {
     setShowResponses(!showResponses);
-  }, [showResponses]);
+  };
 
-  const handleDragEndResponsesCallback = useCallback((event) => {
+  const handleDragEndResponsesCallback = (event) => {
     onDragEndResponses(event, entryIndex);
-  }, [onDragEndResponses, entryIndex]);
+  };
 
   // Memoizar la lista de IDs para SortableContext
-  const sortableItems = useMemo(() => 
-    migratedEntry.responses.map((resp) => resp.id), 
-    [migratedEntry.responses]
-  );
+  const sortableItems = migratedEntry.responses.map((resp) => resp.id);
 
   return (
     <div
@@ -609,9 +635,9 @@ const DraggableEntry = React.memo(({ entry, entryIndex, item, userData, setUserD
       )}
     </div>
   );
-});
+};
 
-const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEndEntries, onDragEndResponses }) => {
+const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, onDragEndResponses }) => {
   const [t] = useTranslation("ChatView");
   const [showResponses, setShowResponses] = useState(true);
   const [editing, setEditing] = useState(false);
@@ -666,7 +692,7 @@ const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEn
     transition,
   };
 
-  const handleAddNewEntry = useCallback((id) => {
+  const handleAddNewEntry = (id) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
@@ -688,77 +714,72 @@ const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEn
       ...prev,
       scheduledResponses: updated,
     }));
-  }, [userData.scheduledResponses, setUserData]);
+  };
 
-  const handleRemoveScheduledResponse = useCallback((idToRemove) => {
+  const handleRemoveScheduledResponse = (idToRemove) => {
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: prev.scheduledResponses.filter(
         (item) => item.id !== idToRemove
       ),
     }));
-  }, [setUserData]);
+  };
 
-  const migratedEntries = useMemo(() => item?.entries?.map(migrateEntry) || [], [item?.entries]);
+  const migratedEntries = item?.entries?.map(migrateEntry) || [];
 
-  // Memoizar estilos que no cambian
-  const responseInfoContainerStyle = useMemo(() => ({ 
+  const responseInfoContainerStyle = { 
     width: !editing ? "fit-content" : "100%" 
-  }), [editing]);
+  };
 
-  const responseInfoStyle = useMemo(() => ({ 
+  const responseInfoStyle = { 
     background: !editing && 'transparent' 
-  }), [editing]);
+  };
 
-  const buttonStyle = useMemo(() => ({ 
+  const buttonStyle = { 
     padding: "4px", 
     border: "none" 
-  }), []);
+  };
 
-  const addButtonStyle = useMemo(() => ({ 
+  const addButtonStyle = { 
     borderRadius: '999px', 
     padding: '12px' 
-  }), []);
+  };
 
-  const addGreenStyle = useMemo(() => ({ 
+  const addGreenStyle = { 
     fill: "white", 
     color: "white" 
-  }), []);
+  };
 
-  const pencilEditStyle = useMemo(() => ({ 
+  const pencilEditStyle = { 
     cursor: "pointer" 
-  }), []);
+  };
 
-  const grayClockStyle = useMemo(() => ({ 
+  const grayClockStyle = { 
     color: !item.selected ? "#4F5660" : "#10A37F", 
     fill: !item.selected ? "#4F5660" : "#10A37F" 
-  }), [item.selected]);
+  };
 
-  const dropdownOptions = useMemo(() => [
+  const dropdownOptions = [
     t("30Min"),
     t("1H"),
     t("6H"),
     t("12H"),
     t("1Day"),
     t("random"),
-  ], [t]);
+  ];
 
-  const dropdownStyles = useMemo(() => ({
+  const dropdownStyles = {
     overflow: "scroll",
     height: "100px",
-  }), []);
+  };
 
-  const dropdownGeneralStyle = useMemo(() => ({
+  const dropdownGeneralStyle = {
     padding: "4px 0px",
-  }), []);
+  };
 
-  // Memoizar la lista de IDs para SortableContext
-  const sortableItems = useMemo(() => 
-    migratedEntries.map((entry) => entry.id), 
-    [migratedEntries]
-  );
+  const sortableItems = migratedEntries.map((entry) => entry.id);
 
-  const handleTitleChange = useCallback((e) => {
+  const handleTitleChange = (e) => {
     const updated = [...userData.scheduledResponses];
     const idx = updated.findIndex((el) => el.id === item.id);
     if (idx !== -1) {
@@ -768,9 +789,9 @@ const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEn
         scheduledResponses: updated,
       }));
     }
-  }, [userData.scheduledResponses, setUserData, item.id]);
+  };
 
-  const handleToggleSelected = useCallback(() => {
+  const handleToggleSelected = () => {
     const updated = [...userData.scheduledResponses];
     const idx = updated.findIndex((el) => el.id === item.id);
     if (idx !== -1) {
@@ -780,9 +801,9 @@ const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEn
         scheduledResponses: updated,
       }));
     }
-  }, [userData.scheduledResponses, setUserData, item.id]);
+  };
 
-  const handleFrequencyChange = useCallback((option) => {
+  const handleFrequencyChange = (option) => {
     const updated = [...userData.scheduledResponses];
     const idx = updated.findIndex((el) => el.id === item.id);
     if (idx !== -1) {
@@ -792,15 +813,15 @@ const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEn
         scheduledResponses: updated,
       }));
     }
-  }, [userData.scheduledResponses, setUserData, item.id]);
+  };
 
-  const handleToggleEditing = useCallback(() => {
+  const handleToggleEditing = () => {
     setEditing((prev) => !prev);
-  }, []);
+  };
 
-  const handleToggleResponses = useCallback(() => {
+  const handleToggleResponses = () => {
     setShowResponses((prev) => !prev);
-  }, []);
+  };
 
   return (
     <div
@@ -911,6 +932,6 @@ const ResponsesGrab = React.memo(({ item, setUserData, userData, index, onDragEn
       )}
     </div>
   );
-});
+};
 
 export default ResponsesGrab;

@@ -1703,6 +1703,7 @@ const RelationshipsFormulas = ({
     handleChange({
       name: "formulaString",
       newValue: formulaString,
+      relationships: relationships,
     });
   }, [relationships]);
 

@@ -191,9 +191,12 @@
     position: absolute;
     background-color: #fff;
     top: calc(100% + 10px);
-    z-index: 1;
+    z-index: 1001;
     left: 0;
     width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
 

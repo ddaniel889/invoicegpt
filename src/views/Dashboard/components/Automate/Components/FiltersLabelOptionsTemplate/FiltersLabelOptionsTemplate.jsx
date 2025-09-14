@@ -75,7 +75,7 @@ const FiltersLabelOptionsTemplate = ({
   }, [dispatch, searchTerm]);
 
   const variables = useSelector((state) => state.variables.variables);
-
+console.log('configuration',configuration)
   const typeVariable = {
     textBox: <TextBoxIcon />,
     number: <NumberIcon />,
@@ -372,8 +372,26 @@ const FiltersLabelOptionsTemplate = ({
         
       )}
 
-      <RelationshipsFormulas parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} handleChange={(name, text) =>
-        handleConfigurationChange(name, text, index, filterIndex)} maxLevels={99} labels={labels}/>
+      <RelationshipsFormulas parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} handleChange={(changeData) =>{
+        console.log('changeData', changeData)
+        
+        // Si el cambio es de relationships, guardamos la estructura de objetos
+        if (changeData.name === 'relationships') {
+          handleConfigurationChange('relationships', changeData.newValue, index, filterIndex)
+        }
+        // Si el cambio es de formulaString, guardamos tanto la fórmula como las relationships
+        else if (changeData.name === 'formulaString') {
+          handleConfigurationChange('formulaString', changeData.newValue, index, filterIndex)
+          // También guardamos las relationships si están disponibles
+          if (changeData.relationships) {
+            handleConfigurationChange('relationships', changeData.relationships, index, filterIndex)
+          }
+        }
+        // Para otros casos (como oneToOneSelectedOption)
+        else {
+          handleConfigurationChange(changeData.name, changeData.newValue, index, filterIndex)
+        }
+      }} maxLevels={99} labels={labels}/>
 
 
     </div>

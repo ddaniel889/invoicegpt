@@ -22,7 +22,8 @@ const OptionContent = React.memo(({
   position = { top: 0, left: 0 }, 
   onOperatorSelect,
   labels,
-  triggerElement
+  triggerElement,
+  blockScrollClasses = ['formAutomateContainer']
 
 }) => {
   const { t } = useTranslation();
@@ -155,39 +156,66 @@ const OptionContent = React.memo(({
     }
   }, [triggerElement, calculatedPosition, useBottom]);
 
-  // Deshabilitar scroll del contenedor específico cuando el componente está montado
+  // Deshabilitar scroll de todos los contenedores específicos cuando el componente está montado
   useEffect(() => {
-    // Buscar el contenedor formAutomateContainer usando múltiples selectores
-    let formAutomateContainer = document.querySelector('[class*="formAutomateContainer"]') || 
-                               document.querySelector('.formAutomateContainer');
     
-    // Si no se encuentra, buscar en el árbol de elementos padre del trigger
-    if (!formAutomateContainer && triggerElement) {
-      formAutomateContainer = triggerElement.closest('[class*="formAutomateContainer"]');
+    const foundContainers = [];
+    const containerStates = []; // Para guardar el estado original de cada contenedor
+    
+    // Buscar todos los contenedores usando las clases proporcionadas
+    for (const className of blockScrollClasses) {
+      
+      // Buscar por selector de clase exacta
+      const exactMatch = document.querySelector(`.${className}`);
+      if (exactMatch && !foundContainers.includes(exactMatch)) {
+        foundContainers.push(exactMatch);
+      }
+      
+      // Buscar por selector que contenga la clase (puede haber múltiples)
+      const partialMatches = document.querySelectorAll(`[class*="${className}"]`);
+      partialMatches.forEach(container => {
+        if (!foundContainers.includes(container)) {
+          foundContainers.push(container);
+        }
+      });
     }
     
-    if (formAutomateContainer) {
-      console.log('formAutomateContainer encontrado:', formAutomateContainer);
-      console.log('overflowY actual:', formAutomateContainer.style.overflowY);
+    // Si no se encuentran contenedores, buscar en el árbol de elementos padre del trigger
+    if (foundContainers.length === 0 && triggerElement) {
+      for (const className of blockScrollClasses) {
+        const parentContainer = triggerElement.closest(`[class*="${className}"]`);
+        if (parentContainer && !foundContainers.includes(parentContainer)) {
+          foundContainers.push(parentContainer);
+        }
+      }
+    }
+    
+    
+    // Bloquear scroll de todos los contenedores encontrados
+    foundContainers.forEach((container, index) => {
       
-      // Guardar el scroll actual del contenedor
-      const scrollTop = formAutomateContainer.scrollTop;
-      const originalOverflowY = formAutomateContainer.style.overflowY;
+      // Guardar el estado original del contenedor
+      const scrollTop = container.scrollTop;
+      const originalOverflowY = container.style.overflowY;
+      
+      containerStates.push({
+        container,
+        scrollTop,
+        originalOverflowY
+      });
       
       // Deshabilitar scroll del contenedor
-      formAutomateContainer.style.overflowY = 'hidden';
-      console.log('overflowY después del cambio:', formAutomateContainer.style.overflowY);
-      
-      return () => {
-        // Restaurar scroll del contenedor
-        formAutomateContainer.style.overflowY = originalOverflowY;
-        formAutomateContainer.scrollTop = scrollTop;
-        console.log('Scroll restaurado');
-      };
-    } else {
-      console.log('formAutomateContainer NO encontrado');
-    }
-  }, [triggerElement]);
+      container.style.overflowY = 'hidden';
+    });
+    
+    // Función de limpieza para restaurar el scroll de todos los contenedores
+    return () => {
+      containerStates.forEach(({ container, scrollTop, originalOverflowY }, index) => {
+        container.style.overflowY = originalOverflowY;
+        container.scrollTop = scrollTop;
+      });
+    };
+  }, [triggerElement, blockScrollClasses]);
 
   const renderCustomContent = () => {
     if (customContent && customContent[selectedOption]) {

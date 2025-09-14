@@ -23,6 +23,7 @@ import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
 import { ReactComponent as Star } from "../../assets/starPlus.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+import { ReactComponent as ImageEmpty } from "../../assets/ImageEmpty.svg";
 import IconWorkspace from "../../assets/icon-workspace.svg";
 import { menuOptions } from "./menuOptions.js";
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
