@@ -819,13 +819,16 @@ export const createVariable = createAsyncThunk(
 
 export const getVariable = createAsyncThunk(
   "variables/getVariable",
-  async ({ type, search }) => {
+  async ({ type, search } = {}) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(`/user/get-variable/${type}`,
+      // Construir la URL basada en si type existe o no
+      const url = type ? `/user/get-variable/${type}` : '/user/get-variable';
+      
+      const res = await apiBackend.post(url,
         { search },
         {
           headers: {

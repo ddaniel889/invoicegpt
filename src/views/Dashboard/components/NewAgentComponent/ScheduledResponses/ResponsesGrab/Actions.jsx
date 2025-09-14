@@ -1,14 +1,58 @@
 import { useTranslation } from 'react-i18next'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styles from './ResponsesGrab.module.css'
 import ActionDropdown from '../../../ActionDropdown/ActionDropdown'
 import Button from '../../../Button/Button'
 import CodeEditor from '../../../CodeEditor/CodeEditor'
 import DeleteButton from '../../../DeleteButton/DeleteButton'
 
-const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) => {
+const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, blockScrollClasses  }) => {
     const [t] = useTranslation("Contacts");
     const [selectedVariable, setSelectedVariable] = useState(null);
+
+    // Función para extraer información de variable desde response.action
+    const extractVariableFromAction = (action) => {
+        if (!action) return null;
+        
+        // Si action es un string que contiene información de tabla/variable
+        if (typeof action === 'string') {
+            // Buscar patrones como "Tabla1.campo1" o "Tabla1/campo1"
+            const match = action.match(/^([^./]+)[./](.+)$/);
+            if (match) {
+                return {
+                    tableName: match[1],
+                    variableName: match[2],
+                    name: action
+                };
+            }
+            // Si no tiene el patrón, asumir que es solo el nombre de la tabla
+            return {
+                tableName: action,
+                name: action
+            };
+        }
+        
+        // Si action es un objeto, verificar si tiene la estructura de variable o workflow
+        if (typeof action === 'object' && action !== null) {
+            // Verificar si es un workflow (tiene campos específicos de workflow)
+            if (action.inputValue || action._id || action.userId || action.type || action.role) {
+                return action; // Es un workflow, devolver tal como está
+            }
+            // Verificar si es una variable (tiene campos de tabla/variable)
+            if (action.tableName || action.variableName || action.name) {
+                return action;
+            }
+        }
+        
+        return null;
+    };
+
+    // Inicializar selectedVariable basándose en response.action
+    useEffect(() => {
+        console.log('response?.action',response?.action)
+        const variable = extractVariableFromAction(response?.action);
+        setSelectedVariable(variable);
+    }, [response?.action]);
 
     const handleTypeChange = (newType) => {
         if (onUpdateResponse) {
@@ -29,17 +73,43 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
     };
 
     const handleVariableSelect = (type, variableData) => {
-        setSelectedVariable(variableData);
-        
-        let displayText = '';
-        if (variableData.tableName && variableData.variableName) {
-            displayText = `${variableData.tableName}.${variableData.variableName}`;
-        } else if (variableData.tableName) {
-            displayText = variableData.tableName;
-        }
-        
-        if (onUpdateResponse) {
-            onUpdateResponse(displayText, 'action');
+        if (type === 'workflow') {
+            // Para workflows, manejar de manera diferente
+            setSelectedVariable(variableData);
+            
+            let displayText = '';
+            if (variableData.inputValue || variableData.type) {
+                displayText = variableData.inputValue || variableData.type || 'Sin nombre';
+            }
+            
+            if (onUpdateResponse) {
+                onUpdateResponse(variableData, 'action');
+            }
+        } else {
+            // Para variables, crear el objeto completo con toda la información necesaria
+            const completeVariableData = {
+                ...variableData,
+                type: type,
+                tableType: variableData.tableType || variableData.table?.type,
+                tableName: variableData.tableName || variableData.table?.name || variableData.table?.title,
+                variableName: variableData.variableName || variableData.name,
+                variableType: variableData.variableType || variableData.type,
+                tableIcon: variableData.tableIcon,
+                tableColor: variableData.tableColor || variableData.color || variableData.table?.color,
+            };
+            
+            setSelectedVariable(completeVariableData);
+            
+            let displayText = '';
+            if (completeVariableData.tableName && completeVariableData.variableName) {
+                displayText = `${completeVariableData.tableName}.${completeVariableData.variableName}`;
+            } else if (completeVariableData.tableName) {
+                displayText = completeVariableData.tableName;
+            }
+            
+            if (onUpdateResponse) {
+                onUpdateResponse(completeVariableData, 'action');
+            }
         }
     };
 
@@ -96,13 +166,13 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
         switch (type) {
             case 'newChat':
             case 'searchChat':
-                return t("table/Variable");
+                return t("chatActions");
             case 'table':
-                return t("tableAction");
+                return t("table/Variable");
             case 'search':
                 return t("searchAction");
             case 'searchTable':
-                return t("tableSearchAction");
+                return t("table/Variable");
             case 'workflow':
                 return t("workflowAction");
             default:
@@ -114,10 +184,10 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
         const type = response?.type || 'newChat';
         const options = getOptionsByType(type);
         const placeholder = getPlaceholderByType(type);
-
+        
         return (
             <div className={styles.actionsDropdownContainer}>
-                {(response?.type === 'newChat' || response?.type === 'searchChat') && (
+                {/* {(response?.type === 'newChat' || response?.type === 'searchChat') && (
                     <ActionDropdown
                         type={type}
                         data={response?.action}
@@ -125,15 +195,17 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
                         placeholder={t('agent')}
                         options={options}
                     />
-                )}
+                )} */}
                 <ActionDropdown
                     type={type}
                     data={response?.action}
                     handleOptionChange={handleActionChange}
                     placeholder={placeholder}
                     options={options}
-                    showVariableModal={type === 'newChat' || type === 'searchChat'}
+                    showVariableModal={ type === 'table' || type === 'searchTable'}
                     onVariableSelect={handleVariableSelect}
+                    initialVariable={selectedVariable}
+                    blockScrollClasses={blockScrollClasses}
                 />
             </div>
         );
@@ -195,31 +267,31 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing }) =>
             <div className={styles.headerActions}>
                 <div className={styles.actionsButtonContainer}>
                     <Button
-                        type={response?.type === 'newChat' ? 'primary' : 'white'}
+                        type={response?.type !== 'newChat' ? 'primary' : 'white'}
                         action={() => handleTypeChange('newChat')}
                     >
                         {t('newChat')}
                     </Button>
                     <Button
-                        type={response?.type === 'searchChat' ? 'primary' : 'white'}
+                        type={response?.type !== 'searchChat' ? 'primary' : 'white'}
                         action={() => handleTypeChange('searchChat')}
                     >
                         {t('searchChat')}
                     </Button>
                     <Button
-                        type={response?.type === 'table' ? 'primary' : 'white'}
+                        type={response?.type !== 'table' ? 'primary' : 'white'}
                         action={() => handleTypeChange('table')}
                     >
                         {t('newTable')}
                     </Button>
                     <Button
-                        type={response?.type === 'searchTable' ? 'primary' : 'white'}
+                        type={response?.type !== 'searchTable' ? 'primary' : 'white'}
                         action={() => handleTypeChange('searchTable')}
                     >
                         {t('searchTable')}
                     </Button>
                     <Button
-                        type={response?.type === 'workflow' ? 'primary' : 'white'}
+                        type={response?.type !== 'workflow' ? 'primary' : 'white'}
                         action={() => handleTypeChange('workflow')}
                     >
                         {t('runWorkflow')}

@@ -35,18 +35,21 @@ const migrateResponse = (response) => {
 };
 
 const migrateEntry = (entry) => {
-  if (!entry.id) {
-    entry.id = generateId();
+  // Crear una copia del objeto para evitar modificar el original
+  const migratedEntry = { ...entry };
+  
+  if (!migratedEntry.id) {
+    migratedEntry.id = generateId();
   }
 
-  if (entry.responses && Array.isArray(entry.responses)) {
-    entry.responses = entry.responses.map(migrateResponse);
+  if (migratedEntry.responses && Array.isArray(migratedEntry.responses)) {
+    migratedEntry.responses = migratedEntry.responses.map(migrateResponse);
   }
 
-  return entry;
+  return migratedEntry;
 };
 
-const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setUserData, editing, t }) => {
+const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, userData, setUserData, editing, t }) => {
   const migratedResp = migrateResponse(resp);
   const [showDetails, setShowDetails] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -131,6 +134,14 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
       const updated = [...userData.scheduledResponses];
       const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
       if (index !== -1) {
+        // Asegurar que la respuesta sea un objeto, no un string
+        if (typeof updated[index].entries[entryIndex].responses[respIdx] === 'string') {
+          updated[index].entries[entryIndex].responses[respIdx] = {
+            id: generateId(),
+            text: updated[index].entries[entryIndex].responses[respIdx]
+          };
+        }
+        
         if (!updated[index].entries[entryIndex].responses[respIdx].actions) {
           updated[index].entries[entryIndex].responses[respIdx].actions = [
             {
@@ -156,17 +167,49 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      if (!updated[index].entries[entryIndex].responses[respIdx].actions) {
-        updated[index].entries[entryIndex].responses[respIdx].actions = [];
+      // Crear copia profunda del objeto scheduledItem
+      const updatedScheduledItem = {
+        ...updated[index],
+        entries: [...updated[index].entries]
+      };
+      
+      // Crear copia profunda del entry
+      const updatedEntry = {
+        ...updatedScheduledItem.entries[entryIndex],
+        responses: [...updatedScheduledItem.entries[entryIndex].responses]
+      };
+      
+      // Crear copia profunda de la respuesta
+      let updatedResponse = { ...updatedEntry.responses[respIdx] };
+      
+      // Asegurar que la respuesta sea un objeto, no un string
+      if (typeof updatedResponse === 'string') {
+        updatedResponse = {
+          id: generateId(),
+          text: updatedResponse
+        };
+      }
+      
+      // Asegurar que actions existe y es un array
+      if (!updatedResponse.actions) {
+        updatedResponse.actions = [];
+      } else {
+        updatedResponse.actions = [...updatedResponse.actions];
       }
 
-      updated[index].entries[entryIndex].responses[respIdx].actions.push({
+      // Agregar la nueva acción
+      updatedResponse.actions.push({
         id: generateId(),
         type: 'newChat',
         action: '',
         code: '',
         text: migratedResp.text
       });
+
+      // Actualizar las referencias
+      updatedEntry.responses[respIdx] = updatedResponse;
+      updatedScheduledItem.entries[entryIndex] = updatedEntry;
+      updated[index] = updatedScheduledItem;
 
       setUserData((prev) => ({
         ...prev,
@@ -179,16 +222,44 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      const actionIndex = updated[index].entries[entryIndex].responses[respIdx].actions.findIndex(
-        action => action.id === actionId
-      );
-      if (actionIndex !== -1) {
-        updated[index].entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
+      // Crear una copia profunda del objeto de entrada
+      const updatedEntry = { ...updated[index] };
+      updatedEntry.entries = [...updatedEntry.entries];
+      updatedEntry.entries[entryIndex] = { ...updatedEntry.entries[entryIndex] };
+      updatedEntry.entries[entryIndex].responses = [...updatedEntry.entries[entryIndex].responses];
+      
+      // Asegurar que la respuesta sea un objeto, no un string
+      if (typeof updatedEntry.entries[entryIndex].responses[respIdx] === 'string') {
+        updatedEntry.entries[entryIndex].responses[respIdx] = {
+          id: generateId(),
+          text: updatedEntry.entries[entryIndex].responses[respIdx]
+        };
+      } else {
+        updatedEntry.entries[entryIndex].responses[respIdx] = { 
+          ...updatedEntry.entries[entryIndex].responses[respIdx] 
+        };
+      }
+      
+      if (updatedEntry.entries[entryIndex].responses[respIdx].actions) {
+        // Crear una copia del array de acciones
+        updatedEntry.entries[entryIndex].responses[respIdx].actions = [
+          ...updatedEntry.entries[entryIndex].responses[respIdx].actions
+        ];
+        
+        const actionIndex = updatedEntry.entries[entryIndex].responses[respIdx].actions.findIndex(
+          action => action.id === actionId
+        );
+        if (actionIndex !== -1) {
+          updatedEntry.entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
+          
+          // Actualizar el array principal
+          updated[index] = updatedEntry;
 
-        setUserData((prev) => ({
-          ...prev,
-          scheduledResponses: updated,
-        }));
+          setUserData((prev) => ({
+            ...prev,
+            scheduledResponses: updated,
+          }));
+        }
       }
     }
   };
@@ -197,18 +268,90 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      const actionIndex = updated[index].entries[entryIndex].responses[respIdx].actions.findIndex(
-        action => action.id === actionId
-      );
-      if (actionIndex !== -1) {
-        updated[index].entries[entryIndex].responses[respIdx].actions[actionIndex][field] = newValue;
-
-        setUserData((prev) => ({
-          ...prev,
-          scheduledResponses: updated,
-        }));
+      // Crear copia profunda del objeto scheduledItem
+      const updatedScheduledItem = {
+        ...updated[index],
+        entries: [...updated[index].entries]
+      };
+      
+      // Crear copia profunda del entry
+      const updatedEntry = {
+        ...updatedScheduledItem.entries[entryIndex],
+        responses: [...updatedScheduledItem.entries[entryIndex].responses]
+      };
+      
+      // Crear copia profunda de la respuesta
+      let updatedResponse = { ...updatedEntry.responses[respIdx] };
+      
+      // Asegurar que la respuesta sea un objeto, no un string
+      if (typeof updatedResponse === 'string') {
+        updatedResponse = {
+          id: generateId(),
+          text: updatedResponse
+        };
       }
+      
+      if (updatedResponse.actions) {
+        // Crear copia profunda del array de acciones
+        const updatedActions = [...updatedResponse.actions];
+        const actionIndex = updatedActions.findIndex(action => action.id === actionId);
+        
+        if (actionIndex !== -1) {
+          // Crear copia profunda de la acción específica
+          const updatedAction = {
+            ...updatedActions[actionIndex],
+            [field]: newValue
+          };
+          
+          // Actualizar la acción en el array
+          updatedActions[actionIndex] = updatedAction;
+          
+          // Actualizar la respuesta con las nuevas acciones
+          updatedResponse = {
+            ...updatedResponse,
+            actions: updatedActions
+          };
+        }
+      }
+
+      // Actualizar las referencias
+      updatedEntry.responses[respIdx] = updatedResponse;
+      updatedScheduledItem.entries[entryIndex] = updatedEntry;
+      updated[index] = updatedScheduledItem;
+
+      setUserData((prev) => ({
+        ...prev,
+        scheduledResponses: updated,
+      }));
     }
+  };
+
+  const buttonStyle = { 
+    borderRadius: '999px', 
+    padding: '12px' 
+  };
+
+  const addGreenStyle = { 
+    fill: "white", 
+    color: "white" 
+  };
+
+  const actionItemStyle = { 
+    marginBottom: '16px', 
+    position: 'relative' 
+  };
+
+  const handleDeleteResponse = () => {
+    const updated = [...userData.scheduledResponses];
+    const index = updated.findIndex((el) => el.id === item.id);
+    if (index !== -1) {
+      updated[index].entries[entryIndex].responses.splice(respIdx, 1);
+      setUserData({ ...userData, scheduledResponses: updated });
+    }
+  };
+
+  const handleToggleActions = () => {
+    setShowActions(!showActions);
   };
 
   return (
@@ -236,37 +379,31 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
           />
           {editing && (
             <DeleteButton
-              action={() => {
-                const updated = [...userData.scheduledResponses];
-                const index = updated.findIndex((el) => el.id === item.id);
-                if (index !== -1) {
-                  updated[index].entries[entryIndex].responses.splice(respIdx, 1);
-                  setUserData({ ...userData, scheduledResponses: updated });
-                }
-              }}
+              action={handleDeleteResponse}
             />
           )}
         </div>
         <Button
           action={handleAddAction}
-          headerStyle={{ borderRadius: '999px', padding: '12px' }}
+          headerStyle={buttonStyle}
         >
-          <AddGreen style={{ fill: "white", color: "white" }} />
+          <AddGreen style={addGreenStyle} />
         </Button>
         <ArrowDown
-          onClick={() => setShowActions(!showActions)}
+          onClick={handleToggleActions}
           className={`${showActions ? styles.rotatedArrow : ""} ${styles.ArrowDown}`}
         />
       </div >
-      {showActions && migratedResp.actions && migratedResp.actions.length > 0 && (
+      {showActions && (
         <div className={styles.actions}>
           {migratedResp.actions && migratedResp.actions.map((action, actionIndex) => (
-            <div key={action.id} style={{ marginBottom: '16px', position: 'relative' }}>
+            <div key={action.id} style={actionItemStyle}>
               <Actions
                 response={action}
                 onUpdateResponse={(newValue, field) => handleUpdateAction(action.id, newValue, field)}
                 handleRemoveAction={handleRemoveAction}
                 editing={editing}
+                blockScrollClasses={['NewAgentContainer','infoAgentSection']}
               />
 
             </div>
@@ -277,7 +414,7 @@ const DraggableResponseItem = ({ resp, respIdx, entryIndex, item, userData, setU
       )}
     </div>
   );
-};
+});
 
 const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editing, t, onDragEndResponses }) => {
   const migratedEntry = migrateEntry(entry);
@@ -376,22 +513,59 @@ const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editin
   };
 
   const handleAddAnswer = (id, entryIndex) => {
-    const updated = [...userData.scheduledResponses];
-    const index = updated.findIndex((item) => item.id === id);
-    if (index === -1) return;
+    setUserData((prev) => {
+      const updated = [...prev.scheduledResponses];
+      const index = updated.findIndex((item) => item.id === id);
+      if (index === -1) return prev;
 
-    if (!updated[index].entries || !updated[index].entries[entryIndex]) return;
+      if (!updated[index].entries || !updated[index].entries[entryIndex]) return prev;
 
-    updated[index].entries[entryIndex].responses.push({
-      id: generateId(),
-      text: ""
+      // Crear una copia profunda del objeto de entrada
+      const updatedEntry = { ...updated[index] };
+      updatedEntry.entries = [...updatedEntry.entries];
+      updatedEntry.entries[entryIndex] = { ...updatedEntry.entries[entryIndex] };
+      updatedEntry.entries[entryIndex].responses = [...updatedEntry.entries[entryIndex].responses];
+      
+      // Agregar la nueva respuesta al array copiado
+      updatedEntry.entries[entryIndex].responses.push({
+        id: generateId(),
+        text: ""
+      });
+
+      // Actualizar el array principal
+      updated[index] = updatedEntry;
+
+      return {
+        ...prev,
+        scheduledResponses: updated,
+      };
     });
-
-    setUserData((prev) => ({
-      ...prev,
-      scheduledResponses: updated,
-    }));
   };
+
+  const buttonStyle = { 
+    borderRadius: '999px', 
+    padding: '12px' 
+  };
+
+  const addGreenStyle = { 
+    fill: "white", 
+    color: "white" 
+  };
+
+  const entryContainerStyle = { 
+    background: !editing && 'transparent' 
+  };
+
+  const handleToggleResponses = () => {
+    setShowResponses(!showResponses);
+  };
+
+  const handleDragEndResponsesCallback = (event) => {
+    onDragEndResponses(event, entryIndex);
+  };
+
+  // Memoizar la lista de IDs para SortableContext
+  const sortableItems = migratedEntry.responses.map((resp) => resp.id);
 
   return (
     <div
@@ -408,7 +582,7 @@ const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editin
         <button {...attributes} {...listeners} className={styles.grabIcon}>
           <GrabIcon className={styles.icon} />
         </button>
-        <div className={styles.EntryContainer} style={{ background: !editing && 'transparent' }}>
+        <div className={styles.EntryContainer} style={entryContainerStyle}>
           <input
             type="text"
             placeholder={t("whenUserAsks")}
@@ -425,22 +599,22 @@ const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editin
         </div>
         <Button
           action={() => handleAddAnswer(item.id, entryIndex)}
-          headerStyle={{ borderRadius: '999px', padding: '12px' }}
+          headerStyle={buttonStyle}
         >
-          <AddGreen style={{ fill: "white", color: "white" }} />
+          <AddGreen style={addGreenStyle} />
         </Button>
         <ArrowDown
-          onClick={() => setShowResponses(!showResponses)}
+          onClick={handleToggleResponses}
           className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`}
         />
       </div>
       {showResponses && (
         <DndContext
           collisionDetection={closestCenter}
-          onDragEnd={(event) => onDragEndResponses(event, entryIndex)}
+          onDragEnd={handleDragEndResponsesCallback}
         >
           <SortableContext
-            items={migratedEntry.responses.map((resp) => resp.id)}
+            items={sortableItems}
             strategy={verticalListSortingStrategy}
           >
             {migratedEntry.responses.map((resp, respIdx) => (
@@ -553,6 +727,102 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
 
   const migratedEntries = item?.entries?.map(migrateEntry) || [];
 
+  const responseInfoContainerStyle = { 
+    width: !editing ? "fit-content" : "100%" 
+  };
+
+  const responseInfoStyle = { 
+    background: !editing && 'transparent' 
+  };
+
+  const buttonStyle = { 
+    padding: "4px", 
+    border: "none" 
+  };
+
+  const addButtonStyle = { 
+    borderRadius: '999px', 
+    padding: '12px' 
+  };
+
+  const addGreenStyle = { 
+    fill: "white", 
+    color: "white" 
+  };
+
+  const pencilEditStyle = { 
+    cursor: "pointer" 
+  };
+
+  const grayClockStyle = { 
+    color: !item.selected ? "#4F5660" : "#10A37F", 
+    fill: !item.selected ? "#4F5660" : "#10A37F" 
+  };
+
+  const dropdownOptions = [
+    t("30Min"),
+    t("1H"),
+    t("6H"),
+    t("12H"),
+    t("1Day"),
+    t("random"),
+  ];
+
+  const dropdownStyles = {
+    overflow: "scroll",
+    height: "100px",
+  };
+
+  const dropdownGeneralStyle = {
+    padding: "4px 0px",
+  };
+
+  const sortableItems = migratedEntries.map((entry) => entry.id);
+
+  const handleTitleChange = (e) => {
+    const updated = [...userData.scheduledResponses];
+    const idx = updated.findIndex((el) => el.id === item.id);
+    if (idx !== -1) {
+      updated[idx].title = e.target.value;
+      setUserData((prev) => ({
+        ...prev,
+        scheduledResponses: updated,
+      }));
+    }
+  };
+
+  const handleToggleSelected = () => {
+    const updated = [...userData.scheduledResponses];
+    const idx = updated.findIndex((el) => el.id === item.id);
+    if (idx !== -1) {
+      updated[idx].selected = !updated[idx].selected;
+      setUserData((prev) => ({
+        ...prev,
+        scheduledResponses: updated,
+      }));
+    }
+  };
+
+  const handleFrequencyChange = (option) => {
+    const updated = [...userData.scheduledResponses];
+    const idx = updated.findIndex((el) => el.id === item.id);
+    if (idx !== -1) {
+      updated[idx].frequency = option;
+      setUserData((prev) => ({
+        ...prev,
+        scheduledResponses: updated,
+      }));
+    }
+  };
+
+  const handleToggleEditing = () => {
+    setEditing((prev) => !prev);
+  };
+
+  const handleToggleResponses = () => {
+    setShowResponses((prev) => !prev);
+  };
+
   return (
     <div
       key={item.id}
@@ -565,28 +835,18 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
       data-dragging={isDragging}
     >
       <div className={styles.responseheader}>
-        <div className={styles.responseInfoContainer} style={{ width: !editing ? "fit-content" : "100%" }}>
+        <div className={styles.responseInfoContainer} style={responseInfoContainerStyle}>
           <button {...attributes} {...listeners} className={styles.grabIcon}>
             <GrabIcon className={styles.icon} />
           </button>
-          <div className={styles.responseInfo} style={{ background: !editing && 'transparent' }}>
+          <div className={styles.responseInfo} style={responseInfoStyle}>
             <input
               type="text"
               placeholder={item.title || `${t("scheduledResponse")} ${index + 1}`}
               disabled={!editing}
               value={item.title}
               className={styles.inputTitle}
-              onChange={(e) => {
-                const updated = [...userData.scheduledResponses];
-                const idx = updated.findIndex((el) => el.id === item.id);
-                if (idx !== -1) {
-                  updated[idx].title = e.target.value;
-                  setUserData((prev) => ({
-                    ...prev,
-                    scheduledResponses: updated,
-                  }));
-                }
-              }}
+              onChange={handleTitleChange}
             />
             {editing && (
               <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
@@ -598,58 +858,25 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
         <div className={styles.optionsResponsesGrab}>
           <Button
             type="border"
-            action={() => {
-              const updated = [...userData.scheduledResponses];
-              const idx = updated.findIndex((el) => el.id === item.id);
-              if (idx !== -1) {
-                updated[idx].selected = !updated[idx].selected;
-                setUserData((prev) => ({
-                  ...prev,
-                  scheduledResponses: updated,
-                }));
-              }
-            }}
-            headerStyle={{ padding: "4px", border: "none" }}
+            action={handleToggleSelected}
+            headerStyle={buttonStyle}
           >
             {item.selected && (
               <CustomDropdown
-                customStylesOptions={{
-                  overflow: "scroll",
-                  height: "100px",
-                }}
-                generalStyleFilterSort={{
-                  padding: "4px 0px",
-                }}
-
+                customStylesOptions={dropdownStyles}
+                generalStyleFilterSort={dropdownGeneralStyle}
                 height="20px"
                 placeholder={(
                   <>
                     {t('frequencyMessage')}</>
                 )}
-                options={[
-                  t("30Min"),
-                  t("1H"),
-                  t("6H"),
-                  t("12H"),
-                  t("1Day"),
-                  t("random"),
-                ]}
+                options={dropdownOptions}
                 customStyles={styles.noPadding}
                 selectedOption={item?.frequency}
-                setSelectedOption={(option) => {
-                  const updated = [...userData.scheduledResponses];
-                  const idx = updated.findIndex((el) => el.id === item.id);
-                  if (idx !== -1) {
-                    updated[idx].frequency = option;
-                    setUserData((prev) => ({
-                      ...prev,
-                      scheduledResponses: updated,
-                    }));
-                  }
-                }}
+                setSelectedOption={handleFrequencyChange}
               />
             )}
-            <GrayClock height={'15'} width={'15'} style={{ color: !item.selected ? "#4F5660" : "#10A37F", fill: !item.selected ? "#4F5660" : "#10A37F" }} />
+            <GrayClock height={'15'} width={'15'} style={grayClockStyle} />
 
             <label
               className={styles.toggleSwitch}
@@ -658,29 +885,19 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
                 type="checkbox"
                 checked={item.selected}
                 disabled={!editing}
-                onChange={() => {
-                  const updated = [...userData.scheduledResponses];
-                  const idx = updated.findIndex((el) => el.id === item.id);
-                  if (idx !== -1) {
-                    updated[idx].selected = !updated[idx].selected;
-                    setUserData((prev) => ({
-                      ...prev,
-                      scheduledResponses: updated,
-                    }));
-                  }
-                }}
+                onChange={handleToggleSelected}
               />
               <span className={styles.slider}></span>
             </label>
           </Button>
-          <Button type="border" action={() => setEditing((prev) => !prev)}>
-            <PencilEdit style={{ cursor: "pointer" }} />
+          <Button type="border" action={handleToggleEditing}>
+            <PencilEdit style={pencilEditStyle} />
           </Button>
 
-          <Button headerStyle={{ borderRadius: '999px', padding: '12px' }} action={() => handleAddNewEntry(item.id)}>
-            <AddGreen style={{ fill: "white", color: "white" }} />
+          <Button headerStyle={addButtonStyle} action={() => handleAddNewEntry(item.id)}>
+            <AddGreen style={addGreenStyle} />
           </Button>
-          <ArrowDown onClick={() => setShowResponses((prev) => !prev)} className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`} />
+          <ArrowDown onClick={handleToggleResponses} className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`} />
 
         </div>
       </div>
@@ -693,7 +910,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index, onDragEndEntries, o
             onDragEnd={onDragEndEntries}
           >
             <SortableContext
-              items={migratedEntries.map((entry) => entry.id)}
+              items={sortableItems}
               strategy={verticalListSortingStrategy}
             >
               {migratedEntries.map((entry, entryIndex) => (

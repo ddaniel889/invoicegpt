@@ -64,7 +64,13 @@ const WorkflowComponent = ({
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [selectedAutomates, setSelectedAutomates] = useState([])
+  useEffect(() => {
+    if (automationData) {
+      console.log('colocando esto en el automates component in',automationData)
+      setConfiguration(automationData)
 
+    }
+  }, [automationData]);
 
   const iconComponents = {
     "Telematel": <TelematelIcon />,

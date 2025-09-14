@@ -59,12 +59,8 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     shallowEqual
   );
   const { id } = useParams();
-console.log('workspaces',workspaces)
-  const {
-    tables,
-
-
-  } = useTables({ id, styles });
+  const {tables} = useTables({ id, styles });
+  
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
       card.automateName.toLowerCase().includes(searchTerm.toLowerCase())

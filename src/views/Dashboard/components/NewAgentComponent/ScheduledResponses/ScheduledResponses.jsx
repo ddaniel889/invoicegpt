@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import styles from "./ScheduledResponses.module.css";
 import arrowDown from "../../../assets/arrowDownBold.svg";
 import Button from "../../Button/Button";
@@ -9,15 +9,18 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-ki
 import { closestCenter, DndContext } from "@dnd-kit/core";
 import { useDebounce } from "../../../../../utils/useDebounce";
 
-const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeResponses, handleAddScheduledResponse }) => {
+const ScheduledResponses = React.memo(({ userData, setUserData, seeResponses, setSeeResponses, handleAddScheduledResponse }) => {
   const [t] = useTranslation("ChatView");
-  const [maxCharacters, setMaxCharacters] = useState(10000);
+  const [maxCharacters] = useState(10000);
   const [currentTotal, setCurrentTotal] = useState(0);
 
   const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
 
-  useEffect(() => {
-    const total = (debouncedScheduledResponses || []).reduce((acc, item) => {
+  console.log('debouncedScheduledResponses', debouncedScheduledResponses)
+  
+  // Memoizar el cálculo del total de caracteres para evitar recálculos innecesarios
+  const totalCharacters = useMemo(() => {
+    return (debouncedScheduledResponses || []).reduce((acc, item) => {
       const entries = item.entries || [];
 
       let totalChars = 0;
@@ -33,11 +36,17 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
 
       return acc + totalChars;
     }, 0);
-
-    setCurrentTotal(total);
   }, [debouncedScheduledResponses]);
 
-  const progressPercent = Math.min((currentTotal / maxCharacters) * 100, 100);
+  useEffect(() => {
+    setCurrentTotal(totalCharacters);
+  }, [totalCharacters]);
+
+  // Memoizar el cálculo del porcentaje de progreso
+  const progressPercent = useMemo(() => 
+    Math.min((currentTotal / maxCharacters) * 100, 100), 
+    [currentTotal, maxCharacters]
+  );
 
   const handleDragEndParameters = useCallback((event) => {
     const { active, over } = event;
@@ -116,25 +125,43 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
     }
   }, [setUserData]);
 
+  // Memoizar los estilos que no cambian
+  const headerStyle = useMemo(() => ({
+    display: "flex",
+    gap: "10px",
+    alignItems: "center",
+    justifyContent: "space-between",
+  }), []);
+
+  const buttonStyle = useMemo(() => ({
+    borderRadius: "999px",
+    width: "fit-content",
+    fontSize: "12px",
+    padding: "10px 10px",
+  }), []);
+
+  // Memoizar la lista de IDs para SortableContext
+  const sortableItems = useMemo(() => 
+    userData?.scheduledResponses?.map((item) => item.id) || [], 
+    [userData?.scheduledResponses]
+  );
+
+  // Memoizar el estilo del contenedor de parámetros
+  const parametersInfoStyle = useMemo(() => ({
+    height: seeResponses ? "auto" : "0px",
+    padding: seeResponses ? "20px 0" : "0px",
+    borderBottom: !seeResponses && "1px solid transparent",
+  }), [seeResponses]);
+
   return (
     <>
-      <div style={{
-        display: "flex",
-        gap: "10px",
-        alignItems: "center",
-        justifyContent: "space-between",
-      }} id="programmedResponses">
+      <div style={headerStyle} id="programmedResponses">
         <Title value={t("scheduledResponses")} />
 
         <Button
           action={handleAddScheduledResponse}
           type="white"
-          headerStyle={{
-            borderRadius: "999px",
-            width: "fit-content",
-            fontSize: "12px",
-            padding: "10px 10px",
-          }}
+          headerStyle={buttonStyle}
         >
           + {t("addScheduledResponses")}
         </Button>
@@ -171,16 +198,12 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
               onDragEnd={handleDragEndParameters}
             >
               <SortableContext
-                items={userData?.scheduledResponses?.map((item) => item.id)}
+                items={sortableItems}
                 strategy={verticalListSortingStrategy}
               >
                 <div
                   className={styles.parametersInfo}
-                  style={{
-                    height: seeResponses ? "auto" : "0px",
-                    padding: seeResponses ? "20px 0" : "0px",
-                    borderBottom: !seeResponses && "1px solid transparent",
-                  }}
+                  style={parametersInfoStyle}
                 >
                   {(userData?.scheduledResponses || []).map((item, index) => (
                     <ResponsesGrab 
@@ -201,6 +224,6 @@ const ScheduledResponses = ({ userData, setUserData, seeResponses, setSeeRespons
       )}
     </>
   );
-};
+});
 
 export default ScheduledResponses;

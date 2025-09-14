@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import styles from './index.module.css'
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
 import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
@@ -8,7 +8,14 @@ const Constants = ({ onOperatorSelect, onClose }) => {
     const [searchFilter, setSearchFilter] = useState('');
     const [constantName, setConstantName] = useState('');
     const [constantValue, setConstantValue] = useState('');
-    
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, []);
+  
     const constants = [
         {
          title:'Pi - π',
@@ -176,6 +183,7 @@ const Constants = ({ onOperatorSelect, onClose }) => {
                     <IconSearch />
                 </div>
                 <input 
+                    ref={inputRef}
                     type="text" 
                     placeholder="Buscar constantes..." 
                     value={searchFilter}
@@ -209,24 +217,43 @@ const Constants = ({ onOperatorSelect, onClose }) => {
                         const value = constant.value.toLowerCase();
                         return title.includes(searchTerm) || value.includes(searchTerm);
                     })
-                    .map((constant, index) => (
-                    <div 
-                        key={index} 
-                        className={styles.item}
-                        onClick={() => handleConstantClick(constant)}
-                        style={{ cursor: 'pointer' }}
-                    >
-                       
-                        <div className={styles.info}>
-                            <b>
-                                {constant.title}
-                            </b>
-                            <p>
-                                {constant.value}
-                            </p>
+                    .length > 0 ? (
+                    constants
+                        .filter(constant => {
+                            if (!searchFilter.trim()) return true;
+                            const searchTerm = searchFilter.toLowerCase();
+                            const title = constant.title.toLowerCase();
+                            const value = constant.value.toLowerCase();
+                            return title.includes(searchTerm) || value.includes(searchTerm);
+                        })
+                        .map((constant, index) => (
+                        <div 
+                            key={index} 
+                            className={styles.item}
+                            onClick={() => handleConstantClick(constant)}
+                            style={{ cursor: 'pointer' }}
+                        >
+                           
+                            <div className={styles.info}>
+                                <b>
+                                    {constant.title}
+                                </b>
+                                <p>
+                                    {constant.value}
+                                </p>
+                            </div>
                         </div>
+                    ))
+                ) : (
+                    <div className={styles.noResults}>
+                        <p>
+                            {searchFilter.trim() 
+                                ? 'No se encontraron constantes que coincidan con la búsqueda' 
+                                : 'No hay constantes disponibles'
+                            }
+                        </p>
                     </div>
-                ))}
+                )}
             </div>
         </div>
     )

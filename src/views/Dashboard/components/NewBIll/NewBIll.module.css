@@ -762,7 +762,7 @@ box-sizing: border-box;
     .invoiceRow1Search{
       width: 40%;
     }
-  
+
     .slash{
       background-color: #ECECF1;
       padding: 1px 6px;
@@ -794,12 +794,29 @@ box-sizing: border-box;
         align-items: center;
 
         .textContainer{
+
           display: flex;
           align-items: center;
           gap: 10px;
           padding: 10px 0;
+          justify-content: space-between;
+
+          .titleContainer{
+            flex:2;
+            display: flex;
+            align-items: center;
+          gap: 10px;
+        }
+
+        .btnsContainer{
+          flex:1;
+          display: flex;
+          align-items: center;
+          justify-content: end;
+          gap: 10px;
         }
       }
+    }
 
 
 .assetContainer{
@@ -865,38 +882,7 @@ box-sizing: border-box;
     }
   }
 
-  /* .column3{
-    p{
-      font-size: 12px;
-      font-weight: 600;
-      color: black;
-    }
-  }
 
-  .column4{
-
-
-    p{
-      font-size: 12px;
-      font-weight: 600;
-      color: black;
-    }
-  }
-
-  .column5{
-    display: flex;
-    align-items: center;
-    align-self: start;
-    gap: 10px;
-    justify-content: space-between;
-    height: 100%;
-    margin-top: 15px;
-    p{
-      margin: 0;
-      font-size: 12px;
-    }
-
-  } */
 }
 
 .saveAssetContainer{
@@ -946,7 +932,7 @@ box-sizing: border-box;
       color: #666666;
       font-size: 13px;
     }
-   
+
 }
 
 .chatCard:hover{
@@ -996,3 +982,120 @@ box-sizing: border-box;
 .saveAssetContainer:hover{
   background-color: var(--f5-background);
  }
+
+.detailsFinancialContainer{
+display: flex;
+gap: 50px;
+
+.detailsContainer{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0px;
+  .textAndImport, .textAndImportBlack{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+    width: 100%;
+    p{
+
+      color: #727272;
+    }
+  }
+  .textAndImportBlack{
+    p{
+      color: #363636;
+    }
+  }
+  .totalToPay{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+    width: 100%;
+    background: #10A37F;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 15px;
+
+    p{
+
+      color: white;
+    }
+  }
+}
+.checkboxTextContainer{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  gap: 10px;
+  .textAndInputContainer{
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+
+    .amountAlreadyPaidContainer{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      width: 50%;
+      background: #f4f4f4;
+      padding: 8px;
+
+      span{
+        color: #71717A;
+      }
+    }
+    .expensesCoveredContainer{
+      width: 100%;
+    }
+
+    .checkBoxAndText{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: start;
+      p{
+        color: #363636;
+      }
+    }
+    .inputAndText{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      width: 100%;
+      .inputContainer{
+        flex: 1;
+      }
+      .textContainer{
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        p{
+          color: #222;
+        }
+      }
+
+      .deleteButtonContainer{
+        display: flex;
+        align-items: center;
+        justify-content: end;
+      }
+    }
+
+  }
+}
+
+}

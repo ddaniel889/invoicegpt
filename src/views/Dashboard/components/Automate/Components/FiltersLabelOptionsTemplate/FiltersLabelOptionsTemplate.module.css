@@ -72,6 +72,20 @@
     z-index: 999;
     max-height: 200px;
     overflow-y: scroll;
+    .variableName{
+      display: flex;
+      align-items: center;
+    }
+
+    .variableIcon{
+      background-color: transparent;
+      padding: 0px;
+      border: none;
+      display: flex;
+      svg{
+        fill: #656b74;
+      }
+    }
 
   }
   .variablesContent{
@@ -91,11 +105,24 @@
         font-size: 9px;
       }
     }
+    
     >div >span{
       color: #000000;
       font-weight: 300;
     }
+    .variableName{
+      display: flex;
+      align-items: center;
+    }
 
+    .variableIcon{
+      background-color: transparent;
+      padding: 0px;
+      border: none;
+      svg{
+        fill: #656b74;
+      }
+    }
 &:first-child {
 border-top-left-radius: 8px;
 border-top-right-radius: 8px;
@@ -119,6 +146,8 @@ border-bottom-right-radius: 8px;
     box-sizing: border-box;
     color: #666666;
     cursor: pointer;
+    position: sticky;
+    bottom: 0;
   }
 }
 

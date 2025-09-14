@@ -14,6 +14,7 @@ import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import EditableField from "../components/EditableField";
 import ManyToManyRelationship from "./ManyToManyRelationship/ManyToManyRelationship";
 import OneToMany from "./OneToMany/OneToMany";
+import ActionDropdown from "../../ActionDropdown/ActionDropdown";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("Contacts");
@@ -154,31 +155,24 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           {parameterData.databaseRelationship === t("oneToOne") && (
           <>
           <p className={styles.textContent}>{t("oneToOne")}</p>
-            <div className={styles.relationshipDropdownContainer}>
-              <div className={styles.relationshipDropdownIcon}>
-                <IconClock />
-              </div>
-              <CustomDropdown
-                editable={true}
-                editing={true}
-                options={[
-                  t("length"),
-                  t("weight"),
-                  t("volumen"),
-                  t("time"),
-                  t("speed"),
-                ]}
-                selectedOption={parameterData?.oneToOneSelectedOption}
-                setSelectedOption={(option) =>
-                  handleChange({
-                    name: "oneToOneSelectedOption",
-                    newValue: option,
-                  })
-                }
-                father={"automate"}
-                placeholder={t("table/Variable")}
-              />
-            </div>
+          <ActionDropdown
+                    type={"oneToOne"}
+                    data={parameterData?.oneToOneSelectedOption}
+                    handleOptionChange={(option) =>
+                      handleChange({
+                        name: "oneToOneSelectedOption",
+                        newValue: option,
+                      })
+                    }
+                    placeholder={t("table/Variable")}
+                    showVariableModal={true}
+                    onVariableSelect={(type, variableData) =>
+                      handleChange({
+                        name: "oneToOneSelectedOption",
+                        newValue: variableData,
+                      })
+                    }
+                />
           </>
           )}
 

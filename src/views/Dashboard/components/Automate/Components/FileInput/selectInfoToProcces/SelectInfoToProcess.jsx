@@ -565,7 +565,6 @@ const SelectInfoToProcess = ({
     }
   };
 
-
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <Button
@@ -978,7 +977,7 @@ const SelectInfoToProcess = ({
                       )}
                     </div>
 
-                    <div className={styles.filtersLabelOptions}>
+                    <div className={`${styles.filtersLabelOptions} ${styles.filtersLabelTable}`}>
                       {promptIncorrect && (
                         <div
                           style={{ margin: "-5% 0% 0% 40%", position: "absolute" }}

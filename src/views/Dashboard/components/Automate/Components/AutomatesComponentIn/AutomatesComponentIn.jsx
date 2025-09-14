@@ -99,8 +99,10 @@ const AutomatesComponentIn = ({
 
   }, [type]);
 
+  console.log('configuration',configuration)
   useEffect(() => {
     if (automationData) {
+      console.log('colocando esto en el automates component in',automationData)
       setConfiguration(automationData)
 
     }

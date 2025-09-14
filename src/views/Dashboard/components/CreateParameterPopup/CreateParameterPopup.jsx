@@ -187,7 +187,7 @@ const CreateParameterPopup = ({
       value2: "",
     });
 
-    saveParameter(newParam, tableId);
+    saveParameter && saveParameter(newParam, tableId);
 
   }
   };
