@@ -1150,7 +1150,7 @@ const ChatExplorer = ({
                           modal: 'deleteChats',
                           type: 'chats',
                           variant: 'simple',
-                          selectedOption: selectedOption.chat
+                          selectedOption: selectedOption?.chat
                         }))
                       }
 
@@ -1164,14 +1164,14 @@ const ChatExplorer = ({
                         onClick={() => {
                           if (canCreateConversations) {
                             handleTogglePinnedChat(
-                              selectedOption.chat.id,
-                              selectedOption.chat.pinned
+                              selectedOption?.chat?.id,
+                              selectedOption?.chat?.pinned
                             )
                           }
                         }
                         }
                       >
-                        {selectedOption.chat.pinned ? t("unpin") : t("pin")}{" "}
+                        {selectedOption?.chat?.pinned ? t("unpin") : t("pin")}{" "}
                         {t("chat")}
                       </li>
                     )
@@ -1179,7 +1179,7 @@ const ChatExplorer = ({
                   {canCreateConversations && (
                     <li onClick={() => {
                       if (canCreateConversations) {
-                        handleChangeName(selectedOption.chat?.id)
+                        handleChangeName(selectedOption?.chat?.id)
                       }
                     }}>
                       {t("changeName")}

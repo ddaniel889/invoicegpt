@@ -749,7 +749,10 @@ const NewAgentComponent = ({
         {
           id:`id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           question: "",
-          responses: [""],
+          responses: [{
+            id: `id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            text: ""
+          }],
         },
       ],
       frequency: "",

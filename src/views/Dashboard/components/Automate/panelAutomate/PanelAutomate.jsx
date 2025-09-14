@@ -211,7 +211,7 @@ const PanelAutomate = ({
     setTimeout(() => setSaveConfiguration(false), 500);
   };
 
-
+console.log('automationData',automationData)
   const handleTestConnection = async () => {
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {

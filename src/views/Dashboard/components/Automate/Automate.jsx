@@ -126,6 +126,9 @@ const Automate = ({
     automationData,
     fromSelectedAutomation
   ) => {
+    console.log('automationData',automationData)
+    console.log('type',type)
+    console.log('fromSelectedAutomation',fromSelectedAutomation)
     if (fromSelectedAutomation) {
       dispatch(setTypeContentAutomateSlice(""))
       setTimeout(() => {
