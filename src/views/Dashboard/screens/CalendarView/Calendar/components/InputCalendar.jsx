@@ -5,8 +5,9 @@ import styles from './InputCalendar.module.css'
 import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
 import { CalendarContext } from '../../CalendarContext'
 import { MiniCalendar } from '../event'
+import { t } from 'i18next';
 
-export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper}) => {
+export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper,customCalendarPopup}) => {
 	const { selectedCalendarData } = useSelector((state) => state.calendar)
 	const {
 		selectedDate,
@@ -26,7 +27,6 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 		setShowCalendar(!showCalendar)
 		setEdit(false)
 	}
-
 	const handleClickOutside = (event) => {
 		if (
 			calendarRef.current &&
@@ -55,6 +55,7 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 		}
 	}, [])
 
+
 	return (
 		<div className={styles.inputCalendarContainer}>
 			<div style={customInputWrapper} className={fromKanban ? styles.kbWrapper : styles.inputWrapper}>
@@ -62,7 +63,12 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 				<input 
 					type='text'
 					readOnly
-					value={
+					value={ father == "EmissionDateNewBill"  && edit && taskDate ?  taskDate : 
+						father == "EmissionDateNewBill"  && edit ? t('hoy') : 
+						father == "ExpirationDateNewBill"  && edit && taskDate ? taskDate : 
+						father == "ExpirationDateNewBill"  && edit ? t('25 Dec 2025') : 
+						father == "EmissionDateNewBill"  && !edit ? formatSelectedDate(selectedCalendarData.dateFormat) : 
+						father == "ExpirationDateNewBill"  && !edit ? formatSelectedDate(selectedCalendarData.dateFormat) : 
 						fromKanban && taskDate
 							? formatDate(taskDate)
 							: fromKanban && !taskDate
@@ -76,7 +82,7 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 
 			</div>
 			{showCalendar && (
-				<div className={styles.calendarPopup} ref={calendarRef}>
+				<div style={customCalendarPopup} className={styles.calendarPopup} ref={calendarRef}>
 					<div className={styles.date}>
 						<b>{formattedMonth}</b>
 						<div>

@@ -4,6 +4,7 @@ import React from "react";
 import styles from "./LogoSelector.module.css";
 import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
 import Button from "../Button/Button";
+import DeleteButton from "../DeleteButton/DeleteButton";
 
 const LogoSelector = ({
   logos = [],
@@ -25,23 +26,48 @@ const LogoSelector = ({
         <p>{text}</p>
         {!buttonDown && <Button action={onAddLogo} type="white"headerStyle={{borderRadius:"999px"}} >{t('add')} {text}</Button>}
       </div>
-      <div className={styles.logoCorporativo}>
+      <div className={`${styles.logoCorporativo} ${text === t("signature") && styles.signatureMain}`}>
         {logos?.length === 0 && (
           <div className={styles.container}>
             <span>{t('notYetAddedLogo')}</span>
           </div>
         )}
-        {logos?.map((logo) => (
-          <div className={styles.container} key={logo}>
+        {logos?.map((logo) => ( text === t("signature") ? ( 
+          <div className={styles.signatureContainer} key={logo.id}>
+            <div className={styles.signatureContainerLeft}>
+          {/* <input
+            checked={selectedLogo === logo.id}
+            onChange={() => onSelectLogo(logo.id)}
+            type="radio"
+            name="corporativeLogo"
+            className={styles.radioInputLogoSelector}
+          /> */}
+      <img
+src={logo.logo}
+alt={t('corporateLogo')}
+onError={(e) => {
+  e.target.onerror = null; 
+  e.target.src = facturaGPT;
+}}
+/>
+<span style={{ maxWidth: "90%", display: "inline-block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={logo.name}>{logo.name}</span>
+</div>
+<div className={styles.delete} onClick={() => onDeleteLogo(logo.logo)}>
+              -
+            </div>
+         
+        </div>) 
+          : (
+          <div className={styles.container} key={logo.id}>
             <input
-              checked={selectedLogo === logo}
-              onChange={() => onSelectLogo(logo)}
+              checked={selectedLogo === logo.id}
+              onChange={() => onSelectLogo(logo.id)}
               type="radio"
               name="corporativeLogo"
               className={styles.radioInputLogoSelector}
             />
         <img
-  src={logo}
+  src={logo.logo}
   alt={t('corporateLogo')}
   onError={(e) => {
     e.target.onerror = null; 
@@ -49,10 +75,10 @@ const LogoSelector = ({
   }}
 />
 
-            <div className={styles.delete} onClick={() => onDeleteLogo(logo)}>
+            <div className={styles.delete} onClick={() => onDeleteLogo(logo.logo)}>
               -
             </div>
-          </div>
+          </div>)
         ))}
       </div>
       <input
