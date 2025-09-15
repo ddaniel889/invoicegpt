@@ -15,6 +15,8 @@ import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg"
 import { ReactComponent as Lupa } from "../../assets/searchMagnify.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
+import { ReactComponent as CheckIconGreen } from "../../assets/checkIconGreen.svg";
+import { ReactComponent as ButtonCircle } from "../../assets/buttonCircle.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
 import KIcon from "../../assets/KIcon.svg";
 import profileImage from "../../assets/profileIcon.svg";
@@ -51,6 +53,13 @@ import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices";
+import { countryFlags } from "../../../../utils/flags";
+import { currencies } from "../../../../utils/currency";
+import ContactsPopup from "../ContactsPopup/ContactsPopup";
+import emptyImage from "../../assets/ImageEmpty.svg";
+import NewContact from "../NewContact/NewContact";
+import { CalendarContext, CalendarContextProvider } from '../../screens/CalendarView/CalendarContext';
+import { InputCalendar } from '../../screens/CalendarView/Calendar/components/InputCalendar';
 
 import {
   DndContext,
@@ -120,6 +129,13 @@ const NewBIll = ({ setShowNewBill,
   const searchInputRefInvoice = useRef(null);
   const { id, contactId, docsId } = useParams();
   const [localAssets, setLocalAssets] = useState([]);
+  const [clientShow, setClientShow] = useState("search");
+  const [showContactPopup, setShowContactPopup] = useState(false);
+  const contactsRef = useRef(null);
+  const searchTermRef = useRef(null);
+  const [showClientSelected, setShowClientSelected] = useState(false);
+  const [currentClientInfoBill, setCurrentClientInfoBill] = useState(null);
+  const [showNewContact, setShowNewContact] = useState(false);
 
   const [stateDoc, setStateDoc] = useState(fatherDoc ? { ...fatherDoc } : {
     _id: uuidv4(),
@@ -127,12 +143,17 @@ const NewBIll = ({ setShowNewBill,
     status: 'draft'
   });
 
+
   const stateOptions = [
     t("invalid"),
     t("expired"),
     t("error"),
     t("empty"),
   ];
+
+
+  const documentTypeOptions = countryFlags.map((country) => country.country);
+  const currencyOptions = currencies.map((currency) => currency.name + " (" + currency.symbol + ") ");
 
   const incomeTypeOptions = [
     {
@@ -411,15 +432,16 @@ const NewBIll = ({ setShowNewBill,
     if (!file) return;
 
     const imageUrl = URL.createObjectURL(file);
+    const name = file.name;
 
     setInfoBill((prev) => ({
       ...prev,
       ...(type === "corporativeLogos"
         ? {
-          corporativeLogos: [...(prev.corporativeLogos || []), imageUrl],
+          corporativeLogos: [...(prev.corporativeLogos || []), {logo: imageUrl, id: uuidv4()}],
         }
         : {
-          signatureImages: [...(prev.signatureImages || []), imageUrl],
+          signatureImages: [...(prev.signatureImages || []), {logo: imageUrl, id: uuidv4(), name: name}],
         }),
     }));
   };
@@ -430,12 +452,12 @@ const NewBIll = ({ setShowNewBill,
       ...(type === "corporativeLogos"
         ? {
           corporativeLogos: prev.corporativeLogos?.filter(
-            (url) => url !== urlToRemove
+            (url) => url.logo !== urlToRemove
           ),
         }
         : {
           signatureImages: prev.signatureImages?.filter(
-            (url) => url !== urlToRemove
+            (url) => url.logo !== urlToRemove
           ),
         }),
     }));
@@ -869,15 +891,6 @@ const NewBIll = ({ setShowNewBill,
     }
   };
 
-  const handleContactPopupClick = (asset) => {
-    console.log(asset)
-    // setInfoBill((prev) => ({
-    //   ...prev,
-    //   localAssets: prev.localAssets.map((item) =>
-    //     item.id === contact.id ? { ...item, contact: contact } : item
-    //   ),
-    // }));
-  };
   const handleAddAssetWithTitle = (id) => {
 
     const index = infoBill.localAssets.findIndex((item) => item.id === id);
@@ -972,6 +985,73 @@ const NewBIll = ({ setShowNewBill,
     }));
   }, [infoBill?.subtotal, infoBill?.discountGlobal, infoBill?.amountAlreadyPaid]);
 
+  useEffect(() => {
+    if (!infoBill?.language) {
+      setInfoBill((prev) => ({
+        ...prev,
+        language:documentTypeOptions[0]
+      }));
+    }
+  }, [infoBill?.language]);
+
+
+  const handleClientPopupClick = (contact) => {
+    const repeatedImage = infoBill.corporativeLogos.find((item) => item.id === contact._id);
+    const repeatedSignatureImage = infoBill.signatureImages.find((item) => item.id === user._id);
+
+    setShowContactPopup(true);
+    setInputValue("");
+    setInfoBill((prev) => ({
+      ...prev,
+      clientSelected: contact,
+      corporativeLogos: [
+        ...(contact.image && !repeatedImage ? [{ logo: contact.image, id: contact._id }] : []),
+        ...(prev.corporativeLogos || []),
+      ],
+      signatureImages: [
+          ...(user?.signatureImages?.length > 0 && !repeatedSignatureImage ? [{ logo: user.signatureImages[0], id: user._id, name: contact.name }] : []),
+          ...(prev.signatureImages || []),
+        ],
+    }));
+    setShowClientSelected(true);
+  
+  };
+
+  const handleDeleteClient = () => {
+    setShowClientSelected(false);
+    setInfoBill((prev) => ({
+      ...prev,
+      clientSelected: null,
+    }));
+  };
+
+  useEffect(() => {
+    if (infoBill?.clientSelected?.infoBill.length > 0) {
+      setCurrentClientInfoBill(infoBill.clientSelected.infoBill.find((item) => item.default));
+    }
+
+  }, [infoBill?.clientSelected]);
+
+  const handleEmissionDate = (date) => {
+    console.log('date', date)
+
+    const dateFormatted = new Date(date);
+const dateString = dateFormatted.toLocaleDateString("es-ES"); 
+
+    setInfoBill((prev) => ({
+      ...prev,
+      issueDate: dateString,
+    }));
+  }
+  const handleExpirationDate = (date) => {
+    const dateFormatted = new Date(date);
+    const dateString = dateFormatted.toLocaleDateString("es-ES");
+
+    setInfoBill((prev) => ({
+      ...prev,
+      expirationDate: dateString,
+    }));
+  }
 
   return (
     <div style={customStyleOverlay}>
@@ -1050,7 +1130,7 @@ const NewBIll = ({ setShowNewBill,
                 id="scrollContainer"
               >
                 <div className={styles.sectionContact}>
-                  <h4 id="identification">{t("identification")}</h4>
+                  <h5 id="identification">{t("identification")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
                       <div className={styles.documentTitleIcon}>
@@ -1088,7 +1168,7 @@ const NewBIll = ({ setShowNewBill,
                             options={["a", "b"]}
                             placeholder={t("salesInvoice")}
                             arrowColorCustom={"#757575"}
-                            generalStyleFilterSort={{ color: "#757575" }}
+                            generalStyleFilterSort={{ color: "#757575", maxWidth: "90%" }}
                             selectedOption={infoBill?.documentType || []}
                             setSelectedOption={(selected) =>
                               setInfoBill((prev) => ({
@@ -1131,7 +1211,7 @@ const NewBIll = ({ setShowNewBill,
                           selectedOption={selectedOptionState}
                           father={"stateNewBill"}
                           customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-                          generalStyleFilterSort={{ borderRadius: "8px" }}
+                          generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%" }}
                           arrowColorCustom={"#757575"}
                         />
                       </div>
@@ -1140,7 +1220,18 @@ const NewBIll = ({ setShowNewBill,
                     <div className={styles.rowContainer}>
                       <div className={styles.stateContainer}>
                         <p>{t("issueDate2")}</p>
-                        <CustomDropdown
+                        <CalendarContextProvider>
+                        <InputCalendar
+                          handleDateTask={handleEmissionDate}
+                          customCalendarPopup={{right: "auto"}}
+                          fromKanban={true}
+                          taskDate={infoBill?.issueDate}
+                          father={"EmissionDateNewBill"}
+                          customInput={{ color: "#6e6e80", fontWeight: "550", background: "#f4f4f4", fontSize: "13px" }}
+                          customInputWrapper={{ background: "#f4f4f4" }}
+                        />S
+                      </CalendarContextProvider>
+                        {/* <CustomDropdown
                           height="32px"
                           options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
                           placeholder={'today'}
@@ -1148,23 +1239,23 @@ const NewBIll = ({ setShowNewBill,
                           selectedOption={selectedOptionState}
                           father={"dateNewBill"}
                           customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-                          generalStyleFilterSort={{ borderRadius: "8px" }}
+                          generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%" }}
                           arrowColorCustom={"#757575"}
-                        />
+                        /> */}
                       </div>
                       <div className={styles.stateContainer}>
                         <p>{t("expirationDate2")}</p>
-                        <CustomDropdown
-                          height="32px"
-                          options={["25 Dec 2025", "25 Dec 2025", "25 Dec 2025"]}
-                          placeholder={'25 Dec 2025'}
-                          setSelectedOption={setSelectedOptionState}
-                          selectedOption={selectedOptionState}
-                          father={"dateNewBill"}
-                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-                          generalStyleFilterSort={{ borderRadius: "8px" }}
-                          arrowColorCustom={"#757575"}
+                        <CalendarContextProvider>
+                        <InputCalendar
+                          handleDateTask={handleExpirationDate}
+                          customCalendarPopup={{right: "auto"}}
+                          fromKanban={true}
+                          taskDate={infoBill?.expirationDate}
+                          father={"ExpirationDateNewBill"}
+                          customInput={{ color: "#6e6e80", fontWeight: "550", background: "#f4f4f4", fontSize: "13px" }}
+                          customInputWrapper={{ background: "#f4f4f4" }}
                         />
+                      </CalendarContextProvider>
                       </div>
                       <div className={styles.stateContainer}>
                         <EditableInput
@@ -1276,43 +1367,101 @@ const NewBIll = ({ setShowNewBill,
                   </div>
                 </div>
 
-      
                 <div className={styles.sectionContact}>
-                  <h4 id="client">{t("client")}</h4>
+                  <h5 id="client">{t("client")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.ClientRow1}>
                       <p>{t("client")}</p>
                       <div className={styles.ClientRow1Buttons}>
-                        <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600" }}> <Lupa /> {t("search")}</Button>
-                        <Button type="white" headerStyle={{ fontSize: "14px", fontWeight: "600" }}> <Pencil /> {t("text")}</Button>
+                        <Button action={() => setClientShow("search")} type="white" headerStyle={{ fontSize: "14px" }}> <Lupa /> {t("search")}</Button>
+                        <Button action={() => setClientShow("text")} type="white" headerStyle={{ fontSize: "14px" }}> <Pencil /> {t("text")}</Button>
                       </div>
                     </div>
+                    {clientShow === "search" && (
+                      <>
                     <div className={styles.ClientRow2}>
                       <SearchIconWithIcon
+                      onFocusP={() => setShowContactPopup(true)}
+                      onBlurP={() => setShowContactPopup(false)}
                         searchTerm={inputValue}
                         setSearchTerm={setInputValue}
                         placeholder={t("searchContact")}
                         father="clientNewBill"
+                        ref={searchTermRef}
 
                       />
+                     
+{showContactPopup && (
+  <ContactsPopup
+    ref={contactsRef}
+    handleContactClick={handleClientPopupClick}
+    type="contact"
+    father={"clientNewBill"}
+    setNewContact={setShowNewContact}
+    inputValue={inputValue}
+    customStyle={{
+      bottom: "inherit",
+    }}
+  />
+)}
                     </div>
+                   
                     <div className={styles.ClientRow3}>
                       <p>{t("searchContact3")}</p>
                     </div>
+                    </>
+                    )}
+ {infoBill?.clientSelected && (
+                      <div className={styles.clientContent}>
+                      <div className={styles.clientContentleftSide}> 
+                        <img src={infoBill?.clientSelected?.image || emptyImage} alt="contact" />
+                        <div className={styles.contactInfo}>
+                          <p>{infoBill?.clientSelected?.name || t('name')}</p>
+                          <div className={styles.contactInfoDetails}>
+                          <span>{infoBill?.clientSelected?.companyEmail || t("email") + ", "}{infoBill?.clientSelected?.companyEmail && ", "}</span>
+                          <span>{currentClientInfoBill?.address || t("address") + ", "}{currentClientInfoBill?.address && ", "}</span>
+                          <span>{currentClientInfoBill?.zipCode || t("zipCodeOrPostCode") + ", "}{currentClientInfoBill?.zipCode && ", "}</span>
+                          <span>{currentClientInfoBill?.country || t("countryOfResidence")}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className={styles.clientContentrightSide}> 
+                          <ButtonCircle onClick={() => handleDeleteClient()} />
+                      {/* <DeleteButton action={() => handleDeleteClient()} /> */}
+                      </div>
+                      </div>
+                    )}
+                    {clientShow === "text" && (
                     <div className={styles.ClientRow4}>
-                      <textarea type="text" placeholder={t("billingAddressRecipient")} />
+                      <textarea type="text" placeholder={t("billingAddressRecipient")}
+                      value={infoBill?.billingAddressRecipient}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          billingAddressRecipient: e.target.value,
+                        }));
+                      }} />
                     </div>
+                    )}
                     <div className={styles.ClientRow5}>
                       <p>{t("language")} :</p>
+                      <div className={styles.dropdownContainer}>
                       <CustomDropdown
-                        options={[t("defaultLanguage"), t("english"), t("spanish")]}
-                        selectedOption={infoBill?.language || []}
+                        options={documentTypeOptions}
+                        selectedOption={infoBill?.language === t("España") ?
+                         `${t("default")} (${documentTypeOptions[0]})`    : infoBill?.language ? infoBill?.language : `${t("default")} (${documentTypeOptions[0]})`}
                         height="31px"
+                        setSelectedOption={(selected) => {
+                          setInfoBill((prev) => ({
+                            ...prev,
+                            language: selected,
+                          }));
+                        }}
                         placeholder={t("defaultLanguage")}
                         customdropdownContainerStyles={{ maxWidth: "200px" }}
                         generalStyleFilterSort={{
-                          maxWidth: "200px",
-                          backgroundColor: "transparent", color: "#264F88", fontWeight: "600", fontSize: "14px"
+                          maxWidth: "200px",minWidth: "50px",width: "fit-content",
+                          backgroundColor: "transparent", color: "#264F88", fontSize: "14px"
                         }}
                         textStyles={{
                           fontWeight: 700,
@@ -1324,18 +1473,25 @@ const NewBIll = ({ setShowNewBill,
                         }}
                         arrowColorCustom={"#264F88"}
                       />
+                      </div>
                     </div>
                     <div className={styles.ClientRow5}>
                       <p>{t("currency")} :</p>
                       <CustomDropdown
-                        options={[t("euro"), t("dollar"), t("pound")]}
-                        selectedOption={infoBill?.language || []}
+                          options={currencyOptions}
+                          selectedOption={infoBill?.currency || []}
+                          setSelectedOption={(selected) => {
+                            setInfoBill((prev) => ({
+                              ...prev,
+                              currency: selected,
+                            }));
+                          }}
                         height="31px"
                         placeholder={t("euro")}
-                        customdropdownContainerStyles={{ maxWidth: "200px", display: "flex", justifyContent: "end" }}
+                        customdropdownContainerStyles={{ maxWidth: "300px", display: "flex", justifyContent: "end" }}
                         generalStyleFilterSort={{
-                          maxWidth: "200px", width: "fit-content",
-                          backgroundColor: "transparent", color: "#264F88", fontWeight: "600", fontSize: "14px"
+                          maxWidth: "300px", width: "fit-content",minWidth: "50px",
+                          backgroundColor: "transparent", color: "#264F88", fontSize: "14px"
                         }}
                         textStyles={{
                           fontWeight: 700,
@@ -1354,16 +1510,16 @@ const NewBIll = ({ setShowNewBill,
                 <div className={styles.invoicesLinesContainer}>
                   <div className={styles.invoicesLinesHeader}>
 
-                  <h4 id="invoicesLines">{t("invoicesLines")}</h4>
+                  <h5 id="invoicesLines">{t("invoicesLines")}</h5>
                   <div className={styles.invoicesLinesButtons}>
                   <Button type="white" 
-                  headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}} action={() => {
+                  headerStyle={{fontSize: "14px", borderRadius: "999px"}} action={() => {
                     handleAddTitle();
                   }}> 
                   <AddBlack /> {t("addSectionTitle2")}</Button>
                   <Button action={() => {
                     handleAddAsset();
-                  }} type="white" headerStyle={{fontSize: "14px", fontWeight: "600", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
+                  }} type="white" headerStyle={{fontSize: "14px", borderRadius: "999px"}}> <AddBlack /> {t("addAssetsLine")}</Button>
                   </div>
 
                   </div>
@@ -1420,7 +1576,7 @@ const NewBIll = ({ setShowNewBill,
                 </div>
 
                 <div className={styles.sectionContact}>
-                  <h4 id="detailsFinancial">{t("detailsFinancial")}</h4>
+                  <h5 id="detailsFinancial">{t("detailsFinancial")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.detailsFinancialContainer}>
                     <div className={styles.detailsContainer}>
@@ -1745,7 +1901,7 @@ const NewBIll = ({ setShowNewBill,
 
               
 
-                <div className={styles.sectionContact}>
+                {/* <div className={styles.sectionContact}>
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionheaderLeft}>
                       <h3 id="invoiceFooter">{t("invoiceFooter")}</h3>{" "}
@@ -1786,9 +1942,9 @@ const NewBIll = ({ setShowNewBill,
                       ></textarea>
                     </div>
                   )}
-                </div>
+                </div> */}
 
-                <div className={styles.sectionContact}>
+                {/* <div className={styles.sectionContact}>
                   <h3 id="advanceOptions">{t("advanceOptions")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.checkboxTextContainer}>
@@ -1968,24 +2124,39 @@ const NewBIll = ({ setShowNewBill,
                       )}
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 <div className={styles.sectionContact}>
                   <div className={styles.payMethodsheader} style={customStyleColumnDirection}>
-                    <h3 id="paymentMethods">{t("paymentMethods")}</h3>
+                    <h5 id="paymentMethods">{t("conditionsPaymethod")}</h5>
+                  </div>
+                  <div className={styles.infoLabelIdentification}>
+                    <div className={styles.conditionsPaymethodContent}>
+                    <textarea
+                      rows={6}
+                      value={infoBill?.conditionsPaymethod}
+                      placeholder={t("exPaymentIsDueWithin15Days")}
+                      onChange={(e) => {
+                        setInfoBill((prev) => ({
+                          ...prev,
+                          conditionsPaymethod: e.target.value,
+                        }));
+                      }}
+                    />
+                    <div className={styles.buttonsContainer}>
                     <ButtonDiferentContentScreen
                       threshold={768}
                       smallContent={<AddBlack />}
                       largeContent={<><AddBlack />{t("addPayMethod")}</>}
                       buttonProps={{ type: "white", action: (e) => addPayMethod(e), headerStyle: { borderRadius: "999px" } }}
                     />
-                  </div>
+                    {/* <Button type="green" >{t("save")}</Button> */}
+                    </div>
                   {infoBill?.paymethod?.length > 0 && (
-                    <div className={styles.infoLabelIdentification}>
                       <div>
                         <div className={styles.payMethodInfoBill}>
                           <div className={styles.detailsBill}>
-                            <div className={styles.optionsDetailsBill}>
+                            <div className={`${styles.optionsDetailsBill} ${styles.buttonSpecialPosition}`} >
                               <Button
                                 action={() => {
                                   setInfoBill((prev) => {
@@ -2028,9 +2199,15 @@ const NewBIll = ({ setShowNewBill,
                                   key={index}
                                   className={styles.infoBillContainer}
                                 >
+                                  {editingIndexPayMethod == index && (
+                                    <PayMethod
+                                      method={currentPayMethod}
+                                      onChange={handlePayMethodChange}
+                                    />
+                                  )}
                                   <div className={styles.info}>
                                     <p className={styles.infoPayMethod}>
-                                      {method.default && <BlackCheckboxIcon />}
+                                      {method.default && <CheckIconGreen />}
 
                                       <span>{method.bank || t("bank")}, </span>
                                       <span>
@@ -2086,24 +2263,27 @@ const NewBIll = ({ setShowNewBill,
                                     >
                                       <Pencil />
                                     </div>
-                                    <DeleteButton />
+                                    <DeleteButton action={() => {
+                                      const updatedPayMethods = [
+                                        ...infoBill.paymethod,
+                                      ];
+                                      updatedPayMethods.splice(index, 1);
+                                      setInfoBill((prev) => ({
+                                        ...prev, paymethod: updatedPayMethods,
+                                      }));
+                                    }} />
                                   </div>
-
-                                  {editingIndexPayMethod == index && (
-                                    <PayMethod
-                                      method={currentPayMethod}
-                                      onChange={handlePayMethodChange}
-                                    />
-                                  )}
+                                  
                                 </div>
                               ))}
                         </div>
                       </div>
-                    </div>
                   )}
+                  </div>
+                  </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                {/* <div className={styles.sectionContact}>
                   <div className={styles.conceptHeader}>
                     <h3 id="concepts">{t("concepts")}</h3>
 
@@ -2264,7 +2444,7 @@ const NewBIll = ({ setShowNewBill,
                         </div>
                       )}
                   </div>
-                </div>
+                </div> */}
                 {showLocationModal && (
                   <SelectLocation
                     onClose={() => setShowLocationModal(false)}
@@ -2306,6 +2486,17 @@ const NewBIll = ({ setShowNewBill,
               editingNote={editingNote}
               isAnimating={isAnimating}
               setIsAnimating={setIsAnimating}
+            />
+          </>
+        )}
+        {showNewContact && (
+          <>
+            <NewContact
+              setShowNewContact={setShowNewContact}
+              newContactProp={true}
+              showNewContact={showNewContact}
+              customStyleNewContactContainer={{width:"100vw"}}
+
             />
           </>
         )}

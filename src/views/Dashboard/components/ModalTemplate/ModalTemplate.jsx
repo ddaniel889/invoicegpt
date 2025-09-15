@@ -137,6 +137,7 @@ const ModalTemplate = ({
 
             {type !== "popup" && bill ? (
               <>
+                <div className={styles.customDropdownContainer}>
                 <CustomDropdown
                   options={stateOptions}
                   placeholder={'onlyState'}
@@ -144,17 +145,19 @@ const ModalTemplate = ({
                   selectedOption={selectedOptionState}
                   father={"stateNewBill"}
                   customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", borderRadius:"8px"}}
+                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
+                    borderRadius:"8px", minWidth:"40px", maxWidth:"100px", width:"fit-content"}}
                   arrowColorCustom={"#757575"}
                 />
+                </div>
                 <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setSeeBill(true)}>
                   <OpenEyeNewBill />
                   {t('preview')}
                 </Button>
-                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                {/* <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
                   <input type="checkbox" />
                   {t('recurrentDocument')}
-                </Button>
+                </Button> */}
                 <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument('pending')}>
                   <SaveIcon />
                   {t('save')}
@@ -164,19 +167,7 @@ const ModalTemplate = ({
                     <PadlockIcon />
                   </div>
                   {t('approveDocument')}
-                </Button>
-                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
-                <div ref={dotsButtonRef} className={styles.dotsVerticalContainer} >
-                <HorizontalDots />
-              </div>
-                </Button>
-                <div className={styles.buttonXContainer}>
-                <Button headerStyle={{padding: "2px 8px", backgroundColor: "#9C9E9D", borderRadius:"10px", display:"flex", alignItems:"center", justifyContent:"center"}} >
-                  <div className={styles.xContainer}>
-                    x
-                  </div>
-                </Button>
-                </div>
+                </Button>     
               </>
             ) : (
               type !== "popup" &&

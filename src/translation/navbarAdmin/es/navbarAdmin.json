@@ -357,5 +357,16 @@
  "extraordinaryDescription":"Resultados no recurrentes generados fuera de la actividad habitual.",
  "salesAdjustmentsDescription":"Correcciones negativas de facturación, devoluciones o descuentos.",
  "percentage":"Porcentaje",
- "import":"Importe"
+ "import":"Importe",
+ "conditionsPaymethod":"Condiciones y formas de pago",
+ "exPaymentIsDueWithin15Days":"El pago debe realizarse dentro de 15 días",
+ "bank":"Banco",
+ "accountNumber":"Número de cuenta",
+ "swiftBic":"SWIFT/BIC",
+ "routingNumber":"Número de ruta",
+ "default":"Por defecto",
+ "zipCodeOrPostCode":"Código postal",
+ "countryOfResidence":"País de residencia"
+
+
 }

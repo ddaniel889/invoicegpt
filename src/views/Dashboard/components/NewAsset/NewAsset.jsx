@@ -796,7 +796,7 @@ const NewProduct = ({
     if (userData?.productsOrServicesRelated?.length > 0 && productsOrServicesRelatedTable?.length == 0) {
       setProductsOrServicesRelatedTable(userData.productsOrServicesRelated)
     }
-  }, [userData.productsOrServicesRelated])
+  }, [userData?.productsOrServicesRelated])
 
   const headerTable = [
     {

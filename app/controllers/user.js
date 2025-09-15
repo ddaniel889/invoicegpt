@@ -3357,18 +3357,18 @@ const createTableController = async (req, res) => {
       });
     }
 
-    if (!Array.isArray(headers) || headers.length === 0) {
-      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
-    }
+    // if (!Array.isArray(headers) || headers.length === 0) {
+    //   return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
+    // }
 
-    const isValid = headers.every(item =>
-      typeof item === 'object' &&
-      typeof item.key === 'string'
-    );
+    // const isValid = headers.every(item =>
+    //   typeof item === 'object' &&
+    //   typeof item.key === 'string'
+    // );
 
-    if (!isValid) {
-      return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
-    }
+    // if (!isValid) {
+    //   return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
+    // }
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3378,7 +3378,7 @@ const createTableController = async (req, res) => {
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       name,
-      headers: headers,
+      headers: headers || [],
       type: type || 'contacts',
       color,
       selectedTags,
