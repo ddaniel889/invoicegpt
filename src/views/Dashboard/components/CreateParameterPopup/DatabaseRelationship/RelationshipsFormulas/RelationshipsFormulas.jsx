@@ -623,43 +623,43 @@ const SortableRelationship = React.memo(
     };
 
     const typeVariable = {
-      textBox: <TextBoxIcon />,
-      number: <NumberIcon />,
-      unitOfMeasurement: <UnitOfMeasurementIcon />,
-      amount: <AmountIcon />,
-      percentage: <PercentageIcon />,
-      email: <EmailIcon />,
-      url: <UrlIcon />,
-      phone: <PhoneIcon />,
-      date: <DateIcon />,
-      hour: <DateIcon />,
-      dateAndHour: <DateIcon />,
-      chronometer: <ChronometerIcon />,
-      richTextEditor: <ChronometerIcon />,
-      tag: <TagIcon />,
-      html: <TagIcon />,
-      array: <TagIcon />,
-      object: <TagIcon />,
-      filesMedia: <FilesMediaIcon />,
-      voiceRecorder: <VoiceRecorderIcon />,
-      checklist: <ChecklistIcon />,
-      json: <ChecklistIcon />,
-      xml: <ChecklistIcon />,
-      currency: <ChecklistIcon />,
-      uuid: <ChecklistIcon />,
-      qr: <ChecklistIcon />,
-      barCode: <ChecklistIcon />,
-      digitalSignature: <ChecklistIcon />,
-      coordinates: <ChecklistIcon />,
-      location: <LocationIcon />,
-      colorList: <ContactIdentification />,
-      status: <StatusIcon />,
-      contact: <ContactIcon />,
-      asset: <AssetIcon />,
-      language: <LanguageIcon />,
-      audio: <LanguageIcon />,
-      formula: <FormulaIcon />,
-      assessment: <AssessmentIcon />,
+      textBox: <TextBoxIcon style={{ fill: '#656b74' }}/>,
+      number: <NumberIcon style={{ fill: '#656b74' }}/>,
+      unitOfMeasurement: <UnitOfMeasurementIcon style={{ fill: '#656b74' }}/>,
+      amount: <AmountIcon style={{ fill: '#656b74' }}/>,
+      percentage: <PercentageIcon style={{ fill: '#656b74' }}/>,
+      email: <EmailIcon style={{ fill: '#656b74' }}/>,
+      url: <UrlIcon style={{ fill: '#656b74' }}/>,
+      phone: <PhoneIcon style={{ fill: '#656b74' }}/>,
+      date: <DateIcon style={{ fill: '#656b74' }}/>,
+      hour: <DateIcon style={{ fill: '#656b74' }}/>,
+      dateAndHour: <DateIcon style={{ fill: '#656b74' }}/>,
+      chronometer: <ChronometerIcon style={{ fill: '#656b74' }}/>,
+      richTextEditor: <ChronometerIcon style={{ fill: '#656b74' }}/>,
+      tag: <TagIcon style={{ fill: '#656b74' }}/>,
+      html: <TagIcon style={{ fill: '#656b74' }}/>,
+      array: <TagIcon style={{ fill: '#656b74' }}/>,
+      object: <TagIcon style={{ fill: '#656b74' }}/>,
+      filesMedia: <FilesMediaIcon style={{ fill: '#656b74' }}/>,
+      voiceRecorder: <VoiceRecorderIcon style={{ fill: '#656b74' }}/>,
+      checklist: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      json: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      xml: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      currency: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      uuid: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      qr: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      barCode: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      digitalSignature: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      coordinates: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      location: <LocationIcon style={{ fill: '#656b74' }}/>,
+      colorList: <ContactIdentification style={{ fill: '#656b74' }}/>,
+      status: <StatusIcon style={{ fill: '#656b74' }}/>,
+      contact: <ContactIcon style={{ fill: '#656b74' }}/>,
+      asset: <AssetIcon style={{ fill: '#656b74' }}/>,
+      language: <LanguageIcon style={{ fill: '#656b74' }}/>,
+      audio: <LanguageIcon style={{ fill: '#656b74' }}/>,
+      formula: <FormulaIcon style={{ fill: '#656b74' }}/>,
+      assessment: <AssessmentIcon style={{ fill: '#656b74' }}/>,
     };
 
     const operatorsIcons = {
@@ -760,12 +760,15 @@ const SortableRelationship = React.memo(
                     <div
                       className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
                       style={{
-                        color:
-                          localData?.operatorData?.tableColor ||
-                          localData?.operatorData?.color,
+                        color: localData?.operatorData?.variableName 
+                          ? ('#656b74')
+                          : (localData?.operatorData?.tableColor || localData?.operatorData?.color),
+                          fill: localData?.operatorData?.variableName 
+                          ? ('#656b74')
+                          : (localData?.operatorData?.tableColor || localData?.operatorData?.color)
                       }}
                     >
-                      {typeIcons[localData?.operatorData?.tableType] || typeVariable[localData?.operatorData?.variableType] || (
+                      {typeVariable[localData?.operatorData?.variableType] || typeIcons[localData?.operatorData?.tableType] || (
                         <IconClock />
                       )}
                     </div>
@@ -792,10 +795,18 @@ const SortableRelationship = React.memo(
                     {localData?.rightOperatorData?.type !== "constant" &&
                       localData?.rightOperatorData?.type !== "value" && (
                         <div
-                          style={{ color: localData.rightOperatorData.color }}
+                          style={{
+                            color: localData.rightOperatorData.variableName 
+                              ? ('#656b74')
+                              : (localData.rightOperatorData.tableColor || localData.rightOperatorData.color),
+                            fill: localData.rightOperatorData.variableName 
+                              ? ('#656b74')
+                              : (localData.rightOperatorData.tableColor || localData.rightOperatorData.color),
+                              display: 'flex',
+                          }}
                         >
                         {operatorsIcons[localData.rightOperatorData.name]}
-                          {typeIcons[localData.rightOperatorData.tableType]}
+                          {typeVariable[localData.rightOperatorData.variableType] || typeIcons[localData.rightOperatorData.tableType]}
                         </div>
                       )}
                     <span>
@@ -1190,6 +1201,47 @@ const Relationship = React.memo(
       assets: <AssetIconColor />,
       blank: <TableIconColor />,
     };
+
+    const typeVariable = {
+      textBox: <TextBoxIcon style={{ fill: '#656b74' }}/>,
+      number: <NumberIcon style={{ fill: '#656b74' }}/>,
+      unitOfMeasurement: <UnitOfMeasurementIcon style={{ fill: '#656b74' }}/>,
+      amount: <AmountIcon style={{ fill: '#656b74' }}/>,
+      percentage: <PercentageIcon style={{ fill: '#656b74' }}/>,
+      email: <EmailIcon style={{ fill: '#656b74' }}/>,
+      url: <UrlIcon style={{ fill: '#656b74' }}/>,
+      phone: <PhoneIcon style={{ fill: '#656b74' }}/>,
+      date: <DateIcon style={{ fill: '#656b74' }}/>,
+      hour: <DateIcon style={{ fill: '#656b74' }}/>,
+      dateAndHour: <DateIcon style={{ fill: '#656b74' }}/>,
+      chronometer: <ChronometerIcon style={{ fill: '#656b74' }}/>,
+      richTextEditor: <ChronometerIcon style={{ fill: '#656b74' }}/>,
+      tag: <TagIcon style={{ fill: '#656b74' }}/>,
+      html: <TagIcon style={{ fill: '#656b74' }}/>,
+      array: <TagIcon style={{ fill: '#656b74' }}/>,
+      object: <TagIcon style={{ fill: '#656b74' }}/>,
+      filesMedia: <FilesMediaIcon style={{ fill: '#656b74' }}/>,
+      voiceRecorder: <VoiceRecorderIcon style={{ fill: '#656b74' }}/>,
+      checklist: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      json: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      xml: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      currency: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      uuid: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      qr: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      barCode: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      digitalSignature: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      coordinates: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      location: <LocationIcon style={{ fill: '#656b74' }}/>,
+      colorList: <ContactIdentification style={{ fill: '#656b74' }}/>,
+      status: <StatusIcon style={{ fill: '#656b74' }}/>,
+      contact: <ContactIcon style={{ fill: '#656b74' }}/>,
+      asset: <AssetIcon style={{ fill: '#656b74' }}/>,
+      language: <LanguageIcon style={{ fill: '#656b74' }}/>,
+      audio: <LanguageIcon style={{ fill: '#656b74' }}/>,
+      formula: <FormulaIcon style={{ fill: '#656b74' }}/>,
+      assessment: <AssessmentIcon style={{ fill: '#656b74' }}/>,
+    };
+
     const operatorsIcons = {
       equalTo: <IconIgualA />,
       exactlyEqual: <IconExactamenteIgual />,
@@ -1283,9 +1335,16 @@ const Relationship = React.memo(
                   localData?.operatorData?.type !== "value" && (
                     <div
                       className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
-                      style={{ color: localData?.operatorData?.color }}
+                      style={{
+                          color: localData?.operatorData?.variableName 
+                            ? ('#656b74')
+                            : (localData?.operatorData?.tableColor || localData?.operatorData?.color),
+                            fill: localData?.operatorData?.variableName 
+                            ? ('#656b74')
+                            : (localData?.operatorData?.tableColor || localData?.operatorData?.color)
+                      }}
                     >
-                      {typeIcons[localData?.operatorData?.tableType] || (
+                      {typeVariable[localData?.operatorData?.variableType] || typeIcons[localData?.operatorData?.tableType] || (
                         <IconClock />
                       )}
                     </div>
@@ -1313,10 +1372,18 @@ const Relationship = React.memo(
                     {localData?.rightOperatorData?.type !== "constant" &&
                       localData?.rightOperatorData?.type !== "value" && (
                         <div
-                          style={{ color: localData?.rightOperatorData?.color }}
+                          style={{
+                            color: localData?.rightOperatorData?.variableName 
+                              ? ('#656b74')
+                              : (localData?.rightOperatorData?.tableColor || localData?.rightOperatorData?.color),
+                            fill: localData?.rightOperatorData?.variableName 
+                              ? ('#656b74')
+                              : (localData?.rightOperatorData?.tableColor || localData?.rightOperatorData?.color),
+                              display: 'flex',
+                          }}
                         >
                           {operatorsIcons[localData.rightOperatorData.name]}
-                          {typeIcons[localData.rightOperatorData.tableType]}
+                          {typeVariable[localData.rightOperatorData.variableType] || typeIcons[localData.rightOperatorData.tableType]}
                         </div>
                       )}
                     <span>

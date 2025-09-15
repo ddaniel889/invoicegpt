@@ -342,19 +342,7 @@ const { chatList } = useSelector((state) => state.chat);
   // Función para obtener el icono correcto
   const getDisplayIcon = () => {
     if (type === 'workflow' && selectedAutomation) {
-      // Para workflow con automatización seleccionada, mostrar el icono de la automatización
-      const filteredAutomation = automateData.find(
-        (automation) => automation?.type === selectedAutomation?.type
-      );
-      if (filteredAutomation?.image) {
-        return (
-          <img 
-            src={filteredAutomation.image} 
-            alt={selectedAutomation.type}
-            // style={{ width: '20px', height: '20px' }}
-          />
-        );
-      }
+    return
     }
     
     // Para otros casos, usar la lógica original
@@ -370,8 +358,8 @@ const { chatList } = useSelector((state) => state.chat);
   return (
     <div className={styles.actionDropdownWrapper} ref={dropdownRef}>
       <div className={containerClassName} >
-      {/* Solo mostrar el icono si es workflow y hay automatización seleccionada, o si no es workflow */}
-      {!(type === 'workflow' && !selectedAutomation) && (
+      {/* No mostrar el icono si el type es workflow */}
+      {type !== 'workflow' && (
         <div className={styles.relationshipDropdownIcon} style={{color: selectedVariable?.color || '#fff',backgroundColor: (!selectedVariable?.color && type !== 'workflow') && '#fff' && '#10a37f'}}>
           {getDisplayIcon()}
         </div>
@@ -435,13 +423,13 @@ const { chatList } = useSelector((state) => state.chat);
                       onClick={() => handleOptionSelect(option)}
                       style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                     >
-                      {filteredAutomation?.image && (
+                      {/* {filteredAutomation?.image && (
                         <img 
                           src={filteredAutomation.image} 
                           alt={option.type}
                           style={{ width: '20px', height: '20px' }}
                         />
-                      )}
+                      )} */}
                       <span>
                         {option?.inputValue || 
                          `${option?.type || 'Sin nombre'}`}
