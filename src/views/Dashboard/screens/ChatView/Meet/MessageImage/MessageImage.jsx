@@ -34,75 +34,118 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
 	const [imageFileName, setImageFileName] = useState("");
-	
 
 	useEffect(() => {
-		if (message?.text) {
-			const { type, data } = message.text;
+		try {
+			if (message?.text) {
 
-			if (type === "image") {
-				const { imageUrl, imageId, model, prompt } = data;
+				let type = "image-ai-studio";
+				let data = {};
 
-				setModel(model || "dall-e-2");
-				setPrompt(prompt || "");
-				setImageId(imageId || null);
-
-				if (imageUrl.startsWith("http")) {
-					setUrl(imageUrl);
-				} else {
-					//setUrl(`data:image/png;base64,${imageUrl}`);
-					setUrl(imageUrl);
-				}
-
-				setMessageType("image");
-				setImageId(imageId);
-
-				console.log("data", data);
-
-				const newRow = {
-					imageId,
-					prompt,
-					model,
-					fecha: new Date().toISOString(),
-					costo: data.cost || "0",
+				// Robust parsing: handle concatenated JSON strings like '}{'
+				const parseMessageText = (txt) => {
+					if (typeof txt !== "string") return null;
+					try {
+						return JSON.parse(txt);
+					} catch (_) {
+						try {
+							// Separate occurrences of '}{' which indicate back-to-back JSON objects
+							const parts = txt.replace(/}\s*\{/g, '}|{').split('|');
+							let lastValid = null;
+							for (const p of parts) {
+								try {
+									lastValid = JSON.parse(p);
+								} catch (e) {
+									// ignore piece
+								}
+							}
+							return lastValid;
+						} catch (e2) {
+							return null;
+						}
+					}
 				};
 
-				console.log("newRow", newRow);
+				if(typeof message.text === "string") {
+					const parsed = parseMessageText(message.text);
+					if (parsed && typeof parsed === "object") {
+						type = parsed.type;
+						data = parsed.data;
+					}
+				} else if (typeof message.text === "object") {
+					type = message.text.type;
+					data = message.text.data;
+				}
 
-				// Envolvemos la lógica asíncrona en una función autoejecutable
-				(async () => {
-					await insertMediaRow({
+				setMessageType(type);
+
+
+
+
+				if (type === "image") {
+					const { imageUrl, imageId, model, prompt } = data;
+
+					setModel(model || "dall-e-2");
+					setPrompt(prompt || "");
+					setImageId(imageId || null);
+
+					if (imageUrl.startsWith("http")) {
+						setUrl(imageUrl);
+					} else {
+						//setUrl(`data:image/png;base64,${imageUrl}`);
+						setUrl(imageUrl);
+					}
+
+					
+					setImageId(imageId);
+
+					console.log("data", data);
+
+					const newRow = {
 						imageId,
 						prompt,
 						model,
 						fecha: new Date().toISOString(),
 						costo: data.cost || "0",
-					});
-					console.log("Fila insertada para la imagen:", imageId);
-				})();
+					};
 
-			} else if (type === "image-improve") {
-				const { imageId, model, prompt } = message.text;
+					console.log("newRow", newRow);
 
-				setModel(model || "dall-e-2");
-				setPrompt(prompt || "");
-				const { context } = data;
-				setImageContext(context);
-				setMessageType("image-improve");
-				setImageId(imageId);
-			} else if (type === "video") {
-				const { videoUrl } = data;
+					// Envolvemos la lógica asíncrona en una función autoejecutable
+					(async () => {
+						await insertMediaRow({
+							imageId,
+							prompt,
+							model,
+							fecha: new Date().toISOString(),
+							costo: data.cost || "0",
+						});
+						console.log("Fila insertada para la imagen:", imageId);
+					})();
+				} else if (type === "image-improve") {
+					const { imageId, model, prompt } = message.text;
 
-				
+					setModel(model || "dall-e-2");
+					setPrompt(prompt || "");
+					const { context } = data;
+					setImageContext(context);
 
-				if (videoUrl.startsWith("http")) {
-					setUrl(videoUrl);
-				} else {
-					setUrl(videoUrl);
+					setImageId(imageId);
+				} else if (type === "video") {
+					const { videoUrl } = data;
+
+					if (videoUrl.startsWith("http")) {
+						setUrl(videoUrl);
+					} else {
+						setUrl(videoUrl);
+					}
+
+					setImageId(null);
 				}
-				setMessageType("video");
-				setImageId(null);
 			}
+		} catch (error) {
+			console.error("Error parsing message text:", error);
+		} finally {
 		}
 	}, [message]);
 
@@ -112,8 +155,6 @@ const MessageImage = ({ message, insertMessage }) => {
 			null,
 		);
 	};
-
-
 
 	const handleDownload = () => {
 		downloadImage(url, imageFileName);
@@ -237,22 +278,19 @@ const MessageImage = ({ message, insertMessage }) => {
 			isLoading={isLoading}
 		/>
 	) : messageType === "video" ? (
-		<MessageVideo
-			videoUrl={url}
-		/>
+		<MessageVideo videoUrl={url} />
 	) : messageType === "image-ai-studio" ? (
 		<MessageImageAIEstudio
-		sendMessage={async (data) => {
-			// This will be handled by your chat context
-			// Example:
-			// await sendMessage({
-			//   type: 'image-generation',
-			//   data: data
-			// });
-		  }}
+			sendMessage={async (data) => {
+				// This will be handled by your chat context
+				// Example:
+				// await sendMessage({
+				//   type: 'image-generation',
+				//   data: data
+				// });
+			}}
 		/>
 	) : (
-		
 		<div style={{ color: "green", fontSize: "14px" }}>
 			Estamos procesando tu solicitud...
 		</div>

@@ -23,11 +23,15 @@ const IMAGE_DOC_TYPE = "image";
 const IMAGE_STATE_DB_PREFIX = "db_img_state_";
 const IMAGE_STATE_DOC_ID = "last_image_state";
 
-
-
 const meetImage = async ({ res, token, prompt, type, conf }) => {
 	try {
-		const { userId, agentId, chatId, imageId: providedImageId, selectedWorkspace } = conf;
+		const {
+			userId,
+			agentId,
+			chatId,
+			imageId: providedImageId,
+			selectedWorkspace,
+		} = conf;
 
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
@@ -43,18 +47,22 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			prompt,
 		);
 
-
-		console.log("meetImage",{type: type, prompt: prompt});
+		console.log("meetImage", { type: type, prompt: prompt });
 
 		const targetImageId =
 			type === "image" ||
 			type === "image-generate" ||
 			type === "regenerate-image" ||
-			type==="media"
+			type === "media"
 				? providedImageId
 				: await getImageState(userId, agentId, chatId, selectedWorkspace);
 
-		if (!targetImageId && type !== "image" && type !== "image-generate" && type !== "media") {
+		if (
+			!targetImageId &&
+			type !== "image" &&
+			type !== "image-generate" &&
+			type !== "media"
+		) {
 			// TODO: Modificar por image-generate en vez de image
 			throw new Error(
 				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
@@ -220,16 +228,17 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					});
 				}
 
-				case "media": {
-					return await sendTextData({
-						res,
-						data: {
-							type: "image-ai-studio",
-						},
-						type: "image",
-					});
-				}
-				break;
+				case "media":
+					{
+						return await sendTextData({
+							res,
+							data: {
+								type: "image-ai-studio",
+							},
+							type: "image",
+						});
+					}
+					break;
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
@@ -274,7 +283,7 @@ const generateNewImage = async ({ token, prompt, sendNewImage }) => {
 			},
 		);
 
-		const imageUrl = response.data.data[0].url;	
+		const imageUrl = response.data.data[0].url;
 
 		const imageData = await fetchImageAsBase64(imageUrl);
 
@@ -605,7 +614,6 @@ const getImageVariation = async ({ token, image }) => {
 
 		console.log("Variation creation response:", response.data);
 		return response.data.data[0].url;
-
 	} catch (error) {
 		console.error("Error creando variation:", error);
 		throw error;
@@ -665,7 +673,6 @@ const removeBackgroundBase64 = async (base64Image) => {
 	return Buffer.from(response.data, "binary").toString("base64");
 };
 
-
 async function storeVideo({
 	videoUrl,
 	agentId,
@@ -723,34 +730,84 @@ async function storeVideo({
 	}
 }
 
+// async function storeImage(userId, imageData, metadata = {}) {
+// 	try {
+// 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+// 		const db = await connectDB(dbName);
+
+// 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+// 		const doc = {
+// 			_id: imageId,
+// 			type: IMAGE_DOC_TYPE,
+// 			data: imageData,
+// 			metadata: {
+// 				...metadata,
+// 				createdAt: new Date().toISOString(),
+// 				size: Buffer.byteLength(imageData, "utf8"),
+// 				format: imageData.split(";")[0].split("/")[1] || "png",
+// 			},
+// 		};
+
+// 		const response = await db.insert(doc);
+// 		return {
+// 			success: true,
+// 			imageId: response.id,
+// 			rev: response.rev,
+// 			metadata: doc.metadata,
+// 		};
+// 	} catch (error) {
+// 		console.error("Error al almacenar la imagen:", error);
+// 		throw error;
+// 	}
+// }
+
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
-		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
-		const db = await connectDB(dbName);
+		const base64Data = imageData.replace(/^data:image\/\w+;base64,/, "");
+		const buffer = Buffer.from(base64Data, "base64");
 
 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+		const key = `images/${userId}/${imageId}.png`;
+		await s3
+			.upload({
+				Bucket: "factura-gpt",
+				Key: key,
+				Body: buffer,
+				ContentType: "image/png",
+				ACL: "public-read",
+			})
+			.promise();
+
+		const s3Url = `${s3.endpoint.href}factura-gpt/${key}`;
+
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+		const db = await connectDB(dbName);
 
 		const doc = {
 			_id: imageId,
 			type: IMAGE_DOC_TYPE,
-			data: imageData, 
+			url: s3Url,
 			metadata: {
 				...metadata,
 				createdAt: new Date().toISOString(),
-				size: Buffer.byteLength(imageData, "utf8"),
-				format: imageData.split(";")[0].split("/")[1] || "png",
+				size: buffer.length,
+				format: "png",
 			},
 		};
 
 		const response = await db.insert(doc);
+
 		return {
 			success: true,
 			imageId: response.id,
 			rev: response.rev,
+			url: s3Url,
 			metadata: doc.metadata,
 		};
 	} catch (error) {
-		console.error("Error al almacenar la imagen:", error);
+		console.error("❌ Error al almacenar la imagen en S3:", error);
 		throw error;
 	}
 }
@@ -762,7 +819,7 @@ async function getImage(userId, imageId) {
 		return await db.get(imageId);
 	} catch (error) {
 		if (error.statusCode === 404) {
-			return null; 
+			return null;
 		}
 		throw error;
 	}
@@ -813,7 +870,6 @@ const getImageState = async (userId, agentId, chatId, selectedWorkspace) => {
 	}
 };
 
-
 const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	try {
 		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;
@@ -852,7 +908,15 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	}
 };
 
-const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace, prompt) => {
+const utilSendMessages = (
+	res,
+	token,
+	userId,
+	agentId,
+	chatId,
+	selectedWorkspace,
+	prompt,
+) => {
 	const sendText = (text) => {
 		return sendTextData({
 			res,
@@ -879,6 +943,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 					userId,
 					agentId,
 					chatId,
+					selectedWorkspace,
 				},
 			});
 		}
@@ -887,7 +952,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 			imageData = await fetchImageAsBase64(imageData);
 		}
 
-		const { imageId: newImageId } = await storeImage(userId, imageData, {
+		const { imageId: newImageId, url } = await storeImage(userId, imageData, {
 			sysPrompt,
 			type: "generated",
 			agentId,
@@ -902,7 +967,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 			data: {
 				type: "image",
 				data: {
-					imageUrl: imageData,
+					imageUrl: url,
 					imageId: newImageId,
 					action: "image",
 					prompt: sysPrompt,
@@ -915,6 +980,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 				agentId,
 				chatId,
 				imageId: newImageId,
+				selectedWorkspace,
 			},
 			imageId: newImageId,
 		});
@@ -923,7 +989,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 	const sendVideo = async (videoUrl, model) => {
 		const newImageId = `vid_${uuidv4()}`;
 		const sysPrompt = typeof prompt === "object" ? prompt.prompt : prompt;
-		const {success, videoId, url} = await storeVideo({
+		const { success, videoId, url } = await storeVideo({
 			videoUrl,
 			agentId,
 			chatId,
@@ -937,7 +1003,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 			data: {
 				type: "video",
 				data: {
-					videoUrl: success ? url : videoUrl ,
+					videoUrl: success ? url : videoUrl,
 					imageId: success ? videoId : newImageId,
 					action: "video",
 					prompt: prompt,
@@ -982,7 +1048,7 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 			{
 				input: {
 					image: imageUrl,
-					mask_prompt: prompt, 
+					mask_prompt: prompt,
 				},
 			},
 		);
@@ -1029,7 +1095,6 @@ async function convertMaskToPNGBase64(inputUrl) {
 				.png()
 				.toBuffer();
 		});
-
 
 	return outputBuffer.toString("base64");
 }
