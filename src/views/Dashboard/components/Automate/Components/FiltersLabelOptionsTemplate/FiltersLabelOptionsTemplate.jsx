@@ -391,7 +391,7 @@ console.log('configuration',configuration)
         else {
           handleConfigurationChange(changeData.name, changeData.newValue, index, filterIndex)
         }
-      }} maxLevels={99} labels={labels}/>
+      }} maxLevels={99} labels={labels} type="automate"/>
 
 
     </div>
