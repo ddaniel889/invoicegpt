@@ -152,5 +152,9 @@
   "document":"Documento",
   "input": "Insumo",
   "substitute": "Suplente",
-  "variant": "Variante"
+  "variant": "Variante",
+  "purchaseAndExpense":"Compra / Gasto",
+  "saleAndGenerated":"Venta / Generado",
+  "purchaseAndSale":"Compra / Gasto, Venta / Generado",
+  "unclassified":"Sin clasificar"
 }
