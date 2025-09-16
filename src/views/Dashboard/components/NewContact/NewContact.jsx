@@ -1099,10 +1099,10 @@ const NewContact = ({
   }
 
   useEffect(() => {
-    if (contactData.companyPhoneNumber.length > 0) {
+    if (contactData?.companyPhoneNumber?.length > 0) {
       setCurrentPhone(contactData.companyPhoneNumber.find((phone) => phone.default === true))
     }
-  }, [contactData.companyPhoneNumber])
+  }, [contactData?.companyPhoneNumber])
 
 
   useEffect(() => {

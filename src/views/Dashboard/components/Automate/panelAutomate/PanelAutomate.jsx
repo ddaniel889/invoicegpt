@@ -318,7 +318,7 @@ const PanelAutomate = ({
       const response = await dispatch(getWorkflowsByIds({ ids: [automationId] }));
 
       if (response?.payload?.success) {
-        const automation = response.payload.automations[0];
+        const automation = response.payload?.automations?.[0] || {};
         const automationType = automation?.type;
 
         const matched = data.find(item => item.type === automationType);

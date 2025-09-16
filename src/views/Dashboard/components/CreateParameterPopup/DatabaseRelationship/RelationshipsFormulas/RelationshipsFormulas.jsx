@@ -1693,6 +1693,7 @@ const RelationshipsFormulas = ({
 
     const formulaString = generateFormulaString(relationships);
 
+    console.log("formulaString", formulaString);
     handleChange({
       name: "formulaString",
       newValue: formulaString,
