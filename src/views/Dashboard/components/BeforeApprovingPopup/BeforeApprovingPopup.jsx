@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./BeforeApprovingPopup.module.css";
 import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
+import { ReactComponent as PadlockIcon } from "../../assets/padlockIcon.svg";
+import { ReactComponent as PadLockAndCircleWhite } from "../../assets/padLockAndCircleWhite.svg";
 import Button from "../Button/Button";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -17,7 +19,18 @@ const BeforeApprovingPopup = ({
   selectedColor,
   setSelectedColor,
   setIcon,
-  fnUpDateDoc
+  fnUpDateDoc,
+  father,
+  stateOptions,
+  setSelectedOptionState,
+  selectedOptionState,
+  handleSetDefaultState,
+  handleEditCutomDropdownOptionState,
+  handleAddState,
+  handleDeleteState,
+  stateArrayOptions,
+  setShowHistoryStatesNewBill,
+  state
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -68,13 +81,22 @@ const BeforeApprovingPopup = ({
         customStyle={{
           maxHeight: "fit-content",
           minHeight: "fit-content",
-          width: "600px",
+          minWidth: "700px",
+          width: "70%",
           overflow:"initial"
-        }}>
+        }}
+        customStyleBg={{
+          top: father === 'NewBIll' && "-50vh" ,
+          left: father === 'NewBIll' && "-50vw"
+        }}
+        >
         <HeaderCard
           title={t('InformationBeforeApprove')}
           setState={setBeforeApproveDocument}
         >
+         {father === 'NewBIll' && <Button action={() => setBeforeApproveDocument(false)} type="white">
+            {t('cancel')}
+          </Button>}
           <Button action={() => {
             setApproveDocument(true)
             setBeforeApproveDocument(false)
@@ -82,8 +104,63 @@ const BeforeApprovingPopup = ({
             setSelectedColor(selectedColorPopup)
             fnUpDateDoc(intermediateFunction)
             localIcon !== null && setIcon(localIcon)
-          }}>{t('approve')}</Button>
+          }}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
+
+        {father === 'NewBIll' ? (
+         <div className={`${styles.BeforeApproving} ${father === 'NewBIll' && styles.BeforeApprovingNewBill}`} >
+          <div className={styles.padLockAndCircleWhite}>
+          <PadLockAndCircleWhite />
+          </div>
+         {iconsSvg[options.indexOf(stateStripe)]}
+           <p>{t('wantChangeStatus')}</p>
+           <div className={styles.dropdownContainer}>
+           <CustomDropdown
+                          height="32px"
+                          options={stateArrayOptions || stateOptions}
+                          setFeedBackIsOpen={handleSetDefaultState}
+                          handleEditOption={handleEditCutomDropdownOptionState}
+                          addOption={handleAddState}
+                          handleDeleteOption={handleDeleteState}
+                          placeholder={'onlyState'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={state || selectedOptionState}
+                          father={"stateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%", background: "white" , minWidth: "120px" }}
+                          arrowColorCustom={"#757575"}
+                          customStylesOptions={{background: "white", height: "190px",
+                            overflowY: "scroll", scrollbarWidth: "none", // Firefox
+                            msOverflowStyle: "none", // IE and Edge
+                            WebkitScrollbar: "none" // Chrome, Safari, Opera}}
+                          }}
+                         
+                        />
+             {/* <CustomDropdown
+               editable={true}
+               editing={true}
+               scrollDropdown={true}
+               heightScroll={"80px"}
+               icons = {icons}
+               stateStripe={true}
+               options={stateOptions}
+               selectedOption={selectedOptionState}
+               setSelectedOption={setSelectedOptionState}
+               selectedColor={selectedColorPopup}
+               setSelectedColor={setSelectedColorPopup}
+               father={'stateNewBill'}
+               setIcon={setLocalIcon}
+               fnUpDateDoc={setIntermediateFunction}
+             /> */}
+           </div>
+            <div className={styles.seeHistory} onClick={() => setShowHistoryStatesNewBill(true)}>
+              <p>{t('seeHistory')}</p>
+            </div>
+            <p>{t('introducePassword')}</p>
+            <input type="password" />
+            <p>{t('mustIntroducePassword')}</p>
+         </div>
+        ) : (
         <div className={styles.BeforeApproving}>
         {iconsSvg[options.indexOf(stateStripe)]}
           <p>
@@ -114,7 +191,7 @@ const BeforeApprovingPopup = ({
             />
           </div>
      
-        </div>
+        </div>)}
       </ModalBlackBgTemplate>
     </div>
   );

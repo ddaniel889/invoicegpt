@@ -366,7 +366,18 @@
  "routingNumber":"Número de ruta",
  "default":"Por defecto",
  "zipCodeOrPostCode":"Código postal",
- "countryOfResidence":"País de residencia"
+ "countryOfResidence":"País de residencia",
+ "invoice":"Factura",
+ "proforma":"Proforma",
+ "budget":"Presupuesto",
+ "salesOrder":"Pedido de venta",
+ "purchaseOrder2":"Pedido de compra",
+ "deliveryNote":"Albarán",
+ "personalized":"Personalizado",
+ "registered":"Registrado",
+ "sent":"Enviado",
+ "paid":"Pagado",
+ "processing2":"Procesando"
 
 
 }

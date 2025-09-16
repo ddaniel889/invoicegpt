@@ -41,3 +41,36 @@
   }
 
 }
+
+
+.approveDocumentIcon {
+
+  svg{
+    fill:white
+  }
+}
+
+.padLockAndCircleWhite {
+  svg{
+    fill:#10A37F
+  }
+}
+
+.BeforeApprovingNewBill {
+  background: #F6F6F6;
+  input{
+    border: none;
+    padding: 8px;
+    width: 200px;
+    background: white !important;
+  }
+
+  .seeHistory {
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: 0.13px;
+    cursor: pointer;
+  }
+}

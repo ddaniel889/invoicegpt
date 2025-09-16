@@ -48,7 +48,14 @@ const ModalTemplate = ({
   setSeeBill, tableId, docId,
   stateOptions,
   selectedOptionState,
-  setSelectedOptionState
+  setSelectedOptionState,
+  setShowBeforeApproveDocument,
+  handleSetDefaultState,
+  handleEditCutomDropdownOptionState,
+  handleAddState,
+  handleDeleteState,
+  stateArrayOptions,
+  state
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -139,15 +146,20 @@ const ModalTemplate = ({
               <>
                 <div className={styles.customDropdownContainer}>
                 <CustomDropdown
-                  options={stateOptions}
+                  options={stateArrayOptions || stateOptions}
                   placeholder={'onlyState'}
                   setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
+                  selectedOption={state || selectedOptionState}
                   father={"stateNewBill"}
+                  setFeedBackIsOpen={handleSetDefaultState}
+                  handleEditOption={handleEditCutomDropdownOptionState}
+                  ddOption={handleAddState}
+                  handleDeleteOption={handleDeleteState}
                   customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
                   generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
-                    borderRadius:"8px", minWidth:"40px", maxWidth:"100px", width:"fit-content"}}
+                    borderRadius:"8px", minWidth:"110px", maxWidth:"110px", width:"fit-content"}}
                   arrowColorCustom={"#757575"}
+                  customStylesOptions={{ background: "white" }}
                 />
                 </div>
                 <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setSeeBill(true)}>
@@ -162,7 +174,7 @@ const ModalTemplate = ({
                   <SaveIcon />
                   {t('save')}
                 </Button>
-                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setShowBeforeApproveDocument(true)}>
                   <div className={styles.approveDocumentIcon}>
                     <PadlockIcon />
                   </div>
