@@ -48,7 +48,14 @@ const ModalTemplate = ({
   setSeeBill, tableId, docId,
   stateOptions,
   selectedOptionState,
-  setSelectedOptionState
+  setSelectedOptionState,
+  setShowBeforeApproveDocument,
+  handleSetDefaultState,
+  handleEditCutomDropdownOptionState,
+  handleAddState,
+  handleDeleteState,
+  stateArrayOptions,
+  state
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -137,46 +144,42 @@ const ModalTemplate = ({
 
             {type !== "popup" && bill ? (
               <>
+                <div className={styles.customDropdownContainer}>
                 <CustomDropdown
-                  options={stateOptions}
+                  options={stateArrayOptions || stateOptions}
                   placeholder={'onlyState'}
                   setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
+                  selectedOption={state || selectedOptionState}
                   father={"stateNewBill"}
+                  setFeedBackIsOpen={handleSetDefaultState}
+                  handleEditOption={handleEditCutomDropdownOptionState}
+                  ddOption={handleAddState}
+                  handleDeleteOption={handleDeleteState}
                   customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
-                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", borderRadius:"8px"}}
+                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
+                    borderRadius:"8px", minWidth:"110px", maxWidth:"110px", width:"fit-content"}}
                   arrowColorCustom={"#757575"}
+                  customStylesOptions={{ background: "white" }}
                 />
+                </div>
                 <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setSeeBill(true)}>
                   <OpenEyeNewBill />
                   {t('preview')}
                 </Button>
-                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                {/* <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
                   <input type="checkbox" />
                   {t('recurrentDocument')}
-                </Button>
+                </Button> */}
                 <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument('pending')}>
                   <SaveIcon />
                   {t('save')}
                 </Button>
-                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setShowBeforeApproveDocument(true)}>
                   <div className={styles.approveDocumentIcon}>
                     <PadlockIcon />
                   </div>
                   {t('approveDocument')}
-                </Button>
-                <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
-                <div ref={dotsButtonRef} className={styles.dotsVerticalContainer} >
-                <HorizontalDots />
-              </div>
-                </Button>
-                <div className={styles.buttonXContainer}>
-                <Button headerStyle={{padding: "2px 8px", backgroundColor: "#9C9E9D", borderRadius:"10px", display:"flex", alignItems:"center", justifyContent:"center"}} >
-                  <div className={styles.xContainer}>
-                    x
-                  </div>
-                </Button>
-                </div>
+                </Button>     
               </>
             ) : (
               type !== "popup" &&

@@ -2,7 +2,7 @@
 .buttonTemplate {
   border: none;
   outline: none;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: 6px;
   font-size: 14px;
   font-family: "Inter", sans-serif;
@@ -17,9 +17,16 @@
   justify-content: center;
   min-width: fit-content;
   color: var(--black);
-  @media (width<=768px) {
-    padding: 6px 10px;
+
+  svg {
+    width: 12px;
+    height: 12px;
   }
+
+  /* @media (width<=768px) {
+    width: 18px;
+    height: 18px;
+  } */
   &:disabled{
     cursor: not-allowed;
   }

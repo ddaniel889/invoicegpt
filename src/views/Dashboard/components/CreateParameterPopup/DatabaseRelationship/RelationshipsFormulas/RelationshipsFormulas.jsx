@@ -130,10 +130,12 @@ import { ReactComponent as IconVerificarExistencia } from '../../../../screens/C
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Button from "../../../Button/Button";
 import OptionContent from "./OptionContent";
+import SortableRelationship from "./SortableRelationship";
+import Relationship from "./Relationship";
 
 const OptionsContext = createContext();
 
-const useOptionsContext = () => {
+export const useOptionsContext = () => {
   const context = useContext(OptionsContext);
   if (!context) {
     throw new Error("useOptionsContext debe usarse dentro de OptionsProvider");
@@ -141,7 +143,7 @@ const useOptionsContext = () => {
   return context;
 };
 
-const useButtonOptions = (relationshipId, hasRightOperator = false) => {
+export const useButtonOptions = (relationshipId, hasRightOperator = false, type = "default") => {
   const { t } = useTranslation();
   const {
     openButtonOptionsId,
@@ -179,12 +181,13 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
       icon: <IconConstants />,
       description: t("Add a value to the formula"),
     },
-    {
+    // Solo incluir rules si el tipo es "automate"
+    ...(type === "automate" ? [{
       key: "rules",
       label: t("rules"),
       icon: <IconConstants />,
       description: t("Add a rules to the formula"),
-    },
+    }] : []),
   ];
 
   const buttonOptions = hasRightOperator
@@ -231,7 +234,7 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
   };
 };
 
-const OptionsProvider = ({ children }) => {
+export const OptionsProvider = ({ children }) => {
   const [openButtonOptionsId, setOpenButtonOptionsId] = useState(null);
   const [openOptionContentId, setOpenOptionContentId] = useState(null);
 
@@ -289,7 +292,7 @@ const OptionsProvider = ({ children }) => {
   );
 };
 
-const ButtonOptions = React.memo(
+export const ButtonOptions = React.memo(
   ({ showButtonsOptions, buttonOptions, onButtonClick, onClose }) => {
     if (!showButtonsOptions) return null;
 
@@ -388,8 +391,6 @@ const SortableRelationship = React.memo(
       (optionType, selectedValue) => {
         const isUpdatingOperator = window.isUpdatingOperator || false;
         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-        console.log("isUpdatingOperator", isUpdatingOperator);
-        console.log("isUpdatingRightOperator", isUpdatingRightOperator);
 
         if (
           (optionType === "operator" ||
@@ -713,7 +714,6 @@ const SortableRelationship = React.memo(
     };
 
 
-    console.log('localData',localData)
     return (
       <div
         ref={setNodeRef}
@@ -983,8 +983,6 @@ const Relationship = React.memo(
       (optionType, selectedValue) => {
         const isUpdatingOperator = window.isUpdatingOperator || false;
         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-        console.log("isUpdatingOperator", isUpdatingOperator);
-        console.log("isUpdatingRightOperator", isUpdatingRightOperator);
 
         if (
           (optionType === "operator" ||
@@ -1240,7 +1238,6 @@ const Relationship = React.memo(
       prompt: <IconPrompt />,
     };
 
-    // console.log('localData',localData)
     return (
       <div
         className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}
@@ -1442,12 +1439,25 @@ const RelationshipsFormulas = ({
   handleChange,
   maxLevels = 2,
   customContent = {},
-  labels
+  labels,
+  type = "default"
 }) => {
   const { t } = useTranslation();
   const [relationships, setRelationships] = useState(() => {
-    if (parameterData?.relationships) {
-      return parameterData.relationships;
+    // Determinar el tipo de relación y obtener el relationships correspondiente
+    const relationshipType = parameterData?.databaseRelationship;
+    let relationshipsKey = "relationships"; // Por defecto
+
+    if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+      relationshipsKey = "oneToOneRelationships";
+    } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+      relationshipsKey = "oneToManyRelationships";
+    } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+      relationshipsKey = "manyToManyRelationships";
+    }
+
+    if (parameterData?.[relationshipsKey]) {
+      return parameterData[relationshipsKey];
     }
 
     return {
@@ -1597,6 +1607,23 @@ const RelationshipsFormulas = ({
 
       setRelationships(newData);
 
+      // Determinar el tipo de relación y actualizar el relationships correspondiente
+      const relationshipType = parameterData?.databaseRelationship;
+      let relationshipsKey = "relationships"; // Por defecto
+
+      if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+        relationshipsKey = "oneToOneRelationships";
+      } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+        relationshipsKey = "oneToManyRelationships";
+      } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+        relationshipsKey = "manyToManyRelationships";
+      }
+
+      handleChange({
+        name: relationshipsKey,
+        newValue: newData,
+      });
+
       if (newData.selectedOption !== relationships.selectedOption) {
         handleChange({
           name: "oneToOneSelectedOption",
@@ -1604,12 +1631,24 @@ const RelationshipsFormulas = ({
         });
       }
     },
-    [relationships.selectedOption, handleChange]
+    [relationships.selectedOption, handleChange, parameterData?.databaseRelationship]
   );
 
   useEffect(() => {
-    if (parameterData?.relationships) {
-      setRelationships(parameterData.relationships);
+    // Determinar el tipo de relación y obtener el relationships correspondiente
+    const relationshipType = parameterData?.databaseRelationship;
+    let relationshipsKey = "relationships"; // Por defecto
+
+    if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+      relationshipsKey = "oneToOneRelationships";
+    } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+      relationshipsKey = "oneToManyRelationships";
+    } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+      relationshipsKey = "manyToManyRelationships";
+    }
+
+    if (parameterData?.[relationshipsKey]) {
+      setRelationships(parameterData[relationshipsKey]);
     } else if (
       parameterData?.oneToOneSelectedOption &&
       !relationships.selectedOption
@@ -1620,9 +1659,12 @@ const RelationshipsFormulas = ({
       }));
     }
   }, [
-    parameterData?.relationships,
+    parameterData?.oneToOneRelationships,
+    parameterData?.oneToManyRelationships,
+    parameterData?.manyToManyRelationships,
     parameterData?.oneToOneSelectedOption,
     relationships.selectedOption,
+    parameterData?.databaseRelationship,
   ]);
 
   const generateFormulaString = (data) => {
@@ -1635,7 +1677,7 @@ const RelationshipsFormulas = ({
 
       if (operatorData.type === "variable") {
         if (operatorData.variableName) {
-          return `(${operatorData.tableName}/${operatorData.variableName})`;
+          return `(${operatorData.tableName}:${operatorData.variableName})`;
         } else {
           return `(${operatorData.tableName})`;
         }
@@ -1686,26 +1728,41 @@ const RelationshipsFormulas = ({
   };
 
   useEffect(() => {
-    const currentRelationships = parameterData?.relationships;
+    // Determinar el tipo de relación y obtener las claves correspondientes
+    const relationshipType = parameterData?.databaseRelationship;
+    let relationshipsKey = "relationships"; // Por defecto
+    let formulaStringName = "formulaString"; // Por defecto
+
+    if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+      relationshipsKey = "oneToOneRelationships";
+      formulaStringName = "oneToOneFormulaString";
+    } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+      relationshipsKey = "oneToManyRelationships";
+      formulaStringName = "oneToManyFormulaString";
+    } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+      relationshipsKey = "manyToManyRelationships";
+      formulaStringName = "manyToManyFormulaString";
+    }
+
+    const currentRelationships = parameterData?.[relationshipsKey];
     if (
       currentRelationships &&
       JSON.stringify(currentRelationships) !== JSON.stringify(relationships)
     ) {
       handleChange({
-        name: "relationships",
+        name: relationshipsKey,
         newValue: relationships,
       });
     }
 
     const formulaString = generateFormulaString(relationships);
-    console.log("Fórmula generada:", formulaString);
 
+    console.log("formulaString", formulaString);
     handleChange({
-      name: "formulaString",
+      name: formulaStringName,
       newValue: formulaString,
-      relationships: relationships,
     });
-  }, [relationships]);
+  }, [relationships, parameterData?.databaseRelationship]);
 
   return (
     <DndContext
@@ -1736,6 +1793,7 @@ const RelationshipsFormulas = ({
             lastSiblingHasChildren={
               relationships.children && relationships.children.length > 0
             }
+            type={type}
           />
 
           {mainSelectedOption && (

@@ -5,23 +5,25 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from "uuid";
 import styles from './ChatExplorer.module.css';
+import apiBackend from "@src/apiBackend.js";
+
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
 import { ReactComponent as NewAgentIconGreen } from "../../assets/newAgentIconGreen.svg";
 import { ReactComponent as NewChatIconGreen } from "../../assets/newChatIconGreen.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
+
 import agentNewIcon from "../../assets/agentNewIcon.svg"
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
-import { usePermissions } from '../../../../utils/usePermissions.js';
-import apiBackend from "@src/apiBackend.js";
 import Button from "../../components/Button/Button.jsx";
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon.jsx";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
-import {
+import { usePermissions } from '../../../../utils/usePermissions.js';
 
+import {
   duplicateAgent,
   getAgents
 } from "../../../../actions/agents";
@@ -96,7 +98,6 @@ const ChatExplorer = ({
   }, [globalSearch])
 
   useEffect(() => {
-    console.log('workspaceSelected', workspaceSelected)
     if (workspaceSelected) {
       dispatch(setSelectedAgent(null));
       localStorage.removeItem("selectedAgentId");
@@ -113,7 +114,6 @@ const ChatExplorer = ({
           })
         );
 
-        // console.log('response agentIdParam', agentIdParam, response)
         if (response.payload && response.payload.success) {
           dispatch(setSelectedAgent(response.payload.agent));
         }

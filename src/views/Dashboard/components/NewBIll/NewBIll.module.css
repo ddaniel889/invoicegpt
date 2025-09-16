@@ -686,20 +686,68 @@ box-sizing: border-box;
   gap: 10px;
   justify-content: space-between;
   font-size: 14px;
-  font-weight: 600;
 }
 
 .ClientRow1Buttons{
   display: flex;
   align-items: center;
   gap: 10px;
-
-
 }
+
+.ClientRow2{
+  width: 100%;
+  position: relative;
+}
+
+.clientContent{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  background: #10A37F0D;
+  padding: 20px 10px;
+  border-radius: 8px;
+  .clientContentleftSide{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    img{
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+    }
+  }
+  .clientContentrightSide{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    svg{
+      width: 20px;
+      height: 20px;
+      fill: #DF444181;
+      cursor: pointer;
+    }
+  }
+  .contactInfo{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    p{
+      font-size: 14px;
+    }
+    .contactInfoDetails{
+      /* display: flex;
+      flex-direction: column; */
+      color: #666666;
+      font-size: 13px;
+    }
+  }
+}
+
 
 .ClientRow3{
   font-size: 12px;
-  font-weight: 600;
   color:#8C90A2;
 }
 
@@ -710,7 +758,6 @@ box-sizing: border-box;
 
   textarea::placeholder{
     font-size: 14px;
-    font-weight: 600;
     color: #71717A;
   }
 }
@@ -721,8 +768,11 @@ box-sizing: border-box;
   gap: 10px;
   justify-content: space-between;
   font-size: 14px;
-  font-weight: 600;
   width: 100%;
+
+  p{
+    color: #363636;
+  }
 }
 
 .invoicesLinesHeader{
@@ -746,6 +796,10 @@ box-sizing: border-box;
   flex-direction: column;
 
   h4{
+    color: #666;
+  }
+
+  h5{
     color: #666;
   }
 
@@ -1099,3 +1153,61 @@ gap: 50px;
 }
 
 }
+
+.conditionsPaymethodContent{
+
+  textarea{
+    background-color: #f4f4f4 !important;
+    height: 120px;
+    margin: 10px 0;
+  }
+
+  .buttonsContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .buttonSpecialPosition{
+   button{
+    margin-top: -36px;
+    margin-bottom: 20px;
+   }
+  }
+}
+
+.quadrateStateTextContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 4px;
+  height: 20px;
+
+  .quadrateStateContainer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 1.5px;
+
+    .quadrateState{
+      padding: 4px;
+      border-radius: 1.5px;
+    }
+    
+    
+  }
+  .dotsButtonContainer{
+    rotate: 90deg;
+    -webkit-rotate: 90deg;
+    -moz-rotate: 90deg;
+    -ms-rotate: 90deg;
+    -o-rotate: 90deg;
+    cursor: pointer;
+  }
+}
+
+
+

@@ -66,7 +66,6 @@ const WorkflowComponent = ({
   const [selectedAutomates, setSelectedAutomates] = useState([])
   useEffect(() => {
     if (automationData) {
-      console.log('colocando esto en el automates component in',automationData)
       setConfiguration(automationData)
 
     }
@@ -140,7 +139,6 @@ const WorkflowComponent = ({
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
-
         let selectedAutomationData;
         selectedAutomationData = {
           ...configuration,

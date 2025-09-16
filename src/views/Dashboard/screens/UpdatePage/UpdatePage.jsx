@@ -911,9 +911,6 @@ const EditUpdateNote = ({
       updatedAt: new Date().toISOString(),
     }));
 
-    console.log('response save note', response);
-
-
     setIsLoading(false);
   }
 

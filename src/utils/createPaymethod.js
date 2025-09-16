@@ -20,7 +20,6 @@ export const handleSaveUpgrade = async (stripe, elements, billingDetails, user, 
         }
       });
 
-      console.log('user al crear paymethod', user);
       
       if (paymentMethod) {
         const isFirstPaymentMethod = !user.payMethod || user.payMethod.length === 0;
@@ -56,7 +55,6 @@ export const handleSaveUpgrade = async (stripe, elements, billingDetails, user, 
           }
         }
 
-        console.log("saving1 user data 2", userDataToSave);
         
         const response = await dispatch(attachCustomPaymentMethod({
           id: paymentMethod.id,
@@ -68,7 +66,6 @@ export const handleSaveUpgrade = async (stripe, elements, billingDetails, user, 
           country: paymentMethod.card.country,
         }));
 
-        console.log("response", response);
         
         if (response?.payload?.success) {
           message = t('payment.paymentMethodValidated');

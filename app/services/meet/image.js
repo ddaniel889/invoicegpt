@@ -47,8 +47,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			prompt,
 		);
 
-		console.log("meetImage", { type: type, prompt: prompt });
-
 		const targetImageId =
 			type === "image" ||
 			type === "image-generate" ||
@@ -238,7 +236,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							type: "image",
 						});
 					}
-					break;
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
@@ -414,8 +411,6 @@ const getImageImproveContext = async ({ token, image }) => {
 				context: [],
 			};
 		}
-		console.log("parsedResponse", parsedResponse);
-
 		if (!parsedResponse.context || !Array.isArray(parsedResponse.context)) {
 			parsedResponse.context = [];
 		}
@@ -507,7 +502,6 @@ const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
 			systemPrompt = await getPromptCompletionFromText(prePrompt);
 		}
 
-		console.log("edit image system", systemPrompt);
 
 		const { action, optimizedPrompt } =
 			typeof systemPrompt === "string"
@@ -561,8 +555,6 @@ const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
 		formData.append("size", "1024x1024");
 		formData.append("n", "1");
 
-		console.log("formData", formData);
-
 		const response = await axios.post(
 			"https://api.openai.com/v1/images/edits",
 			formData,
@@ -589,8 +581,6 @@ const getImageVariation = async ({ token, image }) => {
 			throw new Error("Image base64 is required");
 		}
 
-		console.log("Variation creation request:", { image });
-
 		const base64Data = await normalizeImageToBase64(image);
 
 		const formData = new FormData();
@@ -612,7 +602,6 @@ const getImageVariation = async ({ token, image }) => {
 			},
 		);
 
-		console.log("Variation creation response:", response.data);
 		return response.data.data[0].url;
 	} catch (error) {
 		console.error("Error creando variation:", error);
@@ -643,14 +632,8 @@ const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
 
 		const maskAreaFromPrompt = await getPromptCompletionFromText(systemPrompt);
 
-		console.log("maskAreaFromPrompt", maskAreaFromPrompt);
+		const imageMask = await getMaskFromReplicate(imageBase64, maskAreaFromPrompt);
 
-		const imageMask = await getMaskFromReplicate(
-			imageBase64,
-			maskAreaFromPrompt,
-		);
-
-		console.log("imageMask", { maskAreaFromPrompt, image: imageMask });
 
 		return imageMask;
 	} catch (error) {
@@ -875,16 +858,11 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;
 		const db = await connectDB(dbName);
 
-		console.log("conectando con base de datos:", dbName);
-
 		let doc;
 		try {
-			console.log("obteniendo documento existente");
 			doc = await db.get(IMAGE_STATE_DOC_ID);
 		} catch (err) {
-			console.log("documento no encontrado", err);
 			if (err.statusCode === 404) {
-				console.log("creando nuevo documento");
 				doc = {
 					_id: IMAGE_STATE_DOC_ID,
 					[agentId]: {
@@ -900,7 +878,6 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 		doc[agentId][chatId] = imageId;
 
 		const response = await db.insert(doc);
-		console.log("documento guardado", response);
 		return true;
 	} catch (error) {
 		console.error("Error al actualizar el estado de imágenes:", error);
@@ -1030,9 +1007,6 @@ const utilSendMessages = (
 };
 
 const getMaskFromReplicate = async (imageUrl, prompt) => {
-	console.log("Getting mask from Replicate with prompt:", prompt, {
-		img: imageUrl,
-	});
 
 	if (!imageUrl.startsWith("data:image")) {
 		imageUrl = `data:image/png;base64,${imageUrl}`;
@@ -1053,8 +1027,6 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 			},
 		);
 
-		console.log("Mask output from Replicate:", output);
-		console.log("Mask output from Replicate:", output[0].url());
 
 		for (const [index, item] of Object.entries(output)) {
 			console.log(`Output item ${index}:`, item.url());

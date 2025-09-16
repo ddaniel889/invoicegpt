@@ -392,7 +392,6 @@ const DataToSync = ({
   const searchInputRefEndpoint = useRef(null);
 
 // console.log('endpoints', endpoints)
-console.log('variables', variables)
 
   return (
     <CustomAutomationsWrapper

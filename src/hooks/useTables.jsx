@@ -1490,7 +1490,8 @@ export default function useTables({ id, styles }) {
 
 
   const saveParameter = async (parameter, tableId) => {
-
+console.log("parameter", parameter)
+console.log("tableId", tableId)
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
 
 
@@ -1537,12 +1538,6 @@ export default function useTables({ id, styles }) {
     await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId }))
-
-
-
-
-
-
 
   };
 

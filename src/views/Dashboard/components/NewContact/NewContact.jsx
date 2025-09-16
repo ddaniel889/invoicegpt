@@ -277,8 +277,6 @@ const NewContact = ({
           }
         }
 
-        console.log('response', response)
-
         setContactData({...response.payload,
           contactName: response?.payload?.contactName,
           companyEmail: response?.payload?.companyEmail,
@@ -546,6 +544,58 @@ const NewContact = ({
   };
 
   const handleCreateContact = (e) => {
+    const fnSaveContact = async () => {
+      let filteredTable
+      const res = await dispatch(getTables())
+      let tables = res?.payload?.tables
+
+      let oldestContactTable = null;
+
+      if (tables.length === 0) {
+        await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
+        const res = await dispatch(getTables())
+        tables = res?.payload?.tables
+      }
+
+      for (let table of tables) {
+        if (table.type === "contacts") {
+          if (
+            !oldestContactTable ||
+            new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+          ) {
+            oldestContactTable = table;
+            filteredTable = table
+          }
+        }
+      }
+
+
+      if (!filteredTable) {
+        await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
+        const res = await dispatch(getTables())
+        tables = res?.payload?.tables
+
+        for (let table of tables) {
+          if (table.type === "contacts") {
+            if (
+              !oldestContactTable ||
+              new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+            ) {
+              oldestContactTable = table;
+              filteredTable = table
+            }
+          }
+        }
+      }
+
+
+
+      await dispatch(createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type: 'contacts' }));
+      await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
+      await dispatch(getTableDataFiltered({ tableId: filteredTable._id, }));
+
+
+    }
     e.preventDefault();
     if (isGlobalTables) {
       createData(tableId, headers, contactData, 'contacts');
@@ -553,6 +603,23 @@ const NewContact = ({
     } else {
 
       if (contact || contactId) {
+
+        if(fatherNewContact === 'docs'){
+          fnSaveContact()
+
+          setIsAnimating(true);
+
+          setTimeout(() => {
+          setShowImportContacts(false);
+          setShowNewContact && setShowNewContact(false);
+          setNewContact && setNewContact(false);
+          setShowNewContact && setShowNewContact(false);
+
+          dispatch(setFatherNewContact(""));
+          dispatch(clearContact());
+          setIsAnimating(false);
+        }, 300);
+        }else{
         const id = contact?._id || contactId;
 
              
@@ -579,61 +646,10 @@ const NewContact = ({
               fn()
 
             
-          
-      } else {
-        const fn = async () => {
-          let filteredTable
-          const res = await dispatch(getTables())
-          let tables = res?.payload?.tables
-
-          let oldestContactTable = null;
-
-          if (tables.length === 0) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-          }
-
-          for (let table of tables) {
-            if (table.type === "contacts") {
-              if (
-                !oldestContactTable ||
-                new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-              ) {
-                oldestContactTable = table;
-                filteredTable = table
-              }
-            }
-          }
-
-
-          if (!filteredTable) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-
-            for (let table of tables) {
-              if (table.type === "contacts") {
-                if (
-                  !oldestContactTable ||
-                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-                ) {
-                  oldestContactTable = table;
-                  filteredTable = table
-                }
-              }
-            }
-          }
-
-
-
-          await dispatch(createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type: 'contacts' }));
-          await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
-          await dispatch(getTableDataFiltered({ tableId: filteredTable._id, }));
-
-
         }
-        fn()
+      } else {
+          
+        fnSaveContact()
 
 
         setIsAnimating(true);
@@ -920,11 +936,9 @@ const NewContact = ({
   };
 
   const handleDeleteContact = async () => {
-    console.log('entra en el handleDeleteContact')
     setShowDeleteContact(false)
     try {
       await dispatch(deleteRowTable({ tableId: contactData.tableId, rowId: contactData._id }))
-      console.log('entra en el try')
          await dispatch(getTableDataFiltered({
           tableId: contactData.tableId,
         }));
@@ -944,7 +958,6 @@ const NewContact = ({
 
   useEffect(() => {
     if (!inputsEditing.phone && orderPhoneNumbers) {
-      console.log(' entra en el useEffect')
       const orderedPhones = [...contactData.companyPhoneNumber].sort(
         (a, b) => (b.default === true ? 1 : 0) - (a.default === true ? 1 : 0)
       );
@@ -1104,10 +1117,10 @@ const NewContact = ({
   }
 
   useEffect(() => {
-    if (contactData.companyPhoneNumber.length > 0) {
+    if (contactData?.companyPhoneNumber?.length > 0) {
       setCurrentPhone(contactData.companyPhoneNumber.find((phone) => phone.default === true))
     }
-  }, [contactData.companyPhoneNumber])
+  }, [contactData?.companyPhoneNumber])
 
 
   useEffect(() => {

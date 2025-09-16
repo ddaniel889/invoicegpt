@@ -73,13 +73,10 @@ const ProviderCard = ({
 
 const MessageToken = ({ message, setMessages, insertMessage, conf }) => {
 
-  console.log('status message token', message)
-
   const { timestamp } = message;
   const { status } = message.text;
   const { agentId, chatId } = conf;
 
-  console.log('status message token', status)
   const handleProvider = async (item) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -136,11 +133,7 @@ const MessageToken = ({ message, setMessages, insertMessage, conf }) => {
                   const { text, type } = chunk.data;
 
                   if (type === 'token') {
-
-                    console.log('chunk meet token', text)
                     // const index = messages.findIndex(message => message.timestamp === timestamp);
-
-                    // console.log('index!!!!!!!!!!!!!!!!!', index)
 
                     // if(index !== 1) {
 

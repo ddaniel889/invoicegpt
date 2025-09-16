@@ -742,14 +742,14 @@ const SelectInfoToProcess = ({
                       <div className={styles.conditions}>
                         {label.conditions?.map((condition, i) => {
                           if (condition.title === "" && editConditionIndex === null) {
-                            const updatedLabels = [...configuration.labels];
-                            const updatedConditions = [...updatedLabels[index].conditions];
+                            const updatedLabels = [...configuration?.labels || []];
+                            const updatedConditions = [...updatedLabels[index]?.conditions || []];
 
                             updatedConditions.splice(i, 1);
 
                             updatedLabels[index] = {
                               ...updatedLabels[index],
-                              conditions: updatedConditions,
+                              conditions: updatedConditions || [],
                             };
 
                             handleConfigurationChange("labels", updatedLabels);
@@ -985,7 +985,7 @@ const SelectInfoToProcess = ({
                           <span>{t("IncorrectPromptSent")}</span>
                         </div>
                       )}
-                      {label.filters.map((filter, filterIndex) => (
+                      {label?.filters?.map((filter, filterIndex) => (
                         <div key={`${filter.id}-${filterIndex}`}>
                           {filter.type !== "Condition" ? (
                             <div className={styles.changeTypeContainerButton}>
@@ -994,7 +994,7 @@ const SelectInfoToProcess = ({
                                 onClick={() => {
                                   const updatedLabels = [...labels];
                                   const updatedFilters = [
-                                    ...updatedLabels[index].filters,
+                                    ...updatedLabels[index]?.filters || [],
                                   ];
                                   updatedFilters[filterIndex] = {
                                     ...updatedFilters[filterIndex],
@@ -1002,7 +1002,7 @@ const SelectInfoToProcess = ({
                                   };
                                   updatedLabels[index] = {
                                     ...updatedLabels[index],
-                                    filters: updatedFilters,
+                                    filters: updatedFilters || [],
                                   };
                                   setLabels(updatedLabels);
                                 }}
@@ -1014,7 +1014,7 @@ const SelectInfoToProcess = ({
                                 onClick={() => {
                                   const updatedLabels = [...labels];
                                   const updatedFilters = [
-                                    ...updatedLabels[index].filters,
+                                    ...updatedLabels[index]?.filters || [],
                                   ];
                                   updatedFilters[filterIndex] = {
                                     ...updatedFilters[filterIndex],
@@ -1022,7 +1022,7 @@ const SelectInfoToProcess = ({
                                   };
                                   updatedLabels[index] = {
                                     ...updatedLabels[index],
-                                    filters: updatedFilters,
+                                    filters: updatedFilters || [],
                                   };
                                   setLabels(updatedLabels);
                                 }}
@@ -1034,7 +1034,7 @@ const SelectInfoToProcess = ({
                             <p></p>
                           )}
                           <FiltersLabelOptionsTemplate
-                            key={filter.id}
+                            key={filter?.id}
                             configuration={configuration}
                             filterIndex={filterIndex}
                             index={index}
@@ -1042,7 +1042,7 @@ const SelectInfoToProcess = ({
                             setShowVariableModal={setShowVariableModal}
                             setTypeVariableModal={setTypeVariableModal}
                             handleConfigurationChange={handleConfigurationChange}
-                            conditionCurrency={filter.conditionCurrency.title || ""}
+                            conditionCurrency={filter?.conditionCurrency?.title || ""}
                             setConditionCurrency={(value) =>
                               updateFilterProperty(
                                 index,
@@ -1051,7 +1051,7 @@ const SelectInfoToProcess = ({
                                 value
                               )
                             }
-                            conditionOperator={filter.conditionOperator || ""}
+                            conditionOperator={filter?.conditionOperator || ""}
                             setConditionOperator={(value) =>
                               updateFilterProperty(
                                 index,
@@ -1060,7 +1060,7 @@ const SelectInfoToProcess = ({
                                 value
                               )
                             }
-                            conditionValue={filter.conditionValue || ""}
+                            conditionValue={filter?.conditionValue || ""}
                             setConditionValue={(value) =>
                               updateFilterProperty(
                                 index,
@@ -1069,7 +1069,7 @@ const SelectInfoToProcess = ({
                                 value
                               )
                             }
-                            text={filter.type}
+                            text={filter?.type}
                             optionsFirst={getFilterOptions(label)}
                             optionsSecond={"carrusel"}
                             formAutomateContainerRef={formAutomateContainerRef}
@@ -1091,11 +1091,11 @@ const SelectInfoToProcess = ({
                         </button>
                         <button
                           onClick={() => {
-                            const updatedLabels = labels.map((label, idx) =>
+                            const updatedLabels = labels?.map((label, idx) =>
                               idx === editIndex
                                 ? {
                                   ...label,
-                                  updateDate: new Date(),
+                                  updateDate: new Date() || "",
                                 }
                                 : label
                             );

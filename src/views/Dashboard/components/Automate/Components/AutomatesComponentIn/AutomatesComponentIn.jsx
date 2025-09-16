@@ -99,7 +99,6 @@ const AutomatesComponentIn = ({
 
   }, [type]);
 
-  console.log('configuration',configuration)
   useEffect(() => {
     if (automationData) {
       console.log('colocando esto en el automates component in',automationData)
@@ -109,7 +108,6 @@ const AutomatesComponentIn = ({
   }, [automationData]);
 
   useEffect(() => {
-    console.log('🎤 saveConfiguration', configuration)
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
 

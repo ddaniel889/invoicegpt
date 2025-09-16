@@ -1,5 +1,7 @@
 const axios = require("axios");
 const { v4: uuidv4 } = require('uuid');
+const { connectDB } = require("../controllers/utils");
+
 
 const {
   extractCodeBlocks,
@@ -94,7 +96,7 @@ const meetGPT = async ({
 
         if (!auths?.auths?.find(tok => tok.token == tokenObject.token)) {
 
-          await updatAuth({
+          await updateAuth({
             data: {
               ...auths,
               auths: [{ token: tokenObject.token, active: true, type: tokenObject.type }, ...(auths?.auths?.map(tok => { return { token: tok.token, active: false, type: tok.type } }) || [])],
@@ -372,10 +374,6 @@ const meetGPT = async ({
       }
 
 
-      console.log('🎤 json_response', json_response)
-      // console.log('🎤 type', type, selectedAutomate)
-      // if(type == 'automate' && selectedAutomate) {
-      // if (json_response?.type === 'automate' && selectedAutomate) {
       if (selectedAutomate && json_response?.type.startsWith('automate-')) {
         await meetAutomate({
           res,
@@ -841,8 +839,6 @@ const fnPrompt = async ({
 }) => {
   try {
 
-    console.log('userId---', userId)
-    // const id = userId._id.split('_')[1]
     const fn = prompt.split('-')[1]
 
     switch (fn) {
@@ -903,7 +899,6 @@ const languageToLan = async ({ text, language = 'spanish', token }) => {
       }
       try {
         const translated = await assistantLanguage({ text, language: lang, token })
-        // console.log('translated', lang, translated);
         return [lang, JSON.parse(translated)]
       } catch (e) {
         console.error(`Error translating to ${lang}:`, e)

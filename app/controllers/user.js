@@ -556,7 +556,6 @@ const updateAccountController = async (req, res) => {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
     let updatedDoc;
-    // console.log('actualizando esto:', data)
     if (data?.id) {
       try {
         const existingDoc = await db.get(data.id);
@@ -670,8 +669,8 @@ const getHistorySearchNews = async (req, res) => {
     selector: {},
     limit: 999999,
   });
-      console.log('doc del historial',doc)
- return res.status(200).json({
+
+  return res.status(200).json({
   success: true,
    doc:doc.docs,
 });
@@ -685,7 +684,6 @@ const getHistorySearchNews = async (req, res) => {
       }
     }
   } catch (error) {
-    console.log("Error fetching search history:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to fetch search history",
@@ -2761,14 +2759,10 @@ const createVariable = async (req, res) => {
 };
 
 const getVariablesByType = async (req, res) => {
-  console.log('esto es getVariablesByType')
   try {
     const { type } = req.params;
     const { search = '' } = req.body;
     const user = req.user;
-
-    console.log('type', type)
-    console.log('search', search)
 
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -2794,12 +2788,11 @@ const getVariablesByType = async (req, res) => {
         { type: { $regex: searchTerm } }
       ];
     }
-    console.log('selector', selector)
+
     const response = await dbVariables.find({
       selector
     });
 
-    console.log('response', response.docs)
 
     return res.status(200).json({
       message: "Variables obtenidas exitosamente",
@@ -3236,7 +3229,7 @@ const getAllInvoicesById = async (req, res) => {
         type: 'json'
       });
     } catch (indexError) {
-      console.log('Índice createdAt ya existe o error al crearlo:', indexError.message);
+      console.error('Índice createdAt ya existe o error al crearlo:', indexError.message);
     }
 
     let response;
@@ -3250,7 +3243,6 @@ const getAllInvoicesById = async (req, res) => {
         use_index: 'createdAt-index'
       });
     } catch (sortError) {
-      console.log('Error con sort, usando método alternativo:', sortError.message);
 
       const allInvoices = await db.find({
         selector: {},
@@ -3357,18 +3349,18 @@ const createTableController = async (req, res) => {
       });
     }
 
-    if (!Array.isArray(headers) || headers.length === 0) {
-      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
-    }
+    // if (!Array.isArray(headers) || headers.length === 0) {
+    //   return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
+    // }
 
-    const isValid = headers.every(item =>
-      typeof item === 'object' &&
-      typeof item.key === 'string'
-    );
+    // const isValid = headers.every(item =>
+    //   typeof item === 'object' &&
+    //   typeof item.key === 'string'
+    // );
 
-    if (!isValid) {
-      return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
-    }
+    // if (!isValid) {
+    //   return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
+    // }
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3378,7 +3370,7 @@ const createTableController = async (req, res) => {
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       name,
-      headers: headers,
+      headers: headers || [],
       type: type || 'contacts',
       color,
       selectedTags,
@@ -3401,8 +3393,6 @@ const createTableController = async (req, res) => {
       },
     });
 
-
-    console.log('esto es type', type)
 
     let variablesDefault = [];
     if (type == "assets") {
@@ -4797,8 +4787,6 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-  console.log('esto es updateVariableTableDataController')
-  console.log(req.body)
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
@@ -4943,9 +4931,6 @@ const updateVariableTableDataController = async (req, res) => {
           doc[data.editParameter.parameter.name] = data.editParameter.parameter.infoBill
         }
         else{
-          console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
-          console.log('data.editParameter.parameter[data.editParameter.parameter.type]', data.editParameter.parameter[data.editParameter.parameter.type])
-
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
         console.log("doc", doc.name)
@@ -5139,8 +5124,60 @@ const createVariableTableDataController = async (req, res) => {
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
 
+    // Verificar si el parámetro es de tipo formula
+    if (parameter.type === 'formula') {
+      // Crear objeto con formulaString e id para guardar en headers
+      const formulaData = {
+        formulaString: parameter.formulaString,
+        id: parameter.id
+      };
 
-    if (parameter.hasOwnProperty("code")) {
+      // Crear campos específicos para formula
+      const formulaFields = {
+        "key": parameter.name,
+        "label": parameter.name, 
+        "selected": false,
+        "title": parameter.name,
+        "type": "formula",
+        "formulaData": formulaData
+      };
+
+      // Inicializar headers si no existen
+      if (!doc.headers) {
+        doc.headers = [];
+      }
+
+      // Agregar el campo formula a los headers en la segunda posición
+      doc.headers.splice(1, 0, formulaFields);
+
+      // Agregar la variable a variables si no existe
+      if (!doc.variables) {
+        doc.variables = [];
+      }
+
+      // Crear variable para formula
+      const formulaVariable = {
+        name: parameter.name,
+        subName: parameter.name,
+        category: doc?.variables[0]?.code || 'default',
+        hidden: false,
+        delete: false,
+        noDelete: false,
+        value: "",
+        title: parameter.name,
+        type: "formula",
+        id: parameter.id,
+        formulaString: parameter.formulaString,
+        relationships: parameter.relationships
+      };
+
+      if (parameter.hasOwnProperty("code")) {
+        doc.variables.unshift(formulaVariable);
+      } else {
+        const newVariables = [doc?.variables[0], formulaVariable, ...doc?.variables.slice(1)];
+        doc.variables = newVariables;
+      }
+    } else if (parameter.hasOwnProperty("code")) {
       doc.variables.unshift(parameter);
     } else if (doc?.variables?.length > 0) {
       const newParameter = {

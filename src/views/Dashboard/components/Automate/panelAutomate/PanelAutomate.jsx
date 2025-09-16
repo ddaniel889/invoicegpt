@@ -28,7 +28,7 @@ import { AutomateDataComponent } from "../utils/automatesJson";
 
 import {
   driveFiles,
-  getAutomatesByIds,
+  getWorkflowsByIds,
   oneDriveFiles,
   outlookEmails,
   telematelFiles,
@@ -211,7 +211,6 @@ const PanelAutomate = ({
     setTimeout(() => setSaveConfiguration(false), 500);
   };
 
-console.log('automationData',automationData)
   const handleTestConnection = async () => {
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
@@ -316,10 +315,10 @@ console.log('automationData',automationData)
       const searchParams = new URLSearchParams(location.search);
       const automationId = searchParams.get("automation");
 
-      const response = await dispatch(getAutomatesByIds({ ids: [automationId] }));
+      const response = await dispatch(getWorkflowsByIds({ ids: [automationId] }));
 
       if (response?.payload?.success) {
-        const automation = response.payload.automations[0];
+        const automation = response.payload?.automations?.[0] || {};
         const automationType = automation?.type;
 
         const matched = data.find(item => item.type === automationType);

@@ -105,8 +105,6 @@ const ContactsPopup = forwardRef(
     }, [docsTable, assetsTable, contactsTable, tablesFilteredCurrent, parametersTables])
 
 
-
-
     return (
       <div
         className={styles.contacts}
@@ -114,20 +112,20 @@ const ContactsPopup = forwardRef(
         style={customStyle}
       >
         {type === "contact" ? (
-          contacts.map((contact) => (
+          contactsTable.filter(contact => !contact.main).map((contact) => (
             <div
               key={contact._id}
               className={styles.contact}
               onMouseDown={() => handleContactClick(contact)}
             >
               <img
-                src={contactImages[contact._id] || emptyImage}
+                src={contact.image || emptyImage}
                 width={30}
                 height={30}
                 alt=""
               />
               <div>
-                <p>{contact.contactName}</p>
+                <p>{contact.name}</p>
                 <span>
                   {contact.companyEmail}
                 </span>
@@ -255,7 +253,11 @@ const ContactsPopup = forwardRef(
             onMouseDown={(e) => {
               if (type === 'contact') {
                 dispatch(clearContact());
-                dispatch(setFatherNewContact('panel'))
+                if (father === 'clientNewBill') {
+                  dispatch(setFatherNewContact('docs'))
+                } else {
+                  dispatch(setFatherNewContact('panel'))
+                }
                 setNewContact(true)
               } else if (type === 'asset') {
                 if (customAssetAction) {

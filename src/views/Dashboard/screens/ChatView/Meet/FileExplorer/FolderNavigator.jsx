@@ -149,8 +149,6 @@ const FolderNavigator = ({
 
     const parentPath = filePath.substring(0, filePath.lastIndexOf('/'));
     if (parentPath && isFolderEmpty(parentPath)) {
-      console.log(`Carpeta ${parentPath} quedó vacía pero se mantiene en el fileMap`);
-      
       const emptyFolderKey = `__EMPTY_FOLDER__${parentPath}`;
       
       if (onFileCreate) {

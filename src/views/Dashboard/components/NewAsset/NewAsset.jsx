@@ -275,8 +275,7 @@ const NewProduct = ({
   const [docData, setDocData] = useState(null)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
-
-
+    
    return {
     name: tableFiltered[0]?.name, 
     id: tableFiltered[0]?.tableId,
@@ -796,7 +795,7 @@ const NewProduct = ({
     if (userData?.productsOrServicesRelated?.length > 0 && productsOrServicesRelatedTable?.length == 0) {
       setProductsOrServicesRelatedTable(userData.productsOrServicesRelated)
     }
-  }, [userData.productsOrServicesRelated])
+  }, [userData?.productsOrServicesRelated])
 
   const headerTable = [
     {
@@ -2128,7 +2127,7 @@ const NewProduct = ({
                       <EditableInput
                         label={t("type")}
                         nameInput={"type"}
-                        placeholderInput={t("purchaseSale")}
+                        placeholderInput={t("purchaseAndSale")}
                         type="dropdown"
                         isEditing={inputsEditing.typeFinancialInformation}
                         value={userData?.typeFinancialInformation}
@@ -2147,23 +2146,26 @@ const NewProduct = ({
                               !prev.typeFinancialInformation,
                           }))
                         }
-                        optionsDropdown={[t("purchase"), t("sale")]}
+                        optionsDropdown={[t("unclassified"),t("purchaseAndExpense"), t("saleAndGenerated")]}
                         newFormat={true}
                       />
 
                       <EditableInput
-                        label={t("typeOfExpense2")}
-                        nameInput={"typeOfExpense2"}
-                        placeholderInput={t("sale")}
+                        label={t("purchaseAndSale")}
+                        nameInput={"purchaseAndSale"}
+                        placeholderInput={userData?.[userData?.typeFinancialInformation]?.title || t("unclassified")}
                         type="dropdown"
                         isEditing={inputsEditing.typeOfExpense}
-                        value={userData?.typeOfExpense}
+                        value={userData?.[userData?.typeFinancialInformation]?.title}
+                        customSelectedOption={userData?.[userData?.typeFinancialInformation]}
                         showEditButton={canCreateTables}
                         inputVisible={true}
+                        father="purchaseAndSale"
+                        typeOfOptions={userData?.typeFinancialInformation === t("purchaseAndExpense") ? "expense" : userData?.typeFinancialInformation === t("saleAndGenerated") ? "income" : ""}
                         onChange={(option) => {
                           setUserData({
                             ...userData,
-                            typeOfExpense: option,
+                            [userData?.typeFinancialInformation]: option,
                           });
                         }}
                         onClick={() =>

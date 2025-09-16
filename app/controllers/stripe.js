@@ -273,9 +273,6 @@ const createSetupIntentController = async (req, res) => {
 
 
 const createInvoice = async (account, status, paymentMethod) => {
-  console.log('[FACTURA] account',account)
-  console.log('[FACTURA] status',status)
-  console.log('[FACTURA] paymentMethod',paymentMethod)
   try {
     if (!paymentMethod || !paymentMethod.card) {
       status = "failed";

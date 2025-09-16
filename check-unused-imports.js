@@ -63,7 +63,6 @@ function checkFile(filePath) {
   const unusedImports = imports.filter((imp) => !usedNames.has(imp.name));
 
   if (unusedImports.length > 0) {
-    console.log(`Archivo: ${filePath}`);
     unusedImports.forEach((imp) => {
       console.log(
         `  Línea ${imp.line}: ${imp.name} importado desde '${imp.source}' no usado`
