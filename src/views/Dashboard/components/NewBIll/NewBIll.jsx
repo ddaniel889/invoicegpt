@@ -1011,6 +1011,14 @@ const NewBIll = ({ setShowNewBill,
     }
   };
 
+  const handleContactPopupClick = (asset) => {
+    // setInfoBill((prev) => ({
+    //   ...prev,
+    //   localAssets: prev.localAssets.map((item) =>
+    //     item.id === contact.id ? { ...item, contact: contact } : item
+    //   ),
+    // }));
+  };
   const handleAddAssetWithTitle = (id) => {
 
     const index = infoBill.localAssets.findIndex((item) => item.id === id);

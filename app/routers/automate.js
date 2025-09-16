@@ -18,7 +18,7 @@ const {
   addAuthController,
   getAuthController,
   deleteAuthController,
-  getAutomatesByIdsController,
+  getWorkflowsByIdsController,
   getAllUserAutomationsByInputSeachController,
   filterGptController,
   filterImageGptController,
@@ -78,7 +78,7 @@ automationsRouter
 .post("/getAuths", authenticateToken, getAuthsController)
 .post("/updateAuth", authenticateToken, updateAuthController)
 .delete("/deleteAuth/:authId", authenticateToken, deleteAuthController) 
-.post("/getAutomatesByIds", authenticateToken, getAutomatesByIdsController)
+.post("/getWorkflowsByIds", authenticateToken, getWorkflowsByIdsController)
 .post("/getAllUserAutomations", authenticateToken, getAllUserAutomationsByInputSeachController)
 .post("/filtergpt", authenticateToken, filterGptController)
 .post("/filterImageGpt", authenticateToken, upload.single("file"), filterImageGptController)

@@ -259,13 +259,13 @@
 }
 
 [data-theme="light"] .help-popup-arrow {
-  border-top-color: #ffffff;
+  border-top-color: var(--black);
 }
 
 [data-theme="light"] .help-popup-arrow::before {
-  border-top-color: #e0e0e0;
+  border-top-color: var(--black);
 } 
 
 [data-theme="light"] .help-popup.arrow-bottom .help-popup-arrow {
-  border-bottom-color: #ffffff;
+  border-bottom-color: var(--black);
 }

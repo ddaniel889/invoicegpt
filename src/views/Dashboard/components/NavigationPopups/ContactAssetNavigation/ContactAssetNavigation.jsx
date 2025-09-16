@@ -264,7 +264,6 @@ const ContactAssetNavigation = ({
   };
 
   const addParameterColumn = async (name, id, type) => {
-    console.log(assetTableId, contactTableId)
     await dispatch(updateVariableTableData({
       tableId: assetTableId || contactTableId,
       mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,

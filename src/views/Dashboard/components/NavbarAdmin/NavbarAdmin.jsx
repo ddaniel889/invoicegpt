@@ -456,7 +456,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [isHoverMixedTable, setIsHoverMixedTable] = useState(false);
 
   useEffect(() => {
-    console.log('showModal', showModal)
     if (showModal?.name == "add" && showModal?.x && showModal?.y) {
       setIsHoverMixedTable(showModal)
     } else if (showModal?.name == "add" && !showModal?.x && !showModal?.y) {
@@ -559,7 +558,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   }, [showAutomation])
   useEffect(() => {
-    typeContentAutomateSlice == "" && closeModalAutomate()
+    // typeContentAutomateSlice == "" && closeModalAutomate()
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
   }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
@@ -799,7 +798,6 @@ useEffect(() => {
       type: typeContentAutomate,
     }));
 
-    console.log('setConfigurationData', configuration, typeContentAutomate)
     dispatch(setConfigurationData({
       ...configuration,
       type: typeContentAutomate,
@@ -2167,7 +2165,6 @@ useEffect(() => {
       )}
 
       {showModal == 'newTable' && (
-        console.log('showModal == newTable'),
         <NewTable />
       )}
 

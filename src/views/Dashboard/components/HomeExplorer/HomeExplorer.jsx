@@ -532,23 +532,23 @@ const HomeExplorer = ({
                                 <HelpPopup helpId={item.helpId}>
                                     <div className={styles.menuItemIcon}>
                                         {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
-                                        {item.label && isOpen && (
+                                        {(item.label && isOpen) ? (
                                             <label>{item.label}</label>
-                                        )}
+                                        ): null}
                                     </div>
                                 </HelpPopup>
                             ) : (
                                 <div className={styles.menuItemIcon}>
                                     {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
-                                    {item.label && isOpen && (
+                                    {(item.label && isOpen) ? (
                                         <label>{item.label}</label>
-                                    )}
+                                    ): null}
                                 </div>
                             )}
                             <span>{item.name}</span>
-                            {item.label && item.label > 0 && (
+                            {(item.label && item.label > 0) ? (
                                 <label>{item.label}</label>
-                            )}
+                            ): null}
 
                         </div>
                     ))}
@@ -594,9 +594,9 @@ const HomeExplorer = ({
                                 </div>
                             )}
                             <span>{item.name}</span>
-                            {item.label && (
+                            {(item.label && item.label > 0) ? (
                                 <label>{item.label}</label>
-                            )}
+                            ): null}
                         </div>
                     ))}
                 </div>
@@ -696,9 +696,9 @@ const HomeExplorer = ({
                                     {item.icon}
                                 </div>
                                 <span>{item.name}</span>
-                                {item.label && item.label > 0 && (
+                                {(item.label && item.label > 0) ? (
                                     <label>{item.label}</label>
-                                )}
+                                ): null}
                             </div>
                         ))}
 
@@ -749,9 +749,9 @@ const HomeExplorer = ({
                                         <p style={{ fontSize: "40px" }}>-</p>
                                     </div>
                                     <span>{item.name}</span>
-                                    {item.label && item.label > 0 && (
+                                    {(item.label && item.label > 0) ? (
                                         <label>{item.label}</label>
-                                    )}
+                                    ): null}
                                 </div>
                             )))}
                         {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
@@ -773,9 +773,9 @@ const HomeExplorer = ({
                                         {item.icon}
                                     </div>
                                     <span>{item.name}</span>
-                                    {item.label && item.label > 0 && (
+                                    {(item.label && item.label > 0) ? (
                                         <label>{item.label}</label>
-                                    )}
+                                    ): null}
                                 </div>
                             )))}
 
@@ -809,9 +809,9 @@ const HomeExplorer = ({
                                 </div>
                             )}
                             <span>{item.name}</span>
-                            {item.label && (
+                            {(item.label && item.label > 0) ? (
                                 <label>{item.label}</label>
-                            )}
+                            ): null}
                         </div>
                     ))}
                 </div>

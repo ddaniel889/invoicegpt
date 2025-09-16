@@ -133,7 +133,7 @@ const CreateParameterPopup = ({
       setParameterData((prev) => ({ ...prev, [name]: value }));
     } else if (eOrObj?.name && eOrObj?.newValue !== undefined) {
       const { name, newValue, relationships } = eOrObj;
-      console.log('eOrObj', eOrObj)
+      // console.log('eOrObj', eOrObj)
       setParameterData((prev) => ({ 
         ...prev, 
         [name]: newValue,
@@ -155,7 +155,7 @@ const CreateParameterPopup = ({
       setEditingTitle(false);
     }
   };
-console.log("parameterData", parameterData)
+// console.log("parameterData", parameterData)
   const handleAddParameter = () => {
     if (!parameterData || typeof parameterData !== "object") {
       console.error("parameterData no es un objeto válido:", parameterData);
@@ -968,6 +968,7 @@ console.log("parameterData", parameterData)
             title={t("newParameterLinkeram")}
             setState={setShowCreateParameter}
           >
+            <Button type="white" action={() => setParameterType("formula")}><FormulaIcon/>{t("formula")}</Button>
             <Button type="white">{t("discard")}</Button>
             <Button action={handleAddParameter}>{t("add")}</Button>
           </HeaderCard>

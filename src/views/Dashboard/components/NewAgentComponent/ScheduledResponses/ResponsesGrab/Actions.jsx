@@ -49,7 +49,6 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
 
     // Inicializar selectedVariable basándose en response.action
     useEffect(() => {
-        console.log('response?.action',response?.action)
         const variable = extractVariableFromAction(response?.action);
         setSelectedVariable(variable);
     }, [response?.action]);

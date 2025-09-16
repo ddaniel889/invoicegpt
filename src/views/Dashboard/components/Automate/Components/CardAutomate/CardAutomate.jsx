@@ -276,25 +276,25 @@ const CardAutomate = ({
     onCardClick && onCardClick(id)
     if (fromPanel) {
       available && typeContent ? typeContent(type, automateWithLabels) : handleShowContentAutomate && handleShowContentAutomate(type, automateWithLabels)
-      if (automationData.id && window.location.search) {
+      // if (automationData.id && window.location.search) {
 
-        addFilterPath()
-        setTimeout(() => {
+      //   addFilterPath()
+      //   setTimeout(() => {
 
-          window.history.pushState(
-            {},
-            "",
-            `${window.location.pathname}?automation=${automationData.id}`
-          );
-        }, 300)
-      } else {
-        window.history.pushState(
-          {},
-          "",
-          `${window.location.pathname}?automation=${uuidv4()}`
-        );
+      //     window.history.pushState(
+      //       {},
+      //       "",
+      //       `${window.location.pathname}?automation=${automationData.id}`
+      //     );
+      //   }, 300)
+      // } else {
+      //   window.history.pushState(
+      //     {},
+      //     "",
+      //     `${window.location.pathname}?automation=${uuidv4()}`
+      //   );
 
-      }
+      // }
     } else {
 
       if (!labelsNames && available) {
@@ -470,8 +470,8 @@ const CardAutomate = ({
                 style={{
                   fontSize: "18px",
                   margin: "0px",
-                  ...customStyles,
                   color: searchTerm ? "gray" : "#222222",
+                  ...customStyles,
                 }}
               >
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
@@ -481,8 +481,8 @@ const CardAutomate = ({
               <div style={{
                 fontSize: "14px",
                 margin: "0px",
-                ...customStyles,
                 color: "#222222",
+                ...customStyles,
               }}>
                 {t("noTitleIn")} {automationData?.type}{" "}
 
@@ -564,13 +564,13 @@ const CardAutomate = ({
           <div className={styles.categoryInfoContainer}>
             <div>{categoryIcon}</div>
             <div className={styles.categoryInfo}>
-              <p>2890 ejecuciones</p>
-              <p>98.3% éxito</p>
+              <p>0 ejecuciones</p>
+              <p>0.0% éxito</p>
             </div>
           </div>
           <div className={styles.dateInfoCategory}>
-            <p>Gonzalo Torres</p>
-            <p><strong>Hace 423 Dias</strong></p>
+            <p>Carlos Valle</p>
+            <p><strong>Hace 0 Dias</strong></p>
           </div>
         </div>
       )}

@@ -132,7 +132,7 @@ export default ChatMenu;
 
 const ChatMenuHome = ({ setState }) => {
     const { agentId, chatId } = useParams();
-    console.log('agentId', agentId)
+
     const { userAutomations } = useSelector((state) => state.automate);
     const data = AutomateDataComponent();
     const { selectedAgent } = useSelector((state) => state.chat);
@@ -296,7 +296,6 @@ const ChatMenuAgent = ({ setState, closeMenu }) => {
    try {
      const result = await dispatch(updateAgent({ agentId: agentId, agentData: updatedAgentData }));
      
-     console.log('result',result)
      if(result.payload.success){
         
      }
@@ -555,7 +554,7 @@ const ChatMenuTable = ({ setState, closeMenu, handleNavigationWithAgent }) => {
     const { mainTables, currentVariables } = useVariableTablesSelector();
     const {selectedAgent} = useSelector((state) => state.chat);
     const [searchTerm, setSearchTerm] = useState('');
-    console.log('mainTables desde el chat', mainTables);
+
     const typeIcons = {
         contacts: <ContactIconColor />,
         docs: <DocIconColor />,

@@ -40,8 +40,6 @@ const updateNote = async (req, res) => {
     const db = await connectDB(`db_update_notes`);
 
 
-    console.log('data', category, data)
-
     let dataToInsert = {
       ...data,
       ...(category && { category: category }),
@@ -64,7 +62,6 @@ const updateNote = async (req, res) => {
 
 
     if (dataToInsert.id) {
-      console.log('dataToInsert.id', dataToInsert.id)
       const dataToInsertExists = await db.find({
         selector: {
           id: dataToInsert.id,
@@ -72,7 +69,6 @@ const updateNote = async (req, res) => {
         },
       });
 
-      console.log('dataToInsertExists', dataToInsertExists)
 
       if (dataToInsertExists.docs.length > 0) {
         await db.insert({
@@ -81,13 +77,10 @@ const updateNote = async (req, res) => {
           _id: dataToInsertExists.docs[0]._id,
         });
       } else {
-        console.log('!!!new note'.dataToInsert)
         await db.insert(dataToInsert);
       }
     } else {
-      console.log('new note')
       const response = await db.insert(dataToInsert);
-      console.log('response', response)
       dataToInsert.id = response.id;
     }
 
@@ -129,9 +122,6 @@ const fixedNote = async (req, res) => {
     const { id, lan, fixed } = req.body;
     const db = await connectDB(`db_update_notes`);
    
-   console.log('id', id)
-   console.log('lan', lan)
-   console.log('fixed', fixed)
     const note = await db.find({
       selector: {
         id: id,
@@ -140,7 +130,6 @@ const fixedNote = async (req, res) => {
       limit: 1,
     });
 
-    console.log('note', note)
 
     if (note.docs.length === 0) {
       return res.status(404).json({
@@ -148,8 +137,6 @@ const fixedNote = async (req, res) => {
         message: "Note not found",
       });
     }
-
-    console.log('end4njrnj')
 
     const updatedNote = {
       ...note.docs[0],
@@ -201,7 +188,6 @@ const getUpdateNotes = async (req, res) => {
     if (id) {
       selector = { id: id, lan: lan };
     }
-    console.log('selector note', selector)
 
     const responseData = await db.find({
       selector: selector,
@@ -327,7 +313,6 @@ const deleteUpdateNote = async (req, res) => {
   try {
     const { id, lan = null } = req.body;
 
-    console.log('id deletentoe', id);
     const db = await connectDB(`db_update_notes`);
 
     if (id === 'all') {
@@ -433,7 +418,6 @@ const translateNote = async (req, res) => {
     const user = req.user;
     const token = user.tokenGPT;
 
-    console.log('id translate', id)
     const db = await connectDB(`db_update_notes`);
 
     const result = await db.find({
@@ -453,9 +437,7 @@ const translateNote = async (req, res) => {
       });
     }
 
-
     const resultData = result.docs[0];
-    console.log('resultData', resultData)
 
     const translateData = {
       name: resultData.name,
@@ -467,13 +449,10 @@ const translateNote = async (req, res) => {
 
     const languageToLanResult = await languageToLan({ text: translateData, language: lan, token: token });
 
-    console.log('result translate', languageToLanResult)
-
     const dataToInsert = Object.keys(languageToLanResult)
 
 
     for (const lan of dataToInsert) {
-      console.log('lan', lan)
       const dbResult = await db.find({
         selector: {
           id: id,

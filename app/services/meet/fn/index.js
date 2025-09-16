@@ -694,7 +694,6 @@ const addToken = async ({
             }
         })
 
-        console.log('!selectedWorkspace!selectedWorkspace', selectedWorkspace)
         const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
         const chat = await dbChat.get(chatId)
 

@@ -19,7 +19,6 @@ export const useIntersectionObserver = ({ articleIds, onIntersect, setScroll }) 
  
   const handleScroll = useCallback(() => {
     if (!setScroll) {
-      console.log('handleScroll bloqueado por setScroll = false');
       return;
     }
 
@@ -64,7 +63,6 @@ export const useIntersectionObserver = ({ articleIds, onIntersect, setScroll }) 
 
   useLayoutEffect(() => {
     if (!setScroll) {
-      console.log('Efecto de scroll no se activa: setScroll = false');
       return;
     }
 

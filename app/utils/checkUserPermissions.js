@@ -17,8 +17,6 @@ const checkUserPermissions = async (user) => {
      
     const workspacesDb = await connectDB("db_workspaces");
 
-    // console.log('🎤 selectedWorkspace', selectedWorkspace)
-    // console.log('🎤 user', userId)
 
     const workspace = await workspacesDb.get(selectedWorkspace).catch((err) => {
       if (err.statusCode === 404) return null;
@@ -48,7 +46,6 @@ const checkUserPermissions = async (user) => {
 
     
     if (role.type === "admin" || role.type === "owner") {
-      console.log('6654')
       return {
         userId,
         workspaceId: selectedWorkspace,

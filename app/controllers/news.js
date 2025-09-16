@@ -89,7 +89,6 @@ const getStock = async (req, res) => {
     });
 
     const allStockArrays = await Promise.all(allStockPromises);
-    console.log("PRUEBAA",allStockArrays)
      const allStockData = allStockArrays.flat(2); 
 
     return res.status(200).json({
@@ -133,7 +132,7 @@ const syncNews = async (req, res) => {
   try {
     const dbName = `db_${getFormattedDate()}_notices`;
     const db = await connectDB(dbName);
-    console.log("ASDDD", db)
+
     const newsArray = req.body;
 
     if (newsArray.length === 0) {
@@ -160,7 +159,6 @@ const syncNews = async (req, res) => {
         })
       )
     );
-    console.log("DOCUMENTOS PARA INSERT", docsToInsert);
 
     const successfulInserts = insertedResults.filter(r => r !== null);
     const failedCount = docsToInsert.length - successfulInserts.length;

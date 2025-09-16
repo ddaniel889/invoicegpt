@@ -76,6 +76,8 @@
     flex-direction: column;
     gap: 4px;
 
+    
+
     @media (width<=768px) {
       display: none;
       color: var(--_292d32-color)

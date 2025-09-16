@@ -4,7 +4,7 @@ import FileExplorer from './FileExplorer/FileExplorer';
 import HighlightedText from './HighlightedText/HighlightedText';
 import MessageAction from './MessageAction/MessageAction';
 import MessageAudio from './MessageAudio/MessageAudio';
-import MessageAutomate from './MessageAutomate/MessageAutomate';
+import MessageWorkflow from './MessageWorkflow/MessageWorkflow';
 import MessageAutomate1 from './MessageAutomate1/MessageAutomate1';
 import MessageBluetooth from './MessageBluetooth/MessageBluetooth';
 import MessageClock from './MessageClock/MessageClock';
@@ -70,7 +70,7 @@ const Meet = ({
       {type === 'action' && <MessageAction
         message={message}
       />}
-      {type === 'automate' && <MessageAutomate
+      {type === 'workflow' && <MessageWorkflow
         message={message}
       />}
       {type === 'automate1' && <MessageAutomate1

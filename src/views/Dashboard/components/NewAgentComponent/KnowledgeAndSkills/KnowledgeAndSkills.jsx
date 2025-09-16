@@ -153,8 +153,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const selectedWorkspace = useMemo(() => {
     const localWorkspace = localAgent.workspaces?.find((ws) => ws._id === selectedWorkspaceId);
     if (localWorkspace) {
-      console.log('selectedWorkspace desde localAgent:', localWorkspace);
-      console.log('currentMember:', localWorkspace.currentMember);
       return localWorkspace;
     }
     const globalWorkspace = workspaces?.find((ws) => ws._id === selectedWorkspaceId);

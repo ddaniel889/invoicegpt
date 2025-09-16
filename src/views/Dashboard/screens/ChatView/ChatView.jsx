@@ -65,11 +65,11 @@ import Scroller from "./ChatTags/Scroller";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal";
 import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio";
 
+const { defaultAgents } = await import("../../../../utils/agentsModule.js");
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
-const { defaultAgents } = await import("../../../../utils/agentsModule.js");
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
-import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
+import { getWorkflowsByIds, importData } from "../../../../actions/automate.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
@@ -232,7 +232,7 @@ export const ChatBody = ({
   const dragCounterRef = useRef(0);
   const dragContainerRef = useRef(null);
   const attachmentAreaRef = useRef(null);
-  const dynamicTableRef = useRef(null)
+  // const dynamicTableRef = useRef(null)
 
   const [loadingStates, setLoadingStates] = useState([]);
 
@@ -262,8 +262,8 @@ export const ChatBody = ({
   const [lastMessageTime, setLastMessageTime] = useState(0)
 
 
-  const [selectedAutomate, setSelectedAutomate] = useState(null)
-  const [automations, setAutomations] = useState([])
+  const [selectedWorkflow, setSelectedWorkflow] = useState(null)
+  const [workflows, setWorkflows] = useState([])
 
   const [shouldRenderActions, setShouldRenderActions] = useState(false);
 
@@ -661,7 +661,6 @@ export const ChatBody = ({
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
     let automate = { ...configurationData };
-    console.log('automate', automate)
     if (!automate._id) {
       const params = new URLSearchParams(window.location.search);
       const automationId = params.get('automation');
@@ -670,7 +669,6 @@ export const ChatBody = ({
       }
     }
 
-    console.log('configurationData', automate._id)
     const res = await dispatch(restartLastMessage({ chatId: automate ? automate?._id : chatId }));
   };
 
@@ -678,7 +676,6 @@ export const ChatBody = ({
     setSearchInWeb((prev) => !prev)
 
     let automate = { ...configurationData };
-    console.log('automate', automate)
     if (!automate._id) {
       const params = new URLSearchParams(window.location.search);
       const automationId = params.get('automation');
@@ -735,7 +732,7 @@ export const ChatBody = ({
     return mimeTypes[extension] || 'application/octet-stream';
   };
 
-  const handleDrop = async (e, auto) => {
+  const handleDrop = async (e, workflow) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -744,7 +741,7 @@ export const ChatBody = ({
       try {
         const fileData = JSON.parse(s3FileData);
         if (fileData.type === 's3-file') {
-          const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
+          const isWorkflowArea = e.target.closest(`.${styles.messageDragAgent}`);
           const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
 
           const fileName = fileData.couchDoc?.documentTitle || fileData.key.split('/').pop();
@@ -767,9 +764,9 @@ export const ChatBody = ({
             documentAttachments: fileData.couchDoc?._attachments
           };
 
-          if (isAutomateArea) {
+          if (isWorkflowArea) {
             setFilePayload(fileInfo);
-            setIsDropping({ success: true, ...auto });
+            setIsDropping({ success: true, ...workflow });
           } else if (isAttachmentArea) {
             const mockFile = {
               name: fileName,
@@ -808,13 +805,13 @@ export const ChatBody = ({
     }
     dragCounterRef.current = 0;
 
-    const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
+    const isWorkflowArea = e.target.closest(`.${styles.messageDragAgent}`);
     const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
 
     try {
       const files = e.dataTransfer.files;
       if (files && files.length > 0) {
-        if (isAutomateArea) {
+        if (isWorkflowArea) {
           const file = files[0];
           const fileType = file.type;
           const fileExtension = file.name.split(".").pop().toLowerCase();
@@ -847,7 +844,7 @@ export const ChatBody = ({
           }
 
           setFilePayload(fileInfo);
-          setIsDropping({ success: true, ...auto });
+          setIsDropping({ success: true, ...workflow });
 
 
         } else if (isAttachmentArea) {
@@ -868,7 +865,7 @@ export const ChatBody = ({
   };
 
 
-  const fnSendMessage = async (auto) => {
+  const fnSendMessage = async (workflow) => {
     setProcessingTime(0)
 
     const fileExtension = filePayload?.extension || '';
@@ -885,22 +882,22 @@ export const ChatBody = ({
     }
 
     updatedEvents[1].data = {
-      id: auto.id,
-      name: auto.inputValue,
-      type: auto.type,
+      id: workflow.id,
+      name: workflow.inputValue,
+      type: workflow.type,
 
       timestamp: new Date().toISOString(),
       time: 0
     }
 
 
-    const index = automations.findIndex(item => item._id === auto._id)
+    const index = workflows.findIndex(item => item._id === workflow._id)
     if (index !== -1) {
-      setSelectedAutomate(auto._id)
-      setAutomations(prev => {
-        const newAutomations = [...prev];
-        newAutomations[index].automate = updatedEvents;
-        return newAutomations;
+      setSelectedWorkflow(workflow._id)
+      setWorkflows(prev => {
+        const newWorkflows = [...prev];
+        newWorkflows[index].workflow = updatedEvents;
+        return newWorkflows;
       })
     }
 
@@ -922,8 +919,8 @@ export const ChatBody = ({
       method: "POST",
       body: JSON.stringify({
         text: 'event',
-        isAutomate: true,
-        automate: updatedEvents,
+        isWorkflow: true,
+        workflow: updatedEvents,
         file: filePayload
       }),
       headers: {
@@ -945,7 +942,7 @@ export const ChatBody = ({
             const { done, value } = await reader.read();
             if (done) {
 
-              if (accumulatedText && typeof accumulatedText === 'string' && !isGraph && !isApi && !isAction && !isTable && !isAutomate && !isAsset && !isImage && !isAudio && !isOnline) {
+              if (accumulatedText && typeof accumulatedText === 'string' && !isGraph && !isApi && !isAction && !isTable && !isWorkflow && !isAsset && !isImage && !isAudio && !isOnline) {
                 const utterance = new SpeechSynthesisUtterance(accumulatedText);
                 utterance.lang = 'es-ES';
                 window.speechSynthesis.speak(utterance);
@@ -974,7 +971,7 @@ export const ChatBody = ({
                   const diff = frontendTime - backendTime;
                   setTimeToFinishResponse(backendTime)
 
-                  if (type === "automate") {
+                  if (type === "workflow") {
                     if (text?.type === 'data-error') {
                       setIsDropping(false)
                       setIsDragging(false)
@@ -1007,11 +1004,11 @@ export const ChatBody = ({
 
                       updatedEvents = text?.data
 
-                      const index = automations.findIndex(item => item._id === auto._id)
-                      setAutomations(prev => {
-                        const newAutomations = [...prev];
-                        newAutomations[index].automate = updatedEvents;
-                        return newAutomations;
+                      const index = workflows.findIndex(item => item._id === workflow._id)
+                      setWorkflows(prev => {
+                        const newWorkflows = [...prev];
+                        newWorkflows[index].workflow = updatedEvents;
+                        return newWorkflows;
                       })
 
 
@@ -1051,13 +1048,13 @@ export const ChatBody = ({
                       setShowImportAttachment(true)
 
 
-                      const index = automations.findIndex(item => item._id === auto._id)
+                      const index = workflows.findIndex(item => item._id === workflow._id)
 
                       if (index !== -1) {
                         let message = {
                           type: 'bot',
-                          isAutomate: true,
-                          text: automations[index]?.automate,
+                          isWorkflow: true,
+                          text: workflows[index]?.workflow,
                           timestamp: new Date().toISOString()
                         }
 
@@ -1098,15 +1095,16 @@ export const ChatBody = ({
     }
   }
 
+
+
   const handleImportData = async () => {
     try {
 
-      const automate = automations.find(item => item._id === selectedAutomate)
+      const workflow = workflows.find(item => item._id === selectedWorkflow)
 
       const response = await dispatch(importData({
-        data: automate.automate[3].data?.processedData,
+        data: workflow.workflow[3].data?.processedData,
       }))
-
 
       setIsDragging(false);
       setIsDropping(false);
@@ -1285,7 +1283,7 @@ export const ChatBody = ({
 
 
 
-  const renderTextAutomate = (event, type = 'description') => {
+  const renderTextWorkflow = (event, type = 'description') => {
     const { description, title, data } = event;
 
     let text = type === 'description' ? description : title;
@@ -1615,15 +1613,16 @@ export const ChatBody = ({
 
   useEffect(() => {
     const fn = async () => {
-      const response = await dispatch(getAutomatesByIds({ ids: selectedAgent?.automations }))
+      const response = await dispatch(getWorkflowsByIds({ ids: selectedAgent?.workflows }))
 
       if (response.payload.success) {
-        setAutomations(response.payload.automations)
+        setWorkflows(response.payload.workflows)
       }
     }
 
 
-    if (selectedAgent?._id && selectedAgent?.automations?.length > 0) {
+
+    if (selectedAgent?._id && selectedAgent?.workflows?.length > 0) {
       fn()
     }
   }, [selectedAgent?._id]);
@@ -1708,14 +1707,14 @@ export const ChatBody = ({
 
 
 
-  const openModalAutomate = () => {
-    setIsModalAutomate(true);
-    setIsOpen(false);
-  };
-  const closeModalAutomate = () => {
-    setTypeContentAutomate("");
-    setIsModalAutomate(false);
-  };
+  // const openModalAutomate = () => {
+  //   setIsModalAutomate(true);
+  //   setIsOpen(false);
+  // };
+  // const closeModalAutomate = () => {
+  //   setTypeContentAutomate("");
+  //   setIsModalAutomate(false);
+  // };
 
 
   const buildChatGptPayload = (info) => {
@@ -1736,7 +1735,6 @@ export const ChatBody = ({
     if (!file) return;
 
     if (file.isS3File) {
-      console.log('Procesando archivo S3:', file);
 
       let fileInfo = {
         name: file.name,
@@ -2617,15 +2615,15 @@ export const ChatBody = ({
         onDragOver={handleDragOver}
       >
         <div className={styles.messageDragContainer}>
-          {automations.length > 0 && (
-            <div className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ""} ${loadingStates.some((state) => state === "pending") && loadingStates.every((state) => state !== "active") ? styles.loadingMessage : loadingStates.length > 0 && loadingStates.every((state) => state === "active") ? styles.loadedAgent : ""}`} >
-              {automations.map((auto, index) => (
+          {workflows.length > 0 && (
+            <div className={`${styles.messageDragAgent} ${workflows.length <= 4 ? styles.big : ""} ${loadingStates.some((state) => state === "pending") && loadingStates.every((state) => state !== "active") ? styles.loadingMessage : loadingStates.length > 0 && loadingStates.every((state) => state === "active") ? styles.loadedAgent : ""}`} >
+              {workflows.map((workflow, index) => (
                 <div
                   key={index}
                   className={styles.messageDragAgentItem}
-                  data-automate-type={auto.type}
-                  data-automate-name={auto.name}
-                  onDrop={(e) => handleDrop(e, auto)}
+                  data-automate-type={workflow.type}
+                  data-automate-name={workflow.name}
+                  onDrop={(e) => handleDrop(e, workflow)}
 
                 >
                   <button
@@ -2643,23 +2641,24 @@ export const ChatBody = ({
                     onClick={() => {
                       dispatch(setShowAutomation(true));
                       navigate(
-                        `/admin/chat/${selectedAgent._id}/${chatId}?automation=${auto._id}`,
+                        `/admin/chat/${selectedAgent._id}/${chatId}?automation=${workflow._id}`,
                         "_blank"
                       );
                     }}
                   >
                     <div className={styles.messageDragAgentItemHeaderIcon}>
                       <div>
-                        <auto.image />
+                        <img src={workflow.image} alt="automation icon" />
+                        {/* <auto.image /> */}
                       </div>
 
                     </div>
                     <div className={styles.messageDragAgentItemHeaderContent}>
-                      <b>{auto.inputValue}</b>
+                      <b>{workflow.inputValue}</b>
                       <p>
-                        {auto.type}&nbsp;-&nbsp;
+                        {workflow.type}&nbsp;-&nbsp;
                         {
-                          automateData?.find((item) => item.type === auto.type)
+                          automateData?.find((item) => item.type === workflow.type)
                             ?.description
                         }
                       </p>
@@ -2667,8 +2666,8 @@ export const ChatBody = ({
                     <div className={styles.messageDragAgentItemHeaderTags}>
                       <div>
                         <b>
-                          {auto?.createdAt &&
-                            formatAgoDate({ dateString: auto.createdAt, t })}
+                          {workflow?.createdAt &&
+                            formatAgoDate({ dateString: workflow.createdAt, t })}
                         </b>
                         <IconTag />
                       </div>
@@ -2686,7 +2685,7 @@ export const ChatBody = ({
                   <ul
                     className={`${styles.messageDragAgentItemList} ${isDropping ? styles.showList : ""} ${showImportAttachment ? styles.isLoading : ""}`}
                   >
-                    {auto.automate?.map((event, index) => (
+                    {workflow.workflow?.map((event, index) => (
                       <li
                         key={index}
                         className={`${styles[loadingStates[index]]}`}
@@ -2704,14 +2703,14 @@ export const ChatBody = ({
                           <div
                             className={styles.messageDragAgentItemListContent}
                           >
-                            <p>{renderTextAutomate(event, 'title')}</p>
+                            <p>{renderTextWorkflow(event, 'title')}</p>
                             <span>
-                              {renderTextAutomate(event)}
+                              {renderTextWorkflow(event)}
                             </span>
                           </div>
                           {event.data?.time > 0 && (
                             <div className={styles.messageDragAgentItemListTags}>
-                              {renderTextAutomate(event, 'time')}
+                              {renderTextWorkflow(event, 'time')}
                             </div>
                           )}
                         </div>
@@ -2731,9 +2730,9 @@ export const ChatBody = ({
                     <div className={styles.messageDragAgentItemAlert}>
                       <b>¡Se ha detectado datos ya subidos!</b>
                       <div className={styles.messageDragAgentItemAlertTags}>
-                        {auto.automate[3].data?.repeatData?.contacts.length > 0 && (
+                        {workflow.workflow[3].data?.repeatData?.contacts.length > 0 && (
                           <div className={styles.messageDragAgentItemAlertTag}>
-                            {auto.automate[3].data?.repeatData?.contacts.map((contact, index) => (
+                            {workflow.workflow[3].data?.repeatData?.contacts.map((contact, index) => (
                               <div
                                 key={index}
                                 onClick={() => {
@@ -2745,9 +2744,9 @@ export const ChatBody = ({
                             ))}
                           </div>
                         )}
-                        {auto.automate[3].data?.repeatData?.actives.length > 0 && (
+                        {workflow.workflow[3].data?.repeatData?.actives.length > 0 && (
                           <div className={styles.messageDragAgentItemAlertTag}>
-                            {auto.automate[3].data?.repeatData?.actives.map((active, index) => (
+                            {workflow.workflow[3].data?.repeatData?.actives.map((active, index) => (
                               <div
                                 key={index}
                                 onClick={() => {
@@ -2759,9 +2758,9 @@ export const ChatBody = ({
                             ))}
                           </div>
                         )}
-                        {auto.automate[3].data?.repeatData?.docs.length > 0 && (
+                        {workflow.workflow[3].data?.repeatData?.docs.length > 0 && (
                           <div className={styles.messageDragAgentItemAlertTag}>
-                            {auto.automate[3].data?.repeatData?.docs.map((doc, index) => (
+                            {workflow.workflow[3].data?.repeatData?.docs.map((doc, index) => (
                               <div
                                 key={index}
                                 onClick={() => {
@@ -3098,9 +3097,9 @@ export const ChatBody = ({
                                     />
 
                                   </>
-                                ) : message.isAutomate ? (
+                                ) : message.isWorkflow ? (
                                   <Meet
-                                    type="automate"
+                                    type="workflow"
                                     message={message}
                                   />
                                 ) : message.isAutomate1 ? (
@@ -3855,7 +3854,6 @@ export const ChatBody = ({
                   <button
                     key={index}
                     onClick={() => {
-                      console.log('action', action)
                       handleChat({
                         text: action.text,
                         agent: selectedAgent?.name,
@@ -4035,7 +4033,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
     isScript,
     isAction,
     isTable,
-    isAutomate,
+    isWorkflow,
     isAsset,
     isImage,
     isAudio,
@@ -4056,7 +4054,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
       let accumulatedText = "";
 
-      if (imageId || scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent || isToken) {
+      if (imageId || scrapId || apiId || appId || docId || isRAG || isAction || isTable || isWorkflow || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript || isHelper || isExitAgent || isToken) {
         accumulatedText = text;
       } else {
         accumulatedText += text;
@@ -4070,7 +4068,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
         try {
           if (timestamp) {
             const index = newMessages.findIndex(message => message.timestamp === timestamp)
-            console.log('!!!!index', index)
             if (index !== -1) {
               newMessages[index].text += accumulatedText
               return newMessages
@@ -4088,7 +4085,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
             ...(isApi && { isApi: isApi }),
             ...(isAction && { isAction: isAction }),
             ...(isTable && { isTable: isTable }),
-            ...(isAutomate && { isAutomate: isAutomate }),
+            ...(isWorkflow && { isWorkflow: isWorkflow }),
             ...(isAsset && { isAsset: isAsset }),
             ...(isImage && { isImage: isImage }),
             ...(isAudio && { isAudio: isAudio }),
@@ -4122,7 +4119,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
           ...(isApi && { isApi: isApi }),
           ...(isAction && { isAction: isAction }),
           ...(isTable && { isTable: isTable }),
-          ...(isAutomate && { isAutomate: isAutomate }),
+          ...(isWorkflow && { isWorkflow: isWorkflow }),
           ...(isAsset && { isAsset: isAsset }),
           ...(isImage && { isImage: isImage }),
           ...(isAudio && { isAudio: isAudio }),
@@ -4228,7 +4225,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
       let automate = {};
       if (typeChat == 'automate' && configurationData) {
         automate = { ...configurationData };
-        console.log('automate', automate)
         if (!automate._id) {
           const params = new URLSearchParams(window.location.search);
           const automationId = params.get('automation');
@@ -4305,8 +4301,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
       const startTime = Date.now();
 
 
-
-      console.log('tye type', typeChat, automate)
       await fetch(`${apiUrl}/api/chat/${selectedAgent?._id || 'undefined'}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
@@ -4382,8 +4376,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
                       insertMessage({ text, isGraph: true, timestamp });
                     } else if (type == "table") {
                       insertMessage({ text, isTable: true, threadId, timestamp });
-                    } else if (type === "automate") {
-                      insertMessage({ text, isAutomate: true, threadId, timestamp });
+                    } else if (type === "workflow") {
+                      insertMessage({ text, isWorkflow: true, threadId, timestamp });
                     } else if (type === "connect-api") {
                       insertMessage({ text, isConnectApi: true, threadId, timestamp, url: text.url });
                     } else if (type === "api") {
@@ -4420,7 +4414,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
                       let html = ''
                       if (text.status == 200) {
                         html = text.html
-                        text.isAutomate = false
+                        text.isWorkflow = false
 
                       } else if (text.status == 201) {
                         const updateMessages = messages.map(message => {
@@ -4772,10 +4766,8 @@ const ChatView = ({ typeChat = 'chat' }) => {
       setWsError(null);
       console.log('🔴 WebSocket connection opened');
       try {
-        console.log('user', user, chatId);
         if (chatId) {
           currentRoomIdRef.current = chatId;
-          console.log('2edeikmi')
           socket.send(JSON.stringify({
             type: 'join',
             roomId: chatId,
@@ -4933,7 +4925,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
   useEffect(() => {
     if (currentChat?.messages && !isUpdatingMessagesRef.current &&
       (messages.length === 0 || JSON.stringify(messages) !== JSON.stringify(currentChat.messages))) {
-      console.log('currentChat.messages', currentChat.messages)
       setMessages(currentChat.messages);
     }
   }, [currentChat, chatId]);
@@ -4947,12 +4938,10 @@ const ChatView = ({ typeChat = 'chat' }) => {
     } else if (configurationData) {
 
       if (configurationData._id) {
-        console.log('selectedAutomate este funciona', configurationData)
         dispatch(fetchByChat({ chatId: configurationData._id }));
       } else {
         const params = new URLSearchParams(window.location.search);
         const automationId = params.get('automation');
-        console.log('automationId', automationId)
         if (automationId) {
           dispatch(fetchByChat({ chatId: automationId }));
         }
@@ -5010,15 +4999,12 @@ const ChatView = ({ typeChat = 'chat' }) => {
   }, [location?.state?.initialMessage, selectedAgent?._id]);
 
   useEffect(() => {
-    console.log('se hace esto')
     if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
       processedTranscriptRef.current = true;
 
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
-      console.log('location.state', location.state)
       let text = ''
       if (location.state.rowId && !location.state.auther) {
-        console.log('location.state.rowId', location.state)
         // if (!location.state.useDefaultAgent) {
         //   text = location.state.rowId
         // } else {
@@ -5030,7 +5016,6 @@ ${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).joi
   ${defaultAgents?.[location.state.rowId]?.auther.map(auther => `- ${auther}`).join('\n')} \n`
       }
 
-      console.log('text', text)
 
       handleSendMessage({
         text: text,

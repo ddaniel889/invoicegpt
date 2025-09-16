@@ -75,7 +75,6 @@ const FiltersLabelOptionsTemplate = ({
   }, [dispatch, searchTerm]);
 
   const variables = useSelector((state) => state.variables.variables);
-console.log('configuration',configuration)
   const typeVariable = {
     textBox: <TextBoxIcon />,
     number: <NumberIcon />,
@@ -391,7 +390,7 @@ console.log('configuration',configuration)
         else {
           handleConfigurationChange(changeData.name, changeData.newValue, index, filterIndex)
         }
-      }} maxLevels={99} labels={labels}/>
+      }} maxLevels={99} labels={labels} type="automate"/>
 
 
     </div>

@@ -130,10 +130,12 @@ import { ReactComponent as IconVerificarExistencia } from '../../../../screens/C
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Button from "../../../Button/Button";
 import OptionContent from "./OptionContent";
+import SortableRelationship from "./SortableRelationship";
+import Relationship from "./Relationship";
 
 const OptionsContext = createContext();
 
-const useOptionsContext = () => {
+export const useOptionsContext = () => {
   const context = useContext(OptionsContext);
   if (!context) {
     throw new Error("useOptionsContext debe usarse dentro de OptionsProvider");
@@ -141,7 +143,7 @@ const useOptionsContext = () => {
   return context;
 };
 
-const useButtonOptions = (relationshipId, hasRightOperator = false) => {
+export const useButtonOptions = (relationshipId, hasRightOperator = false, type = "default") => {
   const { t } = useTranslation();
   const {
     openButtonOptionsId,
@@ -179,12 +181,13 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
       icon: <IconConstants />,
       description: t("Add a value to the formula"),
     },
-    {
+    // Solo incluir rules si el tipo es "automate"
+    ...(type === "automate" ? [{
       key: "rules",
       label: t("rules"),
       icon: <IconConstants />,
       description: t("Add a rules to the formula"),
-    },
+    }] : []),
   ];
 
   const buttonOptions = hasRightOperator
@@ -231,7 +234,7 @@ const useButtonOptions = (relationshipId, hasRightOperator = false) => {
   };
 };
 
-const OptionsProvider = ({ children }) => {
+export const OptionsProvider = ({ children }) => {
   const [openButtonOptionsId, setOpenButtonOptionsId] = useState(null);
   const [openOptionContentId, setOpenOptionContentId] = useState(null);
 
@@ -289,7 +292,7 @@ const OptionsProvider = ({ children }) => {
   );
 };
 
-const ButtonOptions = React.memo(
+export const ButtonOptions = React.memo(
   ({ showButtonsOptions, buttonOptions, onButtonClick, onClose }) => {
     if (!showButtonsOptions) return null;
 
@@ -388,8 +391,6 @@ const SortableRelationship = React.memo(
       (optionType, selectedValue) => {
         const isUpdatingOperator = window.isUpdatingOperator || false;
         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-        console.log("isUpdatingOperator", isUpdatingOperator);
-        console.log("isUpdatingRightOperator", isUpdatingRightOperator);
 
         if (
           (optionType === "operator" ||
@@ -623,43 +624,43 @@ const SortableRelationship = React.memo(
     };
 
     const typeVariable = {
-      textBox: <TextBoxIcon style={{ fill: '#656b74' }}/>,
-      number: <NumberIcon style={{ fill: '#656b74' }}/>,
-      unitOfMeasurement: <UnitOfMeasurementIcon style={{ fill: '#656b74' }}/>,
-      amount: <AmountIcon style={{ fill: '#656b74' }}/>,
-      percentage: <PercentageIcon style={{ fill: '#656b74' }}/>,
-      email: <EmailIcon style={{ fill: '#656b74' }}/>,
-      url: <UrlIcon style={{ fill: '#656b74' }}/>,
-      phone: <PhoneIcon style={{ fill: '#656b74' }}/>,
-      date: <DateIcon style={{ fill: '#656b74' }}/>,
-      hour: <DateIcon style={{ fill: '#656b74' }}/>,
-      dateAndHour: <DateIcon style={{ fill: '#656b74' }}/>,
-      chronometer: <ChronometerIcon style={{ fill: '#656b74' }}/>,
-      richTextEditor: <ChronometerIcon style={{ fill: '#656b74' }}/>,
-      tag: <TagIcon style={{ fill: '#656b74' }}/>,
-      html: <TagIcon style={{ fill: '#656b74' }}/>,
-      array: <TagIcon style={{ fill: '#656b74' }}/>,
-      object: <TagIcon style={{ fill: '#656b74' }}/>,
-      filesMedia: <FilesMediaIcon style={{ fill: '#656b74' }}/>,
-      voiceRecorder: <VoiceRecorderIcon style={{ fill: '#656b74' }}/>,
-      checklist: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      json: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      xml: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      currency: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      uuid: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      qr: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      barCode: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      digitalSignature: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      coordinates: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      location: <LocationIcon style={{ fill: '#656b74' }}/>,
-      colorList: <ContactIdentification style={{ fill: '#656b74' }}/>,
-      status: <StatusIcon style={{ fill: '#656b74' }}/>,
-      contact: <ContactIcon style={{ fill: '#656b74' }}/>,
-      asset: <AssetIcon style={{ fill: '#656b74' }}/>,
-      language: <LanguageIcon style={{ fill: '#656b74' }}/>,
-      audio: <LanguageIcon style={{ fill: '#656b74' }}/>,
-      formula: <FormulaIcon style={{ fill: '#656b74' }}/>,
-      assessment: <AssessmentIcon style={{ fill: '#656b74' }}/>,
+      textBox: <TextBoxIcon />,
+      number: <NumberIcon />,
+      unitOfMeasurement: <UnitOfMeasurementIcon />,
+      amount: <AmountIcon />,
+      percentage: <PercentageIcon />,
+      email: <EmailIcon />,
+      url: <UrlIcon />,
+      phone: <PhoneIcon />,
+      date: <DateIcon />,
+      hour: <DateIcon />,
+      dateAndHour: <DateIcon />,
+      chronometer: <ChronometerIcon />,
+      richTextEditor: <ChronometerIcon />,
+      tag: <TagIcon />,
+      html: <TagIcon />,
+      array: <TagIcon />,
+      object: <TagIcon />,
+      filesMedia: <FilesMediaIcon />,
+      voiceRecorder: <VoiceRecorderIcon />,
+      checklist: <ChecklistIcon />,
+      json: <ChecklistIcon />,
+      xml: <ChecklistIcon />,
+      currency: <ChecklistIcon />,
+      uuid: <ChecklistIcon />,
+      qr: <ChecklistIcon />,
+      barCode: <ChecklistIcon />,
+      digitalSignature: <ChecklistIcon />,
+      coordinates: <ChecklistIcon />,
+      location: <LocationIcon />,
+      colorList: <ContactIdentification />,
+      status: <StatusIcon />,
+      contact: <ContactIcon />,
+      asset: <AssetIcon />,
+      language: <LanguageIcon />,
+      audio: <LanguageIcon />,
+      formula: <FormulaIcon />,
+      assessment: <AssessmentIcon />,
     };
 
     const operatorsIcons = {
@@ -713,7 +714,6 @@ const SortableRelationship = React.memo(
     };
 
 
-    console.log('localData',localData)
     return (
       <div
         ref={setNodeRef}
@@ -760,15 +760,12 @@ const SortableRelationship = React.memo(
                     <div
                       className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
                       style={{
-                        color: localData?.operatorData?.variableName 
-                          ? ('#656b74')
-                          : (localData?.operatorData?.tableColor || localData?.operatorData?.color),
-                          fill: localData?.operatorData?.variableName 
-                          ? ('#656b74')
-                          : (localData?.operatorData?.tableColor || localData?.operatorData?.color)
+                        color:
+                          localData?.operatorData?.tableColor ||
+                          localData?.operatorData?.color,
                       }}
                     >
-                      {typeVariable[localData?.operatorData?.variableType] || typeIcons[localData?.operatorData?.tableType] || (
+                      {typeIcons[localData?.operatorData?.tableType] || typeVariable[localData?.operatorData?.variableType] || (
                         <IconClock />
                       )}
                     </div>
@@ -795,18 +792,10 @@ const SortableRelationship = React.memo(
                     {localData?.rightOperatorData?.type !== "constant" &&
                       localData?.rightOperatorData?.type !== "value" && (
                         <div
-                          style={{
-                            color: localData.rightOperatorData.variableName 
-                              ? ('#656b74')
-                              : (localData.rightOperatorData.tableColor || localData.rightOperatorData.color),
-                            fill: localData.rightOperatorData.variableName 
-                              ? ('#656b74')
-                              : (localData.rightOperatorData.tableColor || localData.rightOperatorData.color),
-                              display: 'flex',
-                          }}
+                          style={{ color: localData.rightOperatorData.color }}
                         >
                         {operatorsIcons[localData.rightOperatorData.name]}
-                          {typeVariable[localData.rightOperatorData.variableType] || typeIcons[localData.rightOperatorData.tableType]}
+                          {typeIcons[localData.rightOperatorData.tableType]}
                         </div>
                       )}
                     <span>
@@ -994,8 +983,6 @@ const Relationship = React.memo(
       (optionType, selectedValue) => {
         const isUpdatingOperator = window.isUpdatingOperator || false;
         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-        console.log("isUpdatingOperator", isUpdatingOperator);
-        console.log("isUpdatingRightOperator", isUpdatingRightOperator);
 
         if (
           (optionType === "operator" ||
@@ -1201,47 +1188,6 @@ const Relationship = React.memo(
       assets: <AssetIconColor />,
       blank: <TableIconColor />,
     };
-
-    const typeVariable = {
-      textBox: <TextBoxIcon style={{ fill: '#656b74' }}/>,
-      number: <NumberIcon style={{ fill: '#656b74' }}/>,
-      unitOfMeasurement: <UnitOfMeasurementIcon style={{ fill: '#656b74' }}/>,
-      amount: <AmountIcon style={{ fill: '#656b74' }}/>,
-      percentage: <PercentageIcon style={{ fill: '#656b74' }}/>,
-      email: <EmailIcon style={{ fill: '#656b74' }}/>,
-      url: <UrlIcon style={{ fill: '#656b74' }}/>,
-      phone: <PhoneIcon style={{ fill: '#656b74' }}/>,
-      date: <DateIcon style={{ fill: '#656b74' }}/>,
-      hour: <DateIcon style={{ fill: '#656b74' }}/>,
-      dateAndHour: <DateIcon style={{ fill: '#656b74' }}/>,
-      chronometer: <ChronometerIcon style={{ fill: '#656b74' }}/>,
-      richTextEditor: <ChronometerIcon style={{ fill: '#656b74' }}/>,
-      tag: <TagIcon style={{ fill: '#656b74' }}/>,
-      html: <TagIcon style={{ fill: '#656b74' }}/>,
-      array: <TagIcon style={{ fill: '#656b74' }}/>,
-      object: <TagIcon style={{ fill: '#656b74' }}/>,
-      filesMedia: <FilesMediaIcon style={{ fill: '#656b74' }}/>,
-      voiceRecorder: <VoiceRecorderIcon style={{ fill: '#656b74' }}/>,
-      checklist: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      json: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      xml: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      currency: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      uuid: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      qr: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      barCode: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      digitalSignature: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      coordinates: <ChecklistIcon style={{ fill: '#656b74' }}/>,
-      location: <LocationIcon style={{ fill: '#656b74' }}/>,
-      colorList: <ContactIdentification style={{ fill: '#656b74' }}/>,
-      status: <StatusIcon style={{ fill: '#656b74' }}/>,
-      contact: <ContactIcon style={{ fill: '#656b74' }}/>,
-      asset: <AssetIcon style={{ fill: '#656b74' }}/>,
-      language: <LanguageIcon style={{ fill: '#656b74' }}/>,
-      audio: <LanguageIcon style={{ fill: '#656b74' }}/>,
-      formula: <FormulaIcon style={{ fill: '#656b74' }}/>,
-      assessment: <AssessmentIcon style={{ fill: '#656b74' }}/>,
-    };
-
     const operatorsIcons = {
       equalTo: <IconIgualA />,
       exactlyEqual: <IconExactamenteIgual />,
@@ -1292,7 +1238,6 @@ const Relationship = React.memo(
       prompt: <IconPrompt />,
     };
 
-    // console.log('localData',localData)
     return (
       <div
         className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}
@@ -1335,16 +1280,9 @@ const Relationship = React.memo(
                   localData?.operatorData?.type !== "value" && (
                     <div
                       className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
-                      style={{
-                          color: localData?.operatorData?.variableName 
-                            ? ('#656b74')
-                            : (localData?.operatorData?.tableColor || localData?.operatorData?.color),
-                            fill: localData?.operatorData?.variableName 
-                            ? ('#656b74')
-                            : (localData?.operatorData?.tableColor || localData?.operatorData?.color)
-                      }}
+                      style={{ color: localData?.operatorData?.color }}
                     >
-                      {typeVariable[localData?.operatorData?.variableType] || typeIcons[localData?.operatorData?.tableType] || (
+                      {typeIcons[localData?.operatorData?.tableType] || (
                         <IconClock />
                       )}
                     </div>
@@ -1372,18 +1310,10 @@ const Relationship = React.memo(
                     {localData?.rightOperatorData?.type !== "constant" &&
                       localData?.rightOperatorData?.type !== "value" && (
                         <div
-                          style={{
-                            color: localData?.rightOperatorData?.variableName 
-                              ? ('#656b74')
-                              : (localData?.rightOperatorData?.tableColor || localData?.rightOperatorData?.color),
-                            fill: localData?.rightOperatorData?.variableName 
-                              ? ('#656b74')
-                              : (localData?.rightOperatorData?.tableColor || localData?.rightOperatorData?.color),
-                              display: 'flex',
-                          }}
+                          style={{ color: localData?.rightOperatorData?.color }}
                         >
                           {operatorsIcons[localData.rightOperatorData.name]}
-                          {typeVariable[localData.rightOperatorData.variableType] || typeIcons[localData.rightOperatorData.tableType]}
+                          {typeIcons[localData.rightOperatorData.tableType]}
                         </div>
                       )}
                     <span>
@@ -1509,12 +1439,25 @@ const RelationshipsFormulas = ({
   handleChange,
   maxLevels = 2,
   customContent = {},
-  labels
+  labels,
+  type = "default"
 }) => {
   const { t } = useTranslation();
   const [relationships, setRelationships] = useState(() => {
-    if (parameterData?.relationships) {
-      return parameterData.relationships;
+    // Determinar el tipo de relación y obtener el relationships correspondiente
+    const relationshipType = parameterData?.databaseRelationship;
+    let relationshipsKey = "relationships"; // Por defecto
+
+    if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+      relationshipsKey = "oneToOneRelationships";
+    } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+      relationshipsKey = "oneToManyRelationships";
+    } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+      relationshipsKey = "manyToManyRelationships";
+    }
+
+    if (parameterData?.[relationshipsKey]) {
+      return parameterData[relationshipsKey];
     }
 
     return {
@@ -1664,6 +1607,23 @@ const RelationshipsFormulas = ({
 
       setRelationships(newData);
 
+      // Determinar el tipo de relación y actualizar el relationships correspondiente
+      const relationshipType = parameterData?.databaseRelationship;
+      let relationshipsKey = "relationships"; // Por defecto
+
+      if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+        relationshipsKey = "oneToOneRelationships";
+      } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+        relationshipsKey = "oneToManyRelationships";
+      } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+        relationshipsKey = "manyToManyRelationships";
+      }
+
+      handleChange({
+        name: relationshipsKey,
+        newValue: newData,
+      });
+
       if (newData.selectedOption !== relationships.selectedOption) {
         handleChange({
           name: "oneToOneSelectedOption",
@@ -1671,12 +1631,24 @@ const RelationshipsFormulas = ({
         });
       }
     },
-    [relationships.selectedOption, handleChange]
+    [relationships.selectedOption, handleChange, parameterData?.databaseRelationship]
   );
 
   useEffect(() => {
-    if (parameterData?.relationships) {
-      setRelationships(parameterData.relationships);
+    // Determinar el tipo de relación y obtener el relationships correspondiente
+    const relationshipType = parameterData?.databaseRelationship;
+    let relationshipsKey = "relationships"; // Por defecto
+
+    if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+      relationshipsKey = "oneToOneRelationships";
+    } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+      relationshipsKey = "oneToManyRelationships";
+    } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+      relationshipsKey = "manyToManyRelationships";
+    }
+
+    if (parameterData?.[relationshipsKey]) {
+      setRelationships(parameterData[relationshipsKey]);
     } else if (
       parameterData?.oneToOneSelectedOption &&
       !relationships.selectedOption
@@ -1687,9 +1659,12 @@ const RelationshipsFormulas = ({
       }));
     }
   }, [
-    parameterData?.relationships,
+    parameterData?.oneToOneRelationships,
+    parameterData?.oneToManyRelationships,
+    parameterData?.manyToManyRelationships,
     parameterData?.oneToOneSelectedOption,
     relationships.selectedOption,
+    parameterData?.databaseRelationship,
   ]);
 
   const generateFormulaString = (data) => {
@@ -1702,7 +1677,7 @@ const RelationshipsFormulas = ({
 
       if (operatorData.type === "variable") {
         if (operatorData.variableName) {
-          return `(${operatorData.tableName}/${operatorData.variableName})`;
+          return `(${operatorData.tableName}:${operatorData.variableName})`;
         } else {
           return `(${operatorData.tableName})`;
         }
@@ -1753,26 +1728,41 @@ const RelationshipsFormulas = ({
   };
 
   useEffect(() => {
-    const currentRelationships = parameterData?.relationships;
+    // Determinar el tipo de relación y obtener las claves correspondientes
+    const relationshipType = parameterData?.databaseRelationship;
+    let relationshipsKey = "relationships"; // Por defecto
+    let formulaStringName = "formulaString"; // Por defecto
+
+    if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+      relationshipsKey = "oneToOneRelationships";
+      formulaStringName = "oneToOneFormulaString";
+    } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+      relationshipsKey = "oneToManyRelationships";
+      formulaStringName = "oneToManyFormulaString";
+    } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+      relationshipsKey = "manyToManyRelationships";
+      formulaStringName = "manyToManyFormulaString";
+    }
+
+    const currentRelationships = parameterData?.[relationshipsKey];
     if (
       currentRelationships &&
       JSON.stringify(currentRelationships) !== JSON.stringify(relationships)
     ) {
       handleChange({
-        name: "relationships",
+        name: relationshipsKey,
         newValue: relationships,
       });
     }
 
     const formulaString = generateFormulaString(relationships);
-    console.log("Fórmula generada:", formulaString);
 
+    console.log("formulaString", formulaString);
     handleChange({
-      name: "formulaString",
+      name: formulaStringName,
       newValue: formulaString,
-      relationships: relationships,
     });
-  }, [relationships]);
+  }, [relationships, parameterData?.databaseRelationship]);
 
   return (
     <DndContext
@@ -1803,6 +1793,7 @@ const RelationshipsFormulas = ({
             lastSiblingHasChildren={
               relationships.children && relationships.children.length > 0
             }
+            type={type}
           />
 
           {mainSelectedOption && (

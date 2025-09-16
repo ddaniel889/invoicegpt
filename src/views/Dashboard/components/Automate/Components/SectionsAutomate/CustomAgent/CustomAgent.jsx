@@ -18,17 +18,18 @@ import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 const CustomAgent = ({
   configuration = {},
   handleConfigurationChange,
-  icon,
-  action,
-  emailConnections = [],
-  selectedEmailConnection,
-  setSelectedEmailConnection,
-  placeholder,
-  headerStyle = {},
-  setShowCategory,
-  setShowGmailModalAddConnection,
+  // icon,
+  // action,
+  // emailConnections = [],
+  // selectedEmailConnection,
+  // setSelectedEmailConnection,
+  // placeholder,
+  // headerStyle = {},
+  // setShowCategory,
+  // setShowGmailModalAddConnection,
 }) => {
   const [t] = useTranslation(["AutomatesComponent", "Preview"]);
+ 
   const dispatch = useDispatch();
   const [searchValue, setSearchValue] = useState("");
   const [filteredAgents, setFilteredAgents] = useState([]);
@@ -38,22 +39,8 @@ const CustomAgent = ({
 
   const [showContent, setShowContent] = useState({
     info1: false,
-    info2: false,
-    info3: false,
-    info4: false,
-    info5: false,
-    info6: false,
-    info7: false,
-    info8: false,
-    info9: false,
   });
 
-  const handleSetShowContent = (content) => {
-    setShowContent({
-      ...showContent,
-      [content]: !showContent[content],
-    });
-  };
 
   const {
     agents,
@@ -62,35 +49,13 @@ const CustomAgent = ({
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
 
+  const handleSetShowContent = (content) => {
+    setShowContent({
+      ...showContent,
+      [content]: !showContent[content],
+    });
+  };
 
-  useEffect(() => {
-    dispatch(getAgents());
-  }, []);
-
-
-  useEffect(() => {
-    if (configuration?._id && configuration?.agents && configuration.agents.length > 0) {
-      dispatch(getAgentsByIds(configuration.agents));
-    }
-  }, [configuration._id])
-  useEffect(() => {
-    if (agents.success) {
-      setFilteredAgents(agents.agents);
-      if (configuration?.agents && Array.isArray(configuration.agents)) {
-        const initialSelectedAgents = agents.agents.filter(agent =>
-          configuration.agents.includes(agent._id)
-        );
-        setSelectedAgents(initialSelectedAgents);
-
-        fetchImages(initialSelectedAgents).then(updatedAgents => {
-          if (updatedAgents) {
-            setSelectedAgents(updatedAgents);
-          }
-        });
-      }
-      setShowSearchResults(true);
-    }
-  }, [agents]);
 
   const fetchImages = async (agentsList) => {
     try {
@@ -115,6 +80,55 @@ const CustomAgent = ({
       return agentsList;
     }
   };
+
+
+
+
+
+  useEffect(() => {
+    dispatch(getAgents());
+  }, []);
+
+
+  // useEffect(() => {
+  //   if (configuration?._id && configuration?.agents && configuration.agents.length > 0) {
+  //     dispatch(getAgentsByIds(configuration.agents));
+
+  //     setShowContent({
+  //       ...showContent,
+  //       info1: true,
+  //     });
+  //   }
+  // }, [configuration._id])
+
+  useEffect(() => {
+    if (agents.success) {
+      setFilteredAgents(agents.agents);
+      if (configuration?.agents && Array.isArray(configuration.agents)) {
+        const initialSelectedAgents = agents.agents.filter(agent =>
+          configuration.agents.includes(agent._id)
+        );
+        setSelectedAgents(initialSelectedAgents);
+
+        fetchImages(initialSelectedAgents).then(updatedAgents => {
+          if (updatedAgents) {
+            setSelectedAgents(updatedAgents);
+          }
+        });
+      }
+      setShowSearchResults(true);
+    }
+
+    if (configuration?._id && configuration?.agents && configuration.agents.length > 0) {
+      dispatch(getAgentsByIds(configuration.agents));
+
+      setShowContent({
+        ...showContent,
+        info1: true,
+      });
+    }
+  }, [agents]);
+
 
   useEffect(() => {
 

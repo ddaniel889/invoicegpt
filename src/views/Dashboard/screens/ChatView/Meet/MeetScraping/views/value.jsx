@@ -49,7 +49,6 @@ const Value1View = ({ onOperatorSelect, onClose }) => {
       const res = await dispatch(
         getVariable({ type: "global", search: searchTerm })
       );
-      //  console.log('variablesssss',res)
     };
     getVariables();
   }, [dispatch, searchTerm]);

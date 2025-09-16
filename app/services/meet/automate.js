@@ -17,13 +17,9 @@ const meetAutomate = async ({
     conf
 }) => {
     try {
-        console.log('🎤 type', type)
         const fn = type.split('-')[1]
 
-
         const agent = defaultAgents[conf?.selectedAutomate?.type || 'workflow'] || []
-
-        // console.log('🎤 agent', agent)
 
         if(fn == 'auth') {
             const subFn = type.split('-')[2]
@@ -59,17 +55,13 @@ const meetAutomate = async ({
                     conf
                 })
 
-                console.log('🎤 response', response)
-        
             }
         } else if(fn == 'connect') {
             const response = await assistantPromptAgent({
                 res,
-                // type: 'automate',
                 prompt: text,
                 conf,
                 data: agent.data,   
-                // action: agent.action
             })
 
         } else if(fn == 'help') {
