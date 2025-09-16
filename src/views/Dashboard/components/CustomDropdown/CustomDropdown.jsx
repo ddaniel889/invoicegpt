@@ -492,9 +492,9 @@ const CustomDropdown = ({
                     </span>
                       :
                       father == "stateNewBill" ? <span style={customSelectedOption} >
-                        <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption ? "#C92D4520" : "#4F566020" }}>
-                          <div className={styles.quadrateState} style={{ backgroundColor: selectedOption ? "#C92D45" : "#4F5660" }}></div> </div>
-                        <span className={styles.quadrateStateText} style={{ color: selectedOption ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
+                        <div className={styles.quadrateStateContainer} style={{ backgroundColor:  selectedOption !== t("empty")  && selectedOption !== undefined ? "#C92D4520" : "#4F566020" }}>
+                          <div className={styles.quadrateState} style={{ backgroundColor:  selectedOption !== t("empty")  && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}></div> </div>
+                        <span className={styles.quadrateStateText} style={{ color:  selectedOption !== t("empty")  && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
                       </span>
                         :
                         father == "phoneCountryCode" ? <span style={customSelectedOption} >

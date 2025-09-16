@@ -142,5 +142,8 @@
   "newTable":"Nueva tabla",
   "onlyState":"Estado",
   "invalid":"Inválido",
-  "today":"Hoy"
+  "today":"Hoy",
+  "expired":"Vencido",
+  "error":"Error",
+  "empty":"Vacío"
 }

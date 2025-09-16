@@ -3349,18 +3349,18 @@ const createTableController = async (req, res) => {
       });
     }
 
-    if (!Array.isArray(headers) || headers.length === 0) {
-      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
-    }
+    // if (!Array.isArray(headers) || headers.length === 0) {
+    //   return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
+    // }
 
-    const isValid = headers.every(item =>
-      typeof item === 'object' &&
-      typeof item.key === 'string'
-    );
+    // const isValid = headers.every(item =>
+    //   typeof item === 'object' &&
+    //   typeof item.key === 'string'
+    // );
 
-    if (!isValid) {
-      return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
-    }
+    // if (!isValid) {
+    //   return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
+    // }
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3370,7 +3370,7 @@ const createTableController = async (req, res) => {
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       name,
-      headers: headers,
+      headers: headers || [],
       type: type || 'contacts',
       color,
       selectedTags,
@@ -5124,8 +5124,60 @@ const createVariableTableDataController = async (req, res) => {
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
 
+    // Verificar si el parámetro es de tipo formula
+    if (parameter.type === 'formula') {
+      // Crear objeto con formulaString e id para guardar en headers
+      const formulaData = {
+        formulaString: parameter.formulaString,
+        id: parameter.id
+      };
 
-    if (parameter.hasOwnProperty("code")) {
+      // Crear campos específicos para formula
+      const formulaFields = {
+        "key": parameter.name,
+        "label": parameter.name, 
+        "selected": false,
+        "title": parameter.name,
+        "type": "formula",
+        "formulaData": formulaData
+      };
+
+      // Inicializar headers si no existen
+      if (!doc.headers) {
+        doc.headers = [];
+      }
+
+      // Agregar el campo formula a los headers en la segunda posición
+      doc.headers.splice(1, 0, formulaFields);
+
+      // Agregar la variable a variables si no existe
+      if (!doc.variables) {
+        doc.variables = [];
+      }
+
+      // Crear variable para formula
+      const formulaVariable = {
+        name: parameter.name,
+        subName: parameter.name,
+        category: doc?.variables[0]?.code || 'default',
+        hidden: false,
+        delete: false,
+        noDelete: false,
+        value: "",
+        title: parameter.name,
+        type: "formula",
+        id: parameter.id,
+        formulaString: parameter.formulaString,
+        relationships: parameter.relationships
+      };
+
+      if (parameter.hasOwnProperty("code")) {
+        doc.variables.unshift(formulaVariable);
+      } else {
+        const newVariables = [doc?.variables[0], formulaVariable, ...doc?.variables.slice(1)];
+        doc.variables = newVariables;
+      }
+    } else if (parameter.hasOwnProperty("code")) {
       doc.variables.unshift(parameter);
     } else if (doc?.variables?.length > 0) {
       const newParameter = {

@@ -544,6 +544,58 @@ const NewContact = ({
   };
 
   const handleCreateContact = (e) => {
+    const fnSaveContact = async () => {
+      let filteredTable
+      const res = await dispatch(getTables())
+      let tables = res?.payload?.tables
+
+      let oldestContactTable = null;
+
+      if (tables.length === 0) {
+        await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
+        const res = await dispatch(getTables())
+        tables = res?.payload?.tables
+      }
+
+      for (let table of tables) {
+        if (table.type === "contacts") {
+          if (
+            !oldestContactTable ||
+            new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+          ) {
+            oldestContactTable = table;
+            filteredTable = table
+          }
+        }
+      }
+
+
+      if (!filteredTable) {
+        await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
+        const res = await dispatch(getTables())
+        tables = res?.payload?.tables
+
+        for (let table of tables) {
+          if (table.type === "contacts") {
+            if (
+              !oldestContactTable ||
+              new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+            ) {
+              oldestContactTable = table;
+              filteredTable = table
+            }
+          }
+        }
+      }
+
+
+
+      await dispatch(createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type: 'contacts' }));
+      await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
+      await dispatch(getTableDataFiltered({ tableId: filteredTable._id, }));
+
+
+    }
     e.preventDefault();
     if (isGlobalTables) {
       createData(tableId, headers, contactData, 'contacts');
@@ -551,6 +603,23 @@ const NewContact = ({
     } else {
 
       if (contact || contactId) {
+
+        if(fatherNewContact === 'docs'){
+          fnSaveContact()
+
+          setIsAnimating(true);
+
+          setTimeout(() => {
+          setShowImportContacts(false);
+          setShowNewContact && setShowNewContact(false);
+          setNewContact && setNewContact(false);
+          setShowNewContact && setShowNewContact(false);
+
+          dispatch(setFatherNewContact(""));
+          dispatch(clearContact());
+          setIsAnimating(false);
+        }, 300);
+        }else{
         const id = contact?._id || contactId;
 
              
@@ -577,61 +646,10 @@ const NewContact = ({
               fn()
 
             
-          
-      } else {
-        const fn = async () => {
-          let filteredTable
-          const res = await dispatch(getTables())
-          let tables = res?.payload?.tables
-
-          let oldestContactTable = null;
-
-          if (tables.length === 0) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-          }
-
-          for (let table of tables) {
-            if (table.type === "contacts") {
-              if (
-                !oldestContactTable ||
-                new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-              ) {
-                oldestContactTable = table;
-                filteredTable = table
-              }
-            }
-          }
-
-
-          if (!filteredTable) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-
-            for (let table of tables) {
-              if (table.type === "contacts") {
-                if (
-                  !oldestContactTable ||
-                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-                ) {
-                  oldestContactTable = table;
-                  filteredTable = table
-                }
-              }
-            }
-          }
-
-
-
-          await dispatch(createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type: 'contacts' }));
-          await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
-          await dispatch(getTableDataFiltered({ tableId: filteredTable._id, }));
-
-
         }
-        fn()
+      } else {
+          
+        fnSaveContact()
 
 
         setIsAnimating(true);

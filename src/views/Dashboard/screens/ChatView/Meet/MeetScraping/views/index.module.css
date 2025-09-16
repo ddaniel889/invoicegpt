@@ -354,9 +354,26 @@
         border: 1px solid #E5E7EB;
         border-radius: 10px;
         padding: 10px;
+        .variableIcon{
+            background-color: transparent;
+            padding: 0px;
+            border: none;
+            svg{
+                fill: #656b74;
+                height: 20px;
+                width: 20px;
+            }
+        }
     }
 }
-
+.variableInfo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    p{
+        margin: 0;
+    }
+}
 .inputsContainer {
     display: flex;
     flex-direction: column;

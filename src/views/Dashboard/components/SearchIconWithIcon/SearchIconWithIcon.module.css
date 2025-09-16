@@ -164,12 +164,10 @@
 
   .searchInput{
     font-size: 14px;
-    font-weight: 600;
   
     .searchInput::placeholder{
       color: var(--_71717a-color);
       font-size: 14px;
-    font-weight: 600;
     }
   }
 }

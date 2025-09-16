@@ -144,3 +144,53 @@ label:hover,
     background-color: #FAFAFA;
   }
 }
+.signatureMain {
+  width: 100%;
+}
+
+.signatureContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: space-between;
+
+  .signatureContainerLeft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0; /* permite que los hijos se encojan y elipsis funcione */
+    max-width: 90%; /* ocupa hasta el 80% del contenedor para el texto */
+  }
+
+
+  img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .delete {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 20px;
+    height: 20px;
+    background-color: #C5221F;
+    border-radius: 50%;
+    -webkit-border-radius: 50%;
+    font-size: 20px;
+    color: #fff;
+    cursor: pointer;
+  }
+}
+
+.signatureContainer span {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100% !important; /* asegura que use todo el ancho disponible del contenedor izquierdo */
+}
