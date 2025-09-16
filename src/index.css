@@ -3,6 +3,10 @@
   height: 8px;
 }
 
+*{
+  box-sizing: border-box;
+}
+
 *::-webkit-scrollbar-thumb {
   background-color: var(--f5-background);
   border-radius: 12px;
@@ -11,6 +15,8 @@
 *::-webkit-scrollbar-track {
   background: var(--white-color);
 }
+
+
 
 :root {
   --gray-50: #f9fafb;

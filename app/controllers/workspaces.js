@@ -887,10 +887,7 @@ const getUserInfoInWorkspaceController = async (req, res) => {
     }
 
     const members = Array.isArray(workspace.members) ? workspace.members : [];
-    console.log('members',members)
-    console.log('userId',userId)
     const userInfo = members.find(member => member._id === userId);
-console.log('userInfo',userInfo)
     if (!userInfo) {
       return res.status(404).json({ 
         message: "Usuario no encontrado en este workspace." 

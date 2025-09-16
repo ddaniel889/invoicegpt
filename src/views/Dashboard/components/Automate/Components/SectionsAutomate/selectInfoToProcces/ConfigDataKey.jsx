@@ -1,48 +1,45 @@
 import { useDispatch, useSelector } from "react-redux";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./ConfigDataKey.module.css";
-import { ReactComponent as AdvertencyIcon } from "../../../../../assets/AdvertencyIcon.svg";
+
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as ConectarTablas } from "../../../../../assets/ConectarTablas.svg";
 import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
-import { ReactComponent as SearchGray } from "../../../../../assets/searchGray.svg";
 import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
 import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite.svg";
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
-import { ReactComponent as WindMagic } from "../../../../../assets/StarMagic.svg";
 import lIcon from "../../../../../assets/lIcon.svg";
+
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
-import InputComponent from "../../../../InputComponent/InputComponent";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
-import SearchSVG from "../../../svgs/SearchSVG";
 import SelectCurrencyPopup from "../../../../SelectCurrencyPopup/SelectCurrencyPopup";
-import { AutomateDataComponent } from "../../../utils/automatesJson";
 
+import WrongAlert from "../../WrongAlert/WrongAlert";
+import EditableInput from "../../FileInput/Input";
+import SearchIconWithIcon from "../../../../SearchIconWithIcon/SearchIconWithIcon";
+import Button from "../../../../Button/Button";
+import Alert from "../../Alert/Alert";
+import SimpleAutomateCard from "../../SimpleAutomateCard/SimpleAutomateCard";
+import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+
+
+import { AutomateDataComponent } from "../../../utils/automatesJson";
+import useFocusShortcut from "../../../../../../../utils/useFocusShortcut";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 import {
   setFilteredAutomateSelected,
   setVariables,
   setVariablesSelectedToRenameFiles,
 } from "../../../../../../../slices/automateSlices";
-import { deleteAutomation, getSelectedAutomationsAction } from "../../../../../../../actions/automate";
-import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
-import { useTranslation } from "react-i18next";
-import WrongAlert from "../../WrongAlert/WrongAlert";
-import SelectCategoryAndConcept from "../../SelectCategoryAndConcept/SelectCategoryAndConcept";
-import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
-import EditableInput from "../../FileInput/Input";
-import SearchIconWithIcon from "../../../../SearchIconWithIcon/SearchIconWithIcon";
-import useFocusShortcut from "../../../../../../../utils/useFocusShortcut";
-import Advertency from "../../Advertency/Advertency";
-import Button from "../../../../Button/Button";
-import Alert from "../../Alert/Alert";
-import SimpleAutomateCard from "../../SimpleAutomateCard/SimpleAutomateCard";
 
-import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+
+import { deleteAutomation, getSelectedAutomationsAction } from "../../../../../../../actions/automate";
 
 const ConfigDataKey = ({
   configuration,

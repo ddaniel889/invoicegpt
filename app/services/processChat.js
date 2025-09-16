@@ -40,11 +40,7 @@ const sendTextData = async ({
 
     const timestamp = new Date().toISOString()
 
-    console.log('1234', selectedWorkspace, chatId)
-    // console.log('333333333', selectedAutomate)
     if ((selectedWorkspace && chatId) || (selectedWorkspace && selectedAutomate._id)) {
-      // console.log('!!selectedWorkspace', selectedWorkspace)
-      console.log('!!chatId', chatId, selectedAutomate?._id)
       const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
       let chat;
 
@@ -128,7 +124,6 @@ const sendTextData = async ({
       
       chat.messages.push(message)
       
-      // console.log("message", chat)
 
       chat.updatedAt = new Date().toISOString()
 
@@ -137,7 +132,6 @@ const sendTextData = async ({
     }
 
 
-    console.log('!!type', type)
     let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
 
@@ -188,12 +182,10 @@ const sendTextData = async ({
         },
       }
 
-      // console.log('sendData', sendData.data)
       for (let i = 0; i < n; i++) {
         res.write(
           JSON.stringify(sendData) + '\n'
         );
-        // console.log('data', data)
       }
     }
 
@@ -276,7 +268,6 @@ const sendRealTime = async ({
                 buffer += content
 
                 if (buffer.length >= MIN_CHUNK_SIZE) {
-                  console.log('buffer', buffer)
                   await sendTextData({
                     res,
                     data: {
@@ -407,6 +398,7 @@ const updateAuth = async ({ data, id }) => {
 module.exports = {
   sendTextData,
   sendRealTime,
+  updateAuth,
   // getTokensById,
   // getUserById,
   updateAccount,

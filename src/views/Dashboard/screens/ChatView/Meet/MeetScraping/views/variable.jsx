@@ -29,7 +29,6 @@ const ValueView = ({
     useEffect(() => {
         return () => {
             if (selectedTable && !hasSelectedVariableRef.current) {
-                console.log('creandola desde el useEffect', selectedTable)
                 const tableData = {
                     type: 'variable',
                     tableName: selectedTable.name || selectedTable.title,
@@ -104,7 +103,6 @@ const ValueView = ({
 
     const handleVariableSelect = (variable, table) => {
         hasSelectedVariableRef.current = true;
-        console.log('creandola desde el handleVariableSelect', table)
         const variableData = {
             type: 'variable',
             name: table.name || table.title,

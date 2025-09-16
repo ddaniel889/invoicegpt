@@ -380,6 +380,7 @@ const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) =>
 
     let contactId = uuidv4();
 
+
     let doc = {
       ...(docId && { _id: docId }),
       ...(dovRev && { _rev: dovRev }),
@@ -799,13 +800,6 @@ entienda un joven de 7 años.
 
 
 
-      // console.log('reeeeeee', prompt)
-      // await sendTextData({
-      //   res,
-      //   type: 'automate',
-      //   prompt: prompt,
-      //   conf
-      // })
       await sendRealTime({
         res,
         token,
@@ -948,11 +942,8 @@ Indicaciones creativas:
     
       // let data = agent.data || {}
 
-      console.log('4444')
       if (!chat.data?.info
         && typeof data === 'object') {
-        // console.log('Create una nueva pregunta', agent.data)
-
 
         let iniData = {}
         Object.keys(data || {}).map((item) => {
@@ -1066,7 +1057,6 @@ Comienza ahora con tu primera pregunta para "${key}".
         // 2) Enviar además un mensaje en tiempo real alineado con el guión
         const firstAssistantLine = scriptValue?.conversation?.[0]?.text || answerPrompt()
 
-        console.log('firstAssistantLine', firstAssistantLine)
         await fnAgent({
           res,
           conf,
@@ -1087,11 +1077,8 @@ Comienza ahora con tu primera pregunta para "${key}".
         resolve({
           success: true,
           data: key
-          // [currentIdInfo.type]: currentIdInfo.id
         })
       } else {
-        console.log('5555')
-        // const currentIdInfo = getCurrentId();
 
         const info = Object.values(chat.data.info || {})
           .map(item => item.timestamp).filter(Boolean)
@@ -1099,7 +1086,6 @@ Comienza ahora con tu primera pregunta para "${key}".
 
         const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
 
-        console.log('666')
         const assistantSystemPrompt = [{
           role: 'user',
           content: `
@@ -1175,7 +1161,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         const value_response = extractCodeBlocks(assistantResponse.data.choices[0].message.content)
 
-        console.log('99999', value_response)
         let json_response
         try {
           if (value_response && value_response.length >= 2) {
@@ -1201,7 +1186,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           return
         }
 
-        console.log('100000', json_response?.type)
         if (json_response?.type === 'exit-automate') {
           try {
             const dbChat = await connectDB(`db_${userId}_chat`)
@@ -1255,11 +1239,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             timestamp: new Date().toISOString()
           }
 
-          console.log('333333333')
-
           await dbChat.insert(chat)
 
-          console.log('555555555555555', currentAttempts < maxAttempts)
           if (currentAttempts < maxAttempts) {
             await generateGuidedQuestion({
               res,
@@ -1279,7 +1260,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               // selectedAutomate,
             })
           } else {
-            console.log('1235')
             await moveToNextQuestion({
               res,
               fnAgent,
@@ -2420,7 +2400,6 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
   try {
     let systemPrompt = []
 
-    console.log('text', text);
     // if (text?.name && text?.description) {
     if (typeof text === 'object') {
 
@@ -2608,7 +2587,6 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
 
     const guidedQuestion = response.data.choices[0].message.content
 
-    console.log('&66666')
     await sendTextData({
       res,
       text: guidedQuestion,
@@ -2669,15 +2647,12 @@ const moveToNextQuestion = async ({
   // };
 
   // const currentIdInfo = getCurrentId();
-  // console.log('currentIdInfo', currentIdInfo)
   try {
     const {
       selectedWorkspace,
       selectedAutomate,
       chatId
     } = conf
-
-    console.log('selectedWorkspace', selectedWorkspace)
 
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
 
@@ -2691,8 +2666,6 @@ const moveToNextQuestion = async ({
 
 
     chat = chat.docs[0]
-
-    // console.log('chat555', chat)
 
     const currentKey = Object.keys(chat.data.info || {}).find(key =>
       chat.data.info[key].timestamp && !chat.data.info[key].verified
@@ -2710,7 +2683,6 @@ const moveToNextQuestion = async ({
 
     await dbChat.insert(chat)
 
-    console.log('eer')
 
     const getAvailableKeysForNext = (info, currentData = {}) => {
       return Object.keys(info || {}).filter((key) => {
@@ -2740,7 +2712,6 @@ const moveToNextQuestion = async ({
 
     const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
 
-    console.log('availableKeys', availableKeys)
     if (availableKeys.length === 0) {
       await sendTextData({
         res,
@@ -2755,7 +2726,6 @@ const moveToNextQuestion = async ({
           action: chat.action.automate || []
         },
         type: 'automate',
-        // conf: buildConf(currentIdInfo)
         conf
       })
       return
@@ -2787,11 +2757,9 @@ const moveToNextQuestion = async ({
 
     const finalKeysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
 
-    console.log('finalKeysToUse', finalKeysToUse)
     if (finalKeysToUse.length > 0) {
       const nextKey = finalKeysToUse[Math.floor(Math.random() * finalKeysToUse.length)]
 
-      console.log('nextKey', nextKey)
       if (!nextKey) {
         await sendTextData({
           res,
@@ -2834,7 +2802,6 @@ const moveToNextQuestion = async ({
         chat
       })
 
-      console.log('44444 nextkey')
       const answerPrompt = () => {
         const fieldInfo = chat?.data?.info[nextKey];
         if (!fieldInfo) {

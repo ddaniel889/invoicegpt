@@ -62,7 +62,6 @@ const useImageChat = (insertMessage, imageId) => {
 
 					try {
 						const chunk = JSON.parse(line);
-						console.log("image-chunk", chunk);
 						if (insertMessage)
 							insertMessage({
 								...chunk.data,

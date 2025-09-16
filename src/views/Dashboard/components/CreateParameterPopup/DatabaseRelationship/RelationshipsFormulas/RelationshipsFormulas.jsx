@@ -388,8 +388,6 @@ const SortableRelationship = React.memo(
       (optionType, selectedValue) => {
         const isUpdatingOperator = window.isUpdatingOperator || false;
         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-        console.log("isUpdatingOperator", isUpdatingOperator);
-        console.log("isUpdatingRightOperator", isUpdatingRightOperator);
 
         if (
           (optionType === "operator" ||
@@ -713,7 +711,6 @@ const SortableRelationship = React.memo(
     };
 
 
-    console.log('localData',localData)
     return (
       <div
         ref={setNodeRef}
@@ -983,8 +980,6 @@ const Relationship = React.memo(
       (optionType, selectedValue) => {
         const isUpdatingOperator = window.isUpdatingOperator || false;
         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-        console.log("isUpdatingOperator", isUpdatingOperator);
-        console.log("isUpdatingRightOperator", isUpdatingRightOperator);
 
         if (
           (optionType === "operator" ||
@@ -1240,7 +1235,6 @@ const Relationship = React.memo(
       prompt: <IconPrompt />,
     };
 
-    // console.log('localData',localData)
     return (
       <div
         className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}
@@ -1698,7 +1692,6 @@ const RelationshipsFormulas = ({
     }
 
     const formulaString = generateFormulaString(relationships);
-    console.log("Fórmula generada:", formulaString);
 
     handleChange({
       name: "formulaString",

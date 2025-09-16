@@ -44,13 +44,10 @@ const updateSlices = createSlice({
         builder
             .addCase(updateNote.fulfilled, (state, action) => {
 
-
-                console.log('action.payload', action.payload)
                 if (action.payload && action.payload.data) {
                     state.note = action.payload.data
                     const index = state.notes.findIndex(note => note._id === action.payload.data._id)
 
-                    console.log('index', index)
                     if (index !== -1) {
                         state.notes[index] = action.payload.data
                     } else {

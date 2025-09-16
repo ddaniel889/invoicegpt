@@ -54,7 +54,6 @@ const FilterInfoDateKeyComponent = ({
 
   // Función para transformar selectedTable al formato esperado por ActionDropdownList
   const transformSelectedTableToItems = (selectedTable) => {
-    // console.log('transformSelectedTableToItems - input:', selectedTable);
     
     if (!Array.isArray(selectedTable) || selectedTable.length === 0) {
       // Si no hay selectedTable o está vacío, crear un item vacío
@@ -64,13 +63,10 @@ const FilterInfoDateKeyComponent = ({
         selectedVariable: null,
         data: null
       }];
-      // console.log('transformSelectedTableToItems - empty item created:', emptyItem);
       return emptyItem;
     }
     
     const transformed = selectedTable.map((item, index) => {
-      // Reconstruir el objeto selectedVariable desde la estructura guardada
-      console.log('item',item)
       const selectedVariable = {
         type: item.type,
         name: item.name,
@@ -89,20 +85,15 @@ const FilterInfoDateKeyComponent = ({
         data: selectedVariable
       };
     });
-    // console.log('transformSelectedTableToItems - transformed:', transformed);
     return transformed;
   };
 
-  // Función para transformar items de ActionDropdownList al formato esperado por selectedTable
   const transformItemsToSelectedTable = (items) => {
-    // console.log('transformItemsToSelectedTable - input:', items);
     
     const filtered = items.filter(item => item.selectedVariable); // Filtrar items que tengan selectedVariable
-    // console.log('transformItemsToSelectedTable - filtered:', filtered);
     
     const transformed = filtered.map(item => {
       const variable = item.selectedVariable;
-      console.log('variablevariablevariablevariable',variable)
       return {
         id: item.id,
         type: variable.type,
@@ -114,11 +105,9 @@ const FilterInfoDateKeyComponent = ({
       
       };
     });
-    console.log('transformItemsToSelectedTable - transformed:', transformed);
     return transformed;
   };
   
-  // console.log('allTables',allTables)
 
   
   const flattenedTables = allTables.flat();
@@ -441,13 +430,10 @@ const FilterInfoDateKeyComponent = ({
 
         {type === "facturagpt" && (
           <>
-            {/* {console.log('Rendering ActionDropdownList - configuration?.selectedTable:', configuration?.selectedTable)} */}
             <ActionDropdownList
               initialItems={transformSelectedTableToItems(configuration?.selectedTable)}
               onItemsChange={(newItems) => {
-                console.log('ActionDropdownList onItemsChange - newItems:', newItems);
                 const transformedItems = transformItemsToSelectedTable(newItems);
-                console.log('ActionDropdownList onItemsChange - transformedItems:', transformedItems);
                 handleConfigurationChange(
                   "selectedTable",
                   transformedItems,
@@ -480,7 +466,6 @@ const FilterInfoDateKeyComponent = ({
                 }}
                 setSelectedOption={(selectedName) => {
                   const selectedTableObj = Object.values(tableDataMap).flat().filter(tab => tab.main == true).find((table) => table?.name === selectedName);
-                  console.log('selectedTableObj',selectedTableObj)
                   let newSelectedTables = [];
                   if (
                     configuration?.selectedTable &&

@@ -364,8 +364,8 @@ export const getAuths = createAsyncThunk(
 );
 
 
-export const getAutomatesByIds = createAsyncThunk(
-  "automate/getAutomatesByIds",
+export const getWorkflowsByIds = createAsyncThunk(
+  "automate/getWorkflowsByIds",
   async ({ ids }) => {
     try {
       const user = localStorage.getItem("user");
@@ -374,7 +374,7 @@ export const getAutomatesByIds = createAsyncThunk(
 
 
       const res = await apiBackend.post(
-        "/automate/getAutomatesByIds",
+        "/automate/getWorkflowsByIds",
         { ids },
         {
           headers: {

@@ -556,7 +556,6 @@ const updateAccountController = async (req, res) => {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
     let updatedDoc;
-    // console.log('actualizando esto:', data)
     if (data?.id) {
       try {
         const existingDoc = await db.get(data.id);
@@ -670,8 +669,8 @@ const getHistorySearchNews = async (req, res) => {
     selector: {},
     limit: 999999,
   });
-      console.log('doc del historial',doc)
- return res.status(200).json({
+
+  return res.status(200).json({
   success: true,
    doc:doc.docs,
 });
@@ -685,7 +684,6 @@ const getHistorySearchNews = async (req, res) => {
       }
     }
   } catch (error) {
-    console.log("Error fetching search history:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to fetch search history",
@@ -2761,14 +2759,10 @@ const createVariable = async (req, res) => {
 };
 
 const getVariablesByType = async (req, res) => {
-  console.log('esto es getVariablesByType')
   try {
     const { type } = req.params;
     const { search = '' } = req.body;
     const user = req.user;
-
-    console.log('type', type)
-    console.log('search', search)
 
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
@@ -2794,12 +2788,11 @@ const getVariablesByType = async (req, res) => {
         { type: { $regex: searchTerm } }
       ];
     }
-    console.log('selector', selector)
+
     const response = await dbVariables.find({
       selector
     });
 
-    console.log('response', response.docs)
 
     return res.status(200).json({
       message: "Variables obtenidas exitosamente",
@@ -3236,7 +3229,7 @@ const getAllInvoicesById = async (req, res) => {
         type: 'json'
       });
     } catch (indexError) {
-      console.log('Índice createdAt ya existe o error al crearlo:', indexError.message);
+      console.error('Índice createdAt ya existe o error al crearlo:', indexError.message);
     }
 
     let response;
@@ -3250,7 +3243,6 @@ const getAllInvoicesById = async (req, res) => {
         use_index: 'createdAt-index'
       });
     } catch (sortError) {
-      console.log('Error con sort, usando método alternativo:', sortError.message);
 
       const allInvoices = await db.find({
         selector: {},
@@ -3401,8 +3393,6 @@ const createTableController = async (req, res) => {
       },
     });
 
-
-    console.log('esto es type', type)
 
     let variablesDefault = [];
     if (type == "assets") {
@@ -4797,8 +4787,6 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-  console.log('esto es updateVariableTableDataController')
-  console.log(req.body)
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
@@ -4943,9 +4931,6 @@ const updateVariableTableDataController = async (req, res) => {
           doc[data.editParameter.parameter.name] = data.editParameter.parameter.infoBill
         }
         else{
-          console.log('data.editParameter.parameter.name', data.editParameter.parameter.name)
-          console.log('data.editParameter.parameter[data.editParameter.parameter.type]', data.editParameter.parameter[data.editParameter.parameter.type])
-
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
         console.log("doc", doc.name)

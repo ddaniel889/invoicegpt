@@ -7,7 +7,6 @@ const Rules = ({ onOperatorSelect, onClose, rules }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredLabels, setFilteredLabels] = useState(rules?.[0].conditions || []);
   const inputRef = useRef(null);
-  console.log("labels", labels);
 
   useEffect(() => {
     if (inputRef.current) {

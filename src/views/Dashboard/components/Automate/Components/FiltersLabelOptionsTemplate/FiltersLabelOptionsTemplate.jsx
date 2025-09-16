@@ -75,7 +75,6 @@ const FiltersLabelOptionsTemplate = ({
   }, [dispatch, searchTerm]);
 
   const variables = useSelector((state) => state.variables.variables);
-console.log('configuration',configuration)
   const typeVariable = {
     textBox: <TextBoxIcon />,
     number: <NumberIcon />,

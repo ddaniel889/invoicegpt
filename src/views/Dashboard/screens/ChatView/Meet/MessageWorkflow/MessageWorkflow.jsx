@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styles from './MessageAutomate.module.css';
+import styles from './MessageWorkflow.module.css';
 import { AutomateDataComponent } from "../../../../components/Automate/utils/automatesJson.js";
 import IconFacturagpt from "../../../../assets/icon/facturagpt.png";
 
-const MessageAutomate = ({ message, messageContainerRef }) => {
+const MessageWorkflow = ({ message, messageContainerRef }) => {
     const automateData = AutomateDataComponent();
     
     const [messages, setMessages] = useState([]);
@@ -270,4 +270,4 @@ const MessageAutomate = ({ message, messageContainerRef }) => {
     );
 };
 
-export default MessageAutomate;
+export default MessageWorkflow;

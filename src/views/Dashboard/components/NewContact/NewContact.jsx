@@ -277,8 +277,6 @@ const NewContact = ({
           }
         }
 
-        console.log('response', response)
-
         setContactData({...response.payload,
           contactName: response?.payload?.contactName,
           companyEmail: response?.payload?.companyEmail,
@@ -920,11 +918,9 @@ const NewContact = ({
   };
 
   const handleDeleteContact = async () => {
-    console.log('entra en el handleDeleteContact')
     setShowDeleteContact(false)
     try {
       await dispatch(deleteRowTable({ tableId: contactData.tableId, rowId: contactData._id }))
-      console.log('entra en el try')
          await dispatch(getTableDataFiltered({
           tableId: contactData.tableId,
         }));
@@ -944,7 +940,6 @@ const NewContact = ({
 
   useEffect(() => {
     if (!inputsEditing.phone && orderPhoneNumbers) {
-      console.log(' entra en el useEffect')
       const orderedPhones = [...contactData.companyPhoneNumber].sort(
         (a, b) => (b.default === true ? 1 : 0) - (a.default === true ? 1 : 0)
       );

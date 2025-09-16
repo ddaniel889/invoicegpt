@@ -60,7 +60,7 @@
         justify-content: center;
         gap: 2px;
         border-bottom: 1px solid var(--db-background);
-        padding: 4px 12px;
+        /* padding: 4px 12px; */
 
         &:last-child {
             border-bottom: none;
@@ -191,10 +191,7 @@
         .menuSections {
             width: 30px;
             max-width: 30px;
-
             .menuItem {
-                padding: 5px 10px;
-
                 span {
                     display: none;
                 }

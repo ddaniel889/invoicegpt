@@ -847,8 +847,6 @@ const CustomDropdown = ({
                                   <span> {t(option.description)}</span>
                                 </div>
                                 <div className={styles.typeIncomeOptionIcon}>
-                                    {console.log('selectedOption',selectedOption)}
-                                    {console.log('option',option)}
                                      {selectedOption.title == option.title ? <CheckCircleBlack /> : null}
                                   </div>
                               </div>

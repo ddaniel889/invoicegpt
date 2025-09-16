@@ -870,7 +870,6 @@ const NewBIll = ({ setShowNewBill,
   };
 
   const handleContactPopupClick = (asset) => {
-    console.log(asset)
     // setInfoBill((prev) => ({
     //   ...prev,
     //   localAssets: prev.localAssets.map((item) =>

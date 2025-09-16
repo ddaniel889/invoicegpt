@@ -823,7 +823,7 @@ const getNewsSet = async () => {
               base64Image = "";
             }
           }
-          console.log(articles, 'articles')
+
           return {
             _id: article.uri,
             title: article.title?.slice(0, 100) || "Sin título",
@@ -840,7 +840,6 @@ const getNewsSet = async () => {
       );
       
       dispatch(syncNews(processedNews));
-      console.log("processedNews",processedNews)
     }
 
     _setCategories(prev =>
@@ -922,7 +921,7 @@ const syncStock = async () =>{
       syncStock()
     }
   }, []);
-  console.log("_categories",_categories)
+
   const [activeCategory, setActiveCategory] = useState('new');
   const initialCategoriesRef = useRef([]);
 

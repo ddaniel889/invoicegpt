@@ -355,7 +355,6 @@ const restartLastMessageController = async (req, res) => {
     const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
-    console.log('chatId', chatId)
     const result = await db.find({
       selector: {
         _id: chatId,
@@ -499,16 +498,15 @@ const sendMessageController = async (req, res) => {
     });
   }
 
-  console.log(req.body)
 
   const {
     type,
     typeChat,
     timestamp,
-    isAutomate,
+    isWorkflow,
     isRAG,
     isHelper,
-    automate,
+    workflow,
     text,
     record,
     file: filed,
@@ -529,7 +527,7 @@ const sendMessageController = async (req, res) => {
   let agent = {}
 
   // if(type !== 'automate'){
-  if(!selectedAutomate){
+  if(!selectedWorkspace){
     const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
   
     agent = await dbAgent.find({
@@ -571,13 +569,13 @@ const sendMessageController = async (req, res) => {
   }
 
 
-  if (isAutomate) {
+  if (isWorkflow) {
     await sendTextData({
       res,
-      text: {
+      data: {
         type: 'loaded',
       },
-      type: 'automate',
+      type: 'workflow',
     })
 
     let time = new Date().getTime();
@@ -604,15 +602,17 @@ const sendMessageController = async (req, res) => {
     }
 
 
+    console.log('🎤 processedData', processedData)
+
 
  
     if (processedData.error) {
       await sendTextData({
         res,
-        text: {
+        data: {
           type: 'data-error',
         },
-        type: 'automate'
+        type: 'workflow'
       })
       return false
     }
@@ -666,41 +666,41 @@ const sendMessageController = async (req, res) => {
       }
     }
 
-    automate[0].data.time = 200 
-    automate[1].data.time = 500 
+    workflow[0].data.time = 200 
+    workflow[1].data.time = 500 
 
-    automate[2].data.parameters = Object.keys(processedData).length
-    automate[2].data.type = 'vars'
-    automate[2].data.time = 500 + (new Date().getTime() - time) 
+    workflow[2].data.parameters = Object.keys(processedData).length
+    workflow[2].data.type = 'vars'
+    workflow[2].data.time = 500 + (new Date().getTime() - time) 
     
-    automate[3].data.documents = 1
-    automate[3].data.contacts = 1
-    automate[3].data.actives = processedData?.productList?.length || 0
-    automate[3].data.time = automate[2].data.time + 300
+    workflow[3].data.documents = 1
+    workflow[3].data.contacts = 1
+    workflow[3].data.actives = processedData?.productList?.length || 0
+    workflow[3].data.time = workflow[2].data.time + 300
     
-    automate[3].data.processedData = processedData
-    automate[3].data.repeatData = repeatData
+    workflow[3].data.processedData = processedData
+    workflow[3].data.repeatData = repeatData
     
-    automate[4].data.percent = 100
-    automate[4].data.time = automate[3].data.time + 150
+    workflow[4].data.percent = 100
+    workflow[4].data.time = workflow[3].data.time + 150
 
 
 
     await sendTextData({
       res,
-      text: {
+      data: {
         type: 'data-processed',
-        data: automate
+        data: workflow
       },
-      type: 'automate'
+      type: 'workflow'
     })
 
 
  
     await sendTextData({
       res,
-      text: automate,
-      type: 'automate',
+      data: workflow,
+      type: 'workflow',
       conf: {
         userId: id,
         selectedWorkspace,
@@ -718,10 +718,10 @@ const sendMessageController = async (req, res) => {
 
     await sendTextData({
       res,
-      text: {
+      data: {
         type: 'data-finished',
       },
-      type: 'automate'
+      type: 'workflow'
     })
 
     return false
@@ -836,29 +836,29 @@ const updateChatsAgentsController = async (req, res) => {
 
     const agentsWithAutomation = await dbAgent.find({
       selector: {
-        automations: { $elemMatch: { $eq: automationId } }
+        workflows: { $elemMatch: { $eq: automationId } }
       }
     });
 
     const updatePromises = selectedAgents.docs.map(async (agent) => {
-      const automations = agent.automations || [];
-      if (!automations.includes(automationId)) {
-        automations.push(automationId);
+      const workflows = agent.workflows || [];
+      if (!workflows.includes(automationId)) {
+        workflows.push(automationId);
       }
 
       return dbAgent.insert({
         ...agent,
-        automations
+        workflows
       });
     });
 
     const cleanupPromises = agentsWithAutomation.docs
       .filter(agent => !agents.includes(agent._id))
       .map(async (agent) => {
-        const automations = (agent.automations || []).filter(id => id !== automationId);
+        const workflows = (agent.workflows || []).filter(id => id !== automationId);
         return dbAgent.insert({
           ...agent,
-          automations
+          workflows
         });
       });
 
@@ -1457,7 +1457,6 @@ const updateAgentController = async (req, res) => {
       resultPublic = await dbPlubicAgent.insert(updatedPublicAgent);
     } catch (publicError) {
       // Si no existe en la base pública, no hacer nada
-      console.log('Agente no encontrado en base pública, no se actualizará');
     }
     if (updatedFields.image && updatedFields.image.startsWith("data:image")) {
       const matches = updatedFields.image.match(/^data:(.+);base64,(.+)$/);
