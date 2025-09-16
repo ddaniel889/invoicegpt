@@ -430,6 +430,7 @@ const EmailConfiguration = ({
             handleConfigurationChange={handleConfigurationChange}
             message={forToMessage.message}
             setMessage={setForToMessage}
+            setConfiguration={() => {}}
             whatsappConfiguration={whatsappConfiguration}
             icon={icon}
             autoResize={true}

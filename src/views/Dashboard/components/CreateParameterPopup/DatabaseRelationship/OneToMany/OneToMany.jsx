@@ -8,7 +8,14 @@ const OneToMany = ({parameterData, handleChange}) => {
   return (
     <div>
     <p className={styles.textContent}>{t("oneToMany")}</p>
-    <RelationshipsFormulas parameterData={parameterData} handleChange={handleChange} />
+    <RelationshipsFormulas 
+      parameterData={{
+        ...parameterData, 
+        databaseRelationship: 'One to Many',
+        oneToManyRelationships: parameterData.oneToManyRelationships
+      }} 
+      handleChange={handleChange} 
+    />
 </div>
   )
 }
