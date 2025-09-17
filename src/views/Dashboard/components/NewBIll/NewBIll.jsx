@@ -17,6 +17,11 @@ import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as CheckIconGreen } from "../../assets/checkIconGreen.svg";
 import { ReactComponent as ButtonCircle } from "../../assets/buttonCircle.svg";
+import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
+import { ReactComponent as LittleIconStateStripeDue } from "../../assets/littleIconStateStripeDue.svg";
+import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littleIconStateStripePaid2.svg";
+import { ReactComponent as LittleIconStateStripePending } from "../../assets/littleIconStateStripePending.svg";
+import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
 import KIcon from "../../assets/KIcon.svg";
 import profileImage from "../../assets/profileIcon.svg";
@@ -60,6 +65,10 @@ import emptyImage from "../../assets/ImageEmpty.svg";
 import NewContact from "../NewContact/NewContact";
 import { CalendarContext, CalendarContextProvider } from '../../screens/CalendarView/CalendarContext';
 import { InputCalendar } from '../../screens/CalendarView/Calendar/components/InputCalendar';
+import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.jsx";
+import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
+import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
 
 import {
   DndContext,
@@ -136,6 +145,17 @@ const NewBIll = ({ setShowNewBill,
   const [showClientSelected, setShowClientSelected] = useState(false);
   const [currentClientInfoBill, setCurrentClientInfoBill] = useState(null);
   const [showNewContact, setShowNewContact] = useState(false);
+  const [stateStripe, setStateStripe] = useState(selectedOptionState);
+  const [selectedColor, setSelectedColor] = useState("");
+  const [icon, setIcon] = useState(null);
+  const [showBeforeApproveDocument, setShowBeforeApproveDocument] = useState(false);
+  const [showHistoryStatesNewBill, setShowHistoryStatesNewBill] = useState(false);
+  const dotsButtonRef = useRef(null);
+  const [statesStripe, setStatesStripe] = useState([{
+    logo: 1,
+    state: 1,
+    createdAt: new Date().toISOString(),
+  },]);
 
   const [stateDoc, setStateDoc] = useState(fatherDoc ? { ...fatherDoc } : {
     _id: uuidv4(),
@@ -143,16 +163,116 @@ const NewBIll = ({ setShowNewBill,
     status: 'draft'
   });
 
+  const tableHeaders = [
+    { label: t('state'), key: 'state' },
+    { label: t('date'), key: 'date' },
+  ];
 
-  const stateOptions = [
-    t("invalid"),
-    t("expired"),
-    t("error"),
-    t("empty"),
+  const icons = [
+    <LittleIconStateStripePaid2 />,
+    <LittleIconStateStripePending />,
+    <LittleIconStateStripeDefaulted2 />,
+    <LittleIconStateStripeDue />,
+    <LittleIconStateStripeVoided2 />,
+  ];
+
+  const colorsIndex = ['#009F7A', '#FF9D00', '#FF5500', '#C5221F', '#8A0300'];
+
+  const renderRow = (row, index) => (
+    <tr key={index}>
+      {/* <td>{icons[row.logo]}</td> */}
+      <td > <div className={styles.quadrateStateTextContainer}> 
+                <div ref={dotsButtonRef} className={styles.dotsButtonContainer}  >
+                <HorizontalDots />
+              </div>
+                 <div className={styles.quadrateStateContainer} style={{ backgroundColor:  row?.color ? `${row?.color}20` : "#4F566020" }}>
+      <div className={styles.quadrateState} style={{ backgroundColor:  row?.color ? row?.color : "#4F5660" }}></div> </div>{row.title} </div></td>
+      <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
+      </td>
+    </tr>
+  );
+
+  const optionsName = [
+    t('Paid'),
+    t('pending'),
+    t('defaulted'),
+    t('due'),
+    t('voided'),
   ];
 
 
-  const documentTypeOptions = countryFlags.map((country) => country.country);
+  const stateOptions = [
+    {
+      title: t("invalid"),
+      id: "invalid",
+      color: "#C92D45"
+    },
+    {
+      title: t("error"),
+      id: "error",
+      color: "#F93e3e"
+    },
+    {
+      title: t("empty"),
+      id: "empty",
+      color: "#d1d5db"
+    },
+    {
+      title: t("draft"),
+      id: "draft",
+      color: "#DE6313"
+    },
+    {
+      title: t("processing2"),
+      id: "processing",
+      color: "#F6851B"
+    },
+    {
+      title: t("registered"),
+      id: "registered",
+      color: "#24C9A0"
+    },
+    {
+      title: t("sent"),
+      id: "sent",
+      color: "#0000FF"
+    },
+    {
+      title: t("paid"),
+      id: "paid",
+      color: "#10A37F"
+    },
+  ];
+
+  const documentTypeOptions = [
+    {
+      title: t("invoice"),
+      id: "invoice"
+    },
+    {
+      title: t("proforma"),
+      id: "proforma"
+    },
+    {
+      title: t("budget"),
+      id: "budget"
+    },
+    {
+      title: t("salesOrder"),
+      id: "salesOrder"
+    },
+    {
+      title: t("purchaseOrder2"),
+      id: "purchaseOrder2"
+    },
+    {
+      title: t("deliveryNote"),
+      id: "deliveryNote"
+    },
+  ];
+
+
+  const countryOptions = countryFlags.map((country) => country.country);
   const currencyOptions = currencies.map((currency) => currency.name + " (" + currency.symbol + ") ");
 
   const incomeTypeOptions = [
@@ -929,9 +1049,9 @@ const NewBIll = ({ setShowNewBill,
 
   const handleOpenAsset = (asset) => {
     navigate(`/admin/assets/${asset.id}`)
+    dispatch(setFatherNewAsset("docs"));
+    dispatch(setIdFatherNewAsset({id:infoBill._id, tableId:infoBill.tableId}));
   }
-  dispatch(setFatherNewAsset("docs"));
-  dispatch(setIdFatherNewAsset({id:infoBill._id, tableId:infoBill.tableId}));
 
   useEffect(() => {
     if (!infoBill?.localAssets || infoBill.localAssets.length === 0) return;
@@ -997,21 +1117,21 @@ const NewBIll = ({ setShowNewBill,
     if (!infoBill?.language) {
       setInfoBill((prev) => ({
         ...prev,
-        language:documentTypeOptions[0]
+        language:countryOptions[0]
       }));
     }
   }, [infoBill?.language]);
 
 
   const handleClientPopupClick = (contact) => {
-    const repeatedImage = infoBill.corporativeLogos.find((item) => item.id === contact._id);
-    const repeatedSignatureImage = infoBill.signatureImages.find((item) => item.id === user._id);
+    const repeatedImage = infoBill?.corporativeLogos?.find((item) => item.id === contact._id);
+    const repeatedSignatureImage = infoBill?.signatureImages?.find((item) => item.id === user._id);
 
     setShowContactPopup(true);
     setInputValue("");
     setInfoBill((prev) => ({
       ...prev,
-      clientSelected: contact,
+      contacts: [...(prev.contacts || []), contact],
       corporativeLogos: [
         ...(contact.image && !repeatedImage ? [{ logo: contact.image, id: contact._id }] : []),
         ...(prev.corporativeLogos || []),
@@ -1025,23 +1145,23 @@ const NewBIll = ({ setShowNewBill,
   
   };
 
-  const handleDeleteClient = () => {
+  const handleDeleteClient = (id) => {
     setShowClientSelected(false);
     setInfoBill((prev) => ({
       ...prev,
+      contacts: prev.contacts.filter((item) => item._id !== id),
       clientSelected: null,
     }));
   };
 
-  useEffect(() => {
-    if (infoBill?.clientSelected?.infoBill.length > 0) {
-      setCurrentClientInfoBill(infoBill.clientSelected.infoBill.find((item) => item.default));
-    }
+  // useEffect(() => {
+  //   if (infoBill?.clientSelected?.infoBill.length > 0) {
+  //     setCurrentClientInfoBill(infoBill.clientSelected.infoBill.find((item) => item.default));
+  //   }
 
-  }, [infoBill?.clientSelected]);
+  // }, [infoBill?.clientSelected]);
 
   const handleEmissionDate = (date) => {
-    console.log('date', date)
 
     const dateFormatted = new Date(date);
 const dateString = dateFormatted.toLocaleDateString("es-ES"); 
@@ -1060,6 +1180,96 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
       expirationDate: dateString,
     }));
   }
+
+  const handleEditCutomDropdownOption = (value, index) => {
+    if (infoBill?.documentTypeArray?.length === 0 || !infoBill?.documentTypeArray) {
+      const newDocumentTypeArray = documentTypeOptions.map((item, i) => i === index ? {...item, title: value} : item)
+      setInfoBill((prev) => ({
+        ...prev,
+        documentTypeArray: newDocumentTypeArray,
+      }));
+    } else {
+    setInfoBill((prev) => ({
+      ...prev,
+        documentTypeArray: prev.documentTypeArray.map((item, i) => i === index ? {...item, title: value} : item),
+      }));
+    }
+  }
+
+  const handleEditCutomDropdownOptionState = (value, index) => {
+    if (infoBill?.stateArray?.length === 0 || !infoBill?.stateArray) {
+      const newStateArray = stateOptions.map((item, i) => i === index ? {...item, title: value} : item)
+      setInfoBill((prev) => ({
+        ...prev,
+        stateArray: newStateArray,
+      }));
+    } else {
+    setInfoBill((prev) => ({
+      ...prev,
+        stateArray: prev.stateArray.map((item, i) => i === index ? {...item, title: value} : item),
+      }));
+    }
+  }
+
+  useEffect(() => {
+    console.log('infoBill', infoBill);
+  }, [infoBill]);
+
+  const handleSetDefaultDocumentType = () => {
+    if (!infoBill?.documentTypeArray) {
+    setInfoBill((prev) => ({
+        ...prev,
+        documentTypeArray: documentTypeOptions,
+      }));
+    } 
+  }
+  const handleSetDefaultState = () => {
+    if (!infoBill?.stateArray) {
+    setInfoBill((prev) => ({
+        ...prev,
+        stateArray: stateOptions,
+      }));
+    } 
+  }
+
+  const handleAddDocumentType = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      documentTypeArray: [...(prev.documentTypeArray || []), { title: "", id: Date.now(), canDelete: true }],
+    }));
+  }
+
+  const handleAddState = () => {
+    setInfoBill((prev) => ({
+      ...prev,
+      stateArray: [...(prev.stateArray || []), { title: "", id: Date.now(), canDelete: true, color: "#10A37F" }],
+    }));
+  }
+
+  const handleDeleteDocumentType = (index) => {
+    setInfoBill((prev) => ({
+      ...prev,
+      documentTypeArray: prev.documentTypeArray.filter((_, i) => i !== index),
+    }));
+  }
+  const handleDeleteState = (index) => {
+    setInfoBill((prev) => ({
+      ...prev,
+      stateArray: prev.stateArray.filter((_, i) => i !== index),
+    }));
+  }
+
+  useEffect(() => {
+    setInfoBill((prev) => ({
+      ...prev,
+      historyStateArray: [...(prev.historyStateArray || []), {...selectedOptionState, createdAt: new Date().toISOString()}],
+      state: selectedOptionState,
+    }));
+  }, [selectedOptionState]);
+
+  useEffect(() => {
+    console.log('infoBill', infoBill);
+  }, [infoBill]);
 
   return (
     <div style={customStyleOverlay}>
@@ -1096,6 +1306,13 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
           stateOptions={stateOptions}
           selectedOptionState={selectedOptionState}
           setSelectedOptionState={setSelectedOptionState}
+          setShowBeforeApproveDocument={setShowBeforeApproveDocument}
+          handleSetDefaultState={handleSetDefaultState}
+          handleEditCutomDropdownOptionState={handleEditCutomDropdownOptionState}
+          handleAddState={handleAddState}
+          handleDeleteState={handleDeleteState}
+          stateArrayOptions={infoBill?.stateArray}
+          state={infoBill?.state}
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}
@@ -1173,10 +1390,17 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
                         <div className={styles.dropdownContainer}>
                           <CustomDropdown
                             height="32px"
-                            options={["a", "b"]}
-                            placeholder={t("salesInvoice")}
+                            options={infoBill?.documentTypeArray || documentTypeOptions}
+                            placeholder={t("personalized")}
                             arrowColorCustom={"#757575"}
+                            father={"documentTypeNewBill"}
+                            infoBill={infoBill}
+                            setFeedBackIsOpen={handleSetDefaultDocumentType}
+                            handleEditOption={handleEditCutomDropdownOption}
+                            addOption={handleAddDocumentType}
+                            handleDeleteOption={handleDeleteDocumentType}
                             generalStyleFilterSort={{ color: "#757575", maxWidth: "90%" }}
+                            customStylesOptions={{backgroundColor: "white"}}
                             selectedOption={infoBill?.documentType || []}
                             setSelectedOption={(selected) =>
                               setInfoBill((prev) => ({
@@ -1213,10 +1437,14 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
                         <p>{t("state")}</p>
                         <CustomDropdown
                           height="32px"
-                          options={stateOptions}
+                          options={infoBill?.stateArray || stateOptions}
                           placeholder={'onlyState'}
                           setSelectedOption={setSelectedOptionState}
-                          selectedOption={selectedOptionState}
+                          selectedOption={infoBill?.state || selectedOptionState}
+                          setFeedBackIsOpen={handleSetDefaultState}
+                          handleEditOption={handleEditCutomDropdownOptionState}
+                          addOption={handleAddState}
+                          handleDeleteOption={handleDeleteState}
                           father={"stateNewBill"}
                           customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
                           generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%" }}
@@ -1419,26 +1647,29 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
                     </div>
                     </>
                     )}
- {infoBill?.clientSelected && (
+ {infoBill?.contacts?.length > 0 && infoBill?.contacts?.map((contact) => {
+  const currentClientInfoBill = contact?.infoBill?.find((item) => item.default);
+  return (
                       <div className={styles.clientContent}>
                       <div className={styles.clientContentleftSide}> 
-                        <img src={infoBill?.clientSelected?.image || emptyImage} alt="contact" />
+                        <img src={contact?.image || emptyImage} alt="contact" />
                         <div className={styles.contactInfo}>
-                          <p>{infoBill?.clientSelected?.name || t('name')}</p>
+                          <p>{contact?.name || t('name')}</p>
                           <div className={styles.contactInfoDetails}>
-                          <span>{infoBill?.clientSelected?.companyEmail || t("email") + ", "}{infoBill?.clientSelected?.companyEmail && ", "}</span>
-                          <span>{currentClientInfoBill?.address || t("address") + ", "}{currentClientInfoBill?.address && ", "}</span>
-                          <span>{currentClientInfoBill?.zipCode || t("zipCodeOrPostCode") + ", "}{currentClientInfoBill?.zipCode && ", "}</span>
+                          <span>{contact?.companyEmail  || t("email")}{", "}</span>
+                          <span>{currentClientInfoBill?.address || t("address")}{", "}</span>
+                          <span>{currentClientInfoBill?.zipCode || t("zipCodeOrPostCode")}{", "}</span>
                           <span>{currentClientInfoBill?.country || t("countryOfResidence")}</span>
                           </div>
                         </div>
                       </div>
                       <div className={styles.clientContentrightSide}> 
-                          <ButtonCircle onClick={() => handleDeleteClient()} />
+                          <ButtonCircle onClick={() => handleDeleteClient(contact._id)} />
                       {/* <DeleteButton action={() => handleDeleteClient()} /> */}
                       </div>
                       </div>
-                    )}
+                    )})}
+                    
                     {clientShow === "text" && (
                     <div className={styles.ClientRow4}>
                       <textarea type="text" placeholder={t("billingAddressRecipient")}
@@ -1455,9 +1686,9 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
                       <p>{t("language")} :</p>
                       <div className={styles.dropdownContainer}>
                       <CustomDropdown
-                        options={documentTypeOptions}
+                        options={countryOptions}
                         selectedOption={infoBill?.language === t("España") ?
-                         `${t("default")} (${documentTypeOptions[0]})`    : infoBill?.language ? infoBill?.language : `${t("default")} (${documentTypeOptions[0]})`}
+                         `${t("default")} (${countryOptions[0]})`    : infoBill?.language ? infoBill?.language : `${t("default")} (${countryOptions[0]})`}
                         height="31px"
                         setSelectedOption={(selected) => {
                           setInfoBill((prev) => ({
@@ -2521,9 +2752,47 @@ const dateString = dateFormatted.toLocaleDateString("es-ES");
             }}
             fatherSelectedDiscount={infoBill?.localAssets?.find(asset => asset.id === selectedAssetLine)?.discountQuantity}
           />
-
-
         )}
+
+{showBeforeApproveDocument && (
+              <BeforeApprovingPopup
+                stateOptions={stateOptions}
+                setSelectedOptionState={setSelectedOptionState}
+                selectedOptionState={selectedOptionState}
+                setBeforeApproveDocument={setShowBeforeApproveDocument}
+                setApproveDocument={setApproveDocument}
+                icons={[]}
+                father={'NewBIll'}
+                selectedOption={selectedOptionState}
+                setSelectedOption={(option) => {
+                  setStateStripe(option);
+                }}
+                selectedColor={selectedColor}
+                setSelectedColor={setSelectedColor}
+                setIcon={setIcon}
+                handleSetDefaultState={handleSetDefaultState}
+                handleEditCutomDropdownOptionState={handleEditCutomDropdownOptionState}
+                handleAddState={handleAddState}
+                handleDeleteState={handleDeleteState}
+                stateArrayOptions={infoBill?.stateArray}
+                setShowHistoryStatesNewBill={setShowHistoryStatesNewBill}
+                state={infoBill?.state}
+
+                // fnUpDateDoc={fnUpDateDoc}
+              />
+            )}
+
+{showHistoryStatesNewBill && (
+              <ModalStatesDoc
+                tableHeaders={tableHeaders}
+                statesStripe={infoBill?.historyStateArray || []}
+                renderRow={renderRow}
+                icons={icons}
+                setShowStatesStripes={setShowHistoryStatesNewBill}
+                optionsName={optionsName}
+                father={'NewBIll'}
+              />
+            )}
         {showTaxModal && (
           <AddTax
             setShowTaxModal={setShowTaxModal}

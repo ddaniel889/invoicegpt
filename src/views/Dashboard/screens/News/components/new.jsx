@@ -24,16 +24,6 @@ const New = ({
   formatDate
 }) => {
 
-  if (loading) {
-    return (
-      <div className={styles.newContainer}>
-        <div className={styles.loadingMessage}>
-          Cargando noticias...
-        </div>
-      </div>
-    );
-  }
-
   if (!news || (!news.title && !news._id)) {
     return (
       <div className={styles.newContainer}>

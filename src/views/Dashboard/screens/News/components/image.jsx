@@ -7,7 +7,7 @@ import { ReactComponent as IconMagic } from '../assets/icon-magic.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconYoutube } from '../assets/icon-youtube.svg'
 
-const Image = ({ data, onHide, hiddenNewsIds, formatDate, handleDownloadImage }) => {
+const Image = ({ data, news, onHide, hiddenNewsIds, formatDate, handleDownloadImage, setPopupModalShow, SetShowModalNew, iconModal, handleOpenInChat }) => {
   if (hiddenNewsIds.has(data._id)) {
     return null; 
   }
@@ -15,7 +15,16 @@ const Image = ({ data, onHide, hiddenNewsIds, formatDate, handleDownloadImage })
   const hasImage = data.image && typeof data.image === 'string' && data.image.trim() !== '';
  
   return (
-    <div className={styles.imageContainer}>
+    <div className={styles.imageContainer} style={{cursor:"pointer"}}
+    onClick={() => {
+        setPopupModalShow()
+        SetShowModalNew({
+          category: "Imágenes",
+          icon: iconModal,
+          newsList: news
+        });
+      }}
+    >
       <div className={styles.image}>
         {hasImage ? (
           <img src={data.image} alt="" />
@@ -31,23 +40,33 @@ const Image = ({ data, onHide, hiddenNewsIds, formatDate, handleDownloadImage })
           <IconCog />
         </button>
         <button>
-          <IconMagic />
+          <IconMagic 
+           onClick={(e)=>{
+            e.stopPropagation();
+            handleOpenInChat(news)
+          }}
+          />
         </button>
         <button>
-          <IconDownload onClick={()=>handleDownloadImage(data)}/>
+          <IconDownload onClick={(e)=>{
+            e.stopPropagation()
+            handleDownloadImage(data)}}/>
         </button>
         <button>
           <IconAlert />
         </button>
         <button>
-          <IconView onClick={onHide}/>
+          <IconView onClick={(e)=>{
+            e.stopPropagation()
+            onHide()
+            }}/>
         </button>
       </div>
       <div className={styles.footer}>
         <span>
           {formatDate}
         </span>
-        <div >
+        <div onClick={(e)=>e.stopPropagation}>
           <a target='_blank' className={styles.LinkStyle} href={data.url}>
             <IconYoutube />
             {data.source}

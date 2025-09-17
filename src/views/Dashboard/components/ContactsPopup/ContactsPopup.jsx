@@ -119,7 +119,7 @@ const ContactsPopup = forwardRef(
               onMouseDown={() => handleContactClick(contact)}
             >
               <img
-                src={contactImages[contact._id] || emptyImage}
+                src={contact.image || emptyImage}
                 width={30}
                 height={30}
                 alt=""

@@ -4,6 +4,7 @@ import styles from "./EditableInput.module.css";
 import { ReactComponent as Minus } from "../../../assets/minus.svg";
 import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
 import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
+import { incomeTypeOptions, expenseTypeOptions } from "../../../../../utils/purchaseAndSale";
 
 const PhoneNumberInput = ({ isEditing, onDelete, onChange }) => {
   return (
@@ -81,9 +82,13 @@ const EditableInput = ({
   customSpan2,
   onChange2,
   value2,
+  father,
+  customSelectedOption,
+  typeOfOptions
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
+
 
   const toggleEditing = () => {
     onClick();
@@ -151,6 +156,46 @@ const EditableInput = ({
             />
           </>
         ) : type == "dropdown" ? (
+
+          father === "purchaseAndSale" ? (
+            <div className={styles.spanAndInput}>
+            <div className={styles.spanAndPencil}>
+          <span>{t(value) || placeholderInput}</span>
+          {newFormat && showEditButton && (
+          <div className={styles.buttonEdit} onClick={toggleEditing}>
+            <Pencil />
+          </div>
+        )}
+        </div>
+        {isEditing && (
+            <CustomDropdown
+                        options={typeOfOptions === "income" ? incomeTypeOptions : typeOfOptions === "expense" ? expenseTypeOptions : []}
+                        selectedOption={customSelectedOption}
+            setSelectedOption={(option) =>
+              onChange(option)
+            }
+                        height="31px"
+                        father="typeIncome"
+                        placeholder={typeOfOptions === "" ? t("chooseType") :  t("unclassified") }
+                        customdropdownContainerStyles={{ width: "100%" }}
+                        customStylesOptions={{background: "white", height: "230px",
+                          overflowY: "scroll", scrollbarWidth: "none", // Firefox
+                          msOverflowStyle: "none", // IE and Edge
+                          WebkitScrollbar: "none" // Chrome, Safari, Opera}}
+                        }}
+                        generalStyleFilterSort={{
+                          width: "auto",
+                          color: "#757575",
+                        }}
+                        textStyles={{
+                          color: "#757575",
+                          fontSize: "14px",
+                          userSelect: "none",
+                        }}
+                        arrowColorCustom={"#757575"}
+                      />)}
+                      </div>
+          ) : 
           inputVisible && containerType !== 'popup' ? (
             <div className={styles.spanAndInput}>
               <div className={styles.spanAndPencil}>
@@ -173,6 +218,7 @@ const EditableInput = ({
               colorHeader:"#676767",
             }}
             arrowSizeCustom={12}
+            customdropdownContainerStyles={{width: "90%"}}
               arrowColorCustom={"#676767"}
             options={optionsDropdown}
             customStyles={styles.noPadding}

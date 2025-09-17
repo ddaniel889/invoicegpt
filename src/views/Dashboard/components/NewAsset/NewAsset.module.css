@@ -945,3 +945,7 @@ input{
   width: 100%;
 }
 }
+
+.editableInputDropdownContainer{
+  width: 50%;
+}
