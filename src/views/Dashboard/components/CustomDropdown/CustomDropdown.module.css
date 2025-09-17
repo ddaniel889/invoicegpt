@@ -599,6 +599,19 @@
     gap: 10px;
   }
 
+  .stateNewBillOptionIcon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 4px;
+  }
+  svg{
+    width: 16px;
+    height: 16px;
+  }
+
   input{
     border: none;
     outline: none;

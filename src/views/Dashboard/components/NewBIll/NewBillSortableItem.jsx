@@ -69,7 +69,9 @@ const SortableItem = ({ parameter,
   showTaxModal,
   setSelectedAssetLine,
   handleOpenAsset,
-  handleAddAssetWithTitle
+  handleAddAssetWithTitle,
+  disabled,
+  saveDocumentUnclosed
 }) => {
   const {
     attributes,
@@ -176,6 +178,15 @@ const SortableItem = ({ parameter,
         item.id === parameter.id ? { ...item, asset: "save" } : item
       ),
     });
+
+    const newInfoBill = {
+      ...infoBill,
+      localAssets: infoBill.localAssets.map((item) =>
+        item.id === parameter.id ? { ...item, asset: "save" } : item
+      ),
+    }
+
+    saveDocumentUnclosed( newInfoBill );
   }
 
   const handleDeleteAsset = () => {
@@ -222,13 +233,14 @@ const SortableItem = ({ parameter,
     if (parameter.baseImport ) {
       let discount = 0;
       let tax = 0;
+      let baseImportWithQuantity = (Number(parameter.baseImport) * ((parameter.quantity) || 1))
       if (parameter.discountQuantity) {
-    discount = Number(parameter.baseImport) * Number(parameter.discountQuantity.quantity) /100;
+    discount = baseImportWithQuantity * Number(parameter.discountQuantity.quantity) /100;
     }
     if (parameter.taxQuantity) {
-      tax = Number(parameter.baseImport) * Number(parameter.taxQuantity.quantity) /100;
+      tax =baseImportWithQuantity * Number(parameter.taxQuantity.quantity) /100;
     }
-    const total = Number(parameter.baseImport) - discount + tax;
+    const total = baseImportWithQuantity - discount + tax;
     setInfoBill({
       ...infoBill,
       localAssets: infoBill.localAssets.map((item) =>
@@ -277,6 +289,9 @@ const SortableItem = ({ parameter,
       };
     }
   }, [selectedRowIndex, index, parameter?.id]);
+
+
+
 
     return (
 
@@ -367,12 +382,16 @@ const SortableItem = ({ parameter,
                         <div className={styles.btnsContainer}>
                         <DeleteButton
                         customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F"}}
-                          action={() => {
+                        disabled={disabled}
+                            action={ () => {
+                              if(!disabled) {
                             handleDeleteTitleAndAsset()
+                          }
                           }}
                         />
                         <Button
                         type="white"
+                        disabledOption={disabled}
                         headerStyle={{borderRadius: "999px"}}
                           action={() => {
                             handleAddAssetWithTitle(parameter.id)
@@ -387,6 +406,7 @@ const SortableItem = ({ parameter,
                     <div className={styles.searchAndPopupContainer}>
 
 <SearchIconWithIcon
+  disabled={disabled}
   onFocusP={() => setShowContactPopup(true)}
   onBlurP={() => setShowContactPopup(false)}
   searchTerm={searchTerm}
@@ -419,6 +439,7 @@ const SortableItem = ({ parameter,
 
 <div className={styles.row1}>
 <ProfileModalTemplate
+        disabled={disabled}
         image={parameter?.image}
         handleContactData={handleImageData}
         id={parameter.id}
@@ -433,6 +454,7 @@ const SortableItem = ({ parameter,
 <div className={styles.rightSide}>
   <p className={styles.nameP}>{t("assetName2")}</p>
                         <EditableInput
+                          disabled={disabled}
                           nameInput={"name"}
                           placeholderInput={t(parameter.name)  || t("assetName3")}
                           isEditing={inputsEditing[parameter.id]?.assetName}
@@ -462,6 +484,7 @@ const SortableItem = ({ parameter,
                         
                         <p className={styles.descriptionP}>{t("description")}</p>
                         <EditableInput
+                        disabled={disabled}
                         nameInput={"description"}
                         placeholderInput={t(parameter.title)  || t("description")}
                         isEditing={inputsEditing[parameter.id]?.assetDescription}
@@ -490,6 +513,7 @@ const SortableItem = ({ parameter,
 
                       <p className={styles.referenceCodeP}>{t("assetReferenceCode")}</p>
                       <EditableInput
+                      disabled={disabled}
                       nameInput={"referenceCode"}
                       placeholderInput={t(parameter.referenceCode)  || t("assetReferenceCode2")}
                       isEditing={inputsEditing[parameter.id]?.assetReferenceCode}
@@ -523,6 +547,7 @@ const SortableItem = ({ parameter,
                       <div className={styles.textAndInputContainer}>
                           <p>{t("quantity")}</p>
                         <EditableInput
+                          disabled={disabled}
                           nameInput={"quantity"}
                           placeholderInput={t(parameter.quantity)  || "1"}
                           placeholderSpan={t(parameter.quantity)  || "1"}
@@ -553,6 +578,7 @@ const SortableItem = ({ parameter,
                         <div className={styles.textAndInputContainer}>
                         <p>{t("price")}</p>
                          <EditableInput
+                        disabled={disabled}
                         nameInput={"currency"}
                         placeholderInput={parameter.baseImport  || "0.0 €"}
                         placeholderSpan={parameter.baseImport  || "0.0"}
@@ -567,7 +593,7 @@ const SortableItem = ({ parameter,
                           setInfoBill({
                             ...infoBill,
                             localAssets: infoBill.localAssets.map((item) =>
-                              item.id === parameter.id ? { ...item, baseImport: e.target.value } : item
+                              item.id === parameter.id ? { ...item, baseImport: e.target.value} : item
                             ),
                           });
                         }}
@@ -585,6 +611,7 @@ const SortableItem = ({ parameter,
                           <p>{t("discountPercentage")}</p>
                       <Button
                        type="white" 
+                       disabledOption={disabled}
                         action={() => {
                           setSelectedAssetLine(parameter.id)
                           setShowDiscountModal(true)
@@ -600,6 +627,7 @@ const SortableItem = ({ parameter,
                           <Button
                            type="white"
                            headerStyle={{fontSize: "13px", backgroundColor: "#FAFAFA",padding: "5px 10px" }} 
+                           disabledOption={disabled}
                             action={() => {
                               setSelectedAssetLine(parameter.id)                              
                               setShowTaxModal(true)}}
@@ -615,6 +643,7 @@ const SortableItem = ({ parameter,
                           </div>
                           <Button
                            headerStyle={{}} 
+                           disabledOption={disabled}
                             action={() => {
                               handleSaveAsset()
                             }}
@@ -625,9 +654,12 @@ const SortableItem = ({ parameter,
 
                           <DeleteButton
                           customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F"}}
-                           action={() => {
+                          disabled={disabled}
+                           action={ () =>  {
+                            if(!disabled) {
                             handleDeleteAsset()
-                           }}
+                           }
+                          }}
                           />
                 
                  
@@ -638,10 +670,16 @@ const SortableItem = ({ parameter,
                     )}
 
                     {parameter.asset === "save" && 
-                    <div className={styles.saveAssetContainer} onMouseDown={() => {
-                      // handleSelectItem(parameter)
-                    }
-                    }>
+                    <div className={styles.saveAssetContainer}
+                    onClick={(e) => {
+                      setTimeout(() => {
+                        if (!e.detail || e.detail === 1) {
+                          handleAssetEdit();
+                        }
+                      }, 200);
+                    }}
+                    onDoubleClick={() => handleOpenAsset(parameter)}
+                    >
                       <div
                         key={parameter._id}
                         className={`${styles.asset} ${styles.chatCard} ${styles.transparent}`}
@@ -688,6 +726,7 @@ const SortableItem = ({ parameter,
                       <Button
                         type="white"
                         headerStyle={{padding: "8px", borderRadius: "8px"}} 
+                        disabledOption={disabled}
                         action={() => {
                           handleOpenAsset(parameter)
                         }}
@@ -702,6 +741,7 @@ const SortableItem = ({ parameter,
                       <Button
                         type="white"
                         headerStyle={{padding: "8px", borderRadius: "8px"}} 
+                        // disabledOption={disabled}
                         action={() => {
                           handleAssetEdit()
                         }}
@@ -715,7 +755,7 @@ const SortableItem = ({ parameter,
                 }
                 return (popupButtonRef.current[parameter.id][index] = el);
               }} >
-                      <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={() => handleActions(index)}>
+                      <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={() => handleActions(index)} disabledOption={disabled}  >
                 <div ref={dotsButtonRef}  >
                 <HorizontalDots />
               </div>

@@ -55,7 +55,9 @@ const ModalTemplate = ({
   handleAddState,
   handleDeleteState,
   stateArrayOptions,
-  state
+  state,
+  disabled,
+  saveOrUpdate
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -82,11 +84,9 @@ const ModalTemplate = ({
   }, []);
 
   const handleCloseNewClient = (e) => {
-    onClick()
     e.stopPropagation()
-
-
-  };
+    onClick()
+   };
 
   const handleActionSave = (e) => {
     actionSave(e)
@@ -146,6 +146,7 @@ const ModalTemplate = ({
               <>
                 <div className={styles.customDropdownContainer}>
                 <CustomDropdown
+                  disabled={disabled}
                   options={stateArrayOptions || stateOptions}
                   placeholder={'onlyState'}
                   setSelectedOption={setSelectedOptionState}
@@ -157,7 +158,7 @@ const ModalTemplate = ({
                   handleDeleteOption={handleDeleteState}
                   customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
                   generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
-                    borderRadius:"8px", minWidth:"110px", maxWidth:"110px", width:"fit-content"}}
+                    borderRadius:"8px", minWidth:"110px", maxWidth:"140px", width:"fit-content"}}
                   arrowColorCustom={"#757575"}
                   customStylesOptions={{ background: "white" }}
                 />
@@ -170,9 +171,9 @@ const ModalTemplate = ({
                   <input type="checkbox" />
                   {t('recurrentDocument')}
                 </Button> */}
-                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument('pending')}>
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument()}>
                   <SaveIcon />
-                  {t('save')}
+                  {  saveOrUpdate ? t('update') : t('save')}
                 </Button>
                 <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setShowBeforeApproveDocument(true)}>
                   <div className={styles.approveDocumentIcon}>
@@ -183,7 +184,7 @@ const ModalTemplate = ({
               </>
             ) : (
               type !== "popup" &&
-              <Button action={() => handleCloseNewClient()} type="white">
+              <Button action={(e) => handleCloseNewClient(e)} type="white">
                 {t('cancel')}
               </Button>
             )}
@@ -191,7 +192,7 @@ const ModalTemplate = ({
             {!bill && (
 
               type !== "popup" && <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
-                {newContact ? <div className={styles.saveIconContainer}> <SaveIcon /> {t('save')}</div> : <div className={styles.saveIconContainer}> <SaveIcon /> {t('update')}</div>}
+                { <div className={styles.saveIconContainer}> <SaveIcon /> { contactId || assetId ? t('update') : t('save')}</div>}
               </Button>
             )}
 

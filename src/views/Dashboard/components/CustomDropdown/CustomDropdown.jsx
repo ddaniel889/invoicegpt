@@ -125,7 +125,8 @@ const CustomDropdown = ({
   handleEditOption,
   infoBill,
   addOption,
-  handleDeleteOption
+  handleDeleteOption,
+  disabled
 }) => {
   const [t] = useTranslation(["Preview", "AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -205,8 +206,8 @@ const CustomDropdown = ({
     }
   }
   const { canDeleteWorkflows } = usePermissions();
-  if (father != "tables") {
-    useEffect(() => {
+  useEffect(() => {
+      if (father != "tables") {
       if (location.search) {
         let path = location.search.slice(1,)
         if (path.includes("&")) {
@@ -234,8 +235,8 @@ const CustomDropdown = ({
           }
         }
       }
-    }, [location.search])
-  }
+    }
+    }, [location?.search])
 
   const handleToggle = (e) => {
     if (editable) {
@@ -429,7 +430,7 @@ const CustomDropdown = ({
         onClick={(e) => {
           e.stopPropagation();
           if (options.length === 0) return;
-          handleToggle(e);
+          if (!disabled) handleToggle(e);
         }}
         ref={selectorRef}
         onBlur={() => setIsOpen(false)}
@@ -752,7 +753,9 @@ const CustomDropdown = ({
                         backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" : "",
                         width: pagination && "auto",
                         padding: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : "8px",
-                        paddingLeft: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ? "10px" : "8px"
+                        paddingLeft: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ? "10px" : "8px",
+                        ...CustomDropdownOptionStyles
+
                       }}
                       className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
@@ -867,6 +870,9 @@ const CustomDropdown = ({
                                       }} />
                                     )}
                                     </div>
+                                    <div className={styles.stateNewBillOptionIcon}>
+                                     {selectedOption?.title == option.title ? <CheckCircleBlack /> : null}
+                                  </div>
                                     {option.canDelete && editOption === index && <div className={styles.buttonsContainer}>
                                     
                                 

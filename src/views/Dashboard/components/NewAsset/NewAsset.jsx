@@ -52,7 +52,7 @@ import {
   createTable, createTableData, createVariable,
   getTableDataById, getTableDataFiltered, getTables,
   getVariable, refreshTableInfo, updateTableData,
-  createVariableTableData, deleteRowTable, updateVariableTableData
+  createVariableTableData, deleteRowTable, updateVariableTableData, getTablesWithCounts
 } from "../../../../actions/user";
 import { setContactTableId } from "../../../../slices/contactsSlices";
 import { setShowModal } from "../../../../slices/userSlices";
@@ -542,20 +542,19 @@ const NewProduct = ({
   ];
 
   useEffect(() => {
+
     if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
       const fn = async () => {
         let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
-
         if(response?.payload?.data?.length > 0) {
-         const currentAsset = response.payload.data[0]?.localAssets.find(asset => asset.id === assetId)
+         const currentAsset = response?.payload?.data[0]?.localAssets?.find(asset => asset.id === assetId)
          setDocData(response.payload.data[0])
          setUserData(currentAsset)
         }
 
       }
       fn();
-    }
-    else if (!asset && assetId && father !== "productsOrServicesRelated") {
+    } else if (!asset && assetId && father !== "productsOrServicesRelated") {
 
       const fn = async () => {
         let response
@@ -587,14 +586,14 @@ const NewProduct = ({
           })
         );
 
-        setUserData(response.payload.data);
+        setUserData(response?.payload?.data);
         setUserData((prev) => ({
           ...prev,
           docs: responseDoc?.payload?.docs
         }))
-        response.payload.data &&
-          response.payload.data.selectedTags &&
-          setSelectedTags([...response.payload.data.selectedTags]);
+        response?.payload?.data &&
+          response?.payload?.data?.selectedTags &&
+          setSelectedTags([...response?.payload?.data?.selectedTags]);
       };
       setAssetState(true);
       fn();
@@ -851,7 +850,6 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-
     if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
       let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
       await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
@@ -873,55 +871,13 @@ const NewProduct = ({
 
       } else {
         const fn = async () => {
-          let filteredTable
-          const res = await dispatch(getTables())
-          let tables = res?.payload?.tables
-
-          let oldestContactTable = null;
-
-          if (tables.length === 0) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "assets" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-          }
-
-          for (let table of tables) {
-            if (table.type === "assets") {
-              if (
-                !oldestContactTable ||
-                new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-              ) {
-                oldestContactTable = table;
-                filteredTable = table
-              }
-            }
-          }
-
-
-          if (!filteredTable) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "assets" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-
-            for (let table of tables) {
-              if (table.type === "assets") {
-                if (
-                  !oldestContactTable ||
-                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-                ) {
-                  oldestContactTable = table;
-                  filteredTable = table
-                }
-              }
-            }
-          }
           await dispatch(
-            createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type: 'assets' })
-          ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
-
-          await dispatch(getTableDataFiltered({
-            tableId: filteredTable._id,
-          }));
+            createTableData({ tableId: "", headers: [], data: userData, type: 'assets' })
+          ); 
+          const res = await dispatch(getTables())
+          let assetTable = res?.payload?.tables?.find((table) => table.type === "assets")
+          await dispatch(getTablesWithCounts())
+          await dispatch(getTableDataFiltered({tableId: assetTable._id, }));
         }
         fn()
       }

@@ -377,7 +377,16 @@
  "registered":"Registrado",
  "sent":"Enviado",
  "paid":"Pagado",
- "processing2":"Procesando"
+ "processing2":"Procesando",
+ "deleteCancelDocumentTitle":"Anular Documento",
+ "deleteCancelDocumentDescription":"¿Quieres anular el documento?",
+ "deleteNoApproveDocumentTitle":"No Aprobar Documento",
+ "deleteNoApproveDocumentDescription":"¿Quieres no aprobar el documento?",
+ "deleteApproveDocumentTitle":"Aprobar Documento",
+ "deleteApproveDocumentDescription":"¿Quieres aprobar el documento?",
+ "cancelDocument":"Anulado ",
+ "noApproveDocument":"No aprobado",
+ "approveDocument":"Aprobado"
 
 
 }

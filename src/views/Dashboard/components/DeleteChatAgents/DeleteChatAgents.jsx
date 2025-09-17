@@ -53,7 +53,9 @@ const DeleteChatAgents = ({
   deleteParameterDB,
   showDeleteTableModal,
   action,
-  closeModal
+  closeModal,
+  father,
+  handleFinalState
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -124,6 +126,12 @@ const DeleteChatAgents = ({
         navigate("/login");
       } else if (type == "notifications") {
         await dispatch(deleteNotification({ type: "all" }));
+      } else if (type == "cancelDocument") {
+        await handleFinalState("cancelDocument");
+      } else if (type == "noApproveDocument") {
+        await handleFinalState("noApproveDocument");
+      } else if (type == "approveDocument") {
+        await handleFinalState("approveDocument");
       } else if (type == "allUserInformation") {
         await dispatch(deleteAllChatsAgent({ type: "all" }));
         await dispatch(getAgents({}));
@@ -279,6 +287,18 @@ const DeleteChatAgents = ({
       title: t("deleteAssetTitle"),
       description: t("deleteOneAssetDescription"),
     },
+    cancelDocument: {
+      title: t("deleteCancelDocumentTitle"),
+      description: t("deleteCancelDocumentDescription"),
+    },
+    noApproveDocument: {
+      title: t("deleteNoApproveDocumentTitle"),
+      description: t("deleteNoApproveDocumentDescription"),
+    },
+    approveDocument: {
+      title: t("deleteApproveDocumentTitle"),
+      description: t("deleteApproveDocumentDescription"),
+    },
   };
   const texts = textsByType[type];
 
@@ -310,6 +330,11 @@ const DeleteChatAgents = ({
         width: "50vw",
         maxHeight: "700px",
         maxWidth: "400px",
+        minWidth: father === 'NewBIll' && "400px" ,
+      }}
+      customStyleBg={{
+        top: father === 'NewBIll' && "-50vh" ,
+        left: father === 'NewBIll' && "-50vw"
       }}
       customZIndex={99}
     >
@@ -317,7 +342,7 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal" || type == "asset" || type == "contact") setShowDeleteTableModal(null)
+          if (type == "table" || type == "parameterGlobal" || type == "asset" || type == "contact" || type == "cancelDocument" || type == "noApproveDocument" || type == "approveDocument") setShowDeleteTableModal(null)
 
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
@@ -326,7 +351,7 @@ const DeleteChatAgents = ({
           <Button type="discard" action={verifyPassword}>
             <WhiteLock />
 
-            {type === "accounts" ? t("charge") : t("delete")}
+            {type === "accounts" ? t("charge") : type === "cancelDocument" || type === "noApproveDocument" || type === "approveDocument" ? t("confirm") : t("delete")}
           </Button>
         )}
       </HeaderCard>

@@ -227,5 +227,6 @@
   "chooseType":"Elige un tipo",
   "seeHistory":"Ver Historial",
   "introducePassword":"Introduce la contraseña",
-  "mustIntroducePassword":"Debes introducir la contraseña"
+  "mustIntroducePassword":"Debes introducir la contraseña",
+  "noApprove":"No Aprobar"
 }

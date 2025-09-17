@@ -84,11 +84,11 @@ const EditableInput = ({
   value2,
   father,
   customSelectedOption,
-  typeOfOptions
+  typeOfOptions,
+  disabled
 }) => {
   const [phoneInputs, setPhoneInputs] = useState([]);
   const [t] = useTranslation("InfoContact");
-
 
   const toggleEditing = () => {
     onClick();
@@ -120,7 +120,7 @@ const EditableInput = ({
         </p>
         <div style={{ display: "flex", gap: "10px" }}>
           {options && !newFormat && (
-            <div className={styles.button} onClick={toggleEditing}>
+            <div className={styles.button} onClick={!disabled ? toggleEditing : undefined}>
               {isEditing ? t("save") : t("edit")}
             </div>
           )}
@@ -162,7 +162,7 @@ const EditableInput = ({
             <div className={styles.spanAndPencil}>
           <span>{t(value) || placeholderInput}</span>
           {newFormat && showEditButton && (
-          <div className={styles.buttonEdit} onClick={toggleEditing}>
+          <div className={styles.buttonEdit} onClick={ !disabled ? toggleEditing : undefined}>
             <Pencil />
           </div>
         )}
@@ -201,7 +201,7 @@ const EditableInput = ({
               <div className={styles.spanAndPencil}>
             <span>{value || placeholderInput}</span>
             {newFormat && showEditButton && (
-            <div className={styles.buttonEdit} onClick={toggleEditing}>
+            <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
               <Pencil />
             </div>
           )}
@@ -245,7 +245,7 @@ const EditableInput = ({
           />
           )}
           {newFormat && showEditButton && (
-            <div className={styles.buttonEdit} onClick={toggleEditing}>
+            <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
               <Pencil />
             </div>
           )}
@@ -259,7 +259,7 @@ const EditableInput = ({
            <div className={styles.spanAndPencil}>
   <span>{value || placeholderSpan}</span>
   {showEditButton && (
-  <div className={styles.buttonEdit} onClick={toggleEditing}>
+  <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
                 <Pencil />
               </div>
               )}
@@ -295,7 +295,7 @@ const EditableInput = ({
               ></textarea>
             )}
             {newFormat && showEditButton && (
-              <div className={styles.buttonEdit} onClick={toggleEditing}>
+              <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
                 <Pencil />
               </div>
             )}
@@ -313,7 +313,7 @@ const EditableInput = ({
             <div className={styles.textPopupContainer}>
               <span>{value || placeholderInput}</span>
             {showEditButton && (
-            <div className={styles.buttonEdit} onClick={toggleEditing}>
+            <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
                 <Pencil />
               </div>
             )}
@@ -324,7 +324,7 @@ const EditableInput = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'start' }}>
                <span style={{width:"auto"}}>{value || placeholderInput}</span>
                {showEditButton && (
-               <div className={styles.buttonEdit} onClick={toggleEditing}>
+               <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
                 <Pencil />
               </div>
               )}
@@ -345,7 +345,7 @@ const EditableInput = ({
                <div className={styles.spanAndPencil}>
   <span style={customSpan}>{value || placeholderSpan}{nameInput === "baseImport" && " EUR"} {nameInput === "currency" && " €"} </span>
   {showEditButton && (
-  <div className={styles.buttonEdit} onClick={toggleEditing}>
+  <div className={styles.buttonEdit} onClick={!disabled ? toggleEditing : undefined}>
                 <Pencil />
               </div>
               )}
@@ -415,7 +415,7 @@ const EditableInput = ({
 
             {newFormat && !inputVisible && showEditButton && (
               containerType !== 'popup' &&(
-              <div className={`${styles.buttonEdit} ${pencilPetit && styles.pencilPetit}`} onClick={toggleEditing}>
+              <div className={`${styles.buttonEdit} ${pencilPetit && styles.pencilPetit}`} onClick={!disabled ? toggleEditing : undefined}>
                 <Pencil />
               </div>)
             )}

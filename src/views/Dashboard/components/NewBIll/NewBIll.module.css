@@ -1100,11 +1100,20 @@ gap: 50px;
     .amountAlreadyPaidContainer{
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 2px;
       justify-content: space-between;
       width: 50%;
       background: #f4f4f4;
-      padding: 8px;
+      padding: 8px 8px;
+      border-radius: 8px;
+
+      input{
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #71717A;
+      }
 
       span{
         color: #71717A;
