@@ -66,7 +66,13 @@ import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import { AutomateDataComponent } from "./utils/automatesJson";
 import { setAutomateSelected } from "../../../../slices/automateSlices";
-import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+import { 
+  setRoleAutomateSlice, 
+  setIsEditingAutomation, 
+  setSelectedAutomationDataSlice,
+  setTypeContentAutomateSlice 
+} from "../../../../slices/userSlices";
+
 // import { Background } from "reactflow";
 import { usePermissions } from "../../../../utils/usePermissions";
 
@@ -126,9 +132,9 @@ const Automate = ({
     automationData,
     fromSelectedAutomation
   ) => {
-    console.log('automationData',automationData)
-    console.log('type',type)
-    console.log('fromSelectedAutomation',fromSelectedAutomation)
+    console.log('automationData', automationData)
+    console.log('type', type)
+    console.log('fromSelectedAutomation', fromSelectedAutomation)
     if (fromSelectedAutomation) {
       dispatch(setTypeContentAutomateSlice(""))
       setTimeout(() => {
@@ -165,15 +171,20 @@ const Automate = ({
     setDataFilter(filteredData);
   };
 
-  const userId = useSelector((state) => state?.user?.user?.id);
-  useEffect(() => {
-    dispatch(getAuth("Gmail"));
-    dispatch(getUserDevices(userId));
-    dispatch(outlookIsAuthenticated());
-    dispatch(driveIsAuthenticated());
-    dispatch(oneDriveIsAuthenticated());
-    dispatch(telematelIsAuthenticated());
-  }, []);
+  
+  // const userId = useSelector((state) => state?.user?.user?.id);
+//   useEffect(() => {
+//     console.log('type', typeContent)
+//     dispatch(getAuth(typeContent));
+//     // dispatch(getAuth("Gmail"));
+//     // dispatch(getUserDevices(userId));
+//     dispatch(getUserDevices());
+//     dispatch(outlookIsAuthenticated());
+//     dispatch(driveIsAuthenticated());
+//     dispatch(oneDriveIsAuthenticated());
+//     dispatch(telematelIsAuthenticated());
+//   // }, [type]);
+// }, [typeContent]);
 
   useEffect(() => {
     if (searchTerm === "") {
@@ -262,7 +273,7 @@ const Automate = ({
     setSearchTerm(inputSearchTerm);
     dispatch(
       getUserAutomatiosByInputSearch({
-        userId: user.id,
+        // userId: user.id,
         inputValue: inputSearchTerm,
       })
     );
@@ -310,29 +321,29 @@ const Automate = ({
       'workflowAndApproval': <WorkflowApprovalcategoryIcon />,
       'systemMonitoring': <SystemMonitoringcategoryIcon />
     };
-    
-    return iconMap[category] || <ImportCategoryIcon />; 
+
+    return iconMap[category] || <ImportCategoryIcon />;
   };
 
   const getCategoryCount = (category) => {
     if (!userAutomations || userAutomations.length === 0) return 0;
     return userAutomations.filter(automation => {
       const categoryMap = {
-        'Import':'Import'     ,
-        'AdministrationAndLegal':'AdministrationAndLegal',
-        'NotificationsAndAlerts':'NotificationsAndAlerts',
-        'Fintech':'Fintech',
-        'ERP':'ERP',
-        'CRM':'CRM',
-        'Communications':'Communications',
-        'Ecommerce':'Ecommerce',
-        'HR':'HR',
-        'Events':'Events',
-        'IntegrationsAndSync':  'IntegrationsAndSync',
+        'Import': 'Import',
+        'AdministrationAndLegal': 'AdministrationAndLegal',
+        'NotificationsAndAlerts': 'NotificationsAndAlerts',
+        'Fintech': 'Fintech',
+        'ERP': 'ERP',
+        'CRM': 'CRM',
+        'Communications': 'Communications',
+        'Ecommerce': 'Ecommerce',
+        'HR': 'HR',
+        'Events': 'Events',
+        'IntegrationsAndSync': 'IntegrationsAndSync',
         'Documentation': 'Documentation',
-        'WorkflowAndApproval':'WorkflowAndApproval',
-        'MarketingAndSeo':'MarketingAndSeo',
-        'SocialNetworks':'SocialNetworks',
+        'WorkflowAndApproval': 'WorkflowAndApproval',
+        'MarketingAndSeo': 'MarketingAndSeo',
+        'SocialNetworks': 'SocialNetworks',
         'AnalyticsAndReports': 'AnalyticsAndReports',
         'AIAndMachineLearning': 'AIAndMachineLearning',
         'DataProcessing': 'DataProcessing',
@@ -342,166 +353,166 @@ const Automate = ({
         'DevelopmentAndDevops': 'DevelopmentAndDevops',
         'SystemMonitoring': 'SystemMonitoring'
       };
-      
+
       const mappedCategory = categoryMap[category];
       return automation.category === mappedCategory || automation.type === mappedCategory;
     }).length;
   };
 
   const categoryOptions = [
-    { 
-      label: "Todas las categorías", 
-      value: "all", 
+    {
+      label: "Todas las categorías",
+      value: "all",
       count: userAutomations ? userAutomations.length : 0
     },
-    { 
-      label: "Import", 
-        value: "Import", 
+    {
+      label: "Import",
+      value: "Import",
       icon: <ImportCategoryIcon />,
       count: getCategoryCount("Import")
     },
-    { 
-      label: "ERP", 
-      value: "ERP", 
+    {
+      label: "ERP",
+      value: "ERP",
       icon: <ERPcategoryIcon />,
       count: getCategoryCount("ERP")
     },
-    { 
-      label: "CRM", 
-      value: "CRM", 
+    {
+      label: "CRM",
+      value: "CRM",
       icon: <CRMcategoryIcon />,
       count: getCategoryCount("CRM")
     },
-    { 
-      label: "AdministrationAndLegal", 
-      value: "AdministrationAndLegal", 
+    {
+      label: "AdministrationAndLegal",
+      value: "AdministrationAndLegal",
       icon: <AdministrationAndLegaldcategoryIcon />,
       count: getCategoryCount("AdministrationAndLegal")
     },
-    { 
-      label: "Files", 
-      value: "Files", 
+    {
+      label: "Files",
+      value: "Files",
       icon: <FilescategoryIcon />,
       count: getCategoryCount("Files")
     },
-    { 
-      label: "Communications", 
-      value: "Communications", 
+    {
+      label: "Communications",
+      value: "Communications",
       icon: <CommunicationcategoryIcon />,
       count: getCategoryCount("Communications")
     },
-    { 
-      label: "Meetings", 
-      value: "Meetings", 
+    {
+      label: "Meetings",
+      value: "Meetings",
       icon: <MeetingscategoryIcon />,
       count: getCategoryCount("Meetings")
     },
-    { 
-      label: "AIAndMachineLearning", 
-      value: "AIAndMachineLearning", 
+    {
+      label: "AIAndMachineLearning",
+      value: "AIAndMachineLearning",
       icon: <AIAndMachineLearningcategoryIcon />,
       count: getCategoryCount("AIAndMachineLearning")
     },
-    { 
-      label: "HR", 
-      value: "HR", 
+    {
+      label: "HR",
+      value: "HR",
       icon: <HumanResourcecategoryIcon />,
       count: getCategoryCount("HR")
     },
-    { 
-      label: "Logistics", 
-      value: "Logistics", 
+    {
+      label: "Logistics",
+      value: "Logistics",
       icon: <LogisticscategoryIcon />,
       count: getCategoryCount("Logistics")
     },
-    { 
-      label: "Fintech", 
-      value: "Fintech", 
+    {
+      label: "Fintech",
+      value: "Fintech",
       icon: <FintechcategoryIcon />,
       count: getCategoryCount("Fintech")
     },
-    { 
-      label: "Ecommerce", 
-      value: "Ecommerce", 
+    {
+      label: "Ecommerce",
+      value: "Ecommerce",
       icon: <EcommercecategoryIcon />,
       count: getCategoryCount("Ecommerce")
     },
-    { 
-      label: "MarketingAndSeo", 
-      value: "MarketingAndSeo", 
+    {
+      label: "MarketingAndSeo",
+      value: "MarketingAndSeo",
       icon: <MarketingcategoryIcon />,
       count: getCategoryCount("MarketingAndSeo")
     },
-    { 
-      label: "SecurityMonitoring", 
-      value: "SecurityMonitoring", 
+    {
+      label: "SecurityMonitoring",
+      value: "SecurityMonitoring",
       icon: <SecurityMonitoringcategoryIcon />,
       count: getCategoryCount("SecurityMonitoring")
     },
-    { 
-      label: "AnalyticsAndReports", 
-      value: "AnalyticsAndReports", 
+    {
+      label: "AnalyticsAndReports",
+      value: "AnalyticsAndReports",
       icon: <AnalitycsReportscategoryIcon />,
       count: getCategoryCount("AnalyticsAndReports")
     },
-    { 
-      label: "SocialNetworks", 
-      value: "SocialNetworks", 
+    {
+      label: "SocialNetworks",
+      value: "SocialNetworks",
       icon: <SocialMediacategoryIcon />,
       count: getCategoryCount("SocialNetworks")
     },
-    { 
-      label: "DevelopmentAndDevops", 
-      value: "DevelopmentAndDevops", 
+    {
+      label: "DevelopmentAndDevops",
+      value: "DevelopmentAndDevops",
       icon: <DevelopmentDevopscategoryIcon />,
       count: getCategoryCount("DevelopmentAndDevops")
     },
 
-    { 
-      label: "QualityAssurance", 
-      value: "QualityAssurance", 
+    {
+      label: "QualityAssurance",
+      value: "QualityAssurance",
       icon: <QualityAssurancecategoryIcon />,
       count: getCategoryCount("QualityAssurance")
     },
-    { 
-      label: "DataProcessing", 
-      value: "DataProcessing", 
+    {
+      label: "DataProcessing",
+      value: "DataProcessing",
       icon: <DataProcessingcategoryIcon />,
       count: getCategoryCount("DataProcessing")
     },
-    { 
-      label: "BackupRecovery", 
-      value: "BackupRecovery", 
+    {
+      label: "BackupRecovery",
+      value: "BackupRecovery",
       icon: <BackupRecoverycategoryIcon />,
       count: getCategoryCount("BackupRecovery")
     },
-    { 
-      label: "notificationsAndAlerts", 
-      value: "notificationsAndAlerts", 
+    {
+      label: "notificationsAndAlerts",
+      value: "notificationsAndAlerts",
       icon: <NotificationAlertscategoryIcon />,
       count: getCategoryCount("notificationsAndAlerts")
     },
-    { 
-      label: "integrationAndSync", 
-      value: "integrationAndSync", 
+    {
+      label: "integrationAndSync",
+      value: "integrationAndSync",
       icon: <IntegrationSynccategoryIcon />,
       count: getCategoryCount("integrationAndSync")
     },
-    { 
-      label: "contentManagement", 
-      value: "contentManagement", 
+    {
+      label: "contentManagement",
+      value: "contentManagement",
       icon: <ContentManagementcategoryIcon />,
       count: getCategoryCount("contentManagement")
     },
-    { 
-      label: "workflowAndApproval", 
-      value: "workflowAndApproval", 
+    {
+      label: "workflowAndApproval",
+      value: "workflowAndApproval",
       icon: <WorkflowApprovalcategoryIcon />,
       count: getCategoryCount("workflowAndApproval")
     },
-    { 
-      label: "systemMonitoring", 
-      value: "systemMonitoring", 
+    {
+      label: "systemMonitoring",
+      value: "systemMonitoring",
       icon: <SystemMonitoringcategoryIcon />,
       count: getCategoryCount("systemMonitoring")
     },
@@ -687,11 +698,11 @@ const Automate = ({
               </div>
             </div>
           </>
-         
+
         </div>
         <div className={styles.filterContainer}>
           <div className={styles.containerDropdowm}>
-            <div 
+            <div
               ref={dropdownRef}
               className={styles.customDropdownCategory}
               onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}>
@@ -712,9 +723,9 @@ const Automate = ({
                 })()}
               </span>
               <span style={{ marginLeft: "auto" }}><FaChevronDown /></span>
-              
+
               {isCategoryDropdownOpen && (
-                <div 
+                <div
                   style={{
                     position: "absolute",
                     top: "100%",
@@ -758,87 +769,87 @@ const Automate = ({
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         <span style={{ fontSize: "16px" }}>{option.icon}</span>
-                    <div className={styles.categoryOption}>
-                    <span className={styles.categoryLabel}>{option.label}</span>
-                        <span className={styles.categoryCount}>{option.count} {t('automate')}</span>
-                    </div>
+                        <div className={styles.categoryOption}>
+                          <span className={styles.categoryLabel}>{option.label}</span>
+                          <span className={styles.categoryCount}>{option.count} {t('automate')}</span>
+                        </div>
                       </div>
                       {selectedOption[t('orderByCategory')] === option.value && (
-                          <BlackCheckboxIcon style={{ width: "16px", height: "16px", marginLeft: "4px" }} />
-                        )}
-                   
+                        <BlackCheckboxIcon style={{ width: "16px", height: "16px", marginLeft: "4px" }} />
+                      )}
+
                     </div>
                   ))}
                 </div>
               )}
             </div>
-           </div>
-           <div className={styles.containerDropdowm}>
-             <div 
-               ref={typeDropdownRef}
-               className={styles.customDropdownCategory}
-               onClick={() => setIsTypeDropdownOpen(!isTypeDropdownOpen)}>
-               <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                 <span>{t(selectedType) || t("all")}</span>
-               </span>
-               <span style={{ marginLeft: "auto" }}><FaChevronDown /></span>
-               
-               {isTypeDropdownOpen && (
-                 <div 
-                   style={{
-                     position: "absolute",
-                     top: "100%",
-                     left: 0,
-                     right: 0,
-                     backgroundColor: "white",
-                     border: "1px solid #e0e0e0",
-                     borderRadius: "4px",
-                     boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                     zIndex: 1000,
-                     maxHeight: "200px",
-                     overflowY: "auto"
-                   }}
-                 >
-                   {["all", "input", "output"].map((option, index) => (
-                     <div
-                       key={index}
-                       onClick={(e) => {
-                         e.stopPropagation();
-                         setSelected2(option)
-                         setSelectedType(option)
-                         setSelectedOption((prev) => ({
-                           ...prev,
-                           [t('orderByType')]: option
-                         }));
-                         setIsTypeDropdownOpen(false);
-                       }}
-                       style={{
-                         padding: "10px 12px",
-                         cursor: "pointer",
-                         borderBottom: index < 2 ? "1px solid #f0f0f0" : "none",
-                         display: "flex",
-                         alignItems: "center",
-                         justifyContent: "space-between",
-                         gap: "8px"
-                       }}
-                       onMouseEnter={(e) => {
-                         e.target.style.backgroundColor = "#f5f5f5";
-                       }}
-                       onMouseLeave={(e) => {
-                         e.target.style.backgroundColor = "white";
-                       }}
-                     >
-                       <span style={{ fontWeight: "500" }}>{t(option)}</span>
-                       {selectedType === option && (
-                         <BlackCheckboxIcon style={{ width: "16px", height: "16px" }} />
-                       )}
-                     </div>
-                   ))}
-                 </div>
-               )}
-             </div>
-           </div>
-        
+          </div>
+          <div className={styles.containerDropdowm}>
+            <div
+              ref={typeDropdownRef}
+              className={styles.customDropdownCategory}
+              onClick={() => setIsTypeDropdownOpen(!isTypeDropdownOpen)}>
+              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <span>{t(selectedType) || t("all")}</span>
+              </span>
+              <span style={{ marginLeft: "auto" }}><FaChevronDown /></span>
+
+              {isTypeDropdownOpen && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    backgroundColor: "white",
+                    border: "1px solid #e0e0e0",
+                    borderRadius: "4px",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                    zIndex: 1000,
+                    maxHeight: "200px",
+                    overflowY: "auto"
+                  }}
+                >
+                  {["all", "input", "output"].map((option, index) => (
+                    <div
+                      key={index}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected2(option)
+                        setSelectedType(option)
+                        setSelectedOption((prev) => ({
+                          ...prev,
+                          [t('orderByType')]: option
+                        }));
+                        setIsTypeDropdownOpen(false);
+                      }}
+                      style={{
+                        padding: "10px 12px",
+                        cursor: "pointer",
+                        borderBottom: index < 2 ? "1px solid #f0f0f0" : "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px"
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = "#f5f5f5";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = "white";
+                      }}
+                    >
+                      <span style={{ fontWeight: "500" }}>{t(option)}</span>
+                      {selectedType === option && (
+                        <BlackCheckboxIcon style={{ width: "16px", height: "16px" }} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className={styles.containerDropdowm}>
             <CustomDropdown
               options={["1month", "6month", "9month", "1year"]}
@@ -891,9 +902,9 @@ const Automate = ({
           <div className={styles.rightButtonsContainer} >
             <HelpPopup helpId="2-34">
               <Button
-              headerStyle={{
-                backgroundColor: "var(--ed-background)",
-              }}
+                headerStyle={{
+                  backgroundColor: "var(--ed-background)",
+                }}
                 action={() => {
                   navigate("/admin/workflow/settings/connectedApps")
                 }}
@@ -970,6 +981,7 @@ const Automate = ({
 
                 action={() => {
                   navigate(`/admin/workflow?automation=${uuidv4()}`)
+                  dispatch(setIsEditingAutomation('setting'))
                 }}
               >
                 <div className={styles.automationIconContainer}>
@@ -1042,11 +1054,11 @@ const Automate = ({
         {showIniAutomate ||
           (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
-            <IniAutomate 
-            setShowIniAutomate={setShowIniAutomate} 
-            typeContent={typeContent} 
-            handleShowContentAutomate={handleShowContentAutomate} 
-            type={type} 
+            <IniAutomate
+              setShowIniAutomate={setShowIniAutomate}
+              typeContent={typeContent}
+              handleShowContentAutomate={handleShowContentAutomate}
+              type={type}
             />
           </div>
         ) : (
@@ -1097,10 +1109,10 @@ const Automate = ({
                   const workflowData = filteredData.filter(item => item.role === 'workflow');
                   const inputData = filteredData.filter(item => item.role === 'input');
                   const outputData = filteredData.filter(item => item.role === 'output');
-                  
+
                   const renderDataGroup = (dataGroup, roleTitle) => {
                     if (dataGroup.length === 0) return null;
-                    
+
                     const sortedData = dataGroup.sort((a, b) => {
                       const order = selectedOption[t("alphabeticOrder")];
                       const nameA = (
@@ -1120,9 +1132,9 @@ const Automate = ({
 
                     return (
                       <div key={roleTitle}>
-                        <h3 style={{ 
-                          margin: '20px 0 10px 0', 
-                          fontSize: '18px', 
+                        <h3 style={{
+                          margin: '20px 0 10px 0',
+                          fontSize: '18px',
                           fontWeight: '600',
                           color: '#333'
                         }}>
@@ -1165,7 +1177,7 @@ const Automate = ({
                               categoryIcon={getCategoryIcon(card.category || card.type)}
                               showCategory={true}
                               customStyles={{
-                                border:"none"
+                                border: "none"
                               }}
                             />
                           );
@@ -1184,7 +1196,7 @@ const Automate = ({
                 })()}
               </div>
             </div>
-          
+
           </div>
         )}
 

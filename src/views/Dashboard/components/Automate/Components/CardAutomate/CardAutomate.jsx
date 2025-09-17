@@ -18,7 +18,7 @@ import {
   setRoleAutomateSlice,
   setShowModal,
   setSelectedAutomateToDeleteSlice,
-  setIsEditingAutomation
+  setIsEditingAutomation,
 } from "../../../../../../slices/userSlices";
 
 const CardAutomate = ({
@@ -373,7 +373,6 @@ const CardAutomate = ({
 
         addFilterPath()
         setTimeout(() => {
-
           window.history.pushState(
             {},
             "",
@@ -389,7 +388,6 @@ const CardAutomate = ({
 
       }
     } else {
-
       if (!labelsNames && available) {
         typeContent ? typeContent(type, automationData) :
           handleShowContentAutomate && handleShowContentAutomate(type, automationData)
@@ -399,10 +397,10 @@ const CardAutomate = ({
 
       if (fromWhere === "selectedAutomate") {
         dispatch(setAutomateSelected(automationData));
+        dispatch(setIsEditingAutomation(true))
         addFilterPath()
 
         setTimeout(() => {
-
           window.history.pushState(
             {},
             "",

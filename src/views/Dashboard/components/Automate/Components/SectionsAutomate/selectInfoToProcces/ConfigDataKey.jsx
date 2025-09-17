@@ -84,15 +84,15 @@ const ConfigDataKey = ({
     fourthSelected: "",
   });
   const [showContent, setShowContent] = useState({
-    info1: false,
-    info2: false,
-    info3: false,
-    info4: false,
-    info5: false,
-    info6: false,
-    info7: false,
-    info8: false,
-    info9: false,
+    info1: true,
+    // info2: false,
+    // info3: false,
+    // info4: false,
+    // info5: false,
+    // info6: false,
+    // info7: false,
+    info8: true,
+    // info9: false,
   });
 
 
@@ -261,15 +261,15 @@ const ConfigDataKey = ({
       configuration?.showContentSelectInfoToProcess === undefined
     ) {
       setShowContent({
-        info1: false,
-        info2: false,
-        info3: false,
-        info4: false,
-        info5: false,
-        info6: false,
-        info7: false,
-        info8: false,
-        info9: false,
+        info1: true,
+        // info2: false,
+        // info3: false,
+        // info4: false,
+        // info5: false,
+        // info6: false,
+        // info7: false,
+        // info8: false,
+        // info9: true,
       });
     }
   }, [configuration?.showContentSelectInfoToProcess]);
@@ -331,7 +331,7 @@ const ConfigDataKey = ({
     const handleClickOutside = (event) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
         setIsInputFocused(false);
-         setIsOutputFocused(false);
+        setIsOutputFocused(false);
       }
       if (wrapperRefOutput.current && !wrapperRefOutput.current.contains(event.target)) {
         setIsOutputFocused(false);
@@ -414,51 +414,51 @@ const ConfigDataKey = ({
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
             />
-              <label className={styles.formLabel}>{t("category")}</label>
-              <CustomDropdown
-                  options={[
-                  'Import',
-                  'AdministrationAndLegal',
-                  'NotificationsAndAlerts',
-                  'Fintech',
-                  'ERP',
-                  'CRM',
-                  'Communications',
-                  'Ecommerce',
-                  'HR',
-                  'Events',
-                  'IntegrationsAndSync',
-                  'Documentation',
-                  'WorkflowAndApproval',
-                  'MarketingAndSeo',
-                  'SocialNetworks',
-                  'AnalyticsAndReports',
-                  'AIAndMachineLearning',
-                  'DataProcessing',
-                  'Logistics',
-                  'QualityAssurance',
-                  'BackupRecovery',
-                  'ContentManagement',
-                  'DevelopmentAndDevops',
-                  'SystemMonitoring'
-                  ]}
-                  selectedOption={t(configuration.category)}
-                  height="31px"
-                  textStyles={{
-                    fontWeight: 300,
-                    color: "#1E0045",
-                    fontSize: "13px",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) => {
-                    handleConfigurationChange("category", selected);
-                  }}
-                  formAutomateContainerRef={formAutomateContainerRef}
-                />
+            <label className={styles.formLabel}>{t("category")}</label>
+            <CustomDropdown
+              options={[
+                'Import',
+                'AdministrationAndLegal',
+                'NotificationsAndAlerts',
+                'Fintech',
+                'ERP',
+                'CRM',
+                'Communications',
+                'Ecommerce',
+                'HR',
+                'Events',
+                'IntegrationsAndSync',
+                'Documentation',
+                'WorkflowAndApproval',
+                'MarketingAndSeo',
+                'SocialNetworks',
+                'AnalyticsAndReports',
+                'AIAndMachineLearning',
+                'DataProcessing',
+                'Logistics',
+                'QualityAssurance',
+                'BackupRecovery',
+                'ContentManagement',
+                'DevelopmentAndDevops',
+                'SystemMonitoring'
+              ]}
+              selectedOption={t(configuration.category)}
+              height="31px"
+              textStyles={{
+                fontWeight: 300,
+                color: "#1E0045",
+                fontSize: "13px",
+                marginLeft: "6px",
+                userSelect: "none",
+              }}
+              setSelectedOption={(selected) => {
+                handleConfigurationChange("category", selected);
+              }}
+              formAutomateContainerRef={formAutomateContainerRef}
+            />
             {
               !showSelectInputOutput && (
-                <Alert text="lorem ipsum">
+                <Alert text="Ingresa los datos de la automatización">
                   <Button type="white" rounded={true} action={() => setShowSelectInputOutput(true)}>Empezar ahora</Button>
                 </Alert>
               )
@@ -532,12 +532,12 @@ const ConfigDataKey = ({
                                         : [];
 
                                       const alreadyExists = current.includes(automateId);
-                                      
+
                                       const inputAutomations = current.filter(id => {
                                         const foundAutomate = automateSelected.find(a => a._id === id);
                                         return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "input");
                                       });
-                                      
+
                                       const outputAutomations = current.filter(id => {
                                         const foundAutomate = automateOutputSelected.find(a => a._id === id);
                                         return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "output");
@@ -596,16 +596,16 @@ const ConfigDataKey = ({
                                     const updatedAutomateSelected = configuration?.automateSelected?.filter(
                                       (id) => id !== automateIdToDelete
                                     );
-                                    
+
                                     if (isActive) {
                                       handleConfigurationChange("activeInputAutomation", null);
                                     }
-                                    
+
                                     handleConfigurationChange("automateSelected", updatedAutomateSelected);
                                   }}
                                 />
 
-                             
+
                               </div>
                             );
                           });
@@ -680,12 +680,12 @@ const ConfigDataKey = ({
                                         : [];
 
                                       const alreadyExists = current.includes(automateId);
-                                      
+
                                       const inputAutomations = current.filter(id => {
                                         const foundAutomate = automateSelected.find(a => a._id === id);
                                         return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "input");
                                       });
-                                      
+
                                       const outputAutomations = current.filter(id => {
                                         const foundAutomate = automateOutputSelected.find(a => a._id === id);
                                         return foundAutomate && data.find(ele => ele.type === foundAutomate.type && ele.role === "output");
@@ -791,7 +791,7 @@ const ConfigDataKey = ({
                                 </div>
                               </div>
                               <div>
-                            
+
                               </div>
                             </div>
                           ));

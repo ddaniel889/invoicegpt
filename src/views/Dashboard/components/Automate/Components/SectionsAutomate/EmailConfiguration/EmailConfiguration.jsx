@@ -11,7 +11,7 @@ import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import InputComponent from "../../../../InputComponent/InputComponent";
 import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
-import { getWhatssapQr } from "../../../../../../../actions/automate";
+// import { getWhatssapQr } from "../../../../../../../actions/automate";
 
 const EmailConfiguration = ({
   showContent,

@@ -30,7 +30,11 @@ const BeforeApprovingPopup = ({
   handleDeleteState,
   stateArrayOptions,
   setShowHistoryStatesNewBill,
-  state
+  state,
+  setShowSecurityModal,
+  disabled,
+  user,
+  handleFinalState
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -43,6 +47,8 @@ const BeforeApprovingPopup = ({
   const [selectedColorPopup, setSelectedColorPopup] = useState(selectedColor)
   const [localIcon, setLocalIcon] = useState(null)
   const [intermediateFunction, setIntermediateFunction] = useState()
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
 
 
   const options=[
@@ -97,13 +103,14 @@ const BeforeApprovingPopup = ({
          {father === 'NewBIll' && <Button action={() => setBeforeApproveDocument(false)} type="white">
             {t('cancel')}
           </Button>}
-          <Button action={() => {
-            setApproveDocument(true)
-            setBeforeApproveDocument(false)
-            setSelectedOption(stateStripe)
-            setSelectedColor(selectedColorPopup)
-            fnUpDateDoc(intermediateFunction)
-            localIcon !== null && setIcon(localIcon)
+          <Button disabledOption={disabled} action={() => {
+            if(btoa(password) === user?.password) {
+              setPasswordError(false);
+              setBeforeApproveDocument(false);
+              handleFinalState("approveDocument");
+            } else {
+              setPasswordError(true);
+            }
           }}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
 
@@ -113,9 +120,10 @@ const BeforeApprovingPopup = ({
           <PadLockAndCircleWhite />
           </div>
          {iconsSvg[options.indexOf(stateStripe)]}
-           <p>{t('wantChangeStatus')}</p>
+           <p className={styles.wantChangeStatus}>{t('wantChangeStatus')}</p>
            <div className={styles.dropdownContainer}>
            <CustomDropdown
+            disabled={disabled}
                           height="32px"
                           options={stateArrayOptions || stateOptions}
                           setFeedBackIsOpen={handleSetDefaultState}
@@ -136,29 +144,15 @@ const BeforeApprovingPopup = ({
                           }}
                          
                         />
-             {/* <CustomDropdown
-               editable={true}
-               editing={true}
-               scrollDropdown={true}
-               heightScroll={"80px"}
-               icons = {icons}
-               stateStripe={true}
-               options={stateOptions}
-               selectedOption={selectedOptionState}
-               setSelectedOption={setSelectedOptionState}
-               selectedColor={selectedColorPopup}
-               setSelectedColor={setSelectedColorPopup}
-               father={'stateNewBill'}
-               setIcon={setLocalIcon}
-               fnUpDateDoc={setIntermediateFunction}
-             /> */}
            </div>
             <div className={styles.seeHistory} onClick={() => setShowHistoryStatesNewBill(true)}>
               <p>{t('seeHistory')}</p>
             </div>
+            <div className={styles.passwordContainer}>
             <p>{t('introducePassword')}</p>
-            <input type="password" />
-            <p>{t('mustIntroducePassword')}</p>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+           {passwordError && <p className={styles.passwordError}>{t('mustIntroducePassword')}</p>}
+           </div>
          </div>
         ) : (
         <div className={styles.BeforeApproving}>

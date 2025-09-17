@@ -214,7 +214,18 @@ const transcribeAudioOnly = async (audioBlob) => {
     { name: "Startups", icon: null, color: "#33FF99" },
     { name: "Fotografía", icon: null, color: "#CC3366" }
   ];
+const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
+useEffect(() => {
+  if (showCategoryDropdown && categoryButtonRef.current) {
+    const rect = categoryButtonRef.current.getBoundingClientRect();
+    setDropdownPosition({
+      top: rect.bottom + window.scrollY, // Ajuste por scroll
+      left: rect.left + window.scrollX,
+    });
+  }
+}, [showCategoryDropdown]);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     const savedHistory = localStorage.getItem('categoryHistory');
     
@@ -306,12 +317,37 @@ const transcribeAudioOnly = async (audioBlob) => {
   ];
 
   const [news, setNews] = useState([]);
+  const [isFutureDate, setIsFutureDate] = useState(false);
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const formatDate = (date) => {
+    return date.toLocaleDateString("es-ES", {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    });
+  };
+  const formatDateToDDMMYYYY = (date) => {
+    const day = String(date.getDate()).padStart(2, '0');       
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();                           
+    return `${day}${month}${year}`;                            
+  };
 
-  const formattedDate = new Date().toLocaleDateString("es-ES", {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long'
-  });
+  const nextDay = () => {
+    setCurrentDate(prev => {
+      const next = new Date(prev);
+      next.setDate(prev.getDate() + 1);
+      return next;
+    });
+  };
+
+  const prevDay = () => {
+    setCurrentDate(prev => {
+      const prevDate = new Date(prev);
+      prevDate.setDate(prev.getDate() - 1);
+      return prevDate;
+    });
+  };
 
   const generateGradient = (color1, color2, angle = 45) => {
     return `linear-gradient(${angle}deg, ${color1}, ${color2})`;
@@ -537,12 +573,8 @@ useEffect(() => {
     );
   }
 
-
-
-
-
   const [_categories, _setCategories] = useState([{
-    icon: <IconCategoryOpportunity />,
+    icon: <IconCategoryOpportunity/>,
     type: 'opportunity',
     name: 'Oportunidades',
     data: [1],
@@ -564,7 +596,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryNew />,
+    icon: <IconCategoryNew/>,
     type: 'new',
     name: 'Noticias',
     data: [],
@@ -586,7 +618,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryWeb />,
+    icon: <IconCategoryWeb/>,
     type: 'web',
     name: 'Página web',
     data: [1, 2],
@@ -608,7 +640,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryImage />,
+    icon: <IconCategoryImage/>,
     type: 'image',
     name: 'Imágenes',
     data: [1, 2, 3, 4],
@@ -630,7 +662,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryVideo />,
+    icon: <IconCategoryVideo/>,
     type: 'video',
     name: 'Vídeos',
     data: [1, 2, 3, 4],
@@ -652,7 +684,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryStock />,
+    icon: <IconCategoryStock/>,
     type: 'stock',
     name: 'Stock',
     data: [1, 2, 3, 4],
@@ -687,6 +719,12 @@ const urlToBlob = async (url) => {
     console.error(`❌ Error al obtener la imagen a través del proxy: ${url}`, error);
     throw error;
   }
+};
+const convertDDMMYYYYToYYYYMMDD = (ddmmyyyy) => {
+  const day = ddmmyyyy.slice(0, 2);
+  const month = ddmmyyyy.slice(2, 4);
+  const year = ddmmyyyy.slice(4, 8);
+  return `${year}-${month}-${day}`;
 };
   const resizeImage = (
     file,
@@ -731,7 +769,36 @@ const urlToBlob = async (url) => {
   };
 const getNewsSet = async () => {
   try {
-    const res = await dispatch(getNews({ category: selectedCategory.name }));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const selectedDateNormalized = new Date(currentDate);
+    selectedDateNormalized.setHours(0, 0, 0, 0);
+
+    if (selectedDateNormalized > today) {
+      setIsFutureDate(true);
+      return; 
+    }
+    setIsFutureDate(false);
+    const formattedDateBD = formatDateToDDMMYYYY(currentDate);
+    const formattedDateApi = convertDDMMYYYYToYYYYMMDD(formattedDateBD);
+     _setCategories(prev =>
+        prev.map(cat =>
+          cat.type != 'stock' && cat.type != 'opportunity' 
+            ? { 
+              ...cat, 
+              data: [],
+              stats: [{
+                value: '0',
+                label: 'Noticias seguidas'
+              }, {
+                value: '0',
+                label: 'resultados'
+              }]
+            }
+            : cat
+        )
+      );
+    const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews:formattedDateBD}));
     let processedNews = [];
     let searchStats = {
       totalResults: 0,
@@ -770,7 +837,7 @@ const getNewsSet = async () => {
       const startTime = performance.now();
       
       const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}`;
+      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -839,7 +906,7 @@ const getNewsSet = async () => {
         })
       );
       
-      dispatch(syncNews(processedNews));
+      dispatch(syncNews({data: processedNews, date:formattedDateBD}));
     }
 
     _setCategories(prev =>
@@ -914,7 +981,7 @@ const syncStock = async () =>{
       getNewsSet();
       syncStock()
     }
-  }, [selectedCategory]);
+  }, [selectedCategory, currentDate]);
   useEffect(() => {
     if (selectedCategory?.name) {
       getNewsSet();
@@ -994,7 +1061,6 @@ const syncStock = async () =>{
   };
   const handleOpenInChat = async (news) => {
       const finalTranscript = news.title;
-  
       if (!selectedAgent) {
          const responseDefaultAgent = await dispatch(getDefaultAutomateAgent({type:"isAutomateDefaultNews"}));
           if (responseDefaultAgent?.payload?.count == 0) {
@@ -1022,7 +1088,6 @@ const syncStock = async () =>{
             const responseCreateAgent = await dispatch(
               createAgent({ userData: updatedUserData })
             );
-
             if (responseCreateAgent?.payload?.agent._id) {
               navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
                 state: {
@@ -1034,7 +1099,7 @@ const syncStock = async () =>{
           }else {
             navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
               state: {
-                rowId: type,
+                rowId: finalTranscript,
                 useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
               },
             });
@@ -1067,16 +1132,82 @@ const syncStock = async () =>{
     setPopupNew(false);
   };
   const [ShowModalNew, SetShowModalNew] = useState(); 
+  const categoryButtonRef = useRef(null);
+
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
         <div className={styles.popUpNewsContainerHeaderTop}>
-          <div className={styles.popUpNewsContainerHeaderTopFilters}>
+         <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
             <IconFilter />
-            <span>
-              Cambiar categoría:
-            </span>
-            <IconArrow />
+          <span
+            ref={categoryButtonRef}
+            onClick={() => setShowCategoryDropdown(prev => !prev)}
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+          >
+            Cambiar categoría:
+            <IconArrow style={{ 
+              transform: showCategoryDropdown ? 'rotate(-90deg)' : 'rotate(0deg)', 
+              transition: 'transform 0.2s',
+              marginLeft: '4px'
+            }} />
+          </span>
+
+
+           {showCategoryDropdown && (
+  <div 
+    className={`${styles.categoryDropdown} ${styles.dropdownContainer}`}   
+    onClick={(e) => e.stopPropagation()}
+  >
+    {categories.map((category, index) => (
+      <div
+        key={index}
+        onClick={() => {
+          handleCategoryChange(category);
+          setShowCategoryDropdown(false);
+        }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '8px 12px',
+          borderRadius: '6px',
+          cursor: 'pointer',
+          background: selectedCategory.name === category.name ? '#f0f0f0' : 'transparent',
+          color: selectedCategory.name === category.name ? 'black' : "white",
+          transition: 'background 0.2s',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = '#f8f9fa'
+          e.currentTarget.style.color = 'black'
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = selectedCategory.name === category.name ? 'black' : 'transparent'
+           e.currentTarget.style.color = 'white'
+        }}
+      >
+        <div
+          style={{
+            width: '24px',
+            height: '24px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: `linear-gradient(135deg, ${category.color}, ${category.color}dd)`,
+            borderRadius: '50%',
+            color: '#fff',
+            fontSize: '12px',
+          }}
+        >
+          {category.icon || <IconCategoryNews style={{ width: '16px', height: '16px' }} />}
+        </div>
+        <span style={{ fontSize: '14px', fontWeight: selectedCategory.name === category.name ? '600' : 'normal' }}>
+          {category.name}
+        </span>
+      </div>
+    ))}
+  </div>
+)}
           </div>
           <div className={styles.popUpNewsContainerHeaderTopButtons}>
             <button>
@@ -1103,9 +1234,17 @@ const syncStock = async () =>{
               </b>
             </div>
             <div className={styles.popUpNewsContainerHeaderBottomDescription}>
-              <span>
-                {formattedDate}
-              </span>
+              <div style={{display:"flex", gap:"4px"}} >
+                <span onClick={()=>prevDay()} style={{cursor:"pointer"}}>
+                  <IconArrow />
+                </span>
+                <span>{formatDate(currentDate)}</span>
+                <span onClick={()=>nextDay()} style={{cursor:"pointer"}}>
+                  <IconArrow style={{ 
+                    transform: 'rotate(180deg)', 
+                  }} />
+                </span>
+              </div>
               <span>
                 Encuentra las mejores {selectedCategory.name}
               </span>
@@ -1132,243 +1271,249 @@ const syncStock = async () =>{
 
       <CategoryContainer />
 
-
-      <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
-        <div className={styles.itemsHistory}>
-          <span>
-            Historial de búsqueda:
-          </span>
-          <ul>
-            {categoryHistory.length === 0 ? (
-              <li>{selectedCategory.name}</li>
-            ) : (
-              categoryHistory.map((name, index) => (
-                <li key={`${name}-${index}`}>
-                  {name}
-                </li>
-              ))
-            )}
-          </ul>
+      {isFutureDate ? (
+         <div className={styles.futureDateMessage}>
+          <h3>📅 Fecha seleccionada no válida</h3>
+          <p>Las noticias de fechas futuras aún no están disponibles.</p>
         </div>
-        <div className={styles.itemsSearch}>
-        <textarea
-              value={searchValueTextArea}
-              onChange={(e) => setSearchValueTextArea(e.target.value)} 
-              placeholder="Start writing what you are looking for..."
-              onKeyDown={async (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  await dispatch(
-                    uploadHistorySearchNews({
-                    message: searchValueTextArea ,
-                      }
-                    )
-                  );
-                  loadHistory();
-                  setSearchValueTextArea('')
-                }
-              }}
-            />
-            {showVoiceRecorder && (
-              <VoiceRecorderWave
-                onSend={handleSendVoice}
-                onCancel={() => setShowVoiceRecorder(false)}
-                ref={recorderRef}
-
-              />
-            )}
-          <div className={styles.itemsSearchButtons}>
-          
-            <HelpPopup helpId="2-4">
-              <button
-                className={btnActive =="voiceWave" ? styles.selectedButton : ""}
-                onClick={() => {
-                  setBtnActive("voiceWave")
-                  setShowVoiceRecorder((v) => !v)
+      ): (
+        <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
+          <div className={styles.itemsHistory}>
+            <span>
+              Historial de búsqueda:
+            </span>
+            <ul>
+              {categoryHistory.length === 0 ? (
+                <li>{selectedCategory.name}</li>
+              ) : (
+                categoryHistory.map((name, index) => (
+                  <li key={`${name}-${index}`}>
+                    {name}
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+          <div className={styles.itemsSearch}>
+          <textarea
+                value={searchValueTextArea}
+                onChange={(e) => setSearchValueTextArea(e.target.value)} 
+                placeholder="Start writing what you are looking for..."
+                onKeyDown={async (e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    await dispatch(
+                      uploadHistorySearchNews({
+                      message: searchValueTextArea ,
+                        }
+                      )
+                    );
+                    loadHistory();
+                    setSearchValueTextArea('')
+                  }
                 }}
-                data-tooltip={t('voiceWave')}
-              >
-                <IconWaves />
-              </button>
-            </HelpPopup>
-             {showVoiceRecorder && (
-                <>
-                  {!hasStoppedRecording && (
+              />
+              {showVoiceRecorder && (
+                <VoiceRecorderWave
+                  onSend={handleSendVoice}
+                  onCancel={() => setShowVoiceRecorder(false)}
+                  ref={recorderRef}
+
+                />
+              )}
+            <div className={styles.itemsSearchButtons}>
+            
+              <HelpPopup helpId="2-4">
+                <button
+                  className={btnActive =="voiceWave" ? styles.selectedButton : ""}
+                  onClick={() => {
+                    setBtnActive("voiceWave")
+                    setShowVoiceRecorder((v) => !v)
+                  }}
+                  data-tooltip={t('voiceWave')}
+                >
+                  <IconWaves />
+                </button>
+              </HelpPopup>
+              {showVoiceRecorder && (
+                  <>
+                    {!hasStoppedRecording && (
+                      <button onClick={() => {
+                        recorderRef.current?.stopRecording()
+                      }} data-tooltip={t('stop')}>⏹️</button>
+                    )}
+
+                    {hasStoppedRecording && (
+                      isPlaying ? (
+                        <button onClick={() => {
+                          recorderRef.current?.handlePause()
+                        }} data-tooltip={t('pause')}>⏸️ </button>
+                      ) : (
+                        <button onClick={() => {
+                          recorderRef.current?.handlePlay()
+                        }} data-tooltip={t('play')}>▶️ </button>
+                      )
+                    )}
+
                     <button onClick={() => {
-                      recorderRef.current?.stopRecording()
-                    }} data-tooltip={t('stop')}>⏹️</button>
-                  )}
+                      recorderRef.current?.handleCancel()
+                    }} data-tooltip={t('delete')}>🗑️ </button>
 
-                  {hasStoppedRecording && (
-                    isPlaying ? (
-                      <button onClick={() => {
-                        recorderRef.current?.handlePause()
-                      }} data-tooltip={t('pause')}>⏸️ </button>
+                    {hasStoppedRecording && (
+                      <button
+                        onClick={async () => {
+                          const recorder = recorderRef.current;
+                          if (!recorder) return;
+
+                          if (isRecording) {
+                            recorder.stopRecording();
+                          }
+
+                          await recorder.sendRecording();
+                        }} data-tooltip={t('send')}
+                      >
+                        📤
+                      </button>
+                    )}
+                  </>
+                )}
+              <button>
+                <IconArrowUp 
+                className={btnActive =="arrowup" ? styles.selectedButton : ""}
+                onClick={()=> setBtnActive("arrowup")}/>
+              </button>
+            </div>
+          </div>
+          <ul>
+            {Array.isArray(lista) &&
+              lista.length > 0 &&
+              lista.map((li, index) => (
+                <li
+                  key={index}
+                  style={{ cursor: 'pointer' }}
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                      e.preventDefault();
+                      setSearchValueTextArea(li.message);
+                  }}
+                >
+                  {li.message}
+                </li>
+              ))}
+          </ul>
+          
+          <div className={styles.itemsCategories}>
+            <ul>
+              <li
+                className={activeCategory === 'all' ? styles.active : ''}
+                onClick={() => setActiveCategory('all')}
+              >
+                Todo
+                <label>
+                  0
+                </label>
+              </li>
+              {_categories.map((cat) => (
+                <li
+                  key={cat.type}
+                  className={activeCategory === cat.type ? styles.active : ''}
+                  onClick={() => setActiveCategory(cat.type)}
+                >
+                  {cat.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.itemsContainer}>
+            {_categories.map((item, index) => (
+              <div key={index} className={styles.categoryContainer}>
+                <div className={styles.info}>
+                  <div>
+                    {item.icon}
+                  </div>
+                  <b>
+                    {item.name}
+                  </b>
+                </div>
+                <div className={styles.stats}>
+                  {item.stats.map((stat, index) => (
+                    <div key={index}>
+                      <span>
+                        {stat.value}
+                      </span>
+                      ·
+                      <span>
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <span className={styles.results}>
+                  Aproximadamente 44.444 resultados ({item.searchTime}s)
+                </span>
+                <div className={styles.labels}>
+                  <ul>
+                    {item.categories.map((category, index) => (
+                      <li key={index}>
+                        {category.name}
+                        <button>
+                          <IconDelete />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className={styles.section}>
+                    {item.data.length === 0 ? (
+                      <div className={styles.loadingMessage}>
+                        Cargando noticias...
+                      </div>
                     ) : (
-                      <button onClick={() => {
-                        recorderRef.current?.handlePlay()
-                      }} data-tooltip={t('play')}>▶️ </button>
-                    )
-                  )}
-
-                  <button onClick={() => {
-                    recorderRef.current?.handleCancel()
-                  }} data-tooltip={t('delete')}>🗑️ </button>
-
-                  {hasStoppedRecording && (
-                    <button
-                      onClick={async () => {
-                        const recorder = recorderRef.current;
-                        if (!recorder) return;
-
-                        if (isRecording) {
-                          recorder.stopRecording();
+                      item.data.map((itemData, index) => {
+                        let ComponentToRender = null;
+                        if (item.type === 'web') {
+                          ComponentToRender = WebComponent;
+                        } else if (item.type === 'new') {
+                          ComponentToRender = NewComponent;
+                        } else if (item.type === 'image') {
+                          ComponentToRender = ImageComponent;
+                        } else if (item.type === 'video') {
+                          ComponentToRender = VideoComponent;
+                        } else if (item.type === 'stock') {
+                          ComponentToRender = StockComponent;
+                        } else if (item.type === 'opportunity') {
+                          ComponentToRender = OpportunityComponent;
                         }
 
-                        await recorder.sendRecording();
-                      }} data-tooltip={t('send')}
-                    >
-                      📤
-                    </button>
-                  )}
-                </>
-              )}
-            <button>
-              <IconArrowUp 
-              className={btnActive =="arrowup" ? styles.selectedButton : ""}
-              onClick={()=> setBtnActive("arrowup")}/>
-            </button>
+                        const formatDate = formatTimeAgo(itemData.publishedAt)
+                    
+                        return ComponentToRender ? (
+                          <ComponentToRender
+                            key={index}
+                            // loading={isLoading} 
+                            news={itemData}
+                            data={itemData}
+                            onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
+                            hiddenNewsIds={hiddenNewsIds}
+                            selectedAgent={selectedAgent}
+                            onSelectAgent={handleSelectAgent}
+                            handleOpenInChat={handleOpenInChat}
+                            setPopupModalShow={setPopupModalShow}
+                            SetShowModalNew={SetShowModalNew}
+                            iconModal={item.icon}
+                            formatDate={formatDate}
+                            handleDownloadImage={handleDownloadImage}
+                          />
+                        ) : null;
+                      })
+                    )}
+                  </div>
+              </div>
+            ))}
           </div>
         </div>
-        <ul>
-          {Array.isArray(lista) &&
-            lista.length > 0 &&
-            lista.map((li, index) => (
-              <li
-                key={index}
-                style={{ cursor: 'pointer' }}
-                role="button"
-                tabIndex={0}
-                onClick={(e) => {
-                    e.preventDefault();
-                    setSearchValueTextArea(li.message);
-                }}
-              >
-                {li.message}
-              </li>
-            ))}
-        </ul>
-         
-        <div className={styles.itemsCategories}>
-          <ul>
-            <li
-              className={activeCategory === 'all' ? styles.active : ''}
-              onClick={() => setActiveCategory('all')}
-            >
-              Todo
-              <label>
-                0
-              </label>
-            </li>
-            {_categories.map((cat) => (
-              <li
-                key={cat.type}
-                className={activeCategory === cat.type ? styles.active : ''}
-                onClick={() => setActiveCategory(cat.type)}
-              >
-                {cat.name}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className={styles.itemsContainer}>
-          {_categories.map((item, index) => (
-            <div key={index} className={styles.categoryContainer}>
-              <div className={styles.info}>
-                <div>
-                  {item.icon}
-                </div>
-                <b>
-                  {item.name}
-                </b>
-              </div>
-              <div className={styles.stats}>
-                {item.stats.map((stat, index) => (
-                  <div key={index}>
-                    <span>
-                      {stat.value}
-                    </span>
-                    ·
-                    <span>
-                      {stat.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <span className={styles.results}>
-                Aproximadamente 44.444 resultados ({item.searchTime}s)
-              </span>
-              <div className={styles.labels}>
-                <ul>
-                  {item.categories.map((category, index) => (
-                    <li key={index}>
-                      {category.name}
-                      <button>
-                        <IconDelete />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className={styles.section}>
-                  {item.data.length === 0 ? (
-                    <div className={styles.loadingMessage}>
-                      Cargando noticias...
-                    </div>
-                  ) : (
-                    item.data.map((itemData, index) => {
-                      let ComponentToRender = null;
-                      if (item.type === 'web') {
-                        ComponentToRender = WebComponent;
-                      } else if (item.type === 'new') {
-                        ComponentToRender = NewComponent;
-                      } else if (item.type === 'image') {
-                        ComponentToRender = ImageComponent;
-                      } else if (item.type === 'video') {
-                        ComponentToRender = VideoComponent;
-                      } else if (item.type === 'stock') {
-                        ComponentToRender = StockComponent;
-                      } else if (item.type === 'opportunity') {
-                        ComponentToRender = OpportunityComponent;
-                      }
-
-                      const formatDate = formatTimeAgo(itemData.publishedAt)
-                   
-                      return ComponentToRender ? (
-                        <ComponentToRender
-                          key={index}
-                          // loading={isLoading} 
-                          news={itemData}
-                          data={itemData}
-                          onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
-                          hiddenNewsIds={hiddenNewsIds}
-                          selectedAgent={selectedAgent}
-                          onSelectAgent={handleSelectAgent}
-                          handleOpenInChat={handleOpenInChat}
-                          setPopupModalShow={setPopupModalShow}
-                          SetShowModalNew={SetShowModalNew}
-                          iconModal={item.icon}
-                          formatDate={formatDate}
-                          handleDownloadImage={handleDownloadImage}
-                        />
-                      ) : null;
-                    })
-                  )}
-                </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
       {selectAgentModalData && (
         <SelectAgentModal
           close={() => setSelectAgentModalData(null)}

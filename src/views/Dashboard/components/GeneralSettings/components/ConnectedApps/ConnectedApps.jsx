@@ -48,7 +48,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   const [limit, setLimit] = useState(20);
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(0);
-  const [userId, setUserId] = useState()
+  // const [userId, setUserId] = useState()
   const [localAutomations, setLocalAutomations] = useState([])
 
 
@@ -56,10 +56,10 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     setLocalAutomations(userAutomations)
   }, [])
 
-  useEffect(() => {
-    let userId = user.id.split("_").pop()
-    setUserId(userId)
-  }, [user])
+  // useEffect(() => {
+  //   let userId = user.id.split("_").pop()
+  //   setUserId(userId)
+  // }, [user])
 
 
 
@@ -132,10 +132,13 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           sortAlpha: selectedOption["Orden Alfabético"],
           statusFilter: selectedOption.Estado,
           sortQuantity: selectedOption.Generado,
-          userId: userId
+          // userId: userId
         })
       )
-      setLocalAutomations(localAutomations.payload.automations)
+
+      if(localAutomations.payload) {
+        setLocalAutomations(localAutomations.payload.automations)
+      }
     }
     fn()
 
@@ -144,7 +147,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
 
 
-  const filteredData = localAutomations.filter((item) => {
+  const filteredData = localAutomations?.filter((item) => {
     return true;
   });
 
@@ -153,10 +156,15 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     const res = await dispatch(
       deleteAutomation({
         automationId: automationData.id,
-        userId: automationData.userId,
+        // userId: automationData.userId,
       })
     );
-    setLocalAutomations(res.payload)
+
+    console.log("res delete automation", res)
+
+    if (res.payload) {
+      setLocalAutomations(res.payload)
+    }
     return res;
   };
 
@@ -205,10 +213,14 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
         sortAlpha: selectedOption["Orden Alfabético"],
         statusFilter: selectedOption.Estado,
         sortQuantity: selectedOption.Generado,
-        userId: userId
+        // userId: userId
       })
     )
-    setLocalAutomations(local.payload.automations)
+
+    if (local.payload) {
+      setLocalAutomations(local.payload.automations)
+    }
+    
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 

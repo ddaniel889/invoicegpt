@@ -239,9 +239,9 @@ const SelectLocation = ({
 
        
         await handleFileUpload(file, location,"","","","",selectedLocation);
-        await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+        await dispatch(getUserFiles({ }));
         dispatch(setFromHome(true))
-          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          await dispatch(getUserFiles({ })).unwrap();
           dispatch(setFromHome(false))
         img.src = objectUrl;
 

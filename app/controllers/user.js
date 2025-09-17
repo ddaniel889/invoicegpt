@@ -3564,10 +3564,14 @@ const updateTableNameController = async (req, res) => {
 };
 
 const deleteRowTableController = async (req, res) => {
+  console.log("deleteRowTableController");
   try {
     const { tableId, rowId } = req.body;
     const user = req.user;
     const idFormated = user._id.split("_").pop();
+
+    console.log("tableId", tableId);
+    console.log("rowId", rowId);
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3727,11 +3731,7 @@ const createTableDataController = async (req, res) => {
         canCreateTableData: false
       });
     }
-
-    if (
-      !tableId) {
-      return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
-    }
+   
 
     let newData
 
@@ -3766,7 +3766,73 @@ const createTableDataController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+    let currentTableId = tableId;
+    if (!tableId) {
+      const db = await connectDB(`db_${selectedWorkspace}_table`);
+      const result = await db.find({ selector: { type: type } });
+      const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+      if (!mainDocument) {
+        const newTable = {
+          _id: uuidv4(),
+          createdAt: new Date().toISOString(),
+          headers:  [],
+          type: type ,
+        };
+        await db.insert(newTable);
+        currentTableId = newTable._id;
+
+        const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
+
+    const variables = await dbVariables.find({
+      selector: {
+        category: "tableView",
+        title: "tableView",
+      },
+    });
+
+
+    let variablesDefault = [];
+    if (type == "assets") {
+      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
+    } else if (type == "contacts") { 
+      variablesDefault = variables?.docs[0]?.contactVariablesDefault || [];
+    } else {
+      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
+    }
+
+    const newHeaders = variablesDefault.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
+      return {
+        key: variable.name,
+        label: variable.name,
+        type: variable.type,
+        title: variable.name,
+        selected: false,
+      }
+    });
+
+
+    const dbTables = `db_${selectedWorkspace}_table_${currentTableId}`;
+
+    const dbTable = await connectDB(dbTables);
+
+    await dbTable.insert({
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      headers: [...newHeaders],
+      type: type,
+      main:true,
+      variables: variablesDefault || [],
+      tableId: currentTableId
+    });
+    newData.tableId = currentTableId;
+      }
+      else {
+        currentTableId = mainDocument._id;
+        newData.tableId = currentTableId;
+      }
+    }
+
+    const dbName = `db_${selectedWorkspace}_table_${currentTableId}`;
     const db = await connectDB(dbName);
     if (changeHeaders === "create") {
       const result = await db.find({ selector: { main: true } });
@@ -4001,7 +4067,6 @@ const getTableDataFiltered = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4111,6 +4176,51 @@ const getTableDataFiltered = async (req, res) => {
 
 
     let filteredAssets = assets?.docs;
+    // Auto-limpieza: eliminar filas canceladas hace 30 días o más
+    try {
+      const now = Date.now();
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+      // const THIRTY_DAYS_MS =  1* 60 * 1000;
+
+      const expiredCancelled = [];
+      const kept = [];
+
+      for (const doc of filteredAssets) {
+        const isCancelled = doc?.finalState === "cancelDocument";
+        const createdAtMs = doc?.createdAt ? new Date(doc.createdAt).getTime() : NaN;
+        const isOldEnough = !Number.isNaN(createdAtMs) && (now - createdAtMs) >= THIRTY_DAYS_MS;
+
+        if (isCancelled && isOldEnough && doc?._id && doc?._rev) {
+          expiredCancelled.push({ _id: doc._id, _rev: doc._rev, _deleted: true });
+        } else {
+          kept.push(doc);
+        }
+      }
+
+      if (expiredCancelled.length > 0) {
+        // CouchDB con cliente Nano: usar destroy por documento (o db.bulk si tu cliente lo soporta como db.bulk)
+        const concurrency = 10;
+        for (let i = 0; i < expiredCancelled.length; i += concurrency) {
+          const batch = expiredCancelled.slice(i, i + concurrency);
+          await Promise.all(batch.map(async (d) => {
+            try {
+              if (!d._rev) {
+                const full = await db.get(d._id);
+                d._rev = full._rev;
+              }
+              await db.destroy(d._id, d._rev);
+            } catch (e) {
+              console.error('Error deleting expired doc', d._id, e?.reason || e?.message || e);
+            }
+          }));
+        }
+      }
+
+      filteredAssets = kept;
+    } catch (autoCleanErr) {
+      console.error("Auto-clean cancelled >30d failed:", autoCleanErr);
+    }
+
 
     if (sortAlpha) {
 
@@ -5421,136 +5531,136 @@ const checkPinExists = async (req, res) => {
     });
   }
 };
-const getGeoInfoController = async (req, res) => {
-  try {
-    const userIp = req.ip;
-    const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
+// const getGeoInfoController = async (req, res) => {
+//   try {
+//     const userIp = req.ip;
+//     const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
 
-    const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
-    if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
-    const geoData = await geoResponse.json();
-
-
-    const userAgent = req.headers['user-agent'];
-    let deviceInformation = {
-      type: 'Unknown',
-      browser: 'Unknown'
-    };
-
-    if (/Mobi/i.test(userAgent)) deviceInformation.type = 'Mobile';
-    else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
-    else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
-    else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
-    if (/Edg/i.test(userAgent)) {
-      deviceInformation.browser = 'Edge';
-    } else if (/OPR|Opera/i.test(userAgent)) {
-      deviceInformation.browser = 'Opera';
-    } else if (/Chrome/i.test(userAgent)) {
-      deviceInformation.browser = 'Chrome';
-    } else if (/Firefox/i.test(userAgent)) {
-      deviceInformation.browser = 'Firefox';
-    } else if (/Safari/i.test(userAgent)) {
-      deviceInformation.browser = 'Safari';
-    }
+//     const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
+//     if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
+//     const geoData = await geoResponse.json();
 
 
-    const { pushSubscription } = req.body
+//     const userAgent = req.headers['user-agent'];
+//     let deviceInformation = {
+//       type: 'Unknown',
+//       browser: 'Unknown'
+//     };
+
+//     if (/Mobi/i.test(userAgent)) deviceInformation.type = 'Mobile';
+//     else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
+//     else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
+//     else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
+//     if (/Edg/i.test(userAgent)) {
+//       deviceInformation.browser = 'Edge';
+//     } else if (/OPR|Opera/i.test(userAgent)) {
+//       deviceInformation.browser = 'Opera';
+//     } else if (/Chrome/i.test(userAgent)) {
+//       deviceInformation.browser = 'Chrome';
+//     } else if (/Firefox/i.test(userAgent)) {
+//       deviceInformation.browser = 'Firefox';
+//     } else if (/Safari/i.test(userAgent)) {
+//       deviceInformation.browser = 'Safari';
+//     }
+
+
+//     const { pushSubscription } = req.body
    
 
-    const db = await connectDB("db_accounts");
+//     const db = await connectDB("db_accounts");
 
-    const userId = req.user?._id;
-    if (!userId) {
-      return res.status(400).json({ error: 'Usuario no autenticado o ID no disponible.' });
-    }
+//     const userId = req.user?._id;
+//     if (!userId) {
+//       return res.status(400).json({ error: 'Usuario no autenticado o ID no disponible.' });
+//     }
 
-    let userDoc;
-    try {
-      userDoc = await db.get(userId);
-      console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
-    } catch (err) {
-      return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
-    }
+//     let userDoc;
+//     try {
+//       userDoc = await db.get(userId);
+//       console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
+//     } catch (err) {
+//       return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
+//     }
 
-    if (!Array.isArray(userDoc.deviceConnection)) {
-      userDoc.deviceConnection = [];
-      console.log('🧹 deviceConnection no era array, creado como array vacío');
-    } else {
-      userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
-        conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
-      );
-      console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
-    }
+//     if (!Array.isArray(userDoc.deviceConnection)) {
+//       userDoc.deviceConnection = [];
+//       console.log('🧹 deviceConnection no era array, creado como array vacío');
+//     } else {
+//       userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
+//         conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
+//       );
+//       console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
+//     }
 
-    const currentSession = {
-      ip: geoData.query,
-      country: geoData.country,
-      region: geoData.regionName,
-      city: geoData.city,
-      deviceInformation,
-      activeSession: true,
-      lastSession: new Date().toISOString()
-      (pushSubscription && { pushSubscription })
-    };
+//     const currentSession = {
+//       ip: geoData.query,
+//       country: geoData.country,
+//       region: geoData.regionName,
+//       city: geoData.city,
+//       deviceInformation,
+//       activeSession: true,
+//       lastSession: new Date().toISOString()
+//       (pushSubscription && { pushSubscription })
+//     };
 
-    console.log('🆕 currentSession creado:', currentSession);
-    console.log("currentSession", currentSession);
-    console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
+//     console.log('🆕 currentSession creado:', currentSession);
+//     console.log("currentSession", currentSession);
+//     console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
 
 
-    let existingConnectionIndex = -1;
+//     let existingConnectionIndex = -1;
 
-if (pushSubscription && pushSubscription.endpoint) {
+// if (pushSubscription && pushSubscription.endpoint) {
  
-  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-    conn.pushSubscription?.endpoint === pushSubscription.endpoint
-  );
-  console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
+//   existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+//     conn.pushSubscription?.endpoint === pushSubscription.endpoint
+//   );
+//   console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
 
-}
+// }
 
-if (existingConnectionIndex === -1 && !pushSubscription) {
+// if (existingConnectionIndex === -1 && !pushSubscription) {
   
-  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-    conn.ip === currentSession.ip &&
-    conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
-    conn.deviceInformation?.type === currentSession.deviceInformation.type
-  );
-  console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
-}
+//   existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+//     conn.ip === currentSession.ip &&
+//     conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
+//     conn.deviceInformation?.type === currentSession.deviceInformation.type
+//   );
+//   console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
+// }
 
-   if (existingConnectionIndex !== -1) {
-  userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
-  if (pushSubscription) {
-    userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
-  }
-  console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
-} else {
-  userDoc.deviceConnection.push(currentSession);
-  console.log("→ Añadiendo nueva sesión");
-}
+//    if (existingConnectionIndex !== -1) {
+//   userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
+//   if (pushSubscription) {
+//     userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
+//   }
+//   console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
+// } else {
+//   userDoc.deviceConnection.push(currentSession);
+//   console.log("→ Añadiendo nueva sesión");
+// }
 
-   console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
+//    console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
 
     
-    const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
-  console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
+//     const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
+//   console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
 
 
-  res.json({
+//   res.json({
 
-      message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
-      session: currentSession,
-      _rev: updatedDoc.rev
-    });
+//       message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
+//       session: currentSession,
+//       _rev: updatedDoc.rev
+//     });
 
-  } catch (error) {
-    console.error("Error al obtener o guardar la información:", error);
-    res.status(500).json({
-      error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.'
-    });
-  }
-};
+//   } catch (error) {
+//     console.error("Error al obtener o guardar la información:", error);
+//     res.status(500).json({
+//       error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.'
+//     });
+//   }
+// };
 const getDeviceInformationController = async (req, res) => {
   try {
     const userId = req.user?._id;
@@ -5719,6 +5829,6 @@ module.exports = {
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
-  getGeoInfoController: getGeoInfoController,
+  // getGeoInfoController: getGeoInfoController,
   getDeviceInformationController: getDeviceInformationController,
 };

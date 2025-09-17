@@ -185,7 +185,8 @@ const AccountSettings = ({
 
   const fnAutomations = async () => {
     const resp = await dispatch(
-      getAllUserAutomations({ userId: showAccountSettings.id })
+      getAllUserAutomations({  })
+      // getAllUserAutomations({ userId: showAccountSettings.id })
     );
     if (resp.payload) {
       setAutomations(resp.payload);

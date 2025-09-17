@@ -2,10 +2,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  border-radius: 5px;
+  border-radius: 9px;
   min-height: 38px;
-  background-color: #FEF5E5;
-  border: 1px solid #7C5400;
+  background-color: var(--_16c09821-background);
+  border: 1px solid var(--_16c09821-background);
+  padding: 10px;
 }
 
 
@@ -21,6 +22,7 @@
 .icon {
   width: 24px;
   height: 24px;
+  color: var(--10b981-background);
 }
 
 .messageContainer {

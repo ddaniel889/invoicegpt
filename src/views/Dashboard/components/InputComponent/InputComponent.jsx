@@ -18,7 +18,8 @@ const InputComponent = ({
   fromRemitentes,
   graySelectLocationBtn,
   whiteSelectLocationBtn,
-  customInputValueDefaultStyle
+  customInputValueDefaultStyle,
+  disabled
 }) => {
 
   return (
@@ -30,7 +31,6 @@ const InputComponent = ({
             className={styles.inputField}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            disabled={readOnly}
           >
             {options.map((option) => (
               <option key={option.value} value={option.value}>
@@ -69,7 +69,7 @@ const InputComponent = ({
         )}
       </div>
       {textButton && (
-        <p onClick={action} className={`${styles.actionText} ${graySelectLocationBtn && styles.graySelectLocationBtn} ${whiteSelectLocationBtn && styles.whiteSelectLocationBtn}`}>
+        <p onClick={!disabled ? action : undefined} className={`${styles.actionText} ${graySelectLocationBtn && styles.graySelectLocationBtn} ${whiteSelectLocationBtn && styles.whiteSelectLocationBtn}`}>
           {textButton}
         </p>
       )}

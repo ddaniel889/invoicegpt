@@ -72,10 +72,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
 
                 dispatch(setFromHome(true));
                 await dispatch(
-                    getUserFiles({
-                        userId: user.id,
-                        token: parsedUser.accessToken,
-                    })
+                    getUserFiles({})
                 ).unwrap();
                 dispatch(setShowModal(false))
                 setIsOpenSidebar(true);
