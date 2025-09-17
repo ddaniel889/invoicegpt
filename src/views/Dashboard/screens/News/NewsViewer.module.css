@@ -13,7 +13,8 @@
         padding: 10px;
         justify-content: flex-end;
         overflow: hidden;
-
+        position: relative;
+        z-index: 2;
         &::before {
             content: '';
             position: absolute;
@@ -25,7 +26,19 @@
             opacity: 0.7;
             z-index: 0;
         }
-
+        .dropdownContainer {
+            position: fixed;
+            top: 103px;
+            left: 1023px;
+            background: black;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 8px;
+            z-index: 9999;
+            max-height: 300px;
+            overflow-y: auto;
+            min-width: 200px;
+        }
         .popUpNewsContainerHeaderTop {
             display: flex;
             justify-content: space-between;
@@ -33,7 +46,7 @@
             align-items: flex-end;
             margin-bottom: auto;
             gap: 10px;
-            z-index: 1;
+            z-index: 2;
 
             .popUpNewsContainerHeaderTopFilters {
                 display: flex;
@@ -91,7 +104,6 @@
             justify-content: space-between;
             align-items: center;
             z-index: 1;
-
             .popUpNewsContainerHeaderBottomLeft {
                 display: flex;
                 flex-direction: column;
