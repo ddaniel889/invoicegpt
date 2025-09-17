@@ -15,7 +15,9 @@ const getFormattedDate = () => {
 };
 
 const getNews = async (req, res) => {
-  const dbName = `db_${getFormattedDate()}_notices`;
+  const { category, date } = req.query;
+  const dbName = `db_${date}_notices`;
+  console.log('getFormattedDate',date)
   const db = await connectDB(dbName);
   try {
     const response = await db.list({ include_docs: true });
@@ -130,10 +132,24 @@ const categories = [
 
 const syncNews = async (req, res) => {
   try {
-    const dbName = `db_${getFormattedDate()}_notices`;
-    const db = await connectDB(dbName);
+    const { data: newsArray, date } = req.body;
 
-    const newsArray = req.body;
+    if (!date || typeof date !== 'string' || date.length !== 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Fecha inválida. Se espera formato DDMMYYYY.",
+      });
+    }
+
+    if (!Array.isArray(newsArray)) {
+      return res.status(400).json({
+        success: false,
+        message: "El campo 'data' debe ser un array de noticias.",
+      });
+    }
+
+    const dbName = `db_${date}_notices`;
+    const db = await connectDB(dbName);
 
     if (newsArray.length === 0) {
       return res.status(200).json({
@@ -144,13 +160,15 @@ const syncNews = async (req, res) => {
         db: dbName
       });
     }
-    const docsToInsert = newsArray.map((item, index) => {
-      return {
-        _id: item._id,
-        type: item.type || "news",
-        ...item
-      };
-    });
+
+    const docsToInsert = newsArray.map((item) => ({
+      _id: item._id,
+      type: item.type || "news",
+      ...item,
+      syncedAt: new Date(),
+      syncDate: date,
+    }));
+
     const insertedResults = await Promise.all(
       docsToInsert.map(doc =>
         db.insert(doc).catch(err => {
@@ -171,14 +189,18 @@ const syncNews = async (req, res) => {
       success: true,
       message: "Noticias sincronizadas y almacenadas correctamente",
       count: successfulInserts.length,
-       docsToInsert,
       db: dbName,
-      failed: failedCount
+      failed: failedCount,
+      date: date, // Devuelve la fecha para confirmación
     });
 
   } catch (error) {
     console.error("❌ Error general en syncNews:", error.message);
-    res.status(500).json({ error: "Error al sincronizar noticias" });
+    res.status(500).json({ 
+      success: false,
+      error: "Error al sincronizar noticias",
+      message: error.message 
+    });
   }
 };
 

@@ -856,3 +856,15 @@
 .hideNew{
     display: none;
 }
+.youtubeLink{
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;            
+    background-color: transparent; 
+    border: none;
+    outline: none;       
+    cursor: pointer;        
+    font: inherit;          
+}

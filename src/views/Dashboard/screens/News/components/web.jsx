@@ -9,14 +9,33 @@ import { ReactComponent as IconPhone } from '../assets/icon-phone.svg'
 import { ReactComponent as IconView } from '../assets/icon-view.svg'
 import { ReactComponent as IconWeb } from '../assets/icon-web.svg'
 
-const Web = ({data, onHide, hiddenNewsIds, formatDate}) => {
+const Web = ({
+  data, 
+  onHide, 
+  hiddenNewsIds, 
+  formatDate, 
+  handleOpenInChat,
+  news, 
+  setPopupModalShow,
+  SetShowModalNew,
+  iconModal
+}) => {
 
   if (hiddenNewsIds.has(data._id)) {
     return null; 
   }
   
   return (
-    <div className={styles.webContainer}>
+    <div className={styles.webContainer} style={{cursor:"pointer"}}
+     onClick={() => {
+        setPopupModalShow()
+        SetShowModalNew({
+          category: "Página Web",
+          icon: iconModal,
+          newsList: news
+        });
+      }}
+    >
       <div className={styles.header}>
         <label>
           <IconPeriodico />
@@ -30,10 +49,19 @@ const Web = ({data, onHide, hiddenNewsIds, formatDate}) => {
             <IconCog />
           </button>
           <button>
-            <IconMagic />
+            <IconMagic  
+           onClick={(e)=>{
+              e.stopPropagation();
+              handleOpenInChat(news)
+            }}
+            />
           </button>
           <button>
-            <IconView onClick={onHide}/>
+            <IconView onClick={(e)=>{
+              e.stopPropagation();
+              onHide()
+            }
+              }/>
           </button>
         </div>
       </div>

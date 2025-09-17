@@ -3,12 +3,12 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const syncNews = createAsyncThunk(
     "news/sync",
-    async (data, { dispatch }) => {
+    async ({data, date}, { dispatch }) => {
       try {
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
         const token = userJson.accessToken;
-         const response = await apiBackend.post(`/news/sync`, data, {
+         const response = await apiBackend.post(`/news/sync`, {data, date}, {
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
@@ -22,14 +22,14 @@ export const syncNews = createAsyncThunk(
   );
 export const getNews = createAsyncThunk(
   "news/getNews",
-  async ({ category }, { dispatch }) => { // 👈 Destructura el parámetro
+  async ({ category, formatDateToNews }, { dispatch }) => { // 👈 Destructura el parámetro
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       // 👇 Agrega el parámetro 'category' a la URL como query string
-      const response = await apiBackend.get(`/news/getNews?category=${encodeURIComponent(category)}`, {
+      const response = await apiBackend.get(`/news/getNews?category=${encodeURIComponent(category)}&date=${formatDateToNews}`, {
         headers: {
           "Authorization": `Bearer ${token}`
         }
