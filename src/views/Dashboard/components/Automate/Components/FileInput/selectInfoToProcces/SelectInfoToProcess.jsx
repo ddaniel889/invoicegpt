@@ -61,14 +61,14 @@ const SelectInfoToProcess = ({
     value: "",
   });
   const [showContent, setShowContent] = useState({
-    info1: false,
-    info2: false,
-    info3: false,
-    info4: false,
-    info5: false,
-    info6: false,
-    info7: false,
-    info8: false,
+    // info1: false,
+    // info2: false,
+    // info3: false,
+    // info4: false,
+    // info5: false,
+    // info6: false,
+    // info7: false,
+    // info8: false,
     info9: false,
   });
 
@@ -193,14 +193,14 @@ const SelectInfoToProcess = ({
       configuration?.showContentSelectInfoToProcess === undefined
     ) {
       setShowContent({
-        info1: false,
-        info2: false,
-        info3: false,
-        info4: false,
-        info5: false,
-        info6: false,
-        info7: false,
-        info8: false,
+        // info1: false,
+        // info2: false,
+        // info3: false,
+        // info4: false,
+        // info5: false,
+        // info6: false,
+        // info7: false,
+        // info8: false,
         info9: false,
       });
     }
@@ -1168,59 +1168,59 @@ const SelectInfoToProcess = ({
     </CustomAutomationsWrapper>
   )
 
-  return (
-    <div>
-      {" "}
-      <CustomAutomationsWrapper
-        Icon={<ArrowSquare />}
-        showContent={showContent.info1}
-      >
-        <div
-          className={styles.infoContainerWrapper}
-          onClick={() => handleSetShowContent("info1")}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              width: "100%",
-            }}
-          >
-            {showContent.info1 && <ArrowSquareInGreen />}
-            <div className={styles.infoContainer}>
-              <div>{t("selectInfoToProcess")}</div>
-              <span>{t("connectTelematelData")}</span>
-            </div>
-          </div>
-          <GrayChevron
-            style={{
-              transform: showContent.info1 ? "rotate(180deg)" : "",
-              transition: "transform 0.3s ease-in-out",
-              fill: '#71717A'
-            }}
-          />
-        </div>
-        <div
-          className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
-        >
+  // return (
+  //   <div>
+  //     {" "}
+  //     <CustomAutomationsWrapper
+  //       Icon={<ArrowSquare />}
+  //       showContent={showContent.info1}
+  //     >
+  //       <div
+  //         className={styles.infoContainerWrapper}
+  //         onClick={() => handleSetShowContent("info1")}
+  //       >
+  //         <div
+  //           style={{
+  //             display: "flex",
+  //             alignItems: "center",
+  //             gap: "10px",
+  //             width: "100%",
+  //           }}
+  //         >
+  //           {showContent.info1 && <ArrowSquareInGreen />}
+  //           <div className={styles.infoContainer}>
+  //             <div>{t("selectInfoToProcess")}</div>
+  //             <span>{t("connectTelematelData")}</span>
+  //           </div>
+  //         </div>
+  //         <GrayChevron
+  //           style={{
+  //             transform: showContent.info1 ? "rotate(180deg)" : "",
+  //             transition: "transform 0.3s ease-in-out",
+  //             fill: '#71717A'
+  //           }}
+  //         />
+  //       </div>
+  //       <div
+  //         className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
+  //       >
 
 
-        </div>
-      </CustomAutomationsWrapper>
-      {showSelectCurrencyPopup && (
-        <SelectCurrencyPopup
-          setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-          setSelectedCurrency={setSelectedCurrency}
-          selectedCurrency={selectedCurrency}
-          symbolSelected={symbolSelected}
-          setSymbolSelected={setSymbolSelected}
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-        />
-      )}
-    </div>
-  );
+  //       </div>
+  //     </CustomAutomationsWrapper>
+  //     {showSelectCurrencyPopup && (
+  //       <SelectCurrencyPopup
+  //         setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+  //         setSelectedCurrency={setSelectedCurrency}
+  //         selectedCurrency={selectedCurrency}
+  //         symbolSelected={symbolSelected}
+  //         setSymbolSelected={setSymbolSelected}
+  //         configuration={configuration}
+  //         handleConfigurationChange={handleConfigurationChange}
+  //       />
+  //     )}
+  //   </div>
+  // );
 };
 
 export default SelectInfoToProcess;

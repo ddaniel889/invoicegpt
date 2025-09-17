@@ -56,8 +56,8 @@ automationsRouter
 .post("/importData", authenticateToken, importDataController)
 
 .post("/createAutomation", authenticateToken, createAutomationController)
-.get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)
-.post("/getAllUserAutomationsWithFilter/:userId", authenticateToken, getAllUserAutomationsControllerWithFilter)
+.get("/getAllUserAutomations", authenticateToken, getAllUserAutomationsController)
+.post("/getAllUserAutomationsWithFilter", authenticateToken, getAllUserAutomationsControllerWithFilter)
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 

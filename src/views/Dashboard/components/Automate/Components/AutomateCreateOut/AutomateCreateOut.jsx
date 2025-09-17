@@ -21,16 +21,13 @@ import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
 import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
 
-
 import KIcon from "../../../../assets/KIcon.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
 import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
 import ConfigDataKey from "../SectionsAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
-// import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
-// import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
@@ -72,7 +69,9 @@ const AutomateCreateOut = ({
   const {
     showEndPointVariables,
     allVariablesFromEnPointUse,
-    authTelematel,
+    // authTelematel,
+    authData,
+
     testConnectionFilesOut,
   } = useSelector((state) => state.automate);
 
@@ -114,6 +113,61 @@ const AutomateCreateOut = ({
     "FTP": FTPIcon ,
     "Holded": HoldedIcon ,
     "esPúblico Gestiona": EsPublico ,
+  };
+
+  // Configuración dinámica para tipos de conexión
+  const connectionConfigs = {
+    "Gmail": {
+      type: "Gmail",
+      IconHeader: Gmail,
+      IconLogin: GmailEnG,
+      textLogin: t("signinWithGoogle"),
+    },
+    "Outlook": {
+      type: "Outlook",
+      IconHeader: CircleOutlook,
+      IconLogin: MicrosoftLogo,
+      textLogin: t("signinWithMicrosoft"),
+      IconLogin2: EmailGray,
+      TextLogin2: t("emailConnectionImapSmtp"),
+      addType: t("imapSmtp"),
+    },
+    "Google Sheets": {
+      type: "Google Sheets",
+      IconHeader: IconHeaderModAddConnection,
+      IconLogin: GmailEnG,
+      textLogin: t("signinWithGoogle"),
+    },
+    "Telematel": {
+      type: "Telematel",
+      IconHeader: TelematelIcon,
+    },
+    "Agencia Tributaria": {
+      type: "Agencia Tributaria",
+      IconHeader: IconHeaderModAddConnection,
+    },
+    "FTP": {
+      type: "FTP",
+      IconType: iconType,
+    },
+    "XML": {
+      type: "XML",
+    },
+    "Odoo": {
+      type: "Odoo",
+    },
+    "Wolters": {
+      type: "Wolters",
+    },
+    "Notificaciones Whatsapp": {
+      type: "Notificaciones Whatsapp",
+    },
+    "Holded": {
+      type: "Holded",
+    },
+    "esPúblico Gestiona": {
+      type: "esPúblico Gestiona",
+    },
   };
 
   const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
@@ -226,8 +280,10 @@ const AutomateCreateOut = ({
 
   useEffect(() => {
     if (type === "Telematel") {
-      if (authTelematel?.success) {
-        const constructorEqualAuthDataTelametel = authTelematel?.data?.map(
+      console.log('authData', authData)
+      // if (authTelematel?.success) {
+      if (authData?.success) {
+        const constructorEqualAuthDataTelametel = authData?.data?.map(
           (ele) => {
             return {
               email: ele.host,
@@ -240,7 +296,7 @@ const AutomateCreateOut = ({
         setAuthDataTelametel(constructorEqualAuthDataTelametel);
       }
     }
-  }, [authTelematel]);
+  }, [authData]);
 
   useEffect(() => {
     if (
@@ -379,53 +435,13 @@ const AutomateCreateOut = ({
       )}
 
       {showAddConnection && (() => {
-        const sharedProps = {
-          close: () => setShowAddConnection(false),
-          addConnection,
-          type,
-          iconType,
-          setQuestion,
-          selectedAgent,
-        };
+        const config = connectionConfigs[type];
+        if (!config) return null;
 
-        const componentsMap = {
-          "esPúblico Gestiona": ModalAddConnection,
-          "XML": ModalAddConnection,
-          "Odoo": ModalAddConnection,
-          "Wolters": ModalAddConnection,
-          "Notificaciones Whatsapp": ModalAddConnection,
-          "Holded": ModalAddConnection,
-          "Google Sheets": ModalAddConnection,
-          "FTP": ModalAddConnection,
-          "Telematel": ModalAddConnection,
-        };
-
-        const Component = componentsMap[type];
-
-        if (!Component) return null;
-
-        const extraProps = {};
-        if (type === "Google Sheets") {
-          extraProps.IconLogin = GmailEnG;
-          extraProps.textLogin = t("signinWithGoogle");
-          extraProps.IconHeader = IconHeaderModAddConnection;
-        } else if (type === "Agencia Tributaria" || type === "Telematel") {
-          extraProps.IconHeader = IconHeaderModAddConnection;
-        } else if (type === "FTP") {
-          extraProps.IconType = iconType;
-        }
-
-
-
-        return <Component
-          type={"Outlook"}
-          IconHeader={CircleOutlook}
-          IconLogin={MicrosoftLogo}
-          textLogin={t("signinWithMicrosoft")}
-          IconLogin2={EmailGray}
-          TextLogin2={t("emailConnectionImapSmtp")}
-          close={() => setShowOutlookModalAddConnection(false)}
-          addType={t("imapSmtp")}
+        return <ModalAddConnection
+          {...config}
+          close={() => setShowAddConnection(false)}
+          addConnection={addConnection}
           setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         />;
@@ -500,10 +516,7 @@ const AutomateCreateOut = ({
 
       {showGmailModalAddConnection && (
         <ModalAddConnection
-          type={"Gmail"}
-          IconHeader={Gmail}
-          IconLogin={GmailEnG}
-          textLogin={t("signinWithGoogle")}
+          {...connectionConfigs["Gmail"]}
           close={() => setShowGmailModalAddConnection(false)}
           setQuestion={setQuestion}
           selectedAgent={selectedAgent}
@@ -511,14 +524,8 @@ const AutomateCreateOut = ({
       )}
       {showOutlookModalAddConnection && (
         <ModalAddConnection
-          type={"Outlook"}
-          IconHeader={CircleOutlook}
-          IconLogin={MicrosoftLogo}
-          textLogin={t("signinWithMicrosoft")}
-          IconLogin2={EmailGray}
-          TextLogin2={t("emailConnectionImapSmtp")}
+          {...connectionConfigs["Outlook"]}
           close={() => setShowOutlookModalAddConnection(false)}
-          addType={t("imapSmtp")}
           setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         />

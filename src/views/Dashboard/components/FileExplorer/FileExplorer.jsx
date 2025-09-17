@@ -375,9 +375,9 @@ export default function FileExplorer({
 
     if (!isFolder) handleFileUpdate({ destinationKey, eTag: draggedItem.ETag.replace(/^"|"$/g, '') })
 
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(false))
 
     setDraggedItem(null);
@@ -808,7 +808,7 @@ export default function FileExplorer({
             : null;
 
           dispatch(setFromHome(true))
-          await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+          await dispatch(getUserFiles({ })).unwrap();
           dispatch(setFromHome(false))
 
         } catch (error) {
@@ -906,7 +906,7 @@ export default function FileExplorer({
 
     const res = await dispatch(
       duplicateFolderFiles({
-        userId: user?.id,
+        // userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
         newText: t('new')
@@ -918,9 +918,9 @@ export default function FileExplorer({
       ? JSON.parse(userLocalStorage)
       : null;
 
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(false))
   };
   function removeItemLocally(userFiles, item) {
@@ -1249,15 +1249,15 @@ export default function FileExplorer({
                                 setRenameFolder(null);
                                 await dispatch(
                                   updateNameFolderS3({
-                                    userId,
+                                    // userId,
                                     oldFolder,
                                     newFolder,
                                   })
                                 );
 
-                                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                                await dispatch(getUserFiles({ })).unwrap();
                                 dispatch(setFromHome(true))
-                                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                                await dispatch(getUserFiles({ })).unwrap();
                                 dispatch(setFromHome(false))
 
 
@@ -1276,15 +1276,15 @@ export default function FileExplorer({
 
                               await dispatch(
                                 updateNameFolderS3({
-                                  userId,
+                                  // userId,
                                   oldFolder,
                                   newFolder,
                                 })
                               );
 
-                              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                              await dispatch(getUserFiles({ })).unwrap();
                               dispatch(setFromHome(true))
-                              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                              await dispatch(getUserFiles({ })).unwrap();
                               dispatch(setFromHome(false))
                             }}
                           />
@@ -1527,7 +1527,7 @@ export default function FileExplorer({
               onClick={async () => {
                 closeContextMenu();
                 await dispatch(emptyFolder({ key: currentPath }));
-                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, userFilters, currentPath })).unwrap();
+                await dispatch(getUserFiles({ userFilters, currentPath })).unwrap();
               }}
             >
               {t('emptyFolder')}

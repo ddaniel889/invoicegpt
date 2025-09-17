@@ -883,7 +883,7 @@ const NewBIll = ({ setShowNewBill,
           getDocuments()
         }
         const response = await dispatch(
-          getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+          getUserFiles({ })
         ).unwrap();
       } else {
         console.error("No se pudo subir el archivo. No se actualizarán los archivos del usuario.");

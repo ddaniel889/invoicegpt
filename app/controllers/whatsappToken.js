@@ -338,9 +338,10 @@ const createWhatsappTokenController = async (req, res) => {
 
 
 const getUserDevicesController = async (req, res) => {
-  const { userId } = req.params;
+  // const { userId } = req.params;
   const user = req.user;
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+  const userId = user._id;
   const id = userId.split("_").pop();
 
 

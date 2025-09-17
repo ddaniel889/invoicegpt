@@ -223,20 +223,20 @@ const GeneralSettings = ({
         >
           {helpId ? (
             <HelpPopup helpId={helpId}>
-              <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <div className={styles.icon}>
                   {icon}
                 </div>
                 {label}
-              </>
+              </div>
             </HelpPopup>
           ) : (
-            <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <div className={styles.icon}>
                 {icon}
               </div>
               {label}
-            </>
+            </div>
           )}
         </li>
       )),

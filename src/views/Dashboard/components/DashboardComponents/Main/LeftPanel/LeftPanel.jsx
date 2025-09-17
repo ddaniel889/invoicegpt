@@ -324,8 +324,11 @@ const DocumentsSection = ({ documents, t, documentsRef, searchQuery, user, handl
       const userLocalStorage = localStorage.getItem("user");
       const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
       dispatch(setFromHome(true))
+      // await dispatch(
+      //   getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, filters: userFilters, currentPath })
+      // );
       await dispatch(
-        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, filters: userFilters, currentPath })
+        getUserFiles({ filters: userFilters, currentPath })
       );
       dispatch(setFromHome(false))
     }
@@ -546,7 +549,7 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
     const res = await dispatch(
       duplicateFolderFiles({
-        userId: user?.id,
+        // userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
         newText: t('new')
@@ -554,9 +557,11 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
     );
 
     dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(false))
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
   };
 
 
@@ -600,9 +605,11 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
     if (!isFolder) handleFileUpdate({ destinationKey, eTag: draggedItem.ETag.replace(/^"|"$/g, '') })
 
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(true))
-    await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+    await dispatch(getUserFiles({ })).unwrap();
     dispatch(setFromHome(false))
 
     draggedItemRef.current = null;
@@ -942,14 +949,16 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
                 await dispatch(
                   updateNameFolderS3({
-                    userId,
+                    // userId,
                     oldFolder,
                     newFolder,
                   })
                 );
-                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                await dispatch(getUserFiles({ })).unwrap();
                 dispatch(setFromHome(true))
-                await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+                await dispatch(getUserFiles({ })).unwrap();
                 dispatch(setFromHome(false))
               }
             }}
@@ -966,14 +975,16 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
               await dispatch(
                 updateNameFolderS3({
-                  userId,
+                  // userId,
                   oldFolder,
                   newFolder,
                 })
               );
-              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+              // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+              await dispatch(getUserFiles({ })).unwrap();
               dispatch(setFromHome(true))
-              await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+              // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+              await dispatch(getUserFiles({ })).unwrap();
               dispatch(setFromHome(false))
             }}
           />

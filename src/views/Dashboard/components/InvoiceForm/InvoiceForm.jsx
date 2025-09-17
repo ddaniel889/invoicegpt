@@ -478,8 +478,8 @@ export default function InvoiceForm({
 
                     await dispatch(
                       getUserFiles({
-                        userId: user.id,
-                        token: parsedUser.accessToken,
+                        // userId: user.id,
+                        // token: parsedUser.accessToken,
                       })
                     ).unwrap();
                   }
@@ -527,8 +527,8 @@ export default function InvoiceForm({
                       );
                       await dispatch(
                         getUserFiles({
-                          userId: user.id,
-                          token: parsedUser.accessToken,
+                          // userId: user.id,
+                          // token: parsedUser.accessToken,
                         })
                       ).unwrap();
                     }
@@ -728,7 +728,8 @@ export default function InvoiceForm({
               ? JSON.parse(userLocalStorage)
               : null;
             const res = await dispatch(duplicateFiles({ sourceKey: selectedFile?.Key, location: location, docId: id }))
-            await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+            // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
+            await dispatch(getUserFiles({  })).unwrap();
           }}
 
         />

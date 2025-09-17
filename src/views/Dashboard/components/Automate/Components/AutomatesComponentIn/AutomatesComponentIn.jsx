@@ -67,7 +67,8 @@ const AutomatesComponentIn = ({
 
   const generateQR = async (e) => {
     e.preventDefault();
-    dispatch(getWhatssapQr({ userId: user.id, deviceName }));
+    // dispatch(getWhatssapQr({ userId: user.id, deviceName }));
+    dispatch(getWhatssapQr({ deviceName }));
     setDeviceName("");
     setShowFormtoGetQr(false);
   };
@@ -135,7 +136,7 @@ const AutomatesComponentIn = ({
               updateAutomation({
                 automationId: selectedAutomationData?._id,
                 toUpdate: { ...cardSelected, ...selectedAutomationData },
-                userId: user?.id,
+                // userId: user?.id,
               
               })
             );
@@ -144,7 +145,7 @@ const AutomatesComponentIn = ({
             console.log('🎤 create automation', selectedAutomationData)
             dispatch(
               createAutomation({
-                userId: user?.id,
+                // userId: user?.id,
                 email: user?.email,
                 automationData: { ...cardSelected, ...selectedAutomationData },
               
