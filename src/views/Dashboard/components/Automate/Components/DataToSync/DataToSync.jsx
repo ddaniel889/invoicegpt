@@ -95,15 +95,15 @@ const DataToSync = ({
   const [inputSearchEnpoints, setInputSearchEnpoints] = useState("");
   const [showAllEndPoints, setShowAllEndPoints] = useState(false);
   const [showContent, setShowContent] = useState({
-    info1: false,
-    info2: false,
-    info3: false,
-    info4: false,
-    info5: false,
-    info6: false,
-    info7: false,
-    info8: false,
-    info9: false,
+    info1: true,
+    // info2: false,
+    // info3: false,
+    // info4: false,
+    // info5: false,
+    // info6: false,
+    // info7: false,
+    info8: true,
+    // info9: false,
   });
 
   const [showInput, setShowInput] = useState(false);
@@ -285,15 +285,15 @@ const DataToSync = ({
       configuration?.showContentDataToSync === undefined
     ) {
       setShowContent({
-        info1: false,
-        info2: false,
-        info3: false,
-        info4: false,
-        info5: false,
-        info6: false,
-        info7: false,
-        info8: false,
-        info9: false,
+        // info1: true,
+        info2: true,
+        // info3: false,
+        // info4: false,
+        // info5: false,
+        // info6: false,
+        // info7: false,
+        info8: true,
+        // info9: false,
       });
     }
   }, [configuration.showContentDataToSync]);

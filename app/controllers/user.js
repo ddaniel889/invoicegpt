@@ -5421,136 +5421,136 @@ const checkPinExists = async (req, res) => {
     });
   }
 };
-const getGeoInfoController = async (req, res) => {
-  try {
-    const userIp = req.ip;
-    const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
+// const getGeoInfoController = async (req, res) => {
+//   try {
+//     const userIp = req.ip;
+//     const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
 
-    const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
-    if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
-    const geoData = await geoResponse.json();
-
-
-    const userAgent = req.headers['user-agent'];
-    let deviceInformation = {
-      type: 'Unknown',
-      browser: 'Unknown'
-    };
-
-    if (/Mobi/i.test(userAgent)) deviceInformation.type = 'Mobile';
-    else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
-    else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
-    else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
-    if (/Edg/i.test(userAgent)) {
-      deviceInformation.browser = 'Edge';
-    } else if (/OPR|Opera/i.test(userAgent)) {
-      deviceInformation.browser = 'Opera';
-    } else if (/Chrome/i.test(userAgent)) {
-      deviceInformation.browser = 'Chrome';
-    } else if (/Firefox/i.test(userAgent)) {
-      deviceInformation.browser = 'Firefox';
-    } else if (/Safari/i.test(userAgent)) {
-      deviceInformation.browser = 'Safari';
-    }
+//     const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
+//     if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
+//     const geoData = await geoResponse.json();
 
 
-    const { pushSubscription } = req.body
+//     const userAgent = req.headers['user-agent'];
+//     let deviceInformation = {
+//       type: 'Unknown',
+//       browser: 'Unknown'
+//     };
+
+//     if (/Mobi/i.test(userAgent)) deviceInformation.type = 'Mobile';
+//     else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
+//     else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
+//     else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
+//     if (/Edg/i.test(userAgent)) {
+//       deviceInformation.browser = 'Edge';
+//     } else if (/OPR|Opera/i.test(userAgent)) {
+//       deviceInformation.browser = 'Opera';
+//     } else if (/Chrome/i.test(userAgent)) {
+//       deviceInformation.browser = 'Chrome';
+//     } else if (/Firefox/i.test(userAgent)) {
+//       deviceInformation.browser = 'Firefox';
+//     } else if (/Safari/i.test(userAgent)) {
+//       deviceInformation.browser = 'Safari';
+//     }
+
+
+//     const { pushSubscription } = req.body
    
 
-    const db = await connectDB("db_accounts");
+//     const db = await connectDB("db_accounts");
 
-    const userId = req.user?._id;
-    if (!userId) {
-      return res.status(400).json({ error: 'Usuario no autenticado o ID no disponible.' });
-    }
+//     const userId = req.user?._id;
+//     if (!userId) {
+//       return res.status(400).json({ error: 'Usuario no autenticado o ID no disponible.' });
+//     }
 
-    let userDoc;
-    try {
-      userDoc = await db.get(userId);
-      console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
-    } catch (err) {
-      return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
-    }
+//     let userDoc;
+//     try {
+//       userDoc = await db.get(userId);
+//       console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
+//     } catch (err) {
+//       return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
+//     }
 
-    if (!Array.isArray(userDoc.deviceConnection)) {
-      userDoc.deviceConnection = [];
-      console.log('🧹 deviceConnection no era array, creado como array vacío');
-    } else {
-      userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
-        conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
-      );
-      console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
-    }
+//     if (!Array.isArray(userDoc.deviceConnection)) {
+//       userDoc.deviceConnection = [];
+//       console.log('🧹 deviceConnection no era array, creado como array vacío');
+//     } else {
+//       userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
+//         conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
+//       );
+//       console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
+//     }
 
-    const currentSession = {
-      ip: geoData.query,
-      country: geoData.country,
-      region: geoData.regionName,
-      city: geoData.city,
-      deviceInformation,
-      activeSession: true,
-      lastSession: new Date().toISOString()
-      (pushSubscription && { pushSubscription })
-    };
+//     const currentSession = {
+//       ip: geoData.query,
+//       country: geoData.country,
+//       region: geoData.regionName,
+//       city: geoData.city,
+//       deviceInformation,
+//       activeSession: true,
+//       lastSession: new Date().toISOString()
+//       (pushSubscription && { pushSubscription })
+//     };
 
-    console.log('🆕 currentSession creado:', currentSession);
-    console.log("currentSession", currentSession);
-    console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
+//     console.log('🆕 currentSession creado:', currentSession);
+//     console.log("currentSession", currentSession);
+//     console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
 
 
-    let existingConnectionIndex = -1;
+//     let existingConnectionIndex = -1;
 
-if (pushSubscription && pushSubscription.endpoint) {
+// if (pushSubscription && pushSubscription.endpoint) {
  
-  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-    conn.pushSubscription?.endpoint === pushSubscription.endpoint
-  );
-  console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
+//   existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+//     conn.pushSubscription?.endpoint === pushSubscription.endpoint
+//   );
+//   console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
 
-}
+// }
 
-if (existingConnectionIndex === -1 && !pushSubscription) {
+// if (existingConnectionIndex === -1 && !pushSubscription) {
   
-  existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-    conn.ip === currentSession.ip &&
-    conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
-    conn.deviceInformation?.type === currentSession.deviceInformation.type
-  );
-  console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
-}
+//   existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
+//     conn.ip === currentSession.ip &&
+//     conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
+//     conn.deviceInformation?.type === currentSession.deviceInformation.type
+//   );
+//   console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
+// }
 
-   if (existingConnectionIndex !== -1) {
-  userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
-  if (pushSubscription) {
-    userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
-  }
-  console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
-} else {
-  userDoc.deviceConnection.push(currentSession);
-  console.log("→ Añadiendo nueva sesión");
-}
+//    if (existingConnectionIndex !== -1) {
+//   userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
+//   if (pushSubscription) {
+//     userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
+//   }
+//   console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
+// } else {
+//   userDoc.deviceConnection.push(currentSession);
+//   console.log("→ Añadiendo nueva sesión");
+// }
 
-   console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
+//    console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
 
     
-    const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
-  console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
+//     const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
+//   console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
 
 
-  res.json({
+//   res.json({
 
-      message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
-      session: currentSession,
-      _rev: updatedDoc.rev
-    });
+//       message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
+//       session: currentSession,
+//       _rev: updatedDoc.rev
+//     });
 
-  } catch (error) {
-    console.error("Error al obtener o guardar la información:", error);
-    res.status(500).json({
-      error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.'
-    });
-  }
-};
+//   } catch (error) {
+//     console.error("Error al obtener o guardar la información:", error);
+//     res.status(500).json({
+//       error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.'
+//     });
+//   }
+// };
 const getDeviceInformationController = async (req, res) => {
   try {
     const userId = req.user?._id;
@@ -5719,6 +5719,6 @@ module.exports = {
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
-  getGeoInfoController: getGeoInfoController,
+  // getGeoInfoController: getGeoInfoController,
   getDeviceInformationController: getDeviceInformationController,
 };

@@ -34,11 +34,15 @@ const getFiltersFromAutomationOutlook = async (selectedEmailConnection) => {
 
 const accessTokenOutlook = async (
   userId,
+  selectedWorkspace,
   selectedEmailConnection,
   sendEmail
 ) => {
-  const dbAuth = await connectDB(`db_${userId}_auth`);
+  // const dbAuth = await connectDB(`db_${userId}_auth`);
+  const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
+
+  console.log('userId', userId)
 
   let dataFromAuth;
   if (sendEmail) {
@@ -147,8 +151,9 @@ const filterAttachments = (attachments, fileTypes) => {
 
 async function getEmailsFromOutlook(automate) {
   const userId = automate.selectedEmailConnection.userId;
+  const selectedWorkspace = automate.selectedEmailConnection.selectedWorkspace;
   const id = userId.split("_").pop();
-  const accessToken = await accessTokenOutlook(id, automate);
+  const accessToken = await accessTokenOutlook(id, selectedWorkspace, automate);
   const filtros = await getFiltersFromAutomationOutlook(automate);
 
 
@@ -192,6 +197,7 @@ async function getEmailsFromOutlook(automate) {
 
 async function sendEmailWithOutlook({
   userId,
+  selectedWorkspace,
   automate,
   emailHtml,
   emailTo,
@@ -199,7 +205,7 @@ async function sendEmailWithOutlook({
 }) {
   try {
 
-    const accessToken = await accessTokenOutlook(userId, automate, true);
+    const accessToken = await accessTokenOutlook(userId, selectedWorkspace, automate, true);
 
     const toRecipients = emailTo.map((email) => ({
       emailAddress: {
@@ -264,13 +270,13 @@ const REDIRECT_URI_MICROSOFT_DEV =
 const REDIRECT_URI_MICROSOFT_PROD = "https://facturagpt.com/api/automate/outlookRedirect";
 
 const outlookAuthController = async (req, res) => {
-  const { id, from } = req.query;
+  const { id, selectedWorkspace, from } = req.query;
   const userId = id.split("_").pop();
 
   const origin =
     from === "dev" ? REDIRECT_URI_MICROSOFT_DEV : REDIRECT_URI_MICROSOFT_PROD;
 
-  const state = encodeURIComponent(JSON.stringify({ userId, origin, from }));
+  const state = encodeURIComponent(JSON.stringify({ userId, selectedWorkspace, origin, from }));
 
   const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access&prompt=select_account&state=${state}`;
 
@@ -280,6 +286,8 @@ const outlookAuthController = async (req, res) => {
 const outlookRedirectController = async (req, res) => {
   const code = req.query.code;
   const stateRaw = req.query.state;
+  console.log('stateRaw', stateRaw)
+  console.log('code', code)
   if (!code || !stateRaw) {
     return res.redirect("https://facturagpt.com/admin/error?error=outlook");
   }
@@ -290,10 +298,13 @@ const outlookRedirectController = async (req, res) => {
     return res.status(400).send("Estado inválido");
   }
 
-  const { userId, origin, from } = state;
+  const { userId, selectedWorkspace, origin, from } = state;
 
+
+  console.log('state', state)
+  console.log('intentando creaarrrrrrrr', selectedWorkspace)
   try {
-    const dbAuth = await connectDB(`db_${userId}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const tokenResponse = await axios.post(
       "https://login.microsoftonline.com/common/oauth2/v2.0/token",
@@ -361,8 +372,9 @@ const outlookRedirectController = async (req, res) => {
 const outlookIsAuthenticatedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
+  const selectedWorkspace = user.selectedWorkspace;
 
-  const dbDocs = await connectDB(`db_${id}_auth`);
+  const dbDocs = await connectDB(`db_${selectedWorkspace}_auth`);
   const result = await dbDocs.find({
     selector: { userId: id, type: "Outlook" },
   });
@@ -380,8 +392,10 @@ const outlookIsAuthenticatedController = async (req, res) => {
 
 const outlookEmails = async (req, res) => {
   const { automationId } = req.body;
+  console.log('automationId leer emails', automationId)
   const user = req.user;
   const id = user._id.split("_").pop();
+  const selectedWorkspace = user.selectedWorkspace;
   try {
     const dbAutomations = await connectDB(`db_automations`);
     const automate = await dbAutomations.find({
@@ -391,7 +405,7 @@ const outlookEmails = async (req, res) => {
 
 
     const emails = await getEmailsFromOutlook(automate.docs[0]);
-    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
     const promises = emails.flatMap((email) =>
       email.attachments.map(async (attachment) => {
         const doc = await dbDocs.find({
@@ -426,6 +440,7 @@ const outlookEmails = async (req, res) => {
       if (outlookTo && outlookSubject && outlookHtml) {
         await sendEmailWithOutlook({
           userId: id,
+          selectedWorkspace: selectedWorkspace,
           automate,
           emailHtml: outlookHtml,
           emailTo: outlookTo,

@@ -124,9 +124,12 @@ const putFile = async (bucketName, key, body, contentType) => {
 
 const checkOrCreateUserBucketController = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    // const { userId } = req.params;
+    const {user} = req
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+
+    const userId = user._id;
 
     const bucketName = "factura-gpt";
     const userFolder = `${selectedWorkspace}/`;
@@ -174,9 +177,11 @@ const checkOrCreateUserBucketController = async (req, res) => {
 
 const getUserFilesController = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    // const { userId } = req.params;
+    const {user} = req
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { filters,currentPath } = req.body;
+    const userId = user._id;
     const id =userId.split("_").pop()
     const bucketName = "factura-gpt";
     const userPrefix = `${selectedWorkspace}/`;
@@ -469,8 +474,11 @@ const createFolderController = async (req, res) => {
 
 const renameFolderController = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    const {user} = req
+    // const { userId } = req.params;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const userId = user._id;
 
     const { oldFolder, newFolder } = req.body;
 
@@ -796,8 +804,10 @@ const changeLocation = async (req, res) => {
 
 const uploadUserFileController = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    // const { userId } = req.params;
+    const {user} = req
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const userId = user._id;
 
     const { folder } = req.body;
     const file = req.file;
@@ -883,8 +893,10 @@ const uploadFilesController = async (req, res) => {
 
 const duplicateUserFolderController = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    // const { userId } = req.params;
+    const {user} = req
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const userId = user._id;
 
     const { sourceFolder, destinationFolder,newText } = req.body;
 

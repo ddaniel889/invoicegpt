@@ -264,6 +264,8 @@ const getAuthController = async (req, res) => {
       },
     });
 
+    console.log('automations token', automations)
+
     if (type === "Telematel") {
       return res.status(200).send({
         data: automations.docs,
@@ -502,8 +504,9 @@ const downloadAuthsController = async (req, res) => {
 
 const createAutomationController = async (req, res) => {
   try {
-    const { userId, email, automationData } = req.body;
+    const { email, automationData } = req.body;
     const user = req.user;
+    const userId = user._id;
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -562,8 +565,10 @@ const createAutomationController = async (req, res) => {
 
 const getAllUserAutomationsController = async (req, res) => {
   try {
-    const { userId } = req.params;
+    // const { userId } = req.params;
     const user = req.user;
+
+    const userId = user._id;
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -602,10 +607,11 @@ const getAllUserAutomationsController = async (req, res) => {
 
 const getAllUserAutomationsControllerWithFilter = async (req, res) => {
   try {
-    const { user, userId } = req;
+    const { user } = req;
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
 
+    const userId = user._id;
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -683,9 +689,11 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
 const updateAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
-    const { userId, ...toUpdate } = req.body;
+    const { ...toUpdate } = req.body;
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const userId = user._id;
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -769,9 +777,10 @@ const updateAutomationController = async (req, res) => {
 const deleteAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
-    const { userId } = req.body;
+    // const { userId } = req.body;
     const user = req.user;
 
+    const userId = user._id;
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -867,8 +876,10 @@ const getWorkflowsByIdsController = async (req, res) => {
 
 const getAllUserAutomationsByInputSeachController = async (req, res) => {
   try {
-    const { userId, inputValue } = req.body;
+    const { inputValue } = req.body;
     const user = req.user;
+
+    const userId = user._id;
 
 
     try {
@@ -1331,7 +1342,7 @@ module.exports = {
   downloadAuthsController: catchedAsync(downloadAuthsController),
 
   importConnectionAttachmentController: catchedAsync(importConnectionAttachmentController),
-  deleteAutomationController: catchedAsync(deleteAutomationController),
+  // deleteAutomationController: catchedAsync(deleteAutomationController),
   createAutomationController: catchedAsync(createAutomationController),
   getAllUserAutomationsController: catchedAsync(getAllUserAutomationsController),
   getAllUserAutomationsControllerWithFilter: catchedAsync(getAllUserAutomationsControllerWithFilter),

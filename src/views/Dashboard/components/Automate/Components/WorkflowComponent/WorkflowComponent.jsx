@@ -153,14 +153,14 @@ const WorkflowComponent = ({
             updateAutomation({
               automationId: selectedAutomationData?._id,
               toUpdate: { ...cardSelected, ...selectedAutomationData },
-              userId: user?.id,
+              // userId: user?.id,
               
             })
           );
         } else if (user) {
           dispatch(
             createAutomation({
-              userId: user?.id,
+              // userId: user?.id,
               email: user?.email,
               automationData: { ...cardSelected, ...selectedAutomationData },
             })

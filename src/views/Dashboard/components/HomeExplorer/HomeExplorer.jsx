@@ -127,7 +127,7 @@ const HomeExplorer = ({
             const userLocalStorage = localStorage.getItem("user");
             const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
             await dispatch(
-                getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, currentPath })
+                getUserFiles({ currentPath })
             );
         }
 

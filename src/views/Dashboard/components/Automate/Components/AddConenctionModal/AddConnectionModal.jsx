@@ -42,7 +42,8 @@ const AddConnectionModal = ({
   useEffect(() => {
     return () => {
       dispatch(setWhatsappQr());
-      dispatch(getUserDevices(userId));
+      // dispatch(getUserDevices(userId));
+      dispatch(getUserDevices());
     };
   }, []);
 

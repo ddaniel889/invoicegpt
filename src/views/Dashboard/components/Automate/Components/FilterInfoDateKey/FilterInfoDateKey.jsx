@@ -38,7 +38,7 @@ const FilterInfoDateKeyComponent = ({
   const [inputFileKeywords, setInputFileKeywords] = useState("");
   const [automateTitle, setAutomateTile] = useState('')
   const [showContent, setShowContent] = useState({
-    info9: false,
+    info9: true,
   });
 
   const { tableDataMap } = useSelector((state) => state.user);

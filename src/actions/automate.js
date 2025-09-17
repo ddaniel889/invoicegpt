@@ -68,7 +68,7 @@ export const getStatsPolling = createAsyncThunk(
 
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
-  async ({ userId, email, automationData: _automationData }) => {
+  async ({ email, automationData: _automationData }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -83,7 +83,7 @@ export const createAutomation = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/automate/createAutomation`,
-        { userId, email, automationData },
+        { email, automationData },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -128,10 +128,10 @@ export const getSelectedAutomationsAction = createAsyncThunk(
 
 export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
-  async ({ userId, token }) => {
+  async ({ token }) => {
     try {
       const res = await apiBackend.get(
-        `/automate/getAllUserAutomations/${userId}`,
+        `/automate/getAllUserAutomations`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -158,7 +158,7 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
     sortAlpha,
     statusFilter,
     sortQuantity,
-    userId,
+    // userId,
   }) => {
     try {
       const user = localStorage.getItem("user");
@@ -166,7 +166,7 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        `/automate/getAllUserAutomationsWithFilter/${userId}?search=${search}&limit=${limit}&skip=${skip}`,
+        `/automate/getAllUserAutomationsWithFilter?search=${search}&limit=${limit}&skip=${skip}`,
         { sortAlpha, statusFilter, sortQuantity },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -185,7 +185,7 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
 
 export const updateAutomation = createAsyncThunk(
   "automate/updateAutomation",
-  async ({ automationId, toUpdate, userId }) => {
+  async ({ automationId, toUpdate }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -193,7 +193,7 @@ export const updateAutomation = createAsyncThunk(
 
       const res = await apiBackend.put(
         `/automate/updateAutomation/${automationId}`,
-        { ...toUpdate, userId },
+        { ...toUpdate },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -212,7 +212,7 @@ export const updateAutomation = createAsyncThunk(
 
 export const deleteAutomation = createAsyncThunk(
   "automate/deleteAutomation",
-  async ({ automationId, userId }) => {
+  async ({ automationId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -224,7 +224,7 @@ export const deleteAutomation = createAsyncThunk(
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          data: { userId },
+          data: {  },
         }
       );
       return res.data;
@@ -396,13 +396,13 @@ export const getWorkflowsByIds = createAsyncThunk(
 
 export const getUserAutomatiosByInputSearch = createAsyncThunk(
   "automate/getUserAutomatiosByInputSearch",
-  async ({ userId, inputValue }) => {
+  async ({ inputValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const userIdAndInputValue = { userId, inputValue, token };
+      const userIdAndInputValue = { inputValue, token };
 
       const res = await apiBackend.post(
         "/automate/getAllUserAutomations/",
@@ -427,13 +427,13 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
 
 export const addConnectionAutomationsByGmail = createAsyncThunk(
   "automate/addConnectionAutomationsByGmail",
-  async ({ userId, password, email }) => {
+  async ({ password, email }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const userIdAndInputValue = { userId, password, token, email };
+      const userIdAndInputValue = { password, token, email };
 
       const res = await apiBackend.post(
         "/emailManager/addConnectionByGmail",
@@ -461,8 +461,7 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
 
 export const getWhatssapQr = createAsyncThunk(
   "automate/getWhatssapQr",
-  async ({ userId, deviceName }) => {
-    const id = userId.split("@")[0];
+  async ({ deviceName }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -470,7 +469,7 @@ export const getWhatssapQr = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/whatsappToken/createWhatsappToken",
-        { userId: id, deviceId: deviceName },
+        { deviceId: deviceName },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -494,14 +493,14 @@ export const getWhatssapQr = createAsyncThunk(
 
 export const getUserDevices = createAsyncThunk(
   "automate/getUserDevices",
-  async (userId) => {
+  async () => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(
-        `/whatsappToken/user/devices/${userId}`,
+        `/whatsappToken/user/devices`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

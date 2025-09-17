@@ -36,11 +36,13 @@ const ModalAddConnection = ({
   type,
   IconLogin,
   textLogin,
-  IconLogin2,
-  TextLogin2,
-  customCss,
-  addType,
-  selectedAgent
+  // IconLogin2,
+  // TextLogin2,
+  // customCss,
+  // addType,
+  // selectedAgent,
+  // IconType,
+  addConnection
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
@@ -55,6 +57,8 @@ const ModalAddConnection = ({
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
   const [showOutlookModal, setShowOutlookModal] = useState(false);
+  // const userId = useSelector((state) => state.user.user.id);
+  const selectedWorkspace = useSelector((state) => state.user.user.selectedWorkspace);
   const userId = useSelector((state) => state.user.user.id);
   const navigate = useNavigate()
   const { authOutlook, authDrive } = globalState;
@@ -80,6 +84,7 @@ const ModalAddConnection = ({
     const testEmail = (email) => emailRegex.test(email);
     const isEmailValid = testEmail(email);
     const isAppPasswordProvided = appPassword.trim() !== "";
+    
     if (type === "Gmail" || type === "Outlook") {
       if (!isEmailValid) {
         dispatch(setAddConnectionAutomationsByGmail());
@@ -99,6 +104,11 @@ const ModalAddConnection = ({
 
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
+      
+      // Si se proporciona la función addConnection, la usamos
+      if (addConnection) {
+        addConnection(connection);
+      }
     } else if (type === "Telematel") {
       if (!isAppPasswordProvided) {
         setErrorPopup(t("appPasswordRequired"));
@@ -120,6 +130,12 @@ const ModalAddConnection = ({
       if (resp && resp.success) {
         setLoaderTelematel(false);
         setCheckTelematel(true);
+        
+        // Si se proporciona la función addConnection, la usamos
+        if (addConnection) {
+          addConnection(connection);
+        }
+        
         setTimeout(() => {
           setCheckTelematel(false);
           close();
@@ -130,19 +146,31 @@ const ModalAddConnection = ({
         setCheckTelematel(false);
       }
     } else {
+      // Para otros tipos de conexión, usar la función addConnection si está disponible
+      if (addConnection) {
+        const connection = {
+          type: type,
+          email,
+          appPassword,
+          host,
+          port,
+        };
+        addConnection(connection);
+      }
     }
   };
 
   const handleAuth = async () => {
     const currentHost = window.location.origin;
+    console.log('selectedWorkspace handleAuth', selectedWorkspace)
     if (type === "Outlook") {
-      window.location.href = `${apiUrl}/api/automate/outlookAuth?id=${userId}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      window.location.href = `${apiUrl}/api/automate/outlookAuth?id=${userId}&selectedWorkspace=${selectedWorkspace}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
-      window.location.href = `${apiUrl}/api/automate/driveAuth?id=${userId}`;
+      window.location.href = `${apiUrl}/api/automate/driveAuth?id=${userId}&selectedWorkspace=${selectedWorkspace}`;
     } else if (type === "One Drive") {
-      window.location.href = `${apiUrl}/api/automate/oneDriveAuth?id=${userId}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      window.location.href = `${apiUrl}/api/automate/oneDriveAuth?id=${userId}&selectedWorkspace=${selectedWorkspace}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type == 'Gmail') {
-      window.location.href = `${apiUrl}/api/gmail/gmailLogin?id=${userId}`;
+      window.location.href = `${apiUrl}/api/gmail/gmailLogin?id=${userId}&selectedWorkspace=${selectedWorkspace}`;
     }
   };
 
@@ -178,7 +206,9 @@ const ModalAddConnection = ({
             <HeaderCard
               title={
                 <>
-                  <IconHeader height="34px" width="34px" /> {type}
+                <img src={IconHeader} alt={type} height="34px" width="34px" />
+                {type}
+                  {/* <IconHeader height="34px" width="34px" /> {type} */}
                 </>
               }
               setState={(value) => {
@@ -190,18 +220,7 @@ const ModalAddConnection = ({
               childrenLeft={
                 <Button
                   headerStyle={{ all: "unset", cursor: "pointer" }}
-                  // action={() => {
-                  //   dispatch(setQuestion({
-                  //     type: 'automationQuestion',
-                  //     typeAutomate: type,
-                  //   }))
-
-
-                  //   dispatch(setShowModal('selectAgent'))
-
-                  // }}>
                   action={async () => {
-                    // dispatch(setShowModal(false))
                     dispatch(setTypeContentAutomateSlice(""))
 
                     const responseDefaultAgent = await dispatch(getDefaultAutomateAgent());
@@ -239,11 +258,6 @@ const ModalAddConnection = ({
                             auther: true,
                           },
                         });
-                        
-                        // await dispatch(getAgents({}))
-                        // setTimeout(() => {
-                        //   close();
-                        // }, 100);
                       }
                     
                     } else {

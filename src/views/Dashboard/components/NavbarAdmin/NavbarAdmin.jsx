@@ -85,9 +85,10 @@ import {
   setFatherNewBill,
   setGlobalSearch,
   setRoleAutomateSlice,
+  setIsEditingAutomation,
   setSelectedAutomationDataSlice,
   setShowModal,
-  setTypeContentAutomateSlice
+  setTypeContentAutomateSlice,
 } from "../../../../slices/userSlices";
 
 import {
@@ -675,7 +676,20 @@ useEffect(() => {
 
   const openModalAutomate = () => {
     const uuid = uuidv4();
-    navigate(`/admin/workflow?automation=${uuid}`)
+    // navigate(`/admin/workflow?automation=${uuid}`)
+    const params = new URLSearchParams(location.search);
+    uuid ? params.set("automation", uuid) : params.delete("automation");
+    // if (uuid) {
+    //   params.set("automation", uuid); // añade o actualiza
+    // } else {
+    //   params.delete("automation"); // elimina si no hay uuid
+    // }
+    navigate({
+      pathname: location.pathname, // mantiene la ruta actual
+      search: params.toString() ? `?${params.toString()}` : "",
+    });
+
+
     dispatch(setShowModal('automate'))
     handleShowContentAutomate("workflow", {
       labels: [
@@ -708,6 +722,7 @@ useEffect(() => {
 
     })
     dispatch(setRoleAutomateSlice("workflow"))
+    dispatch(setIsEditingAutomation('setting'))
   };
 
   const closeModalAutomate = () => {
@@ -1020,7 +1035,7 @@ useEffect(() => {
     const res = await dispatch(
       deleteAutomation({
         automationId: selectedAutomateToDelete._id,
-        userId: selectedAutomateToDelete.userId,
+        // userId: selectedAutomateToDelete.userId,
       })
     );
     return res;

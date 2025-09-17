@@ -98,7 +98,8 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
     await dispatch(
       importConnectionAttachment({ attachmentId, automationId, emailId, name })
     ).unwrap();
-    dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+    // dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+    dispatch(getUserFiles({ token: parsedUser.accessToken }));
   };
 
   useEffect(() => {

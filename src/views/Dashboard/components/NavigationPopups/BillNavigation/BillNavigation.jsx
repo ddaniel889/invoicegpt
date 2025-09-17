@@ -223,7 +223,8 @@ const BillNavigation = ({
             ? JSON.parse(userLocalStorage)
             : null;
           await dispatch(
-            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+            // getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+            getUserFiles({ })
           ).unwrap();
           setShowNewBill(false);
         } catch (err) {

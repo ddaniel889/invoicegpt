@@ -142,13 +142,13 @@ const Layout = () => {
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         dispatch(
           getAllUserAutomations({
-            userId: user.id,
+            // userId: user.id,
             token: parsedUser.accessToken,
           })
         );
         dispatch(
           getUserFiles({
-            userId: user.id,
+            // userId: user.id,
             token: parsedUser.accessToken
           })
         );

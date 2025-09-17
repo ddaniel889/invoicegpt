@@ -3,7 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
+
 import styles from "./CustomDropdown.module.css";
+
 import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
 import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
@@ -49,13 +51,16 @@ import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderI
 import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
 import english_flag from "../../assets/english_flag.svg";
 import spanish_flag from "../../assets/spain_flag.svg";
+
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
-import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
-import { setShowModal } from "../../../../slices/userSlices";
 import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
+
 import { usePermissions } from "../../../../utils/usePermissions";
 
+import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
+
+import { setShowModal } from "../../../../slices/userSlices";
 import {
   setDeleteAuthData,
   setDeleteAuthDrive,
@@ -139,9 +144,11 @@ const CustomDropdown = ({
   const [selectedAutomations, setSelectedAutomations] = useState([]);
   const [pagination, setPagination] = useState(false)
   const dispatch = useDispatch();
+
   const userId = useSelector((state) => state.user?.user?.id);
   const [editOption, setEditOption] = useState(null);
   const stateInputRef = useRef(null);
+
 
   useEffect(() => {
     setFeedBackIsOpen && setFeedBackIsOpen(isOpen)
@@ -487,6 +494,7 @@ const CustomDropdown = ({
                   father == "operators" ? <span style={customSelectedOption} >
                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
                   </span>
+
                   :
                   father == "documentTypeNewBill" ? <span style={customSelectedOption} >
                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
@@ -495,39 +503,53 @@ const CustomDropdown = ({
                   father == "typeIncome" ? <span style={customSelectedOption} >
                     {selectedOption?.title ? t(selectedOption.title) : t(placeholder)}
                   </span>
+
                     :
-                    father == "dateNewBill" ? <span style={customSelectedOption} >
-                      <div className={styles.dateNewBillContainer}>
-                        <CalendarIcon /> {selectedOption ? t(selectedOption) : t(placeholder)} </div>
+                    father == "typeIncome" ? <span style={customSelectedOption} >
+                      {selectedOption?.title ? t(selectedOption.title) : placeholder}
                     </span>
                       :
+
                       father == "stateNewBill" ? <span style={customSelectedOption} >
                         <div className={styles.quadrateStateContainer} style={{ backgroundColor:  selectedOption?.color ? `${selectedOption?.color}20` : "#4F566020" }}>
                           <div className={styles.quadrateState} style={{ backgroundColor:  selectedOption?.color ? selectedOption?.color : "#4F5660" }}></div> </div>
                         <span className={styles.quadrateStateText} >{selectedOption ? t(selectedOption?.title) : t(placeholder)}</span>
+
                       </span>
                         :
-                        father == "phoneCountryCode" ? <span style={customSelectedOption} >
-                          {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
+                        father == "stateNewBill" ? <span style={customSelectedOption} >
+                          <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D4520" : "#4F566020" }}>
+                            <div className={styles.quadrateState} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}></div> </div>
+                          <span className={styles.quadrateStateText} style={{ color: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
                         </span>
                           :
-                          father == "nameAndId" ? <span style={customSelectedOption} >
-                            {selectedOption}
-
+                          father == "phoneCountryCode" ? <span style={customSelectedOption} >
+                            {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
                           </span>
                             :
-                            father == "operators" ? <span style={customSelectedOption} >
-                              {selectedOption?.title ? t(selectedOption.title) : placeholder}
-                            </span>
-                                :
-                                hasObject && selectedOption && typeof selectedOption === 'object' ? (
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
-                                    <span>{selectedOption.label}</span>
-                                  </div>
-                                )
+                            father == "nameAndId" ? <span style={customSelectedOption} >
+                              {selectedOption}
 
-                                  : selectedOption) ||
+                            </span>
+
+                              :
+                              father == "operators" ? <span style={customSelectedOption} >
+                                {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                              </span>
+
+                                :
+                                father == "nameAndId" ? <span style={customSelectedOption} >
+                                  {selectedOption}
+                                </span>
+                                  :
+                                  hasObject && selectedOption && typeof selectedOption === 'object' ? (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                      {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
+                                      <span>{selectedOption.label}</span>
+                                    </div>
+                                  )
+
+                                    : selectedOption) ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             (father == "tableStats" ?
@@ -729,7 +751,7 @@ const CustomDropdown = ({
                             dispatch(
                               deleteAutomation({
                                 automationId: options[index].id,
-                                userId: userId,
+                                // userId: userId,
                               })
                             )
                           }
@@ -825,15 +847,10 @@ const CustomDropdown = ({
                               background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
                               borderRadius: "4px", padding: "2px 8px",
                             }}>
-
                               <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
                                 {typeIcons[option]}
                               </div>
-
                             </div>
-
-
-
                               : father == "columns" ? <div className={styles.columnOption}>
                                 <div className={styles.columnOptionIcon}>
                                   {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}
@@ -848,6 +865,7 @@ const CustomDropdown = ({
                                     <span> {t(option.description)}</span>
                                   </div>
                                 </div>
+
                                  :
                                  father == "stateNewBill" ? <span className={styles.stateNewBillOption} style={{...customSelectedOption, padding: editOption === index && "8px 0px"}} >
                                     <div className={styles.stateNewBillOptionContent}>
@@ -923,6 +941,7 @@ const CustomDropdown = ({
                                       </div>
                                     </div> : option}
 
+
                         </>
                       )}
                       {emailsDropdown && (
@@ -943,7 +962,8 @@ const CustomDropdown = ({
                                 await handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
                                 setIsOpen(false);
                                 type === "WhatsApp" &&
-                                  await dispatch(getUserDevices(userId));
+                                  // await dispatch(getUserDevices(userId));
+                                  await dispatch(getUserDevices());
 
                               }
                             }))

@@ -8,7 +8,8 @@ import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
 import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
 import { deviceInformation } from '../../../../../../actions/user';
-import { updateSubscription, deleteSubscription, addSubscription, geoInfo } from '../../../../../../actions/notifications';
+// import { updateSubscription, deleteSubscription, addSubscription, geoInfo } from '../../../../../../actions/notifications';
+import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/notifications';
 import i18n from "../../../../../../i18";
 
 function urlBase64ToUint8Array(base64String) {
@@ -49,17 +50,18 @@ export const registerPushNotifications = async (userId, token) => {
 
     console.log('✅ Token generado:', subscription);
 
-    
-    const response = await fetch('/user/geoInfoController', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        pushSubscription: subscription
-      })
-    });
+
+    const response = {}
+    // const response = await fetch('/user/geoInfoController', {
+    //   method: 'POST',
+    //   headers: {
+    //     'Content-Type': 'application/json',
+    //     'Authorization': `Bearer ${token}`
+    //   },
+    //   body: JSON.stringify({
+    //     pushSubscription: subscription
+    //   })
+    // });
 
     if (response.ok) {
       console.log('✅ Token guardado en el backend');

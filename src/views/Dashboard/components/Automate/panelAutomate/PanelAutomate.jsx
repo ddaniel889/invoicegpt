@@ -34,6 +34,7 @@ import {
   telematelFiles,
   tryConnectionAutomate,
   whatsappFiles,
+  getAuth,
 } from "../../../../../actions/automate";
 
 
@@ -212,6 +213,7 @@ const PanelAutomate = ({
   };
 
   const handleTestConnection = async () => {
+    console.log('automationData', automationData)
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
         dispatch(tryConnectionAutomate({ id: automationData.id }));
@@ -305,6 +307,12 @@ const PanelAutomate = ({
       return 0;
     })
   }
+
+
+  useEffect(() => {
+    console.log('typee-e-e-e', type)
+    dispatch(getAuth(type));
+  }, [type]);
 
 
 
@@ -473,7 +481,7 @@ const PanelAutomate = ({
                         useDefaultAgent: responseCreateAgent?.payload?.agent
                       },
                     });
-                    
+
                     // await dispatch(getAgents({}))
                     // setTimeout(() => {
                     //   close();
@@ -495,11 +503,11 @@ const PanelAutomate = ({
 
                 setHideAutomate(false);
                 // window.history.pushState({}, "", `${window.location.pathname}`);
-                
-                // setTimeout(() => {
+
+                setTimeout(() => {
                   setTypeContentAutomate(false);
                   setIsAnimating(false);
-                // }, 300);
+                }, 300);
                 // navigate({
                 //   pathname: location.pathname,
                 //   search: '',
@@ -514,12 +522,13 @@ const PanelAutomate = ({
               action={() => {
                 setConfiguration({})
                 setRoleAutomate('workflow')
+                dispatch(setIsEditingAutomation('setting'))
               }}
             >
               <IconWorflow />
               {t('newWorkflow')}
             </Button>
-            {selectedEmailConnection.email && handleShowTestConnection() ? (
+            {automationData?._id && selectedEmailConnection.email && handleShowTestConnection() ? (
               <Button
                 action={() => {
                   filterUserAutomations.length > 0
@@ -601,6 +610,8 @@ const PanelAutomate = ({
                           .map((card, index) => (
                             <div key={card.id}>
                               <CardAutomate
+                                canSetEditingAutomation={true}
+                                allowDoubleClick={true}
                                 loadingTime={100}
                                 fromPanel={true}
                                 key={card.id}
@@ -625,6 +636,8 @@ const PanelAutomate = ({
                             .map((card, index) => (
                               <div key={card.id}>
                                 <CardAutomate
+                                  canSetEditingAutomation={true}
+                                  allowDoubleClick={true}
                                   fromPanel={true}
                                   key={card.id}
                                   type={card.type}
@@ -662,6 +675,8 @@ const PanelAutomate = ({
                           .map((card, index) => (
                             <div key={card.id}>
                               <CardAutomate
+                                canSetEditingAutomation={true}
+                                allowDoubleClick={true}
                                 key={card.id}
                                 fromPanel={true}
                                 type={card.type}
@@ -685,6 +700,8 @@ const PanelAutomate = ({
                             .map((card, index) => (
                               <div key={card.id}>
                                 <CardAutomate
+                                  canSetEditingAutomation={true}
+                                  allowDoubleClick={true}
                                   key={card.id}
                                   fromPanel={true}
                                   type={card.type}
@@ -736,6 +753,8 @@ const PanelAutomate = ({
                         return (
                           <div key={card.id}>
                             <CardAutomate
+                              canSetEditingAutomation={true}
+                              allowDoubleClick={true}
                               key={card.id}
                               fromPanel={true}
                               type={card.type}
@@ -766,6 +785,8 @@ const PanelAutomate = ({
                         return (
                           <div key={card.id}>
                             <CardAutomate
+                              canSetEditingAutomation={true}
+                              allowDoubleClick={true}
                               key={card.id}
                               fromPanel={true}
                               type={card.type}
@@ -796,6 +817,8 @@ const PanelAutomate = ({
                         return (
                           <div key={card.id}>
                             <CardAutomate
+                              canSetEditingAutomation={true}
+                              allowDoubleClick={true}
                               key={card.id}
                               fromPanel={true}
                               type={card.type}

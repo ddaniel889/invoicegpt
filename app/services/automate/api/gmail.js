@@ -22,10 +22,10 @@ const oauth2Client = new google.auth.OAuth2(
 
 
 const gmailLogin = async (req, res) => {
-  const { id } = req.query;
+  const { selectedWorkspace } = req.query;
   const userId = id.split("_").pop();
 
-  const dbAuth = await connectDB(`db_${userId}_auth`);
+  const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
   const insertResult = await dbAuth.insert({ userId, type: "Gmail" });
   const authId = insertResult.id;
 
