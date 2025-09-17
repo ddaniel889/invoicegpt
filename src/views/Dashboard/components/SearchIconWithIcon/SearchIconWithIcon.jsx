@@ -29,7 +29,8 @@ const SearchIconWithIcon = memo(
         readOnly = false,
         slash = false,
         customSearchInputWrapper,
-        customInputStyle
+        customInputStyle,
+        disabled
       },
       ref
     ) => {
@@ -38,8 +39,8 @@ const SearchIconWithIcon = memo(
       const navigate = useNavigate()
       const location = useLocation();
 
-     if(father === "contacts" || father === "assets" || father === "notifications" || father === "docs"){
-useEffect(() => {
+      useEffect(() => {
+  if(!(father === "contacts" || father === "assets" || father === "notifications" || father === "docs")) return;
     if(location.search){
           let path = location.search.slice(1,)
             if(path.includes("&")){
@@ -65,8 +66,8 @@ useEffect(() => {
             }
 
     }
+  
   },[location.search])
-     }
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -77,10 +78,6 @@ useEffect(() => {
       search: `?${searchParams.toString()}`,
     }, { replace: true }); 
   }
-
-     
-
-
 
       const onClicNewChat = (e) => {       
         const new_id = uuidv4();
@@ -106,11 +103,11 @@ useEffect(() => {
               className={`${styles.searchInput}`}
               style={customInputStyle}
               value={searchTerm}
-              onChange={(e) => {setSearchTerm(e.target.value)
+              onChange={!disabled ? (e) => {setSearchTerm(e.target.value)
                 if(father === "contacts" || father === "assets" || father === "notifications" || father === "docs") addFilterPath(e.target.value)
-              }}
-              onFocus={onFocusP}
-              onBlur={onBlurP}
+              } : undefined}
+              onFocus={!disabled ? onFocusP : undefined}
+              onBlur={!disabled ? onBlurP : undefined}
             />
               {slash && <div className={styles.slash} onClick={() => {setSearchTerm(""); ref.current.focus();}}>
                 /

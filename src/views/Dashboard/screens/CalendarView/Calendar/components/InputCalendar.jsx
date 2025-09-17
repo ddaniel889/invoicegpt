@@ -7,7 +7,7 @@ import { CalendarContext } from '../../CalendarContext'
 import { MiniCalendar } from '../event'
 import { t } from 'i18next';
 
-export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper,customCalendarPopup}) => {
+export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper,customCalendarPopup,disabled}) => {
 	const { selectedCalendarData } = useSelector((state) => state.calendar)
 	const {
 		selectedDate,
@@ -75,7 +75,7 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 								? 'Selecciona fecha'
 								: father == "rightPanel" && edit ? "Año completo" : formatSelectedDate(selectedCalendarData.dateFormat)
 					}
-					onClick={handleInputClick}
+					onClick={!disabled ? handleInputClick : undefined}
 					className={fromKanban ? styles.kbInput : styles.dateInput}
 					ref={inputRef} style={customInput}
 				/>
@@ -86,10 +86,10 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 					<div className={styles.date}>
 						<b>{formattedMonth}</b>
 						<div>
-							<button onClick={handlePreviousMonth}>
+							<button onClick={!disabled ? handlePreviousMonth : undefined}>
 								<FaChevronLeft />
 							</button>
-							<button onClick={handleNextMonth}>
+							<button onClick={!disabled ? handleNextMonth : undefined}>
 								<FaChevronRight />
 							</button>
 						</div>

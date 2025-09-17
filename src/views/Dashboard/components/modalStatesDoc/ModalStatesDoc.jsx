@@ -14,7 +14,9 @@ const ModalStatesDoc = ({
   renderRow,
   optionsName,
   setShowStatesStripes,
-  father
+  father,
+  setShowSecurityModal,
+  disabled
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -32,8 +34,8 @@ const setOrderedTable=() => {}
         customStyle={{
           maxHeight: "fit-content",
           minHeight: "fit-content",
-          minWidth: "600px",
-          width: "600px",
+          minWidth: "700px",
+          width: "700px",
           overflow:"initial"
         }}
         customStyleBg={{
@@ -45,10 +47,11 @@ const setOrderedTable=() => {}
           title={t('stateHistory')}
           setState={setShowStatesStripes}
         >
-          {father === 'NewBIll' && <Button type="white">
+          {father === 'NewBIll' && <Button disabledOption={disabled} type="white" action={() => setShowSecurityModal("cancelDocument")}>
             <div className={styles.cancelDocumentIcon}><PadlockIcon /></div> {t('cancelDocument')}
           </Button>}
-          <Button > {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
+          <Button disabledOption={disabled} action={() => setShowSecurityModal("noApproveDocument")}> {t('noApprove')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
+          <Button disabledOption={disabled} action={() => setShowSecurityModal("approveDocument")}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
         <div className={styles.BeforeApproving}>
              <DynamicTable 

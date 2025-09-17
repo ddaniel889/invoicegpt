@@ -19,7 +19,7 @@ import {
 } from "../../../../actions/contacts";
 import { createTable, createTableData, createVariable,
    getTableDataById, getTableDataFiltered,
-    getTables, getVariable, refreshTableInfo, updateTableData, deleteRowTable, updateVariableTableData, createVariableTableData } from "../../../../actions/user";
+    getTables, getVariable, refreshTableInfo, updateTableData, deleteRowTable, updateVariableTableData, createVariableTableData, getTablesWithCounts } from "../../../../actions/user";
 import {
   clearContact,
   setContact,
@@ -328,7 +328,7 @@ const NewContact = ({
                 ? `/admin/chat/${fatherIdNewcontact}`
                 : fatherNewContact === "tables"
                   ? `/admin/tables`
-                  : fatherNewContact !== null
+                  : fatherNewContact !== ""
                     ? `/admin/${fatherNewContact}`
                     : `/admin/tables`;
 
@@ -545,56 +545,11 @@ const NewContact = ({
 
   const handleCreateContact = (e) => {
     const fnSaveContact = async () => {
-      let filteredTable
+      await dispatch(createTableData({ tableId: "", headers: [], data: contactData, type: 'contacts' }));
       const res = await dispatch(getTables())
-      let tables = res?.payload?.tables
-
-      let oldestContactTable = null;
-
-      if (tables.length === 0) {
-        await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
-        const res = await dispatch(getTables())
-        tables = res?.payload?.tables
-      }
-
-      for (let table of tables) {
-        if (table.type === "contacts") {
-          if (
-            !oldestContactTable ||
-            new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-          ) {
-            oldestContactTable = table;
-            filteredTable = table
-          }
-        }
-      }
-
-
-      if (!filteredTable) {
-        await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" }));
-        const res = await dispatch(getTables())
-        tables = res?.payload?.tables
-
-        for (let table of tables) {
-          if (table.type === "contacts") {
-            if (
-              !oldestContactTable ||
-              new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-            ) {
-              oldestContactTable = table;
-              filteredTable = table
-            }
-          }
-        }
-      }
-
-
-
-      await dispatch(createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type: 'contacts' }));
-      await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
-      await dispatch(getTableDataFiltered({ tableId: filteredTable._id, }));
-
-
+            let contactTable = res?.payload?.tables?.find((table) => table.type === "contacts")
+            await dispatch(getTablesWithCounts())
+            await dispatch(getTableDataFiltered({tableId: contactTable._id, }));
     }
     e.preventDefault();
     if (isGlobalTables) {
@@ -625,7 +580,7 @@ const NewContact = ({
              
               const fn = async () => {
               await dispatch(updateTableData({ tableId: contactData.tableId, data: contactData }));
-              await dispatch(getTableDataFiltered({ tableId: contactData.tableId }));
+              
 
               setIsAnimating(true);
 
@@ -650,8 +605,7 @@ const NewContact = ({
       } else {
           
         fnSaveContact()
-
-
+        
         setIsAnimating(true);
 
         setTimeout(() => {
