@@ -318,7 +318,8 @@ export const updateAuth = createAsyncThunk(
       const res = await apiBackend.put(
         `/automate/updateAuth`,
         {
-          data, id
+          id,
+          data, 
         },
         {
           headers: {

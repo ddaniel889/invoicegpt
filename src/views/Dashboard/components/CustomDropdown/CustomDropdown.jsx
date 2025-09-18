@@ -495,61 +495,61 @@ const CustomDropdown = ({
                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
                   </span>
 
-                  :
-                  father == "documentTypeNewBill" ? <span style={customSelectedOption} >
-                    {selectedOption?.title ? t(selectedOption.title) : placeholder}
-                  </span>
-                  :
-                  father == "typeIncome" ? <span style={customSelectedOption} >
-                    {selectedOption?.title ? t(selectedOption.title) : t(placeholder)}
-                  </span>
-
                     :
-                    father == "typeIncome" ? <span style={customSelectedOption} >
+                    father == "documentTypeNewBill" ? <span style={customSelectedOption} >
                       {selectedOption?.title ? t(selectedOption.title) : placeholder}
                     </span>
                       :
-
-                      father == "stateNewBill" ? <span style={customSelectedOption} >
-                        <div className={styles.quadrateStateContainer} style={{ backgroundColor:  selectedOption?.color ? `${selectedOption?.color}20` : "#4F566020" }}>
-                          <div className={styles.quadrateState} style={{ backgroundColor:  selectedOption?.color ? selectedOption?.color : "#4F5660" }}></div> </div>
-                        <span className={styles.quadrateStateText} >{selectedOption ? t(selectedOption?.title) : t(placeholder)}</span>
-
+                      father == "typeIncome" ? <span style={customSelectedOption} >
+                        {selectedOption?.title ? t(selectedOption.title) : t(placeholder)}
                       </span>
+
                         :
-                        father == "stateNewBill" ? <span style={customSelectedOption} >
-                          <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D4520" : "#4F566020" }}>
-                            <div className={styles.quadrateState} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}></div> </div>
-                          <span className={styles.quadrateStateText} style={{ color: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
+                        father == "typeIncome" ? <span style={customSelectedOption} >
+                          {selectedOption?.title ? t(selectedOption.title) : placeholder}
                         </span>
                           :
-                          father == "phoneCountryCode" ? <span style={customSelectedOption} >
-                            {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
+
+                          father == "stateNewBill" ? <span style={customSelectedOption} >
+                            <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption?.color ? `${selectedOption?.color}20` : "#4F566020" }}>
+                              <div className={styles.quadrateState} style={{ backgroundColor: selectedOption?.color ? selectedOption?.color : "#4F5660" }}></div> </div>
+                            <span className={styles.quadrateStateText} >{selectedOption ? t(selectedOption?.title) : t(placeholder)}</span>
+
                           </span>
                             :
-                            father == "nameAndId" ? <span style={customSelectedOption} >
-                              {selectedOption}
-
+                            father == "stateNewBill" ? <span style={customSelectedOption} >
+                              <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D4520" : "#4F566020" }}>
+                                <div className={styles.quadrateState} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}></div> </div>
+                              <span className={styles.quadrateStateText} style={{ color: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
                             </span>
-
                               :
-                              father == "operators" ? <span style={customSelectedOption} >
-                                {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                              father == "phoneCountryCode" ? <span style={customSelectedOption} >
+                                {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
                               </span>
-
                                 :
                                 father == "nameAndId" ? <span style={customSelectedOption} >
                                   {selectedOption}
-                                </span>
-                                  :
-                                  hasObject && selectedOption && typeof selectedOption === 'object' ? (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                      {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
-                                      <span>{selectedOption.label}</span>
-                                    </div>
-                                  )
 
-                                    : selectedOption) ||
+                                </span>
+
+                                  :
+                                  father == "operators" ? <span style={customSelectedOption} >
+                                    {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                                  </span>
+
+                                    :
+                                    father == "nameAndId" ? <span style={customSelectedOption} >
+                                      {selectedOption}
+                                    </span>
+                                      :
+                                      hasObject && selectedOption && typeof selectedOption === 'object' ? (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                          {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
+                                          <span>{selectedOption.label}</span>
+                                        </div>
+                                      )
+
+                                        : selectedOption) ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             (father == "tableStats" ?
@@ -866,80 +866,78 @@ const CustomDropdown = ({
                                   </div>
                                 </div>
 
-                                 :
-                                 father == "stateNewBill" ? <span className={styles.stateNewBillOption} style={{...customSelectedOption, padding: editOption === index && "8px 0px"}} >
+                                  :
+                                  father == "stateNewBill" ? <span className={styles.stateNewBillOption} style={{ ...customSelectedOption, padding: editOption === index && "8px 0px" }} >
                                     <div className={styles.stateNewBillOptionContent}>
-                                   <div className={styles.quadrateStateContainer} style={{ backgroundColor:  option.color ? `${option.color}20` : "#10A37F20", padding: editOption === index && "5px"}}>
-                                     <div className={styles.quadrateState} style={{ backgroundColor:  option.color ? option.color : "#10A37F", padding: editOption === index && "8px"}}></div> </div>
-                                     {editOption !== index && <div className={styles.titleAndPencilContainer}>
-                                     <span className={styles.quadrateStateText}>{option.title || t("status")}</span>
-                                     {option.canDelete && <div className={styles.pencilIconContainer}> <PencilIcon onClick={(e) => {
-                                  e.stopPropagation()
-                                 setEditOption(index === editOption ? null : index)
-                                 stateInputRef.current?.focus()
-                                }} /></div>}
-                                     </div>}
-                                     {editOption === index && (
-                                      <input ref={stateInputRef} onClick={(e) => e.stopPropagation()} placeholder={t("status")} type="text" value={option.title} onChange={(e) => {
-                                        handleEditOption(e.target.value, index)
-                                      }} />
-                                    )}
+                                      <div className={styles.quadrateStateContainer} style={{ backgroundColor: option.color ? `${option.color}20` : "#10A37F20", padding: editOption === index && "5px" }}>
+                                        <div className={styles.quadrateState} style={{ backgroundColor: option.color ? option.color : "#10A37F", padding: editOption === index && "8px" }}></div> </div>
+                                      {editOption !== index && <div className={styles.titleAndPencilContainer}>
+                                        <span className={styles.quadrateStateText}>{option.title || t("status")}</span>
+                                        {option.canDelete && <div className={styles.pencilIconContainer}> <PencilIcon onClick={(e) => {
+                                          e.stopPropagation()
+                                          setEditOption(index === editOption ? null : index)
+                                          stateInputRef.current?.focus()
+                                        }} /></div>}
+                                      </div>}
+                                      {editOption === index && (
+                                        <input ref={stateInputRef} onClick={(e) => e.stopPropagation()} placeholder={t("status")} type="text" value={option.title} onChange={(e) => {
+                                          handleEditOption(e.target.value, index)
+                                        }} />
+                                      )}
                                     </div>
                                     {option.canDelete && editOption === index && <div className={styles.buttonsContainer}>
-                                    
-                                
-                               <Deletebutton customStyleAssetLine={{width: "18px", height: "18px"}} type="grey" action={(e) => {
-                                  e.stopPropagation()
-                                  handleDeleteOption(index)
-                                }} />
-                                </div>}
-                                 </span>
-                                : father == "documentTypeNewBill" ? <div className={styles.documentTypeNewBillOption}>
-                                 {editOption !== index && <p>{option.title || t("customized")}</p>}
-                                {editOption === index && (
-                                  <input onClick={(e) => e.stopPropagation()} placeholder={t("customized")} type="text" value={option.title} onChange={(e) => {
-                                    handleEditOption(e.target.value, index)
-                                  }} />
-                                )}
-                                <div className={styles.buttonsContainer}>
-                                <PencilIcon onClick={(e) => {
-                                  e.stopPropagation()
-                                 setEditOption(index === editOption ? null : index)
-                                }} />
-                                {option.canDelete && <Deletebutton action={(e) => {
-                                  e.stopPropagation()
-                                  handleDeleteOption(index)
-                                }} />}
-                                </div>
-                              </div>
-                                : father == "typeIncome" ? <div className={styles.typeIncomeOption}>
-                                <div className={styles.typeIncomeOptionText}> <p>{t(option.title)}</p>
-                                  <span> {t(option.description)}</span>
-                                </div>
-                                <div className={styles.typeIncomeOptionIcon}>
-                                     {selectedOption?.title == option.title ? <CheckCircleBlack /> : null}
-                                  </div>
-                              </div>
-                                  : tableSelectedColor ? <div style={{ display: "flex", gap: "5px" }}>
-                                    <div style={{
-                                      background: tablesColorMap[option],
-                                      padding: '5px',
-                                      height: '5px',
-                                      width: '5px',
-                                      borderRadius: "100%"
-                                    }}></div>
-                                    <span style={{ color: "71717a" }}> {option}</span>  </div>
+                                      <Deletebutton customStyleAssetLine={{ width: "18px", height: "18px" }} type="grey" action={(e) => {
+                                        e.stopPropagation()
+                                        handleDeleteOption(index)
+                                      }} />
+                                    </div>}
+                                  </span>
+                                    : father == "documentTypeNewBill" ? <div className={styles.documentTypeNewBillOption}>
+                                      {editOption !== index && <p>{option.title || t("customized")}</p>}
+                                      {editOption === index && (
+                                        <input onClick={(e) => e.stopPropagation()} placeholder={t("customized")} type="text" value={option.title} onChange={(e) => {
+                                          handleEditOption(e.target.value, index)
+                                        }} />
+                                      )}
+                                      <div className={styles.buttonsContainer}>
+                                        <PencilIcon onClick={(e) => {
+                                          e.stopPropagation()
+                                          setEditOption(index === editOption ? null : index)
+                                        }} />
+                                        {option.canDelete && <Deletebutton action={(e) => {
+                                          e.stopPropagation()
+                                          handleDeleteOption(index)
+                                        }} />}
+                                      </div>
+                                    </div>
+                                      : father == "typeIncome" ? <div className={styles.typeIncomeOption}>
+                                        <div className={styles.typeIncomeOptionText}> <p>{t(option.title)}</p>
+                                          <span> {t(option.description)}</span>
+                                        </div>
+                                        <div className={styles.typeIncomeOptionIcon}>
+                                          {selectedOption?.title == option.title ? <CheckCircleBlack /> : null}
+                                        </div>
+                                      </div>
+                                        : tableSelectedColor ? <div style={{ display: "flex", gap: "5px" }}>
+                                          <div style={{
+                                            background: tablesColorMap[option],
+                                            padding: '5px',
+                                            height: '5px',
+                                            width: '5px',
+                                            borderRadius: "100%"
+                                          }}></div>
+                                          <span style={{ color: "71717a" }}> {option}</span>  </div>
 
-                                    : father == "nameAndId" ? <div className={styles.optionsNameAndIdContainer}>
-                                      <input type="checkbox" checked={tableSelected.includes(option.id)} readOnly  />
-                                      <div className={styles.optionsNameAndIdIcon} style={{ background: colorForTypes[option.type] }}>
-                                        {typeIcons[option.type]}
-                                      </div>
-                                      <div>
-                                        <p> {option.name}</p>
-                                        <span> {t(option.privacity)}</span>
-                                      </div>
-                                    </div> : option}
+                                          : father == "nameAndId" ? <div className={styles.optionsNameAndIdContainer}>
+                                            <input type="checkbox" checked={tableSelected.includes(option.id)} readOnly />
+                                            <div className={styles.optionsNameAndIdIcon} style={{ background: colorForTypes[option.type] }}>
+                                              {typeIcons[option.type]}
+                                            </div>
+                                            <div>
+                                              <p> {option.name}</p>
+                                              <span> {t(option.privacity)}</span>
+                                            </div>
+                                          </div> : option}
 
 
                         </>
@@ -953,6 +951,7 @@ const CustomDropdown = ({
                               type: 'automation',
                               variant: 'confirm',
                               action: async () => {
+                                console.log('!!!!option delet echat', option)
                                 await dispatch(deleteAuth(option._id || option.id));
                                 type === "Gmail" &&
                                   await dispatch(setDeleteAuthData(option._id));
@@ -974,15 +973,15 @@ const CustomDropdown = ({
                   );
                 })}
 
-                {((father == "documentTypeNewBill") || (father == "stateNewBill")) && (
-                  <div className={styles.documentTypeNewBillAddOption} onClick={(e) => {
-                    e.stopPropagation()
-                    addOption()
-                  }}>
-                    {console.log(father)}
-                    <p>+ {t("customized")}</p>
-                  </div>
-                )}
+          {((father == "documentTypeNewBill") || (father == "stateNewBill")) && (
+            <div className={styles.documentTypeNewBillAddOption} onClick={(e) => {
+              e.stopPropagation()
+              addOption()
+            }}>
+              {console.log(father)}
+              <p>+ {t("customized")}</p>
+            </div>
+          )}
 
           {father == "nameAndId" && (
             <div className={styles.createTableOption} onClick={() => {
@@ -1039,10 +1038,7 @@ const CustomDropdown = ({
                 }}>
 
                 <div className={styles.colorContainer} style={{ backgroundColor: currentColor == tablesColorMapArray[index] ? "#f4f4f4" : "transparent" }} >
-
-
                   <div className={styles.pointColor} style={{ background: tablesColorMapArray[index] }}></div>
-
                   <input type="text" value={tablesColorMapArray[index]}
                     onChange={(e) => setTablesColorMapArray(prev => {
                       const newArray = [...prev]

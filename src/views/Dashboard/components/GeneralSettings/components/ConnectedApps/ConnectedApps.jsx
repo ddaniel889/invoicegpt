@@ -250,8 +250,16 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
       data: {
         ...auths,
         auths: [...auths?.auths?.map(tok => {
-          if (tok.token === tokenText) return { token: tok.token, active: true, type: tok.type }
-          else return { token: tok.token, active: false, type: tok.type }
+          if (tok.token === tokenText) return { 
+            token: tok.token, 
+            active: true, 
+            type: tok.type 
+          }
+          else return { 
+            token: tok.token, 
+            active: false, 
+            type: tok.type 
+          }
         }).sort((a, b) => {
           if (a.active === b.active) return 0;
           return a.active ? -1 : 1;

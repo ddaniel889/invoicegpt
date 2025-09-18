@@ -33,7 +33,9 @@ const outlookPoller = {
     active: false,
     interval: null,
     lastCheck: null,
-    checkInterval: 1000000, 
+    // checkInterval: 1000000, 
+    // pendingInterval: 90, 
+    checkInterval: 90000, 
     pendingInterval: 90, 
     activeAutomations: new Map(), 
 
@@ -84,13 +86,15 @@ const outlookPoller = {
 
         for (const [automationId, config] of this.activeAutomations) {
             try {
-                logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
+                logWithColor(`\n📧 Procesando automatización ${JSON.stringify(config)} ${new Date().toISOString()}\n`, COLORS.MAGENTA);
                 const files = await filterOutlook(config.automate);
                 const userId = config?.automate?.userId;
+                // logWithColor(`\nconfig automate ${JSON.stringify(config.automate, null, 2)}` , COLORS.MAGENTA)
+                const selectedWorkspace = config?.automate?.selectedEmailConnection?.selectedWorkspace;
                 const id = userId?.split("_").pop();
-                const db_doc = await connectDB(`db_${id}_docs`);
-                const accessToken = await accessTokenOutlook(id, config.automate);
-
+                const db_doc = await connectDB(`db_${selectedWorkspace}_docs`);
+                const accessToken = await accessTokenOutlook(id, selectedWorkspace, config.automate);
+                
                 let num = 0;
 
                 for (const file of files) {
@@ -240,7 +244,7 @@ const DistributedProcessManager = {
         totalServerMemory: 8192,  
         minProcesses: 2,
         maxProcesses: 10,
-        processCheckInterval: 5000, 
+        processCheckInterval: 10000, 
         memoryThreshold: 0.8, 
     },
 
@@ -595,20 +599,30 @@ const DistributedProcessManager = {
 
 
 
-DistributedProcessManager.initialize();
-outlookPoller.start();
+// DistributedProcessManager.initialize();
+// outlookPoller.start();
 
 
 
 global.automationValidActive = false
 global.automationValidActiveTime = null
 global.automationValidJob = null
+global.systemsInitialized = false
 
 
 
 
 const validAutomate = async () => {
     try {
+        // Initialize systems only once
+        if (!global.systemsInitialized) {
+            logWithColor('🚀 Initializing automation systems...', COLORS.GREEN);
+            DistributedProcessManager.initialize();
+            outlookPoller.start();
+            global.systemsInitialized = true;
+            logWithColor('✅ Automation systems initialized successfully', COLORS.GREEN);
+        }
+
         if (!global.automationValidActive) {
             global.automationValidActive = true;
             global.automationValidActiveTime = new Date().toISOString();

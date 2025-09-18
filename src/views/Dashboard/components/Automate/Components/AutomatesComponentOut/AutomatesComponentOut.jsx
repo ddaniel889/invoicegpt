@@ -112,6 +112,7 @@ const AutomatesComponentOut = ({
 
         selectedAutomationData = {
           ...configuration,
+          selectedWorkspace: user?.selectedWorkspace,
           type: type,
         };
 

@@ -81,7 +81,7 @@ const AutomateCreateOut = ({
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
-  const [authDataTelametel, setAuthDataTelametel] = useState([]);
+  const [authDataTelematel, setauthDataTelematel] = useState([]);
   const [searchEndpoint, setSearchEndpoint] = useState('')
 
   const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
@@ -283,17 +283,18 @@ const AutomateCreateOut = ({
       console.log('authData', authData)
       // if (authTelematel?.success) {
       if (authData?.success) {
-        const constructorEqualAuthDataTelametel = authData?.data?.map(
+        const constructorEqualauthDataTelematel = authData?.data?.map(
           (ele) => {
             return {
-              email: ele.host,
+              selectedWorkspace: ele?.selectedWorkspace,
               userId: ele.userId,
+              email: ele.host,
               type: type,
               id: ele._id,
             };
           }
         );
-        setAuthDataTelametel(constructorEqualAuthDataTelametel);
+        setauthDataTelematel(constructorEqualauthDataTelematel);
       }
     }
   }, [authData]);
@@ -361,16 +362,24 @@ const AutomateCreateOut = ({
           automationId={configuration.id}
         />
       )}
+    
       <HeaderFormsComponent
         selectedEmailConnection={configuration?.selectedEmailConnection}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
+        // emailConnections={(
+        //   // configuration?.emailConnectionData ||
+        //   // authDataTelematel ||
+        //   // []
+        //   authDataTelematel ? authDataTelematel : authDataTelematel || []
+        // ).map((connection) => connection.email)}
         emailConnections={(
-          configuration?.emailConnectionData ||
-          authDataTelametel ||
-          []
-        ).map((connection) => connection.email)}
+          // configuration?.emailConnectionData ||
+          // authDataTelematel ||
+          // []
+          authDataTelematel ? authDataTelematel : authDataTelematel || []
+        )}
         action={() => setShowAddConnection(true)}
         icon={iconComponents[type]}
         type={type}

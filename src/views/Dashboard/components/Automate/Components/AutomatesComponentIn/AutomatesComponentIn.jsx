@@ -115,6 +115,7 @@ const AutomatesComponentIn = ({
         let selectedAutomationData;
         selectedAutomationData = {
           ...configuration,
+          selectedWorkspace: user?.selectedWorkspace,
           type: type,
         }
 

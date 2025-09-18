@@ -268,6 +268,8 @@ const Automate = ({
 
     return result;
   }, [userAutomations, selectedType, filterCategory, filteredDate]);
+  
+  
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
     setSearchTerm(inputSearchTerm);

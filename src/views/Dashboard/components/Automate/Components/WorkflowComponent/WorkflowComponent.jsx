@@ -65,7 +65,8 @@ const WorkflowComponent = ({
     useState(false);
   const [selectedAutomates, setSelectedAutomates] = useState([])
   useEffect(() => {
-    if (automationData) {
+    console.log('!!1new automationData', automationData)
+    if (automationData?._id) {
       setConfiguration(automationData)
 
     }
@@ -96,6 +97,7 @@ const WorkflowComponent = ({
     setConfiguration(prev => {
       const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
 
+      console.log('!!prev prevprev', prev)
       if (index !== null && updatedLabels[index]) {
         const label = { ...updatedLabels[index] };
 
@@ -139,12 +141,16 @@ const WorkflowComponent = ({
   useEffect(() => {
     if (saveConfiguration) {
       const handleAddAutomation = async () => {
+        console.log('!!user user', user.selectedWorkspace)
         let selectedAutomationData;
         selectedAutomationData = {
           ...configuration,
+          selectedWorkspace: user?.selectedWorkspace,
           type: type,
           role: 'workflow'
         }
+
+        console.log('!!selectedAutomationData selectedAutomationData', selectedAutomationData)
 
 
 
