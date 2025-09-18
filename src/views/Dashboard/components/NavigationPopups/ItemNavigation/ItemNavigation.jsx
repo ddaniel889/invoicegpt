@@ -3,7 +3,18 @@ import styles from './ItemNavigation.module.css';
 import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent';
 import { typeVariable } from '../ParameterNavigation/TypeVariable';
 
-const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true, financialInformation, setFinancialInformation }) => {
+const ItemNavigation = ({ items, 
+  typeContainer,
+   father,
+   setTypeState,
+    initialParameterType,
+     FunctionsValidation=true,
+      financialInformation,
+       setFinancialInformation,
+        setTalkToAIAssetInfo,
+         talkToAi,
+          data
+         }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
     const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
@@ -78,7 +89,13 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
         onClick={() => handleClick(id, index)}
         className={`${activeId === id && father !== "asset" ? styles.active : ""} ${id === "documentsAssociated" ? styles.documentsAssociated : ""}`}
       >
-        <button type="button" onClick={() => ref && handleScroll(ref)}>
+        <button type="button" onClick={() => {
+          ref && handleScroll(ref)
+          if(id === "talkWithAI"){
+                    talkToAi();
+                    setTalkToAIAssetInfo(data);
+          }
+        }}>
           {Icon ? (
             father === "parameter" ? (
               <div className={styles.iconContainer}>

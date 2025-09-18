@@ -28,6 +28,7 @@ const SendEmailModal = ({
   file,
   setFile,
   pdfName,
+  addressee,
 }) => {
   const [t] = useTranslation("Preview");
   const [documentoPDF, setDocumentoPDF] = useState(null);
@@ -106,6 +107,7 @@ const SendEmailModal = ({
   };
   const [configuration, setConfiguration] = useState({
     selectedEmailConnection: "",
+    recipient: addressee || "",
   });
 
   const handleConfigurationChange = (key, value) => {

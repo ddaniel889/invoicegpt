@@ -593,7 +593,10 @@
   "dni":"Documento de identificación",
   "preview":"Vista previa",
   "recurrentDocument":"Documento recurrente",
-  "approveDocument":"Aprobar documento"
+  "approveDocument":"Aprobar documento",
+  "addAssetRelated":"Añadir activo",
+  "productsOrServicesRelatedDescription":"Insumo, variante, suplente, etc.",
+  "searchForAssetsRelated":"Buscar entre tus activos ..."
 
 
 }

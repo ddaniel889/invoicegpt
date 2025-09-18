@@ -31,6 +31,7 @@
     "monaco-jsx-highlighter": "^2.77.77",
     "multer": "^2.0.1",
     "nano": "^10.1.4",
+    "node-cron": "^4.2.1",
     "nodemailer": "^7.0.5",
     "pdf-lib": "^1.17.1",
     "pdf2pic": "^3.2.0",

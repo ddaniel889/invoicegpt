@@ -5,13 +5,18 @@ const initialState = {
     variables: [],
     loading: false,
     error: null,
+    currentCode: null,
   };
   
 
 const variableSlice = createSlice({
   name: "variables",
   initialState,
-  reducers: {},
+  reducers: {
+    setCurrentCode: (state, action) => {
+      state.currentCode = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(getVariable.pending, (state) => {
@@ -30,5 +35,5 @@ const variableSlice = createSlice({
       
   },
 });
-
+export const { setCurrentCode } = variableSlice.actions;
 export default variableSlice.reducer;
