@@ -1534,7 +1534,7 @@ console.log("tableId", tableId)
           }))
       }
     }
-
+console.log('guardando parametro',parameter)
     await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId }))

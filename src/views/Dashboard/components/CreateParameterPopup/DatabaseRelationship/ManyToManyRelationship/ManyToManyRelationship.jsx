@@ -16,6 +16,8 @@ const ManyToManyRelationship = ({parameterData, handleChange}) => {
           }} 
           handleChange={handleChange} 
           maxLevels={99} 
+          blockScrollClasses={['contentParameter']}
+          maxVariables={20}
         />
     </div>
   )

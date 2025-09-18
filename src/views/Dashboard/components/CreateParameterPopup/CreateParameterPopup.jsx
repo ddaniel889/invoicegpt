@@ -177,6 +177,7 @@ const CreateParameterPopup = ({
       type: parameterType,
       id: Date.now().toString(36) + Math.random().toString(36),
     };
+    console.log('newParam',newParam)
 
     setState((prev) => ({
       ...prev,

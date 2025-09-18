@@ -154,11 +154,12 @@ const Value1View = ({ onOperatorSelect, onClose }) => {
           />
           <div>/</div>
         </div>
-        {variables.data && variables.data.length > 0 ? (
+      <div className={styles.list}>
+      {variables.data && variables.data.length > 0 ? (
           variables.data.map((variable) => (
             <div
               key={variable.id || variable.title}
-              className={styles.variablesContent}
+              className={`${styles.variablesContent} ${styles.item}`}
               onClick={() => handleVariableClick(variable)}
               style={{ cursor: 'pointer' }}
             >
@@ -179,6 +180,7 @@ const Value1View = ({ onOperatorSelect, onClose }) => {
             <p>No hay variables disponibles</p>
           </div>
         )}
+      </div>
         <div>
           <Button
             type="white"
