@@ -1,42 +1,33 @@
 const axios = require("axios");
 const { connectDB } = require("./utils");
 
-
-const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-const API_URL = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=5&page=1&apiKey=${API_KEY}`;
-
-
-const getFormattedDate = () => {
-  const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = now.getFullYear();
-  return `${dd}${mm}${yyyy}`;
-};
-
 const getNews = async (req, res) => {
-  const { category, date } = req.query;
+  const { date, langCode } = req.query;
   const dbName = `db_${date}_notices`;
-  console.log('getFormattedDate',date)
   const db = await connectDB(dbName);
-  try {
-    const response = await db.list({ include_docs: true });
-    let allNews = response.rows.map(row => row.doc);
 
-    // const { category } = req.query;
-    // if (category) {
-    //   allNews = allNews.filter(news => 
-    //     news.category && news.category.toLowerCase() === category.toLowerCase()
-    //   );
-    // }
+  try {
+    const response = await db.find({
+      selector: {
+        language: langCode
+      }
+    });
+
+    const allNews = response.docs || [];
+
     return res.status(200).json({
       success: true,
       message: "Noticias obtenidas correctamente",
-      allNews
+      allNews,
+      count: allNews.length,
     });
   } catch (err) {
     console.error("❌ Error al leer noticias:", err.message);
-    return res.status(500).json({ error: "Error al leer noticias de la base de datos" });
+    return res.status(500).json({ 
+      success: false,
+      error: "Error al leer noticias de la base de datos",
+      message: err.message 
+    });
   }
 };
 const getStock = async (req, res) => {
@@ -109,31 +100,11 @@ const getStock = async (req, res) => {
   }
 };
 
-
-
-
-
-const categories = [
-  "Lionel Messi",
-  "Pelota de Futbol",
-  "Bebidas alcoholicas",
-  "Noticias",
-  "Finanzas",
-  "Tecnología",
-  "Política",
-  "Iphone",
-  "Classico",
-  "Madrid",
-  "Leo Messi"
-];
-
-
-
-
 const syncNews = async (req, res) => {
   try {
     const { data: newsArray, date } = req.body;
 
+    // ✅ Validar fecha
     if (!date || typeof date !== 'string' || date.length !== 8) {
       return res.status(400).json({
         success: false,
@@ -141,6 +112,7 @@ const syncNews = async (req, res) => {
       });
     }
 
+    // ✅ Validar que sea array
     if (!Array.isArray(newsArray)) {
       return res.status(400).json({
         success: false,
@@ -161,7 +133,67 @@ const syncNews = async (req, res) => {
       });
     }
 
-    const docsToInsert = newsArray.map((item) => ({
+    // ✅ PASO 1: Filtrar y validar noticias
+    const validNews = newsArray.filter(item => {
+      // ❌ Descartar si no tiene _id o title
+      if (!item._id || typeof item._id !== 'string') {
+        console.warn(`⚠️ Noticia descartada: _id inválido`, item._id);
+        return false;
+      }
+      if (!item.title || typeof item.title !== 'string' || item.title.trim().length < 5) {
+        console.warn(`⚠️ Noticia descartada: título inválido o muy corto`, item.title);
+        return false;
+      }
+      // ❌ Descartar si no tiene language
+      if (!item.language || typeof item.language !== 'string') {
+        console.warn(`⚠️ Noticia descartada: language inválido`, item.language);
+        return false;
+      }
+      // ✅ Opcional: descartar si no tiene source o url
+      // if (!item.source || !item.url) return false;
+
+      return true; // ✅ Válida
+    });
+
+    if (validNews.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Ninguna noticia pasó la validación. Revisa la estructura de los datos.",
+      });
+    }
+
+    // ✅ PASO 2: Verificar existencia en BD (evitar duplicados)
+    const existingDocs = await Promise.all(
+      validNews.map(async (item) => {
+        try {
+          const existing = await db.get(item._id);
+          return { _id: item._id, exists: true };
+        } catch (err) {
+          if (err.status === 404) {
+            return { _id: item._id, exists: false };
+          } else {
+            // console.error(`❌ Error verificando existencia de ${item._id}:`, err.message);
+            return { _id: item._id, exists: false }; // asumimos que no existe si hay error
+          }
+        }
+      })
+    );
+
+    const existingIds = new Set(existingDocs.filter(doc => doc.exists).map(doc => doc._id));
+    const newsToInsert = validNews.filter(item => !existingIds.has(item._id));
+
+    if (newsToInsert.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "Todas las noticias ya existen en la base de datos.",
+        count: 0,
+        skipped: validNews.length,
+        db: dbName
+      });
+    }
+
+    // ✅ PASO 3: Preparar documentos para insertar
+    const docsToInsert = newsToInsert.map((item) => ({
       _id: item._id,
       type: item.type || "news",
       ...item,
@@ -169,14 +201,23 @@ const syncNews = async (req, res) => {
       syncDate: date,
     }));
 
-    const insertedResults = await Promise.all(
-      docsToInsert.map(doc =>
-        db.insert(doc).catch(err => {
+    // ✅ PASO 4: Insertar (con manejo de conflictos)
+  const insertedResults = await Promise.all(
+    docsToInsert.map(async (doc) => {
+      try {
+        const result = await db.insert(doc, doc._id); // ← Especifica _id explícitamente
+        return result;
+      } catch (err) {
+        if (err.statusCode === 409) {
+          console.warn(`⚠️ Documento ya existe (conflicto): ${doc._id}. Saltando.`);
+          return null;
+        } else {
           console.error(`❌ Error insertando documento ${doc._id}:`, err.message);
           return null;
-        })
-      )
-    );
+        }
+      }
+    })
+  );
 
     const successfulInserts = insertedResults.filter(r => r !== null);
     const failedCount = docsToInsert.length - successfulInserts.length;
@@ -189,9 +230,10 @@ const syncNews = async (req, res) => {
       success: true,
       message: "Noticias sincronizadas y almacenadas correctamente",
       count: successfulInserts.length,
+      skipped: validNews.length - newsToInsert.length, // noticias ya existentes
       db: dbName,
       failed: failedCount,
-      date: date, // Devuelve la fecha para confirmación
+      date: date,
     });
 
   } catch (error) {

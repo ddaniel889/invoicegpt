@@ -26,9 +26,6 @@ import { ReactComponent as IconFilter } from "./assets/icon-filter.svg";
 import { ReactComponent as IconGrid } from "./assets/icon-grid.svg";
 import { ReactComponent as IconLine } from "./assets/icon-line.svg";
 import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
-import { ReactComponent as IconMicro } from "./assets/icon-micro.svg";
-import { ReactComponent as IconNoSound } from "./assets/icon-no-sound.svg";
-import { ReactComponent as IconSound } from "./assets/icon-sound.svg";
 import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
 import ImageExample from "./assets/example-image.png";
 import { apiUrl } from "../../../../apiBackend.js";
@@ -45,15 +42,17 @@ import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal.jsx"
 import { setSelectedAgent } from "../../../../slices/chatSlices.js";
 import { useNavigate } from "react-router-dom";
 import { setGlobalSearch } from "../../../../slices/userSlices.js";
+import { setNewsGlobal } from "../../../../slices/newsSlices.js";
 import ModalBlackBgTemplate from "../../components/ModalBlackBgTemplate/ModalBlackBgTemplate.jsx";
 import { getDefaultAutomateAgent } from "../../../../actions/agents.js";
 import { createAgent } from "../../../../actions/chat.js";
+import SimplePagination from "../../components/SimplePagination/SimplePagination.jsx";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
     const navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
-  const [t] = useTranslation(["ChatView", "Preview"]);
+  const [t, i18n] = useTranslation(["ChatView", "Preview"]);
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [ShowGradientNews, setShowGradientNews] = useState(true);
@@ -315,7 +314,6 @@ useEffect(() => {
       image: ImageExample,
     },
   ];
-
   const [news, setNews] = useState([]);
   const [isFutureDate, setIsFutureDate] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -572,7 +570,6 @@ useEffect(() => {
       </div>
     );
   }
-
   const [_categories, _setCategories] = useState([{
     icon: <IconCategoryOpportunity/>,
     type: 'opportunity',
@@ -769,6 +766,18 @@ const convertDDMMYYYYToYYYYMMDD = (ddmmyyyy) => {
   };
 const getNewsSet = async () => {
   try {
+    const languageMap = {
+        Español: "spa",
+        English: "eng",
+        日本語: "jap",
+        普通话: "zh",
+        Deutsch: "deu",
+        Français: "fra",
+        Italiano: "ita",
+        Português: "por",
+      };
+      // const langCode = languageMap[i18n.language] || "spa";
+      const langCode = "spa";
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const selectedDateNormalized = new Date(currentDate);
@@ -798,7 +807,7 @@ const getNewsSet = async () => {
             : cat
         )
       );
-    const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews:formattedDateBD}));
+    const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews:formattedDateBD, langCode:langCode}));
     let processedNews = [];
     let searchStats = {
       totalResults: 0,
@@ -810,7 +819,7 @@ const getNewsSet = async () => {
     if (res.payload?.allNews?.length > 0) {
 
       processedNews = await Promise.all(
-        res.payload.allNews.slice(0, 20).map(async (newsItem) => {
+        res.payload.allNews.map(async (newsItem) => {
           if (newsItem.image && !newsItem.image.startsWith('data:image')) {
             try {
               const imageBlob = await urlToBlob(newsItem.image);
@@ -827,17 +836,14 @@ const getNewsSet = async () => {
       
       searchStats = {
         totalResults: res.payload.allNews.length,
-
         searchTime: "0.15", 
         followedNews: "1.2M" 
       };
     } else {
-
-
       const startTime = performance.now();
       
       const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
+      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=${langCode}&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -879,7 +885,7 @@ const getNewsSet = async () => {
       };
 
       processedNews = await Promise.all(
-        articles.slice(0, 20).map(async (article) => {
+        articles.map(async (article) => {
           let base64Image = "";
           if (article.image) {
             try {
@@ -899,15 +905,15 @@ const getNewsSet = async () => {
             publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
             url: article.url,
             image: base64Image,
-            language: article.lang || "es",
+            language: langCode,
             category: selectedCategory.name,
             type: "new",
           };
         })
       );
-      
-      dispatch(syncNews({data: processedNews, date:formattedDateBD}));
+     await dispatch(syncNews({data: processedNews, date:formattedDateBD}));
     }
+    dispatch(setNewsGlobal(processedNews));
 
     _setCategories(prev =>
       prev.map(cat =>
@@ -951,7 +957,6 @@ const getNewsSet = async () => {
     );
   }
 };
-
 
 const syncStock = async () =>{
   const res = await dispatch(getStock())
@@ -1133,7 +1138,16 @@ const syncStock = async () =>{
   };
   const [ShowModalNew, SetShowModalNew] = useState(); 
   const categoryButtonRef = useRef(null);
-
+  const [limit, setLimit] = useState(20);
+  const [page, setPage] = useState(0);
+  const [pagination, setPagination] = useState({
+    new: { page: 0, limit: 20 },
+    web: { page: 0, limit: 20 },
+    image: { page: 0, limit: 20 },
+    video: { page: 0, limit: 20 },
+    stock: { page: 0, limit: 20 },
+    opportunity: { page: 0, limit: 20 },
+  });
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -1466,48 +1480,80 @@ const syncStock = async () =>{
                 </div>
                 <div className={styles.section}>
                     {item.data.length === 0 ? (
-                      <div className={styles.loadingMessage}>
-                        Cargando noticias...
-                      </div>
-                    ) : (
-                      item.data.map((itemData, index) => {
-                        let ComponentToRender = null;
-                        if (item.type === 'web') {
-                          ComponentToRender = WebComponent;
-                        } else if (item.type === 'new') {
-                          ComponentToRender = NewComponent;
-                        } else if (item.type === 'image') {
-                          ComponentToRender = ImageComponent;
-                        } else if (item.type === 'video') {
-                          ComponentToRender = VideoComponent;
-                        } else if (item.type === 'stock') {
-                          ComponentToRender = StockComponent;
-                        } else if (item.type === 'opportunity') {
-                          ComponentToRender = OpportunityComponent;
-                        }
-
-                        const formatDate = formatTimeAgo(itemData.publishedAt)
-                    
-                        return ComponentToRender ? (
-                          <ComponentToRender
-                            key={index}
-                            // loading={isLoading} 
-                            news={itemData}
-                            data={itemData}
-                            onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
-                            hiddenNewsIds={hiddenNewsIds}
-                            selectedAgent={selectedAgent}
-                            onSelectAgent={handleSelectAgent}
-                            handleOpenInChat={handleOpenInChat}
-                            setPopupModalShow={setPopupModalShow}
-                            SetShowModalNew={SetShowModalNew}
-                            iconModal={item.icon}
-                            formatDate={formatDate}
-                            handleDownloadImage={handleDownloadImage}
-                          />
-                        ) : null;
-                      })
-                    )}
+                        <div className={styles.loadingMessage}>
+                          Cargando noticias...
+                        </div>
+                      ) : (
+                        <>
+                          {item.data
+                            .slice(
+                              pagination[item.type].page * pagination[item.type].limit,
+                              (pagination[item.type].page + 1) * pagination[item.type].limit
+                            )
+                            .map((itemData, index) => {
+                              let ComponentToRender = null;
+                              if (item.type === 'web') {
+                                ComponentToRender = WebComponent;
+                              } else if (item.type === 'new') {
+                                ComponentToRender = NewComponent;
+                              } else if (item.type === 'image') {
+                                ComponentToRender = ImageComponent;
+                              } else if (item.type === 'video') {
+                                ComponentToRender = VideoComponent;
+                              } else if (item.type === 'stock') {
+                                ComponentToRender = StockComponent;
+                              } else if (item.type === 'opportunity') {
+                                ComponentToRender = OpportunityComponent;
+                              }
+                              const formatDate = formatTimeAgo(itemData.publishedAt)
+                              return ComponentToRender ? (
+                                <ComponentToRender
+                                  key={index}
+                                  // loading={isLoading} 
+                                  news={itemData}
+                                  data={itemData}
+                                  onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
+                                  hiddenNewsIds={hiddenNewsIds}
+                                  selectedAgent={selectedAgent}
+                                  onSelectAgent={handleSelectAgent}
+                                  handleOpenInChat={handleOpenInChat}
+                                  setPopupModalShow={setPopupModalShow}
+                                  SetShowModalNew={SetShowModalNew}
+                                  iconModal={item.icon}
+                                  formatDate={formatDate}
+                                  handleDownloadImage={handleDownloadImage}
+                                />
+                              ) : null;
+                            })}
+                            <div style={{width:"100%"}}>
+                              <SimplePagination
+                                totalData={item.data.length}
+                                limit={pagination[item.type].limit}
+                                page={pagination[item.type].page}  
+                                setPage={(newPage) => {
+                                  setPagination(prev => ({
+                                    ...prev,
+                                    [item.type]: {
+                                      ...prev[item.type],
+                                      page: newPage
+                                    }
+                                  }));
+                                }}
+                                setLimit={(newLimit) => {
+                                  setPagination(prev => ({
+                                    ...prev,
+                                    [item.type]: {
+                                      ...prev[item.type],
+                                      limit: newLimit,
+                                      page: 0 // Reiniciar a la primera página al cambiar el límite
+                                    }
+                                  }));
+                                }}
+                                // Eliminamos el prop 'father' porque ya no es necesario
+                              />
+                            </div>
+                        </>
+                      )}
                   </div>
               </div>
             ))}
