@@ -551,7 +551,13 @@ wss.on("connection", (ws) => {
 });
 
 
+const { fetchAndSyncNews } = require('./services/newsSyncService'); 
+const cron = require('node-cron');
 
+cron.schedule('0 */1 * * *', async () => {
+  console.log('⏰ [CRON] Ejecutando sincronización de noticias cada 2 horas...');
+  await fetchAndSyncNews();
+});
 
 serverws.listen(3004, () => {
   console.log("WebSocket server is running on port 3004");
