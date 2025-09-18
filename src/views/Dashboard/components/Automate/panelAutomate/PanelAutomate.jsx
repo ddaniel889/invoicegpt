@@ -325,8 +325,16 @@ const PanelAutomate = ({
 
       const response = await dispatch(getWorkflowsByIds({ ids: [automationId] }));
 
+      console.log('!!response response', response)
       if (response?.payload?.success) {
-        const automation = response.payload?.automations?.[0] || {};
+
+        let automation = {};
+        if (response.payload?.automations?.length > 0) {
+          automation = response.payload?.automations?.[0] || {};
+        }else if (response.payload?.workflows?.length > 0) {
+          automation = response.payload?.workflows?.[0] || {};
+        }
+
         const automationType = automation?.type;
 
         const matched = data.find(item => item.type === automationType);

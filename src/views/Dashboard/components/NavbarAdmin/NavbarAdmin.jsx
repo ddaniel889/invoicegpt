@@ -403,9 +403,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       dispatch(setShowModal('settings'))
 
     }
-
-
-
   }, [location.pathname]);
 
   useEffect(() => {

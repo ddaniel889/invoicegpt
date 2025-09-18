@@ -124,7 +124,7 @@ const ModalAddConnection = ({
       };
 
       setLoaderTelematel(true);
-      dispatch(setAddConnectionAutomationsByGmail(connection));
+      // dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(getTelematelToken(connection)).unwrap();
 
       if (resp && resp.success) {
@@ -163,6 +163,8 @@ const ModalAddConnection = ({
   const handleAuth = async () => {
     const currentHost = window.location.origin;
     console.log('selectedWorkspace handleAuth', selectedWorkspace)
+   
+   alert(` seleccc${selectedWorkspace}`)
     if (type === "Outlook") {
       window.location.href = `${apiUrl}/api/automate/outlookAuth?id=${userId}&selectedWorkspace=${selectedWorkspace}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {

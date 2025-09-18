@@ -242,6 +242,8 @@ const AutomateCreateIn = ({
 
   useEffect(() => {
     if (configuration.selectedEmailConnection) {
+
+      console.log('configuration.selectedEmailConnection', configuration.selectedEmailConnection)
       dispatch(
         setSelectedEmailConnection(configuration.selectedEmailConnection || "")
       );
@@ -269,8 +271,9 @@ const AutomateCreateIn = ({
       const constructorEqualAuthData = authData?.map(
         (ele) => {
           return {
-            email: ele.account?.mail,
+            selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,
+            email: ele.account?.mail,
             type: type,
             id: ele._id,
           };
@@ -281,8 +284,9 @@ const AutomateCreateIn = ({
       const constructorEqualAuthData = authData?.map(
         (ele) => {
           return {
-            email: ele.email,
+            selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,
+            email: ele.email,
             type: type,
             id: ele._id,
           };
@@ -293,9 +297,10 @@ const AutomateCreateIn = ({
       // if (userDevices?.success) {
       const devices = userDevices?.devices?.map((ele) => {
         return {
-          email: ele.deviceId,
+          selectedWorkspace: ele?.selectedWorkspace,
           userId: ele.userId,
           type: ele.type,
+          email: ele.deviceId,
           id: ele.id,
         };
       });
@@ -307,9 +312,10 @@ const AutomateCreateIn = ({
       const constructorEqualAuthDataOneDrive = authData?.map(
         (ele) => {
           return {
-            email: ele.account?.mail,
+            selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,
             type: type,
+            email: ele.account?.mail,
             id: ele._id,
           };
         }
@@ -372,8 +378,9 @@ const AutomateCreateIn = ({
                     ? authOneDrive
                     : type === "facturagpt"
                       ? workspaces.map(workspace => ({
-                        email: workspace.title,
+                        selectedWorkspace: workspace.selectedWorkspace,
                         userId: workspace.createdBy,
+                        email: workspace.title,
                         type: 'facturagpt',
                         id: workspace._id,
                       }))

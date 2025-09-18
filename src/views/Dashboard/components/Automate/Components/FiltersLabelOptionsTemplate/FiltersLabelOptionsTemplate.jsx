@@ -371,7 +371,9 @@ const FiltersLabelOptionsTemplate = ({
         
       )}
 
-      <RelationshipsFormulas parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} handleChange={(changeData) =>{
+      <RelationshipsFormulas 
+      parameterData={configuration?.labels?.[index]?.filters?.[filterIndex]} 
+      handleChange={(changeData) =>{
         console.log('changeData', changeData)
         
         // Si el cambio es de relationships, guardamos la estructura de objetos
@@ -390,7 +392,11 @@ const FiltersLabelOptionsTemplate = ({
         else {
           handleConfigurationChange(changeData.name, changeData.newValue, index, filterIndex)
         }
-      }} maxLevels={99} labels={labels} type="automate"/>
+      }} 
+      maxLevels={99} 
+      labels={labels} 
+      type="automate"
+      />
 
 
     </div>

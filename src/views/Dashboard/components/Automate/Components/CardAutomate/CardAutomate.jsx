@@ -307,12 +307,14 @@ const CardAutomate = ({
         dispatch(setAutomateSelected(automationData));
         addFilterPath()
 
+        console.log('automationData', automationData)
+
         setTimeout(() => {
 
           window.history.pushState(
             {},
             "",
-            `${window.location.pathname}?automation=${automationData.id}`
+            `${window.location.pathname}?automation=${automationData._id}`
           );
         }, 300)
       }

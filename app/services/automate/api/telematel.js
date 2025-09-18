@@ -9,8 +9,8 @@ const path = require("path");
 const facturaXMLPath = path.join(__dirname, "../../telematel/fac_data.txt");
 const albaranXMLPath = path.join(__dirname, "../../telematel/alb_data.txt");
 
-const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); 
-const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
+const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8");
+const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8");
 
 const convert = require("xml-js");
 const { catchedAsync } = require('../../../utils/err');
@@ -44,12 +44,12 @@ const telematelFilter = async ({
 
       xmlData = JSON.parse(json);
     }
-    
+
 
     // Transform processed data into ERP-compatible structure
     const obj = processItems(xmlData, processedData);
     let objFlatten = flattenTextNodes(obj)
-    
+
     // Authenticate with Telematel ERP using Spring Security endpoint
     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
@@ -233,7 +233,7 @@ const telematelFilter = async ({
         success: true,
         data: api_factura.data
       }
-      
+
     } else if (documentType === "albarán") {
       // Delivery note processing: resolve product references for each line
       const products = []
@@ -256,7 +256,8 @@ const telematelFilter = async ({
 
           if (!product.success) {
             // Fallback to supplier's default product
-            line.product_id = supplier?.supplier?.user_character5          } else {
+            line.product_id = supplier?.supplier?.user_character5
+          } else {
             line.product_id = product.product.product_id
             line.product_reference = product.product.product_reference
           }
@@ -452,6 +453,7 @@ const getTelematelTokenController = async (req, res) => {
       port,
       telematelData: response.data,
       type: "Telematel",
+      selectedWorkspace: selectedWorkspace,
       userId: id,
     };
 
@@ -524,12 +526,12 @@ const telematelFilesController = async (req, res) => {
   try {
     const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
     const dbAutomations = await connectDB(`db_automations`);
-    
+
     // Fetch automation metadata for type classification
     const automations = await dbAutomations.find({
       selector: { _id: { $in: automationIds } },
     });
-    
+
     // Parallel document retrieval with type mapping
     const allDocsFromId = await automationIds.map(async (automationId) => {
       const findAutomation = automations.docs.find(
@@ -562,6 +564,6 @@ const telematelFilesController = async (req, res) => {
 module.exports = {
 
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
-  telematelIsAuthenticatedController: catchedAsync( telematelIsAuthenticatedController ),
+  telematelIsAuthenticatedController: catchedAsync(telematelIsAuthenticatedController),
   telematelFilesController: catchedAsync(telematelFilesController),
 }

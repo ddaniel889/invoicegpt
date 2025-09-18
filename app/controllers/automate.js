@@ -264,7 +264,6 @@ const getAuthController = async (req, res) => {
       },
     });
 
-    console.log('automations token', automations)
 
     if (type === "Telematel") {
       return res.status(200).send({
@@ -311,15 +310,33 @@ const deleteAuthController = async (req, res) => {
       });
     }
 
+    
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    console.log('!!!!delete', selectedWorkspace)
     const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
 
-    const auth = await dbAutomations.get(authId).catch(() => null);
+    // const auth = await dbAutomations.get(authId).catch(() => null);
 
-    if (!auth) {
+    console.log('!!!!authId', authId)
+
+    let auth = await dbAutomations.find({
+      selector: {
+        _id: authId,
+      },
+    });
+    // let auth = await dbAutomations.find({
+    //   selector: {
+    //     _id: authId,
+    //   },
+    // });
+
+    console.log('!!!!auth', auth)
+
+    if (auth.docs.length === 0) {
       return res.status(404).json({ error: "Auth no encontrado" });
     }
 
+    auth = auth.docs[0];
 
 
     await dbAutomations.destroy(authId, auth._rev);
@@ -719,7 +736,7 @@ const updateAutomationController = async (req, res) => {
 
       const automationDoc = await dbAutomations.get(automationId);
 
-      console.log('🎤 automationDoc', automationDoc)
+      // console.log('🎤 automationDoc', toUpdate)
       const updatedDoc = {
         ...automationDoc,
         ...toUpdate,
@@ -734,7 +751,6 @@ const updateAutomationController = async (req, res) => {
         selector: { userId },
       });
 
-      console.log('🎤 updatedDoc', automationDoc)
 
       if (automationDoc.agents) {
         const agents = await dbAgents.find({

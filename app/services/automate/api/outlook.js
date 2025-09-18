@@ -38,11 +38,10 @@ const accessTokenOutlook = async (
   selectedEmailConnection,
   sendEmail
 ) => {
-  // const dbAuth = await connectDB(`db_${userId}_auth`);
   const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
 
-  console.log('userId', userId)
+  // console.log('userId', userId)
 
   let dataFromAuth;
   if (sendEmail) {
@@ -150,8 +149,8 @@ const filterAttachments = (attachments, fileTypes) => {
 };
 
 async function getEmailsFromOutlook(automate) {
-  const userId = automate.selectedEmailConnection.userId;
-  const selectedWorkspace = automate.selectedEmailConnection.selectedWorkspace;
+  const userId = automate.selectedEmailConnection?.userId;
+  const selectedWorkspace = automate.selectedEmailConnection?.selectedWorkspace;
   const id = userId.split("_").pop();
   const accessToken = await accessTokenOutlook(id, selectedWorkspace, automate);
   const filtros = await getFiltersFromAutomationOutlook(automate);
@@ -351,6 +350,7 @@ const outlookRedirectController = async (req, res) => {
     } else {
       await dbAuth.insert({
         userId: userId,
+        selectedWorkspace: selectedWorkspace,
         accessToken: accessToken,
         refreshToken: refreshToken,
         expiresIn: expiresIn,

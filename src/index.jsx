@@ -9,7 +9,6 @@ import { useSelector, useDispatch } from "react-redux";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import tinycolor from 'tinycolor2';
 import "./index.css";
-import { setIsAppleOS } from "./slices/userSlices.js";
 import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
 import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
@@ -50,9 +49,10 @@ import { getUserFiles } from "./actions/scaleway";
 import { loginToManager } from "./actions/user";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import store from "./utils/store";
+import { setIsAppleOS } from "./slices/userSlices.js";
 
 const Layout = () => {
-
+  
   const ComponentPrivate = () => {
     const navigate = useNavigate();
 

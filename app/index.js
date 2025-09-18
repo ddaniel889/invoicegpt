@@ -559,9 +559,16 @@ serverws.listen(3004, () => {
 
 const PORT = 3006;
 server.listen(PORT, () => {
-  const isProduction = process.argv.includes('-pro');
-  if (true) {
-    
+  // const isProduction = process.argv.includes('-pro');
+  const isDevelopment = process.argv.includes('--dev');
+  
+  // Solo ejecutar startMonitoring si NO es desarrollo
+  if (isDevelopment) {
+    // const { startMonitoring } = require('./services/automate/core');
+    validAutomate();
+    console.log('Monitoring started - Production mode');
+  } else {
+    console.log('Monitoring skipped - Development mode');
   }
 });
 

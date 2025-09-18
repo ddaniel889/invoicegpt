@@ -331,7 +331,7 @@ const ConfigDataKey = ({
     const handleClickOutside = (event) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
         setIsInputFocused(false);
-        setIsOutputFocused(false);
+        // setIsOutputFocused(false);
       }
       if (wrapperRefOutput.current && !wrapperRefOutput.current.contains(event.target)) {
         setIsOutputFocused(false);
@@ -404,6 +404,8 @@ const ConfigDataKey = ({
               flexDirection: "column",
             }}
           >
+
+  
             <label className={styles.formLabel}>{t("title")}</label>
             <EditableInput
               label={t("automationName")}
@@ -596,16 +598,12 @@ const ConfigDataKey = ({
                                     const updatedAutomateSelected = configuration?.automateSelected?.filter(
                                       (id) => id !== automateIdToDelete
                                     );
-
                                     if (isActive) {
                                       handleConfigurationChange("activeInputAutomation", null);
                                     }
-
                                     handleConfigurationChange("automateSelected", updatedAutomateSelected);
                                   }}
                                 />
-
-
                               </div>
                             );
                           });
@@ -619,15 +617,18 @@ const ConfigDataKey = ({
                   <label className={styles.formLabel} style={{ margin: '10px' }}>{t("selectOutput")}</label>
                   {automateOutputSelected?.length > 0 ? (
                     <div ref={wrapperRefOutput} className={styles.wrapperSearchAutomate}>
-                      <div className={styles.searchContainer} onClick={() => setIsOutputFocused(true)}>
+                      <div
+                        className={styles.searchContainer}
+                        onClick={() => setIsOutputFocused(true)}
+                      >
                         <SearchIconWithIcon
                           searchTerm={searchOutputValue}
                           setSearchTerm={setSearchOutputValue}
                           classNameIconRight={styles.searchContainerL}
-                          onFocusP={() => {
-                            setIsOutputFocused(true)
-                            setIsInputFocused(false)
-                          }}
+                        // onFocusP={() => {
+                        //   setIsOutputFocused(true)
+                        //   setIsInputFocused(false)
+                        // }}
                         >
                           <div
                             style={{ marginLeft: "5px" }}
@@ -651,6 +652,7 @@ const ConfigDataKey = ({
                               .flatMap((automate) => {
                                 const filteredData = data.filter((ele) => ele.type === automate.type && ele.role === "output");
                                 return filteredData.map((ele, index, arr) => (
+
                                   <CardAutomate
                                     fullContent={true}
                                     type={type}
@@ -668,11 +670,10 @@ const ConfigDataKey = ({
                                     fromPanel={true}
                                     available={true}
                                     rol={ele.role}
-
                                     setRoleAutomate={setRoleAutomate}
                                     prueba="elementoPrueba"
                                     pencilUniqueClickeable={true}
-                                    selectAutomate={(selectedAutomate) => {
+                                    selectAutomate={(automate) => {
                                       const automateId = automate._id;
 
                                       const current = Array.isArray(configuration.automateSelected)
@@ -698,11 +699,14 @@ const ConfigDataKey = ({
                                         updatedArray = [...inputAutomations, ...outputAutomations, automateId];
                                       }
 
+                                      console.log(updatedArray)
+
                                       handleConfigurationChange("automateSelected", updatedArray);
                                       setIsOutputFocused(false);
                                     }}
                                     showDeleteButton={false}
                                   />
+
                                 ));
                               })}
                           </>
