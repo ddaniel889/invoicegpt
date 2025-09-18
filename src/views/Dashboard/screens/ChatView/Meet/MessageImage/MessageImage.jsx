@@ -34,6 +34,8 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
 	const [imageFileName, setImageFileName] = useState("");
+	const [isImageLoading, setIsImageLoading] = useState(false);
+	const [isImageError, setIsImageError] = useState(false);
 
 	useEffect(() => {
 		try {
@@ -95,6 +97,9 @@ const MessageImage = ({ message, insertMessage }) => {
 						//setUrl(`data:image/png;base64,${imageUrl}`);
 						setUrl(imageUrl);
 					}
+
+					setIsImageLoading(true);
+					setIsImageError(false);
 
 					
 					setImageId(imageId);
@@ -198,27 +203,45 @@ const MessageImage = ({ message, insertMessage }) => {
 				</div>
 
 				<div className={styles.imageContainer}>
-					{url && (
+					{url ? (
 						<>
-							<img
-								ref={imgRef}
-								src={url}
-								alt="Imagen generada"
-								className={styles.mainImage}
-								onLoad={(e) => {
-									setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
-								}}
-							/>
-							<div className={styles.imageOverlayButtons}>
-								<button
-									type="button"
-									className={styles.downloadButton}
-									onClick={handleDownload}
-								>
-									<DownloadIcon className={styles.downloadIcon} />
-								</button>
-							</div>
+							{!isImageError && (
+								<img
+									ref={imgRef}
+									src={url}
+									alt="Imagen generada"
+									className={styles.mainImage}
+									onLoad={(e) => {
+										setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
+										setIsImageLoading(false);
+									}}
+									onError={() => {
+										setIsImageLoading(false);
+										setIsImageError(true);
+									}}
+								/>
+							)}
+							{isImageLoading && (
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
+							)}
+							{isImageError && (
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#fef2f2", border: "1px dashed #ef4444", borderRadius: 8 }} />
+							)}
+
+							{!isImageLoading && !isImageError && (
+								<div className={styles.imageOverlayButtons}>
+									<button
+										type="button"
+										className={styles.downloadButton}
+										onClick={handleDownload}
+									>
+										<DownloadIcon className={styles.downloadIcon} />
+									</button>
+								</div>
+							)}
 						</>
+					) : (
+						<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
 					)}
 				</div>
 

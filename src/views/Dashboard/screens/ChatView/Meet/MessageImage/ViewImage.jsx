@@ -24,6 +24,8 @@ const ViewImage = ({
 	const [isRegenerating, setIsRegenerating] = useState(false);
 	const [prompt, setPrompt] = useState(originPrompt);
 	const [fileList, setFileList] = useState([]);
+  const [isImageLoading, setIsImageLoading] = useState(true);
+  const [isImageError, setIsImageError] = useState(false);
 
 	const selectedModelData =
 		MODEL_OPTIONS.find((m) => m.id === selectedModel) || MODEL_OPTIONS[0];
@@ -76,12 +78,25 @@ const ViewImage = ({
 				</button>
 
 				<div className={styles.viewImageContent}>
-					<img
-						src={url}
-						alt="Vista previa a pantalla completa"
-						className={styles.viewImage}
-						onClick={(e) => e.stopPropagation()}
-					/>
+          {!isImageError && (
+            <img
+              src={url}
+              alt="Vista previa a pantalla completa"
+              className={styles.viewImage}
+              onClick={(e) => e.stopPropagation()}
+              onLoad={() => setIsImageLoading(false)}
+              onError={() => {
+                setIsImageLoading(false);
+                setIsImageError(true);
+              }}
+            />
+          )}
+          {isImageLoading && (
+            <div style={{ width: "100%", height: "100%", background: "#0b0f19" }} />
+          )}
+          {isImageError && (
+            <div style={{ width: "100%", height: "100%", background: "#1f2937", border: "1px dashed #ef4444" }} />
+          )}
 				</div>
 
 				<div className={styles.viewImageToolbar}>

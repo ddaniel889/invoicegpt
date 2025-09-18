@@ -97,9 +97,10 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				case "improve-image": {
 					const originPrompt = prompt.prompt;
 					const originModel = prompt.model;
+
 					const improve = await getImageImproveContext({
 						token,
-						image: imageDoc.data,
+						image: imageDoc.url,
 					});
 
 					return await sendTextData({
@@ -372,6 +373,15 @@ const getImageImproveContext = async ({ token, image }) => {
         No uses comillas invertidas para el JSON.
         `;
 
+		let imageUrl;
+
+		if(image.startsWith("http")) {
+			imageUrl = image;
+		} else {
+			imageUrl = await fetchImageAsBase64(image);
+		}
+	
+		
 		const analysis = await axios.post(
 			`https://api.openai.com/v1/chat/completions`,
 			{
@@ -384,7 +394,7 @@ const getImageImproveContext = async ({ token, image }) => {
 							{
 								type: "image_url",
 								image_url: {
-									url: image,
+									url: imageUrl,
 								},
 							},
 						],

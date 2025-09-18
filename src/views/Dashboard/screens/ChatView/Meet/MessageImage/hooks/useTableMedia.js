@@ -5,20 +5,27 @@ import useTableCreator from './useTableCreator';
 
 
 const useTableMedia = ({ id }) => {
-  // Hook original para interactuar con tablas existentes (leer, insertar datos)
-  const { createData, tables } = useTables({ id });
-  // Nuevo hook para la creación programática de tablas
+  // Hook para interactuar con tablas y sus datos
+  const { createData, tables, getAllTables } = useTables({ id });
+  // Hook para creación programática de tablas
   const { createTableProgrammatically } = useTableCreator();
 
   const tableName = `media_${id}`;
 
+  // Devuelve el objeto tabla existente por nombre
+  const findMediaTable = () => tables?.find((t) => t.name === tableName);
+
   /**
-   * Se asegura de que la tabla para este chat exista. Si no, la crea en segundo plano.
+   * Asegura que exista la tabla y devuelve su _id. Si no existe, la crea y refresca el listado.
    */
   const ensureMediaTable = async () => {
-    const exists = tables?.some((t) => t.name === tableName);
-    if (!exists) {
-      console.log(`La tabla "${tableName}" no existe. Creándola...`);
+    // Asegurar que tenemos las tablas cargadas
+    if (!Array.isArray(tables) || tables.length === 0) {
+      await getAllTables();
+    }
+
+    let table = findMediaTable();
+    if (!table) {
       await createTableProgrammatically({
         name: tableName,
         headers: [
@@ -31,17 +38,24 @@ const useTableMedia = ({ id }) => {
         type: "blank",
         color: "#160ea5"
       });
+      // Volvemos a cargar tablas para obtener el _id
+      await getAllTables();
+      table = findMediaTable();
     }
+
+    return table?._id || null;
   };
 
   /**
-   * Inserta una nueva fila de datos en la tabla de media.
+   * Inserta una nueva fila de datos en la tabla de media usando el _id real de la tabla.
    */
   const insertMediaRow = async ({ imageId, prompt, model, fecha, costo }) => {
-    // Primero nos aseguramos de que la tabla esté lista
-    await ensureMediaTable();
+    const tableId = await ensureMediaTable();
+    if (!tableId) {
+      console.warn(`No se pudo resolver el _id de la tabla "${tableName}"`);
+      return;
+    }
 
-    const tableId = tableName;
     const headers = [
       { key: "imageId", label: "Image ID" },
       { key: "prompt", label: "Prompt" },
@@ -52,37 +66,8 @@ const useTableMedia = ({ id }) => {
 
     const data = { imageId, prompt, model, fecha, costo };
 
-    const type = "blank";
-
-    console.log("tableId", tableId);
-    console.log("headers", headers);
-    console.log("data", data);
-    console.log("type", type);
-
-    await createData(
-      tableId,
-      headers,
-      data,
-      type
-    );
-
-
-  //   const tableId = tableName;
-  //   const headers = [
-  //     { key: "imageId", label: "Image ID" },
-  //     { key: "prompt", label: "Prompt" },
-  //     { key: "model", label: "Modelo" },
-  //     { key: "fecha", label: "Fecha" },
-  //     { key: "costo", label: "Costo" }
-  //   ];
-  //   const data = [
-  //     { imageId, prompt, model, fecha, costo }
-  //   ];
-    
-  //   // Luego insertamos los datos
-  //   createData(tableId, headers, data, "media");
+    await createData(tableId, headers, data, "blank");
   };
-
 
   return {
     tableName,
