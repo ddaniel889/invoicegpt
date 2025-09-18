@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from '../../NewContact/NewContact.module.css';
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
@@ -10,7 +10,7 @@ import DetailsBillInputs from '../../InfoContact/DetailsBillInputs/DetailsBillIn
 import LabelParameters from '../LabelParameters';
 import PayMethod from '../../PayMethod/PayMethod';
 
-const Location = ({ parameterData, handleChange, editingInput, setEditingInput, setTypeLocation, setLocationState, locationParameter }) => {
+const Location = ({ parameterData, handleChange, editingInput, setEditingInput, setTypeLocation, setLocationState, locationParameter, data }) => {
   const [t] = useTranslation("Contacts");
   
   const [currentBill, setCurrentBill] = useState({
@@ -24,7 +24,8 @@ const Location = ({ parameterData, handleChange, editingInput, setEditingInput, 
   });
   
   const [selectedBillIndex, setSelectedBillIndex] = useState(null);
-  
+  const [modifiedInfoBill, setModifiedInfoBill] = useState(false);
+ const [infoBillMap, setInfoBillMap] = useState([])
   const [currentPayMethod, setCurrentPayMethod] = useState({
     bank: "",
     accountNumber: "",
@@ -52,6 +53,7 @@ const Location = ({ parameterData, handleChange, editingInput, setEditingInput, 
     setSelectedBillIndex(newBill.id);
     
     const updatedInfoBill = [...(parameterData.infoBill || []), newBill];
+    setModifiedInfoBill(updatedInfoBill)
     handleChange({
       name: "infoBill",
       newValue: updatedInfoBill
@@ -68,6 +70,7 @@ const Location = ({ parameterData, handleChange, editingInput, setEditingInput, 
         name: "infoBill",
         newValue: updatedInfoBill
       });
+      setModifiedInfoBill(updatedInfoBill)
       
       setSelectedBillIndex(null);
       setCurrentBill({
@@ -169,6 +172,10 @@ const Location = ({ parameterData, handleChange, editingInput, setEditingInput, 
     });
   };
 
+  useEffect(() => {
+    setInfoBillMap(modifiedInfoBill || (data?.infoBill ? data?.infoBill : parameterData?.infoBill))
+  }, [modifiedInfoBill, data, parameterData])
+
   return (
     <div className={styles.newContactForm}>
       <div className={styles.infoLabel}>
@@ -200,8 +207,8 @@ const Location = ({ parameterData, handleChange, editingInput, setEditingInput, 
             </div>
           </div>
           <div className={styles.infoBill}>
-            {parameterData?.infoBill?.length > 0 ? (
-              [...parameterData.infoBill]
+            {infoBillMap?.length > 0 ? (
+              [...infoBillMap]
                 .sort(
                   (a, b) =>
                     (b.default === true) - (a.default === true)

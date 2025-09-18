@@ -42,13 +42,15 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
+import { ReactComponent as PlusIconCircleGreen } from "../../../assets/plusIconCircleGreen.svg";
 import LocationTooltip from "../../../../../components/type/LocationTooltip";
 import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
 import WebTooltip from "../../../../../components/type/WebTooltip";
 import EmailTooltip from "../../../../../components/type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { typeVariable } from "../ParameterNavigation/TypeVariable";
-
+import { useDispatch } from "react-redux";
+import { setCurrentCode } from "../../../../../slices/variableSlice";
 
 const SortableItem = ({ parameter,
   index,
@@ -97,6 +99,7 @@ const SortableItem = ({ parameter,
   const [parameterSubName, setParameterSubName] = useState(parameter.subName);
   const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const firstInputRef = useRef(null);
+  const dispatch = useDispatch();
   useEffect(() => {
     if (isEditing && firstInputRef.current) {
       firstInputRef.current.focus();
@@ -360,6 +363,18 @@ const SortableItem = ({ parameter,
                   }
                 }} />
             )}
+            {canEdit && parameter.hasOwnProperty("code") && (
+              <div className={styles.plusIconCircleGreenContainer}>
+              <PlusIconCircleGreen
+                style={{ cursor: "pointer" }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  addParameter()
+                  dispatch(setCurrentCode(parameter.code))
+                }}
+              />
+              </div>
+            )}
             {parameter.hasOwnProperty("hidden") && <span
               className={`${styles.icon} ${showEyes === index ? styles.visible : ""
                 }`}
@@ -407,7 +422,7 @@ const SortableItem = ({ parameter,
         </div>
         {showVariableTooltip &&
           showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip
-            data={parameter.infoBill || data.infoBill}
+            data={data.infoBill ? data.infoBill : parameter.infoBill}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
@@ -421,7 +436,7 @@ const SortableItem = ({ parameter,
 
         {showVariableTooltip &&
           showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip
-            data={parameter.url || [data.webSite]}
+            data={data.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) : data.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : []}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}

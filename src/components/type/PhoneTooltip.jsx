@@ -4,10 +4,10 @@ import styles from './Tooltip.module.css';
 import { ReactComponent as PhoneIcon } from "../../views/Dashboard/assets/phoneIcon.svg";
 import BaseTooltip from './BaseTooltip';
 
-const PhoneField = ({ title, number }) => {
+const PhoneField = ({ title, number, handleBtnsActions }) => {
   return (
     <div className={styles.fieldContainer}>
-      <div className={styles.fieldRow}>
+      <div className={styles.fieldRow} onClick={() => handleBtnsActions("callPhoneNumber", number)}>
         <div className={`${styles.fieldContent} ${phoneStyles.phoneField}`}>
           <div className={styles.fieldInfo}>
             <div className={styles.fieldHeader}>
@@ -28,12 +28,12 @@ const PhoneField = ({ title, number }) => {
 
 
 
-const PhoneTooltip= ({ className, data, array }) => {
+const PhoneTooltip= ({ className, data, array, left, handleBtnsActions }) => {
   return (
-    <BaseTooltip className={className}>
+    <BaseTooltip className={className} left={left}>
       {array ? (
       data?.length > 0 && data.map((phone, index) => (
-      <PhoneField title="Teléfono" number={`${phone.code} ${phone.number}`} />
+      <PhoneField title="Teléfono" number={`${phone.code} ${phone.number}`} handleBtnsActions={handleBtnsActions} />
     )) ) : (
       <PhoneField title="Teléfono" number="999999" />
       )}

@@ -96,7 +96,8 @@ const CreateParameterPopup = ({
   initialParameterType,
   setInitialParameterType,
   setCurrentParameter,
-  currentParameter
+  currentParameter,
+  data,
 }) => {
   const [t] = useTranslation("Contacts");
 
@@ -128,6 +129,7 @@ const CreateParameterPopup = ({
 
 
   const handleChange = (eOrObj) => {
+    console.log("eOrObj", eOrObj)
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));
@@ -193,6 +195,7 @@ const CreateParameterPopup = ({
       value2: "",
     });
 
+   
     saveParameter && saveParameter(newParam, tableId);
 
   }
@@ -644,6 +647,7 @@ const CreateParameterPopup = ({
             setTypeLocation={setTypeLocation}
             setLocationState={setLocationState}
             locationParameter={locationParameter}
+            data={data}
           />
         );
       case "filesMedia":
@@ -872,6 +876,7 @@ const CreateParameterPopup = ({
             setLocationState={setLocationState}
             locationParameter={locationParameter}
             setShowAddTags={setShowAddTags}
+            data={data}
           />
         );
       case "chronometer":
