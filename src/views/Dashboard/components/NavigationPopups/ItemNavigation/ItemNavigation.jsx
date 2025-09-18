@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
 import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent';
+import { typeVariable } from '../ParameterNavigation/TypeVariable';
 
 const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialParameterType, FunctionsValidation=true, financialInformation, setFinancialInformation }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
@@ -78,7 +79,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
         className={`${activeId === id && father !== "asset" ? styles.active : ""} ${id === "documentsAssociated" ? styles.documentsAssociated : ""}`}
       >
         <button type="button" onClick={() => ref && handleScroll(ref)}>
-          {Icon && (
+          {Icon ? (
             father === "parameter" ? (
               <div className={styles.iconContainer}>
                 <Icon
@@ -106,6 +107,18 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState, initialPara
                 }
               />
             )
+          ) : (
+            <div className={styles.iconContainer}>
+         {typeVariable[id] && React.createElement(typeVariable[id], {
+              className: activeId === id && father !== "asset"
+                ? id === "parameters"
+                  ? styles.activeIconStoke
+                  : styles.activeIcon
+                : id === "parameters"
+                  ? styles.iconStoke
+                  : styles.icon
+            })}
+            </div>
           )}
         <div className={styles.labelContainer}>
           <div className={styles.labelContainerWithSwitch}>

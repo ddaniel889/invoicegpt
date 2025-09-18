@@ -35,6 +35,7 @@ import { createVariable } from "../../../../../actions/user";
 import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
+import { typeVariable } from "../../NavigationPopups/ParameterNavigation/TypeVariable";
 
 const ColumnHeader = ({ column,
   index,
@@ -184,8 +185,14 @@ const ColumnHeader = ({ column,
                 { id: "formula", label: t('formula'),Icon:FormulaIcon },
                 { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
               ];
-
-              const itemSelected = agentItems.find(item => item.id === column.type);
+              const typeKey = column.FormulaType || column.type;
+              const IconComponent = typeVariable[typeKey];
+              
+              const itemSelected = IconComponent ? {
+                Icon: IconComponent,
+                id: typeKey,
+                label: typeKey
+              } : agentItems.find(item => item.id === typeKey);
 
 
   return (

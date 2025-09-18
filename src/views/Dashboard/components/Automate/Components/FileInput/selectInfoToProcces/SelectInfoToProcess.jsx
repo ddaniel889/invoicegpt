@@ -37,8 +37,7 @@ const SelectInfoToProcess = ({
   const [t] = useTranslation(["AutomatesComponent", 'Preview']);
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
-  const [labels, setLabels] = useState([]);
-  const [editIndex, setEditIndex] = useState(0);
+  const [editIndex, setEditIndex] = useState(null);
   const [editConditionIndex, setEditConditionIndex] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
@@ -90,7 +89,7 @@ const SelectInfoToProcess = ({
         setShowFilterDocs(true);
       }
       let index = indexLabelToTitleDescription || 0;
-      if (labels[index]?.conditions?.length == 0) {
+      if (configuration.labels?.[index]?.conditions?.length == 0) {
         setShowFilterDocs(true);
       }
     }
@@ -98,22 +97,18 @@ const SelectInfoToProcess = ({
   }, []);
 
 
-  useEffect(() => {
-    setLabels(configuration.labels || [])
-
-  }, [configuration])
 
 
   useEffect(() => {
     if (optionSelected) {
-      const updatedLabels = JSON.parse(JSON.stringify(labels));
+      const updatedLabels = JSON.parse(JSON.stringify(configuration.labels || []));
       let index = indexLabelToTitleDescription || 0;
       if (filterDocsSelected) {
         updatedLabels[index].name = filterDocsSelected
         setFilterDocsSelected(null);
       }
       else updatedLabels[index].name = automate.labelTitleDescription.title
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
       setProgressPercent(0);
       setShowProgressBar(false);
       setOptionSelected(false);
@@ -137,10 +132,10 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     let index = indexLabelToTitleDescription || 0;
-    if (labels[index]?.conditions?.length > 0) {
+    if (configuration.labels?.[index]?.conditions?.length > 0) {
       setShowFilterDocs(false);
     } else if (!automate.loading && !inputPrompt) { setShowFilterDocs(true); }
-  }, [indexLabelToTitleDescription, labels, labels[indexLabelToTitleDescription]?.conditions]);
+  }, [indexLabelToTitleDescription, configuration.labels, configuration.labels?.[indexLabelToTitleDescription]?.conditions]);
 
 
 
@@ -149,14 +144,16 @@ const SelectInfoToProcess = ({
     if (inputPrompt && inputPrompt.length > 0) {
       setShowFilterDocs(false);
     } else {
-      if (labels[index]?.conditions?.length == 0) setShowFilterDocs(true);
+      if (configuration.labels?.[index]?.conditions?.length == 0) setShowFilterDocs(true);
     }
   }, [inputPrompt]);
 
   const setPromptIncorrectFunction = () => {
-    if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
+    if (configuration.labels?.[indexLabelToTitleDescription]?.conditions[configuration.labels?.[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
       setPromptIncorrect(true)
-      labels[indexLabelToTitleDescription]?.conditions.pop()
+      const updatedLabels = [...(configuration.labels || [])];
+      updatedLabels[indexLabelToTitleDescription]?.conditions.pop();
+      handleConfigurationChange('labels', updatedLabels);
       setTimeout(() => {
         setPromptIncorrect(false)
       }, 1000)
@@ -208,7 +205,7 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (automate.variables?.title) {
-      const updatedLabels = labels?.map((filtro, i) => {
+      const updatedLabels = (configuration.labels || [])?.map((filtro, i) => {
         const findVariable = filtro.conditions.find((variable) => {
           return variable.title === automate.variables.title;
         });
@@ -220,38 +217,34 @@ const SelectInfoToProcess = ({
         }
         return filtro;
       });
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
     }
   }, [automate.variables]);
 
   const addFilter = (index, type) => {
-    setLabels((prev) => {
-      const newLabels = prev.map((label, idx) => {
-        if (idx === index) {
-          return {
-            ...label,
-            filters: [
-              ...label.filters,
-              {
-                id: Date.now(),
-                conditionCurrency: {
-                  title: "",
-                  description: "",
-                },
-                conditionOperator: "",
-                conditionValue: "",
-                type,
+    const newLabels = (configuration.labels || []).map((label, idx) => {
+      if (idx === index) {
+        return {
+          ...label,
+          filters: [
+            ...label.filters,
+            {
+              id: Date.now(),
+              conditionCurrency: {
+                title: "",
+                description: "",
               },
-            ],
-          };
-        }
-        return label;
-      });
-
-      handleConfigurationChange('labels', newLabels);
-      return newLabels;
+              conditionOperator: "",
+              conditionValue: "",
+              type,
+            },
+          ],
+        };
+      }
+      return label;
     });
 
+    handleConfigurationChange('labels', newLabels);
   };
 
   const createNewFilter = () => {
@@ -291,8 +284,7 @@ const SelectInfoToProcess = ({
 
 
   const deleteLabel = (index) => {
-    const updatedLabels = labels.filter((_, i) => i !== index);
-    setLabels(updatedLabels);
+    const updatedLabels = (configuration.labels || []).filter((_, i) => i !== index);
     handleConfigurationChange("labels", updatedLabels);
     setEditIndex(null);
   };
@@ -343,7 +335,7 @@ const SelectInfoToProcess = ({
 
   useEffect(() => {
     if (titleDescription.title) {
-      const updatedLabels = JSON.parse(JSON.stringify(labels));
+      const updatedLabels = JSON.parse(JSON.stringify(configuration.labels || []));
 
       updatedLabels[indexLabelToTitleDescription].conditions = [
         ...updatedLabels[indexLabelToTitleDescription].conditions,
@@ -352,7 +344,7 @@ const SelectInfoToProcess = ({
 
       updatedLabels[indexLabelToTitleDescription].conditionCurrency =
         updatedLabels[indexLabelToTitleDescription].conditions[0];
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
       setTitleDescription({
         title: "",
         description: "",
@@ -366,7 +358,7 @@ const SelectInfoToProcess = ({
   useEffect(() => {
     if (automate.labelTitleDescription?.data?.length > 0) {
 
-      const updatedLabels = JSON.parse(JSON.stringify(labels));
+      const updatedLabels = JSON.parse(JSON.stringify(configuration.labels || []));
 
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
@@ -374,7 +366,7 @@ const SelectInfoToProcess = ({
           ...automate.labelTitleDescription.data,
         ];
         if (automate.labelTitleDescription.data[0]?.description !== "Prompt enviado incorrecto") {
-          if (labels[indexLabelToTitleDescription]?.name === "") updatedLabels[indexLabelToTitleDescription].name = automate.labelTitleDescription.title
+          if (configuration.labels?.[indexLabelToTitleDescription]?.name === "") updatedLabels[indexLabelToTitleDescription].name = automate.labelTitleDescription.title
           else {
             incrementarVariable(automate.labelTitleDescription.title)
             setShowProgressBar(true);
@@ -383,7 +375,7 @@ const SelectInfoToProcess = ({
 
         updatedLabels[indexLabelToTitleDescription].conditionCurrency =
           updatedLabels[indexLabelToTitleDescription].conditions[0];
-        setLabels(updatedLabels);
+        handleConfigurationChange('labels', updatedLabels);
         setTitleDescription({
           title: "",
           description: "",
@@ -411,14 +403,6 @@ const SelectInfoToProcess = ({
     }
   }, [configuration?.totalAmount?.currency]);
 
-  useEffect(() => {
-    if (
-      configuration?.labels &&
-      JSON.stringify(configuration?.labels) !== JSON.stringify(labels)
-    ) {
-      setLabels(configuration?.labels);
-    }
-  }, [configuration?.labels]);
 
   useEffect(() => {
     if (
@@ -486,7 +470,7 @@ const SelectInfoToProcess = ({
     value
   ) => {
     if (propertyName === "conditionCurrency") {
-      const updatedLabels = [...labels];
+      const updatedLabels = [...(configuration.labels || [])];
       const updatedFilters = [...updatedLabels[labelIndex].filters];
       updatedFilters[filterIndex] = {
         ...updatedFilters[filterIndex],
@@ -499,9 +483,9 @@ const SelectInfoToProcess = ({
         ...updatedLabels[labelIndex],
         filters: updatedFilters,
       };
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
     } else {
-      const updatedLabels = [...labels];
+      const updatedLabels = [...(configuration.labels || [])];
       const updatedFilters = [...updatedLabels[labelIndex].filters];
       updatedFilters[filterIndex] = {
         ...updatedFilters[filterIndex],
@@ -511,7 +495,7 @@ const SelectInfoToProcess = ({
         ...updatedLabels[labelIndex],
         filters: updatedFilters,
       };
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
     }
   };
 
@@ -541,11 +525,11 @@ const SelectInfoToProcess = ({
     e.preventDefault();
     if (draggedItem === null || draggedItem === targetIndex) return;
 
-    const updatedLabels = [...labels];
+    const updatedLabels = [...(configuration.labels || [])];
     const [reorderedItem] = updatedLabels.splice(draggedItem, 1);
     updatedLabels.splice(targetIndex, 0, reorderedItem);
 
-    setLabels(updatedLabels);
+    handleConfigurationChange('labels', updatedLabels);
     setDraggedItem(null);
   };
 
@@ -567,7 +551,8 @@ const SelectInfoToProcess = ({
 
   const toTelematelAndOthers = (buttonValue) => (
     <>
-      <Button
+    <div className={styles.buttonsContainer}>
+    <Button
         action={() => {
           createNewFilter();
         }}
@@ -578,8 +563,16 @@ const SelectInfoToProcess = ({
       >
         {t("add")}
       </Button>
+
+     {editIndex !== null && (
+   <Button action={() => setEditIndex(null)}    type="white"
+   headerStyle={{
+     borderRadius: "999px"
+   }}>atras</Button>
+     )}
+    </div>
       <div className={styles.contentInput}>
-        {labels?.map((label, index) => (
+        {(configuration.labels || [])?.map((label, index) => (
           <div
             key={index}
             draggable
@@ -637,14 +630,14 @@ const SelectInfoToProcess = ({
                   ? styles.labelName
                   : styles.labelNameFromRulesFilter
                   } ${(() => {
-                    const conditions = labels[index].conditions || [];
+                    const conditions = (configuration.labels || [])[index]?.conditions || [];
                     const validConditions = conditions.filter(
                       (c) => c.title && c.title.trim() !== ""
                     );
                     return validConditions.length > 0 ? styles.hasTooltip : "";
                   })()}`}
                 {...(() => {
-                  const conditions = labels[index].conditions || [];
+                  const conditions = (configuration.labels || [])[index]?.conditions || [];
 
                   const validConditions = conditions.filter(
                     (c) => c.title && c.title.trim() !== ""
@@ -681,7 +674,7 @@ const SelectInfoToProcess = ({
                   placeholder={t("filterName")}
                   value={label.name}
                   onChange={(e) => {
-                    const updatedLabels = [...labels];
+                    const updatedLabels = [...(configuration.labels || [])];
                     updatedLabels[index] = {
                       ...updatedLabels[index],
                       name: e.target.value,
@@ -742,7 +735,7 @@ const SelectInfoToProcess = ({
                       <div className={styles.conditions}>
                         {label.conditions?.map((condition, i) => {
                           if (condition.title === "" && editConditionIndex === null) {
-                            const updatedLabels = [...configuration?.labels || []];
+                            const updatedLabels = [...(configuration?.labels || [])];
                             const updatedConditions = [...updatedLabels[index]?.conditions || []];
 
                             updatedConditions.splice(i, 1);
@@ -773,31 +766,29 @@ const SelectInfoToProcess = ({
                                   type="text"
                                   value={condition.title}
                                   onChange={(e) => {
-                                    setLabels((prevLabels) => {
-                                      const updatedLabels = prevLabels.map(
-                                        (label, idx) => {
-                                          if (idx === index) {
-                                            return {
-                                              ...label,
-                                              conditions: label.conditions.map(
-                                                (condition, conditionIndex) => {
-                                                  if (conditionIndex === i) {
-                                                    return {
-                                                      ...condition,
-                                                      title: e.target.value,
-                                                    };
-                                                  }
-                                                  return condition;
+                                    const updatedLabels = (configuration.labels || []).map(
+                                      (label, idx) => {
+                                        if (idx === index) {
+                                          return {
+                                            ...label,
+                                            conditions: label.conditions.map(
+                                              (condition, conditionIndex) => {
+                                                if (conditionIndex === i) {
+                                                  return {
+                                                    ...condition,
+                                                    title: e.target.value,
+                                                  };
                                                 }
-                                              ),
-                                            };
-                                          }
-                                          return label;
+                                                return condition;
+                                              }
+                                            ),
+                                          };
                                         }
-                                      );
+                                        return label;
+                                      }
+                                    );
 
-                                      return updatedLabels;
-                                    });
+                                    handleConfigurationChange('labels', updatedLabels);
                                   }}
                                   onBlur={() => setEditConditionIndex(null)}
                                   onKeyDown={(e) => {
@@ -813,7 +804,7 @@ const SelectInfoToProcess = ({
                                       setEditConditionIndex(i);
                                       setShowDescription(true);
                                       handleChange(
-                                        labels[index].conditions[i].description,
+                                        (configuration.labels || [])[index]?.conditions[i]?.description || "",
                                         true
                                       );
                                     }}
@@ -822,7 +813,7 @@ const SelectInfoToProcess = ({
                                   </span>
                                   <DeleteButton
                                     action={() => {
-                                      const updatedLabels = [...labels];
+                                      const updatedLabels = [...(configuration.labels || [])];
                                       const newConditions = [
                                         ...updatedLabels[index].conditions,
                                       ];
@@ -831,7 +822,7 @@ const SelectInfoToProcess = ({
                                         ...updatedLabels[index],
                                         conditions: newConditions,
                                       };
-                                      setLabels(updatedLabels);
+                                      handleConfigurationChange('labels', updatedLabels);
                                     }}
                                   />
                                 </>
@@ -849,7 +840,7 @@ const SelectInfoToProcess = ({
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             if (buttonValue === "Detectar variables") {
-                              const updatedLabels = labels?.map((label, i) => {
+                              const updatedLabels = (configuration.labels || [])?.map((label, i) => {
                                 if (i === index) {
                                   return {
                                     ...label,
@@ -864,7 +855,7 @@ const SelectInfoToProcess = ({
                                 }
                                 return label;
                               });
-                              setLabels(updatedLabels);
+                              handleConfigurationChange('labels', updatedLabels);
                               setEditConditionIndex(null);
                               setInputPrompt("");
                             } else {
@@ -887,7 +878,7 @@ const SelectInfoToProcess = ({
                           <Button
                             action={async () => {
                               if (buttonValue === "Detectar variables") {
-                                const updatedLabels = labels?.map((label, i) => {
+                                const updatedLabels = (configuration.labels || [])?.map((label, i) => {
                                   if (i === index) {
                                     return {
                                       ...label,
@@ -902,7 +893,7 @@ const SelectInfoToProcess = ({
                                   }
                                   return label;
                                 });
-                                setLabels(updatedLabels);
+                                handleConfigurationChange('labels', updatedLabels);
                                 setEditConditionIndex(null);
                                 setInputPrompt("");
                               } else {
@@ -940,12 +931,12 @@ const SelectInfoToProcess = ({
                           <button
                             className={styles.buttonRetry}
                             onClick={() => {
-                              const updatedLabels = [...labels];
+                              const updatedLabels = [...(configuration.labels || [])];
                               updatedLabels[index].newCondition = {
                                 title: "",
                                 description: "",
                               };
-                              setLabels(updatedLabels);
+                              handleConfigurationChange('labels', updatedLabels);
                             }}
                           >
                             <Retry /> {t("retry")}
@@ -968,8 +959,8 @@ const SelectInfoToProcess = ({
                           setFilterDocsSelected={setFilterDocsSelected}
                           incrementarVariable={incrementarVariable}
                           setShowProgressBar={setShowProgressBar}
-                          labels={labels}
-                          setLabels={setLabels}
+                          labels={configuration.labels || []}
+                          setLabels={(updatedLabels) => handleConfigurationChange('labels', updatedLabels)}
                           indexLabelToTitleDescription={
                             indexLabelToTitleDescription
                           }
@@ -992,7 +983,7 @@ const SelectInfoToProcess = ({
                               <button
                                 className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
                                 onClick={() => {
-                                  const updatedLabels = [...labels];
+                                  const updatedLabels = [...(configuration.labels || [])];
                                   const updatedFilters = [
                                     ...updatedLabels[index]?.filters || [],
                                   ];
@@ -1004,7 +995,7 @@ const SelectInfoToProcess = ({
                                     ...updatedLabels[index],
                                     filters: updatedFilters || [],
                                   };
-                                  setLabels(updatedLabels);
+                                  handleConfigurationChange('labels', updatedLabels);
                                 }}
                               >
                                 AND
@@ -1012,7 +1003,7 @@ const SelectInfoToProcess = ({
                               <button
                                 className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
                                 onClick={() => {
-                                  const updatedLabels = [...labels];
+                                  const updatedLabels = [...(configuration.labels || [])];
                                   const updatedFilters = [
                                     ...updatedLabels[index]?.filters || [],
                                   ];
@@ -1024,7 +1015,7 @@ const SelectInfoToProcess = ({
                                     ...updatedLabels[index],
                                     filters: updatedFilters || [],
                                   };
-                                  setLabels(updatedLabels);
+                                  handleConfigurationChange('labels', updatedLabels);
                                 }}
                               >
                                 OR
@@ -1038,7 +1029,7 @@ const SelectInfoToProcess = ({
                             configuration={configuration}
                             filterIndex={filterIndex}
                             index={index}
-                            labels={labels}
+                            labels={configuration.labels || []}
                             setShowVariableModal={setShowVariableModal}
                             setTypeVariableModal={setTypeVariableModal}
                             handleConfigurationChange={handleConfigurationChange}
@@ -1088,25 +1079,6 @@ const SelectInfoToProcess = ({
                           className={styles.buttonAddFilter}
                         >
                           {t("addCondition")}
-                        </button>
-                        <button
-                          onClick={() => {
-                            const updatedLabels = labels?.map((label, idx) =>
-                              idx === editIndex
-                                ? {
-                                  ...label,
-                                  updateDate: new Date() || "",
-                                }
-                                : label
-                            );
-
-                            handleConfigurationChange("labels", updatedLabels);
-                            editLabel(null);
-                          }}
-
-                          className={styles.buttonAplyFilter}
-                        >
-                          {t("applyFilter")}
                         </button>
                       </div>
                     </div></>

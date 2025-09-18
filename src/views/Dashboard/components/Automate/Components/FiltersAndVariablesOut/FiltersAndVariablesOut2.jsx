@@ -31,7 +31,6 @@ const FiltersAndVariablesOut2 = ({
   const [t] = useTranslation(["AutomatesComponent","Preview"]);
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
-  const [labels, setLabels] = useState([]);
   const [editIndex, setEditIndex] = useState(0);
   const [editConditionIndex, setEditConditionIndex] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
@@ -75,12 +74,14 @@ const FiltersAndVariablesOut2 = ({
 
   const setPromptIncorrectFunction = () => {
     if (
-      labels[indexLabelToTitleDescription]?.conditions[
-        labels[0]?.conditions?.length - 1
+      configuration.labels?.[indexLabelToTitleDescription]?.conditions[
+        configuration.labels?.[0]?.conditions?.length - 1
       ]?.description === "Prompt enviado incorrecto"
     ) {
       setPromptIncorrect(true);
-      labels[indexLabelToTitleDescription]?.conditions.pop();
+      const updatedLabels = [...(configuration.labels || [])];
+      updatedLabels[indexLabelToTitleDescription]?.conditions.pop();
+      handleConfigurationChange('labels', updatedLabels);
       setTimeout(() => {
         setPromptIncorrect(false);
       }, 1000);
@@ -136,7 +137,7 @@ const FiltersAndVariablesOut2 = ({
 
   useEffect(() => {
     if (automate.variables?.title) {
-      const updatedLabels = labels?.map((filtro, i) => {
+      const updatedLabels = (configuration.labels || [])?.map((filtro, i) => {
         const findVariable = filtro.conditions.find((variable) => {
           return variable.title === automate.variables.title;
         });
@@ -148,36 +149,34 @@ const FiltersAndVariablesOut2 = ({
         }
         return filtro;
       });
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
     }
   }, [automate.variables]);
 
   const addFilter = (index, type) => {
-    setLabels((prev) => {
-      const newLabels = prev.map((label, idx) => {
-        if (idx === index) {
-          return {
-            ...label,
-            filters: [
-              ...label.filters,
-              {
-                id: Date.now(),
-                conditionCurrency: {
-                  title: "",
-                  description: "",
-                },
-                conditionOperator: "",
-                conditionValue: "",
-                type,
+    const newLabels = (configuration.labels || []).map((label, idx) => {
+      if (idx === index) {
+        return {
+          ...label,
+          filters: [
+            ...label.filters,
+            {
+              id: Date.now(),
+              conditionCurrency: {
+                title: "",
+                description: "",
               },
-            ],
-          };
-        }
-        return label;
-      });
-
-      return newLabels;
+              conditionOperator: "",
+              conditionValue: "",
+              type,
+            },
+          ],
+        };
+      }
+      return label;
     });
+
+    handleConfigurationChange('labels', newLabels);
   };
 
   const createNewFilter = () => {
@@ -217,8 +216,7 @@ const FiltersAndVariablesOut2 = ({
 
 
   const deleteLabel = (index) => {
-    const updatedLabels = labels.filter((_, i) => i !== index);
-    setLabels(updatedLabels);
+    const updatedLabels = (configuration.labels || []).filter((_, i) => i !== index);
     handleConfigurationChange("labels", updatedLabels);
     setEditIndex(null);
   };
@@ -274,7 +272,7 @@ const FiltersAndVariablesOut2 = ({
 
   useEffect(() => {
     if (titleDescription.title) {
-      const updatedLabels = JSON.parse(JSON.stringify(labels));
+      const updatedLabels = JSON.parse(JSON.stringify(configuration.labels || []));
 
 
       updatedLabels[indexLabelToTitleDescription].conditions = [
@@ -284,7 +282,7 @@ const FiltersAndVariablesOut2 = ({
 
       updatedLabels[indexLabelToTitleDescription].conditionCurrency =
         updatedLabels[indexLabelToTitleDescription].conditions[0];
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
       setTitleDescription({
         title: "",
         description: "",
@@ -302,7 +300,7 @@ const FiltersAndVariablesOut2 = ({
     }
     if (automate.labelTitleDescription.length > 0) {
 
-      const updatedLabels = JSON.parse(JSON.stringify(labels));
+      const updatedLabels = JSON.parse(JSON.stringify(configuration.labels || []));
 
 
       if (updatedLabels[indexLabelToTitleDescription]) {
@@ -313,7 +311,7 @@ const FiltersAndVariablesOut2 = ({
 
         updatedLabels[indexLabelToTitleDescription].conditionCurrency =
           updatedLabels[indexLabelToTitleDescription].conditions[0];
-        setLabels(updatedLabels);
+        handleConfigurationChange('labels', updatedLabels);
         setTitleDescription({
           title: "",
           description: "",
@@ -341,14 +339,6 @@ const FiltersAndVariablesOut2 = ({
     }
   }, [configuration?.totalAmount?.currency]);
 
-  useEffect(() => {
-    if (
-      configuration?.labels &&
-      JSON.stringify(configuration?.labels) !== JSON.stringify(labels)
-    ) {
-      setLabels(configuration?.labels);
-    }
-  }, [configuration?.labels]);
 
   useEffect(() => {
     if (
@@ -416,7 +406,7 @@ const FiltersAndVariablesOut2 = ({
     value
   ) => {
     if (propertyName === "conditionCurrency") {
-      const updatedLabels = [...labels];
+      const updatedLabels = [...(configuration.labels || [])];
       const updatedFilters = [...updatedLabels[labelIndex].filters];
       updatedFilters[filterIndex] = {
         ...updatedFilters[filterIndex],
@@ -429,9 +419,9 @@ const FiltersAndVariablesOut2 = ({
         ...updatedLabels[labelIndex],
         filters: updatedFilters,
       };
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
     } else {
-      const updatedLabels = [...labels];
+      const updatedLabels = [...(configuration.labels || [])];
       const updatedFilters = [...updatedLabels[labelIndex].filters];
       updatedFilters[filterIndex] = {
         ...updatedFilters[filterIndex],
@@ -441,7 +431,7 @@ const FiltersAndVariablesOut2 = ({
         ...updatedLabels[labelIndex],
         filters: updatedFilters,
       };
-      setLabels(updatedLabels);
+      handleConfigurationChange('labels', updatedLabels);
     }
   };
 
@@ -471,11 +461,11 @@ const FiltersAndVariablesOut2 = ({
     e.preventDefault();
     if (draggedItem === null || draggedItem === targetIndex) return;
 
-    const updatedLabels = [...labels];
+    const updatedLabels = [...(configuration.labels || [])];
     const [reorderedItem] = updatedLabels.splice(draggedItem, 1);
     updatedLabels.splice(targetIndex, 0, reorderedItem);
 
-    setLabels(updatedLabels);
+    handleConfigurationChange('labels', updatedLabels);
     setDraggedItem(null);
   };
 
@@ -530,8 +520,27 @@ const FiltersAndVariablesOut2 = ({
   };
   return (
     <>
+     <div className={styles.buttonsContainer}>
+   
+      <button
+        onClick={() => {
+          createNewFilter();
+        }}
+        className={styles.buttonsTypeConditionAbsolute}
+      >
+        {t("add")}
+      </button>
+
+     {editIndex !== null && (
+   <Button action={() => setEditIndex(null)}    type="white"
+   headerStyle={{
+     borderRadius: "999px"
+   }}>atras</Button>
+     )}
+    </div>
+
       <div className={styles.contentInput}>
-        {labels?.map((label, index) => (
+        {(configuration.labels || [])?.map((label, index) => (
           <div
             key={index}
             draggable
@@ -554,14 +563,14 @@ const FiltersAndVariablesOut2 = ({
                     ? styles.labelName
                     : styles.labelNameFromRulesFilter
                 } ${(() => {
-                  const conditions = labels[index].conditions || [];
+                  const conditions = (configuration.labels || [])[index]?.conditions || [];
                   const validConditions = conditions.filter(
                     (c) => c.title && c.title.trim() !== ""
                   );
                   return validConditions.length > 0 ? styles.hasTooltip : "";
                 })()}`}
                 {...(() => {
-                  const conditions = labels[index].conditions || [];
+                  const conditions = (configuration.labels || [])[index]?.conditions || [];
 
                   const validConditions = conditions.filter(
                     (c) => c.title && c.title.trim() !== ""
@@ -598,12 +607,12 @@ const FiltersAndVariablesOut2 = ({
                   placeholder={t("filterName")}
                   value={label.name}
                   onChange={(e) => {
-                    const updatedLabels = [...labels];
+                    const updatedLabels = [...(configuration.labels || [])];
                     updatedLabels[index] = {
                       ...updatedLabels[index],
                       name: e.target.value,
                     };
-                    setLabels(updatedLabels);
+                    handleConfigurationChange('labels', updatedLabels);
                   }}
                   disabled={editIndex !== index}
                 />
@@ -663,7 +672,7 @@ const FiltersAndVariablesOut2 = ({
                     condition.title === "" &&
                     editConditionIndex === null
                   ) {
-                    const updatedLabels = labels.map((label, idx) =>
+                    const updatedLabels = (configuration.labels || []).map((label, idx) =>
                       idx === index
                         ? {
                             ...label,
@@ -672,7 +681,7 @@ const FiltersAndVariablesOut2 = ({
                         : label
                     );
                   
-                    setLabels(updatedLabels);
+                    handleConfigurationChange('labels', updatedLabels);
                     return null;
                   }
                       return (
@@ -684,31 +693,29 @@ const FiltersAndVariablesOut2 = ({
                               type="text"
                               value={condition.title}
                               onChange={(e) => {
-                                setLabels((prevLabels) => {
-                                  const updatedLabels = prevLabels.map(
-                                    (label, idx) => {
-                                      if (idx === index) {
-                                        return {
-                                          ...label,
-                                          conditions: label.conditions.map(
-                                            (condition, conditionIndex) => {
-                                              if (conditionIndex === i) {
-                                                return {
-                                                  ...condition,
-                                                  title: e.target.value,
-                                                }; 
-                                              }
-                                              return condition;
+                                const updatedLabels = (configuration.labels || []).map(
+                                  (label, idx) => {
+                                    if (idx === index) {
+                                      return {
+                                        ...label,
+                                        conditions: label.conditions.map(
+                                          (condition, conditionIndex) => {
+                                            if (conditionIndex === i) {
+                                              return {
+                                                ...condition,
+                                                title: e.target.value,
+                                              }; 
                                             }
-                                          ),
-                                        };
-                                      }
-                                      return label;
+                                            return condition;
+                                          }
+                                        ),
+                                      };
                                     }
-                                  );
+                                    return label;
+                                  }
+                                );
 
-                                  return updatedLabels;
-                                });
+                                handleConfigurationChange('labels', updatedLabels);
                               }}
                               onBlur={() => setEditConditionIndex(null)}
                               onKeyDown={(e) => {
@@ -724,7 +731,7 @@ const FiltersAndVariablesOut2 = ({
                                   setEditConditionIndex(i);
                                   setShowDescription(true);
                                   handleChange(
-                                    labels[index].conditions[i].description,
+                                    (configuration.labels || [])[index]?.conditions[i]?.description || "",
                                     true
                                   );
                                 }}
@@ -733,7 +740,7 @@ const FiltersAndVariablesOut2 = ({
                               </span>
                               <DeleteButton
                                 action={() => {
-                                  const updatedLabels = [...labels];
+                                  const updatedLabels = [...(configuration.labels || [])];
                                   const newConditions = [
                                     ...updatedLabels[index].conditions,
                                   ];
@@ -742,7 +749,7 @@ const FiltersAndVariablesOut2 = ({
                                     ...updatedLabels[index],
                                     conditions: newConditions,
                                   };
-                                  setLabels(updatedLabels);
+                                  handleConfigurationChange('labels', updatedLabels);
                                 }}
                               />
                             </>
@@ -760,7 +767,7 @@ const FiltersAndVariablesOut2 = ({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         if (buttonValue === "Detectar variables") {
-                          const updatedLabels = labels?.map((label, i) => {
+                          const updatedLabels = (configuration.labels || [])?.map((label, i) => {
                             if (i === index) {
                               return {
                                 ...label,
@@ -775,7 +782,7 @@ const FiltersAndVariablesOut2 = ({
                             }
                             return label;
                           });
-                          setLabels(updatedLabels);
+                          handleConfigurationChange('labels', updatedLabels);
                           setEditConditionIndex(null);
                           setInputPrompt("");
                         } else {
@@ -798,7 +805,7 @@ const FiltersAndVariablesOut2 = ({
                       <Button
                         action={async () => {
                           if (buttonValue === "Detectar variables") {
-                            const updatedLabels = labels?.map((label, i) => {
+                            const updatedLabels = (configuration.labels || [])?.map((label, i) => {
                               if (i === index) {
                                 return {
                                   ...label,
@@ -813,7 +820,7 @@ const FiltersAndVariablesOut2 = ({
                               }
                               return label;
                             });
-                            setLabels(updatedLabels);
+                            handleConfigurationChange('labels', updatedLabels);
                             setEditConditionIndex(null);
                             setInputPrompt("");
                           } else {
@@ -851,12 +858,12 @@ const FiltersAndVariablesOut2 = ({
                       <button
                         className={styles.buttonRetry}
                         onClick={() => {
-                          const updatedLabels = [...labels];
+                          const updatedLabels = [...(configuration.labels || [])];
                           updatedLabels[index].newCondition = {
                             title: "",
                             description: "",
                           };
-                          setLabels(updatedLabels);
+                          handleConfigurationChange('labels', updatedLabels);
                         }}
                       >
                         <Retry /> {t("retry")}
@@ -891,7 +898,7 @@ const FiltersAndVariablesOut2 = ({
                           <button
                             className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
                             onClick={() => {
-                              const updatedLabels = [...labels];
+                              const updatedLabels = [...(configuration.labels || [])];
                               const updatedFilters = [
                                 ...updatedLabels[index].filters,
                               ];
@@ -903,7 +910,7 @@ const FiltersAndVariablesOut2 = ({
                                 ...updatedLabels[index],
                                 filters: updatedFilters,
                               };
-                              setLabels(updatedLabels);
+                              handleConfigurationChange('labels', updatedLabels);
                             }}
                           >
                             AND
@@ -911,7 +918,7 @@ const FiltersAndVariablesOut2 = ({
                           <button
                             className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
                             onClick={() => {
-                              const updatedLabels = [...labels];
+                              const updatedLabels = [...(configuration.labels || [])];
                               const updatedFilters = [
                                 ...updatedLabels[index].filters,
                               ];
@@ -923,7 +930,7 @@ const FiltersAndVariablesOut2 = ({
                                 ...updatedLabels[index],
                                 filters: updatedFilters,
                               };
-                              setLabels(updatedLabels);
+                              handleConfigurationChange('labels', updatedLabels);
                             }}
                           >
                             OR
@@ -937,7 +944,7 @@ const FiltersAndVariablesOut2 = ({
                         configuration={configuration}
                         filterIndex={filterIndex}
                         index={index}
-                        labels={labels}
+                        labels={configuration.labels || []}
                         handleConfigurationChange={handleConfigurationChange}
                         conditionCurrency={filter.conditionCurrency.title || ""}
                         setShowVariableModal={setShowVariableModal}
@@ -990,17 +997,6 @@ const FiltersAndVariablesOut2 = ({
                     >
                       {t("addCondition")}
                     </button>
-                    <button
-                      onClick={() => {
-                        const updateLabels = [...labels];
-                        updateLabels[editIndex].updateDate = new Date();
-                        handleConfigurationChange("labels", updateLabels);
-                        editLabel(null);
-                      }}
-                      className={styles.buttonAplyFilter}
-                    >
-                      {t("applyFilter")}
-                    </button>
                   </div>
                 </div>
                 </>
@@ -1014,14 +1010,6 @@ const FiltersAndVariablesOut2 = ({
         ))}
       </div>
 
-      <button
-        onClick={() => {
-          createNewFilter();
-        }}
-        className={styles.buttonsTypeConditionAbsolute}
-      >
-        {t("add")}
-      </button>
     </>
   );
 };

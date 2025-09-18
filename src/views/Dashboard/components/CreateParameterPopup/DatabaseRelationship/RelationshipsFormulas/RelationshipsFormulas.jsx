@@ -143,7 +143,7 @@ export const useOptionsContext = () => {
   return context;
 };
 
-export const useButtonOptions = (relationshipId, hasRightOperator = false, type = "default") => {
+export const useButtonOptions = (relationshipId, hasRightOperator = false, type = "default", maxVariables = 20, currentVariableCount = 0) => {
   const { t } = useTranslation();
   const {
     openButtonOptionsId,
@@ -161,7 +161,10 @@ export const useButtonOptions = (relationshipId, hasRightOperator = false, type 
       key: "variable",
       label: t("variable"),
       icon: <IconVariable />,
-      description: t("Add a variable to the formula"),
+      description: currentVariableCount >= maxVariables 
+        ? t("Maximum number of variables reached") 
+        : t("Add a variable to the formula"),
+      disabled: currentVariableCount >= maxVariables,
     },
     {
       key: "operator",
@@ -196,6 +199,12 @@ export const useButtonOptions = (relationshipId, hasRightOperator = false, type 
 
   const handleButtonOptionClick = useCallback(
     (optionKey) => {
+      // Verificar si la opción está deshabilitada
+      const option = allButtonOptions.find(opt => opt.key === optionKey);
+      if (option && option.disabled) {
+        return;
+      }
+
       setSelectedOptionType(optionKey);
 
       closeButtonOptions();
@@ -206,7 +215,7 @@ export const useButtonOptions = (relationshipId, hasRightOperator = false, type 
       setSelectedOptionType(optionKey);
       return optionKey;
     },
-    [closeButtonOptions, openOptionContent, relationshipId]
+    [closeButtonOptions, openOptionContent, relationshipId, allButtonOptions]
   );
 
   const clearSelectedOptionType = useCallback(() => {
@@ -303,20 +312,23 @@ export const ButtonOptions = React.memo(
         aria-label="Opciones de fórmula"
         aria-modal="true"
       >
-        {buttonOptions.map(({ key, label, icon, description }) => (
+        {buttonOptions.map(({ key, label, icon, description, disabled }) => (
           <Button
             key={key}
-            action={() => onButtonClick(key)}
+            action={() => !disabled && onButtonClick(key)}
             headerStyle={{
               borderRadius: "999px",
               transition: "all 0.2s ease-in-out",
               minWidth: "120px",
               justifyContent: "center",
               gap: "8px",
+              opacity: disabled ? 0.5 : 1,
+              cursor: disabled ? "not-allowed" : "pointer",
             }}
             type="white"
             title={description || `${label} - ${key}`}
             aria-label={`Agregar ${label.toLowerCase()}`}
+            disabled={disabled}
           >
             <span role="img" aria-label={key} style={{ fontSize: "16px" }}>
               {icon}
@@ -1440,7 +1452,9 @@ const RelationshipsFormulas = ({
   maxLevels = 2,
   customContent = {},
   labels,
-  type = "default"
+  type = "default",
+  blockScrollClasses = ['formAutomateContainer'],
+  maxVariables = 20
 }) => {
   const { t } = useTranslation();
   const [relationships, setRelationships] = useState(() => {
@@ -1470,6 +1484,26 @@ const RelationshipsFormulas = ({
 
   const [mainSelectedOption, setMainSelectedOption] = useState(null);
 
+  // Función para contar las variables por ID en las relaciones
+  const countVariables = useCallback((data) => {
+    let count = 0;
+    
+    // Contar solo si existe un ID (indica que hay una relación/variable)
+    if (data.id && data.id !== "main-relationship") {
+      count++;
+    }
+    
+    if (data.children && data.children.length > 0) {
+      data.children.forEach(child => {
+        count += countVariables(child);
+      });
+    }
+    
+    return count;
+  }, []);
+
+  const currentVariableCount = countVariables(relationships);
+
   const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
     if (
       (optionType === "operator" ||
@@ -1480,6 +1514,13 @@ const RelationshipsFormulas = ({
         optionType === "rules") &&
       selectedValue
     ) {
+      // Verificar límite de variables solo si se está agregando una variable
+      if (optionType === "variable" && currentVariableCount >= maxVariables) {
+        console.warn(`Se ha alcanzado el límite máximo de ${maxVariables} variables`);
+        setMainSelectedOption(null);
+        return;
+      }
+
       const newChild = {
         id: `relationship-${Date.now()}-${Math.random()}`,
         level: 2,
@@ -1498,7 +1539,7 @@ const RelationshipsFormulas = ({
     }
 
     setMainSelectedOption(null);
-  }, []);
+  }, [currentVariableCount, maxVariables]);
 
   const handleCloseMainOption = useCallback(() => {
     setMainSelectedOption(null);
@@ -1679,7 +1720,7 @@ const RelationshipsFormulas = ({
         if (operatorData.variableName) {
           return `(${operatorData.tableName}:${operatorData.variableName})`;
         } else {
-          return `(${operatorData.tableName})`;
+          return `(${operatorData.tableName}:)`;
         }
       } else if (operatorData.type === "constant") {
         return `(${operatorData.name})` || `(${operatorData.displayName})` || "constante";
@@ -1758,6 +1799,7 @@ const RelationshipsFormulas = ({
     const formulaString = generateFormulaString(relationships);
 
     console.log("formulaString", formulaString);
+    console.log("relationships", relationships);
     handleChange({
       name: formulaStringName,
       newValue: formulaString,
@@ -1790,10 +1832,13 @@ const RelationshipsFormulas = ({
             hasSiblings={false}
             labels={labels}
             totalSiblingsInLevel={1}
+            blockScrollClasses={blockScrollClasses}
             lastSiblingHasChildren={
               relationships.children && relationships.children.length > 0
             }
             type={type}
+            maxVariables={maxVariables}
+            currentVariableCount={currentVariableCount}
           />
 
           {mainSelectedOption && (
@@ -1808,6 +1853,7 @@ const RelationshipsFormulas = ({
                 top: "50px",
                 left: "20px",
               }}
+              blockScrollClasses={blockScrollClasses}
             />
           )}
         </div>

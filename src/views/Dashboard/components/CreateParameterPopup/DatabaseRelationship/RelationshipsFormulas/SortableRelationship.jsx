@@ -149,7 +149,10 @@ const SortableRelationship = React.memo(
       totalSiblingsInLevel = 1,
       lastSiblingHasChildren = false,
       labels,
-      type = "default"
+      type = "default",
+      blockScrollClasses,
+      maxVariables = 20,
+      currentVariableCount = 0
     }) => {
       const [isOver, setIsOver] = useState(false);
       const { t } = useTranslation();
@@ -166,7 +169,7 @@ const SortableRelationship = React.memo(
         clearSelectedOptionType,
         setSelectedOptionType,
         openOptionContent,
-      } = useButtonOptions(id, !!localData?.rightOperatorData, type);
+      } = useButtonOptions(id, !!localData?.rightOperatorData, type, maxVariables, currentVariableCount);
   
       const headerRef = useRef(null);
   
@@ -663,7 +666,7 @@ const SortableRelationship = React.memo(
               </>
             )}
   
-            {level < maxLevels && (
+            {level < maxLevels && currentVariableCount < maxVariables && (
               <div
                 className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ""}`}
                 onClick={
@@ -701,6 +704,7 @@ const SortableRelationship = React.memo(
                 onConfirm={handleOptionConfirm}
                 customContent={customContent}
                 onOperatorSelect={handleOptionConfirm}
+                blockScrollClasses={blockScrollClasses}
                 labels={labels}
                 position={{
                   top: "100%",
@@ -740,6 +744,9 @@ const SortableRelationship = React.memo(
                     lastSiblingHasChildren={lastChildHasChildren}
                     labels={labels}
                     type={type}
+                    blockScrollClasses={blockScrollClasses}
+                    maxVariables={maxVariables}
+                    currentVariableCount={currentVariableCount}
                   />
                 );
               })}

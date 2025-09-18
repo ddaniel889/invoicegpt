@@ -47,6 +47,7 @@ import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
 import WebTooltip from "../../../../../components/type/WebTooltip";
 import EmailTooltip from "../../../../../components/type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import { typeVariable } from "../ParameterNavigation/TypeVariable";
 
 
 const SortableItem = ({ parameter,
@@ -221,9 +222,14 @@ const SortableItem = ({ parameter,
     { id: "formula", label: t('formula'), Icon: FormulaIcon },
     { id: "assessment", label: t('assessment'), Icon: AssessmentIcon },
   ];
-
-  const itemSelected = agentItems.find(item => item.id === parameter.type);
-
+  const typeKey = parameter.FormulaType || parameter.type;
+  const IconComponent = typeVariable[typeKey];
+  
+  const itemSelected = IconComponent ? {
+    Icon: IconComponent,
+    id: typeKey,
+    label: typeKey
+  } : agentItems.find(item => item.id === typeKey);
 
 
 

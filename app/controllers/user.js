@@ -5249,9 +5249,10 @@ const createVariableTableDataController = async (req, res) => {
         "selected": false,
         "title": parameter.name,
         "type": "formula",
-        "formulaData": formulaData
+        "formulaData": formulaData,
+        ...(parameter.FormulaType && { "FormulaType": parameter.FormulaType })
       };
-
+console.log('formulaFields',formulaFields)
       // Inicializar headers si no existen
       if (!doc.headers) {
         doc.headers = [];
@@ -5278,7 +5279,8 @@ const createVariableTableDataController = async (req, res) => {
         type: "formula",
         id: parameter.id,
         formulaString: parameter.formulaString,
-        relationships: parameter.relationships
+        relationships: parameter.relationships,
+        ...(parameter.FormulaType && { "FormulaType": parameter.FormulaType })
       };
 
       if (parameter.hasOwnProperty("code")) {

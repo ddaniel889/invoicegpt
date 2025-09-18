@@ -749,3 +749,12 @@
   background-color: var(--white-color);
   padding: 2px 4px;
 }
+
+
+
+.buttonsContainer{
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}

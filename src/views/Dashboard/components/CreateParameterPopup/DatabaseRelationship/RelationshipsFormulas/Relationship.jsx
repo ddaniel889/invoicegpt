@@ -148,7 +148,10 @@ const Relationship = React.memo(
       totalSiblingsInLevel = 1,
       lastSiblingHasChildren = false,
       labels,
-      type = "default"
+      type = "default",
+      blockScrollClasses = ['formAutomateContainer'],
+      maxVariables = 20,
+      currentVariableCount = 0
     }) => {
       const [localData, setLocalData] = useState(data);
       const { t } = useTranslation();
@@ -164,7 +167,7 @@ const Relationship = React.memo(
         selectedOption,
         setSelectedOptionType,
         openOptionContent,
-      } = useButtonOptions(data.id, !!localData?.rightOperatorData, type);
+      } = useButtonOptions(data.id, !!localData?.rightOperatorData, type, maxVariables, currentVariableCount);
   
       const headerRef = useRef(null);
       useEffect(() => {
@@ -630,25 +633,27 @@ const Relationship = React.memo(
               </>
             )}
   
-            <div
-              className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ""}`}
-              onClick={
-                showButtonsOptions ? closeButtonsOptions : openButtonsOptions
-              }
-              title={
-                level >= maxLevels
-                  ? `No se pueden agregar más niveles (máximo: ${maxLevels})`
-                  : showButtonsOptions
-                    ? "Cerrar opciones"
-                    : `Agregar relación de nivel ${level + 1}`
-              }
-              style={{
-                opacity: level >= maxLevels ? 0.5 : 1,
-                cursor: level >= maxLevels ? "not-allowed" : "pointer",
-              }}
-            >
-              <IconPlus />
-            </div>
+            {currentVariableCount < maxVariables && (
+              <div
+                className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ""}`}
+                onClick={
+                  showButtonsOptions ? closeButtonsOptions : openButtonsOptions
+                }
+                title={
+                  level >= maxLevels
+                    ? `No se pueden agregar más niveles (máximo: ${maxLevels})`
+                    : showButtonsOptions
+                      ? "Cerrar opciones"
+                      : `Agregar relación de nivel ${level + 1}`
+                }
+                style={{
+                  opacity: level >= maxLevels ? 0.5 : 1,
+                  cursor: level >= maxLevels ? "not-allowed" : "pointer",
+                }}
+              >
+                <IconPlus />
+              </div>
+            )}
   
             {showButtonsOptions && (
               <ButtonOptions
@@ -672,6 +677,7 @@ const Relationship = React.memo(
                 }}
                 labels={labels}
                 triggerElement={headerRef.current}
+                blockScrollClasses={blockScrollClasses}
               />
             )}
           </div>
@@ -707,6 +713,9 @@ const Relationship = React.memo(
                     totalSiblingsInLevel={localData.children.length}
                     lastSiblingHasChildren={lastChildHasChildren}
                     type={type}
+                    blockScrollClasses={blockScrollClasses}
+                    maxVariables={maxVariables}
+                    currentVariableCount={currentVariableCount}
                   />
                 );
               })}

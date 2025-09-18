@@ -15,6 +15,7 @@ const OneToMany = ({parameterData, handleChange}) => {
         oneToManyRelationships: parameterData.oneToManyRelationships
       }} 
       handleChange={handleChange} 
+      blockScrollClasses={['contentParameter']}
     />
 </div>
   )
