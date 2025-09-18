@@ -1,11 +1,33 @@
 import { useState } from "react";
-import styles from "./MessageImage.module.css";
+import styles from "./MessageImageImprove.module.css";
 import { ReactComponent as ExitIcon } from "./assets/exit.svg";
+import { ReactComponent as ReplicateIcon } from "./assets/replicateIcon.svg";
 import improvementOptions from "./improvementOptions.js";
+import SelectModel from "./components/SelectModel.jsx";
 
-const MessageImageImprove = ({ imageContext, onOptionClick }) => {
-	const handleOptionClick = (mask, option) => {
-		onOptionClick(mask, option);
+const MessageImageImprove = ({
+	imageContext,
+	sendMessage,
+	imageId,
+	prompt,
+	model,
+	isPanelOpen,
+	isLoading,
+}) => {
+	const [selectedModel, setSelectedModel] = useState(model);
+
+	const handleOptionClick = (improveOption) => {
+		// onOptionClick(improveOption);
+		sendMessage(
+			{
+				action: "edit-image",
+				mask: improveOption.mask,
+				option: improveOption.option,
+				prompt: improveOption.prompt,
+				model: selectedModel,
+			},
+			null,
+		);
 	};
 
 	if (!imageContext) {
@@ -17,38 +39,109 @@ const MessageImageImprove = ({ imageContext, onOptionClick }) => {
 		);
 	}
 
+	const MODEL_OPTIONS = [
+		{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
+		{ id: "google/nano-banana", name: "Nano Banana", cost: "0.39" },
+	];
+
+	const handleReplicateClick = (service) => {
+		let serviceModel = "";
+		switch (service) {
+			case "dall-e-2":
+				serviceModel = "dall-e-2";
+				break;
+			case "google":
+				serviceModel = "google/imagen-4-fast";
+				break;
+			case "prunaai":
+				serviceModel = "prunaai/wan-2.2-image";
+				break;
+			case "gpt-image-1":
+				serviceModel = "gpt-image-1";
+				break;
+			case "seedance":
+				serviceModel = "bytedance/seedance-1-lite";
+				break;
+			default:
+				serviceModel = "dall-e-2";
+		}
+
+		sendMessage(
+			{
+				action: "regenerate-image",
+				model: serviceModel,
+				imageId: imageId,
+				prompt: prompt,
+			},
+			null,
+		);
+	};
+
 	return (
-		<ImprovePanel context={imageContext} onOptionClick={handleOptionClick} />
+		<div className={styles.messageImproveMain}>
+			<div className={styles.replicateButtonsContainer}>
+				<ReplicateButton
+					label="Regenerar con DALL-E-2"
+					onClick={() => handleReplicateClick("dall-e-2")}
+					precie="0.00"
+				/>
+				<ReplicateButton
+					label="Regenerar con Google"
+					onClick={() => handleReplicateClick("google")}
+					precie="0.02"
+				/>
+				<ReplicateButton
+					label="Regenerar con Prunaai"
+					onClick={() => handleReplicateClick("prunaai")}
+					precie="0.02"
+				/>
+
+				<ReplicateButton
+					label="Regenerar con GPT Image 1"
+					onClick={() => handleReplicateClick("gpt-image-1")}
+					precie="-.--"
+				/>
+				<ReplicateButton
+					label="Generar video 5s con Seedance"
+					onClick={() => handleReplicateClick("seedance")}
+					precie="0.09"
+				/>
+			</div>
+
+			<div class={styles.improveTitlecontainer}>
+				<span class={styles.improveTitle}>
+					Hemos reunido algunas opciones de mejora para ti
+				</span>{" "}
+				<SelectModel
+				isDark={false}
+				onChange={(e)=>{setSelectedModel(e.target.value)}}
+				options={MODEL_OPTIONS}
+				value={selectedModel} />
+			</div>
+
+			<ImprovePanel context={imageContext} onOptionClick={handleOptionClick} />
+		</div>
 	);
 };
 
 export default MessageImageImprove;
 
 const ImprovePanel = ({ context, onOptionClick }) => {
-	const [selected, setSelected] = useState(null);
+	const [isLoading, setIsLoading] = useState(false);
 
-	const handleOptionClick = (mask, option) => {
-		setSelected(option);
-		onOptionClick(mask, option);
+	const handleOptionClick = (improveOption) => {
+		console.log("Option clicked:", improveOption);
+		onOptionClick(improveOption);
+		setIsLoading(true);
 	};
 
-	if (!context || !Array.isArray(context))
-		return (
-			<div className={styles.analyzingWrapper}>
-				<div className={styles.analyzingText}>Analizando</div>
-				<div className={styles.analyzingDots}>
-					<span className={styles.dot1}>.</span>
-					<span className={styles.dot2}>.</span>
-					<span className={styles.dot3}>.</span>
-				</div>
-			</div>
-		);
+	if (!context || !Array.isArray(context)) return <Loading />;
 
 	const relevantSections = Object.entries(improvementOptions).filter(([key]) =>
 		context.includes(key),
 	);
 
-	return (
+	return !isLoading ? (
 		<div className={styles.improvePanelContainer}>
 			{relevantSections.length > 0 ? (
 				relevantSections.map(([key, section]) => (
@@ -62,14 +155,15 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 				<div>No se detectaron categorías de mejora para esta imagen.</div>
 			)}
 		</div>
+	) : (
+		<Loading />
 	);
 };
 
 const OptionGroup = ({ section, onOptionClick }) => {
 	const [isOpen, setIsOpen] = useState(false);
-
 	return (
-		<div className={styles.buttonGroup}>
+		<div className={styles.optionGroup}>
 			<button
 				onClick={() => {
 					setIsOpen(true);
@@ -99,7 +193,14 @@ const OptionGroup = ({ section, onOptionClick }) => {
 						type="button"
 						key={option.id}
 						className={styles.actionButton}
-						onClick={() => onOptionClick(section.label, option.label)}
+						onClick={() =>
+							onOptionClick({
+								mask: section.mask,
+								model: section.model,
+								option: option.label,
+								prompt: option.prompt,
+							})
+						}
 					>
 						{option.icon && <option.icon className={styles.optionIcon} />}
 						{option.label}
@@ -107,5 +208,28 @@ const OptionGroup = ({ section, onOptionClick }) => {
 				))}
 			</div>
 		</div>
+	);
+};
+
+const Loading = () => {
+	return (
+		<div className={styles.analyzingWrapper}>
+			<div className={styles.analyzingText}>Analizando</div>
+			<div className={styles.analyzingDots}>
+				<span className={styles.dot1}>.</span>
+				<span className={styles.dot2}>.</span>
+				<span className={styles.dot3}>.</span>
+			</div>
+		</div>
+	);
+};
+
+const ReplicateButton = ({ label, onClick, precie }) => {
+	return (
+		<button onClick={onClick} type="button" className={styles.replicateButton}>
+			<ReplicateIcon className={styles.replicateIcon} />
+			<span style={{ flex: 1 }}>{label}</span>
+			<span class={styles.replicateButtonChip}>$ {precie}</span>
+		</button>
 	);
 };

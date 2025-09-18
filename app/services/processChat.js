@@ -118,6 +118,12 @@ const sendTextData = async ({
       };
 
 
+      if(message.isImage){
+        message.text = false
+        data = JSON.stringify(data)
+      }
+
+
       if(!chat.messages){
         chat.messages = []
       }

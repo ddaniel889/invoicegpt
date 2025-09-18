@@ -3,8 +3,8 @@ const axios = require("axios");
 const { sendTextData } = require("../processChat.js");
 const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
+require("dotenv").config();
 
-const REPLICATE_TOKEN = "r8_dEIGiQ2UMjKzi9OhD9DH1NG38PnMnvw0ZoGdB";
 const REMBG_API = "http://localhost:7000/api/remove";
 
 const { connectDB } = require("../../controllers/utils.js");
@@ -25,13 +25,19 @@ const IMAGE_STATE_DOC_ID = "last_image_state";
 
 const meetImage = async ({ res, token, prompt, type, conf }) => {
 	try {
-		const { userId, agentId, chatId, imageId: providedImageId, selectedWorkspace } = conf;
+		const {
+			userId,
+			agentId,
+			chatId,
+			imageId: providedImageId,
+			selectedWorkspace,
+		} = conf;
 
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
 		}
 
-		const { sendText, sendNewImage } = utilSendMessages(
+		const { sendText, sendNewImage, sendVideo } = utilSendMessages(
 			res,
 			token,
 			userId,
@@ -42,26 +48,46 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		);
 
 		const targetImageId =
-			type === "image" || type === "image-generate"
+			type === "image" ||
+			type === "image-generate" ||
+			type === "regenerate-image" ||
+			type === "media"
 				? providedImageId
 				: await getImageState(userId, agentId, chatId, selectedWorkspace);
 
-		if (!targetImageId && type !== "image" && type !== "image-generate") {
+		if (
+			!targetImageId &&
+			type !== "image" &&
+			type !== "image-generate" &&
+			type !== "media"
+		) {
+			// TODO: Modificar por image-generate en vez de image
 			throw new Error(
 				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
 			);
 		}
 
+		let action;
+		let systemPrompt;
+
+		if (typeof prompt == "object") {
+			action = prompt.action;
+			systemPrompt = prompt.prompt;
+		} else {
+			action = type;
+			systemPrompt = prompt;
+		}
+
 		if (targetImageId) {
 			const imageDoc = await getImage(userId, targetImageId, selectedWorkspace);
 
-			switch (type) {
+			switch (action) {
 				case "analyze-image":
 					{
 						const analysis = await analyzeImage({
 							token,
 							image: imageDoc.data,
-							prompt,
+							systemPrompt,
 						});
 						sendText(analysis);
 					}
@@ -69,6 +95,8 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					break;
 
 				case "improve-image": {
+					const originPrompt = prompt.prompt;
+					const originModel = prompt.model;
 					const improve = await getImageImproveContext({
 						token,
 						image: imageDoc.data,
@@ -76,7 +104,13 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 					return await sendTextData({
 						res,
-						data: { type: "image-improve", data: improve },
+						data: {
+							type: "image-improve",
+							data: improve,
+							imageId: targetImageId,
+							prompt: originPrompt,
+							model: originModel,
+						},
 						type: "image",
 						imageId: targetImageId,
 					});
@@ -95,13 +129,32 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "edit-image":
 					{
-						const imageData = await editImage({
-							token,
-							image: imageDoc.data,
-							mask: imageDoc.mask,
-							prompt,
-						});
-						await sendNewImage(imageData);
+						const { model, prompt: sysPrompt } = prompt;
+
+						switch (model) {
+							case "dall-e-2": {
+								const imageData = await editImage({
+									token,
+									image: imageDoc.data,
+									mask: imageDoc.mask,
+									systemPrompt,
+									prompt,
+								});
+								await sendNewImage(imageData);
+
+								break;
+							}
+
+							case "google/nano-banana": {
+								const imageData = await editImageWithGoogleNanoBanana(
+									[imageDoc.data],
+									sysPrompt,
+								);
+								await sendNewImage(imageData);
+
+								break;
+							}
+						}
 					}
 
 					break;
@@ -118,14 +171,54 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 					break;
 
+				case "regenerate-image":
+					{
+						console.log("Regenerating image with model:", action, prompt);
+						const { model, prompt: sysPrompt } = prompt;
+						console.log("Regenerating image with model:", { model, sysPrompt });
+						switch (model) {
+							case "dall-e-2": {
+								const imageData = await getImageFromGPTImage1(token, sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "google/imagen-4-fast": {
+								const imageData =
+									await getImageFromGoogleImagen4Fast(sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "prunaai/wan-2.2-image": {
+								const imageData = await getImageFromPrunaaiWanImage(sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "gpt-image-1": {
+								const imageData = await getImageFromGPTImage1(token, sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+
+							case "bytedance/seedance-1-lite": {
+								const { imageUrl: image } = prompt;
+								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
+									systemPrompt,
+									image,
+								);
+								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
+								break;
+							}
+						}
+					}
+					break;
+
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
 			}
 		} else {
 			switch (type) {
-				case "image":
-				case "image-generate": 
-				{
+				case "image": {
+					// Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 					return await generateNewImage({
 						token,
 						prompt,
@@ -133,13 +226,16 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					});
 				}
 
-				case "image-generate":
+				case "media":
 					{
-						const imageData = await getImageFromGPTImage1(token, prompt);
-
-						await sendNewImage(imageData);
+						return await sendTextData({
+							res,
+							data: {
+								type: "image-ai-studio",
+							},
+							type: "image",
+						});
 					}
-					break;
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
@@ -184,11 +280,11 @@ const generateNewImage = async ({ token, prompt, sendNewImage }) => {
 			},
 		);
 
-		const imageUrl = response.data.data[0].url;	
+		const imageUrl = response.data.data[0].url;
 
 		const imageData = await fetchImageAsBase64(imageUrl);
 
-		await sendNewImage(imageData);
+		await sendNewImage(imageData, "dall-e-2");
 
 		return {
 			success: true,
@@ -353,7 +449,26 @@ const normalizeImageToBase64 = async (image) => {
 	return image.replace(/^data:image\/\w+;base64,/, "");
 };
 
-const editImage = async ({ token, image, mask, prompt }) => {
+const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
+	const { getPromptCompletionFromText } = sendToOpenAI(
+		token,
+		"gpt-4o-mini",
+		500,
+	);
+
+	// enum model = {replicate-apis,rembg-api}
+
+	let model, maskArea, originPrompt;
+
+	let isBot = false;
+
+	if (typeof prompt !== "string") {
+		model = prompt.model;
+		maskArea = prompt.mask;
+		originPrompt = prompt.prompt;
+		isBot = true;
+	}
+
 	try {
 		const prePrompt = `
         Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
@@ -362,56 +477,80 @@ const editImage = async ({ token, image, mask, prompt }) => {
 		Debuelve un JSON con el sigiente formato:
 
 		{
-		action: "rembg-api" | "replicate-api",
-		prompt: "prompt optimizado"
+		action: "rembg-api" | "replicate-apis",
+		optimizedPrompt: "prompt optimizado"
 		}
 
 		# action:
 
 		- rembg-api: Si se trata de modificar elementos de fondo (prority 7/10)
-		- replicate-api: Se se trata de modificar objetos en primer plano
+		- replicate-apis: Se se trata de modificar objetos en primer plano (prority 3/10)
 
 
 		- Si el usuario no indica explictamente una
 		- Devuelve unicamente json valido, sin markdown, sin explicaciones adicionales, sin saltos de linea.
       `;
 
-		const { getPromptCompletionFromText } = sendToOpenAI(
-			token,
-			"gpt-4o-mini",
-			500,
-		);
+		let systemPrompt;
 
-		const systemPrompt = await getPromptCompletionFromText(prePrompt);
+		if (isBot) {
+			systemPrompt = {
+				action: model,
+				optimizedPrompt: originPrompt,
+			};
+		} else {
+			systemPrompt = await getPromptCompletionFromText(prePrompt);
+		}
 
 
-		const { action, optimizedPrompt } = JSON.parse(systemPrompt);
+		const { action, optimizedPrompt } =
+			typeof systemPrompt === "string"
+				? JSON.parse(systemPrompt)
+				: systemPrompt;
 
 		const base64Data = await normalizeImageToBase64(image);
 
 		let imageMask;
 
-		if (action === "replicate-api") {
+		if (action === "replicate-apis") {
 			imageMask = await getImageMask({
 				token,
 				imageBase64: base64Data,
-				prompt,
+				prompt: optimizedPrompt,
+				maskArea,
 			});
 		} else {
 			imageMask = await removeBackgroundBase64(base64Data);
 		}
 
-		const maskBlob = new Blob([Buffer.from(imageMask, "base64")], {
+		const maskBufferPng = await sharp(Buffer.from(imageMask, "base64"))
+			.resize(1024, 1024, {
+				fit: "contain",
+				background: { r: 0, g: 0, b: 0, alpha: 0 },
+			})
+			.png()
+			.toBuffer();
+
+		const imageBufferPng = await sharp(Buffer.from(base64Data, "base64"))
+			.resize(1024, 1024, {
+				fit: "contain",
+				background: { r: 0, g: 0, b: 0, alpha: 0 },
+			})
+			.png()
+			.toBuffer();
+
+		const maskBlob = new Blob([maskBufferPng], {
 			type: "image/png",
 		});
-		const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
+
+		const imageBlob = new Blob([imageBufferPng], {
 			type: "image/png",
 		});
 
 		const formData = new FormData();
 		formData.append("image", imageBlob, "image.png");
-		formData.append("mask", mask ?? maskBlob);
-		formData.append("prompt", systemPrompt);
+		formData.append("mask", maskBlob);
+		formData.append("prompt", optimizedPrompt);
 		formData.append("model", "dall-e-2");
 		formData.append("size", "1024x1024");
 		formData.append("n", "1");
@@ -464,15 +603,22 @@ const getImageVariation = async ({ token, image }) => {
 		);
 
 		return response.data.data[0].url;
-
 	} catch (error) {
 		console.error("Error creando variation:", error);
 		throw error;
 	}
 };
 
-const getImageMask = async ({ token, imageBase64, prompt }) => {
+const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
 	try {
+		if (maskArea) {
+			const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
+
+			console.log("imageMask", maskArea, { image: imageMask });
+
+			return imageMask;
+		}
+
 		const systemPrompt = `
 		Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
 		Devuelve uno de los siguientes valores:
@@ -484,9 +630,9 @@ const getImageMask = async ({ token, imageBase64, prompt }) => {
 			100,
 		);
 
-		const maskArea = await getPromptCompletionFromText(systemPrompt);
+		const maskAreaFromPrompt = await getPromptCompletionFromText(systemPrompt);
 
-		const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
+		const imageMask = await getMaskFromReplicate(imageBase64, maskAreaFromPrompt);
 
 
 		return imageMask;
@@ -510,35 +656,141 @@ const removeBackgroundBase64 = async (base64Image) => {
 	return Buffer.from(response.data, "binary").toString("base64");
 };
 
+async function storeVideo({
+	videoUrl,
+	agentId,
+	chatId,
+	userId,
+	prompt,
+	model,
+}) {
+	try {
+		if (!videoUrl) throw new Error("Se requiere la URL del video");
+
+		const response = await axios.get(videoUrl, { responseType: "stream" });
+
+		const videoId = `vid_${uuidv4()}`;
+
+		const key = `videos/${agentId}/${chatId}/${videoId}.mp4`;
+
+		await s3
+			.upload({
+				Bucket: "factura-gpt",
+				Key: key,
+				Body: response.data,
+				ContentType: "video/mp4",
+			})
+			.promise();
+
+		const s3Url = `${s3.endpoint.href}${"factura-gpt"}/${key}`;
+
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_videos`;
+		const db = await connectDB(dbName);
+
+		const doc = {
+			_id: videoId,
+			type: "video",
+			agentId,
+			chatId,
+			model,
+			prompt,
+			url: s3Url,
+			createdAt: new Date().toISOString(),
+		};
+
+		await db.insert(doc);
+
+		console.log("✅ Video almacenado correctamente:", s3Url);
+
+		return {
+			success: true,
+			videoId,
+			url: s3Url,
+		};
+	} catch (err) {
+		console.error("❌ Error en storeVideo:", err);
+		return { success: false, error: err.message };
+	}
+}
+
+// async function storeImage(userId, imageData, metadata = {}) {
+// 	try {
+// 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+// 		const db = await connectDB(dbName);
+
+// 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+// 		const doc = {
+// 			_id: imageId,
+// 			type: IMAGE_DOC_TYPE,
+// 			data: imageData,
+// 			metadata: {
+// 				...metadata,
+// 				createdAt: new Date().toISOString(),
+// 				size: Buffer.byteLength(imageData, "utf8"),
+// 				format: imageData.split(";")[0].split("/")[1] || "png",
+// 			},
+// 		};
+
+// 		const response = await db.insert(doc);
+// 		return {
+// 			success: true,
+// 			imageId: response.id,
+// 			rev: response.rev,
+// 			metadata: doc.metadata,
+// 		};
+// 	} catch (error) {
+// 		console.error("Error al almacenar la imagen:", error);
+// 		throw error;
+// 	}
+// }
 
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
-		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
-		const db = await connectDB(dbName);
+		const base64Data = imageData.replace(/^data:image\/\w+;base64,/, "");
+		const buffer = Buffer.from(base64Data, "base64");
 
 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+		const key = `images/${userId}/${imageId}.png`;
+		await s3
+			.upload({
+				Bucket: "factura-gpt",
+				Key: key,
+				Body: buffer,
+				ContentType: "image/png",
+				ACL: "public-read",
+			})
+			.promise();
+
+		const s3Url = `${s3.endpoint.href}factura-gpt/${key}`;
+
+		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
+		const db = await connectDB(dbName);
 
 		const doc = {
 			_id: imageId,
 			type: IMAGE_DOC_TYPE,
-			data: imageData, 
+			url: s3Url,
 			metadata: {
 				...metadata,
 				createdAt: new Date().toISOString(),
-				size: Buffer.byteLength(imageData, "utf8"),
-				format: imageData.split(";")[0].split("/")[1] || "png",
+				size: buffer.length,
+				format: "png",
 			},
 		};
 
 		const response = await db.insert(doc);
+
 		return {
 			success: true,
 			imageId: response.id,
 			rev: response.rev,
+			url: s3Url,
 			metadata: doc.metadata,
 		};
 	} catch (error) {
-		console.error("Error al almacenar la imagen:", error);
+		console.error("❌ Error al almacenar la imagen en S3:", error);
 		throw error;
 	}
 }
@@ -550,7 +802,7 @@ async function getImage(userId, imageId) {
 		return await db.get(imageId);
 	} catch (error) {
 		if (error.statusCode === 404) {
-			return null; 
+			return null;
 		}
 		throw error;
 	}
@@ -601,7 +853,6 @@ const getImageState = async (userId, agentId, chatId, selectedWorkspace) => {
 	}
 };
 
-
 const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	try {
 		const dbName = `${IMAGE_STATE_DB_PREFIX}${userId}`;
@@ -634,7 +885,15 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	}
 };
 
-const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace, prompt) => {
+const utilSendMessages = (
+	res,
+	token,
+	userId,
+	agentId,
+	chatId,
+	selectedWorkspace,
+	prompt,
+) => {
 	const sendText = (text) => {
 		return sendTextData({
 			res,
@@ -649,9 +908,29 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 		});
 	};
 
-	const sendNewImage = async (imageData) => {
-		const { imageId: newImageId } = await storeImage(userId, imageData, {
-			prompt,
+	const sendNewImage = async (imageData, model) => {
+		const sysPrompt = typeof prompt === "object" ? prompt.prompt : prompt;
+
+		if (typeof imageData === "object" && imageData.success === false) {
+			return sendTextData({
+				res,
+				data: imageData.text,
+				type: "text",
+				conf: {
+					userId,
+					agentId,
+					chatId,
+					selectedWorkspace,
+				},
+			});
+		}
+
+		if (!imageData.startsWith("data:image")) {
+			imageData = await fetchImageAsBase64(imageData);
+		}
+
+		const { imageId: newImageId, url } = await storeImage(userId, imageData, {
+			sysPrompt,
 			type: "generated",
 			agentId,
 			chatId,
@@ -664,7 +943,49 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 			res,
 			data: {
 				type: "image",
-				data: { imageUrl: imageData, imageId: newImageId, action: "image" },
+				data: {
+					imageUrl: url,
+					imageId: newImageId,
+					action: "image",
+					prompt: sysPrompt,
+					model: model,
+				},
+			},
+			type: "image",
+			conf: {
+				userId,
+				agentId,
+				chatId,
+				imageId: newImageId,
+				selectedWorkspace,
+			},
+			imageId: newImageId,
+		});
+	};
+
+	const sendVideo = async (videoUrl, model) => {
+		const newImageId = `vid_${uuidv4()}`;
+		const sysPrompt = typeof prompt === "object" ? prompt.prompt : prompt;
+		const { success, videoId, url } = await storeVideo({
+			videoUrl,
+			agentId,
+			chatId,
+			userId,
+			prompt: sysPrompt,
+			model: model,
+		});
+
+		return sendTextData({
+			res,
+			data: {
+				type: "video",
+				data: {
+					videoUrl: success ? url : videoUrl,
+					imageId: success ? videoId : newImageId,
+					action: "video",
+					prompt: prompt,
+					model: model,
+				},
 			},
 			type: "image",
 			conf: {
@@ -681,6 +1002,7 @@ const utilSendMessages = (res, token, userId, agentId, chatId, selectedWorkspace
 	return {
 		sendText,
 		sendNewImage,
+		sendVideo,
 	};
 };
 
@@ -700,7 +1022,7 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 			{
 				input: {
 					image: imageUrl,
-					mask_prompt: prompt, 
+					mask_prompt: prompt,
 				},
 			},
 		);
@@ -720,31 +1042,34 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 };
 
 async function convertMaskToPNGBase64(inputUrl) {
-  const response = await axios.get(inputUrl, { responseType: "arraybuffer" });
-  const inputBuffer = Buffer.from(response.data, "binary");
+	// Descargar imagen
+	const response = await axios.get(inputUrl, { responseType: "arraybuffer" });
+	const inputBuffer = Buffer.from(response.data, "binary");
 
-  const outputBuffer = await sharp(inputBuffer)
-    .ensureAlpha() 
-    .raw()
-    .toBuffer({ resolveWithObject: true })
-    .then(({ data, info }) => {
-      const { width, height, channels } = info;
-      const rgba = Buffer.alloc(width * height * 4);
+	// Procesar con Sharp
+	const outputBuffer = await sharp(inputBuffer)
+		.ensureAlpha() // Asegura canal alpha
+		.raw()
+		.toBuffer({ resolveWithObject: true })
+		.then(({ data, info }) => {
+			const { width, height, channels } = info;
+			const rgba = Buffer.alloc(width * height * 4);
 
-      for (let i = 0; i < width * height; i++) {
-        const lum = data[i]; 
-        rgba[i * 4 + 0] = 0; 
-        rgba[i * 4 + 1] = 0; 
-        rgba[i * 4 + 2] = 0; 
-        rgba[i * 4 + 3] = 255 - lum; 
-      }
+			for (let i = 0; i < width * height; i++) {
+				const lum = data[i]; // gris del JPG
+				rgba[i * 4 + 0] = 0; // R
+				rgba[i * 4 + 1] = 0; // G
+				rgba[i * 4 + 2] = 0; // B
+				rgba[i * 4 + 3] = 255 - lum; // Alpha: blanco → 0, negro → 255
+			}
 
-      return sharp(rgba, { raw: { width, height, channels: 4 } }).png().toBuffer();
-    });
+			return sharp(rgba, { raw: { width, height, channels: 4 } })
+				.png()
+				.toBuffer();
+		});
 
-  return outputBuffer.toString("base64");
+	return outputBuffer.toString("base64");
 }
-
 
 const getImageFromGPTImage1 = async (token, prompt) => {
 	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
@@ -808,6 +1133,124 @@ const saveToS3 = async (s3, conf, imageData) => {
 		return response.Location;
 	} catch (error) {
 		console.error("Error al guardar la imagen en S3:", error);
+		throw error;
+	}
+};
+
+const getImageFromGoogleImagen4Fast = async (prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		aspect_ratio: "1:1", //permitodo valores: "1:1", "4:3"
+	};
+
+	try {
+		const output = await replicate.run("google/imagen-4-fast", {
+			input: input,
+		});
+
+		console.log("Image generate from google Done!!!", output, output.url());
+
+		return output.url().href;
+	} catch (error) {
+		console.error("Error obteniendo imagen de Replicate:", error);
+		throw error;
+	}
+};
+
+const getImageFromPrunaaiWanImage = async (prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		//seed: 246764,
+		prompt: prompt,
+		aspect_ratio: "1:1",
+	};
+
+	const output = await replicate.run("prunaai/wan-2.2-image", { input });
+
+	console.log(output.url()); //=> "https://replicate.delivery/.../output.jpeg"
+	return output.url().href;
+};
+
+const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	console.log({ image: image });
+
+	const input = {
+		prompt: prompt,
+		image: image,
+		duration: 5, // Duración en segundos
+		resolution: "480p", // Opciones: "480p", "720p", "1080p"
+		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
+	};
+
+	try {
+		const output = await replicate.run("bytedance/seedance-1-lite", {
+			input: input,
+		});
+
+		console.log("Video generate Done!!!", output, output.url());
+
+		return output.url().href;
+	} catch (error) {
+		console.error("Error obteniendo video de Replicate:", error);
+		throw error;
+	}
+};
+
+const editImageWithGoogleNanoBanana = async (image, prompt) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		image_input: image,
+	};
+
+	try {
+		const output = await replicate.run("google/nano-banana", {
+			input: input,
+		});
+
+		console.log("Done!!!", output, output.url());
+
+		return output.url().href;
+	} catch (error) {
+		console.error("Error:", error);
 		throw error;
 	}
 };
