@@ -37,23 +37,23 @@ const Email = ({
     if (emails.length === 0) return;
 
     const existingEmails = parameterData.emails || [];
-    
+
     const validNewEmails = emails
       .filter(email => {
         if (!isValidEmail(email)) {
           console.warn(`Email inválido: ${email}`);
           return false;
         }
-        
-        const alreadyExists = existingEmails.some(existing => 
+
+        const alreadyExists = existingEmails.some(existing =>
           existing.email.toLowerCase() === email.toLowerCase()
         );
-        
+
         if (alreadyExists) {
           console.warn(`Email duplicado: ${email}`);
           return false;
         }
-        
+
         return true;
       })
       .map(email => ({ email }));
@@ -62,13 +62,13 @@ const Email = ({
       console.warn('No se agregaron emails: todos eran inválidos o duplicados');
       return;
     }
-    
+
     const updatedEmails = [...existingEmails, ...validNewEmails];
-    handleChange({ 
-      target: { 
-        name: 'email', 
+    handleChange({
+      target: {
+        name: 'email',
         value: [...(parameterData.email || []), ...updatedEmails]
-      } 
+      }
     });
 
     setEmailInput("");
@@ -94,9 +94,9 @@ const Email = ({
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-        <>
-         <div className={styles.addEmailContainer}>
-         <EditableField
+      <>
+        <div className={styles.addEmailContainer}>
+          <EditableField
             title={t("email")}
             type="text"
             name="email"
@@ -104,41 +104,40 @@ const Email = ({
             onChange={(e) => setEmailInput(e.target.value)}
             placeholder="example@example.com, example@example.com"
           />
-          <Button 
-            type='white' 
-            headerStyle={{borderRadius:"999px"}}
+          <Button
+            type='white'
+            headerStyle={{ borderRadius: "999px" }}
             action={handleAddEmails}
           >
             {t('addEmail')}
           </Button>
-         </div>
-          <DynamicTable
-            columns={tableHeaders}
-            data={parameterData.email || []}
-            renderRow={renderRow}
-            hideCheckbox={true}
-            father={"pricing"}
+        </div>
+        <DynamicTable
+          columns={tableHeaders}
+          data={parameterData.email || []}
+          renderRow={renderRow}
+          hideCheckbox={true}
+          father={"pricing"}
+        />
+      </>
+
+      {parameterData.mode !== "basic" && (
+        <div className={styles.corporateEmailContainer}>
+          <OptionsSwitchComponent
+            marginLeft={"0"}
+            isChecked={parameterData?.corporateEmailOnly || false}
+            setIsChecked={(value) => {
+              if (parameterData?.corporateEmailOnly) {
+                handleChange({ target: { name: 'corporateEmailOnly', value: false } })
+              } else {
+                handleChange({ target: { name: 'corporateEmailOnly', value: true } })
+              }
+            }
+            }
           />
-        </>
-        
-        {parameterData.mode !== "basic" && (
-          <div className={styles.corporateEmailContainer}>
-             <OptionsSwitchComponent
-                    border={"none"}
-                    marginLeft={"0"}
-                    isChecked={parameterData?.corporateEmailOnly || false}
-                    setIsChecked={(value) => {
-                      if(parameterData?.corporateEmailOnly){
-                        handleChange({ target: { name: 'corporateEmailOnly', value: false } })
-                      } else {
-                        handleChange({ target: { name: 'corporateEmailOnly', value: true } })
-                      }
-                      }
-                    }
-                  />
-                  <p>{t("corporateEmailOnly")}</p>
-          </div>
-        )}
+          <p>{t("corporateEmailOnly")}</p>
+        </div>
+      )}
     </div>
   );
 };

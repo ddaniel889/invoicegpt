@@ -1069,8 +1069,6 @@ const ContactAssetNavigation = ({
 
            action={() => {
              if(canEdit){
-              //  setTypeLocation('location')
-              //  setLocationState(true)
              }
            }}
          >

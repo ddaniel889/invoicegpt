@@ -1,10 +1,8 @@
 const agenciaTributariaAgent = {
-  // VERI*FACTU (AEAT) — mismo esquema que el resto de agentes
   overview: `VERI*FACTU integra FacturaGPT con la AEAT para remitir registros de facturación
   en tiempo (casi) real, con huella encadenada (hash), firma electrónica y QR. Permite trazabilidad,
   control de errores y operación multiempresa en Preproducción/Producción con mTLS.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -46,7 +44,6 @@ const agenciaTributariaAgent = {
     }
   },
 
-  // pasos/variables para activar VERI*FACTU
   auther: [
     "Certificado cualificado (FNMT, Camerfirma, ACCV…) para la empresa/representante. Almacén seguro de clave privada.",
     "Selecciona entorno AEAT_ENV (pre|prod) y carga endpoints/WSDL/XSD oficiales.",
@@ -60,7 +57,6 @@ const agenciaTributariaAgent = {
     "Trazabilidad: logs con requestId/resultado, auditoría y retención de XML/acuse."
   ],
 
-  // ayudas rápidas del conector
   helper: [
     "Configurar certificados y mTLS en el cliente de transporte.",
     "Generar y validar XML de alta/rectificación/anulación del registro.",
@@ -72,7 +68,6 @@ const agenciaTributariaAgent = {
     "Conciliar respuestas de AEAT con el ERP (marcar aceptadas/errores)."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "vf-realtime-post",

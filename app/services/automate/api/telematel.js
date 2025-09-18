@@ -405,9 +405,6 @@ const getTelematelTokenController = async (req, res) => {
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-  console.log('telematel GET controller', selectedWorkspace)
-
-
   try {
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
@@ -470,8 +467,6 @@ const getTelematelTokenController = async (req, res) => {
         userId: id,
       },
     });
-
-    console.log('connection successful', authDataTelametel)
 
     return res.status(200).send({
       data: authDataTelametel.docs,

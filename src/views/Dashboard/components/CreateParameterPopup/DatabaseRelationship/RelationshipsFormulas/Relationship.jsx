@@ -198,8 +198,6 @@ const Relationship = React.memo(
         (optionType, selectedValue) => {
           const isUpdatingOperator = window.isUpdatingOperator || false;
           const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-          // console.log("isUpdatingOperator", isUpdatingOperator);
-          // console.log("isUpdatingRightOperator", isUpdatingRightOperator);
   
           if (
             (optionType === "operator" ||
@@ -514,7 +512,6 @@ const Relationship = React.memo(
         prompt: <IconPrompt />,
       };
   
-      // console.log('localData',localData)
       return (
         <div
           className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}

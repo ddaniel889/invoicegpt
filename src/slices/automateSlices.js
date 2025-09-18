@@ -8,7 +8,7 @@ import {
   getAllUserAutomations,
   updateAutomation,
   getUserAutomatiosByInputSearch,
-  addConnectionAutomationsByGmail,
+  // addConnectionAutomationsByGmail,
   addAuth,
   getWhatssapQr,
   createLabelTitleDescription,
@@ -16,19 +16,19 @@ import {
   getAuth,
   tryConnectionAutomate,
   importConnectionAttachment,
-  outlookIsAuthenticated,
+  // outlookIsAuthenticated,
   outlookEmails,
-  driveIsAuthenticated,
+  // driveIsAuthenticated,
   driveFiles,
   getUserDevices,
   whatsappFiles,
-  oneDriveIsAuthenticated,
+  // oneDriveIsAuthenticated,
   oneDriveFiles,
   getTelematelToken,
   telematelIsAuthenticated,
   telematelFiles,
 } from "../actions/automate";
-import { file } from "jszip";
+// import { file } from "jszip";
 
 const automationsSlices = createSlice({
   name: "automate",
@@ -108,18 +108,7 @@ const automationsSlices = createSlice({
     },
     setConfigurationData: (state, action) => {
       state.configurationData = action.payload;
-      // function clearObject(obj) {
-      //   return Object.fromEntries(
-      //     Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
-      //   );
-      // }
-      // const newConfigurationData = clearObject(action.payload);
-      // delete newConfigurationData._rev;
-      // delete newConfigurationData._id;
-      // delete newConfigurationData.id;
-      // delete newConfigurationData.userId;
-      // delete newConfigurationData.email;
-      // state.userAutomations = [newConfigurationData];
+
     },
     setAutomateSelected: (state, action) => {
       const type = action?.payload?.type;
@@ -477,17 +466,17 @@ const automationsSlices = createSlice({
         state.loadingImportConnectionAttachment = false;
       })
 
-      .addCase(outlookIsAuthenticated.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(outlookIsAuthenticated.fulfilled, (state, action) => {
-        state.loading = false;
-        state.authOutlook = action.payload;
-      })
-      .addCase(outlookIsAuthenticated.rejected, (state, action) => {
-        state.error = action.payload;
-        state.loading = false;
-      })
+      // .addCase(outlookIsAuthenticated.pending, (state) => {
+      //   state.loading = true;
+      // })
+      // .addCase(outlookIsAuthenticated.fulfilled, (state, action) => {
+      //   state.loading = false;
+      //   state.authOutlook = action.payload;
+      // })
+      // .addCase(outlookIsAuthenticated.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.loading = false;
+      // })
 
       .addCase(outlookEmails.pending, (state) => {
         state.loadingImportConnectionAttachment = true;
@@ -505,17 +494,17 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = false;
       })
 
-      .addCase(driveIsAuthenticated.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(driveIsAuthenticated.fulfilled, (state, action) => {
-        state.loading = false;
-        state.authDrive = action.payload;
-      })
-      .addCase(driveIsAuthenticated.rejected, (state, action) => {
-        state.error = action.payload;
-        state.loading = false;
-      })
+      // .addCase(driveIsAuthenticated.pending, (state) => {
+      //   state.loading = true;
+      // })
+      // .addCase(driveIsAuthenticated.fulfilled, (state, action) => {
+      //   state.loading = false;
+      //   state.authDrive = action.payload;
+      // })
+      // .addCase(driveIsAuthenticated.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.loading = false;
+      // })
 
       .addCase(driveFiles.pending, (state) => {
         state.loading = true;
@@ -535,17 +524,17 @@ const automationsSlices = createSlice({
         state.loadingImportConnectionAttachment = false;
       })
 
-      .addCase(oneDriveIsAuthenticated.pending, (state) => {
-        state.loadingOneDrive = true;
-      })
-      .addCase(oneDriveIsAuthenticated.fulfilled, (state, action) => {
-        state.authOneDrive = action.payload;
-        state.loadingOneDrive = false;
-      })
-      .addCase(oneDriveIsAuthenticated.rejected, (state, action) => {
-        state.error = action.payload;
-        state.loadingOneDrive = false;
-      })
+      // .addCase(oneDriveIsAuthenticated.pending, (state) => {
+      //   state.loadingOneDrive = true;
+      // })
+      // .addCase(oneDriveIsAuthenticated.fulfilled, (state, action) => {
+      //   state.authOneDrive = action.payload;
+      //   state.loadingOneDrive = false;
+      // })
+      // .addCase(oneDriveIsAuthenticated.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.loadingOneDrive = false;
+      // })
 
       .addCase(oneDriveFiles.pending, (state) => {
         state.loading = true;
@@ -602,17 +591,17 @@ const automationsSlices = createSlice({
       })
 
 
-      .addCase(telematelIsAuthenticated.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(telematelIsAuthenticated.fulfilled, (state, action) => {
-        state.loading = false;
-        state.authTelematel = action.payload;
-      })
-      .addCase(telematelIsAuthenticated.rejected, (state, action) => {
-        state.error = action.payload;
-        state.loading = false;
-      })
+      // .addCase(telematelIsAuthenticated.pending, (state) => {
+      //   state.loading = true;
+      // })
+      // .addCase(telematelIsAuthenticated.fulfilled, (state, action) => {
+      //   state.loading = false;
+      //   state.authTelematel = action.payload;
+      // })
+      // .addCase(telematelIsAuthenticated.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.loading = false;
+      // })
 
 
       .addCase(telematelFiles.pending, (state) => {

@@ -6,11 +6,12 @@ import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckb
 import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
 import Button, { ButtonDiferentContentScreen } from '../../Button/Button';
 import DeleteButton from '../../DeleteButton/DeleteButton';
-import DetailsBillInputs from '../../InfoContact/DetailsBillInputs/DetailsBillInputs';
-import LabelParameters from '../LabelParameters';
-import PayMethod from '../../PayMethod/PayMethod';
+import DetailsBillInputs from '../../DetailsBillInputs/DetailsBillInputs';
 
-const Location = ({ parameterData, handleChange, editingInput, setEditingInput, setTypeLocation, setLocationState, locationParameter }) => {
+const Location = ({ 
+  parameterData, 
+  handleChange, 
+}) => {
   const [t] = useTranslation("Contacts");
   
   const [currentBill, setCurrentBill] = useState({

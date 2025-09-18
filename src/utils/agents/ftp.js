@@ -1,11 +1,9 @@
 const ftpAgent = {
-  // descripción clara de por qué usar FTP/FTPS/SFTP en FacturaGPT
   overview: `Conector FTP/FTPS/SFTP para subir, descargar y organizar facturas y documentos.
   Soporta FTP clásico, FTPS (TLS explícito/implícito) y SFTP (SSH), con modo pasivo/activo,
   reintentos, validación de integridad y rutas por proveedor/año/mes. Ideal para integrarse
   con asesorías, ERPs legados y depósitos externos.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const ftpAgent = {
     }
   },
 
-  // pasos/variables de conexión y robustez
   auther: [
     "Protocolo: Variables: protocol (ftp|ftps|sftp), secure (explicit|implicit|false en FTPS).",
     "Servidor/puerto: Variables: host, port (21 FTP/FTPS, 22 SFTP).",
@@ -59,7 +56,6 @@ const ftpAgent = {
     "Prueba de conexión: listar remoteBasePath y validar escritura con un archivo temporal .healthcheck."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Conectar y validar acceso a servidores FTP/SFTP de asesorías o proveedores.",
     "Subir automáticamente facturas generadas a una carpeta remota concreta.",
@@ -73,7 +69,6 @@ const ftpAgent = {
     "Operar multiempresa con credenciales y rutas segregadas."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "daily-import-cron",

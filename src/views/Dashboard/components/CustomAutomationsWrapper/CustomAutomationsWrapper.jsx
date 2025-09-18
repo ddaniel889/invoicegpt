@@ -6,7 +6,6 @@ const CustomAutomationsWrapper = ({
   Icon,
   children,
   showContent,
-  minWidth,
   customCss,
   className,
   hiddenTest

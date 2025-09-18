@@ -4,9 +4,9 @@ import { useSelector } from 'react-redux'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from '../index.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import EventCreationPopUp from '../components/EventCreationPopUp'
+// import EventCreationPopUp from '../components/EventCreationPopUp'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
-import { setModal } from '@src/slices/calendarSlices'
+// import { setModal } from '@src/slices/calendarSlices'
 import { generateDayHours } from '../utils'
 
 const CalendarTimeline = ({scrollX}) => {
@@ -270,7 +270,7 @@ const CalendarTimeline = ({scrollX}) => {
 				start: clickedHour,
 				end: addMinutesToTime(clickedHour, eventDuration),
 			})
-			dispatch(setModal(<EventCreationPopUp />))
+			// dispatch(setModal(<EventCreationPopUp />))
 		}
 	}
 

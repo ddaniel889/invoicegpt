@@ -8,18 +8,19 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './event.module.css'
 import { CalendarContext } from '../CalendarContext.jsx'
 import { daysOfWeek } from './utils.jsx'
-import CalendarUsersPopUp from './components/CalendarUsersPopUp.jsx'
-import CreateCalendarPopUp from './components/CreateCalendarPopUp.jsx'
-import EventCreationPopUp from './components/EventCreationPopUp.jsx'
+// import CalendarUsersPopUp from './components/CalendarUsersPopUp.jsx'
+// import CreateCalendarPopUp from './components/CreateCalendarPopUp.jsx'
+// import EventCreationPopUp from './components/EventCreationPopUp.jsx'
 import MenuWorkspace from './MenuWorkspace.jsx'
-import {
+// import {
 
-	setModal,
+// 	setModal,
 
-	setSecondaryCalendars,
-	setSelectedSecondaryCalendars,
-	swapMainCalendar,
-} from '@src/slices/calendarSlices.js'
+// 	setSecondaryCalendars,
+// 	setSelectedSecondaryCalendars,
+// 	swapMainCalendar,
+// } from '@src/slices/calendarSlices.js'
+
 import ProgressBar from './components/ProgressBar.jsx'
 import EventOptionsDropdown from './components/EventOptionsDropdown.jsx'
 
@@ -158,19 +159,21 @@ export const Menu = ({ handleCalendarCreation }) => {
 export const Event = () => {
 	const dispatch = useDispatch()
 
-	const handleClose = () => {
-		dispatch(setModal(null))
-	}
-	return <EventCreationPopUp />
+	// const handleClose = () => {
+	// 	dispatch(setModal(null))
+	// }
+	// return <EventCreationPopUp />
+	return null
 }
 
 export const CalendarCreation = () => {
 	const dispatch = useDispatch()
 
-	const handleClose = () => {
-		dispatch(setModal(null))
-	}
-	return <CreateCalendarPopUp />
+	// const handleClose = () => {
+	// 	dispatch(setModal(null))
+	// }
+	// return <CreateCalendarPopUp />
+	return null
 }
 
 export const MiniCalendar = ({

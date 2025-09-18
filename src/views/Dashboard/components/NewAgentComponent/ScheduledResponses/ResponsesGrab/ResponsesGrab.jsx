@@ -35,7 +35,6 @@ const migrateResponse = (response) => {
 };
 
 const migrateEntry = (entry) => {
-  // Crear una copia del objeto para evitar modificar el original
   const migratedEntry = { ...entry };
   
   if (!migratedEntry.id) {
@@ -134,7 +133,6 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
       const updated = [...userData.scheduledResponses];
       const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
       if (index !== -1) {
-        // Asegurar que la respuesta sea un objeto, no un string
         if (typeof updated[index].entries[entryIndex].responses[respIdx] === 'string') {
           updated[index].entries[entryIndex].responses[respIdx] = {
             id: generateId(),
@@ -167,22 +165,18 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      // Crear copia profunda del objeto scheduledItem
       const updatedScheduledItem = {
         ...updated[index],
         entries: [...updated[index].entries]
       };
       
-      // Crear copia profunda del entry
       const updatedEntry = {
         ...updatedScheduledItem.entries[entryIndex],
         responses: [...updatedScheduledItem.entries[entryIndex].responses]
       };
       
-      // Crear copia profunda de la respuesta
       let updatedResponse = { ...updatedEntry.responses[respIdx] };
       
-      // Asegurar que la respuesta sea un objeto, no un string
       if (typeof updatedResponse === 'string') {
         updatedResponse = {
           id: generateId(),
@@ -190,14 +184,12 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         };
       }
       
-      // Asegurar que actions existe y es un array
       if (!updatedResponse.actions) {
         updatedResponse.actions = [];
       } else {
         updatedResponse.actions = [...updatedResponse.actions];
       }
 
-      // Agregar la nueva acción
       updatedResponse.actions.push({
         id: generateId(),
         type: 'newChat',
@@ -206,7 +198,6 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         text: migratedResp.text
       });
 
-      // Actualizar las referencias
       updatedEntry.responses[respIdx] = updatedResponse;
       updatedScheduledItem.entries[entryIndex] = updatedEntry;
       updated[index] = updatedScheduledItem;
@@ -222,13 +213,11 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      // Crear una copia profunda del objeto de entrada
       const updatedEntry = { ...updated[index] };
       updatedEntry.entries = [...updatedEntry.entries];
       updatedEntry.entries[entryIndex] = { ...updatedEntry.entries[entryIndex] };
       updatedEntry.entries[entryIndex].responses = [...updatedEntry.entries[entryIndex].responses];
       
-      // Asegurar que la respuesta sea un objeto, no un string
       if (typeof updatedEntry.entries[entryIndex].responses[respIdx] === 'string') {
         updatedEntry.entries[entryIndex].responses[respIdx] = {
           id: generateId(),
@@ -241,7 +230,6 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
       }
       
       if (updatedEntry.entries[entryIndex].responses[respIdx].actions) {
-        // Crear una copia del array de acciones
         updatedEntry.entries[entryIndex].responses[respIdx].actions = [
           ...updatedEntry.entries[entryIndex].responses[respIdx].actions
         ];
@@ -252,7 +240,6 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         if (actionIndex !== -1) {
           updatedEntry.entries[entryIndex].responses[respIdx].actions.splice(actionIndex, 1);
           
-          // Actualizar el array principal
           updated[index] = updatedEntry;
 
           setUserData((prev) => ({
@@ -268,22 +255,18 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((scheduledItem) => scheduledItem.id === item.id);
     if (index !== -1) {
-      // Crear copia profunda del objeto scheduledItem
       const updatedScheduledItem = {
         ...updated[index],
         entries: [...updated[index].entries]
       };
       
-      // Crear copia profunda del entry
       const updatedEntry = {
         ...updatedScheduledItem.entries[entryIndex],
         responses: [...updatedScheduledItem.entries[entryIndex].responses]
       };
       
-      // Crear copia profunda de la respuesta
       let updatedResponse = { ...updatedEntry.responses[respIdx] };
       
-      // Asegurar que la respuesta sea un objeto, no un string
       if (typeof updatedResponse === 'string') {
         updatedResponse = {
           id: generateId(),
@@ -292,21 +275,17 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
       }
       
       if (updatedResponse.actions) {
-        // Crear copia profunda del array de acciones
         const updatedActions = [...updatedResponse.actions];
         const actionIndex = updatedActions.findIndex(action => action.id === actionId);
         
         if (actionIndex !== -1) {
-          // Crear copia profunda de la acción específica
           const updatedAction = {
             ...updatedActions[actionIndex],
             [field]: newValue
           };
           
-          // Actualizar la acción en el array
           updatedActions[actionIndex] = updatedAction;
           
-          // Actualizar la respuesta con las nuevas acciones
           updatedResponse = {
             ...updatedResponse,
             actions: updatedActions
@@ -314,7 +293,6 @@ const DraggableResponseItem = React.memo(({ resp, respIdx, entryIndex, item, use
         }
       }
 
-      // Actualizar las referencias
       updatedEntry.responses[respIdx] = updatedResponse;
       updatedScheduledItem.entries[entryIndex] = updatedEntry;
       updated[index] = updatedScheduledItem;
@@ -520,19 +498,16 @@ const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editin
 
       if (!updated[index].entries || !updated[index].entries[entryIndex]) return prev;
 
-      // Crear una copia profunda del objeto de entrada
       const updatedEntry = { ...updated[index] };
       updatedEntry.entries = [...updatedEntry.entries];
       updatedEntry.entries[entryIndex] = { ...updatedEntry.entries[entryIndex] };
       updatedEntry.entries[entryIndex].responses = [...updatedEntry.entries[entryIndex].responses];
       
-      // Agregar la nueva respuesta al array copiado
       updatedEntry.entries[entryIndex].responses.push({
         id: generateId(),
         text: ""
       });
 
-      // Actualizar el array principal
       updated[index] = updatedEntry;
 
       return {
@@ -564,7 +539,6 @@ const DraggableEntry = ({ entry, entryIndex, item, userData, setUserData, editin
     onDragEndResponses(event, entryIndex);
   };
 
-  // Memoizar la lista de IDs para SortableContext
   const sortableItems = migratedEntry.responses.map((resp) => resp.id);
 
   return (

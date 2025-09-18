@@ -15,7 +15,7 @@ import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import imageIcon from "../../assets/S3/imageIcon.svg";
 import imageIcon2 from "../../assets/imageIcon2.svg";
 import pdfIcon2 from "../../assets/pdfIcon2.svg";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../HelpPopup/HelpPopup";
 import {
 
   setCurrentPath,
@@ -906,7 +906,6 @@ export default function FileExplorer({
 
     const res = await dispatch(
       duplicateFolderFiles({
-        // userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
         newText: t('new')
@@ -1249,7 +1248,6 @@ export default function FileExplorer({
                                 setRenameFolder(null);
                                 await dispatch(
                                   updateNameFolderS3({
-                                    // userId,
                                     oldFolder,
                                     newFolder,
                                   })
@@ -1276,7 +1274,6 @@ export default function FileExplorer({
 
                               await dispatch(
                                 updateNameFolderS3({
-                                  // userId,
                                   oldFolder,
                                   newFolder,
                                 })
@@ -1482,7 +1479,6 @@ export default function FileExplorer({
             showNewFolder={false}
             setIsLoading={setIsLoading}
             existCreateFolder={existCreateFolder}
-            father={'fileExplorer'}
           />
         )}
 
@@ -1541,11 +1537,8 @@ export default function FileExplorer({
         onClose={() => setIsFilterOpen(false)}
         handleApplyFilters={handleApplyFilters}
         isFilterOpen={isFilterOpen}
-        setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
         setSelectedCurrency={setSelectedCurrency}
         selectedCurrency={selectedCurrency}
-        symbolSelected={symbolSelected}
-        selectedTags={selectedTags} setSelectedTags={setSelectedTags}
         setFiltersCount={setFiltersCount}
       />
     </>

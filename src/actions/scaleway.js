@@ -2,29 +2,6 @@ import { logout } from "./user.js";
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-// export const checkOrCreateUserBucket = createAsyncThunk(
-//   "scaleway/checkOrCreateUserBucket",
-//   async ({  }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.get(
-//         `/scaleway/check-user-bucket`,
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error checking or creating user bucket:", error);
-//     }
-//   }
-// );
-
 export const getUserFiles = createAsyncThunk(
   "scaleway/getUserFiles",
   async ({ filters, currentPath }) => {

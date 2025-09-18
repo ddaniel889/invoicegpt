@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './CalendarDay.module.css'
 import { CalendarContext } from '../../CalendarContext'
-import { updateEvent } from '@src/actions/calendar'
+// import { updateEvent } from '@src/actions/calendar'
 import { generateDayHours, getCurrentDay } from '../utils'
 
 const ITEM_TYPE = 'EVENT'
@@ -312,7 +312,7 @@ const CalendarDay = ({scrollX}) => {
 					...item.event,
 					hour: `${hour.split(' ').join('').toLowerCase()} - ${getEventFinishHour(hour).split(' ').join('').toLowerCase()}`, 
 				}
-				dispatch(updateEvent({ eventId: item.event.id, eventData }))
+				// dispatch(updateEvent({ eventId: item.event.id, eventData }))
 			},
 		})
 

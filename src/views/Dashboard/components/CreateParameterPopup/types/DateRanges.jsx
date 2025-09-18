@@ -26,7 +26,6 @@ const DateRanges = ({
             <CircleLock style={{color:"#4F5660",fill:"#4F5660"}} />
             <CustomDropdown
               editable={true}
-              editing={true}
               options={[
                 t("length"),
                 t("weight"),
@@ -45,7 +44,6 @@ const DateRanges = ({
             <CircleLock style={{color:"#4F5660",fill:"#4F5660"}} />
             <CustomDropdown
               editable={true}
-              editing={true}
               options={[
                 t("length"),
                 t("weight"),

@@ -42,15 +42,7 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
     }, [countNotificationNoViewed, location?.pathname]);
 
 
-    // useEffect(() => {
-    //     const fetchSessions = async () => {
-    //         const res = await dispatch(geoInfo());
-    //     };
-
-    //     fetchSessions();
-
-    // }, []);
-
+  
     return (
         <PanelTemplate {...props}>
             {children}

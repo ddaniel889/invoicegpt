@@ -7,10 +7,10 @@ import { CalendarContext } from '../../CalendarContext'
 import EventEditPopup from '../components/EventEditPopup'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import FixedContextMenu from '../components/FixedContextMenu'
-import { setModal } from '@src/slices/calendarSlices'
+// import { setModal } from '@src/slices/calendarSlices'
 
 const DraggableEventItem = ({
-	fromSchedule,
+	// fromSchedule,
 	event,
 	setShowEventOptionsPopUp,
 	showEventOptionsPopUp,
@@ -80,7 +80,7 @@ const DraggableEventItem = ({
 								month: parseInt(event.date.split('/')[1] - 1),
 								year: parseInt(event.date.split('/')[2]),
 							})
-							dispatch(setModal(<EventEditPopup />))
+							// dispatch(setModal(<EventEditPopup />))
 						}}
 						onEvent={true}
 						eventData={event}

@@ -76,7 +76,6 @@ export const typeVariable = {
   contact: ContactIcon,
   asset: AssetIcon,
   language: LanguageIcon,
-  //"localLocation":LocalLocationIcon ,
   dataset: DatasetIcon,
   image: ImageIcon,
   video: VideoIcon,

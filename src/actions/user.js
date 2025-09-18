@@ -336,7 +336,6 @@ export const uploadHistorySearchNews = createAsyncThunk(
 export const getHistorySearchNews = createAsyncThunk(
   "user/fetchhistoryNews",
   async (_, { rejectWithValue }) => {
-    console.log('desde el action al buscar')
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -388,63 +387,6 @@ export const selectedWorkspaceUserId = createAsyncThunk(
   }
 );
 
-// export const updateTokens = createAsyncThunk(
-//   "user/updateTokens",
-//   async ({
-//     data, id
-//   }) => {
-//     try {
-
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-//       const res = await apiBackend.put(
-//         `/user/updateTokens`,
-//         {
-//           data, id
-//         },
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error updating account:", error);
-//       if (error.response.status === 501) logout();
-
-//       throw new Error("Failed to update account");
-//     }
-//   }
-// );
-
-// export const getTokens = createAsyncThunk(
-//   "user/getTokens",
-//   async ({ id }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         `/user/getTokens?`,
-//         { id },
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error fetching user automations:", error);
-
-//       if (error.response.status === 501) logout();
-//       throw error;
-//     }
-//   }
-// );
 
 export const deleteAccount = createAsyncThunk(
   "user/deleteAccount",
@@ -715,7 +657,6 @@ export const sendEmailNewsletter = createAsyncThunk(
 export const logout = async (_) => {
   try {
 
-    // if (apiUrl === 'https://facturagpt.com1') {
       if (apiUrl === 'https://facturagpt.com') {
       localStorage.removeItem("user");
       localStorage.removeItem("lastPath");
@@ -826,7 +767,6 @@ export const getVariable = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // Construir la URL basada en si type existe o no
       const url = type ? `/user/get-variable/${type}` : '/user/get-variable';
       
       const res = await apiBackend.post(url,
@@ -1661,32 +1601,6 @@ export const deleteVariableTableData = createAsyncThunk(
 );
 
 
-// export const geoInfo = createAsyncThunk(
-//   "user/ geoInfo",
-//   async (_, { rejectWithValue }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         `/user/geo-info`,
-//         {},
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error adding notification:", error);
-
-//     }
-
-//   }
-// );
 
 export const deviceInformation = createAsyncThunk(
   "user/deviceInformation  ",

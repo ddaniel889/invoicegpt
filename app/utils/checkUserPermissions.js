@@ -38,8 +38,6 @@ const checkUserPermissions = async (user) => {
     
     const { role } = userMember;
 
-    console.log('🎤 role', role)
-    
     if (!role) {
       throw new Error("Usuario no tiene rol asignado en el workspace");
     }

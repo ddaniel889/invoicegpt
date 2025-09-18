@@ -18,15 +18,12 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import Button from "../Button/Button";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import DynamicTable from "../DynamicTable/DynamicTable";
+import EditableInput from "../EditableInput/EditableInput";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import NewTag from "../NewTag/NewTag";
 import { getOneContact } from "../../../../actions/contacts";
 import {
-
-  createAsset,
-  deleteAssets,
   updateAsset,
   getAsset,
 } from "../../../../actions/assets";
@@ -39,7 +36,6 @@ import VariableModal from "../VariableModal/VariableModal";
 import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
 import AddLocation from "../AddLocation/AddLocation";
-import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import NewAsset from "../NewAsset/NewAsset";

@@ -61,47 +61,36 @@ const OptionContent = React.memo(({
     };
   }, [onClose]);
 
-  // Calcular posición correcta para Portal
   useEffect(() => {
     if (triggerElement) {
       const rect = triggerElement.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
       const viewportWidth = window.innerWidth;
-      const componentHeight = 300; // Altura estimada del componente
-      const componentWidth = 400; // Ancho máximo del componente
+      const componentHeight = 300; 
+      const componentWidth = 400; 
       
-      // Calcular posición inicial (abajo del trigger)
       let topPosition = rect.bottom + window.scrollY;
       let leftPosition = rect.left + window.scrollX;
       let shouldUseBottom = false;
       
-      // Verificar si el componente se saldría por abajo de la pantalla
       const spaceBelow = viewportHeight - rect.bottom;
       const spaceAbove = rect.top;
       
-      // Si no hay suficiente espacio abajo pero sí arriba, posicionar arriba
       if (spaceBelow < componentHeight && spaceAbove >= componentHeight) {
-        // Calcular bottom: distancia desde el bottom del viewport
-        // El componente debe estar justo arriba del trigger
-        // Necesitamos sumar la altura del componente para que esté correctamente posicionado
         const bottomPosition = viewportHeight - rect.top + componentHeight;
         topPosition = bottomPosition;
         shouldUseBottom = true;
-      }
-      // Si no hay suficiente espacio arriba ni abajo, centrar verticalmente
-      else if (spaceBelow < componentHeight && spaceAbove < componentHeight) {
+      } else if (spaceBelow < componentHeight && spaceAbove < componentHeight) {
         topPosition = window.scrollY + (viewportHeight - componentHeight) / 2;
         shouldUseBottom = false;
       }
       
-      // Verificar si se sale por la derecha y ajustar
       if (leftPosition + componentWidth > viewportWidth) {
-        leftPosition = viewportWidth - componentWidth - 10; // 10px de margen
+        leftPosition = viewportWidth - componentWidth - 10; 
       }
       
-      // Verificar si se sale por la izquierda y ajustar
       if (leftPosition < 10) {
-        leftPosition = 10; // 10px de margen
+        leftPosition = 10; 
       }
       
       setCalculatedPosition({
@@ -115,7 +104,6 @@ const OptionContent = React.memo(({
     }
   }, [triggerElement, position]);
 
-  // Ajustar posición después de que el componente se renderice (para usar altura real)
   useEffect(() => {
     if (containerRef.current && triggerElement) {
       const rect = triggerElement.getBoundingClientRect();
@@ -123,7 +111,6 @@ const OptionContent = React.memo(({
       const componentRect = containerRef.current.getBoundingClientRect();
       const actualHeight = componentRect.height;
       
-      // Solo ajustar si la altura real es significativamente diferente
       if (Math.abs(actualHeight - 300) > 50) {
         const spaceBelow = viewportHeight - rect.bottom;
         const spaceAbove = rect.top;
@@ -131,16 +118,11 @@ const OptionContent = React.memo(({
         let topPosition = calculatedPosition.top;
         let shouldUseBottom = useBottom;
         
-        // Si no hay suficiente espacio abajo pero sí arriba, posicionar arriba
         if (spaceBelow < actualHeight && spaceAbove >= actualHeight) {
-          // Calcular bottom: distancia desde el bottom del viewport
-          // Usar la altura real del componente para posicionamiento correcto
           const bottomPosition = viewportHeight - rect.top + actualHeight;
           topPosition = bottomPosition;
           shouldUseBottom = true;
-        }
-        // Si no hay suficiente espacio arriba ni abajo, centrar verticalmente
-        else if (spaceBelow < actualHeight && spaceAbove < actualHeight) {
+        } else if (spaceBelow < actualHeight && spaceAbove < actualHeight) {
           topPosition = window.scrollY + (viewportHeight - actualHeight) / 2;
           shouldUseBottom = false;
         }
@@ -156,22 +138,18 @@ const OptionContent = React.memo(({
     }
   }, [triggerElement, calculatedPosition, useBottom]);
 
-  // Deshabilitar scroll de todos los contenedores específicos cuando el componente está montado
   useEffect(() => {
     
     const foundContainers = [];
-    const containerStates = []; // Para guardar el estado original de cada contenedor
+    const containerStates = [];
     
-    // Buscar todos los contenedores usando las clases proporcionadas
     for (const className of blockScrollClasses) {
-      
-      // Buscar por selector de clase exacta
+            
       const exactMatch = document.querySelector(`.${className}`);
       if (exactMatch && !foundContainers.includes(exactMatch)) {
         foundContainers.push(exactMatch);
       }
       
-      // Buscar por selector que contenga la clase (puede haber múltiples)
       const partialMatches = document.querySelectorAll(`[class*="${className}"]`);
       partialMatches.forEach(container => {
         if (!foundContainers.includes(container)) {
@@ -180,7 +158,6 @@ const OptionContent = React.memo(({
       });
     }
     
-    // Si no se encuentran contenedores, buscar en el árbol de elementos padre del trigger
     if (foundContainers.length === 0 && triggerElement) {
       for (const className of blockScrollClasses) {
         const parentContainer = triggerElement.closest(`[class*="${className}"]`);
@@ -191,10 +168,8 @@ const OptionContent = React.memo(({
     }
     
     
-    // Bloquear scroll de todos los contenedores encontrados
     foundContainers.forEach((container, index) => {
       
-      // Guardar el estado original del contenedor
       const scrollTop = container.scrollTop;
       const originalOverflowY = container.style.overflowY;
       
@@ -204,11 +179,9 @@ const OptionContent = React.memo(({
         originalOverflowY
       });
       
-      // Deshabilitar scroll del contenedor
       container.style.overflowY = 'hidden';
     });
     
-    // Función de limpieza para restaurar el scroll de todos los contenedores
     return () => {
       containerStates.forEach(({ container, scrollTop, originalOverflowY }, index) => {
         container.style.overflowY = originalOverflowY;

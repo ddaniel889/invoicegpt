@@ -99,7 +99,6 @@ parentPort.on('message', async (message) => {
             }
 
 
-            console.log('\n\nprocess', processedData)
             telematel = await telematelFilter({
               processedData: processedData,
               config: {
@@ -121,7 +120,6 @@ parentPort.on('message', async (message) => {
               folderPath
             )
 
-            console.log('\n\nresponseFolder', folderPath, responseFolder)
 
             const responseFile = await putFile(
               'factura-gpt', 

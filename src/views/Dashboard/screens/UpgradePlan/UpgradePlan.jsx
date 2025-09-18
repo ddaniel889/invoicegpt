@@ -15,21 +15,18 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 
-import grayCard from "../../assets/grayCard.svg";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
-import visaIcon from "../../assets/visaIcon.svg";
 import { ReactComponent as IconGreenStar } from "../../assets/greenStar.svg";
 import { ReactComponent as MoreInfoIcon } from "../../assets/moreInfoIcon.svg";
 
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
-import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
-import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
+import PlanUpdatedModal from "./PlanUpdatedModal/PlanUpdatedModal";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
-import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/DetailsBillLabel";
+import DetailsBillLabel from "../../components/DetailsBillLabel/DetailsBillLabel";
 import HeaderCard from "../../components/HeaderCard/HeaderCard";
 import Button from "../../components/Button/Button";
 
-import { paymentMethods, plansPricing } from "./consts";
+import { paymentMethods } from "./consts";
 import useCloseOnEsc from "../../../../utils/useClose";
 
 import { handleSaveUpgrade } from "../../../../utils/createPaymethod";
@@ -40,19 +37,12 @@ const UpgradePlanModal = ({
   user,
   isClosing,
   handleClose,
-  selectedPaymentOption,
-  setSelectedPaymentOption,
   afiliatedCode,
   setAfiliatedCode,
   handleSaveData,
   selectedPlan,
   setCardNumber,
   isProcessing,
-  expirationDate,
-  selectedCurrentPaymentMethond,
-  cardNumber,
-  securityCode,
-  handleExpirationChange,
   savePaymentInfo,
   setSavePaymentInfo,
   setSecurityCode,
@@ -132,10 +122,7 @@ const UpgradePlanModal = ({
           >
             {paymentMethods?.map((method, index) => (
               <PaymentSingleOption
-                key={index}
                 {...method}
-                paymentMethod={selectedPaymentOption}
-                setPaymentMethod={setSelectedPaymentOption}
                 showDate={false}
               />
             ))}
@@ -317,9 +304,6 @@ const ShowPaymentMethodsModal = ({
   user,
   isClosing,
   handleClose,
-  selectedCurrentPaymentMethond,
-  currentPaymentMethods,
-  setSelectedCurrentPaymentMethod,
   handleSave,
   billingDetails,
   setBillingDetails,
@@ -403,7 +387,6 @@ const ShowPaymentMethodsModal = ({
                 .sort((a, b) => (b.default === true) - (a.default === true))
                 .map((method, index) => (
                   <PaymentSingleOption
-                    key={index}
                     {...method}
                     isDefault={method.default}
                     setPaymethods={setUserData}
@@ -446,8 +429,6 @@ const UpgradePlan = ({
   onClose,
   setShowSelectCurrencyPopup,
   setSeeHistory,
-  seeHistory,
-  isAnimating,
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");

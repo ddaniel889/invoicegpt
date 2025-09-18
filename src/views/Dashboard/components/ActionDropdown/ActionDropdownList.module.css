@@ -94,7 +94,6 @@
   font-weight: 500;
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
   .actionDropdownItem {
     flex-direction: column;
