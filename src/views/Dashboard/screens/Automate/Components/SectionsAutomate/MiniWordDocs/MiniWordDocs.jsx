@@ -14,7 +14,6 @@ import { ReactComponent as RightSentence } from "../../../../../assets/RightSent
 import { ReactComponent as StarMagic } from "../../../../../assets/StarMagic.svg";
 import { ReactComponent as Subrayado } from "../../../../../assets/Subrayado.svg";
 import { ReactComponent as ViñetaNumerica } from "../../../../../assets/ViñetaNumerica.svg";
-import { ReactComponent as ViñetaSimple } from "../../../../../assets/ViñetaSimple.svg";
 import { sendEmailNotify, imageToHtml } from "../../../../../../../actions/automate";
 
 function MiniWordDocs({

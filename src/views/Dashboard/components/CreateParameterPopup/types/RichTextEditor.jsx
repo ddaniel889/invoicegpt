@@ -4,7 +4,7 @@ import styles from "../CreateParameterPopup.module.css";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import Button from "../../Button/Button";
 import EditableField from "../components/EditableField";
-import MiniWordDocs from "../../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
+import MiniWordDocs from "../../../screens/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
 
 const RichTextEditor = ({
   parameterData,

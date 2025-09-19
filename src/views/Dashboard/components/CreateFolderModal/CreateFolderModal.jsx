@@ -9,7 +9,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import InputComponent from "../InputComponent/InputComponent";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import SearchSVG from "../Automate/svgs/SearchSVG";
+import SearchSVG from "../../screens/Automate/svgs/SearchSVG";
 import { createFolder, getUserFiles } from "../../../../actions/scaleway";
 import { setShowModal } from "../../../../slices/userSlices";
 import useCloseOnEsc from "../../../../utils/useClose";

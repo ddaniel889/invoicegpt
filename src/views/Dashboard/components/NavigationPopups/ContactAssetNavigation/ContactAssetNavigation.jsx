@@ -14,19 +14,16 @@ import {
 import {
   arrayMove,
   SortableContext,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 
-import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as GreenMailIcon } from "../../../assets/greenMailIcon.svg";
 import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg";
 import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
-import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconDocument } from "../../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
-import { ReactComponent as AddAssetIcon } from "../../../assets/addAssetIcon.svg";
 import { ReactComponent as CharacterParamIcon } from "../../../assets/CharacterParamIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
@@ -40,7 +37,6 @@ import { ReactComponent as DateIcon } from "../../../assets/DateIcon.svg";
 import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
 import { ReactComponent as LocationIcon } from "../../../assets/LocationIcon.svg";
 import { ReactComponent as FilesMediaIcon } from "../../../assets/FilesMediaIcon.svg";
-import { ReactComponent as listIcon } from "../../../assets/ListIconNew.svg";
 import { ReactComponent as CategoryIcon } from "../../../assets/CategoryIcon.svg";
 import { ReactComponent as TagIcon } from "../../../assets/TagIconNew.svg";
 import { ReactComponent as StatusIcon } from "../../../assets/StatusIcon.svg";
@@ -65,10 +61,10 @@ import Button from "../../Button/Button";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import LocationTooltip from "../../../components/type/LocationTooltip";
-import PhoneTooltip from "../../../components/type/PhoneTooltip";
-import WebTooltip from "../../../components/type/WebTooltip";
-import EmailTooltip from "../../../components/type/EmailTooltip";
+import LocationTooltip from "../../type/LocationTooltip";
+import PhoneTooltip from "../../type/PhoneTooltip";
+import WebTooltip from "../../type/WebTooltip";
+import EmailTooltip from "../../type/EmailTooltip";
 
 import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
@@ -77,14 +73,6 @@ import openGoogleMaps from './openGoogleMaps';
 import SendEmailModal from "../../SendEmailModal/SendEmailModal";
 import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 
-
-const address = {
-  address: 'CALLE SANT DOMENEC 3',
-  population: '',
-  province: 'Barcelona',
-  zipCode: '08241',
-  country: 'España',
-};
 
 
 const ContactAssetNavigation = ({

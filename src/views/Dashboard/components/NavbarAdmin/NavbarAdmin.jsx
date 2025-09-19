@@ -63,7 +63,7 @@ import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import UserProfileMenuV2 from "./UserProfileMenuV2";
-import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
+import TokenModal from "./GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 
 import {

@@ -47,7 +47,7 @@ import ModalBlackBgTemplate from "../../components/ModalBlackBgTemplate/ModalBla
 import { getDefaultAutomateAgent } from "../../../../actions/agents.js";
 import { createAgent } from "../../../../actions/chat.js";
 
-import SimplePagination from "../../components/SimplePagination/SimplePagination.jsx";
+import SimplePagination from "./SimplePagination/SimplePagination.jsx";
 import Replicate from 'replicate'
 
 const CategoryContainer = React.memo(({ selectedCategory, handleCategoryChange, categories }) => {
@@ -630,7 +630,7 @@ const PopUpNews = ({ }) => {
     icon: <IconCategoryWeb />,
     type: 'web',
     name: 'Página web',
-     data : [1, 2],
+    data: [1, 2],
     stats: [],
     categories: [{
       name: 'Calentadores',
@@ -646,7 +646,7 @@ const PopUpNews = ({ }) => {
     icon: <IconCategoryImage />,
     type: 'image',
     name: 'Imágenes',
-    data : [1, 2, 3, 4],
+    data: [1, 2, 3, 4],
     stats: [],
     categories: [{
       name: 'Calentadores',
@@ -662,7 +662,7 @@ const PopUpNews = ({ }) => {
     icon: <IconCategoryVideo />,
     type: 'video',
     name: 'Vídeos',
-     data : [1, 2, 3, 4],
+    data: [1, 2, 3, 4],
     stats: [],
     categories: [{
       name: 'Calentadores',
@@ -678,7 +678,7 @@ const PopUpNews = ({ }) => {
     icon: <IconCategoryStock />,
     type: 'stock',
     name: 'Stock',
-    data : [1, 2, 3, 4],
+    data: [1, 2, 3, 4],
     stats: [],
     categories: [{
       name: 'Calentadores',
@@ -750,28 +750,28 @@ const PopUpNews = ({ }) => {
   };
 
 
-  const[NewsFilterLength, setNewsFilterLength] = useState(0)
+  const [NewsFilterLength, setNewsFilterLength] = useState(0)
 
-  useEffect(()=>{
-    console.log(NewsFilterLength,'NewsFilterLength')
+  useEffect(() => {
+    console.log(NewsFilterLength, 'NewsFilterLength')
     _setCategories(prev =>
-        prev.map(cat =>
-           cat.type == 'opportunity' 
-            ? { 
-              ...cat,
-              stats: [{
-                value: NewsFilterLength,
-                label: 'resultados'
-              }]
-            }
-            : cat
-        )
-      );
+      prev.map(cat =>
+        cat.type == 'opportunity'
+          ? {
+            ...cat,
+            stats: [{
+              value: NewsFilterLength,
+              label: 'resultados'
+            }]
+          }
+          : cat
+      )
+    );
   }, [NewsFilterLength])
 
-const getNewsSet = async () => {
-  try {
-    const languageMap = {
+  const getNewsSet = async () => {
+    try {
+      const languageMap = {
 
         Español: "spa",
         English: "eng",
@@ -783,19 +783,19 @@ const getNewsSet = async () => {
         Português: "por",
       };
 
-    const langCode = languageMap[i18n.language] || "spa";
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const selectedDateNormalized = new Date(currentDate);
-    selectedDateNormalized.setHours(0, 0, 0, 0);
-    if (selectedDateNormalized > today) {
-      setIsFutureDate(true);
-      return; 
-    }
-    setIsFutureDate(false);
-    const formattedDateBD = formatDateToDDMMYYYY(currentDate);
-    const formattedDateApi = convertDDMMYYYYToYYYYMMDD(formattedDateBD);
-     _setCategories(prev =>
+      const langCode = languageMap[i18n.language] || "spa";
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const selectedDateNormalized = new Date(currentDate);
+      selectedDateNormalized.setHours(0, 0, 0, 0);
+      if (selectedDateNormalized > today) {
+        setIsFutureDate(true);
+        return;
+      }
+      setIsFutureDate(false);
+      const formattedDateBD = formatDateToDDMMYYYY(currentDate);
+      const formattedDateApi = convertDDMMYYYYToYYYYMMDD(formattedDateBD);
+      _setCategories(prev =>
 
         prev.map(cat =>
           cat.type != 'stock' && cat.type != 'opportunity'
@@ -812,130 +812,126 @@ const getNewsSet = async () => {
       );
 
       const startTime = performance.now();
-    const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews:formattedDateBD, langCode:langCode}));
-    let processedNews = [];
-    let searchStats = {
-      totalResults: 0,
-      searchTime: "0.00",
-      followedNews: "0"
-    };
-    if (res.payload?.allNews?.length > 0) {
-      processedNews = await Promise.all(
-        res.payload.allNews.map(async (newsItem) => {
-          if (newsItem.image && !newsItem.image.startsWith('data:image')) {
-            try {
-              const imageBlob = await urlToBlob(newsItem.image);
-              const base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
-              return { ...newsItem, image: base64Image };
-            } catch (error) {
-              console.error(`❌ Error al procesar imagen de BD: ${newsItem.image}`, error);
-              return { ...newsItem, image: "" };
-            }
-          }
-          return newsItem; 
-        })
-      );
-      const endTime = performance.now();
-      const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
-      searchStats = {
-        totalResults: res.payload.allNews.length,
-        searchTime: searchTimeSeconds, 
+      const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews: formattedDateBD, langCode: langCode }));
+      let processedNews = [];
+      let searchStats = {
+        totalResults: 0,
+        searchTime: "0.00",
+        followedNews: "0"
       };
-    } else {
-      const startTime = performance.now();
-      const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=${langCode}&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
-      const articles = data?.articles?.results || [];
-      const endTime = performance.now();
-      const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
-      if (articles.length === 0) {
-        console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
-        setNews(fallbackNews);
-        _setCategories(prev =>
-          prev.map(cat =>
-            cat.type != 'stock' 
-              ? { 
-                ...cat, 
-                data: fallbackNews,
-                stats: [{
-                  value: '0',
-                  label: 'resultados'
-                }]
-
+      if (res.payload?.allNews?.length > 0) {
+        processedNews = await Promise.all(
+          res.payload.allNews.map(async (newsItem) => {
+            if (newsItem.image && !newsItem.image.startsWith('data:image')) {
+              try {
+                const imageBlob = await urlToBlob(newsItem.image);
+                const base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+                return { ...newsItem, image: base64Image };
+              } catch (error) {
+                console.error(`❌ Error al procesar imagen de BD: ${newsItem.image}`, error);
+                return { ...newsItem, image: "" };
               }
             }
             return newsItem;
           })
         );
+        const endTime = performance.now();
+        const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
+        searchStats = {
+          totalResults: res.payload.allNews.length,
+          searchTime: searchTimeSeconds,
+        };
+      } else {
+        const startTime = performance.now();
+        const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
+        let url = `https://newsapi.ai/api/v1/article/getArticles?lang=${langCode}&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        const articles = data?.articles?.results || [];
+        const endTime = performance.now();
+        const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
+        if (articles.length === 0) {
+          console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
+          setNews(fallbackNews);
+          _setCategories(prev =>
+            prev.map(cat =>
+              cat.type != 'stock'
+              && {
+                ...cat,
+                data: fallbackNews,
+                stats: [{
+                  value: '0',
+                  label: 'resultados'
+                }]
+              }
+            ))
 
-        return;
-      }
-      searchStats = {
-        totalResults: data.articles?.totalResults || articles.length,
-        searchTime: searchTimeSeconds,
-      };
-      processedNews = await Promise.all(
-        articles.map(async (article) => {
-          let base64Image = "";
-          if (article.image) {
-            try {
-              const imageBlob = await urlToBlob(article.image);
-              base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
-            } catch (error) {
-              console.error(`❌ Error al procesar la imagen: ${article.image}`, error);
-              base64Image = "";
+          return;
+        }
+        searchStats = {
+          totalResults: data.articles?.totalResults || articles.length,
+          searchTime: searchTimeSeconds,
+        };
+        processedNews = await Promise.all(
+          articles.map(async (article) => {
+            let base64Image = "";
+            if (article.image) {
+              try {
+                const imageBlob = await urlToBlob(article.image);
+                base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+              } catch (error) {
+                console.error(`❌ Error al procesar la imagen: ${article.image}`, error);
+                base64Image = "";
+              }
             }
-          }
-          return {
-            _id: article.uri,
-            title: article.title?.slice(0, 100) || "Sin título",
-            description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
-            source: article.source?.title || "newsapi.ai",
-            publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
-            url: article.url,
-            image: base64Image,
-            language: langCode,
-            category: selectedCategory.name,
-            type: "new",
-          };
-        })
-      );
-     await dispatch(syncNews({data: processedNews, date:formattedDateBD}));
-    }
-    dispatch(setNewsGlobal(processedNews));
-    _setCategories(prev =>
-      prev.map(cat =>
-         cat.type != 'stock' 
-          ? { 
-              ...cat, 
+            return {
+              _id: article.uri,
+              title: article.title?.slice(0, 100) || "Sin título",
+              description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
+              source: article.source?.title || "newsapi.ai",
+              publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
+              url: article.url,
+              image: base64Image,
+              language: langCode,
+              category: selectedCategory.name,
+              type: "new",
+            };
+          })
+        );
+        await dispatch(syncNews({ data: processedNews, date: formattedDateBD }));
+      }
+      dispatch(setNewsGlobal(processedNews));
+      _setCategories(prev =>
+        prev.map(cat =>
+          cat.type != 'stock'
+            ? {
+              ...cat,
 
               data: processedNews,
               stats: [{
-                value: cat.type == "opportunity" ? NewsFilterLength:  processedNews.length,
+                value: cat.type == "opportunity" ? NewsFilterLength : processedNews.length,
                 label: 'resultados'
               }],
               searchTime: searchStats.searchTime
             }
 
-          : cat
-      )
-    );
-  } catch (error) {
-    console.error("❌ Error getting news:", error);
-    setNews(fallbackNews);
-    _setCategories(prev =>
-      prev.map(cat =>
-        cat.type != 'stock'
-          ? { 
-              ...cat, 
+            : cat
+        )
+      );
+    } catch (error) {
+      console.error("❌ Error getting news:", error);
+      setNews(fallbackNews);
+      _setCategories(prev =>
+        prev.map(cat =>
+          cat.type != 'stock'
+            ? {
+              ...cat,
 
               data: fallbackNews,
-              stats: [ {
+              stats: [{
                 value: '0',
                 label: 'resultados'
               }],
@@ -970,30 +966,8 @@ const getNewsSet = async () => {
     );
   }
 
-};
-const syncStock = async () =>{
-  const startTime = performance.now();
-  const res = await dispatch(getStock())
-  const data = res.payload.data
-  const endTime = performance.now();
-  const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
-  _setCategories(prev =>
-    prev.map(cat =>
-      cat.type === 'stock' 
-      ? { 
-        ...cat, 
-        data: data,
-        stats: [{
-          value: data.length,
-          label: 'resultados'
-        }],
-        searchTime: searchTimeSeconds
-      }
-      : cat
-    )
-  );  
-  }
-  useEffect( () => {
+
+  useEffect(() => {
 
     if (selectedCategory?.name) {
       getNewsSet();
@@ -1039,26 +1013,26 @@ const syncStock = async () =>{
   });
 
 
-   useEffect(()=>{
-     dispatch(
-       updateAccount({
-         data: {
-           accountId: user.id,
-           showNewsGrid: activeList ,
-          }
-        })
-      );
-    }, [activeList])
+  useEffect(() => {
+    dispatch(
+      updateAccount({
+        data: {
+          accountId: user.id,
+          showNewsGrid: activeList,
+        }
+      })
+    );
+  }, [activeList])
 
-    const [lista, setLista]=useState()
-    const loadHistory = async () => {
-      const lista = await dispatch(getHistorySearchNews());
-      setLista(lista.payload?.doc)
+  const [lista, setLista] = useState()
+  const loadHistory = async () => {
+    const lista = await dispatch(getHistorySearchNews());
+    setLista(lista.payload?.doc)
   };
 
-    useEffect(() => {
-        loadHistory();
-    }, [])
+  useEffect(() => {
+    loadHistory();
+  }, [])
 
 
   const [searchValueTextArea, setSearchValueTextArea] = useState('');
@@ -1077,9 +1051,9 @@ const syncStock = async () =>{
     return () => clearInterval(interval);
   }, []);
 
-  const [btnActive,setBtnActive] = useState()
+  const [btnActive, setBtnActive] = useState()
   const [hiddenNewsIds, setHiddenNewsIds] = useState(new Set());
-  const [selectAgentModalData, setSelectAgentModalData] = useState(null); 
+  const [selectAgentModalData, setSelectAgentModalData] = useState(null);
 
 
   const handleSelectAgent = (data) => {
@@ -1133,236 +1107,236 @@ const syncStock = async () =>{
       }
     };
 
-  const [PopupNew, setPopupNew] = useState(false); 
+    const [PopupNew, setPopupNew] = useState(false);
 
-  const setPopupModalShow = () => {
-    setPopupNew(true);
-  };
-  const setPopupModalClose = () => {
-    setPopupNew(false);
-  };
-  const [ShowModalNew, SetShowModalNew] = useState(); 
+    const setPopupModalShow = () => {
+      setPopupNew(true);
+    };
+    const setPopupModalClose = () => {
+      setPopupNew(false);
+    };
+    const [ShowModalNew, SetShowModalNew] = useState();
 
-  // const categoryButtonRef = useRef(null);
+    // const categoryButtonRef = useRef(null);
 
 
-  const [pagination, setPagination] = useState({
-    new: { page: 0, limit: 20 },
-    web: { page: 0, limit: 20 },
-    image: { page: 0, limit: 20 },
-    video: { page: 0, limit: 20 },
-    stock: { page: 0, limit: 20 },
-    opportunity: { page: 0, limit: 20 },
-  });
+    const [pagination, setPagination] = useState({
+      new: { page: 0, limit: 20 },
+      web: { page: 0, limit: 20 },
+      image: { page: 0, limit: 20 },
+      video: { page: 0, limit: 20 },
+      stock: { page: 0, limit: 20 },
+      opportunity: { page: 0, limit: 20 },
+    });
 
-const { filteredNews, filteredCount } = React.useMemo(() => {
-  const opportunityItem = _categories.find(cat => cat.type === 'opportunity');
-  if (!Array.isArray(lista) || !Array.isArray(opportunityItem?.data)) {
-    return { filteredNews: [], filteredCount: 0 };
-  }
-  const palabrasClave = lista
-    .map(item => item.message)
-    .filter(msg => typeof msg === 'string' && msg.trim() !== '')
-    .flatMap(msg => msg.split(/\s+/));
-  const noticiasFiltradas = opportunityItem.data.filter(newsItem => {
-    if (palabrasClave.length === 0) {
-      return true;
-    }
-    const textoCompleto = (
-      (newsItem.title || "") + " " + (newsItem.description || "")
-    ).toLowerCase();
-    return palabrasClave.some(palabra => 
-      textoCompleto.includes(palabra.toLowerCase().trim())
-    );
-  });
-  return {
-    filteredNews: noticiasFiltradas,
-    filteredCount: noticiasFiltradas.length
-  };
-}, [lista, _categories]);
+    const { filteredNews, filteredCount } = React.useMemo(() => {
+      const opportunityItem = _categories.find(cat => cat.type === 'opportunity');
+      if (!Array.isArray(lista) || !Array.isArray(opportunityItem?.data)) {
+        return { filteredNews: [], filteredCount: 0 };
+      }
+      const palabrasClave = lista
+        .map(item => item.message)
+        .filter(msg => typeof msg === 'string' && msg.trim() !== '')
+        .flatMap(msg => msg.split(/\s+/));
+      const noticiasFiltradas = opportunityItem.data.filter(newsItem => {
+        if (palabrasClave.length === 0) {
+          return true;
+        }
+        const textoCompleto = (
+          (newsItem.title || "") + " " + (newsItem.description || "")
+        ).toLowerCase();
+        return palabrasClave.some(palabra =>
+          textoCompleto.includes(palabra.toLowerCase().trim())
+        );
+      });
+      return {
+        filteredNews: noticiasFiltradas,
+        filteredCount: noticiasFiltradas.length
+      };
+    }, [lista, _categories]);
 
-React.useEffect(() => {
-  setNewsFilterLength(filteredCount);
-}, [filteredCount]);
+    React.useEffect(() => {
+      setNewsFilterLength(filteredCount);
+    }, [filteredCount]);
 
-  return (
-    <div className={styles.popUpNewsContainer}>
-      <div className={styles.popUpNewsContainerHeader}>
-        <div className={styles.popUpNewsContainerHeaderTop}>
-          <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
-            <IconFilter />
+    return (
+      <div className={styles.popUpNewsContainer}>
+        <div className={styles.popUpNewsContainerHeader}>
+          <div className={styles.popUpNewsContainerHeaderTop}>
+            <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
+              <IconFilter />
 
-          <span
-            ref={categoryButtonRef}
-            onClick={() => setShowCategoryDropdown(prev => !prev)}
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
-          >
-            Cambiar categoría:
-            <IconArrow style={{ 
-              transform: showCategoryDropdown ? 'rotate(-90deg)' : 'rotate(0deg)', 
-              transition: 'transform 0.2s',
-              marginLeft: '4px'
-            }} />
-          </span>
-           {showCategoryDropdown && (
-            <div 
-              className={`${styles.categoryDropdown} ${styles.dropdownContainer}`}   
-              onClick={(e) => e.stopPropagation()}
-            >
-              {categories.map((category, index) => (
+              <span
+                ref={categoryButtonRef}
+                onClick={() => setShowCategoryDropdown(prev => !prev)}
+                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+              >
+                Cambiar categoría:
+                <IconArrow style={{
+                  transform: showCategoryDropdown ? 'rotate(-90deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.2s',
+                  marginLeft: '4px'
+                }} />
+              </span>
+              {showCategoryDropdown && (
                 <div
-                  key={index}
-                  onClick={() => {
-                    handleCategoryChange(category);
-                    setShowCategoryDropdown(false);
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '8px 12px',
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                    background: selectedCategory.name === category.name ? '#f0f0f0' : 'transparent',
-                    color: selectedCategory.name === category.name ? 'black' : "white",
-                    transition: 'background 0.2s',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#f8f9fa'
-                    e.currentTarget.style.color = 'black'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = selectedCategory.name === category.name ? 'black' : 'transparent'
-                    e.currentTarget.style.color = 'white'
-                  }}
+                  className={`${styles.categoryDropdown} ${styles.dropdownContainer}`}
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <div
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      background: `linear-gradient(135deg, ${category.color}, ${category.color}dd)`,
-                      borderRadius: '50%',
-                      color: '#fff',
-                      fontSize: '12px',
-                    }}
-                  >
-                    {category.icon || <IconCategoryNews style={{ width: '16px', height: '16px' }} />}
-                  </div>
-                  <span style={{ fontSize: '14px', fontWeight: selectedCategory.name === category.name ? '600' : 'normal' }}>
-                    {category.name}
+                  {categories.map((category, index) => (
+                    <div
+                      key={index}
+                      onClick={() => {
+                        handleCategoryChange(category);
+                        setShowCategoryDropdown(false);
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        background: selectedCategory.name === category.name ? '#f0f0f0' : 'transparent',
+                        color: selectedCategory.name === category.name ? 'black' : "white",
+                        transition: 'background 0.2s',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#f8f9fa'
+                        e.currentTarget.style.color = 'black'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = selectedCategory.name === category.name ? 'black' : 'transparent'
+                        e.currentTarget.style.color = 'white'
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: `linear-gradient(135deg, ${category.color}, ${category.color}dd)`,
+                          borderRadius: '50%',
+                          color: '#fff',
+                          fontSize: '12px',
+                        }}
+                      >
+                        {category.icon || <IconCategoryNews style={{ width: '16px', height: '16px' }} />}
+                      </div>
+                      <span style={{ fontSize: '14px', fontWeight: selectedCategory.name === category.name ? '600' : 'normal' }}>
+                        {category.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+            </div>
+            <div className={styles.popUpNewsContainerHeaderTopButtons}>
+              <button>
+                Seguir oportunidad
+              </button>
+              <button
+                onClick={() => {
+                  localStorage.removeItem('categoryHistory');
+                  setCategoryHistory([]);
+                  setShowGradientNews(false)
+                }}
+              >
+                Cobertura completa
+                <IconMagic />
+              </button>
+            </div>
+          </div>
+          <div className={styles.popUpNewsContainerHeaderBottom}>
+            <div className={styles.popUpNewsContainerHeaderBottomLeft}>
+              <div className={styles.popUpNewsContainerHeaderBottomTitle}>
+                {selectedCategory.icon || <IconCategoryNews />}
+                <b>
+                  {selectedCategory.name}
+                </b>
+              </div>
+              <div className={styles.popUpNewsContainerHeaderBottomDescription}>
+                <div style={{ display: "flex", gap: "4px" }} >
+                  <span onClick={() => prevDay()} style={{ cursor: "pointer" }}>
+                    <IconArrow />
+                  </span>
+                  <span>{formatDate(currentDate)}</span>
+                  <span onClick={() => nextDay()} style={{ cursor: "pointer" }}>
+                    <IconArrow style={{
+                      transform: 'rotate(180deg)',
+                    }} />
                   </span>
                 </div>
-              ))}
-            </div>
-          )}
-
-          </div>
-          <div className={styles.popUpNewsContainerHeaderTopButtons}>
-            <button>
-              Seguir oportunidad
-            </button>
-            <button
-              onClick={() => {
-                localStorage.removeItem('categoryHistory');
-                setCategoryHistory([]);
-                setShowGradientNews(false)
-              }}
-            >
-              Cobertura completa
-              <IconMagic />
-            </button>
-          </div>
-        </div>
-        <div className={styles.popUpNewsContainerHeaderBottom}>
-          <div className={styles.popUpNewsContainerHeaderBottomLeft}>
-            <div className={styles.popUpNewsContainerHeaderBottomTitle}>
-              {selectedCategory.icon || <IconCategoryNews />}
-              <b>
-                {selectedCategory.name}
-              </b>
-            </div>
-            <div className={styles.popUpNewsContainerHeaderBottomDescription}>
-              <div style={{ display: "flex", gap: "4px" }} >
-                <span onClick={() => prevDay()} style={{ cursor: "pointer" }}>
-                  <IconArrow />
-                </span>
-                <span>{formatDate(currentDate)}</span>
-                <span onClick={() => nextDay()} style={{ cursor: "pointer" }}>
-                  <IconArrow style={{
-                    transform: 'rotate(180deg)',
-                  }} />
+                <span>
+                  Encuentra las mejores {selectedCategory.name}
                 </span>
               </div>
+            </div>
+            <div className={styles.popUpNewsContainerHeaderBottomRight}>
+              <div>
+                <button
+                  onClick={() => (
+                    setActiveList("grid")
+                  )}
+                >
+                  <IconGrid />
+                </button>
+                <button onClick={() => (
+                  setActiveList("list")
+                )}>
+                  <IconLine />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ✅ Componente memoizado y con props estables */}
+        <CategoryContainer
+          selectedCategory={selectedCategory}
+          handleCategoryChange={handleCategoryChange}
+          categories={categories}
+        />
+
+        {isFutureDate ? (
+          <div className={styles.futureDateMessage}>
+            <h3>📅 Fecha seleccionada no válida</h3>
+            <p>Las noticias de fechas futuras aún no están disponibles.</p>
+          </div>
+        ) : (
+          <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
+            <div className={styles.itemsHistory}>
               <span>
-                Encuentra las mejores {selectedCategory.name}
+                Historial de búsqueda:
               </span>
-            </div>
-          </div>
-          <div className={styles.popUpNewsContainerHeaderBottomRight}>
-            <div>
-              <button
-                onClick={() => (
-                  setActiveList("grid")
+              <ul>
+                {categoryHistory.length === 0 ? (
+                  <li>{selectedCategory.name}</li>
+                ) : (
+                  categoryHistory.map((name, index) => (
+                    <li key={`${name}-${index}`}>
+                      {name}
+                    </li>
+                  ))
                 )}
-              >
-                <IconGrid />
-              </button>
-              <button onClick={() => (
-                setActiveList("list")
-              )}>
-                <IconLine />
-              </button>
+              </ul>
             </div>
-          </div>
-        </div>
-      </div>
+            <div className={styles.itemsSearch}>
 
-      {/* ✅ Componente memoizado y con props estables */}
-      <CategoryContainer
-        selectedCategory={selectedCategory}
-        handleCategoryChange={handleCategoryChange}
-        categories={categories}
-      />
-
-      {isFutureDate ? (
-        <div className={styles.futureDateMessage}>
-          <h3>📅 Fecha seleccionada no válida</h3>
-          <p>Las noticias de fechas futuras aún no están disponibles.</p>
-        </div>
-      ) : (
-        <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
-          <div className={styles.itemsHistory}>
-            <span>
-              Historial de búsqueda:
-            </span>
-            <ul>
-              {categoryHistory.length === 0 ? (
-                <li>{selectedCategory.name}</li>
-              ) : (
-                categoryHistory.map((name, index) => (
-                  <li key={`${name}-${index}`}>
-                    {name}
-                  </li>
-                ))
-              )}
-            </ul>
-          </div>
-          <div className={styles.itemsSearch}>
-
-          <textarea
+              <textarea
                 value={searchValueTextArea}
-                onChange={(e) => setSearchValueTextArea(e.target.value)} 
+                onChange={(e) => setSearchValueTextArea(e.target.value)}
                 placeholder="Start writing what you are looking for..."
                 onKeyDown={async (e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     await dispatch(
                       uploadHistorySearchNews({
-                      message: searchValueTextArea ,
-                        }
+                        message: searchValueTextArea,
+                      }
                       )
                     );
                     loadHistory();
@@ -1377,21 +1351,21 @@ React.useEffect(() => {
                   ref={recorderRef}
                 />
               )}
-            <div className={styles.itemsSearchButtons}>
+              <div className={styles.itemsSearchButtons}>
 
-              <HelpPopup helpId="2-4">
-                <button
-                  className={btnActive == "voiceWave" ? styles.selectedButton : ""}
-                  onClick={() => {
-                    setBtnActive("voiceWave")
-                    setShowVoiceRecorder((v) => !v)
-                  }}
-                  data-tooltip={t('voiceWave')}
-                >
-                  <IconWaves />
-                </button>
-              </HelpPopup>
-              {showVoiceRecorder && (
+                <HelpPopup helpId="2-4">
+                  <button
+                    className={btnActive == "voiceWave" ? styles.selectedButton : ""}
+                    onClick={() => {
+                      setBtnActive("voiceWave")
+                      setShowVoiceRecorder((v) => !v)
+                    }}
+                    data-tooltip={t('voiceWave')}
+                  >
+                    <IconWaves />
+                  </button>
+                </HelpPopup>
+                {showVoiceRecorder && (
 
                   <>
                     {!hasStoppedRecording && (
@@ -1430,272 +1404,273 @@ React.useEffect(() => {
                   </>
                 )}
 
-              <button>
-                <IconArrowUp
-                  className={btnActive == "arrowup" ? styles.selectedButton : ""}
-                  onClick={() => setBtnActive("arrowup")} />
-              </button>
+                <button>
+                  <IconArrowUp
+                    className={btnActive == "arrowup" ? styles.selectedButton : ""}
+                    onClick={() => setBtnActive("arrowup")} />
+                </button>
+              </div>
+            </div>
+            <ul>
+              {Array.isArray(lista) &&
+                lista.length > 0 &&
+                lista.map((li, index) => (
+                  <li
+                    key={index}
+                    style={{ cursor: 'pointer' }}
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setSearchValueTextArea(li.message);
+                    }}
+                  >
+                    {li.message}
+                  </li>
+                ))}
+            </ul>
+
+            <div className={styles.itemsCategories}>
+              <ul>
+                <li
+                  className={activeCategory === 'all' ? styles.active : ''}
+                  onClick={() => setActiveCategory('all')}
+                >
+                  Todo
+                  <label>
+                    0
+                  </label>
+                </li>
+                {_categories.map((cat) => (
+                  <li
+                    key={cat.type}
+                    className={activeCategory === cat.type ? styles.active : ''}
+                    onClick={() => setActiveCategory(cat.type)}
+                  >
+                    {cat.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className={styles.itemsContainer}>
+              {_categories.map((item, index) => (
+                <div key={index} className={styles.categoryContainer}>
+                  <div className={styles.info}>
+                    <div>
+                      {item.icon}
+                    </div>
+                    <b>
+                      {item.name}
+                    </b>
+                  </div>
+                  <div className={styles.stats}>
+                    {item.stats.map((stat, index) => (
+                      <div key={index}>
+                        <span>
+                          Aproximadamente{' '}
+                          {stat.value}
+                        </span>
+                        ·
+                        <span>
+                          {stat.label}
+                        </span>
+                        <span className={styles.results}>
+                          ({item.searchTime}s)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className={styles.labels}>
+                    <ul>
+                      {item.categories.map((category, index) => (
+                        <li key={index}>
+                          {category.name}
+                          <button>
+                            <IconDelete />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className={item.type == "opportunity" ? styles.sectionOportunitty : styles.section}>
+
+                    {item.data.length === 0 ? (
+                      <div className={styles.loadingMessage}>
+                        Cargando noticias...
+                      </div>
+                    ) : (
+                      <>
+
+                        {item.type === 'opportunity' ? (
+                          <div>
+                            <OpportunityComponent
+                              key="opportunity-full"
+                              newsList={filteredNews}
+                              onHide={(id) => setHiddenNewsIds(prev => new Set([...prev, id]))}
+                              hiddenNewsIds={hiddenNewsIds}
+                              selectedAgent={selectedAgent}
+                              onSelectAgent={handleSelectAgent}
+                              handleOpenInChat={handleOpenInChat}
+                              setPopupModalShow={setPopupModalShow}
+                              SetShowModalNew={SetShowModalNew}
+                              iconModal={item.icon}
+                              FilterSearch={lista}
+                            />
+                          </div>
+                        ) : (
+                          item.data
+                            .slice(
+                              pagination[item.type].page * pagination[item.type].limit,
+                              (pagination[item.type].page + 1) * pagination[item.type].limit
+                            )
+                            .map((itemData, index) => {
+                              let ComponentToRender = null;
+                              if (item.type === 'web') {
+                                ComponentToRender = WebComponent;
+                              } else if (item.type === 'new') {
+                                ComponentToRender = NewComponent;
+                              } else if (item.type === 'image') {
+                                ComponentToRender = ImageComponent;
+                              } else if (item.type === 'video') {
+                                ComponentToRender = VideoComponent;
+                              } else if (item.type === 'stock') {
+                                ComponentToRender = StockComponent;
+                              }
+                              const formatDate = formatTimeAgo(itemData.publishedAt);
+                              return ComponentToRender ? (
+                                <ComponentToRender
+                                  key={index}
+                                  news={itemData}
+                                  data={itemData}
+                                  onHide={() =>
+                                    setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))
+                                  }
+                                  hiddenNewsIds={hiddenNewsIds}
+                                  selectedAgent={selectedAgent}
+                                  onSelectAgent={handleSelectAgent}
+                                  handleOpenInChat={handleOpenInChat}
+                                  setPopupModalShow={setPopupModalShow}
+                                  SetShowModalNew={SetShowModalNew}
+                                  iconModal={item.icon}
+                                  formatDate={formatDate}
+                                  handleDownloadImage={handleDownloadImage}
+                                />
+                              ) : null;
+                            })
+                        )}
+                      </>
+                    )}
+                  </div>
+                  {item.type != 'opportunity' && (
+                    <div style={{ width: "100%", display: "flex", justifyContent: "end" }}>
+
+                      <SimplePagination
+                        totalData={item.data.length}
+                        limit={pagination[item.type].limit}
+                        page={pagination[item.type].page}
+                        setPage={(newPage) => {
+                          setPagination(prev => ({
+                            ...prev,
+                            [item.type]: {
+                              ...prev[item.type],
+
+                              page: newPage,
+                            },
+
+                          }));
+                        }}
+                        setLimit={(newLimit) => {
+                          setPagination(prev => ({
+                            ...prev,
+                            [item.type]: {
+                              ...prev[item.type],
+                              limit: newLimit,
+
+                              page: 0,
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
-          <ul>
-            {Array.isArray(lista) &&
-              lista.length > 0 &&
-              lista.map((li, index) => (
-                <li
-                  key={index}
-                  style={{ cursor: 'pointer' }}
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setSearchValueTextArea(li.message);
-                  }}
-                >
-                  {li.message}
-                </li>
-              ))}
-          </ul>
-
-          <div className={styles.itemsCategories}>
-            <ul>
-              <li
-                className={activeCategory === 'all' ? styles.active : ''}
-                onClick={() => setActiveCategory('all')}
-              >
-                Todo
-                <label>
-                  0
-                </label>
-              </li>
-              {_categories.map((cat) => (
-                <li
-                  key={cat.type}
-                  className={activeCategory === cat.type ? styles.active : ''}
-                  onClick={() => setActiveCategory(cat.type)}
-                >
-                  {cat.name}
-                </li>
-              ))}
-            </ul>
+        )}
+        {selectAgentModalData && (
+          <SelectAgentModal
+            close={() => setSelectAgentModalData(null)}
+            finalTranscript={selectAgentModalData.transcript}
+            globalSearch={selectAgentModalData.transcript}
+            globalSearchValidate={false}
+            setState={false}
+          />
+        )}
+        {PopupNew && (
+          <div style={{ zIndex: "2" }}>
+            <ModalBlackBgTemplate
+              close={setPopupModalClose}
+              customStyle={{
+                maxHeight: "fit-content",
+                minHeight: "fit-content",
+                width: "600px",
+              }}
+            >
+              {ShowModalNew && (
+                <div className={styles.containerModalNews}>
+                  <h2 style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                    {ShowModalNew.icon}
+                    {ShowModalNew.category}
+                  </h2>
+                  <h3>{ShowModalNew.newsList.title}</h3>
+                  <label>{ShowModalNew.newsList.description}</label>
+                  <p><a className={styles.containerLinkNew} href={ShowModalNew.newsList.url} target="_blank" >{ShowModalNew.newsList.source}</a></p>
+                  <img src={ShowModalNew.newsList.image} />
+                </div>
+              )}
+            </ModalBlackBgTemplate>
           </div>
-          <div className={styles.itemsContainer}>
-            {_categories.map((item, index) => (
-              <div key={index} className={styles.categoryContainer}>
-                <div className={styles.info}>
-                  <div>
-                    {item.icon}
-                  </div>
-                  <b>
-                    {item.name}
-                  </b>
-                </div>
-                <div className={styles.stats}>
-                  {item.stats.map((stat, index) => (
-                    <div key={index}>
-                      <span>
-                        Aproximadamente{' '}
-                        {stat.value}
-                      </span>
-                      ·
-                      <span>
-                        {stat.label}
-                      </span>
-                       <span className={styles.results}>
-                        ({item.searchTime}s)
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <div className={styles.labels}>
-                  <ul>
-                    {item.categories.map((category, index) => (
-                      <li key={index}>
-                        {category.name}
-                        <button>
-                          <IconDelete />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className={item.type == "opportunity" ? styles.sectionOportunitty :styles.section}>
+        )}
+      </div>
+    )
+  };
 
-                  {item.data.length === 0 ? (
-                    <div className={styles.loadingMessage}>
-                      Cargando noticias...
-                    </div>
-                  ) : (
-                    <>
+  const formatTimeAgo = (dateString) => {
+    if (!dateString) return "Hace un momento";
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays > 0) return `Hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
+    if (diffHours > 0) return `Hace ${diffHours} hora${diffHours > 1 ? 's' : ''}`;
+    if (diffMins > 0) return `Hace ${diffMins} minuto${diffMins > 1 ? 's' : ''}`;
+    return "Hace un momento";
+  };
 
-                     {item.type === 'opportunity' ? (
-                      <div>
-                        <OpportunityComponent
-                          key="opportunity-full"
-                          newsList={filteredNews} 
-                          onHide={(id) => setHiddenNewsIds(prev => new Set([...prev, id]))}
-                          hiddenNewsIds={hiddenNewsIds}
-                          selectedAgent={selectedAgent}
-                          onSelectAgent={handleSelectAgent}
-                          handleOpenInChat={handleOpenInChat}
-                          setPopupModalShow={setPopupModalShow}
-                          SetShowModalNew={SetShowModalNew}
-                          iconModal={item.icon}
-                          FilterSearch={lista}
-                        />
-                      </div>
-                    )  : (
-                        item.data
-                          .slice(
-                            pagination[item.type].page * pagination[item.type].limit,
-                            (pagination[item.type].page + 1) * pagination[item.type].limit
-                          )
-                          .map((itemData, index) => {
-                            let ComponentToRender = null;
-                            if (item.type === 'web') {
-                              ComponentToRender = WebComponent;
-                            } else if (item.type === 'new') {
-                              ComponentToRender = NewComponent;
-                            } else if (item.type === 'image') {
-                              ComponentToRender = ImageComponent;
-                            } else if (item.type === 'video') {
-                              ComponentToRender = VideoComponent;
-                            } else if (item.type === 'stock') {
-                              ComponentToRender = StockComponent;
-                            }
-                            const formatDate = formatTimeAgo(itemData.publishedAt);
-                            return ComponentToRender ? (
-                              <ComponentToRender
-                                key={index}
-                                news={itemData}
-                                data={itemData}
-                                onHide={() =>
-                                  setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))
-                                }
-                                hiddenNewsIds={hiddenNewsIds}
-                                selectedAgent={selectedAgent}
-                                onSelectAgent={handleSelectAgent}
-                                handleOpenInChat={handleOpenInChat}
-                                setPopupModalShow={setPopupModalShow}
-                                SetShowModalNew={SetShowModalNew}
-                                iconModal={item.icon}
-                                formatDate={formatDate}
-                                handleDownloadImage={handleDownloadImage}
-                              />
-                            ) : null;
-                          })
-                      )}
-                    </>
-                  )}
-                </div>
-                 {item.type != 'opportunity' &&(
-                    <div style={{ width: "100%", display:"flex", justifyContent:"end" }}>
-
-                        <SimplePagination
-                          totalData={item.data.length}
-                          limit={pagination[item.type].limit}
-                          page={pagination[item.type].page}
-                          setPage={(newPage) => {
-                            setPagination(prev => ({
-                              ...prev,
-                              [item.type]: {
-                                ...prev[item.type],
-
-                                page: newPage,
-                              },
-
-                            }));
-                          }}
-                          setLimit={(newLimit) => {
-                            setPagination(prev => ({
-                              ...prev,
-                              [item.type]: {
-                                ...prev[item.type],
-                                limit: newLimit,
-
-                                page: 0,
-                              },
-                            }));
-                          }}
-                        />
-                    </div>
-                  )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {selectAgentModalData && (
-        <SelectAgentModal
-          close={() => setSelectAgentModalData(null)}
-          finalTranscript={selectAgentModalData.transcript}
-          globalSearch={selectAgentModalData.transcript}
-          globalSearchValidate={false}
-          setState={false}
-        />
-      )}
-      {PopupNew && (
-        <div style={{ zIndex: "2" }}>
-          <ModalBlackBgTemplate
-            close={setPopupModalClose}
-            customStyle={{
-              maxHeight: "fit-content",
-              minHeight: "fit-content",
-              width: "600px",
-            }}
-          >
-            {ShowModalNew && (
-              <div className={styles.containerModalNews}>
-                <h2 style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                  {ShowModalNew.icon}
-                  {ShowModalNew.category}
-                </h2>
-                <h3>{ShowModalNew.newsList.title}</h3>
-                <label>{ShowModalNew.newsList.description}</label>
-                <p><a className={styles.containerLinkNew} href={ShowModalNew.newsList.url} target="_blank" >{ShowModalNew.newsList.source}</a></p>
-                <img src={ShowModalNew.newsList.image} />
-              </div>
-            )}
-          </ModalBlackBgTemplate>
-        </div>
-      )}
-    </div>
-  )
-};
-
-const formatTimeAgo = (dateString) => {
-  if (!dateString) return "Hace un momento";
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now - date;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays > 0) return `Hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
-  if (diffHours > 0) return `Hace ${diffHours} hora${diffHours > 1 ? 's' : ''}`;
-  if (diffMins > 0) return `Hace ${diffMins} minuto${diffMins > 1 ? 's' : ''}`;
-  return "Hace un momento";
-};
-
-const handleDownloadImage = (data) => {
-  if (!data.image) return;
-  const link = document.createElement('a');
-  link.href = data.image;
-  let fileName = 'imagen-noticia.jpg';
-  if (data.title && typeof data.title === 'string') {
-    let cleanTitle = data.title.trim().substring(0, 30);
-    cleanTitle = cleanTitle.replace(/[^\w\s.-]/g, '')
-      .replace(/\s+/g, '_');
-    cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');
-    if (cleanTitle.length === 0) {
-      cleanTitle = 'imagen';
+  const handleDownloadImage = (data) => {
+    if (!data.image) return;
+    const link = document.createElement('a');
+    link.href = data.image;
+    let fileName = 'imagen-noticia.jpg';
+    if (data.title && typeof data.title === 'string') {
+      let cleanTitle = data.title.trim().substring(0, 30);
+      cleanTitle = cleanTitle.replace(/[^\w\s.-]/g, '')
+        .replace(/\s+/g, '_');
+      cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');
+      if (cleanTitle.length === 0) {
+        cleanTitle = 'imagen';
+      }
+      fileName = `${cleanTitle}.jpg`;
     }
-    fileName = `${cleanTitle}.jpg`;
-  }
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+}
 
 export default PopUpNews;
 

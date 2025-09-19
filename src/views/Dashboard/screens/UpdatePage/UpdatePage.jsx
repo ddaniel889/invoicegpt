@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./UpdatePage.module.css";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
-import MiniWordDocs from '../../components/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs';
+import MiniWordDocs from '../../screens/Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs';
 import Navbar from "../../components/Navbar/Navbar";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
 import i18n from "../../../../i18";

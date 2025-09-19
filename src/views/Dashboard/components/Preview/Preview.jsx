@@ -63,12 +63,12 @@ import {
 } from '../../../../utils/pdfUtils.js';
 import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
 import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
-import {
-  saveQRConfig,
-  selectQRConfig,
-  saveQRConfigToDb,
-  saveSelectedQRConfigToDb
-} from '../../../../redux/slices/qrCodeSlice';
+// import {
+//   saveQRConfig,
+//   selectQRConfig,
+//   saveQRConfigToDb,
+//   saveSelectedQRConfigToDb
+// } from '../../../../redux/slices/qrCodeSlice';
 
 
 let documentoPDF;
@@ -997,11 +997,11 @@ const DocumentPreview = ({
   const { selectedConfig } = useSelector((state) => state.qrCode);
 
   const handleSaveQRConfig = (config) => {
-    dispatch(saveQRConfig(config));
+    // dispatch(saveQRConfig(config));
   };
 
   const handleSelectQRConfig = async (config) => {
-    dispatch(selectQRConfig(config));
+    // dispatch(selectQRConfig(config));
 
 
     if (id) {
