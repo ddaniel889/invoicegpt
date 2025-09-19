@@ -10,7 +10,9 @@ import { useAuth } from '../../../../hooks/useAuth';
 
 const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, disabled }) => {  const dispatch = useDispatch();
   const { user, loading } = useAuth();
-  const { savedConfigs } = useSelector(state => state.qrCode);
+  // const { savedConfigs } = useSelector(state => state.qrCode);
+  const savedConfigs = []
+  
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);

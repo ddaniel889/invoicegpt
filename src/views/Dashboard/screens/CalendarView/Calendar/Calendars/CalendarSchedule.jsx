@@ -20,8 +20,8 @@ import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 const CalendarSchedule = () => {
 	const dispatch = useDispatch()
 	const { groupEventsByDate } = useContext(CalendarContext)
-	const { selectedCalendarEvents, selectedSecondaryCalendarEvents } =
-		useSelector((state) => state.calendar)
+	// const { selectedCalendarEvents, selectedSecondaryCalendarEvents } =
+	// 	useSelector((state) => state.calendar)
 
 	const formatDate = (dateString) => {
 		let [day, month, year] = dateString.split('/')
@@ -72,10 +72,10 @@ const CalendarSchedule = () => {
 		},
 	})
 
-	const groupedEvents = groupEventsByDate([
-		...selectedCalendarEvents,
-		...selectedSecondaryCalendarEvents,
-	])
+	// const groupedEvents = groupEventsByDate([
+	// 	...selectedCalendarEvents,
+	// 	...selectedSecondaryCalendarEvents,
+	// ])
 
 	const EventCard = ({ date, events }) => {
 		const dispatch = useDispatch()

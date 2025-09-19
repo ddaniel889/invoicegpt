@@ -27,7 +27,7 @@ const Calendar = () => {
 
 
 	const { user } = useSelector((state) => state.user)
-	const { modal, selectedCalendar, selectedCalendarData } = useSelector((state) => state.calendar)
+	// const { modal, selectedCalendar, selectedCalendarData } = useSelector((state) => state.calendar)
 
 	const [showMiniCalendar, setShowMiniCalendar] = useState(false)
 
@@ -194,9 +194,9 @@ const Calendar = () => {
 
 
 	if (
-		!calendar &&
-		!selectedCalendar &&
-		Object.keys(selectedCalendarData).length === 0
+		!calendar 
+		// !selectedCalendar &&
+		// Object.keys(selectedCalendarData).length === 0
 	) {
 		return null
 	}
@@ -214,9 +214,10 @@ const Calendar = () => {
 							position: 'absolute',
 						}}
 					>
-						{selectedCalendarData.timezone
+						{/* {selectedCalendarData.timezone
 							? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
-							: 'GMT+01:00'}
+							: 'GMT+01:00'} */}
+							GMT+01:00
 					</div>}
 
 					<div
@@ -227,12 +228,12 @@ const Calendar = () => {
 									: calendar === 'kanban'
 										? `var(--fa-background)`
 										: calendar === 'week'
-											? `var(--fa-background)`
-											: selectedCalendarData?.previewSettings?.backgroundColor ===
-												'default'
-												? `var(--fa-background)`
-												: selectedCalendarData?.previewSettings?.backgroundColor,
-							borderRadius: tag === 'month' ? '0px' : '5px',
+											? `var(--fa-background)` : `var(--fa-background)`,
+											// : selectedCalendarData?.previewSettings?.backgroundColor ===
+											// 	'default'
+											// 	? `var(--fa-background)`
+											// 	: selectedCalendarData?.previewSettings?.backgroundColor,
+							// borderRadius: tag === 'month' ? '0px' : '5px',
 						}}
 						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
 						ref={tableCalendarRef}
