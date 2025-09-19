@@ -1,25 +1,28 @@
 import React, { useState, useRef } from "react";
 import styles from "./MessageImageAIEstudio.module.css";
 import { IoSend, IoImageOutline, IoAttach, IoClose } from "react-icons/io5";
+import modelOptions from "./modelOptions";
+import useImageChat from "./hooks/useImageChat";
 
-const MODEL_OPTIONS = [
-  { value: "dall-e-2", label: "DALL-E 2", cost: 0.01 },
-  { value: "stability-ai/sdxl", label: "Stable Diffusion XL", cost: 0.02 },
-  { value: "runwayml/stable-diffusion-v1-5", label: "Stable Diffusion 1.5", cost: 0.015 },
-];
+const MODEL_OPTIONS = modelOptions;
 
-const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
+const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
   const [prompt, setPrompt] = useState("");
-  const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0].value);
-  const [isLoading, setIsLoading] = useState(false);
+  const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0]);
+  const [supportsFiles, setSupportsFiles] = useState(false);
+  const [maxFiles, setMaxFiles] = useState(1);
   const [error, setError] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const fileInputRef = useRef(null);
   
+  const { sendMessage, isLoading } = useImageChat(insertMessage, "image-ai-studio");
+  
   const handleModelChange = (e) => {
     const selectedValue = e.target.value;
     const model = MODEL_OPTIONS.find(option => option.value === selectedValue) || MODEL_OPTIONS[0];
-    setSelectedModel(model.value);
+    setSelectedModel(model);
+    setSupportsFiles(model.supportsFiles);
+    setMaxFiles(model.maxFiles);
   };
 
   const handleFileSelect = (e) => {
@@ -42,6 +45,15 @@ const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
     });
   };
 
+  const fileToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!prompt.trim() && selectedFiles.length === 0) {
@@ -49,21 +61,33 @@ const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
       return;
     }
 
-    setIsLoading(true);
     setError(null);
 
     try {
-      await sendMessage({
-        action: "generate-image",
-        model: selectedModel.value,
+      const messageData = {
+        action: "regenerate-image",
+        model: selectedModel.model, 
         prompt: prompt,
-      });
-      setPrompt(""); 
+      };
+
+      
+      if (selectedFiles.length > 0) {
+        const base64Files = await Promise.all(
+          selectedFiles.map(fileObj => fileToBase64(fileObj.file))
+        );
+        messageData.files = base64Files;
+      }
+
+      await sendMessage(messageData);
+      
+      setPrompt("");
+      setSelectedFiles([]);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     } catch (err) {
       setError("Error al generar la imagen. Intenta de nuevo.");
       console.error("Error:", err);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -105,7 +129,7 @@ const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
               ref={fileInputRef}
               onChange={handleFileSelect}
               accept="image/*"
-              multiple
+              multiple={supportsFiles}
               style={{ display: 'none' }}
             />
             <button
@@ -116,7 +140,7 @@ const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
               <IoAttach className={styles.uploadIcon} />
               Adjuntar imágenes
             </button>
-            {selectedFiles.length > 0 && (
+            {selectedFiles.length > 0 && supportsFiles && (
               <span className={styles.fileCount}>
                 {selectedFiles.length} {selectedFiles.length === 1 ? 'imagen' : 'imágenes'} seleccionada(s)
               </span>
@@ -138,14 +162,14 @@ const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
             <label htmlFor="model-select">Modelo:</label>
             <select
               id="model-select"
-              value={selectedModel}
+              value={selectedModel.value}
               onChange={handleModelChange}
               className={styles.select}
               disabled={isLoading}
             >
               {MODEL_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label} (${option.cost.toFixed(2)}/imagen)
+                  {option.label} (${option.precie}/imagen)
                 </option>
               ))}
             </select>

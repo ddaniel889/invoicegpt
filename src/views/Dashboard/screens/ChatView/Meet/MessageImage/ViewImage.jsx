@@ -122,44 +122,6 @@ const ViewImage = ({
 							);
 						})}
 
-						<Button
-							variation="secondary"
-							size="xxxs"
-							isIcon
-							onClick={() => {
-								const link = document.createElement("a");
-								link.href = url;
-								const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-								link.download = `image-${timestamp}.png`;
-								document.body.appendChild(link);
-								link.click();
-								document.body.removeChild(link);
-							}}
-						>
-							<IoDownload />
-						</Button>
-
-						<Button
-							variation="secondary"
-							size="xxxs"
-							isIcon
-							onClick={() => {
-								const input = document.createElement("input");
-								input.type = "file";
-								input.accept = "image/*";
-								input.onchange = (e) => {
-									const file = e.target.files[0];
-									if (file) {
-										const newFiles = Array.from(e.target.files);
-										setFileList([...fileList, ...newFiles]);
-									}
-								};
-								input.click();
-							}}
-						>
-							<IoAddCircle /> Adjuntar imagen
-						</Button>
-
 						<SelectModel
 							onChange={(e) => setSelectedModel(e.target.value)}
 							value={selectedModel}

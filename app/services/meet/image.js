@@ -155,6 +155,21 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 								break;
 							}
+
+							case "media": {
+								return await sendTextData({
+									res,
+									data: {
+										type: "image-ai-studio",
+										url: imageDoc.url,
+										prompt: sysPrompt,
+										model: model,
+										imageId: imageDoc.imageId,
+									},
+									type: "image",
+								});
+
+							}
 						}
 					}
 
@@ -174,7 +189,17 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "regenerate-image":
 					{
-						const { model, prompt: sysPrompt } = prompt;
+						const { model, prompt: sysPrompt, files } = prompt;
+						
+						// Si hay archivos adjuntos, procesarlos primero
+						if (files && files.length > 0) {
+							// Por ahora, usar el primer archivo como imagen de referencia
+							const referenceImage = files[0];
+							// Aquí podrías implementar lógica para usar la imagen como referencia
+							// Por ejemplo, para edición de imagen o generación basada en imagen
+							console.log("Archivos adjuntos recibidos:", files.length);
+						}
+						
 						switch (model) {
 							case "dall-e-2": {
 								const imageData = await getImageFromGPTImage1(token, sysPrompt);
@@ -199,7 +224,8 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "bytedance/seedance-1-lite": {
-								const { imageUrl: image } = prompt;
+								//const { imageUrl: image } = prompt;
+								const image = imageUrl || files[0];
 								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
 									systemPrompt,
 									image,

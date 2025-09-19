@@ -136,6 +136,9 @@ const MessageImage = ({ message, insertMessage }) => {
 					}
 
 					setImageId(null);
+				}else if (type === "image-ai-studio") {
+					
+					setImageId("image-ai-studio");
 				}
 			}
 		} catch (error) {
@@ -294,8 +297,9 @@ const MessageImage = ({ message, insertMessage }) => {
 		<MessageVideo videoUrl={url} />
 	) : messageType === "image-ai-studio" ? (
 		<MessageImageAIEstudio
-			sendMessage={async (data) => {
-
+			insertMessage={insertMessage}
+			onClose={() => {
+				// Opcional: función para cerrar el componente si es necesario
 			}}
 		/>
 	) : (
