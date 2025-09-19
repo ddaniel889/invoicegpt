@@ -14,8 +14,6 @@ const ActionDropdownList = ({
   onVariableSelect,
   maxItems = 10
 }) => {
-  console.log('initialItems desde action dropdown list',initialItems)
-  // Asegurar que siempre haya al menos 1 elemento
   const ensureMinimumItems = (items) => {
     if (items.length === 0) {
       return [{
@@ -30,7 +28,6 @@ const ActionDropdownList = ({
 
   const [items, setItems] = useState(ensureMinimumItems(initialItems));
 
-  // Efecto para manejar cambios en initialItems y asegurar mínimo 1 elemento
   useEffect(() => {
     const ensuredItems = ensureMinimumItems(initialItems);
     setItems(ensuredItems);
@@ -58,14 +55,12 @@ const ActionDropdownList = ({
   };
 
   const handleRemoveItem = (itemId) => {
-    // No permitir eliminar si solo queda 1 elemento
     if (items.length <= 1) {
       console.warn('No se puede eliminar el último elemento');
       return;
     }
 
     const newItems = items.filter(item => item.id !== itemId);
-    // Asegurar que siempre haya al menos 1 elemento después de eliminar
     const ensuredItems = ensureMinimumItems(newItems);
     setItems(ensuredItems);
     
@@ -81,7 +76,6 @@ const ActionDropdownList = ({
         : item
     );
     setItems(newItems);
-    console.log('newItems',newItems)
     if (onItemsChange) {
       onItemsChange(newItems);
     }

@@ -12,14 +12,9 @@ import useCloseOnEsc from "../../../../utils/useClose";
 
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,
-  setApproveDocument,
   icons,
   selectedOption,
-  setSelectedOption,
   selectedColor,
-  setSelectedColor,
-  setIcon,
-  fnUpDateDoc,
   father,
   stateOptions,
   setSelectedOptionState,
@@ -31,7 +26,6 @@ const BeforeApprovingPopup = ({
   stateArrayOptions,
   setShowHistoryStatesNewBill,
   state,
-  setShowSecurityModal,
   disabled,
   user,
   handleFinalState
@@ -138,9 +132,9 @@ const BeforeApprovingPopup = ({
                           generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%", background: "white" , minWidth: "120px" }}
                           arrowColorCustom={"#757575"}
                           customStylesOptions={{background: "white", height: "190px",
-                            overflowY: "scroll", scrollbarWidth: "none", // Firefox
-                            msOverflowStyle: "none", // IE and Edge
-                            WebkitScrollbar: "none" // Chrome, Safari, Opera}}
+                            overflowY: "scroll", scrollbarWidth: "none", 
+                            msOverflowStyle: "none",
+                            WebkitScrollbar: "none" 
                           }}
                          
                         />
@@ -167,10 +161,6 @@ const BeforeApprovingPopup = ({
           <div className={styles.dropdownContainer}>
             <CustomDropdown
               editable={true}
-              editing={true}
-              scrollDropdown={true}
-              heightScroll={"80px"}
-              icons = {icons}
               options={options}
               stateStripe={true}
               selectedOption={stateStripe}

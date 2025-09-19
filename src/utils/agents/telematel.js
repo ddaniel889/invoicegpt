@@ -1,11 +1,9 @@
 const telematelAgent = {
-  // descripción clara de por qué usar Telematel en FacturaGPT
   overview: `La API de Telematel permite sincronizar catálogo, precios, stock, clientes y pedidos
   entre el ERP y tus canales (eCommerce, CRM, BI) evitando duplicidades y errores manuales.
   En FacturaGPT sirve para orquestar actualizaciones masivas, integraciones con tiendas (p. ej. PrestaShop)
   y automatizaciones contables/logísticas con trazabilidad y control de calidad.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const telematelAgent = {
     }
   },
 
-  // pasos/variables para autenticación, conexión y robustez con la API de Telematel
   auther: [
     "Credenciales: obtener token/usuario+clave o configuración específica de Telematel. Guardar en secreto seguro y rotar periódicamente.",
     "Entornos: definir BASE_URL (sandbox|producción) y versión de API si aplica.",
@@ -64,7 +61,6 @@ const telematelAgent = {
     "Compatibilidad eCommerce: mapeo a estructuras de PrestaShop (categorías, combinaciones/atributos, impuestos, transportistas)."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Cómo sincronizar catálogo completo con variaciones (atributos/combos) y medios (imágenes).",
     "Diferencias entre precio neto/bruto e impuestos por región; listas de precios por segmento.",
@@ -78,7 +74,6 @@ const telematelAgent = {
     "Buenas prácticas de cuotas, backoff y control de concurrencia por endpoint."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "catalog-full-sync",

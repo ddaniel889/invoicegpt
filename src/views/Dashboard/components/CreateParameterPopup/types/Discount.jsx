@@ -53,7 +53,6 @@ const Discount = ({
           />
           <CustomDropdown
             editable={true}
-            editing={true}
             options={[
               t("length"),
               t("weight"),

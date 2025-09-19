@@ -1508,7 +1508,6 @@ position: relative;
   }
 }
 
-/* Estilos para el botón de tipo de parámetro */
 .parameterTypeButton {
   font-family: "Inter", sans-serif;
   font-size: 12px;
@@ -1550,11 +1549,6 @@ position: relative;
   transition: transform 0.2s ease;
 }
 
-/* .parameterTypeButton:hover .dropdownArrow {
-  transform: rotate(180deg);
-} */
-
-/* Estilos para el popup flotante */
 .parameterPopup {
   position: absolute;
   top: 45px;

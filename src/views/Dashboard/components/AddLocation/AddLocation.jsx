@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./AddLocation.module.css";
 import Button from "../Button/Button";
-import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
+import DetailsBillLabelCorporative from "../DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
 import DiscardChange from "../DiscardChange/DiscardChange";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { createVariable, getVariable } from "../../../../actions/user";
@@ -60,13 +60,9 @@ const AddLocation = ({
     }))
   
     await dispatch(getVariable({ type: "location" }));
-    console.log("userData", userData)
     let tableMain = tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
-    console.log("tableMain", tableMain)
     let parameter = tableMain.variables.find(param => param.name === "locations")
     let newbillingDetailsUpdated = []
-    console.log("parameter", parameter)
-    console.log("billingDetailsUpdated", billingDetailsUpdated)
     if(billingDetailsUpdated.length > 0){
       newbillingDetailsUpdated = billingDetailsUpdated.map(detail => ({ ...detail, id: detail._id }))
     }

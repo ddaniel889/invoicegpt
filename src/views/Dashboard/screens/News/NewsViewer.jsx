@@ -29,7 +29,7 @@ import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
 import ImageExample from "./assets/example-image.png";
 import { apiUrl } from "../../../../apiBackend.js";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../../components/HelpPopup/HelpPopup";
 import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
 import { getNews, getStock, syncNews } from "../../../../actions/news";
 import ImageComponent from "./components/image";
@@ -46,132 +46,132 @@ import { setNewsGlobal } from "../../../../slices/newsSlices.js";
 import ModalBlackBgTemplate from "../../components/ModalBlackBgTemplate/ModalBlackBgTemplate.jsx";
 import { getDefaultAutomateAgent } from "../../../../actions/agents.js";
 import { createAgent } from "../../../../actions/chat.js";
-import SimplePagination from "../../components/SimplePagination/SimplePagination.jsx";
+import SimplePagination from "./SimplePagination/SimplePagination.jsx";
 
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
   const [t, i18n] = useTranslation(["ChatView", "Preview"]);
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [ShowGradientNews, setShowGradientNews] = useState(true);
-    const [isLoadBot, setIsLoadBot] = useState(false);
-  
+  const [isLoadBot, setIsLoadBot] = useState(false);
+
   const [filters, setFilters] = useState([
     "Para ti",
     "Noticias destacadas"
   ]);
   const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
-const {
+  const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
 
-const handleSendVoice = async ({ audioBlob, samples }) => {
-  setShowVoiceRecorder(false);
+  const handleSendVoice = async ({ audioBlob, samples }) => {
+    setShowVoiceRecorder(false);
 
-  try {
-    const transcribedText = await transcribeAudioOnly(audioBlob);
+    try {
+      const transcribedText = await transcribeAudioOnly(audioBlob);
 
-    if (transcribedText !== null) {
-      setSearchValueTextArea(transcribedText);
-    } else {
-      alert("No se recibió ninguna transcripción del servidor.");
+      if (transcribedText !== null) {
+        setSearchValueTextArea(transcribedText);
+      } else {
+        alert("No se recibió ninguna transcripción del servidor.");
+      }
+
+    } catch (error) {
+      console.error("❌ Error en handleSendVoice:", error);
+      alert("Hubo un problema al procesar tu audio: " + (error.message || "Error desconocido"));
+    }
+  };
+
+  const transcribeAudioOnly = async (audioBlob) => {
+    const userStorage = localStorage.getItem("user");
+    if (!userStorage) {
+      alert("No estás autenticado. Por favor, inicia sesión.");
+      return null;
     }
 
-  } catch (error) {
-    console.error("❌ Error en handleSendVoice:", error);
-    alert("Hubo un problema al procesar tu audio: " + (error.message || "Error desconocido"));
-  }
-};
-
-const transcribeAudioOnly = async (audioBlob) => {
-  const userStorage = localStorage.getItem("user");
-  if (!userStorage) {
-    alert("No estás autenticado. Por favor, inicia sesión.");
-    return null;
-  }
-
-  let userJson;
-  try {
-    userJson = JSON.parse(userStorage);
-  } catch (e) {
-    alert("Error al leer tus datos de sesión. Por favor, vuelve a iniciar sesión.");
-    return null;
-  }
-
-  const token = userJson?.accessToken;
-  if (!token) {
-    alert("Token de autenticación no encontrado. Por favor, inicia sesión.");
-    return null;
-  }
-
-  const DEFAULT_AGENT_ID = "60a7c5b9d8f1a2001b7c9f1a"; 
-  const agentId = selectedAgent?._id || DEFAULT_AGENT_ID;
-  const agentName = selectedAgent?.name || "Asistente General";
-
-  const timestamp = Date.now();
-  const chatId = uuidv4();
-
-  try {
-    const formData = new FormData();
-    formData.append('audio', audioBlob, 'recording.webm');
-    formData.append('record', 'true');
-    formData.append('timestamp', timestamp.toString());
-    formData.append('type', 'me');
-    formData.append('agent', agentName);
-
-    const response = await fetch(`${apiUrl}/api/chat/${agentId}/${chatId}/messages`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error del servidor: ${response.status} ${response.statusText}`);
+    let userJson;
+    try {
+      userJson = JSON.parse(userStorage);
+    } catch (e) {
+      alert("Error al leer tus datos de sesión. Por favor, vuelve a iniciar sesión.");
+      return null;
     }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let accumulatedChunks = "";
+    const token = userJson?.accessToken;
+    if (!token) {
+      alert("Token de autenticación no encontrado. Por favor, inicia sesión.");
+      return null;
+    }
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+    const DEFAULT_AGENT_ID = "60a7c5b9d8f1a2001b7c9f1a";
+    const agentId = selectedAgent?._id || DEFAULT_AGENT_ID;
+    const agentName = selectedAgent?.name || "Asistente General";
 
-      const chunk = decoder.decode(value, { stream: true });
-      accumulatedChunks += chunk;
+    const timestamp = Date.now();
+    const chatId = uuidv4();
 
-      let lines = accumulatedChunks.split("\n");
-      accumulatedChunks = lines.pop();
+    try {
+      const formData = new FormData();
+      formData.append('audio', audioBlob, 'recording.webm');
+      formData.append('record', 'true');
+      formData.append('timestamp', timestamp.toString());
+      formData.append('type', 'me');
+      formData.append('agent', agentName);
 
-      for (const line of lines) {
-        if (line.trim()) {
-          try {
-            const parsed = JSON.parse(line);
-            const { text, type } = parsed.data || {};
+      const response = await fetch(`${apiUrl}/api/chat/${agentId}/${chatId}/messages`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData
+      });
 
-            if (type === "voice" || type === "text" || !type) {
-              return text || "";
+      if (!response.ok) {
+        throw new Error(`Error del servidor: ${response.status} ${response.statusText}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulatedChunks = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        accumulatedChunks += chunk;
+
+        let lines = accumulatedChunks.split("\n");
+        accumulatedChunks = lines.pop();
+
+        for (const line of lines) {
+          if (line.trim()) {
+            try {
+              const parsed = JSON.parse(line);
+              const { text, type } = parsed.data || {};
+
+              if (type === "voice" || type === "text" || !type) {
+                return text || "";
+              }
+            } catch (error) {
+              console.warn("Chunk no es JSON válido, ignorando:", line);
             }
-          } catch (error) {
-            console.warn("Chunk no es JSON válido, ignorando:", line);
           }
         }
       }
+
+      return null;
+
+    } catch (error) {
+      console.error("❌ Error al transcribir audio:", error);
+      alert("No se pudo transcribir el audio: " + (error.message || "Error desconocido"));
+      return null;
     }
-
-    return null;
-
-  } catch (error) {
-    console.error("❌ Error al transcribir audio:", error);
-    alert("No se pudo transcribir el audio: " + (error.message || "Error desconocido"));
-    return null;
-  }
-};
-  const categories = [ 
+  };
+  const categories = [
     { name: "Noticias", icon: <IconCategoryNews />, color: "#FF6B6B" },
     { name: "Vehículos", icon: <IconCategoryVehicle />, color: "#4ECDC4" },
     { name: "Tecnología", icon: <IconCategoryTech />, color: "#45B7D1" },
@@ -213,21 +213,21 @@ const transcribeAudioOnly = async (audioBlob) => {
     { name: "Startups", icon: null, color: "#33FF99" },
     { name: "Fotografía", icon: null, color: "#CC3366" }
   ];
-const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
-const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
-useEffect(() => {
-  if (showCategoryDropdown && categoryButtonRef.current) {
-    const rect = categoryButtonRef.current.getBoundingClientRect();
-    setDropdownPosition({
-      top: rect.bottom + window.scrollY, // Ajuste por scroll
-      left: rect.left + window.scrollX,
-    });
-  }
-}, [showCategoryDropdown]);
+  useEffect(() => {
+    if (showCategoryDropdown && categoryButtonRef.current) {
+      const rect = categoryButtonRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY,
+        left: rect.left + window.scrollX,
+      });
+    }
+  }, [showCategoryDropdown]);
   const [selectedCategory, setSelectedCategory] = useState(() => {
     const savedHistory = localStorage.getItem('categoryHistory');
-    
+
     if (savedHistory) {
       const history = JSON.parse(savedHistory);
       const lastCategoryName = history[0];
@@ -239,7 +239,7 @@ useEffect(() => {
 
   const [categoryHistory, setCategoryHistory] = useState(() => {
     const saved = localStorage.getItem('categoryHistory');
-    
+
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -283,7 +283,7 @@ useEffect(() => {
     setFilters(filters.filter(filter => filter !== filterToRemove));
   };
 
-  
+
   const fallbackNews = [
     {
       href: "/noticias-destacadas",
@@ -325,10 +325,10 @@ useEffect(() => {
     });
   };
   const formatDateToDDMMYYYY = (date) => {
-    const day = String(date.getDate()).padStart(2, '0');       
+    const day = String(date.getDate()).padStart(2, '0');
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();                           
-    return `${day}${month}${year}`;                            
+    const year = date.getFullYear();
+    return `${day}${month}${year}`;
   };
 
   const nextDay = () => {
@@ -364,7 +364,7 @@ useEffect(() => {
 
     return generateGradient(baseColor, lighterColor, Math.random() * 360);
   };
- const close = () => {
+  const close = () => {
     setApproveDocument(false);
   };
   const createConfetti = (color) => {
@@ -456,7 +456,7 @@ useEffect(() => {
     createConfetti(category.color);
     createSoundWaves(category.color);
     const headerElement = document.querySelector(`.${styles.popUpNewsContainerHeader}`);
-    if(category.name == "Noticias"){
+    if (category.name == "Noticias") {
       headerElement.removeAttribute('style');
     }
 
@@ -472,45 +472,45 @@ useEffect(() => {
     });
   };
 
- const CategoryContainer = () => {
-  const shuffleArray = (array) => {
-    const arr = [...array];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  };
-
-const [carouselRows, setCarouselRows] = useState([]);
-useEffect(() => {
-  const createCarouselRows = () => {
-    const rows = [];
-    const itemsPerRow = 15;
-    const numClones = 8;
-
-    const shuffled = shuffleArray(categories);
-
-    let startIndex = 0;
-
-    for (let i = 0; i < 3; i++) {
-      const rowItems = [];
-
-      for (let j = 0; j < itemsPerRow; j++) {
-        const index = (startIndex + j) % shuffled.length;
-        rowItems.push(shuffled[index]);
+  const CategoryContainer = () => {
+    const shuffleArray = (array) => {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
       }
-      const clones = rowItems.slice(0, numClones);
-      rows.push([...rowItems, ...clones]);
+      return arr;
+    };
 
-      startIndex += 15;
-    }
+    const [carouselRows, setCarouselRows] = useState([]);
+    useEffect(() => {
+      const createCarouselRows = () => {
+        const rows = [];
+        const itemsPerRow = 15;
+        const numClones = 8;
 
-    return rows;
-  };
+        const shuffled = shuffleArray(categories);
 
-  setCarouselRows(createCarouselRows());
-}, []);
+        let startIndex = 0;
+
+        for (let i = 0; i < 3; i++) {
+          const rowItems = [];
+
+          for (let j = 0; j < itemsPerRow; j++) {
+            const index = (startIndex + j) % shuffled.length;
+            rowItems.push(shuffled[index]);
+          }
+          const clones = rowItems.slice(0, numClones);
+          rows.push([...rowItems, ...clones]);
+
+          startIndex += 15;
+        }
+
+        return rows;
+      };
+
+      setCarouselRows(createCarouselRows());
+    }, []);
     return (
       <div className={styles.categoryCarouselContainer}>
         <div className={styles.carouselWrapper} ref={carouselRef}>
@@ -571,7 +571,7 @@ useEffect(() => {
     );
   }
   const [_categories, _setCategories] = useState([{
-    icon: <IconCategoryOpportunity/>,
+    icon: <IconCategoryOpportunity />,
     type: 'opportunity',
     name: 'Oportunidades',
     data: [1],
@@ -593,7 +593,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryNew/>,
+    icon: <IconCategoryNew />,
     type: 'new',
     name: 'Noticias',
     data: [],
@@ -615,7 +615,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryWeb/>,
+    icon: <IconCategoryWeb />,
     type: 'web',
     name: 'Página web',
     data: [1, 2],
@@ -637,7 +637,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryImage/>,
+    icon: <IconCategoryImage />,
     type: 'image',
     name: 'Imágenes',
     data: [1, 2, 3, 4],
@@ -659,7 +659,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryVideo/>,
+    icon: <IconCategoryVideo />,
     type: 'video',
     name: 'Vídeos',
     data: [1, 2, 3, 4],
@@ -681,7 +681,7 @@ useEffect(() => {
       value: 'electrico'
     }]
   }, {
-    icon: <IconCategoryStock/>,
+    icon: <IconCategoryStock />,
     type: 'stock',
     name: 'Stock',
     data: [1, 2, 3, 4],
@@ -703,26 +703,26 @@ useEffect(() => {
       value: 'electrico'
     }]
   }])
-const urlToBlob = async (url) => {
-  const proxyUrl = 'https://corsproxy.io/?';
+  const urlToBlob = async (url) => {
+    const proxyUrl = 'https://corsproxy.io/?';
 
-  try {
-    const response = await fetch(proxyUrl + encodeURIComponent(url));
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    try {
+      const response = await fetch(proxyUrl + encodeURIComponent(url));
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return await response.blob();
+    } catch (error) {
+      console.error(`❌ Error al obtener la imagen a través del proxy: ${url}`, error);
+      throw error;
     }
-    return await response.blob();
-  } catch (error) {
-    console.error(`❌ Error al obtener la imagen a través del proxy: ${url}`, error);
-    throw error;
-  }
-};
-const convertDDMMYYYYToYYYYMMDD = (ddmmyyyy) => {
-  const day = ddmmyyyy.slice(0, 2);
-  const month = ddmmyyyy.slice(2, 4);
-  const year = ddmmyyyy.slice(4, 8);
-  return `${year}-${month}-${day}`;
-};
+  };
+  const convertDDMMYYYYToYYYYMMDD = (ddmmyyyy) => {
+    const day = ddmmyyyy.slice(0, 2);
+    const month = ddmmyyyy.slice(2, 4);
+    const year = ddmmyyyy.slice(4, 8);
+    return `${year}-${month}-${day}`;
+  };
   const resizeImage = (
     file,
     maxWidth = 500,
@@ -764,9 +764,9 @@ const convertDDMMYYYYToYYYYMMDD = (ddmmyyyy) => {
       };
     });
   };
-const getNewsSet = async () => {
-  try {
-    const languageMap = {
+  const getNewsSet = async () => {
+    try {
+      const languageMap = {
         Español: "spa",
         English: "eng",
         日本語: "jap",
@@ -776,25 +776,24 @@ const getNewsSet = async () => {
         Italiano: "ita",
         Português: "por",
       };
-      // const langCode = languageMap[i18n.language] || "spa";
       const langCode = "spa";
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const selectedDateNormalized = new Date(currentDate);
-    selectedDateNormalized.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const selectedDateNormalized = new Date(currentDate);
+      selectedDateNormalized.setHours(0, 0, 0, 0);
 
-    if (selectedDateNormalized > today) {
-      setIsFutureDate(true);
-      return; 
-    }
-    setIsFutureDate(false);
-    const formattedDateBD = formatDateToDDMMYYYY(currentDate);
-    const formattedDateApi = convertDDMMYYYYToYYYYMMDD(formattedDateBD);
-     _setCategories(prev =>
+      if (selectedDateNormalized > today) {
+        setIsFutureDate(true);
+        return;
+      }
+      setIsFutureDate(false);
+      const formattedDateBD = formatDateToDDMMYYYY(currentDate);
+      const formattedDateApi = convertDDMMYYYYToYYYYMMDD(formattedDateBD);
+      _setCategories(prev =>
         prev.map(cat =>
-          cat.type != 'stock' && cat.type != 'opportunity' 
-            ? { 
-              ...cat, 
+          cat.type != 'stock' && cat.type != 'opportunity'
+            ? {
+              ...cat,
               data: [],
               stats: [{
                 value: '0',
@@ -807,119 +806,119 @@ const getNewsSet = async () => {
             : cat
         )
       );
-    const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews:formattedDateBD, langCode:langCode}));
-    let processedNews = [];
-    let searchStats = {
-      totalResults: 0,
-      searchTime: "0.00",
+      const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews: formattedDateBD, langCode: langCode }));
+      let processedNews = [];
+      let searchStats = {
+        totalResults: 0,
+        searchTime: "0.00",
 
-      followedNews: "0"
-    };
-
-    if (res.payload?.allNews?.length > 0) {
-
-      processedNews = await Promise.all(
-        res.payload.allNews.map(async (newsItem) => {
-          if (newsItem.image && !newsItem.image.startsWith('data:image')) {
-            try {
-              const imageBlob = await urlToBlob(newsItem.image);
-              const base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
-              return { ...newsItem, image: base64Image };
-            } catch (error) {
-              console.error(`❌ Error al procesar imagen de BD: ${newsItem.image}`, error);
-              return { ...newsItem, image: "" };
-            }
-          }
-          return newsItem; 
-        })
-      );
-      
-      searchStats = {
-        totalResults: res.payload.allNews.length,
-        searchTime: "0.15", 
-        followedNews: "1.2M" 
+        followedNews: "0"
       };
-    } else {
-      const startTime = performance.now();
-      
-      const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
-      let url = `https://newsapi.ai/api/v1/article/getArticles?lang=${langCode}&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
 
-      const data = await response.json();
-      const articles = data?.articles?.results || [];
-      
-      const endTime = performance.now();
-      const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
+      if (res.payload?.allNews?.length > 0) {
 
-      if (articles.length === 0) {
-        console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
-        setNews(fallbackNews);
-        _setCategories(prev =>
-          prev.map(cat =>
-            cat.type != 'stock' && cat.type != 'opportunity' 
-              ? { 
-                ...cat, 
-                data: fallbackNews,
-                stats: [{
-                  value: '0',
-                  label: 'Noticias seguidas'
-                }, {
-                  value: '0',
-                  label: 'resultados'
-                }]
+        processedNews = await Promise.all(
+          res.payload.allNews.map(async (newsItem) => {
+            if (newsItem.image && !newsItem.image.startsWith('data:image')) {
+              try {
+                const imageBlob = await urlToBlob(newsItem.image);
+                const base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+                return { ...newsItem, image: base64Image };
+              } catch (error) {
+                console.error(`❌ Error al procesar imagen de BD: ${newsItem.image}`, error);
+                return { ...newsItem, image: "" };
               }
-              : cat
-          )
-        );
-        return;
-      }
-
-      searchStats = {
-        totalResults: data.articles?.totalResults || articles.length,
-        searchTime: searchTimeSeconds,
-        followedNews: "1.2M"
-      };
-
-      processedNews = await Promise.all(
-        articles.map(async (article) => {
-          let base64Image = "";
-          if (article.image) {
-            try {
-              const imageBlob = await urlToBlob(article.image);
-              base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
-            } catch (error) {
-              console.error(`❌ Error al procesar la imagen: ${article.image}`, error);
-              base64Image = "";
             }
-          }
+            return newsItem;
+          })
+        );
 
-          return {
-            _id: article.uri,
-            title: article.title?.slice(0, 100) || "Sin título",
-            description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
-            source: article.source?.title || "newsapi.ai",
-            publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
-            url: article.url,
-            image: base64Image,
-            language: langCode,
-            category: selectedCategory.name,
-            type: "new",
-          };
-        })
-      );
-     await dispatch(syncNews({data: processedNews, date:formattedDateBD}));
-    }
-    dispatch(setNewsGlobal(processedNews));
+        searchStats = {
+          totalResults: res.payload.allNews.length,
+          searchTime: "0.15",
+          followedNews: "1.2M"
+        };
+      } else {
+        const startTime = performance.now();
 
-    _setCategories(prev =>
-      prev.map(cat =>
-         cat.type != 'stock' && cat.type != 'opportunity' 
-          ? { 
-              ...cat, 
+        const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
+        let url = `https://newsapi.ai/api/v1/article/getArticles?lang=${langCode}&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${formattedDateApi}&dateEnd=${formattedDateApi}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const articles = data?.articles?.results || [];
+
+        const endTime = performance.now();
+        const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
+
+        if (articles.length === 0) {
+          console.warn("🟡 La API no devolvió artículos en español. Mostrando noticias de respaldo.");
+          setNews(fallbackNews);
+          _setCategories(prev =>
+            prev.map(cat =>
+              cat.type != 'stock' && cat.type != 'opportunity'
+                ? {
+                  ...cat,
+                  data: fallbackNews,
+                  stats: [{
+                    value: '0',
+                    label: 'Noticias seguidas'
+                  }, {
+                    value: '0',
+                    label: 'resultados'
+                  }]
+                }
+                : cat
+            )
+          );
+          return;
+        }
+
+        searchStats = {
+          totalResults: data.articles?.totalResults || articles.length,
+          searchTime: searchTimeSeconds,
+          followedNews: "1.2M"
+        };
+
+        processedNews = await Promise.all(
+          articles.map(async (article) => {
+            let base64Image = "";
+            if (article.image) {
+              try {
+                const imageBlob = await urlToBlob(article.image);
+                base64Image = await resizeImage(imageBlob, 500, 500, 0.7);
+              } catch (error) {
+                console.error(`❌ Error al procesar la imagen: ${article.image}`, error);
+                base64Image = "";
+              }
+            }
+
+            return {
+              _id: article.uri,
+              title: article.title?.slice(0, 100) || "Sin título",
+              description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
+              source: article.source?.title || "newsapi.ai",
+              publishedAt: article.dateTimePub || article.dateTime || new Date().toISOString(),
+              url: article.url,
+              image: base64Image,
+              language: langCode,
+              category: selectedCategory.name,
+              type: "new",
+            };
+          })
+        );
+        await dispatch(syncNews({ data: processedNews, date: formattedDateBD }));
+      }
+      dispatch(setNewsGlobal(processedNews));
+
+      _setCategories(prev =>
+        prev.map(cat =>
+          cat.type != 'stock' && cat.type != 'opportunity'
+            ? {
+              ...cat,
               data: processedNews,
               stats: [{
                 value: searchStats.followedNews,
@@ -930,18 +929,18 @@ const getNewsSet = async () => {
               }],
               searchTime: searchStats.searchTime
             }
-          : cat
-      )
-    );
+            : cat
+        )
+      );
 
-  } catch (error) {
-    console.error("❌ Error getting news:", error);
-    setNews(fallbackNews);
-    _setCategories(prev =>
-      prev.map(cat =>
-        cat.type != 'stock'
-          ? { 
-              ...cat, 
+    } catch (error) {
+      console.error("❌ Error getting news:", error);
+      setNews(fallbackNews);
+      _setCategories(prev =>
+        prev.map(cat =>
+          cat.type != 'stock'
+            ? {
+              ...cat,
               data: fallbackNews,
               stats: [{
                 value: '0',
@@ -952,36 +951,36 @@ const getNewsSet = async () => {
               }],
               searchTime: "0.00"
             }
+            : cat
+        )
+      );
+    }
+  };
+
+  const syncStock = async () => {
+    const res = await dispatch(getStock())
+    const data = res.payload.data
+    _setCategories(prev =>
+      prev.map(cat =>
+        cat.type === 'stock'
+          ? {
+            ...cat,
+            data: data,
+            stats: [{
+              value: '0',
+              label: 'Noticias seguidas'
+            }, {
+              value: '0',
+              label: 'resultados'
+            }],
+            searchTime: "0.00"
+          }
           : cat
       )
     );
   }
-};
 
-const syncStock = async () =>{
-  const res = await dispatch(getStock())
-  const data = res.payload.data
-  _setCategories(prev =>
-    prev.map(cat =>
-      cat.type === 'stock' 
-      ? { 
-        ...cat, 
-        data: data,
-        stats: [{
-          value: '0',
-          label: 'Noticias seguidas'
-        }, {
-          value: '0',
-          label: 'resultados'
-        }],
-        searchTime: "0.00"
-      }
-      : cat
-    )
-  );  
-  }
-
-  useEffect( () => {
+  useEffect(() => {
     if (selectedCategory?.name) {
       getNewsSet();
       syncStock()
@@ -1024,25 +1023,25 @@ const syncStock = async () =>{
     return user?.showNewsGrid || "list";
   });
 
-   useEffect(()=>{
-     dispatch(
-       updateAccount({
-         data: {
-           accountId: user.id,
-           showNewsGrid: activeList ,
-          }
-        })
-      );
-      
-    }, [activeList])
-    const [lista, setLista]=useState()
-    const loadHistory = async () => {
-      const lista = await dispatch(getHistorySearchNews());
-      setLista(lista.payload.doc)
+  useEffect(() => {
+    dispatch(
+      updateAccount({
+        data: {
+          accountId: user.id,
+          showNewsGrid: activeList,
+        }
+      })
+    );
+
+  }, [activeList])
+  const [lista, setLista] = useState()
+  const loadHistory = async () => {
+    const lista = await dispatch(getHistorySearchNews());
+    setLista(lista.payload.doc)
   };
-    useEffect(() => {
-        loadHistory();
-    }, [])
+  useEffect(() => {
+    loadHistory();
+  }, [])
   const [searchValueTextArea, setSearchValueTextArea] = useState('');
   const recorderRef = useRef();
   const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
@@ -1058,85 +1057,85 @@ const syncStock = async () =>{
 
     return () => clearInterval(interval);
   }, []);
-  const [btnActive,setBtnActive] = useState()
+  const [btnActive, setBtnActive] = useState()
   const [hiddenNewsIds, setHiddenNewsIds] = useState(new Set());
-  const [selectAgentModalData, setSelectAgentModalData] = useState(null); 
+  const [selectAgentModalData, setSelectAgentModalData] = useState(null);
   const handleSelectAgent = (data) => {
     setSelectAgentModalData(data);
   };
   const handleOpenInChat = async (news) => {
-      const finalTranscript = news.title;
-      if (!selectedAgent) {
-         const responseDefaultAgent = await dispatch(getDefaultAutomateAgent({type:"isAutomateDefaultNews"}));
-          if (responseDefaultAgent?.payload?.count == 0) {
-            const updatedUserData = {
-              name: 'agentDefault',
-              description: '',
-              category: '',
-              createdBy: user._id,
-              tone: 50,
-              answer: 50,
-              type: "public",
-              isGlobal: false,
-              isGlobalCopy: true,
-              isAutomateDefaultNews: true,
-              recommended: true,
-              systemAgent: true,
-              Capabilities: [
-                {
-                  webSearch: false,
-                  dallEImageGeneration: false,
-                  facturaGPTCodeInterpretor: false
-                }
-              ],
+    const finalTranscript = news.title;
+    if (!selectedAgent) {
+      const responseDefaultAgent = await dispatch(getDefaultAutomateAgent({ type: "isAutomateDefaultNews" }));
+      if (responseDefaultAgent?.payload?.count == 0) {
+        const updatedUserData = {
+          name: 'agentDefault',
+          description: '',
+          category: '',
+          createdBy: user._id,
+          tone: 50,
+          answer: 50,
+          type: "public",
+          isGlobal: false,
+          isGlobalCopy: true,
+          isAutomateDefaultNews: true,
+          recommended: true,
+          systemAgent: true,
+          Capabilities: [
+            {
+              webSearch: false,
+              dallEImageGeneration: false,
+              facturaGPTCodeInterpretor: false
             }
-            const responseCreateAgent = await dispatch(
-              createAgent({ userData: updatedUserData })
-            );
-            if (responseCreateAgent?.payload?.agent._id) {
-              navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
-                state: {
-                  rowId: finalTranscript,
-                  useDefaultAgent: responseCreateAgent?.payload?.agent
-                },
-              });
-            }
-          }else {
-            navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
-              state: {
-                rowId: finalTranscript,
-                useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
-              },
-            });
-          }
-      } else {
-        dispatch(
-          setSelectedAgent({
-            _id: selectedAgent._id,
-            ImageEmpty: selectedAgent.image,
-            name: selectedAgent.name,
-            pinned: selectedAgent.pinned,
-            instructions: selectedAgent.instructions,
-          })
+          ],
+        }
+        const responseCreateAgent = await dispatch(
+          createAgent({ userData: updatedUserData })
         );
-        navigate(`/admin/chat/${selectedAgent._id}/${uuidv4()}`, {
+        if (responseCreateAgent?.payload?.agent._id) {
+          navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
+            state: {
+              rowId: finalTranscript,
+              useDefaultAgent: responseCreateAgent?.payload?.agent
+            },
+          });
+        }
+      } else {
+        navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
           state: {
-            typeAutomate: true,
             rowId: finalTranscript,
+            useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
           },
         });
-        dispatch(setGlobalSearch(""));
       }
-    };
-  const [PopupNew, setPopupNew] = useState(false); 
-  
+    } else {
+      dispatch(
+        setSelectedAgent({
+          _id: selectedAgent._id,
+          ImageEmpty: selectedAgent.image,
+          name: selectedAgent.name,
+          pinned: selectedAgent.pinned,
+          instructions: selectedAgent.instructions,
+        })
+      );
+      navigate(`/admin/chat/${selectedAgent._id}/${uuidv4()}`, {
+        state: {
+          typeAutomate: true,
+          rowId: finalTranscript,
+        },
+      });
+      dispatch(setGlobalSearch(""));
+    }
+  };
+  const [PopupNew, setPopupNew] = useState(false);
+
   const setPopupModalShow = () => {
     setPopupNew(true);
   };
   const setPopupModalClose = () => {
     setPopupNew(false);
   };
-  const [ShowModalNew, SetShowModalNew] = useState(); 
+  const [ShowModalNew, SetShowModalNew] = useState();
   const categoryButtonRef = useRef(null);
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
@@ -1152,87 +1151,87 @@ const syncStock = async () =>{
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
         <div className={styles.popUpNewsContainerHeaderTop}>
-         <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
+          <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
             <IconFilter />
-          <span
-            ref={categoryButtonRef}
-            onClick={() => setShowCategoryDropdown(prev => !prev)}
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
-          >
-            Cambiar categoría:
-            <IconArrow style={{ 
-              transform: showCategoryDropdown ? 'rotate(-90deg)' : 'rotate(0deg)', 
-              transition: 'transform 0.2s',
-              marginLeft: '4px'
-            }} />
-          </span>
+            <span
+              ref={categoryButtonRef}
+              onClick={() => setShowCategoryDropdown(prev => !prev)}
+              style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+            >
+              Cambiar categoría:
+              <IconArrow style={{
+                transform: showCategoryDropdown ? 'rotate(-90deg)' : 'rotate(0deg)',
+                transition: 'transform 0.2s',
+                marginLeft: '4px'
+              }} />
+            </span>
 
 
-           {showCategoryDropdown && (
-  <div 
-    className={`${styles.categoryDropdown} ${styles.dropdownContainer}`}   
-    onClick={(e) => e.stopPropagation()}
-  >
-    {categories.map((category, index) => (
-      <div
-        key={index}
-        onClick={() => {
-          handleCategoryChange(category);
-          setShowCategoryDropdown(false);
-        }}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '8px 12px',
-          borderRadius: '6px',
-          cursor: 'pointer',
-          background: selectedCategory.name === category.name ? '#f0f0f0' : 'transparent',
-          color: selectedCategory.name === category.name ? 'black' : "white",
-          transition: 'background 0.2s',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = '#f8f9fa'
-          e.currentTarget.style.color = 'black'
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = selectedCategory.name === category.name ? 'black' : 'transparent'
-           e.currentTarget.style.color = 'white'
-        }}
-      >
-        <div
-          style={{
-            width: '24px',
-            height: '24px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: `linear-gradient(135deg, ${category.color}, ${category.color}dd)`,
-            borderRadius: '50%',
-            color: '#fff',
-            fontSize: '12px',
-          }}
-        >
-          {category.icon || <IconCategoryNews style={{ width: '16px', height: '16px' }} />}
-        </div>
-        <span style={{ fontSize: '14px', fontWeight: selectedCategory.name === category.name ? '600' : 'normal' }}>
-          {category.name}
-        </span>
-      </div>
-    ))}
-  </div>
-)}
+            {showCategoryDropdown && (
+              <div
+                className={`${styles.categoryDropdown} ${styles.dropdownContainer}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {categories.map((category, index) => (
+                  <div
+                    key={index}
+                    onClick={() => {
+                      handleCategoryChange(category);
+                      setShowCategoryDropdown(false);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      background: selectedCategory.name === category.name ? '#f0f0f0' : 'transparent',
+                      color: selectedCategory.name === category.name ? 'black' : "white",
+                      transition: 'background 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = '#f8f9fa'
+                      e.currentTarget.style.color = 'black'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = selectedCategory.name === category.name ? 'black' : 'transparent'
+                      e.currentTarget.style.color = 'white'
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: `linear-gradient(135deg, ${category.color}, ${category.color}dd)`,
+                        borderRadius: '50%',
+                        color: '#fff',
+                        fontSize: '12px',
+                      }}
+                    >
+                      {category.icon || <IconCategoryNews style={{ width: '16px', height: '16px' }} />}
+                    </div>
+                    <span style={{ fontSize: '14px', fontWeight: selectedCategory.name === category.name ? '600' : 'normal' }}>
+                      {category.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <div className={styles.popUpNewsContainerHeaderTopButtons}>
             <button>
               Seguir oportunidad
             </button>
             <button
-            onClick={() => {
-              localStorage.removeItem('categoryHistory');
-              setCategoryHistory([]);
-              setShowGradientNews(false)
-            }}
+              onClick={() => {
+                localStorage.removeItem('categoryHistory');
+                setCategoryHistory([]);
+                setShowGradientNews(false)
+              }}
             >
               Cobertura completa
               <IconMagic />
@@ -1248,14 +1247,14 @@ const syncStock = async () =>{
               </b>
             </div>
             <div className={styles.popUpNewsContainerHeaderBottomDescription}>
-              <div style={{display:"flex", gap:"4px"}} >
-                <span onClick={()=>prevDay()} style={{cursor:"pointer"}}>
+              <div style={{ display: "flex", gap: "4px" }} >
+                <span onClick={() => prevDay()} style={{ cursor: "pointer" }}>
                   <IconArrow />
                 </span>
                 <span>{formatDate(currentDate)}</span>
-                <span onClick={()=>nextDay()} style={{cursor:"pointer"}}>
-                  <IconArrow style={{ 
-                    transform: 'rotate(180deg)', 
+                <span onClick={() => nextDay()} style={{ cursor: "pointer" }}>
+                  <IconArrow style={{
+                    transform: 'rotate(180deg)',
                   }} />
                 </span>
               </div>
@@ -1267,14 +1266,14 @@ const syncStock = async () =>{
           <div className={styles.popUpNewsContainerHeaderBottomRight}>
             <div>
               <button
-                onClick={()=>(
+                onClick={() => (
                   setActiveList("grid")
                 )}
               >
                 <IconGrid />
               </button>
-              <button onClick={()=>(
-                  setActiveList("list")
+              <button onClick={() => (
+                setActiveList("list")
               )}>
                 <IconLine />
               </button>
@@ -1286,11 +1285,11 @@ const syncStock = async () =>{
       <CategoryContainer />
 
       {isFutureDate ? (
-         <div className={styles.futureDateMessage}>
+        <div className={styles.futureDateMessage}>
           <h3>📅 Fecha seleccionada no válida</h3>
           <p>Las noticias de fechas futuras aún no están disponibles.</p>
         </div>
-      ): (
+      ) : (
         <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
           <div className={styles.itemsHistory}>
             <span>
@@ -1309,37 +1308,37 @@ const syncStock = async () =>{
             </ul>
           </div>
           <div className={styles.itemsSearch}>
-          <textarea
-                value={searchValueTextArea}
-                onChange={(e) => setSearchValueTextArea(e.target.value)} 
-                placeholder="Start writing what you are looking for..."
-                onKeyDown={async (e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    await dispatch(
-                      uploadHistorySearchNews({
-                      message: searchValueTextArea ,
-                        }
-                      )
-                    );
-                    loadHistory();
-                    setSearchValueTextArea('')
-                  }
-                }}
-              />
-              {showVoiceRecorder && (
-                <VoiceRecorderWave
-                  onSend={handleSendVoice}
-                  onCancel={() => setShowVoiceRecorder(false)}
-                  ref={recorderRef}
+            <textarea
+              value={searchValueTextArea}
+              onChange={(e) => setSearchValueTextArea(e.target.value)}
+              placeholder="Start writing what you are looking for..."
+              onKeyDown={async (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  await dispatch(
+                    uploadHistorySearchNews({
+                      message: searchValueTextArea,
+                    }
+                    )
+                  );
+                  loadHistory();
+                  setSearchValueTextArea('')
+                }
+              }}
+            />
+            {showVoiceRecorder && (
+              <VoiceRecorderWave
+                onSend={handleSendVoice}
+                onCancel={() => setShowVoiceRecorder(false)}
+                ref={recorderRef}
 
-                />
-              )}
+              />
+            )}
             <div className={styles.itemsSearchButtons}>
-            
+
               <HelpPopup helpId="2-4">
                 <button
-                  className={btnActive =="voiceWave" ? styles.selectedButton : ""}
+                  className={btnActive == "voiceWave" ? styles.selectedButton : ""}
                   onClick={() => {
                     setBtnActive("voiceWave")
                     setShowVoiceRecorder((v) => !v)
@@ -1350,51 +1349,51 @@ const syncStock = async () =>{
                 </button>
               </HelpPopup>
               {showVoiceRecorder && (
-                  <>
-                    {!hasStoppedRecording && (
-                      <button onClick={() => {
-                        recorderRef.current?.stopRecording()
-                      }} data-tooltip={t('stop')}>⏹️</button>
-                    )}
-
-                    {hasStoppedRecording && (
-                      isPlaying ? (
-                        <button onClick={() => {
-                          recorderRef.current?.handlePause()
-                        }} data-tooltip={t('pause')}>⏸️ </button>
-                      ) : (
-                        <button onClick={() => {
-                          recorderRef.current?.handlePlay()
-                        }} data-tooltip={t('play')}>▶️ </button>
-                      )
-                    )}
-
+                <>
+                  {!hasStoppedRecording && (
                     <button onClick={() => {
-                      recorderRef.current?.handleCancel()
-                    }} data-tooltip={t('delete')}>🗑️ </button>
+                      recorderRef.current?.stopRecording()
+                    }} data-tooltip={t('stop')}>⏹️</button>
+                  )}
 
-                    {hasStoppedRecording && (
-                      <button
-                        onClick={async () => {
-                          const recorder = recorderRef.current;
-                          if (!recorder) return;
+                  {hasStoppedRecording && (
+                    isPlaying ? (
+                      <button onClick={() => {
+                        recorderRef.current?.handlePause()
+                      }} data-tooltip={t('pause')}>⏸️ </button>
+                    ) : (
+                      <button onClick={() => {
+                        recorderRef.current?.handlePlay()
+                      }} data-tooltip={t('play')}>▶️ </button>
+                    )
+                  )}
 
-                          if (isRecording) {
-                            recorder.stopRecording();
-                          }
+                  <button onClick={() => {
+                    recorderRef.current?.handleCancel()
+                  }} data-tooltip={t('delete')}>🗑️ </button>
 
-                          await recorder.sendRecording();
-                        }} data-tooltip={t('send')}
-                      >
-                        📤
-                      </button>
-                    )}
-                  </>
-                )}
+                  {hasStoppedRecording && (
+                    <button
+                      onClick={async () => {
+                        const recorder = recorderRef.current;
+                        if (!recorder) return;
+
+                        if (isRecording) {
+                          recorder.stopRecording();
+                        }
+
+                        await recorder.sendRecording();
+                      }} data-tooltip={t('send')}
+                    >
+                      📤
+                    </button>
+                  )}
+                </>
+              )}
               <button>
-                <IconArrowUp 
-                className={btnActive =="arrowup" ? styles.selectedButton : ""}
-                onClick={()=> setBtnActive("arrowup")}/>
+                <IconArrowUp
+                  className={btnActive == "arrowup" ? styles.selectedButton : ""}
+                  onClick={() => setBtnActive("arrowup")} />
               </button>
             </div>
           </div>
@@ -1408,15 +1407,15 @@ const syncStock = async () =>{
                   role="button"
                   tabIndex={0}
                   onClick={(e) => {
-                      e.preventDefault();
-                      setSearchValueTextArea(li.message);
+                    e.preventDefault();
+                    setSearchValueTextArea(li.message);
                   }}
                 >
                   {li.message}
                 </li>
               ))}
           </ul>
-          
+
           <div className={styles.itemsCategories}>
             <ul>
               <li
@@ -1479,82 +1478,80 @@ const syncStock = async () =>{
                   </ul>
                 </div>
                 <div className={styles.section}>
-                    {item.data.length === 0 ? (
-                        <div className={styles.loadingMessage}>
-                          Cargando noticias...
-                        </div>
-                      ) : (
-                        <>
-                          {item.data
-                            .slice(
-                              pagination[item.type].page * pagination[item.type].limit,
-                              (pagination[item.type].page + 1) * pagination[item.type].limit
-                            )
-                            .map((itemData, index) => {
-                              let ComponentToRender = null;
-                              if (item.type === 'web') {
-                                ComponentToRender = WebComponent;
-                              } else if (item.type === 'new') {
-                                ComponentToRender = NewComponent;
-                              } else if (item.type === 'image') {
-                                ComponentToRender = ImageComponent;
-                              } else if (item.type === 'video') {
-                                ComponentToRender = VideoComponent;
-                              } else if (item.type === 'stock') {
-                                ComponentToRender = StockComponent;
-                              } else if (item.type === 'opportunity') {
-                                ComponentToRender = OpportunityComponent;
+                  {item.data.length === 0 ? (
+                    <div className={styles.loadingMessage}>
+                      Cargando noticias...
+                    </div>
+                  ) : (
+                    <>
+                      {item.data
+                        .slice(
+                          pagination[item.type].page * pagination[item.type].limit,
+                          (pagination[item.type].page + 1) * pagination[item.type].limit
+                        )
+                        .map((itemData, index) => {
+                          let ComponentToRender = null;
+                          if (item.type === 'web') {
+                            ComponentToRender = WebComponent;
+                          } else if (item.type === 'new') {
+                            ComponentToRender = NewComponent;
+                          } else if (item.type === 'image') {
+                            ComponentToRender = ImageComponent;
+                          } else if (item.type === 'video') {
+                            ComponentToRender = VideoComponent;
+                          } else if (item.type === 'stock') {
+                            ComponentToRender = StockComponent;
+                          } else if (item.type === 'opportunity') {
+                            ComponentToRender = OpportunityComponent;
+                          }
+                          const formatDate = formatTimeAgo(itemData.publishedAt)
+                          return ComponentToRender ? (
+                            <ComponentToRender
+                              key={index}
+                              news={itemData}
+                              data={itemData}
+                              onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
+                              hiddenNewsIds={hiddenNewsIds}
+                              selectedAgent={selectedAgent}
+                              onSelectAgent={handleSelectAgent}
+                              handleOpenInChat={handleOpenInChat}
+                              setPopupModalShow={setPopupModalShow}
+                              SetShowModalNew={SetShowModalNew}
+                              iconModal={item.icon}
+                              formatDate={formatDate}
+                              handleDownloadImage={handleDownloadImage}
+                            />
+                          ) : null;
+                        })}
+                      <div style={{ width: "100%" }}>
+                        <SimplePagination
+                          totalData={item.data.length}
+                          limit={pagination[item.type].limit}
+                          page={pagination[item.type].page}
+                          setPage={(newPage) => {
+                            setPagination(prev => ({
+                              ...prev,
+                              [item.type]: {
+                                ...prev[item.type],
+                                page: newPage
                               }
-                              const formatDate = formatTimeAgo(itemData.publishedAt)
-                              return ComponentToRender ? (
-                                <ComponentToRender
-                                  key={index}
-                                  // loading={isLoading} 
-                                  news={itemData}
-                                  data={itemData}
-                                  onHide={() => setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))}
-                                  hiddenNewsIds={hiddenNewsIds}
-                                  selectedAgent={selectedAgent}
-                                  onSelectAgent={handleSelectAgent}
-                                  handleOpenInChat={handleOpenInChat}
-                                  setPopupModalShow={setPopupModalShow}
-                                  SetShowModalNew={SetShowModalNew}
-                                  iconModal={item.icon}
-                                  formatDate={formatDate}
-                                  handleDownloadImage={handleDownloadImage}
-                                />
-                              ) : null;
-                            })}
-                            <div style={{width:"100%"}}>
-                              <SimplePagination
-                                totalData={item.data.length}
-                                limit={pagination[item.type].limit}
-                                page={pagination[item.type].page}  
-                                setPage={(newPage) => {
-                                  setPagination(prev => ({
-                                    ...prev,
-                                    [item.type]: {
-                                      ...prev[item.type],
-                                      page: newPage
-                                    }
-                                  }));
-                                }}
-                                setLimit={(newLimit) => {
-                                  setPagination(prev => ({
-                                    ...prev,
-                                    [item.type]: {
-                                      ...prev[item.type],
-                                      limit: newLimit,
-                                      page: 0 // Reiniciar a la primera página al cambiar el límite
-                                    }
-                                  }));
-                                }}
-                                // Eliminamos el prop 'father' porque ya no es necesario
-                              />
-                            </div>
-                        </>
-                      )}
-                  </div>
+                            }));
+                          }}
+                          setLimit={(newLimit) => {
+                            setPagination(prev => ({
+                              ...prev,
+                              [item.type]: {
+                                ...prev[item.type],
+                                limit: newLimit,
+                                page: 0 
+                              }
+                            }));
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -1569,8 +1566,8 @@ const syncStock = async () =>{
           setState={false}
         />
       )}
-      {PopupNew &&(
-        <div style={{zIndex:"2"}}>
+      {PopupNew && (
+        <div style={{ zIndex: "2" }}>
           <ModalBlackBgTemplate
             close={setPopupModalClose}
             customStyle={{
@@ -1578,18 +1575,18 @@ const syncStock = async () =>{
               minHeight: "fit-content",
               width: "600px",
             }}
-           >
-           {ShowModalNew && (
+          >
+            {ShowModalNew && (
               <div className={styles.containerModalNews}>
-                <h2 style={{display:"flex", gap:"5px", alignItems:"center"}}>
-                  {ShowModalNew.icon} 
+                <h2 style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                  {ShowModalNew.icon}
                   {ShowModalNew.category}
                 </h2>
 
                 <h3>{ShowModalNew.newsList.title}</h3>
                 <label>{ShowModalNew.newsList.description}</label>
                 <p><a className={styles.containerLinkNew} href={ShowModalNew.newsList.url} target="_blank" >{ShowModalNew.newsList.source}</a></p>
-                <img src={ShowModalNew.newsList.image}/>
+                <img src={ShowModalNew.newsList.image} />
               </div>
             )}
 
@@ -1624,8 +1621,8 @@ const handleDownloadImage = (data) => {
   if (data.title && typeof data.title === 'string') {
     let cleanTitle = data.title.trim().substring(0, 30);
     cleanTitle = cleanTitle.replace(/[^\w\s.-]/g, '')
-                          .replace(/\s+/g, '_');     
-    cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');    
+      .replace(/\s+/g, '_');
+    cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');
     if (cleanTitle.length === 0) {
       cleanTitle = 'imagen';
     }

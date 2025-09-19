@@ -1,12 +1,10 @@
 const gmailAgent = {
-  // descripción clara de porque usar gmail en facturagpt
   overview: `La API de Gmail es útil en FacturaGPT porque permite
   escanear el correo, capturar adjuntos (PDF, XML, ZIP, etc.) y extraer
   variables útiles para automatizaciones (proveedor, fechas, importes, estados).
   Además, habilita el envío transaccional con plantillas y adjuntos para cerrar
   bucles (confirmaciones, recordatorios, acuses).`,
 
-  // settings de automate de facturagpt siempre sera igual
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -48,14 +46,12 @@ const gmailAgent = {
     }
   },
 
-  // pasos a seguir para obtener las claves de gmail
   auther: [
     "En Google Cloud Console, crea un proyecto y habilita Gmail API. Prepara: GOOGLE_CLOUD_PROJECT y GOOGLE_PROJECT_NUMBER.",
     "Configura la pantalla de consentimiento OAuth y crea credenciales OAuth 2.0 (Web/Escritorio). Guarda: GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET. Define GOOGLE_REDIRECT_URI.",
     "Completa el flujo OAuth para obtener ACCESS_TOKEN y REFRESH_TOKEN (scope mínimo: gmail.readonly para importación; gmail.send para envío). Entrega esas credenciales de forma segura al sistema."
   ],
 
-  // cosas que puede hacer la api de gmail en facturagpt (en esta versión: importar y enviar)
   helper: [
     "Importar adjuntos desde la bandeja de entrada según asunto, remitente, fecha y tipo de archivo.",
     "Etiquetar/archivar hilos tras la importación y organizar adjuntos en /drive por año/mes/proveedor.",

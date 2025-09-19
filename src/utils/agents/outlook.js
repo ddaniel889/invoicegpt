@@ -1,12 +1,10 @@
 const outlookAgent = {
-  // descripción clara de por qué usar Outlook (Microsoft Graph) en FacturaGPT
   overview: `La integración con Outlook vía Microsoft Graph permite
   escanear el buzón (Inbox y carpetas), capturar adjuntos (PDF, XML, ZIP, etc.)
   y extraer variables clave para automatizaciones de FacturaGPT (proveedor, fechas,
   importes, estados). Además, habilita el envío transaccional con texto/HTML y adjuntos
   hacia clientes y proveedores, y la organización en OneDrive/SharePoint.`,
 
-  // settings de automate de FacturaGPT — mismo esquema
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -48,7 +46,6 @@ const outlookAgent = {
     }
   },
 
-  // pasos a seguir para obtener las claves de Outlook (Microsoft Graph)
   auther: [
     "En Azure Portal → App registrations, crea una aplicación y define si será single-tenant o multi-tenant. Toma nota de AZURE_TENANT_ID y AZURE_CLIENT_ID.",
     "Configura Redirect URI (Web o SPA). Para SPA usa Authorization Code con PKCE; para backend (confidential client) crea un Client Secret y guárdalo de forma segura (AZURE_CLIENT_SECRET).",
@@ -59,7 +56,6 @@ const outlookAgent = {
     "Buenas prácticas: aplicar backoff ante 429/Retry-After, registrar x-ms-request-id para correlación, y limitar $select/$top en consultas para eficiencia."
   ],
 
-  // cosas que puede hacer la API de Outlook en FacturaGPT (enfoque importación y envío)
   helper: [
     "Importar adjuntos desde la bandeja de entrada o carpetas filtrando por asunto, remitente, fechas, tamaño y extensión.",
     "Guardar automáticamente adjuntos en OneDrive/SharePoint con estructura YYYY/MM/Proveedor y metadatos.",
@@ -68,7 +64,6 @@ const outlookAgent = {
     "Usar Delta queries para sincronizar cambios incrementales sin re-leer todo el buzón."
   ],
 
-  // ideas listas para activar como automatizaciones
   suggestions: [
     {
       id: "invoices-detection",

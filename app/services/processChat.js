@@ -64,7 +64,6 @@ const sendTextData = async ({
         if (err.statusCode === 404) {
           chat = {
             _id: selectedAutomate ? selectedAutomate._id : chatId,
-            // ...(selectedAutomate && { selectedAutomate: selectedAutomate }),
             agent: agentId || 'default',
             name: "Nuevo Chat",
             messages: [],
@@ -82,12 +81,9 @@ const sendTextData = async ({
       }
 
 
-      // console.log('🎤 chat', chat)
-      // console.log('🎤 type', type)
 
       if (type == "me" && chat?.autoClear) chat.messages = []
 
-      // console.log('🎤 data chatttt', chat)
       const message = {
         type: type == "me" ? "me" : "bot",
         userId: "1234",
@@ -100,7 +96,6 @@ const sendTextData = async ({
         ...(scrapId ? { scrapId: scrapId } : null),
         ...(replyId ? { replyId: replyId } : null),
         ...(record ? { isRecord: record } : null),
-        // ...(selectedAutomate ? { isScript: true } : null),
         ...((type == "script" && typeof data == "object") ? { isScript: true } : {}),
         ...((type == "table" && typeof data == "object") ? { isTable: true } : {}),
         ...((type == "graph" && typeof data == "object") ? { isGraph: true } : {}),
@@ -150,7 +145,6 @@ const sendTextData = async ({
 
       let n = 1
 
-      // console.log('🎤 data type', type)
       if (
         data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent' || type == 'stream'
       ) {
@@ -248,22 +242,7 @@ const sendRealTime = async ({
           if (line.startsWith('data: ')) {
             const jsonStr = line.replace('data: ', '');
             if (jsonStr === '[DONE]') {
-              // if (buffer.length > 0) {
-              //   await sendTextData({
-              //     res,
-              //     text: buffer,
-              //     type: 'text',
-              //     conf: {
-              //       threadId: threadId,
-              //       docId: docId,
-              //       appId: appId,
-              //       scrapId: scrapId,
-              //       imageId: imageId
-              //     }
-              //   })
-              //   text += buffer
-              //   buffer = ''
-              // }
+        
             }
 
             try {
@@ -345,16 +324,7 @@ const sendRealTime = async ({
 
 
 
-// const getUserById = async (id) => {
-//   const db = await connectDB("db_accounts");
-//   const result = await db.find({
-//     selector: {
-//       _id: { $regex: `${id}$` }
-//     },
-//     limit: 1,
-//   });
-//   return result.docs[0];
-// }
+
 
 const updateAccount = async ({ data }) => {
   const db = await connectDB("db_accounts");
@@ -405,8 +375,5 @@ module.exports = {
   sendTextData,
   sendRealTime,
   updateAuth,
-  // getTokensById,
-  // getUserById,
   updateAccount,
-  // updsateTokens
 }

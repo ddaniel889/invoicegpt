@@ -4,7 +4,11 @@ import styles from "./FlagPhoneDropdown.module.css";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { countryFlags } from "../../../../utils/flags";
 
-const FlagPhoneDropdown = ({ setSelectedOptionProp, options, editing }) => {
+const FlagPhoneDropdown = ({ 
+  setSelectedOptionProp, 
+  options, 
+  editing 
+}) => {
   const [t] = useTranslation("InfoContact");
 
   const selectedOption = countryFlags.find((country) => options == (country.value))
@@ -15,7 +19,6 @@ const FlagPhoneDropdown = ({ setSelectedOptionProp, options, editing }) => {
       setSelectedOption={setSelectedOptionProp}
       customStyles={styles.FlagsDropdown}
       placeholder={t("spainCountryPhone")}
-      editing={editing}
       hasObject={true}
       father={"phoneCountryCode"}
       options={countryFlags}

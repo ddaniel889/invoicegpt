@@ -411,7 +411,6 @@ const sendBillingFailedEmail = async (nombre, email, language = "Español") => {
       rejectUnauthorized: false,
     },
   });
-  console.log('se esta enviadno el email de status failed')
   
   const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `billingFailed.html`);
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");
@@ -456,7 +455,6 @@ const sendBillingFailedEmail = async (nombre, email, language = "Español") => {
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log(`✅ Correo de facturación fallida enviado a ${email}`);
     return {
       success: true,
       message: "Correo de facturación fallida enviado correctamente",

@@ -42,7 +42,6 @@ const HeaderFormsComponent = ({
     <div className={styles.header} style={headerStyle}>
       {roleAutomate !== 'workflow' && (
         <div className={styles.headerMail}>
-          {/* <div className={styles.iconContainer}>{icon}</div> */}
           <div className={styles.iconContainer}>
             {/* <img
               src={icon}
@@ -53,14 +52,12 @@ const HeaderFormsComponent = ({
           </div>
           <CustomDropdown
             options={emailConnections}
-            isEmail={true}
             height="27px"
             borderRadius="0px 8px 8px 0px"
             placeholder={placeholder || t('addAnEmailAccount')}
             selectedOption={selectedEmailConnection}
             setSelectedOption={setSelectedEmailConnection}
             emailsDropdown={true}
-            emailConnectionsId={emailConnectionsId}
             fromHeader={true}
             handleConfigurationChange={handleConfigurationChange}
             customStylesOptions={CustomDropdownOptionStyles}

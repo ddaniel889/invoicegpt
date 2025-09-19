@@ -14,15 +14,11 @@ import visaIcon from "../../assets/visaIcon.svg";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 
 const PaymentSingleOption = ({
-  icons,
-  name,
   id,
   disabledInput,
   type,
   last4,
   isDefault,
-  exp_month,
-  exp_year,
   createdAt,
   setPaymethods,
   payMethods,
@@ -32,8 +28,6 @@ const PaymentSingleOption = ({
   const { t } = useTranslation("Preview")
   const dispatch = useDispatch()
 
-
-  const [cvcNumber, setCvcNumber] = useState("");
   const paymentIcons = [
     { type: "visa", icon: visaIcon },
     { type: "creditCard", icon: visaIcon },

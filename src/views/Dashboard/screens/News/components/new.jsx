@@ -1,4 +1,3 @@
-// New.jsx - Versión optimizada (solo notifica, no renderiza modal)
 import React from 'react';
 import { useDispatch } from "react-redux";
 import styles from './new.module.css';

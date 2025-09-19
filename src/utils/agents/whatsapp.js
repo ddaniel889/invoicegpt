@@ -1,11 +1,8 @@
 const whatsappAgent = {
-  // descripción clara de por qué usar WhatsApp (no oficial) en FacturaGPT
   overview: `La integración con WhatsApp mediante librerías no oficiales (whatsapp-web.js, Baileys, Puppeteer)
   permite leer y enviar mensajes, gestionar grupos/contactos y disparar automatizaciones en FacturaGPT
   (tickets, avisos, aprobaciones, pruebas de entrega). Requiere emparejar por QR y mantener la sesión.
   Úsalo con buenas prácticas de estabilidad y cumplimiento.`,
-
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -46,8 +43,6 @@ const whatsappAgent = {
       "type": "[variables]"
     }
   },
-
-  // pasos de conexión/autenticación (QR + sesión + robustez)
   auther: [
     "Elige librería: whatsapp-web.js o Baileys (Node LTS recomendado). Prepara contenedor o servicio con Puppeteer/Chromium si aplica.",
     "Empareja la cuenta escaneando el QR (multi-device activo). Usa almacenamiento persistente: LocalAuth (whatsapp-web.js) o useMultiFileAuthState (Baileys).",
@@ -61,7 +56,6 @@ const whatsappAgent = {
     "Observabilidad: logs estructurados, métricas de entrega/lectura, healthchecks y alertas de desconexión."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Leer mensajes entrantes en tiempo real (privados y grupos) y extraer metadatos (from, timestamp, tipo).",
     "Enviar textos, imágenes, documentos (PDF/XML), audio y ubicaciones desde rutas o buffers.",
@@ -73,7 +67,6 @@ const whatsappAgent = {
     "Buenas prácticas: normalizar números a E.164, evitar spam, aplicar ventanas horarias y consentimientos."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "wh-invoices-intake",

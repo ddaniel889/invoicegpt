@@ -83,7 +83,6 @@ const workspaceSlice = createSlice({
       .addCase(getUserInfoInWorkspaceAction.fulfilled, (state, action) => {
         state.loadingUserInfo = false;
         state.currentUserWorkspaceInfo = action.payload?.userWorkspaceInfo || null;
-        console.log('action.payload?.userWorkspaceInfo',action.payload?.userWorkspaceInfo)
         state.errorUserInfo = null;
         
         if (action.payload?.userWorkspaceInfo?.role) {

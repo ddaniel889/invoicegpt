@@ -5,15 +5,11 @@ const { authenticateToken } = require('../middlewares/auth/auth')
 
 const {
 	createIdeaKanban,
-
 	addKanban,
 	updateKanban,
-
 	deleteKanban,
-
 	fetchKanban,
 	fetchsKanban,
-
 	fetchChat,
 	addChat,
 	addTicket,

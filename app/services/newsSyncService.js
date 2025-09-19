@@ -1,11 +1,9 @@
 const axios = require("axios");
-const sharp = require("sharp"); // npm install sharp
-const { syncNews } = require("../controllers/news"); // Importamos tu controlador
+const sharp = require("sharp"); 
+const { syncNews } = require("../controllers/news");
 
-// Tu API_KEY y URL base
 const API_KEY = "728d826a-45f9-4cec-9d11-c7c12bdb231c";
 
-// Formatear fecha a DDMMYYYY
 const getFormattedDate = () => {
   const now = new Date();
   const dd = String(now.getDate()).padStart(2, '0');
@@ -14,7 +12,6 @@ const getFormattedDate = () => {
   return `${dd}${mm}${yyyy}`;
 };
 
-// Convertir DDMMYYYY → YYYY-MM-DD para la API
 const convertDDMMYYYYToYYYYMMDD = (dateStr) => {
   const dd = dateStr.slice(0, 2);
   const mm = dateStr.slice(2, 4);
@@ -22,13 +19,11 @@ const convertDDMMYYYYToYYYYMMDD = (dateStr) => {
   return `${yyyy}-${mm}-${dd}`;
 };
 
-// Descargar imagen como Buffer
 const urlToBuffer = async (url) => {
   const response = await axios.get(url, { responseType: "arraybuffer" });
   return Buffer.from(response.data, "binary");
 };
 
-// Redimensionar imagen y convertir a base64
 const resizeImageBuffer = async (buffer, width, height, quality = 0.7) => {
   try {
     const resizedBuffer = await sharp(buffer)
@@ -42,15 +37,11 @@ const resizeImageBuffer = async (buffer, width, height, quality = 0.7) => {
   }
 };
 
-// Función principal: obtiene y sincroniza noticias
 const fetchAndSyncNews = async () => {
   try {
     const dateDDMMYYYY = getFormattedDate();
     const dateYYYYMMDD = convertDDMMYYYYToYYYYMMDD(dateDDMMYYYY);
 
-    console.log(`📅 Procesando noticias para: ${dateDDMMYYYY}`);
-
-    // Construir URL de la API
     const url = `https://newsapi.ai/api/v1/article/getArticles?lang=spa&sortBy=date&resultType=articles&articlesCount=50&include=keywords&apiKey=${API_KEY}&dateStart=${dateYYYYMMDD}&dateEnd=${dateYYYYMMDD}`;
 
     const response = await axios.get(url);
@@ -61,7 +52,6 @@ const fetchAndSyncNews = async () => {
       return;
     }
 
-    // Procesar artículos
     const processedNews = await Promise.all(
       articles.map(async (article) => {
         let base64Image = "";
@@ -83,14 +73,12 @@ const fetchAndSyncNews = async () => {
           url: article.url,
           image: base64Image,
           language: article.lang || "es",
-          category: "general", // ⚠️ Puedes personalizar esto
+          category: "general",
           type: "new",
         };
       })
     );
 
-    // ✅ Usar tu endpoint syncNews para guardar
-    // Creamos un "request mock" para llamar a syncNews como si fuera una petición
     const mockReq = {
       body: {
         data: processedNews,
@@ -103,8 +91,6 @@ const fetchAndSyncNews = async () => {
         json: (data) => {
           if (code >= 400) {
             console.error("❌ Error en syncNews:", data);
-          } else {
-            console.log(`✅ ${data.count} noticias guardadas en db_${dateDDMMYYYY}_notices`);
           }
         },
       }),
@@ -112,7 +98,6 @@ const fetchAndSyncNews = async () => {
 
     await syncNews(mockReq, mockRes);
 
-    console.log(`✅ Proceso completado para ${dateDDMMYYYY}`);
 
   } catch (error) {
     console.error("❌ Error en fetchAndSyncNews:", error.message);

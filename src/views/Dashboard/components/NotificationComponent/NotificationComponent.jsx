@@ -3,9 +3,7 @@ import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./NotificationComponent.module.css";
 import oooops from "../../assets/oooops.svg";
-import triangleAlert from "../../assets/triangleAlert.svg";
-import SendEmailModal from "../SendEmailModal/SendEmailModal";
-import { deleteNotification, seenNotification } from "../../../../actions/notifications";
+import { seenNotification } from "../../../../actions/notifications";
 
 const DocumentHeader = ({ title, date, time, icon, customStyleImg, customStyleDocumentHeader, seen }) => (
   <div className={styles.documentHeader} style={customStyleDocumentHeader}>
@@ -38,7 +36,6 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
   const [t] = useTranslation("InfoContact");
 
   const [showSendEmailPopup, setShowSendEmailPopup] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
   const dispatch = useDispatch()
   const handleShare = (item) => {
     const fileUrl = item.Location;

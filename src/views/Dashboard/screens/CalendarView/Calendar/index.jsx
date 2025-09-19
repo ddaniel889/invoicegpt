@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import React, { useState, useEffect, useContext, useRef } from 'react'
 import styles from './index.module.css'
 import { CalendarContext } from '../CalendarContext'
-import AcceptEvent from './components/AcceptEvent.jsx'
+// import AcceptEvent from './components/AcceptEvent.jsx'
 import CalendarDay from './Calendars/CalendarDay.jsx'
 import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
@@ -14,7 +14,7 @@ import CalendarWeek from './Calendars/CalendarWeek.jsx'
 import CustomToast from './components/CustomToast.jsx'
 import NavArrowButtons from './components/NavArrowButtons.jsx'
 import WatchCalendar from './components/WatchCalendar/WatchCalendar.jsx'
-import { Menu, CalendarCreation, MiniCalendar } from './event'
+import { Menu, MiniCalendar } from './event'
 
 const Calendar = () => {
 	const navigate = useNavigate()
@@ -250,7 +250,9 @@ const Calendar = () => {
 							<CalendarTimeline scrollX={scrollX} />
 						) : tag === 'watchCalendar' ? (
 							<WatchCalendar />
-						) : tag === 'acceptEvent' ? (
+						) : ( <CalendarMonth /> )}
+						
+						{/* : tag === 'acceptEvent' ? (
 							<AcceptEvent />
 						) : tag === 'cancelEvent' ? (
 							<AcceptEvent cancel={true} />
@@ -258,7 +260,7 @@ const Calendar = () => {
 							<AcceptEvent reschedule={true} />
 						) : (
 							<CalendarMonth />
-						)}
+						)} */}
 					</div>
 
 					<div className={styles.buttonsCalendars}>

@@ -1,15 +1,9 @@
 import { useSelector } from 'react-redux';
 import React, { useState } from 'react';
 import styles from './index.module.css'
-import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
-import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
-import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
-import { ReactComponent as TableIconAdd } from "../../../../../assets/tableIconAddDefault.svg";
 import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
-import { ReactComponent as TableIconDefault } from "../../../../../assets/tableIconDefault.svg";
-import CardAutomate from '../../../../../components/Automate/Components/CardAutomate/CardAutomate';
-import AutomateDataComponent from '../../../../../components/Automate/utils/automatesJson';
+import AutomateDataComponent from '../../../../Automate/utils/automatesJson';
 
 const AutomateView = () => {
   const { userAutomations } = useSelector((state) => state.automate);
@@ -31,12 +25,7 @@ const AutomateView = () => {
     return result;
   }, [userAutomations]);
 
-  const typeIcons = {
-    contacts: <ContactIconColor />,
-    docs: <DocIconColor />,
-    assets: <AssetIconColor />,
-    blank: <TableIconColor />,
-  };
+
 
   const handleAutomationClick = (id) => {
     const automation = userAutomations.find(automation => automation.id === id);

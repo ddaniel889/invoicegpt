@@ -190,7 +190,6 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
         <div>
           <div className={styles.switchContainer}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.addUnitOfMeasurement || false}
               setIsChecked={(value) => {
@@ -201,7 +200,6 @@ const Array = ({ parameterData, handleChange, editingInput, setEditingInput }) =
           </div>
           <div className={styles.switchContainer}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.convertValuesToAmount || false}
               setIsChecked={(value) => {

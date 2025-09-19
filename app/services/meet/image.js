@@ -49,9 +49,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 		const targetImageId =
 			type === "image" ||
-			type === "image-generate" ||
-			type === "regenerate-image" ||
-			type === "media"
+				type === "image-generate" ||
+				type === "regenerate-image" ||
+				type === "media"
 				? providedImageId
 				: await getImageState(userId, agentId, chatId, selectedWorkspace);
 
@@ -173,9 +173,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "regenerate-image":
 					{
-						console.log("Regenerating image with model:", action, prompt);
 						const { model, prompt: sysPrompt } = prompt;
-						console.log("Regenerating image with model:", { model, sysPrompt });
 						switch (model) {
 							case "dall-e-2": {
 								const imageData = await getImageFromGPTImage1(token, sysPrompt);
@@ -613,8 +611,6 @@ const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
 	try {
 		if (maskArea) {
 			const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
-
-			console.log("imageMask", maskArea, { image: imageMask });
 
 			return imageMask;
 		}
@@ -1150,7 +1146,8 @@ const getImageFromGoogleImagen4Fast = async (prompt) => {
 
 	const input = {
 		prompt: prompt,
-		aspect_ratio: "1:1", //permitodo valores: "1:1", "4:3"
+		aspect_ratio: "1:1", 
+		//permitodo valores: "1:1", "4:3"
 	};
 
 	try {
@@ -1158,7 +1155,6 @@ const getImageFromGoogleImagen4Fast = async (prompt) => {
 			input: input,
 		});
 
-		console.log("Image generate from google Done!!!", output, output.url());
 
 		return output.url().href;
 	} catch (error) {
@@ -1186,7 +1182,6 @@ const getImageFromPrunaaiWanImage = async (prompt) => {
 
 	const output = await replicate.run("prunaai/wan-2.2-image", { input });
 
-	console.log(output.url()); //=> "https://replicate.delivery/.../output.jpeg"
 	return output.url().href;
 };
 
@@ -1201,7 +1196,6 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 		auth: replicate_token,
 	});
 
-	console.log({ image: image });
 
 	const input = {
 		prompt: prompt,
@@ -1215,8 +1209,6 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 		const output = await replicate.run("bytedance/seedance-1-lite", {
 			input: input,
 		});
-
-		console.log("Video generate Done!!!", output, output.url());
 
 		return output.url().href;
 	} catch (error) {
@@ -1245,8 +1237,6 @@ const editImageWithGoogleNanoBanana = async (image, prompt) => {
 		const output = await replicate.run("google/nano-banana", {
 			input: input,
 		});
-
-		console.log("Done!!!", output, output.url());
 
 		return output.url().href;
 	} catch (error) {
