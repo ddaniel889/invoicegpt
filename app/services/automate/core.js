@@ -108,9 +108,13 @@ const outlookPoller = {
                     try {
                         const doc = await db_doc.find({
                             selector: {
-                                _id: file.id
+                                id: file.id
                             }
                         });
+
+
+                        console.log(`\n doc search ${file.id} outlook ${JSON.stringify(doc)}`);
+
 
                         const attachmentResponse = await axios.get(
                             `https://graph.microsoft.com/v1.0/me/messages/${file.messageId}/attachments/${file.id}/$value`,
@@ -130,7 +134,6 @@ const outlookPoller = {
                         if (doc.docs.length > 0) {
                             const existingDoc = doc.docs[0];
 
-                            console.log('\n existingDoc', existingDoc);
 
                             if (existingDoc.status === 'processed') {
                                 logWithColor(`⏭️  File ${file.name} already processed`, COLORS.YELLOW);
@@ -151,6 +154,7 @@ const outlookPoller = {
                                     const updatedDoc = await db_doc.insert({
                                         _id: existingDoc._id,
                                         _rev: existingDoc._rev,
+                                        id: existingDoc.id,
                                         name: file.name,
                                         status: 'pending',
                                         statusAt: new Date().toISOString()
@@ -170,8 +174,9 @@ const outlookPoller = {
                                             auth: config.auth,
                                             pageCost: 0.20,
                                             db: {
-                                                _id: updatedDoc.id,
-                                                _rev: updatedDoc.rev
+                                                _id: updatedDoc._id,
+                                                _rev: updatedDoc.rev,
+                                                id: file.id,  
                                             }
                                         },
                                         priority: {
@@ -195,7 +200,7 @@ const outlookPoller = {
                         } else {
                             try {
                                 const newDoc = await db_doc.insert({
-                                    _id: file.id,
+                                    id: file.id,
                                     name: file.name,
                                     status: 'pending',
                                     statusAt: new Date().toISOString()
@@ -215,8 +220,9 @@ const outlookPoller = {
                                         auth: config.auth,
                                         pageCost: 0.20,
                                         db: {
-                                            _id: newDoc.id,
-                                            _rev: newDoc.rev
+                                            _id: newDoc._id,
+                                            _rev: newDoc.rev,
+                                            id: file.id,
                                         }
                                     },
                                     priority: {
