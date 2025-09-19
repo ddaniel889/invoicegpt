@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import styles from "./MessageImageAIEstudio.module.css";
 import { IoSend, IoImageOutline, IoAttach, IoClose } from "react-icons/io5";
 

@@ -299,8 +299,9 @@ const MessageImage = ({ message, insertMessage }) => {
 			}}
 		/>
 	) : (
-		<div style={{ color: "green", fontSize: "14px" }}>
-			Estamos procesando tu solicitud...
+		<div>
+			No se reconoce el tipo de mensaje, por favor, contacta al soporte, revice la herramientas de desarrollo para ver el mensaje.
+			{console.log(message)}
 		</div>
 	);
 };
