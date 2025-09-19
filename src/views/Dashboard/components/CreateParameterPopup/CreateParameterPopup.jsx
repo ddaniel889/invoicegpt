@@ -193,7 +193,7 @@ const CreateParameterPopup = ({
       value2: "",
     });
 
-   
+   console.log("newParam", newParam)
     saveParameter && saveParameter(newParam, tableId);
 
   }

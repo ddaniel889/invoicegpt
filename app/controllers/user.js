@@ -5149,9 +5149,31 @@ const createVariableTableDataController = async (req, res) => {
     const doc = await db.get(mainId);
 
     if (parameter.type === 'formula') {
+
+      // Crear objeto con formulaString e id para guardar en headers
+      // Determinar el formulaString principal basado en el tipo de relación
+      let mainFormulaString = parameter.formulaString || "";
+      
+      // Si no hay formulaString principal, usar el correspondiente al tipo de relación
+      console.log('este es el parametro',parameter)
+      if (!mainFormulaString) {
+        const relationshipType = parameter.databaseRelationship;
+        if (relationshipType === "oneToOne" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+          mainFormulaString = parameter.oneToOneFormulaString || "";
+        } else if (relationshipType === "oneToMany" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+          mainFormulaString = parameter.oneToManyFormulaString || "";
+        } else if (relationshipType === "manyToMany" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+          mainFormulaString = parameter.manyToManyFormulaString || "";
+        }
+      }
+
+
       const formulaData = {
-        formulaString: parameter.formulaString,
-        id: parameter.id
+        formulaString: mainFormulaString,
+        id: parameter.id,
+        // ...(parameter.oneToOneFormulaString && { "oneToOneFormulaString": parameter.oneToOneFormulaString }),
+        // ...(parameter.oneToManyFormulaString && { "oneToManyFormulaString": parameter.oneToManyFormulaString }),
+        // ...(parameter.manyToManyFormulaString && { "manyToManyFormulaString": parameter.manyToManyFormulaString }),
       };
 
       const formulaFields = {
@@ -5161,7 +5183,8 @@ const createVariableTableDataController = async (req, res) => {
         "title": parameter.name,
         "type": "formula",
         "formulaData": formulaData,
-        ...(parameter.FormulaType && { "FormulaType": parameter.FormulaType })
+        // "formulaData": formulaData,
+        ...(parameter.databaseRelationship && { "databaseRelationship": parameter.databaseRelationship })
       };
       if (!doc.headers) {
         doc.headers = [];

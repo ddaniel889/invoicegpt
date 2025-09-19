@@ -6,7 +6,7 @@ import Button from "../../../../../components/Button/Button";
 import { createVariable, getVariable } from "../../../../../../../actions/user";
 import { useDispatch } from "react-redux";
 
-const Constants = ({ onOperatorSelect, onClose }) => {
+const Constants = ({ onComparasionSelect, onClose }) => {
   const [searchFilter, setSearchFilter] = useState("");
   const [constantName, setConstantName] = useState("");
   const [constantValue, setConstantValue] = useState("");
@@ -179,6 +179,7 @@ const dispatch = useDispatch();
         dispatch(getVariable({ type: 'global' }))
       }
 
+
     const constantData = {
       type: "constant",
       name: constantName,
@@ -188,8 +189,8 @@ const dispatch = useDispatch();
       description: `Constante: ${constantName} = ${constantValue}`,
     };
 
-    if (onOperatorSelect) {
-      onOperatorSelect("constant", constantData);
+    if (onComparasionSelect) {
+      onComparasionSelect("constant", constantData);
     }
 
     if (onClose) {

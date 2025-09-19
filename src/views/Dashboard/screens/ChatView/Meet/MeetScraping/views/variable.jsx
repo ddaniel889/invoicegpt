@@ -46,7 +46,7 @@ import { ReactComponent as UrlIcon } from "../../../../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../../../../assets/VoiceRecorderIcon.svg";
 
 const ValueView = ({
-    onOperatorSelect,
+    onComparasionSelect,
     onClose,
 }) => {
     const [t] = useTranslation("AutomatesComponent");
@@ -75,12 +75,12 @@ const ValueView = ({
                     color: selectedTable.color,
                 };
 
-                if (onOperatorSelect) {
-                    onOperatorSelect('variable', tableData);
+                if (onComparasionSelect) {
+                    onComparasionSelect('variable', tableData);
                 }
             }
         };
-    }, [selectedTable, onOperatorSelect]);
+    }, [selectedTable, onComparasionSelect]);
 
   
     
@@ -189,8 +189,8 @@ const ValueView = ({
             color: table.color,
         };
 
-        if (onOperatorSelect) {
-            onOperatorSelect('variable', variableData);
+        if (onComparasionSelect) {
+            onComparasionSelect('variable', variableData);
         }
         
         if (onClose) {

@@ -95,21 +95,25 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
   }, [showParameterPopup]);
   const databaseRelationship = [
     {
+      key: "oneToOne",
       type: t("oneToOne"),
       description: t("oneToOneDescription"),
       explanation: t("oneToOneExplanation"),
     },
     {
+      key: "oneToMany",
       type: t("oneToMany"),
       description: t("oneToManyDescription"),
       explanation: t("oneToManyExplanation"),
     },
     {
+      key: "manyToMany",
       type: t("manyToMany"),
       description: t("manyToManyDescription"),
       explanation: t("manyToManyExplanation"),
     },
   ];
+
 
   return (
     <div>
@@ -149,11 +153,11 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
         {databaseRelationship.map((item, index) => (
           <div
             key={index}
-            className={`${styles.databaseRelationshipItem} ${parameterData?.databaseRelationship === item.type ? styles.active : ""}`}
+            className={`${styles.databaseRelationshipItem} ${parameterData?.databaseRelationship === item.key ? styles.active : ""}`}
             onClick={() =>
               handleChange({
                 name: "databaseRelationship",
-                newValue: item.type,
+                newValue: item.key,
               })
             }
           >
@@ -163,12 +167,12 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                   <input
                     type="radio"
                     name="databaseRelationship"
-                    value={item.type}
-                    checked={parameterData?.databaseRelationship === item.type}
+                    value={item.key}
+                    checked={parameterData?.databaseRelationship === item.key}
                     onChange={() =>
                       handleChange({
                         name: "databaseRelationship",
-                        newValue: item.type,
+                        newValue: item.key,
                       })
                     }
                   />
@@ -231,7 +235,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
       />
       {parameterData.modeRelationship === "basic" ? (
         <div>
-          {parameterData.databaseRelationship === t("oneToOne") && (
+          {parameterData.databaseRelationship === "oneToOne" && (
             <EditableField
               key={`oneToOne-${parameterData.oneToOneFormulaString || ""}`}
               title={t("resultOneToOne")}
@@ -244,7 +248,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
             />
           )}
 
-          {parameterData.databaseRelationship === t("oneToMany") && (
+          {parameterData.databaseRelationship === "oneToMany" && (
             <EditableField
               key={`oneToMany-${parameterData.oneToManyFormulaString || ""}`}
               title={t("resultOneToMany")}
@@ -257,7 +261,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
             />
           )}
 
-          {parameterData.databaseRelationship === t("manyToMany") && (
+          {parameterData.databaseRelationship === "manyToMany" && (
             <EditableField
               key={`manyToMany-${parameterData.manyToManyFormulaString || ""}`}
               title={t("resultManyToMany")}
@@ -272,7 +276,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
         </div>
       ) : (
         <div>
-          {parameterData.databaseRelationship === t("oneToOne") && (
+          {parameterData.databaseRelationship === "oneToOne" && (
             <>
               <p className={styles.textContent}>{t("oneToOne")}</p>
               <ActionDropdown
@@ -313,17 +317,27 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                 }}
                 blockScrollClasses={["contentParameter"]}
               />
+
+              <RelationshipsFormulas 
+            parameterData={{
+              ...parameterData, 
+              databaseRelationship: parameterData.databaseRelationship,
+              oneToOneRelationships: parameterData.oneToOneRelationships
+            }} 
+            handleChange={handleChange} 
+          />
+
             </>
           )}
 
-          {parameterData.databaseRelationship === t("oneToMany") && (
+          {parameterData.databaseRelationship === "oneToMany" && (
             <OneToMany
               handleChange={handleChange}
               parameterData={parameterData}
             />
           )}
 
-          {parameterData.databaseRelationship === t("manyToMany") && (
+          {parameterData.databaseRelationship === "manyToMany" && (
             <ManyToManyRelationship
               handleChange={handleChange}
               parameterData={parameterData}

@@ -992,7 +992,8 @@ export default function useTables({ id, styles }) {
                     : "transparent",
               }}
             >
-              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
+              {/* {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : typeof row[key] === "boolean" ? row[key].toString() : "ver variable"} */}
+              {typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value)}
             </td>
           );
         })}
