@@ -68,6 +68,7 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
         action: "regenerate-image",
         model: selectedModel.model, 
         prompt: prompt,
+        imageUrl: false,
       };
 
       
