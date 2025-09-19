@@ -13,6 +13,7 @@ import OperatorView from "../../../../screens/ChatView/Meet/MeetScraping/views/o
 import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/value";
 import VariableView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
 import Rules from "../../../../screens/ChatView/Meet/MeetScraping/views/Rules";
+import LogicalView from "../../../../screens/ChatView/Meet/MeetScraping/views/LogicalView";
 
 const OptionContent = React.memo(({ 
   selectedOption, 
@@ -20,7 +21,7 @@ const OptionContent = React.memo(({
   onConfirm,
   customContent,
   position = { top: 0, left: 0 }, 
-  onOperatorSelect,
+  onComparasionSelect,
   labels,
   triggerElement,
   blockScrollClasses = ['formAutomateContainer']
@@ -33,17 +34,15 @@ const OptionContent = React.memo(({
   const [calculatedPosition, setCalculatedPosition] = useState(position);
   const [useBottom, setUseBottom] = useState(false);
 
-  if (!selectedOption) return null;
-
   const handleOperatorSelect = (optionType, operatorData) => {
-    if (onOperatorSelect) {
-      onOperatorSelect(optionType, operatorData);
+    if (onComparasionSelect) {
+      onComparasionSelect(optionType, operatorData);
     }
   };
 
   const handleVariableSelect = (optionType, variableData) => {
-    if (onOperatorSelect) {
-      onOperatorSelect(optionType, variableData);
+    if (onComparasionSelect) {
+      onComparasionSelect(optionType, variableData);
     }
   };
 
@@ -217,6 +216,8 @@ const OptionContent = React.memo(({
     };
   }, [triggerElement, blockScrollClasses]);
 
+  if (!selectedOption) return null;
+
   const renderCustomContent = () => {
     if (customContent && customContent[selectedOption]) {
       return customContent[selectedOption];
@@ -226,37 +227,43 @@ const OptionContent = React.memo(({
       case 'variable':
         return (
          <VariableView   
-         onOperatorSelect={handleVariableSelect}
+         onComparasionSelect={handleVariableSelect}
          onClose={onClose}
          />
         );
       case 'constant':
         return (
          <ConstantsView
-           onOperatorSelect={handleOperatorSelect}
+           onComparasionSelect={handleOperatorSelect}
            onClose={onClose}
          />
         );
       
-      case 'operator':
+      case 'comparasion':
         return (
          <OperatorView 
-           onOperatorSelect={handleOperatorSelect}
+           onComparasionSelect={handleOperatorSelect}
            onClose={onClose}
          />
         );
-      
+      case 'logical':
+        return (
+          <LogicalView
+            onComparasionSelect={handleOperatorSelect}
+            onClose={onClose}
+          />
+        );
       case 'value':
         return (
           <Value1View
-            onOperatorSelect={handleOperatorSelect}
+            onComparasionSelect={handleOperatorSelect}
             onClose={onClose}
           />
         );
       case 'rules':
         return (
           <Rules
-            onOperatorSelect={handleOperatorSelect}
+            onComparasionSelect={handleOperatorSelect}
             onClose={onClose}
             rules={labels}
           />

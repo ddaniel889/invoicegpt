@@ -28,7 +28,8 @@ import { ReactComponent as IconPlus } from "../../../../assets/addPlus.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as IconGrab } from "../../../../assets/grabIcon.svg";
 import { ReactComponent as IconVariable } from "../../../../assets/VariableIcon.svg";
-import { ReactComponent as IconOperator } from "../../../../assets/OperatorIcon.svg";
+import { ReactComponent as IconComparasion } from "../../../../assets/OperatorIcon.svg";
+import { ReactComponent as IconLogical } from "../../../../assets/OperatorIcon.svg";
 import { ReactComponent as IconConstants } from "../../../../assets/ConstantIcon.svg";
 import { ReactComponent as AssetIconColor } from "../../../../assets/assetIconColor.svg";
 import { ReactComponent as ContactIconColor } from "../../../../assets/contactIconColor.svg";
@@ -143,7 +144,7 @@ export const useOptionsContext = () => {
   return context;
 };
 
-export const useButtonOptions = (relationshipId, hasRightOperator = false, type = "default", maxVariables = 20, currentVariableCount = 0) => {
+export const useButtonOptions = (relationshipId, hasRightComparasion = false, type = "default", maxVariables = 20, currentVariableCount = 0) => {
   const { t } = useTranslation();
   const {
     openButtonOptionsId,
@@ -167,10 +168,16 @@ export const useButtonOptions = (relationshipId, hasRightOperator = false, type 
       disabled: currentVariableCount >= maxVariables,
     },
     {
-      key: "operator",
-      label: t("operator"),
-      icon: <IconOperator />,
-      description: t("Add an operator to the formula"),
+      key: "comparasion",
+      label: t("comparasion"),
+      icon: <IconComparasion />,
+      description: t("Add a comparasion to the formula"),
+    },
+    {
+      key: "logical",
+      label: t("logical"),
+      icon: <IconLogical />,
+      description: t("Add a logical operator to the formula"),
     },
     {
       key: "constant",
@@ -193,8 +200,8 @@ export const useButtonOptions = (relationshipId, hasRightOperator = false, type 
     }] : []),
   ];
 
-  const buttonOptions = hasRightOperator
-    ? allButtonOptions.filter((option) => option.key !== "operator")
+  const buttonOptions = hasRightComparasion
+    ? allButtonOptions.filter((option) => option.key !== "comparasion")
     : allButtonOptions;
 
   const handleButtonOptionClick = useCallback(
@@ -209,7 +216,7 @@ export const useButtonOptions = (relationshipId, hasRightOperator = false, type 
 
       closeButtonOptions();
 
-      window.isUpdatingOperator = false;
+      window.isUpdatingComparasion = false;
       openOptionContent(relationshipId);
 
       setSelectedOptionType(optionKey);
@@ -375,7 +382,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //       clearSelectedOptionType,
 //       setSelectedOptionType,
 //       openOptionContent,
-//     } = useButtonOptions(id, !!localData?.rightOperatorData);
+//     } = useButtonOptions(id, !!localData?.rightComparasionData);
 
 //     const headerRef = useRef(null);
 
@@ -401,11 +408,11 @@ ButtonOptions.displayName = "ButtonOptions";
 
 //     const handleOptionConfirm = useCallback(
 //       (optionType, selectedValue) => {
-//         const isUpdatingOperator = window.isUpdatingOperator || false;
-//         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
+//         const isUpdatingOperator = window.isUpdatingComparasion || false;
+//         const isUpdatingRightOperator = window.isUpdatingRightComparasion || false;
 
 //         if (
-//           (optionType === "operator" ||
+//           (optionType === "comparasion" ||
 //             optionType === "action" ||
 //             optionType === "variable" ||
 //             optionType === "constant" ||
@@ -416,7 +423,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //           if (isUpdatingRightOperator) {
 //             const updatedData = {
 //               ...localData,
-//               rightOperatorData: {
+//               rightComparasionData: {
 //                 ...selectedValue,
 //                 type: optionType,
 //               },
@@ -427,13 +434,13 @@ ButtonOptions.displayName = "ButtonOptions";
 //           } else if (isUpdatingOperator) {
 //             if (
 //               optionType === "variable" &&
-//               localData.operatorData &&
-//               localData.operatorData.type !== "variable"
+//               localData.comparasionData &&
+//               localData.comparasionData.type !== "variable"
 //             ) {
 //               const updatedData = {
 //                 ...localData,
-//                 operatorData: {
-//                   ...localData.operatorData,
+//                 comparasionData: {
+//                   ...localData.comparasionData,
 //                   tableName:
 //                     selectedValue.table?.name ||
 //                     selectedValue.table?.title ||
@@ -449,7 +456,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //             } else {
 //               const updatedData = {
 //                 ...localData,
-//                 operatorData: {
+//                 comparasionData: {
 //                   ...selectedValue,
 
 //                   type: optionType,
@@ -460,10 +467,10 @@ ButtonOptions.displayName = "ButtonOptions";
 //               onDataChange(updatedData);
 //             }
 //           } else {
-//             if (optionType === "operator" || optionType === "action") {
+//             if (optionType === "comparasion" || optionType === "action") {
 //               const updatedData = {
 //                 ...localData,
-//                 rightOperatorData: {
+//                 rightComparasionData: {
 //                   ...selectedValue,
 //                   type: optionType,
 //                 },
@@ -476,7 +483,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //                 id: `relationship-${Date.now()}-${Math.random()}`,
 //                 level: level + 1,
 //                 selectedOption: selectedValue.name || selectedValue.displayName,
-//                 operatorData: {
+//                 comparasionData: {
 //                   ...selectedValue,
 //                   type: optionType,
 //                 },
@@ -496,8 +503,8 @@ ButtonOptions.displayName = "ButtonOptions";
 
 //         closeOptionContent();
 //         clearSelectedOptionType();
-//         window.isUpdatingOperator = false;
-//         window.isUpdatingRightOperator = false;
+//         window.isUpdatingComparasion = false;
+//         window.isUpdatingRightComparasion = false;
 //       },
 //       [
 //         closeOptionContent,
@@ -675,7 +682,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //       assessment: <AssessmentIcon />,
 //     };
 
-//     const operatorsIcons = {
+//     const comparasionsIcons = {
 //       equalTo: <IconIgualA />,
 //       exactlyEqual: <IconExactamenteIgual />,
 //       notEqualTo: <IconDistintoDe />,
@@ -759,60 +766,60 @@ ButtonOptions.displayName = "ButtonOptions";
 //                 className={styles.relationshipDropdownContainer}
 //                 onClick={() => {
 //                   setSelectedOptionType(
-//                     localData?.operatorData?.type || "variable"
+//                     localData?.comparasionData?.type || "variable"
 //                   );
-//                   window.isUpdatingOperator = true;
+//                   window.isUpdatingComparasion = true;
 //                   openOptionContent(data.id);
 //                 }}
 //                 style={{ cursor: "pointer" }}
 //               >
-//                 {localData?.operatorData?.type !== "constant" &&
-//                   localData?.operatorData?.type !== "rules" &&
+//                 {localData?.comparasionData?.type !== "constant" &&
+//                   localData?.comparasionData?.type !== "rules" &&
 //                   (
 //                     <div
-//                       className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
+//                       className={`${styles.relationshipDropdownIcon} ${!localData?.comparasionData?.tableType ? styles.defaultIcon : styles.customIcon}`}
 //                       style={{
 //                         color:
-//                           localData?.operatorData?.tableColor ||
-//                           localData?.operatorData?.color,
+//                           localData?.comparasionData?.tableColor ||
+//                           localData?.comparasionData?.color,
 //                       }}
 //                     >
-//                       {typeIcons[localData?.operatorData?.tableType] || typeVariable[localData?.operatorData?.variableType] || (
+//                       {typeIcons[localData?.comparasionData?.tableType] || typeVariable[localData?.comparasionData?.variableType] || (
 //                         <IconClock />
 //                       )}
 //                     </div>
 //                   )}
-//                 {localData?.operatorData?.tableName ||
-//                   localData?.operatorData?.name ||
+//                 {localData?.comparasionData?.tableName ||
+//                   localData?.comparasionData?.name ||
 //                   "table/Variable"}{" "}
-//                 {localData?.operatorData?.variableName &&
-//                   `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
+//                 {localData?.comparasionData?.variableName &&
+//                   `/ ${localData?.comparasionData?.variableName || localData?.comparasionData?.name}`}
 //               </div>
-//               {localData?.rightOperatorData && (
+//               {localData?.rightComparasionData && (
 //                 <div className={styles.rightOperatorContainer}>
 //                   <div
 //                     className={styles.relationshipDropdownContainer}
 //                     onClick={() => {
 //                       setSelectedOptionType(
-//                         localData?.rightOperatorData?.type || "variable"
+//                         localData?.rightComparasionData?.type || "variable"
 //                       );
-//                       window.isUpdatingRightOperator = true;
+//                       window.isUpdatingRightComparasion = true;
 //                       openOptionContent(data.id);
 //                     }}
 //                     style={{ cursor: "pointer" }}
 //                   >
-//                     {localData?.rightOperatorData?.type !== "constant" &&
-//                       localData?.rightOperatorData?.type !== "value" && (
+//                     {localData?.rightComparasionData?.type !== "constant" &&
+//                       localData?.rightComparasionData?.type !== "value" && (
 //                         <div
-//                           style={{ color: localData.rightOperatorData.color }}
+//                           style={{ color: localData.rightComparasionData.color }}
 //                         >
-//                         {operatorsIcons[localData.rightOperatorData.name]}
-//                           {typeIcons[localData.rightOperatorData.tableType]}
+//                         {comparasionsIcons[localData.rightComparasionData.name]}
+//                           {typeIcons[localData.rightComparasionData.tableType]}
 //                         </div>
 //                       )}
 //                     <span>
-//                       {localData.rightOperatorData.variableName ||
-//                         localData.rightOperatorData.name}
+//                       {localData.rightComparasionData.variableName ||
+//                         localData.rightComparasionData.name}
 //                     </span>
 //                   </div>
 //                 </div>
@@ -964,7 +971,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //       selectedOption,
 //       setSelectedOptionType,
 //       openOptionContent,
-//     } = useButtonOptions(data.id, !!localData?.rightOperatorData);
+//     } = useButtonOptions(data.id, !!localData?.rightComparasionData);
 
 //     const headerRef = useRef(null);
 //     useEffect(() => {
@@ -993,11 +1000,11 @@ ButtonOptions.displayName = "ButtonOptions";
 
 //     const handleOptionConfirm = useCallback(
 //       (optionType, selectedValue) => {
-//         const isUpdatingOperator = window.isUpdatingOperator || false;
-//         const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
+//         const isUpdatingOperator = window.isUpdatingComparasion || false;
+//         const isUpdatingRightOperator = window.isUpdatingRightComparasion || false;
 
 //         if (
-//           (optionType === "operator" ||
+//           (optionType === "comparasion" ||
 //             optionType === "action" ||
 //             optionType === "variable" ||
 //             optionType === "constant" ||
@@ -1008,7 +1015,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //           if (isUpdatingRightOperator) {
 //             const updatedData = {
 //               ...localData,
-//               rightOperatorData: {
+//               rightComparasionData: {
 //                 ...selectedValue,
 //                 type: optionType,
 //               },
@@ -1019,13 +1026,13 @@ ButtonOptions.displayName = "ButtonOptions";
 //           } else if (isUpdatingOperator) {
 //             if (
 //               optionType === "variable" &&
-//               localData.operatorData &&
-//               localData.operatorData.type !== "variable"
+//               localData.comparasionData &&
+//               localData.comparasionData.type !== "variable"
 //             ) {
 //               const updatedData = {
 //                 ...localData,
-//                 operatorData: {
-//                   ...localData.operatorData,
+//                 comparasionData: {
+//                   ...localData.comparasionData,
 
 //                   tableName:
 //                     selectedValue.table?.name ||
@@ -1043,7 +1050,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //             } else {
 //               const updatedData = {
 //                 ...localData,
-//                 operatorData: {
+//                 comparasionData: {
 //                   ...selectedValue,
 
 //                   type: optionType,
@@ -1054,10 +1061,10 @@ ButtonOptions.displayName = "ButtonOptions";
 //               onDataChange(updatedData);
 //             }
 //           } else {
-//             if (optionType === "operator" || optionType === "action") {
+//             if (optionType === "comparasion" || optionType === "action") {
 //               const updatedData = {
 //                 ...localData,
-//                 rightOperatorData: {
+//                 rightComparasionData: {
 //                   ...selectedValue,
 //                   type: optionType,
 //                 },
@@ -1070,7 +1077,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //                 id: `relationship-${Date.now()}-${Math.random()}`,
 //                 level: level + 1,
 //                 selectedOption: selectedValue.name || selectedValue.displayName,
-//                 operatorData: {
+//                 comparasionData: {
 //                   ...selectedValue,
 //                   type: optionType,
 //                 },
@@ -1090,8 +1097,8 @@ ButtonOptions.displayName = "ButtonOptions";
 
 //         closeOptionContent();
 //         clearSelectedOptionType();
-//         window.isUpdatingOperator = false;
-//         window.isUpdatingRightOperator = false;
+//         window.isUpdatingComparasion = false;
+//         window.isUpdatingRightComparasion = false;
 //       },
 //       [
 //         closeOptionContent,
@@ -1200,7 +1207,7 @@ ButtonOptions.displayName = "ButtonOptions";
 //       assets: <AssetIconColor />,
 //       blank: <TableIconColor />,
 //     };
-//     const operatorsIcons = {
+//     const comparasionsIcons = {
 //       equalTo: <IconIgualA />,
 //       exactlyEqual: <IconExactamenteIgual />,
 //       notEqualTo: <IconDistintoDe />,
@@ -1281,56 +1288,56 @@ ButtonOptions.displayName = "ButtonOptions";
 //                 className={styles.relationshipDropdownContainer}
 //                 onClick={() => {
 //                   setSelectedOptionType(
-//                     localData?.operatorData?.type || "variable"
+//                     localData?.comparasionData?.type || "variable"
 //                   );
-//                   window.isUpdatingOperator = true;
+//                   window.isUpdatingComparasion = true;
 //                   openOptionContent(data.id);
 //                 }}
 //                 style={{ cursor: "pointer" }}
 //               >
-//                 {localData?.operatorData?.type !== "constant" &&
-//                   localData?.operatorData?.type !== "value" && (
+//                 {localData?.comparasionData?.type !== "constant" &&
+//                   localData?.comparasionData?.type !== "value" && (
 //                     <div
-//                       className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
-//                       style={{ color: localData?.operatorData?.color }}
+//                       className={`${styles.relationshipDropdownIcon} ${!localData?.comparasionData?.tableType ? styles.defaultIcon : styles.customIcon}`}
+//                       style={{ color: localData?.comparasionData?.color }}
 //                     >
-//                       {typeIcons[localData?.operatorData?.tableType] || (
+//                       {typeIcons[localData?.comparasionData?.tableType] || (
 //                         <IconClock />
 //                       )}
 //                     </div>
 //                   )}
-//                 {localData?.operatorData?.tableName ||
-//                   localData?.operatorData?.name ||
+//                 {localData?.comparasionData?.tableName ||
+//                   localData?.comparasionData?.name ||
 //                   "table/Variable"}{" "}
-//                 {localData?.operatorData?.variableName &&
-//                   `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
+//                 {localData?.comparasionData?.variableName &&
+//                   `/ ${localData?.comparasionData?.variableName || localData?.comparasionData?.name}`}
 //               </div>
 
-//               {localData?.rightOperatorData && (
+//               {localData?.rightComparasionData && (
 //                 <div className={styles.rightOperatorContainer}>
 //                   <div
 //                     className={styles.relationshipDropdownContainer}
 //                     onClick={() => {
 //                       setSelectedOptionType(
-//                         localData?.rightOperatorData?.type || "variable"
+//                         localData?.rightComparasionData?.type || "variable"
 //                       );
-//                       window.isUpdatingRightOperator = true;
+//                       window.isUpdatingRightComparasion = true;
 //                       openOptionContent(data.id);
 //                     }}
 //                     style={{ cursor: "pointer" }}
 //                   >
-//                     {localData?.rightOperatorData?.type !== "constant" &&
-//                       localData?.rightOperatorData?.type !== "value" && (
+//                     {localData?.rightComparasionData?.type !== "constant" &&
+//                       localData?.rightComparasionData?.type !== "value" && (
 //                         <div
-//                           style={{ color: localData?.rightOperatorData?.color }}
+//                           style={{ color: localData?.rightComparasionData?.color }}
 //                         >
-//                           {operatorsIcons[localData.rightOperatorData.name]}
-//                           {typeIcons[localData.rightOperatorData.tableType]}
+//                           {comparasionsIcons[localData.rightComparasionData.name]}
+//                           {typeIcons[localData.rightComparasionData.tableType]}
 //                         </div>
 //                       )}
 //                     <span>
-//                       {localData?.rightOperatorData?.variableName ||
-//                         localData?.rightOperatorData?.name}
+//                       {localData?.rightComparasionData?.variableName ||
+//                         localData?.rightComparasionData?.name}
 //                     </span>
 //                   </div>
 //                 </div>
@@ -1505,8 +1512,11 @@ const RelationshipsFormulas = ({
   const currentVariableCount = countVariables(relationships);
 
   const handleMainOptionConfirm = useCallback((optionType, selectedValue) => {
+    console.log('seleccionadno este tipo:',optionType)
+    console.log('seleccionado este valor:',selectedValue)
     if (
-      (optionType === "operator" ||
+      (optionType === "comparasion" ||
+        optionType === "logical" ||
         optionType === "action" ||
         optionType === "variable" ||
         optionType === "constant" ||
@@ -1525,7 +1535,7 @@ const RelationshipsFormulas = ({
         id: `relationship-${Date.now()}-${Math.random()}`,
         level: 2,
         selectedOption: selectedValue.name,
-        operatorData: {
+        comparasionData: {
           ...selectedValue,
           type: optionType,
         },
@@ -1660,9 +1670,27 @@ const RelationshipsFormulas = ({
         relationshipsKey = "manyToManyRelationships";
       }
 
+      // Actualizar las relationships
       handleChange({
         name: relationshipsKey,
         newValue: newData,
+      });
+
+      // Generar y actualizar el formulaString inmediatamente
+      const formulaString = generateFormulaString(newData);
+      let formulaStringName = "formulaString"; // Por defecto
+
+      if (relationshipType === "Uno a Uno" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
+        formulaStringName = "oneToOneFormulaString";
+      } else if (relationshipType === "Uno a Muchos" || relationshipType === "One to Many" || relationshipType?.includes("oneToMany")) {
+        formulaStringName = "oneToManyFormulaString";
+      } else if (relationshipType === "Muchos a Muchos" || relationshipType === "Many to Many" || relationshipType?.includes("manyToMany")) {
+        formulaStringName = "manyToManyFormulaString";
+      }
+
+      handleChange({
+        name: formulaStringName,
+        newValue: formulaString,
       });
 
       if (newData.selectedOption !== relationships.selectedOption) {
@@ -1713,52 +1741,61 @@ const RelationshipsFormulas = ({
 
     let formula = "";
 
-    const getOperatorString = (operatorData) => {
-      if (!operatorData) return "";
+    const getComparasionString = (comparasionData) => {
+      if (!comparasionData) return "";
 
-      if (operatorData.type === "variable") {
-        if (operatorData.variableName) {
-          return `(${operatorData.tableName}:${operatorData.variableName})`;
+      if (comparasionData.type === "variable") {
+        if (comparasionData.variableName) {
+          return `(${comparasionData.tableName}:${comparasionData.variableName})`;
         } else {
-          return `(${operatorData.tableName}:)`;
+          return `(${comparasionData.tableName}:)`;
         }
-      } else if (operatorData.type === "constant") {
-        return `(${operatorData.name})` || `(${operatorData.displayName})` || "constante";
-      } else if (operatorData.type === "value") {
-        return `(${operatorData.name})` || `(${operatorData.displayName})` || "valor";
-      } else if (operatorData.type === "rules") {
-        return `(${operatorData.name})` || `(${operatorData.displayName})` || "regla";
-      } else if (operatorData.type === "automate") {
-        return `(${operatorData.name})` || `(${operatorData.displayName})` || "automate";
+      } else if (comparasionData.type === "constant") {
+        return `(${comparasionData.name})` || `(${comparasionData.displayName})` || "constante";
+      } else if (comparasionData.type === "value") {
+        return `(${comparasionData.name})` || `(${comparasionData.displayName})` || "valor";
+      } else if (comparasionData.type === "rules") {
+        return `(${comparasionData.name})` || `(${comparasionData.displayName})` || "regla";
+      } else if (comparasionData.type === "automate") {
+        return `(${comparasionData.name})` || `(${comparasionData.displayName})` || "automate";
+      } else if (comparasionData.type === "logical") {
+        // Para operadores lógicos, usar el nombre con espacios en blanco
+        const logicalName = comparasionData.name || comparasionData.displayName || "logical";
+        return ` ${logicalName} `;
       } else if (
-        operatorData.type === "operator" ||
-        operatorData.type === "action"
+        comparasionData.type === "comparasion" ||
+        comparasionData.type === "action"
       ) {
         return (
-          operatorData.symbol ||
-          operatorData.name ||
-          operatorData.displayName ||
+          comparasionData.symbol ||
+          comparasionData.name ||
+          comparasionData.displayName ||
           "+"
         );
       } else {
-        return operatorData.name || operatorData.displayName || "operador";
+        return comparasionData.name || comparasionData.displayName || "comparasion";
       }
     };
 
-    if (data.operatorData) {
-      formula += getOperatorString(data.operatorData);
+    if (data.comparasionData) {
+      formula += getComparasionString(data.comparasionData);
     }
 
-    if (data.rightOperatorData) {
-      const operator = getOperatorString(data.rightOperatorData);
-      formula += operator;
+    if (data.rightComparasionData) {
+      const comparasion = getComparasionString(data.rightComparasionData);
+      formula += comparasion;
+    }
+
+    if (data.rightLogicalData) {
+      const logical = getComparasionString(data.rightLogicalData);
+      formula += logical;
     }
 
     if (data.children && data.children.length > 0) {
       formula += "(";
       data.children.forEach((child, index) => {
         if (index > 0) {
-          formula += "  "; // Operador por defecto entre children
+          formula += "  "; // Comparasion por defecto entre children
         }
         formula += generateFormulaString(child);
       });
@@ -1785,6 +1822,7 @@ const RelationshipsFormulas = ({
       formulaStringName = "manyToManyFormulaString";
     }
 
+    // Actualizar las relationships solo si han cambiado realmente
     const currentRelationships = parameterData?.[relationshipsKey];
     if (
       currentRelationships &&
@@ -1796,10 +1834,15 @@ const RelationshipsFormulas = ({
       });
     }
 
+    // Generar y actualizar el formulaString
     const formulaString = generateFormulaString(relationships);
 
-    console.log("formulaString", formulaString);
-    console.log("relationships", relationships);
+    console.log("formulaString generado:", formulaString);
+    console.log("relationships actuales:", relationships);
+    console.log("tipo de relación:", relationshipType);
+    console.log("clave de formulaString:", formulaStringName);
+    
+    // Actualizar el formulaString correspondiente
     handleChange({
       name: formulaStringName,
       newValue: formulaString,

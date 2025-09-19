@@ -71,10 +71,14 @@ const NumberComponent = ({ parameterData, handleChange, editingInput, setEditing
     const { name, value } = e.target;
     let newValue = value;
 
-    if (name === 'number' && parameterData.decimals > 0) {
+    if (name === 'number') {
       const numValue = parseFloat(value);
       if (!isNaN(numValue)) {
-        newValue = formatNumberWithDecimals(numValue, parameterData.decimals);
+        // Mantener el valor como número, no como string formateado
+        newValue = numValue;
+      } else if (value === '') {
+        // Permitir campo vacío
+        newValue = '';
       }
     }
 

@@ -21,6 +21,7 @@ const workspacesManagerRouter = require("./workspaces");
 const newsRouter = require("./news");
 const updateRouter = require("./update");
 const kanbanRouter = require("./kanban");
+const formulasRouter = require("./formulas");
 
 mainRouter.use("/calendar", calendarRouter);
 mainRouter.use("/update", updateRouter);
@@ -44,6 +45,7 @@ mainRouter.use("/qrCode", qrCodeRouter);
 mainRouter.use("/kanban", kanbanRouter);
 mainRouter.use("/scraping", scrapingRouter);
 mainRouter.use("/workspace", workspacesManagerRouter);
+mainRouter.use("/formulas", formulasRouter);
 
 
 

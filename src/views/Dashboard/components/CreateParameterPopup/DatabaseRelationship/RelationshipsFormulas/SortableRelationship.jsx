@@ -28,7 +28,7 @@ import React, {
   import { ReactComponent as WhiteXCloseIcon } from "../../../../assets/WhiteXCloseIcon.svg";
   import { ReactComponent as IconGrab } from "../../../../assets/grabIcon.svg";
   import { ReactComponent as IconVariable } from "../../../../assets/VariableIcon.svg";
-  import { ReactComponent as IconOperator } from "../../../../assets/OperatorIcon.svg";
+  import { ReactComponent as IconComparasion } from "../../../../assets/OperatorIcon.svg";
   import { ReactComponent as IconConstants } from "../../../../assets/ConstantIcon.svg";
   import { ReactComponent as AssetIconColor } from "../../../../assets/assetIconColor.svg";
   import { ReactComponent as ContactIconColor } from "../../../../assets/contactIconColor.svg";
@@ -169,7 +169,7 @@ const SortableRelationship = React.memo(
         clearSelectedOptionType,
         setSelectedOptionType,
         openOptionContent,
-      } = useButtonOptions(id, !!localData?.rightOperatorData, type, maxVariables, currentVariableCount);
+      } = useButtonOptions(id, !!localData?.rightComparasionData || !!localData?.rightLogicalData, type, maxVariables, currentVariableCount);
   
       const headerRef = useRef(null);
   
@@ -195,13 +195,16 @@ const SortableRelationship = React.memo(
   
       const handleOptionConfirm = useCallback(
         (optionType, selectedValue) => {
-          const isUpdatingOperator = window.isUpdatingOperator || false;
-          const isUpdatingRightOperator = window.isUpdatingRightOperator || false;
-          console.log("isUpdatingOperator", isUpdatingOperator);
-          console.log("isUpdatingRightOperator", isUpdatingRightOperator);
+          const isUpdatingComparasion = window.isUpdatingComparasion || false;
+          const isUpdatingRightComparasion = window.isUpdatingRightComparasion || false;
+          const isUpdatingRightLogical = window.isUpdatingRightLogical || false;
+          console.log("isUpdatingComparasion", isUpdatingComparasion);
+          console.log("isUpdatingRightComparasion", isUpdatingRightComparasion);
+          console.log("isUpdatingRightLogical", isUpdatingRightLogical);
   
           if (
-            (optionType === "operator" ||
+            (optionType === "comparasion" ||
+              optionType === "logical" ||
               optionType === "action" ||
               optionType === "variable" ||
               optionType === "constant" ||
@@ -209,27 +212,43 @@ const SortableRelationship = React.memo(
               optionType === "rules") &&
             selectedValue
           ) {
-            if (isUpdatingRightOperator) {
+            // Solo los tipos "logical" pueden actualizar rightLogicalData
+            if (isUpdatingRightLogical && optionType === "logical") {
               const updatedData = {
                 ...localData,
-                rightOperatorData: {
+                rightLogicalData: {
                   ...selectedValue,
                   type: optionType,
                 },
               };
-  
+
               setLocalData(updatedData);
               onDataChange(updatedData);
-            } else if (isUpdatingOperator) {
+            } 
+            // Solo los tipos "comparasion" o "action" pueden actualizar rightComparasionData
+            else if (isUpdatingRightComparasion && (optionType === "comparasion" || optionType === "action")) {
+              const updatedData = {
+                ...localData,
+                rightComparasionData: {
+                  ...selectedValue,
+                  type: optionType,
+                },
+              };
+
+              setLocalData(updatedData);
+              onDataChange(updatedData);
+            } 
+            // Todos los tipos pueden actualizar comparasionData
+            else if (isUpdatingComparasion) {
               if (
                 optionType === "variable" &&
-                localData.operatorData &&
-                localData.operatorData.type !== "variable"
+                localData.comparasionData &&
+                localData.comparasionData.type !== "variable"
               ) {
                 const updatedData = {
                   ...localData,
-                  operatorData: {
-                    ...localData.operatorData,
+                  comparasionData: {
+                    ...localData.comparasionData,
                     tableName:
                       selectedValue.table?.name ||
                       selectedValue.table?.title ||
@@ -245,9 +264,9 @@ const SortableRelationship = React.memo(
               } else {
                 const updatedData = {
                   ...localData,
-                  operatorData: {
+                  comparasionData: {
                     ...selectedValue,
-  
+
                     type: optionType,
                   },
                 };
@@ -256,34 +275,50 @@ const SortableRelationship = React.memo(
                 onDataChange(updatedData);
               }
             } else {
-              if (optionType === "operator" || optionType === "action") {
+              // Solo los tipos "logical" pueden crear rightLogicalData
+              if (optionType === "logical") {
                 const updatedData = {
                   ...localData,
-                  rightOperatorData: {
+                  rightLogicalData: {
                     ...selectedValue,
                     type: optionType,
                   },
                 };
-  
+
                 setLocalData(updatedData);
                 onDataChange(updatedData);
-              } else {
+              } 
+              // Solo los tipos "comparasion" o "action" pueden crear rightComparasionData
+              else if (optionType === "comparasion" || optionType === "action") {
+                const updatedData = {
+                  ...localData,
+                  rightComparasionData: {
+                    ...selectedValue,
+                    type: optionType,
+                  },
+                };
+
+                setLocalData(updatedData);
+                onDataChange(updatedData);
+              } 
+              // Todos los otros tipos de datos (variable, constant, value, rules) crean un nuevo comparasionData
+              else {
                 const newChild = {
                   id: `relationship-${Date.now()}-${Math.random()}`,
                   level: level + 1,
                   selectedOption: selectedValue.name || selectedValue.displayName,
-                  operatorData: {
+                  comparasionData: {
                     ...selectedValue,
                     type: optionType,
                   },
                   children: [],
                 };
-  
+
                 const updatedData = {
                   ...localData,
                   children: [...(localData.children || []), newChild],
                 };
-  
+
                 setLocalData(updatedData);
                 onDataChange(updatedData);
               }
@@ -292,8 +327,9 @@ const SortableRelationship = React.memo(
   
           closeOptionContent();
           clearSelectedOptionType();
-          window.isUpdatingOperator = false;
-          window.isUpdatingRightOperator = false;
+          window.isUpdatingComparasion = false;
+          window.isUpdatingRightComparasion = false;
+          window.isUpdatingRightLogical = false;
         },
         [
           closeOptionContent,
@@ -304,7 +340,7 @@ const SortableRelationship = React.memo(
         ]
       );
   
-      const handleOperatorUpdate = useCallback(
+      const handleComparasionUpdate = useCallback(
         (optionType, selectedValue) => {
           handleOptionConfirm(optionType, selectedValue, true);
         },
@@ -362,19 +398,28 @@ const SortableRelationship = React.memo(
         }
       }, [isFirstLevel, onDataChange]);
 
-      const handleRemoveOperatorData = useCallback(() => {
+      const handleRemoveComparasionData = useCallback(() => {
         const updatedData = {
           ...localData,
-          operatorData: null,
+          comparasionData: null,
         };
         setLocalData(updatedData);
         onDataChange(updatedData);
       }, [localData, onDataChange]);
 
-      const handleRemoveRightOperatorData = useCallback(() => {
+      const handleRemoveRightComparasionData = useCallback(() => {
         const updatedData = {
           ...localData,
-          rightOperatorData: null,
+          rightComparasionData: null,
+        };
+        setLocalData(updatedData);
+        onDataChange(updatedData);
+      }, [localData, onDataChange]);
+
+      const handleRemoveRightLogicalData = useCallback(() => {
+        const updatedData = {
+          ...localData,
+          rightLogicalData: null,
         };
         setLocalData(updatedData);
         onDataChange(updatedData);
@@ -489,7 +534,7 @@ const SortableRelationship = React.memo(
         assessment: <AssessmentIcon style={{ fill: '#656b74' }}/>,
       };
   
-      const operatorsIcons = {
+      const comparasionsIcons = {
         equalTo: <IconIgualA />,
         exactlyEqual: <IconExactamenteIgual />,
         notEqualTo: <IconDistintoDe />,
@@ -574,79 +619,121 @@ const SortableRelationship = React.memo(
                   className={styles.relationshipDropdownContainer}
                   onClick={() => {
                     setSelectedOptionType(
-                      localData?.operatorData?.type || "variable"
+                      localData?.comparasionData?.type || "variable"
                     );
-                    window.isUpdatingOperator = true;
+                    window.isUpdatingComparasion = true;
                     openOptionContent(data.id);
                   }}
                   style={{ cursor: "pointer" }}
                 >
-                  {localData?.operatorData?.type !== "constant" &&
-                    localData?.operatorData?.type !== "rules" &&
+                  {localData?.comparasionData?.type !== "constant" &&
+                    localData?.comparasionData?.type !== "rules" &&
                     (
                       <div
-                        className={`${styles.relationshipDropdownIcon} ${!localData?.operatorData?.tableType ? styles.defaultIcon : styles.customIcon}`}
+                        className={`${styles.relationshipDropdownIcon} ${!localData?.comparasionData?.tableType ? styles.defaultIcon : styles.customIcon}`}
                         style={{
-                          color: localData?.operatorData?.variableName 
+                          color: localData?.comparasionData?.variableName 
                             ? ('#656b74')
-                            : (localData?.operatorData?.tableColor || localData?.operatorData?.color),
-                            fill: localData?.operatorData?.variableName 
+                            : (localData?.comparasionData?.tableColor || localData?.comparasionData?.color),
+                            fill: localData?.comparasionData?.variableName 
                             ? ('#656b74')
-                            : (localData?.operatorData?.tableColor || localData?.operatorData?.color)
+                            : (localData?.comparasionData?.tableColor || localData?.comparasionData?.color)
                         }}
                       >
-                        {typeVariable[localData?.operatorData?.variableType] || typeIcons[localData?.operatorData?.tableType] || (
+                        {typeVariable[localData?.comparasionData?.variableType] || typeIcons[localData?.comparasionData?.tableType] || (
                           <IconClock />
                         )}
                       </div>
                     )}
-                  {localData?.operatorData?.tableName ||
-                    localData?.operatorData?.name ||
+                  {localData?.comparasionData?.tableName ||
+                    localData?.comparasionData?.name ||
                     "table/Variable"}{" "}
-                  {localData?.operatorData?.variableName &&
-                    `/ ${localData?.operatorData?.variableName || localData?.operatorData?.name}`}
-                    <DeleteButton action={handleRemoveOperatorData}/>
+                  {localData?.comparasionData?.variableName &&
+                    `/ ${localData?.comparasionData?.variableName || localData?.comparasionData?.name}`}
+                    <DeleteButton action={handleRemoveComparasionData}/>
                 </div>
-                {localData?.rightOperatorData && (
+                {localData?.rightComparasionData && (
                   <div className={styles.rightOperatorContainer}>
                     <div
                       className={styles.relationshipDropdownContainer}
                       onClick={() => {
                         setSelectedOptionType(
-                          localData?.rightOperatorData?.type || "variable"
+                          localData?.rightComparasionData?.type || "variable"
                         );
-                        window.isUpdatingRightOperator = true;
+                        window.isUpdatingRightComparasion = true;
                         openOptionContent(data.id);
                       }}
                       style={{ cursor: "pointer" }}
                     >
-                      {localData?.rightOperatorData?.type !== "constant" &&
-                        localData?.rightOperatorData?.type !== "value" && (
+                      {localData?.rightComparasionData?.type !== "constant" &&
+                        localData?.rightComparasionData?.type !== "value" && (
                           <div
                             style={{
-                              color: localData.rightOperatorData.variableName 
+                              color: localData.rightComparasionData.variableName 
                                 ? ('#656b74')
-                                : (localData.rightOperatorData.tableColor || localData.rightOperatorData.color),
-                              fill: localData.rightOperatorData.variableName 
+                                : (localData.rightComparasionData.tableColor || localData.rightComparasionData.color),
+                              fill: localData.rightComparasionData.variableName 
                                 ? ('#656b74')
-                                : (localData.rightOperatorData.tableColor || localData.rightOperatorData.color),
+                                : (localData.rightComparasionData.tableColor || localData.rightComparasionData.color),
                                 display: 'flex',
                             }}
                           >
-                          {operatorsIcons[localData.rightOperatorData.name]}
-                            {typeVariable[localData.rightOperatorData.variableType] || typeIcons[localData.rightOperatorData.tableType]}
+                          {comparasionsIcons[localData.rightComparasionData.name]}
+                            {typeVariable[localData.rightComparasionData.variableType] || typeIcons[localData.rightComparasionData.tableType]}
                           </div>
                         )}
                       <span>
-                        {localData.rightOperatorData.variableName ||
-                          localData.rightOperatorData.name}
+                        {localData.rightComparasionData.variableName ||
+                          localData.rightComparasionData.name}
                       </span>
-                    <DeleteButton action={handleRemoveRightOperatorData}/>
+                    <DeleteButton action={handleRemoveRightComparasionData}/>
 
                     </div>
                   </div>
                 )}
-  
+
+                {localData?.rightLogicalData && (
+                  <div className={styles.rightLogicalContainer}>
+                    <div
+                      className={styles.relationshipDropdownContainer}
+                      onClick={() => {
+                        setSelectedOptionType(
+                          localData?.rightLogicalData?.type || "variable"
+                        );
+                        window.isUpdatingRightLogical = true;
+                        openOptionContent(data.id);
+                      }}
+                      style={{ cursor: "pointer" }}
+                    >
+                      {localData?.rightLogicalData?.type !== "constant" &&
+                        localData?.rightLogicalData?.type !== "value" && (
+                          <div
+                            style={{
+                              color: localData.rightLogicalData.variableName 
+                                ? ('#656b74')
+                                : (localData.rightLogicalData.tableColor || localData.rightLogicalData.color),
+                              fill: localData.rightLogicalData.variableName 
+                                ? ('#656b74')
+                                : (localData.rightLogicalData.tableColor || localData.rightLogicalData.color),
+                                display: 'flex',
+                            }}
+                          >
+                            <span style={{ fontSize: '18px', marginRight: '8px' }}>
+                              {localData.rightLogicalData.symbol || localData.rightLogicalData.name}
+                            </span>
+                            {typeVariable[localData.rightLogicalData.variableType] || typeIcons[localData.rightLogicalData.tableType]}
+                          </div>
+                        )}
+                      <span>
+                        {localData.rightLogicalData.variableName ||
+                          localData.rightLogicalData.name}
+                      </span>
+                    <DeleteButton action={handleRemoveRightLogicalData}/>
+
+                    </div>
+                  </div>
+                )}
+
                 <div
                   className={`${styles.openCloseOperation} ${styles.secondOpenCloseOperation} ${!secondOpenCloseOperationActive ? styles.disabled : ""}`}
                 >
@@ -703,7 +790,7 @@ const SortableRelationship = React.memo(
                 onClose={handleCloseOptionContent}
                 onConfirm={handleOptionConfirm}
                 customContent={customContent}
-                onOperatorSelect={handleOptionConfirm}
+                onComparasionSelect={handleOptionConfirm}
                 blockScrollClasses={blockScrollClasses}
                 labels={labels}
                 position={{

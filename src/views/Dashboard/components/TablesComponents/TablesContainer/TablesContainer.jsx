@@ -68,7 +68,6 @@ export default function TablesContainer({
   feedBackIsOpen,
   setFeedBackIsOpen,
 }) {
-  if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
     { value: "contacts", label: "contacts" },
@@ -142,6 +141,9 @@ export default function TablesContainer({
       setTags(tableDataMapArray[editTable]?.tags?.length > 0 ? tableDataMapArray[editTable].tags : []);
     }
   }, [editTable])
+
+  // Verificar si no hay tablas después de declarar todos los hooks
+  if (!tables || tables.length === 0) return null;
 
 
   return tableDataMapArray.map((table, index) => (
