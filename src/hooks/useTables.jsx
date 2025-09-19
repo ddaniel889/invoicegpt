@@ -989,6 +989,7 @@ export default function useTables({ id, styles }) {
                     : "transparent",
               }}
             >
+              {/* j */}
               {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : typeof row[key]}
             </td>
           );
