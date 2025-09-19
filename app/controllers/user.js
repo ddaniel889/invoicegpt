@@ -612,7 +612,7 @@ const updateAccountController = async (req, res) => {
 const uploadHistorySearchNews = async (req, res) => {
   try {
     const { message } = req.body;
-const user = req.user
+  const user = req.user
     
     const idHistory = uuidv4()
     const id = user.id.split("_").pop();
@@ -629,11 +629,13 @@ const user = req.user
         message,
         _id: idHistory,
         _rev: existingDoc._rev, 
+        timestamp: new Date().toISOString()
       };
     } catch (error) {
       updatedDoc = {
         message,
         _id: idHistory,
+        timestamp: new Date().toISOString()
       };
     }
     const resp = await db.insert(updatedDoc);
@@ -656,34 +658,60 @@ const user = req.user
   }
 };
 
+// Función para crear el índice (ejecútala una vez)
+const createTimestampIndex = async (db) => {
+  try {
+    const indexResponse = await db.createIndex({
+      index: {
+        fields: ['timestamp']
+      },
+      name: 'timestamp-index',
+      ddoc: 'timestamp-index-design-doc',
+      type: 'json'
+    });
+    console.log('✅ Índice para "timestamp" creado:', indexResponse);
+  } catch (error) {
+    if (error.status === 409) {
+      console.log('ℹ️ El índice para "timestamp" ya existe.');
+    } else {
+      console.error('❌ Error al crear el índice:', error);
+    }
+  }
+};
+
 const getHistorySearchNews = async (req, res) => {
   try {
-    const user  = req.user;
-   
+    const user = req.user;
     const id = user._id.split("_").pop();
     const dbName = `db_${id}_history_search_news`;
     const db = await connectDB(dbName);
 
+    await createTimestampIndex(db);
+
     try {
       const doc = await db.find({
-    selector: {},
-    limit: 999999,
-  });
+        selector: {},
+        sort: [{ "timestamp": "desc" }],
+        limit: 5,
+      });
 
-  return res.status(200).json({
-  success: true,
-   doc:doc.docs,
-});
+      return res.status(200).json({
+        success: true,
+        doc: doc.docs,
+      });
     } catch (error) {
+      console.error("❌ Error en db.find:", error);
       if (error.status === 404) {
         return res.status(200).json({
           success: true,
-          data: {},
+          doc: [],
           message: "No search history found for this user.",
         });
       }
+      throw error; // Re-lanzamos para que lo maneje el catch global
     }
   } catch (error) {
+    console.error("❌ Error general en getHistorySearchNews:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to fetch search history",

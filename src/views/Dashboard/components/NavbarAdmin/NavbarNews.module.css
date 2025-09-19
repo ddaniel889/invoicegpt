@@ -28,7 +28,7 @@
   .popUpNewsCarouselContent {
     display: flex;
     gap: 10px;
-    animation: scroll 800s linear infinite;
+    animation: scroll 1200s linear infinite;
     padding: 0 10px;
   }
 
@@ -183,6 +183,6 @@
   }
 
   100% {
-    transform: translateX(-50%);
+    transform: translateX(-100%);
   }
 }
