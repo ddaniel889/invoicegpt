@@ -1,8 +1,8 @@
 import React from 'react';
 import styles from './Tooltip.module.css';
-import { ReactComponent as LocationIcon } from "../../views/Dashboard/assets/LocationIcon.svg";
+import { ReactComponent as LocationIcon } from "../../assets/LocationIcon.svg";
 import BaseTooltip from './BaseTooltip';
-import openGoogleMaps from '../../views/Dashboard/components/NavigationPopups/ContactAssetNavigation/openGoogleMaps';
+import openGoogleMaps from '../NavigationPopups/ContactAssetNavigation/openGoogleMaps';
 
 const LocationField = ({ title, address, className, location }) => {
   return (
