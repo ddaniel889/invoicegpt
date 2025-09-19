@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './Tooltip.module.css';
 import webStyles from './WebTooltip.module.css';
-import { ReactComponent as UrlIcon } from "../../views/Dashboard/assets/UrlIcon.svg";
+import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
 import BaseTooltip from './BaseTooltip';
 
 const WebField = ({ title, url, handleBtnsActions }) => {

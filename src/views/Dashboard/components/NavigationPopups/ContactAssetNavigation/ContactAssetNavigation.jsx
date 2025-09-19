@@ -65,10 +65,10 @@ import Button from "../../Button/Button";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import LocationTooltip from "../../../../../components/type/LocationTooltip";
-import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
-import WebTooltip from "../../../../../components/type/WebTooltip";
-import EmailTooltip from "../../../../../components/type/EmailTooltip";
+import LocationTooltip from "../../../components/type/LocationTooltip";
+import PhoneTooltip from "../../../components/type/PhoneTooltip";
+import WebTooltip from "../../../components/type/WebTooltip";
+import EmailTooltip from "../../../components/type/EmailTooltip";
 
 import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";

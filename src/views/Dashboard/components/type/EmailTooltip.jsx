@@ -1,7 +1,7 @@
 import React from 'react';
 import emailStyles from './EmailTooltip.module.css';
 import styles from './Tooltip.module.css';
-import { ReactComponent as EmailIcon } from "../../views/Dashboard/assets/emailIconCurrent.svg";
+import { ReactComponent as EmailIcon } from "../../assets/emailIconCurrent.svg";
 import BaseTooltip from './BaseTooltip';
 
 const EmailField = ({ title, email, setShowSendEmailModal }) => {
