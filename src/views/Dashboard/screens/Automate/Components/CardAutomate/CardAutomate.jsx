@@ -49,7 +49,6 @@ const CardAutomate = ({
   loadingTime: _loadingTime = null,
   selectAutomate,
   handleShowContentAutomate,
-  showDeleteButton = true,
   allowDoubleClick = false,
   canSetEditingAutomation = false,
   categoryIcon,
@@ -222,9 +221,9 @@ const CardAutomate = ({
     e.preventDefault();
     e.stopPropagation();
 
-    if (canSetEditingAutomation) {
-      dispatch(setIsEditingAutomation('chat'));
-    }
+    // if (canSetEditingAutomation) {
+    //   dispatch(setIsEditingAutomation('chat'));
+    // }
 
     const automateWithLabels = {
       ...automateSelected,
@@ -497,12 +496,12 @@ const CardAutomate = ({
           <div className={styles.buttons_contains}>
             <div className={styles.redContainer}>
               <button style={{ all: "unset" }}>
-                234
+                -
               </button>
             </div>
             <div className={styles.greenContainer}>
               <button style={{ all: "unset" }}>
-                234
+                -
               </button>
             </div>
 
@@ -531,19 +530,32 @@ const CardAutomate = ({
 
       </div>
       {showCategory && (
-        <div className={styles.categoryContainer}>
-          <div className={styles.categoryInfoContainer}>
-            <div>{categoryIcon}</div>
-            <div className={styles.categoryInfo}>
-              <p>0 ejecuciones</p>
-              <p>0.0% éxito</p>
+        <>
+          <div className={styles.categoryContainer}>
+            <div className={styles.categoryInfoContainer}>
+              <div>{categoryIcon}</div>
+              <div className={styles.categoryInfo}>
+                <p>0 ejecuciones</p>
+                <p>0.0% éxito</p>
+              </div>
+            </div>
+            <div className={styles.dateInfoCategory}>
+              <p>Carlos Valle</p>
+              <p><strong>Hace 0 Dias</strong></p>
             </div>
           </div>
-          <div className={styles.dateInfoCategory}>
-            <p>Carlos Valle</p>
-            <p><strong>Hace 0 Dias</strong></p>
+          <div>
+            {automationData.role == 'workflow' && (
+              <div className={styles.workflowContainer}>
+                {(!automationData.activeInputAutomation || automationData.automateSelected.length === 0) && (
+                  <span>
+                    - No está conectado -
+                  </span>
+                )}
+              </div>
+            )}
           </div>
-        </div>
+        </>
       )}
       {selectedRowIndex === index && (canCreateWorkflows || canDeleteWorkflows) && (
         <div className={styles.optionsPopupContainer} >

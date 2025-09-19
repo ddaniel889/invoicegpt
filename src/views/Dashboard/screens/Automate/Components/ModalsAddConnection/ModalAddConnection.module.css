@@ -112,7 +112,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 6px;
   background-color: var(--white-color);
   width: auto;
   border-radius: 6px;
@@ -127,7 +127,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  column-gap: 24px;
+  column-gap: 10px;
 }
 
 .dropdownContainer {
@@ -257,6 +257,17 @@
   @media (width<=528px) {
     & {
       padding: 30px 10px 22px 10px;
+    }
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+
+    a {
+      color: var(--_10a37f-background);
+      text-decoration: none;
+      cursor: pointer;
     }
   }
 }

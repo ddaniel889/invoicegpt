@@ -14,8 +14,6 @@ import { ReactComponent as AnalitycsReportscategoryIcon } from "../../assets/Ana
 import { ReactComponent as AutomateEmpty } from "../../assets/automateEmpty.svg";
 import { ReactComponent as AutomateWhiteGrey } from "../../assets/AutomateWhite.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
-import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
-import { ReactComponent as AutomationIconGrey } from "../../assets/automationIconGrey.svg";
 import { ReactComponent as BackupRecoverycategoryIcon } from "../../assets/BackupRecoveryCategoryIcon.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as CommunicationcategoryIcon } from "../../assets/CommunicationCategoryIcon.svg";
@@ -24,7 +22,6 @@ import { ReactComponent as CRMcategoryIcon } from "../../assets/CRMCategoryIcon.
 import { ReactComponent as DataProcessingcategoryIcon } from "../../assets/DataProcessingCategoryIcon.svg";
 import { ReactComponent as DevelopmentDevopscategoryIcon } from "../../assets/DevelopmentDevopsCategoryIcon.svg";
 import { ReactComponent as EcommercecategoryIcon } from "../../assets/EcommerceCategoryIcon.svg";
-import { ReactComponent as EmptyAutomate } from "../../assets/emptyAutomate.svg";
 import { ReactComponent as ERPcategoryIcon } from "../../assets/ERPCategoryIcon.svg";
 import { ReactComponent as FilescategoryIcon } from "../../assets/FilesCategoryIcon.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../assets/filterIcon1InExplore.svg"
@@ -96,8 +93,8 @@ const Automate = ({
   const navigate = useNavigate();
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
-  const { showModal, isAppleOS } = useSelector((state) => state.user);
-  const { userAutomations } = useSelector((state) => state.automate);
+  const { isAppleOS } = useSelector((state) => state.user);
+  const { userAutomations, userAutomationsInfo } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
   const [selectedType, setSelectedType] = useState(t("all"));
 
@@ -106,10 +103,8 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [animationDirection, setAnimationDirection] = useState("in");
   const [visible, setVisible] = useState(true);
-  const [animate, setAnimate] = useState(false);
   const [animateState, setAnimateState] = useState(null);
   const [filterCategory, setfilterCategory] = useState(null);
   const [filteredDate, setFilteredDate] = useState(null);
@@ -252,8 +247,8 @@ const Automate = ({
     );
   };
 
-  const [limit, setLimit] = useState(20);
-  const [page, setPage] = useState(0);
+  // const [limit, setLimit] = useState(20);
+  // const [page, setPage] = useState(0);
 
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
@@ -964,10 +959,8 @@ const Automate = ({
               padding: 0,
               width: 'auto'
             }}>
-
             < >
               <div >
-
                 <button
                   className={`${styles.categoryButton} ${selectedType == 'all' && styles.selected}`}
                   onClick={() => {
@@ -977,10 +970,10 @@ const Automate = ({
                   type="button"
                 >
                   {t('allSingular')}
-                  {selectedType == 'all' && <span>{filteredData.length}</span>}
+                  {/* {selectedType == 'all' && <span>{filteredData.length}</span>} */}
+                  <span>{userAutomationsInfo.workflows}</span>
                 </button>
               </div>
-
             </>
             < >
               <div>
@@ -993,7 +986,8 @@ const Automate = ({
                   type="button"
                 >
                   {t('input')}
-                  {selectedType == 'input' && <span>{filteredData.length}</span>}
+                  {/* {selectedType == 'input' && <span>{filteredData.length}</span>} */}
+                  <span>{userAutomationsInfo.inbound}</span>
                 </button>
               </div>
             </>
@@ -1008,7 +1002,8 @@ const Automate = ({
                   type="button"
                 >
                   {t('output')}
-                  {selectedType == 'output' && <span>{filteredData.length}</span>}
+                  {/* {selectedType == 'output' && <span>{filteredData.length}</span>} */}
+                  <span>{userAutomationsInfo.outbound}</span>
                 </button>
               </div>
             </>
@@ -1072,7 +1067,7 @@ const Automate = ({
                 )}
                 {userAutomations?.length > 0 && (() => {
                   const workflowData = filteredData.filter(item => item.role === 'workflow');
-                  const inputData = filteredData.filter(item => item.role === 'input');
+                  const inputData = filteredData.filter(item => item.role === 'input' || item.role == '');
                   const outputData = filteredData.filter(item => item.role === 'output');
 
                   const renderDataGroup = (dataGroup, roleTitle) => {

@@ -1,13 +1,13 @@
-const { connectDB } = require("../../controllers/utils");
+// const { connectDB } = require("../../controllers/utils");
 const { parentPort } = require('worker_threads');
 const { getGPTDataTelematel } = require('./pdf');
-const { getGPTData } = require('./gpt')
+// const { getGPTData } = require('./gpt')
 const { saveNotificationData, saveAttachmentData } = require("./utils");
 
 const { v4: uuidv4 } = require('uuid');
 
 
-const { filterGoogleSheet } = require('./api/googlesheet')
+// const { filterGoogleSheet } = require('./api/googlesheet')
 
 const { createFolder, putFile } = require('../../controllers/scaleway')
 
@@ -68,7 +68,7 @@ parentPort.on('message', async (message) => {
           logWithColor(`\n📧 Procesando tarea (${task.name})\n`, COLORS.MAGENTA);
 
           if (task.type === 'AUTOMATION') {
-            const { result,tokenGPT, userId, db, auth, pageCost = 0.20 } = task.data;
+            const { result,tokenGPT, userId, selectedWorkspace, db, auth, pageCost = 0.20 } = task.data;
             
             const file = {
               buffer: result.buffer,
@@ -128,15 +128,18 @@ parentPort.on('message', async (message) => {
               result.contentType
             )
 
+            console.log(`\ninseeerrrrter selectedWorkspace ${selectedWorkspace}`);
 
             await saveNotificationData({
               userId: userId
             })
             await saveAttachmentData({
-              userId: userId,
               docId: db._id,
-              dovRev: db._rev,
               data: processedData,
+              user: {
+                _id: userId,
+                selectedWorkspace: selectedWorkspace
+              }
             });
 
 
@@ -390,7 +393,8 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        console.error("\n\nERROR INVOICE", error);
+        // console.error("\n\nERROR INVOICE", error);
+        console.error("\n\nERROR INVOICE", error.response.data);
       });
 
 
@@ -436,7 +440,8 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        console.error("\n\nERROR ALBARAN", error);
+        // console.error("\n\nERROR ALBARAN", error);
+        console.error("\n\nERROR ALBARAN", error.response.data);
       });
 
 

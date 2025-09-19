@@ -2300,7 +2300,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           titleMessage={t("deleteAutomation")}
           handleAccept={handleDelete}
           customStyles={{
-            minHeight: "200px",
+            // minHeight: "200px",
           }}
           customStylesMessage={{
             textAlign: "center",

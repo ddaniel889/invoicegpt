@@ -856,7 +856,6 @@ function MiniWordDocs({
             height: "25px",
             padding: "0px 5px",
             position: "relative",
-            alignItems: "end",
           }}
           onMouseDown={(e) => { e.stopPropagation(); }}
           onClick={(e) => {
@@ -871,9 +870,9 @@ function MiniWordDocs({
             height={10}
             width={10}
             style={{
-              position: "absolute",
-              top: "3px",
-              left: "12px",
+              // position: "absolute",
+              // top: "3px",
+              // left: "12px",
               pointerEvents: "none",
             }}
           />
@@ -912,7 +911,6 @@ function MiniWordDocs({
             height: "25px",
             padding: "0px 5px",
             position: "relative",
-            alignItems: "end",
           }}
           onMouseDown={(e) => { e.stopPropagation(); }}
           onClick={(e) => {
@@ -927,9 +925,9 @@ function MiniWordDocs({
             height={10}
             width={10}
             style={{
-              position: "absolute",
-              top: "3px",
-              left: "12px",
+              // position: "absolute",
+              // top: "3px",
+              // left: "12px",
               pointerEvents: "none",
               fill: "#fff",
               background: "#1e1e20",
@@ -997,10 +995,10 @@ function MiniWordDocs({
             width={10}
             style={{
               transform: !turnSize ? "rotate(180deg)" : "",
-              transition: "transform 0.3s ease-in-out",
-              position: "absolute",
-              right: "5px",
-              top: "8px",
+              // transition: "transform 0.3s ease-in-out",
+              // position: "absolute",
+              // right: "5px",
+              // top: "8px",
               pointerEvents: "none",
             }}
             stroke="#1e1e20"

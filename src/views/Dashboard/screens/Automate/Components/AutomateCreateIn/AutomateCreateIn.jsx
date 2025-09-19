@@ -5,9 +5,11 @@ import React, { useState, useEffect } from "react";
 import styles from "./AutomateCreateIn.module.css";
 
 
-import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
 import { ReactComponent as IconMagic } from "../../../../assets/icon-magic.svg";
 
+// import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+// import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+import MicrosoftIcon from "../../../../assets/icon/microsoftTeamsIcon.png";
 import GmailIcon from "../../../../assets/icon/gmail.png";
 import OutlookIcon from "../../../../assets/icon/outlook.png";
 import EmailIcon from "../../../../assets/icon/emailRecurrente.png";
@@ -42,13 +44,8 @@ const AutomateCreateIn = ({
   setConfiguration,
   setShowCategory,
   formAutomateContainerRef,
-  iconType,
   IconHeaderModAddConnection,
-  typeVariableModal,
   setTypeVariableModal,
-  showVariableListModal,
-  setShowVariableListModal,
-  showVariableModal,
   setShowVariableModal,
   selectedAgent,
   toggleChatSettings,
@@ -74,10 +71,8 @@ const AutomateCreateIn = ({
     "facturagpt": FacturagptIcon,
   };
 
-  const [showContent, setShowContent] = useState({
-    info1: false,
-  });
-  const { workspaces, selectedWorkspaceId } = useSelector(
+
+  const { workspaces } = useSelector(
     (state) => ({
       workspaces: state.workspace.workspaces,
       selectedWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -433,6 +428,7 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={OutlookIcon}
+                  IconLogin={OutlookIcon}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
                   selectedAgent={selectedAgent}
@@ -443,10 +439,8 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={OutlookIcon}
-                  IconLogin={MicrosoftLogo}
+                  IconLogin={OutlookIcon}
                   textLogin={t("signinWithMicrosoft")}
-                  IconLogin2={EmailIcon}
-                  TextLogin2={t("emailConnectionImapSmtp")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
                   selectedAgent={selectedAgent}
@@ -457,7 +451,7 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={OneDriveIcon}
-                  IconLogin={MicrosoftLogo}
+                  IconLogin={OneDriveIcon}
                   textLogin={t("signinWithMicrosoft")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
@@ -480,6 +474,7 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={DropboxIcon}
+                  IconLogin={DropboxIcon}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
                   selectedAgent={selectedAgent}
@@ -490,6 +485,7 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={IconHeaderModAddConnection}
+                  IconLogin={IconHeaderModAddConnection}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
                   selectedAgent={selectedAgent}
@@ -512,10 +508,8 @@ const AutomateCreateIn = ({
         <ModalAddConnection
           type={"Outlook"}
           IconHeader={OutlookIcon}
-          IconLogin={MicrosoftLogo}
+          IconLogin={OutlookIcon}
           textLogin={t("signinWithMicrosoft")}
-          IconLogin2={EmailIcon}
-          TextLogin2={t("emailConnectionImapSmtp")}
           close={() => setShowOutlookModalAddConnection(false)}
           addType={t("imapSmtp")}
           selectedAgent={selectedAgent}

@@ -14,12 +14,17 @@ import AgencyIcon from "../../../../assets/icon/agencia.png";
 import FTPIcon from "../../../../assets/icon/WhiteFTPCircle.png";
 import HoldedIcon from "../../../../assets/icon/WhiteHoldedCircle.png";
 import EsPublico from "../../../../assets/icon/WhiteGestionaEsPublicoCircle.png";
+import GmailIcon from "../../../../assets/icon/gmail.png";
+import OutlookIcon from "../../../../assets/icon/outlook.png";
 
-import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
-import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
-import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
-import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
-import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+// import { ReactComponent as CircleOutlook } from "../../../../assets/outlookCircle.svg";
+// import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
+// import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
+// import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
+// import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
+
+
+
 
 import KIcon from "../../../../assets/KIcon.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
@@ -32,7 +37,6 @@ import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
 import SearchIconWithIcon from "../../../../components/SearchIconWithIcon/SearchIconWithIcon";
 import SelectLocation from "../../../../components/SelectLocation/SelectLocation";
 import {
-
   cleanTryConnectionAutomate,
   setAutomateNameTitleOut,
   setSelectedEmailConnection,
@@ -46,7 +50,6 @@ const AutomateCreateOut = ({
   configuration,
   setConfiguration,
   typeContent,
-  setShowCategory,
   formAutomateContainerRef,
   iconType,
   IconHeaderModAddConnection,
@@ -62,7 +65,6 @@ const AutomateCreateOut = ({
   setTypeVariableModal,
   typeVariableModal,
   setRoleAutomate,
-  showSections
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -117,23 +119,21 @@ const AutomateCreateOut = ({
   const connectionConfigs = {
     "Gmail": {
       type: "Gmail",
-      IconHeader: Gmail,
-      IconLogin: GmailEnG,
+      IconHeader: GmailIcon,
+      IconLogin: GmailIcon,
       textLogin: t("signinWithGoogle"),
     },
     "Outlook": {
       type: "Outlook",
-      IconHeader: CircleOutlook,
-      IconLogin: MicrosoftLogo,
+      IconHeader: OutlookIcon,
+      IconLogin: OutlookIcon,
       textLogin: t("signinWithMicrosoft"),
-      IconLogin2: EmailGray,
-      TextLogin2: t("emailConnectionImapSmtp"),
       addType: t("imapSmtp"),
     },
     "Google Sheets": {
       type: "Google Sheets",
-      IconHeader: IconHeaderModAddConnection,
-      IconLogin: GmailEnG,
+      IconHeader: GoogleSheetsIcon,
+      IconLogin: GoogleSheetsIcon,
       textLogin: t("signinWithGoogle"),
     },
     "Telematel": {
@@ -142,29 +142,35 @@ const AutomateCreateOut = ({
     },
     "Agencia Tributaria": {
       type: "Agencia Tributaria",
-      IconHeader: IconHeaderModAddConnection,
+      IconHeader: AgencyIcon,
     },
     "FTP": {
       type: "FTP",
-      IconType: iconType,
+      IconType: iconType, IconHeader: FTPIcon,
     },
     "XML": {
       type: "XML",
+      IconHeader: XMLIcon,
     },
     "Odoo": {
       type: "Odoo",
+      IconHeader: OdooIcon,
     },
     "Wolters": {
       type: "Wolters",
+      IconHeader: WoltersIcon,
     },
     "Notificaciones Whatsapp": {
       type: "Notificaciones Whatsapp",
+      IconHeader: WhatsAppIcon,
     },
     "Holded": {
       type: "Holded",
+      IconHeader: HoldedIcon,
     },
     "esPúblico Gestiona": {
       type: "esPúblico Gestiona",
+      IconHeader: EsPublico,
     },
   };
 

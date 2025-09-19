@@ -450,6 +450,7 @@ const ConfigDataKey = ({
                     <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
                       <div className={styles.searchContainer} onClick={handleDivClick}>
                         <SearchIconWithIcon
+                        placeholder={t("searchInput")}
                           ref={searchInputRef}
                           searchTerm={searchInputValue}
                           setSearchTerm={setSearchInputValue}
@@ -598,6 +599,7 @@ const ConfigDataKey = ({
                         onClick={() => setIsOutputFocused(true)}
                       >
                         <SearchIconWithIcon
+                          placeholder={t("searchOutput")}
                           searchTerm={searchOutputValue}
                           setSearchTerm={setSearchOutputValue}
                           classNameIconRight={styles.searchContainerL}

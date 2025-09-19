@@ -9,6 +9,10 @@ const sharp = require('sharp');
 
 const { sendTextData, sendRealTime } = require('../processChat');
 
+// const { ensureTable } = require('../../controllers/user');
+const { ensureTable } = require('../table.js');
+
+
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 const connectDB = async (tableName) => {
@@ -372,18 +376,111 @@ const saveNotificationData = async ({ selectedWorkspace }) => {
   }
 }
 
-const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) => {
+// const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) => {
+//   try {
+//     const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
+//     const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+//     const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
+
+//     let contactId = uuidv4();
+
+
+//     let doc = {
+//       ...(docId && { _id: docId }),
+//       ...(dovRev && { _rev: dovRev }),
+//       status: 'processed',
+//       statusAt: new Date().toISOString(),
+//       name: data?.name || "factuaaa.pdf",
+//       mymeType: 'pdf',
+//       contactId: contactId,
+//       date: data?.invoiceDate,
+//       year: data?.invoiceDate,
+//       month: data?.invoiceDate,
+//       day: data?.invoiceDate,
+//       number: data?.numberDocument,
+//       total: data?.totalAmount,
+//       discount: data?.discountAmount,
+//       partial: data?.partialAmount,
+//     };
+
+//     let contact = {
+//       _id: contactId,
+
+//       contactName: data?.clientName || "",
+//       companyEmail: "",
+//       type: data?.type || "",
+//       companyPhoneNumber: data?.clientPhoneNumber ? [data?.clientPhoneNumber] : [],
+//       codeCountry: "",
+//       webSite: "",
+//       billingEmail: "",
+//       contactZip: "",
+//       country: "",
+//       contactCif: data?.clientCif || "",
+//       preferredCurrency: "",
+//       cardNumber: "",
+//       companyAddress: data?.clientAddress || "",
+//       companyCity: "",
+//       companyProvince: "",
+//       companyCountry: "",
+//       infoBill: [],
+//       paymethod: [],
+
+//     };
+
+//     data.productList?.map(async (asset, index) => {
+//       let assetId = uuidv4();
+//       let assetDoc = {
+//         _id: assetId,
+//         docId: docId,
+//         contactId: contactId,
+//         ref: asset?.productRef,
+//         name: "",
+//         type: "other",
+//         category: "other",
+//         taxe: "",
+//         provider_default: "",
+//         cost_production: "",
+//         retail_price: "",
+//         supplement: "",
+//         name_store: "",
+//         sku: "",
+//         tags: [],
+//         parameters: [],
+//         description: asset?.productDescription,
+//         code: asset?.code,
+//         generated: asset?.generated,
+//         maxPrice: asset?.maxPrice,
+//         minPrice: asset?.minPrice,
+//         averagePrice: asset?.averagePrice,
+//         supplier_name: asset?.supplier_name,
+//         supplier_address: asset?.supplier_address,
+//         quantity: asset?.productQuantity,
+//         unit: asset?.productUnit,
+//         partial: asset?.productPartial,
+//         import: asset?.productImport,
+//         discount: asset?.productDiscount,
+//         rate: asset?.productDiscountRate,
+//         partial: asset?.productPartial,
+//       };
+
+//       await dbAssets.insert(assetDoc);
+//     });
+
+//     await dbDocs.insert(doc);
+//     await dbContacts.insert(contact);
+//   } catch (err) {
+//     console.error("err", err);
+//   }
+// };
+
+
+const saveAttachmentData = async ({ docId, data, user }) => {
   try {
-    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
-    const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
-    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     let contactId = uuidv4();
 
-
     let doc = {
       ...(docId && { _id: docId }),
-      ...(dovRev && { _rev: dovRev }),
       status: 'processed',
       statusAt: new Date().toISOString(),
       name: data?.name || "factuaaa.pdf",
@@ -423,10 +520,12 @@ const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) =>
 
     };
 
+
+    let assets = [];
+
     data.productList?.map(async (asset, index) => {
-      let assetId = uuidv4();
       let assetDoc = {
-        _id: assetId,
+        _id: uuidv4(),
         docId: docId,
         contactId: contactId,
         ref: asset?.productRef,
@@ -459,15 +558,60 @@ const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) =>
         partial: asset?.productPartial,
       };
 
-      await dbAssets.insert(assetDoc);
+      assets.push(assetDoc);
     });
 
-    await dbDocs.insert(doc);
-    await dbContacts.insert(contact);
+
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: 'automate_docs',
+        headers: [],
+        data: doc,
+        type: 'docs', // assets, contacts, docs
+      });
+
+      console.log(`\nresolvedTableId ${resolvedTableId}`);
+    } catch (err) {
+      console.error("err doc", err);
+    }
+
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: 'automate_contacts',
+        headers: [],
+        data: contact,
+        type: 'contacts', // assets, contacts, docs
+      });
+
+      console.log(`\nresolvedTableId ${resolvedTableId}`);
+    } catch (err) {
+      console.error("err contact", err);
+    }
+
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: 'automate_assets',
+        headers: [],
+        data: assets,
+        type: 'assets', // assets, contacts, docs
+      });
+
+      console.log(`\nresolvedTableId ${resolvedTableId}`);
+    } catch (err) {
+      console.error("err assets", err);
+    }
+
+
   } catch (err) {
     console.error("err", err);
   }
-};
+}
 
 
 
@@ -890,7 +1034,7 @@ Indicaciones creativas:
 
   return new Promise(async (resolve, reject) => {
     try {
-    
+
       // let data = agent.data || {}
 
       if (!chat.data?.info
