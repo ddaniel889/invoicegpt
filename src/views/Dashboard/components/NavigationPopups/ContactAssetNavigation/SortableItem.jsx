@@ -424,21 +424,21 @@ const SortableItem = ({ parameter,
 
         {showVariableTooltip &&
           showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip
-            data={data.companyPhoneNumber}
+            data={data.companyPhoneNumber }
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip
-            data={data.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) : data.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : []}
+            data={data.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) : data.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : parameter.url || []}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip
-            data={parameter.email || [{email: data.companyEmail}]}
+            data={ data.companyEmail ? (typeof data.companyEmail === "string" ? [{email: data.companyEmail}] : data.companyEmail) : parameter.email || []}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}

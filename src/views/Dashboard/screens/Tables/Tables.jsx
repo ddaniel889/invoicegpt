@@ -13,6 +13,7 @@ import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { usePermissions } from "../../../../utils/usePermissions";
 import useTables from "../../../../hooks/useTables";
+import {ReactComponent as FacturaGPT} from "../../assets/facturaGPTBlackIcon.svg";
 
 import {
   setCurrentTableNew,
@@ -159,6 +160,7 @@ const Tables = () => {
     typeOfAsset,
     feedBackIsOpen,
     setFeedBackIsOpen,
+    isLoadingTables,
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -284,7 +286,6 @@ const Tables = () => {
               typeIcons={typeIcons}
               tables={tables}
               setTablesFiltered={setTablesFiltered}
-
               createNewTable={createNewTable}
             />
           </div>
@@ -293,10 +294,19 @@ const Tables = () => {
 
 
         <div className={styles.tablesContent}>
-          {tables.length == 0 && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+          {isLoadingTables && (
+            <div className={styles.loadingMessage}>
+                    <FacturaGPT />
+                <div className={styles.hiddenMobile}>
+                Factura
+                <strong> GPT</strong>
+                </div>
+            </div>
+          )}
+          {tables.length == 0 && !isLoadingTables && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
             <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
           </div>}
-          <TablesContainer
+          {!isLoadingTables && <TablesContainer
             tablesFiltered={tablesFiltered}
             tables={tables}
             styles={styles}
@@ -387,7 +397,7 @@ const Tables = () => {
             tablesSidebar={tablesSidebar}
             feedBackIsOpen={feedBackIsOpen}
             setFeedBackIsOpen={setFeedBackIsOpen}
-          />
+          />}
 
 
         </div>

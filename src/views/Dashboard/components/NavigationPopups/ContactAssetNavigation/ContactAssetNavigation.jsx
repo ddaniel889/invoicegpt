@@ -72,6 +72,11 @@ import { clearDoc } from "@src/slices/docsSlices";
 import openGoogleMaps from './openGoogleMaps';
 import SendEmailModal from "../../SendEmailModal/SendEmailModal";
 import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
+import {
+  getPdfBase64,
+  handleFileUpload,
+} from "../../../../../utils/pdfUtils";
+import SeeBill from '../../Preview/SeeBill/SeeBill'
 
 
 
@@ -119,6 +124,12 @@ const ContactAssetNavigation = ({
   setCurrentLocalParameter,
   canEdit = true,
   canDelete = false,
+  infoBill, 
+  docsId,
+  fileInputRef,
+  setInfoBill,
+  setSeeBill,
+  seeBill,
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -148,6 +159,14 @@ const ContactAssetNavigation = ({
   const [showSelectAgent, setShowSelectAgent] = useState(false)
   const [selectedAgent, setSelectedAgent] = useState(false);
   const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState("");
+  const [loadingPdf, setLoadingPdf] = useState(false);
+  const [pendingFile, setPendingFile] = useState(null);
+  const [currentId, setCurrentId] = useState(null);
+  const [pdfUrl, setPdfUrl] = useState(null);
+  const [pdfName, setPdfName] = useState(null);
+  const [pdfType, setPdfType] = useState(null);
+  const [file, setFile] = useState(null);
+  const [mailModal, setMailModal] = useState(false);
   const dispatch = useDispatch()
   const getButtonPositions = () => {
     const container = document.querySelector(`.${styles.btnContactInfoContainer}`);
@@ -900,22 +919,22 @@ const ContactAssetNavigation = ({
   }
 
   useEffect(() => {
-    if(data.companyPhoneNumber?.length > 0 ){
+    if(data?.companyPhoneNumber?.length > 0 ){
      setShowPhoneTooltip(true)
     } else {
       setShowPhoneTooltip(false)
     }
-    if(data.webSite || data.referenceUrl){
+    if(data?.webSite || data?.referenceUrl){
       setShowUrlTooltip(true)
     } else {
       setShowUrlTooltip(false)
     }
-    if(data.companyEmail){
+    if(data?.companyEmail){
       setShowEmailTooltip(true)
     } else {
       setShowEmailTooltip(false)
     }
-    if(data.infoBill?.length > 0 ){
+    if(data?.infoBill?.length > 0 ){
       setShowLocationTooltip(true)
     } else {
       setShowLocationTooltip(false)
@@ -939,8 +958,90 @@ const ContactAssetNavigation = ({
     setShowSelectAgent(true);
   };
 
+  const handleClickBill = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  useEffect(() => {
+    const fetchPdf = async () => {
+      const idToUse = docsId || infoBill?._id;
+
+      if (idToUse) {
+        setCurrentId(idToUse);
+        const pdf = await getPdfBase64(idToUse);
+        setInfoBill((prev) => ({
+          ...prev,
+          pdfUrl: pdf?.data?.pdfBase64,
+        }));
+      }
+    };
+
+    fetchPdf();
+  }, [infoBill?._id, docsId]);
+
+  const handleDropFiles = async (event) => {
+    event.preventDefault();
+    const files = event.dataTransfer
+      ? Array.from(event.dataTransfer.files)
+      : Array.from(event.target.files);
+
+    const pdfFiles = files.filter((file) => file.type === "application/pdf");
+
+    if (pdfFiles.length > 0) {
+      const file = pdfFiles[0];
+
+      const previewUrl = URL.createObjectURL(file);
+      setPendingFile(file);
+
+      setInfoBill((prev) => ({
+        ...prev,
+        pdfUrl: previewUrl,
+        pdfFile: file,
+      }));
+
+      setPdfUrl(previewUrl);
+      setPdfName(file.name);
+      setPdfType(file.type);
+    }
+  };
+
+  useEffect(() => {
+    const maybeUpload = async () => {
+      if (infoBill?.ETag && pendingFile) {
+        try {
+          await handleFileUpload(pendingFile, infoBill?.ETag);
+          setPendingFile(null);
+
+          const userLocalStorage = localStorage.getItem("user");
+          const parsedUser = userLocalStorage
+            ? JSON.parse(userLocalStorage)
+            : null;
+          await dispatch(
+            getUserFiles({ })
+          ).unwrap();
+          setShowNewBill(false);
+        } catch (err) {
+          console.error("Error al subir el archivo:", err);
+        }
+      }
+    };
+
+    maybeUpload();
+  }, [infoBill?.ETag, pendingFile]);
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+  };
+
   return (
     <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
+      {type !== "bill" && (
       <ProfileModalTemplate
         type={typeContainer}
         image={data.image}
@@ -954,17 +1055,72 @@ const ContactAssetNavigation = ({
           marginTop: typeContainer !== "popup" && "20px"
         }}
       />
+      )}
+      {type === "bill" && (
+        <div>
+        {" "}
+        {infoBill?.pdfUrl ? (
+          <div className={styles.seeBillContainer}>
+            <embed
+              src={`${infoBill?.pdfUrl}#toolbar=0`}
+              type="application/pdf"
+              height="300px"
+              width="100%"
+            />
+            <div
+              className={styles.seeBillContent}
+              onClick={() => {
+                setFile(null);
+                setSeeBill(true);
+              }}
+            >
+              {t("viewPreview")}
+            </div>
+          </div>
+        ) : loadingPdf ? (
+          <div className={styles.centedText}>{t("loading")}</div>
+        ) : (
+          true && (
+            <div
+              className={styles.centedText}
+              onClick={handleClickBill}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              style={{
+                cursor: "pointer",
+                padding: "20px",
+                border: "2px dashed #ccc",
+              }}
+            >
+              {t("invoiceDoesntContainFile")}
+              <input
+                type="file"
+                ref={fileInputRef}
+                style={{ display: "none" }}
+                onChange={(event) => {
+                  handleDropFiles(event, currentId)
+                }
+                }
+              />
+            </div>
+          )
+        )}
+      </div>
+      )}
       <div className={styles.dataInfo}>
+        {type !== "bill" && (
         <p>
           {type === "contact"
             ? data.name || t("contactName")
             : data.name || t("assetName")}
         </p>
+        )}
 
+        {type !== "bill" && (
         <span>
           {type === "contact" ? data.type || t("contactType") : data.type || t("assetType")}
         </span>
-
+        )}
         {data?.selectedtags?.length > 0 && <div className={styles.tagsContainer2}>
           {data.selectedtags.map(tag => (<span
             style={{ backgroundColor: tag.color + '20', color: tag.color }}
@@ -1241,7 +1397,7 @@ const ContactAssetNavigation = ({
         <ItemNavigation items={type === "contact" ? contactItems : assetItems}
           typeContainer={typeContainer}
           father={father}
-          financialInformation={data.financialInformation}
+          financialInformation={data?.financialInformation}
           setFinancialInformation={(value) => {
             setParameters({
               ...data,
@@ -1447,13 +1603,13 @@ const ContactAssetNavigation = ({
         </div>
       </div>
 
-      <div style={{ pointerEvents: "auto", display: "flex", gap: "10px" }}>
+      <div className={styles.buttonsContainer} >
         <Button
           action={addCategory}
           type="white"
           headerStyle={{
             borderRadius: "999px",
-            padding: "8px 8px",
+            padding: "8px 12px",
             width: "100%",
             fontSize: "10px"
           }}
@@ -1466,7 +1622,7 @@ const ContactAssetNavigation = ({
           type="white"
           headerStyle={{
             borderRadius: "999px",
-            padding: "8px 8px",
+            padding: "8px 12px",
             width: "100%",
             fontSize: "10px"
           }}
@@ -1522,7 +1678,9 @@ const ContactAssetNavigation = ({
           // pdfType={pdfType}
         />
       )}
-
+{seeBill && (
+        <SeeBill pdfUrl={infoBill?.pdfUrl} file={infoBill?.file} setSeeBill={setSeeBill} setMailModal={setMailModal} />
+      )}
     
     </div >
 

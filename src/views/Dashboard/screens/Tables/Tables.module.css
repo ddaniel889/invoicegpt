@@ -399,6 +399,20 @@
   align-items: center;
 }
 
+.loadingMessage {
+  padding: 10%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 80px;
+  gap: 10px;
+
+  svg {
+    height: 80px;
+    width: 80px;
+  }
+}
+
 .iconContainerWhite {
   display: flex;
   align-items: center;

@@ -70,7 +70,7 @@ const NavigationPopups = ({
 }) => {
   const components = [
     {
-      types: ["asset", "contact"],
+      types: ["asset", "contact","bill"],
       Component: () => (
         <ContactAssetNavigation
           type={type}
@@ -118,34 +118,40 @@ const NavigationPopups = ({
           setCurrentLocalParameter={setCurrentLocalParameter}
           canEdit={canEdit}
           canDelete={canDelete}
+          setSeeBill={setSeeBill}
+          infoBill={infoBill}
+          seeBill={seeBill}
+          fileInputRef={fileInputRef}
+          docsId={docsId}
+          setInfoBill={setInfoBill}
         />
       ),
     },
     {
-      types: ["bill"],
-      Component: () => (
-        <BillNavigation
-          setInfoBill={setInfoBill}
-          infoBill={infoBill}
-          assets={infoBill?.assetLines}
-          addAssetsLine={addAssetsLine}
-          setShowNewBill={setShowNewBill}
-          setShowDiscountModalNavigation={setShowDiscountModalNavigation}
-          setShowTaxModalNavigation={setShowTaxModalNavigation}
-          docsId={docsId}
-          beforeApproveDocument={beforeApproveDocument}
-          setBeforeApproveDocument={setBeforeApproveDocument}
-          handleBtnsActions={handleBtnsActions}
-          setShowAddTags={setShowAddTags}
-          showAddTags={showAddTags}
-          setSelectedTags={setSelectedTags}
-          fileInputRef={fileInputRef}
-          typeContainer={typeContainer}
-          setSeeBill={setSeeBill}
-          seeBill={seeBill}
-          tableType={tableType}
-        />
-      ),
+      // types: ["bill"],
+      // Component: () => (
+      //   <BillNavigation
+      //     setInfoBill={setInfoBill}
+      //     infoBill={infoBill}
+      //     assets={infoBill?.assetLines}
+      //     addAssetsLine={addAssetsLine}
+      //     setShowNewBill={setShowNewBill}
+      //     setShowDiscountModalNavigation={setShowDiscountModalNavigation}
+      //     setShowTaxModalNavigation={setShowTaxModalNavigation}
+      //     docsId={docsId}
+      //     beforeApproveDocument={beforeApproveDocument}
+      //     setBeforeApproveDocument={setBeforeApproveDocument}
+      //     handleBtnsActions={handleBtnsActions}
+      //     setShowAddTags={setShowAddTags}
+      //     showAddTags={showAddTags}
+      //     setSelectedTags={setSelectedTags}
+      //     fileInputRef={fileInputRef}
+      //     typeContainer={typeContainer}
+      //     setSeeBill={setSeeBill}
+      //     seeBill={seeBill}
+      //     tableType={tableType}
+      //   />
+      // ),
     },
     {
       types: ["agent"], 

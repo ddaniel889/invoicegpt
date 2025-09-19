@@ -427,7 +427,7 @@ export default function InvoiceForm({
           
               <EditableInput
                 nameInput={"title"}
-                placeholderInput={
+                placeholder={
                   selectedFile?.title || t("enterAName")
                 }
                 isEditing={editingName}
@@ -472,10 +472,10 @@ export default function InvoiceForm({
                   }
                   setEditingName(false);
                 }}
-                onChange={(e) => {
+                onSave={(e) => {
                   setSelectedFile((prev) => ({
                     ...prev,
-                    title: e.target.value
+                    title: e.newValue
                   }))
                 }}
                 onClick={() =>

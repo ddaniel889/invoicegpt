@@ -43,6 +43,9 @@ import { loginToManager } from "./actions/user";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import store from "./utils/store";
 import { setIsAppleOS } from "./slices/userSlices.js";
+import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
+import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx";
+import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 
 const Layout = () => {
   
@@ -205,6 +208,7 @@ const Layout = () => {
           {/* <Route path="/docs" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> */}
           {/* <Route path="/docs/:içd/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> */}
           {/* <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> */}
+          <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
           <Route path="/calendar" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
           <Route path="/calendar/:tag" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
           <Route path="/calendar/:tag/:kanbanId" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
@@ -226,6 +230,8 @@ const Layout = () => {
         </Routes>
         {backgroundLocation && (
           <Routes >
+            <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
+            <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
             <Route path="/bot" element={<NewAgentComponent />} />
             <Route path="/bot/:id" element={<NewAgentComponent />} />
             <Route path="/panel/:id" element={<InvoicePanel />} />

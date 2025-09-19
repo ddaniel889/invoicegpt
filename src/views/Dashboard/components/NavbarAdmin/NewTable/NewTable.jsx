@@ -7,6 +7,8 @@ import { ReactComponent as IconAsset } from "../../PanelTemplate/HomeExplorer/as
 import { ReactComponent as IconContact } from "../../PanelTemplate/HomeExplorer/assets/icon-contact.svg";
 import { ReactComponent as IconDocs } from "../../PanelTemplate/HomeExplorer/assets/icon-doc.svg";
 import { ReactComponent as TwoPeopleGreen } from "../../../assets/TwoPeopleGreen.svg";
+import { ReactComponent as IconDocument } from "../../PanelTemplate/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconTables } from "../../PanelTemplate/HomeExplorer/assets/icon-tables.svg";
 import AccessPermit from "./AccessPermit";
 import Button from "../../Button/Button";
 import Columns from "./Columns";
@@ -27,7 +29,7 @@ const NewTable = () => {
   const [tags, setTags] = useState([]);
   const [tableData, setTableData] = useState({
     name: "",
-    type: "contacts",
+    type: {key: "blank", value: t("newTable")},
     columns: "",
     AccessPermitType: "private",
   });
@@ -35,8 +37,15 @@ const NewTable = () => {
   const iconMap = {
     contacts: <IconContact />,
     assets: <IconAsset />,
-    docs: <IconDocs />,
+    docs: <IconDocument />,
+    blank: <IconTables />,
   };
+  
+  // const typeIcons = {
+  //   docs: <IconDocs />,
+  //   assets: <IconAsset />,
+  //   contacts: <IconContact />,
+  // };
 
 
   const typeTranslationMap = {
@@ -51,7 +60,10 @@ const NewTable = () => {
     "docs": t("docs"),
   };
 
-  const typeOptions = [t("contacts"), t("assets"), t("docs")];
+  const typeOptions = [{key: "contacts", value: t("contacts")}, 
+    {key: "assets", value: t("assets")}, 
+    {key: "docs", value: t("docs")}, 
+    {key: "blank", value: t("newTable")}];
   const columnsOptions = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
   const close = () => {
@@ -66,10 +78,11 @@ const NewTable = () => {
   };
 
   const handleTypeChange = (selectedType) => {
-    const englishValue = typeTranslationMap[selectedType];
+    // const englishValue = typeTranslationMap[selectedType];
+    console.log(selectedType);
     setTableData({
       ...tableData,
-      type: englishValue,
+      type: selectedType,
     });
   };
 
@@ -100,7 +113,7 @@ const NewTable = () => {
       createTable({
         headers: tableData.columns,
         name: tableData.name,
-        type: tableData.type,
+        type: tableData.type.key,
         color: tableData.color,
         selectedTags: tableData.selectedTags,
         userEmail: tableData.userEmail,
@@ -129,7 +142,6 @@ const NewTable = () => {
     await dispatch(getTablesWithCounts())
     close();
   };
-
 
   return (
     <>
@@ -168,10 +180,13 @@ const NewTable = () => {
                 <p className={styles.fieldLabel}>{t("tableType")}</p>
                 <div className={styles.typeContainer}>
                   <div className={styles.dropdownTypeContainer}>
-                    {getSelectedIcon()}
+                    {/* aca*/ }
+                    {/* {getSelectedIcon()} */}
                     <CustomDropdown
+                      father="newTable"
+                      typeIcons={iconMap}
                       options={typeOptions}
-                      selectedOption={typeValueMap[tableData.type] || t("contacts")}
+                      selectedOption={tableData.type}
                       setSelectedOption={handleTypeChange}
                       placeholder="Seleccione el tipo"
                     />

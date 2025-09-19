@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./EditableInput.module.css";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 
 const EditableInput = ({
   label,
@@ -22,7 +23,12 @@ const EditableInput = ({
   limit = 10000000000,
   showLimit,
   labelClassName,
-  textareaInputClassname
+  textareaInputClassname,
+  newFormat,
+  disabled,
+  showEditButton,
+  onClick,
+  inputVisible,
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -81,23 +87,23 @@ const EditableInput = ({
     <div className={styles.editableInputContainer} style={{
       flexDirection:oneRow ? '':'column'
     }}>
-      <div className={styles.editableInputHeader}>
+      <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat}`} >
         <p>
           {!labelOptions && <span className={labelClassName}>{label}</span>}{" "}
           {info && <span className={styles.info}>{info}</span>}
         </p>
-        {!oneRow && (
+        {!oneRow && !inputVisible && (
           <div
           className={styles.button}
             onClick={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
-            {editable ? t('save') : t('edit')}
+            {newFormat ? <Pencil /> : editable ? t('save') : t('edit')}
           </div>
         )}
       </div>
 
-      <div className={styles.editableInput}>
+      <div className={`${styles.editableInput} ${inputVisible && styles.editableInputVisible}`}>
       {!options && oneRow && (
           <div
           className={styles.button}
@@ -126,7 +132,7 @@ const EditableInput = ({
             className={`${styles.textarea} ${textareaInputClassname}`} 
           />
         ) : (
-          <div style={{ display: "flex", gap: "20px" }}>
+          <div style={{ display: "flex", gap: "20px" , width: inputVisible && editable ? "100%" : "auto" }}>
             {" "}
             <input
               ref={inputRef}
@@ -176,6 +182,16 @@ const EditableInput = ({
           >
             {t("verify")}
           </span>
+        )}
+
+{inputVisible  && (
+          <div
+          className={styles.button}
+            onClick={handleEditClick}
+            style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
+          >
+            { newFormat ? <Pencil /> : editable ? t('save') : t('edit')}
+          </div>
         )}
       </div>
       {limit && showLimit&& (

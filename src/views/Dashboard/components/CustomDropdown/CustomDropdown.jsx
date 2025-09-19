@@ -483,12 +483,21 @@ const CustomDropdown = ({
               })) ||
 
             (translate ? t(selectedOption) : father == "docHome" ? <span style={{ color: initialColor }}> {selectedOption}</span> :
-              father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor }} >
+              father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor || "#000000" }} >
                 {typeIcons[selectedOption]}
               </div>
                 :
                 father == "columns" ? <span style={customSelectedOption} >
                   {selectedOption?.type ? t(selectedOption.type) : placeholder}
+                </span>
+                :
+                father == "newTable" ? <span style={customSelectedOption} >
+                  <div className={styles.rowFlex} >
+                  <div className={styles.iconContainerBlack} >
+                  { typeIcons[selectedOption.key]}
+                  </div>
+                 {selectedOption?.value ? t(selectedOption.value) : placeholder}
+                  </div>
                 </span>
                   :
                   father == "operators" ? <span style={customSelectedOption} >
@@ -843,15 +852,21 @@ const CustomDropdown = ({
                       ) : (
                         <>
                           {translate ? t(option) :
-                            father == "tablesType" ? <div style={{
-                              display: "flex", gap: "5px", alignItems: "center",
-                              background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
-                              borderRadius: "4px", padding: "2px 8px",
-                            }}>
-                              <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
-                                {typeIcons[option]}
+                              father == "tablesType" ? <div style={{
+                                display: "flex", gap: "5px", alignItems: "center",
+                                background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
+                                borderRadius: "4px", padding: "2px 8px",
+                              }}>
+                                <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
+                                  {typeIcons[option]}
+                                </div>
                               </div>
-                            </div>
+                              : father == "newTable" ? <div className={styles.rowFlex} >
+                                <div className={ styles.iconContainerBlack}>
+                                  {typeIcons[option.key]}
+                                </div>
+                                  {option.value}
+                              </div>
                               : father == "columns" ? <div className={styles.columnOption}>
                                 <div className={styles.columnOptionIcon}>
                                   {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}

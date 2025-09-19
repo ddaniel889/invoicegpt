@@ -670,13 +670,13 @@ const ViewContactLeft = (
             <div className={styles.containerInput}>
                 <EditableInput
                     nameInput={"nombre"}
-                    placeholderInput={
+                    placeholder={
                         contactData.contactName || t("enterAName")
                     }
                     isEditing={inputsEditing.name}
                     value={contactData.contactName}
-                    onChange={(e) => {
-                        handleContactData("contactName", e.target.value);
+                    onSave={(e) => {
+                        handleContactData("contactName", e.newValue);
                     }}
                     onClick={() =>
                         setInputsEditing((prev) => ({
