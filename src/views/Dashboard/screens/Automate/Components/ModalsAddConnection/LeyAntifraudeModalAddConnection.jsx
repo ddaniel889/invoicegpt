@@ -3,18 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ModalAddConnection.module.css";
-import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
-import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
-import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
-import { ReactComponent as IconHeader } from "../../../../assets/agenciaTributariaCircle.svg";
 import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
 import Button from "../../../Button/Button";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
-import InputWithTitle from "../../../InputWithTitle/InputWithTitle";
 import { setShowModal } from "../../../../../../slices/userSlices";
 
-const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, type }) => {
+const LeyAntifraudeModalAddConnection = ({
+  close,
+  setQuestion,
+  selectedAgent,
+  type
+}) => {
   const dispatch = useDispatch();
   const navigate = useNavigate()
 
@@ -107,7 +106,7 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
           </HeaderCard>
 
           <div className={styles.children_content}>
-           
+
             <div className={styles.labelInput}>
               <label
                 htmlFor="email"
@@ -125,9 +124,9 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
                   value={date}
                 />
               </div>
-            <span>
-              Este periodo cubrirá desde la fecha indicada hasta el 31/12 del mismo año.
-            </span>
+              <span>
+                Este periodo cubrirá desde la fecha indicada hasta el 31/12 del mismo año.
+              </span>
             </div>
 
 
@@ -191,7 +190,7 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
                 </div>
               </div>
             </div>
-            
+
             <div className={styles.labelInput}>
               <label
                 htmlFor="email"
@@ -213,7 +212,7 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
                 Archivo emitido por FNMT o sede electrónica.
               </span>
             </div>
-         
+
 
             <div className={styles.grid2}>
               <span>
@@ -262,7 +261,24 @@ const LeyAntifraudeModalAddConnection = ({ close, setQuestion, selectedAgent, ty
                 color: "#71717A",
                 marginTop: "10px",
               }}
-            >FacturaGPT se conecta de forma segura</p>
+            >
+              FacturaGPT conecta y cifra tus
+              <a onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                let basePath = location.pathname;
+
+                basePath = basePath.replace(/\/settings\/[^\/]+/, "");
+                basePath = basePath.replace(/\/$/, "");
+                const newPath = `${basePath}/settings/connected-apps`;
+                navigate(newPath);
+
+                // navigate("/admin/settings/connected-apps");
+              }}>
+                tokens guardados
+              </a>
+            </p>
           </div>
         </div>
       </div>

@@ -202,7 +202,7 @@ const ModalAddConnection = ({
                 close(value);
               }}
               headerStyle={{ padding: "8px 0px" }}
-              buttonHeaderStyle={{ padding: "6px 8px", marginRight: "10px" }}
+              buttonHeaderStyle={{ padding: "6px 8px" }}
               childrenLeft={
                 <Button
                   headerStyle={{ all: "unset", cursor: "pointer" }}
@@ -395,7 +395,8 @@ const ModalAddConnection = ({
                     className={styles.signInOption}
                     onClick={() => handleAuth()}
                   >
-                    <IconLogin width={22} height={22} />
+                    <img src={IconLogin} alt={type} height="30px" width="30px" />
+                    {/* <IconLogin width={22} height={22} /> */}
                     <label className={styles.label}>{textLogin}</label>
                   </button>
                 )}
@@ -460,7 +461,25 @@ const ModalAddConnection = ({
             </div>
             <div className={styles.footer}>
               <GrayIconLock />
-              <span>{t("facturaGptConnectsSecurely")}</span>
+              <span>
+                {t("facturaGptConnectsSecurely1")}
+                &nbsp;
+                <a onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  let basePath = location.pathname;
+
+                  basePath = basePath.replace(/\/settings\/[^\/]+/, "");
+                basePath = basePath.replace(/\/$/, "");
+                const newPath = `${basePath}/settings/connected-apps`;
+                navigate(newPath);
+
+                  // navigate("/admin/settings/connected-apps");
+                }}>
+                  {t("facturaGptConnectsSecurely2")}
+                </a>
+              </span>
             </div>
           </div>
         </div>

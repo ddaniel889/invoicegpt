@@ -2,7 +2,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./SaveProcessDocument.module.css";
-import { ReactComponent as FileDir } from "../../../../../assets/AJAXmedic.svg";
+import { ReactComponent as FileDir } from "../../../../../assets/GreenFileDesk.svg";
 import { ReactComponent as GrayChevron } from "../../../../../assets/grayChevron.svg";
 import { ReactComponent as GreenFileDir } from "../../../../../assets/GreenFileDesk.svg";
 import { ReactComponent as SearchSVG } from "../../../../../assets/searchGray.svg";

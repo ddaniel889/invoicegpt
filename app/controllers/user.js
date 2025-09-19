@@ -17,6 +17,7 @@ const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 const { sendOtpEmail, sendWelcomeEmail, sendBillingFailedEmail } = require("../services/email");
+const { ensureTable } = require("../services/table");
 const { v4: uuidv4 } = require("uuid");
 
 const { connectDB } = require("./utils");
@@ -3657,7 +3658,7 @@ const getTableByIdController = async (req, res) => {
 
 const createTableDataController = async (req, res) => {
   try {
-    const { tableId, headers, data, type, changeHeaders } = req.body;
+    const { tableId, tableName, headers, data, type, changeHeaders } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
     try {
@@ -3689,8 +3690,6 @@ const createTableDataController = async (req, res) => {
         return acc;
       }, {});
 
-
-
       newData = {
         _id: uuidv4(),
         tableId,
@@ -3711,73 +3710,18 @@ const createTableDataController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    let currentTableId = tableId;
-    if (!tableId) {
-      const db = await connectDB(`db_${selectedWorkspace}_table`);
-      const result = await db.find({ selector: { type: type } });
-      const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
-      if (!mainDocument) {
-        const newTable = {
-          _id: uuidv4(),
-          createdAt: new Date().toISOString(),
-          headers:  [],
-          type: type ,
-        };
-        await db.insert(newTable);
-        currentTableId = newTable._id;
-
-        const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
-
-    const variables = await dbVariables.find({
-      selector: {
-        category: "tableView",
-        title: "tableView",
-      },
+    // Use service to resolve or create the table by id or name
+    const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+      selectedWorkspace,
+      tableId,
+      tableName,
+      type,
+      headers,
     });
 
+    newData.tableId = resolvedTableId;
 
-    let variablesDefault = [];
-    if (type == "assets") {
-      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
-    } else if (type == "contacts") { 
-      variablesDefault = variables?.docs[0]?.contactVariablesDefault || [];
-    } else {
-      variablesDefault = variables?.docs[0]?.assetVariablesDefault || [];
-    }
-
-    const newHeaders = variablesDefault.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
-      return {
-        key: variable.name,
-        label: variable.name,
-        type: variable.type,
-        title: variable.name,
-        selected: false,
-      }
-    });
-
-
-    const dbTables = `db_${selectedWorkspace}_table_${currentTableId}`;
-
-    const dbTable = await connectDB(dbTables);
-
-    await dbTable.insert({
-      _id: uuidv4(),
-      createdAt: new Date().toISOString(),
-      headers: [...newHeaders],
-      type: type,
-      main:true,
-      variables: variablesDefault || [],
-      tableId: currentTableId
-    });
-    newData.tableId = currentTableId;
-      }
-      else {
-        currentTableId = mainDocument._id;
-        newData.tableId = currentTableId;
-      }
-    }
-
-    const dbName = `db_${selectedWorkspace}_table_${currentTableId}`;
+    const dbName = dataDbName;
     const db = await connectDB(dbName);
     if (changeHeaders === "create") {
       const result = await db.find({ selector: { main: true } });

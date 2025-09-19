@@ -479,7 +479,7 @@
   flex-direction: column;
   width: 100%;
   justify-content: space-between;
-  border: 1px solid #e2f4f0;
+  /* border: 1px solid #e2f4f0; */
   >div{
     border: 1px solid #e2f4f0;
   }

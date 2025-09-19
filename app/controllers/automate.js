@@ -294,7 +294,7 @@ const deleteAuthController = async (req, res) => {
       });
     }
 
-    
+
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
 
@@ -568,8 +568,11 @@ const getAllUserAutomationsController = async (req, res) => {
       const dbAutomations = await connectDB("db_automations");
 
       const automations = await dbAutomations.find({
-        selector: { userId },
+        selector: {
+          userId
+        },
       });
+
 
       const data = automations.docs.length > 0 ? automations.docs : [];
       return res.status(200).send(data);

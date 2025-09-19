@@ -7,7 +7,6 @@ import styles from "./HeaderFormsComponent.module.css";
 import { ReactComponent as IconAuth } from "../../assets/icon-auth.svg";
 import { ReactComponent as IconChat } from "../../assets/icon-chat.svg";
 import { ReactComponent as IconSetting } from "../../assets/icon-settings.svg";
-import { ReactComponent as OutlookIcon } from "../../assets/outlook.svg";
 
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
@@ -19,35 +18,32 @@ const HeaderFormsComponent = ({
   setSelectedEmailConnection = () => { },
   placeholder,
   headerStyle = {},
-  emailConnectionsId = [],
   handleConfigurationChange,
   CustomDropdownOptionStyles,
   type,
-  setIsOpenAutomate,
-  isOpenAutomate,
   setToggleChatSettings,
   toggleChatSettings,
   roleAutomate
 }) => {
   const { t } = useTranslation('Preview')
-  const { workspaces, selectedWorkspaceId } = useSelector(
-    (state) => ({
-      workspaces: state.workspace.workspaces,
-      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
-    }),
-    shallowEqual
-  );
+  // const { workspaces, selectedWorkspaceId } = useSelector(
+  //   (state) => ({
+  //     workspaces: state.workspace.workspaces,
+  //     selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+  //   }),
+  //   shallowEqual
+  // );
 
   return (
     <div className={styles.header} style={headerStyle}>
       {roleAutomate !== 'workflow' && (
         <div className={styles.headerMail}>
           <div className={styles.iconContainer}>
-            {/* <img
+            <img
               src={icon}
               alt="icon"
-            /> */}
-            <OutlookIcon/>
+            />
+            {/* <OutlookIcon/> */}
             {/* {icon} */}
           </div>
           <CustomDropdown

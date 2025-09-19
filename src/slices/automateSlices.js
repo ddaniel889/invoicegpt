@@ -35,6 +35,11 @@ const automationsSlices = createSlice({
   initialState: {
     auths: [],
     userAutomations: [],
+    userAutomationsInfo: {
+      workflows: 0,
+      outbound: 0,
+      inbound: 0,
+    },
     addConnectionAutomationsByGmail: "",
     whatsappQr: "",
     labelTitleDescription: {
@@ -249,8 +254,19 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-
         }
+
+
+        console.log('action.payload', action.payload);
+        if (action.payload) {
+          console.log('action.payload.automations', action.payload);
+          state.userAutomationsInfo = {
+            workflows: action.payload.filter(automation => automation.role === 'workflow').length,
+            outbound: action.payload.filter(automation => automation.role === 'output').length,
+            inbound: action.payload.filter(automation => automation.role === 'input').length,
+          }
+        }
+
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
       })

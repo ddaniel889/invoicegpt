@@ -137,6 +137,7 @@ const Layout = () => {
           getAllUserAutomations({
             token: parsedUser.accessToken,
           })
+          
         );
         dispatch(
           getUserFiles({
