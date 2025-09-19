@@ -195,12 +195,15 @@ const SortableRelationship = React.memo(
   
       const handleOptionConfirm = useCallback(
         (optionType, selectedValue) => {
+
           const isUpdatingComparasion = window.isUpdatingComparasion || false;
           const isUpdatingRightComparasion = window.isUpdatingRightComparasion || false;
           const isUpdatingRightLogical = window.isUpdatingRightLogical || false;
           console.log("isUpdatingComparasion", isUpdatingComparasion);
           console.log("isUpdatingRightComparasion", isUpdatingRightComparasion);
           console.log("isUpdatingRightLogical", isUpdatingRightLogical);
+
+
   
           if (
             (optionType === "comparasion" ||
@@ -584,8 +587,6 @@ const SortableRelationship = React.memo(
         prompt: <IconPrompt />,
       };
   
-  
-      // console.log('localData',localData)
       return (
         <div
           ref={setNodeRef}

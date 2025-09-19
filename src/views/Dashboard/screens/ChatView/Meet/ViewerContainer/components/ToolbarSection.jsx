@@ -26,7 +26,6 @@ import { ReactComponent as IconTimer } from "../assets/icon-timer.svg";
 import { ReactComponent as IconVoice } from "../assets/icon-voice.svg";
 import { ReactComponent as IconWeb } from "../assets/icon-web.svg";
 import {
-
     ArrayTooltip,
     AssetTooltip,
     BaseTooltip,
@@ -47,7 +46,7 @@ import {
     TooltipShowcase,
     UserTooltip,
 
-} from "../../../../../../../components/type";
+} from "../../../../../components/type";
 
 
 const ToolbarSection = () => {

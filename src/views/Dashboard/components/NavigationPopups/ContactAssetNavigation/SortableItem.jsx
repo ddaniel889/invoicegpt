@@ -1,4 +1,3 @@
-import { FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from './ContactAssetNavigation.module.css'
@@ -11,10 +10,6 @@ import { CSS } from '@dnd-kit/utilities';
 import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
-import { ReactComponent as Icon1OfText } from "../../../assets/icon1OfText.svg";
-import { ReactComponent as Icon2OfText } from "../../../assets/icon2OfText.svg";
-import { ReactComponent as Icon3OfText } from "../../../assets/icon3OfText.svg";
-import { ReactComponent as Icon4OfText } from "../../../assets/icon4OfText.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
@@ -43,10 +38,10 @@ import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
 import { ReactComponent as PlusIconCircleGreen } from "../../../assets/plusIconCircleGreen.svg";
-import LocationTooltip from "../../../../../components/type/LocationTooltip";
-import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
-import WebTooltip from "../../../../../components/type/WebTooltip";
-import EmailTooltip from "../../../../../components/type/EmailTooltip";
+import LocationTooltip from "../../type/LocationTooltip";
+import PhoneTooltip from "../../type/PhoneTooltip";
+import WebTooltip from "../../type/WebTooltip";
+import EmailTooltip from "../../type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { typeVariable } from "../ParameterNavigation/TypeVariable";
 import { useDispatch } from "react-redux";

@@ -3,11 +3,11 @@ import { useDrop } from 'react-dnd'
 import React, { useRef, useState } from 'react'
 import styles from '../index.module.css'
 import DraggableEventItem from './DraggableEventItem'
-import EventCreationPopUp from '../components/EventCreationPopUp'
+// import EventCreationPopUp from '../components/EventCreationPopUp'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import FixedContextMenu from '../components/FixedContextMenu.jsx'
 import MonthPopUp from '../components/MonthPopUp'
-import { updateEvent } from '@src/actions/calendar'
+// import { updateEvent } from '@src/actions/calendar'
 import { formatDate } from '../utils'
 
 const DroppableCell = ({
@@ -36,9 +36,9 @@ const DroppableCell = ({
 				...item.event,
 				date,
 			}
-			dispatch(
-				updateEvent({ eventId: item.event.id, eventData: updatedEventData })
-			)
+			// dispatch(
+			// 	updateEvent({ eventId: item.event.id, eventData: updatedEventData })
+			// )
 		},
 	})
 

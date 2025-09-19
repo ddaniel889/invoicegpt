@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./DeleteChatAgents.module.css";
@@ -25,7 +26,6 @@ import {
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
 
-import { useNavigate } from "react-router-dom";
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
 import { setShowModal } from "../../../../slices/userSlices";

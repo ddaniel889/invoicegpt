@@ -7,7 +7,7 @@ import { ReactComponent as TwoPeopleGreen } from "../../../assets/TwoPeopleGreen
 import AvailableRoles from "../WorkspaceSection/AvailableRoles";
 import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
+import EditableInput from "../../EditableInput/EditableInput";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { inviteMembersToWorkspaceAction } from "../../../../../actions/workspaces";

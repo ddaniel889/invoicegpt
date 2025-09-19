@@ -12,20 +12,21 @@ const docsRouter = require("./docs");
 const chatRouter = require("./chat");
 const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
-const qrCodeRouter = require("./qrCode");
-const calendarRouter = require("./calendar");
-const gmailRouter = require("./gmail");
+// const qrCodeRouter = require("./qrCode");
+// const calendarRouter = require("./calendar");
+// const gmailRouter = require("./gmail");
 const scrapingRouter = require("./scraping");
 const workspacesManagerRouter = require("./workspaces");
 
 const newsRouter = require("./news");
 const updateRouter = require("./update");
-const kanbanRouter = require("./kanban");
+
 const formulasRouter = require("./formulas");
 
-mainRouter.use("/calendar", calendarRouter);
+
+// mainRouter.use("/calendar", calendarRouter);
 mainRouter.use("/update", updateRouter);
-mainRouter.use("/gmail", gmailRouter);
+// mainRouter.use("/gmail", gmailRouter);
 
 mainRouter.use("/news", newsRouter);
 
@@ -41,8 +42,8 @@ mainRouter.use("/notifications", notificationRouter);
 mainRouter.use("/chat", chatRouter);
 mainRouter.use("/automate", automateRouter);
 mainRouter.use("/whatsappToken", whatsappTokenRouter);
-mainRouter.use("/qrCode", qrCodeRouter);
-mainRouter.use("/kanban", kanbanRouter);
+// mainRouter.use("/qrCode", qrCodeRouter);
+// mainRouter.use("/kanban", kanbanRouter);
 mainRouter.use("/scraping", scrapingRouter);
 mainRouter.use("/workspace", workspacesManagerRouter);
 mainRouter.use("/formulas", formulasRouter);

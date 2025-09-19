@@ -36,13 +36,7 @@ const LogoSelector = ({
         {logos?.map((logo) => ( text === t("signature") ? ( 
           <div className={styles.signatureContainer} key={logo.id}>
             <div className={styles.signatureContainerLeft}>
-          {/* <input
-            checked={selectedLogo === logo.id}
-            onChange={() => onSelectLogo(logo.id)}
-            type="radio"
-            name="corporativeLogo"
-            className={styles.radioInputLogoSelector}
-          /> */}
+
       <img
 src={logo.logo}
 alt={t('corporateLogo')}

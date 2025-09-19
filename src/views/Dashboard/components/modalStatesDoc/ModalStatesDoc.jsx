@@ -23,10 +23,9 @@ const ModalStatesDoc = ({
     setShowStatesStripes(false);
   };
 
-  console.log('statesStripe', statesStripe);
 
   useCloseOnEsc(setShowStatesStripes)
-const setOrderedTable=() => {}
+  const setOrderedTable = () => { }
   return (
     <div>
       <ModalBlackBgTemplate
@@ -36,13 +35,13 @@ const setOrderedTable=() => {}
           minHeight: "fit-content",
           minWidth: "700px",
           width: "700px",
-          overflow:"initial"
+          overflow: "initial"
         }}
         customStyleBg={{
-          top: father === 'NewBIll' && "-50vh" ,
+          top: father === 'NewBIll' && "-50vh",
           left: father === 'NewBIll' && "-50vw"
         }}
-        >
+      >
         <HeaderCard
           title={t('stateHistory')}
           setState={setShowStatesStripes}
@@ -54,16 +53,16 @@ const setOrderedTable=() => {}
           <Button disabledOption={disabled} action={() => setShowSecurityModal("approveDocument")}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
         <div className={styles.BeforeApproving}>
-             <DynamicTable 
-              columns={tableHeaders}
-              data={statesStripe}
-              renderRow={renderRow}
-              hideCheckbox={true}
-              icons={icons}
-              limit={15}
-              states={optionsName}
-              setOrderedTable={setOrderedTable}
-              />
+          <DynamicTable
+            columns={tableHeaders}
+            data={statesStripe}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            icons={icons}
+            limit={15}
+            states={optionsName}
+            setOrderedTable={setOrderedTable}
+          />
         </div>
       </ModalBlackBgTemplate>
     </div>

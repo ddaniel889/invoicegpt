@@ -15,7 +15,12 @@ import { ReactComponent as SendedIcon } from "../../../assets/sendedIcon.svg";
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
-const AssetManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
+const AssetManagement = ({ 
+  setSelectedCategory, 
+  articles, 
+  removeIds = false, 
+  registerSectionRef 
+}) => {
   const { t } = useTranslation("helpPage");
 
   const statusDocuments = [

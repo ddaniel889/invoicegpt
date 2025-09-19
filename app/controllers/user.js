@@ -733,72 +733,6 @@ const selectedWorkspace = async (req, res) => {
   }
 };
 
-// const updateTokensController = async (req, res) => {
-//   try {
-//     const { data, id } = req.body;
-
-//     const db = await connectDB(`db_${id}_auth`);
-//     let updatedDoc;
-
-//     if (data?.id) {
-//       try {
-//         const existingDoc = await db.get(data.id);
-//         updatedDoc = {
-//           ...existingDoc,
-//           ...data,
-//           _rev: existingDoc._rev,
-//         };
-//       } catch (error) {
-//         console.error(`No user found with ID: ${data.id}`);
-//         return res
-//           .status(404)
-//           .json({ success: false, message: "User not found." });
-//       }
-//     } else {
-//       const accountId = uuidv4();
-
-//       updatedDoc = {
-//         ...data,
-//         _id: accountId,
-//         id: accountId,
-//         bucketCreated: false,
-
-//       }
-//     }
-
-//     const resp = await db.insert(updatedDoc);
-
-//     const { _id, _rev, ...sanitizedDoc } = updatedDoc;
-//     return res.status(200).send(sanitizedDoc);
-//   } catch (error) {
-//     console.error("Error updating/creating token:", error);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Failed to update/create token" });
-//   }
-// };
-
-// const getTokensById = async (id) => {
-//   const db = await connectDB(`db_${id}_auth`);
-//   const result = await db.find({
-//     selector: {},
-//     limit: 999999,
-//   });
-//   return result.docs[0];
-// }
-
-// const getTokensController = async (req, res) => {
-//   try {
-//     const { id } = req.body;
-//     const tokenData = await getTokensById(id);
-//     return res.status(200).send(tokenData);
-//   } catch (error) {
-//     console.error("Error getToken/getToken:", error);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Failed to getToken" });
-//   }
-// };
 
 const setFinishTutorialTrueController = async (req, res) => {
   try {
@@ -1193,7 +1127,6 @@ const checkBillingStatusController = async (req, res) => {
         if (sendEmail) {
           await sendBillingFailedEmail(nombre, email, language);
         }
-        console.log(`📧 Correo de facturación fallida enviado a ${email}`);
       } catch (emailError) {
         console.error(`❌ Error al enviar correo de facturación fallida a ${email}:`, emailError);
       }
@@ -2771,11 +2704,9 @@ const getVariablesByType = async (req, res) => {
 
     const selector = {};
 
-    // Solo agregar category al selector si type existe y no es undefined
     if (type && type !== 'undefined') {
       selector.category = type;
     } else {
-      // Si no hay type o es undefined, excluir las variables de themeSettings
       selector.category = { $ne: 'themeSettings' };
     }
 
@@ -3349,18 +3280,7 @@ const createTableController = async (req, res) => {
       });
     }
 
-    // if (!Array.isArray(headers) || headers.length === 0) {
-    //   return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
-    // }
 
-    // const isValid = headers.every(item =>
-    //   typeof item === 'object' &&
-    //   typeof item.key === 'string'
-    // );
-
-    // if (!isValid) {
-    //   return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
-    // }
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
@@ -3564,14 +3484,11 @@ const updateTableNameController = async (req, res) => {
 };
 
 const deleteRowTableController = async (req, res) => {
-  console.log("deleteRowTableController");
   try {
     const { tableId, rowId } = req.body;
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    console.log("tableId", tableId);
-    console.log("rowId", rowId);
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -3876,10 +3793,8 @@ const createTableDataController = async (req, res) => {
           const headersToAdd = newHeaders.filter(h => h && h.key && !existingKeys.includes(h.key));
 
           if (headersToAdd.length > 0) {
-            // 1) Agregar solo los headers que faltan, sin eliminar existentes
             mainDocument.headers = [...existingHeaders, ...headersToAdd];
 
-            // 2) Agregar variables para los nuevos headers (como en create), sin borrar variables actuales
             const existingVariables = Array.isArray(mainDocument.variables) ? mainDocument.variables : [];
             const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
             const existingVariableNames = existingVariables
@@ -4176,11 +4091,9 @@ const getTableDataFiltered = async (req, res) => {
 
 
     let filteredAssets = assets?.docs;
-    // Auto-limpieza: eliminar filas canceladas hace 30 días o más
     try {
       const now = Date.now();
       const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-      // const THIRTY_DAYS_MS =  1* 60 * 1000;
 
       const expiredCancelled = [];
       const kept = [];
@@ -4198,7 +4111,6 @@ const getTableDataFiltered = async (req, res) => {
       }
 
       if (expiredCancelled.length > 0) {
-        // CouchDB con cliente Nano: usar destroy por documento (o db.bulk si tu cliente lo soporta como db.bulk)
         const concurrency = 10;
         for (let i = 0; i < expiredCancelled.length; i += concurrency) {
           const batch = expiredCancelled.slice(i, i + concurrency);
@@ -5046,7 +4958,6 @@ const updateVariableTableDataController = async (req, res) => {
         else{
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
-        console.log("doc", doc.name)
         await db.insert(doc);
       }
 
@@ -5237,8 +5148,8 @@ const createVariableTableDataController = async (req, res) => {
     const db = await connectDB(dbName);
     const doc = await db.get(mainId);
 
-    // Verificar si el parámetro es de tipo formula
     if (parameter.type === 'formula') {
+
       // Crear objeto con formulaString e id para guardar en headers
       // Determinar el formulaString principal basado en el tipo de relación
       let mainFormulaString = parameter.formulaString || "";
@@ -5256,6 +5167,7 @@ const createVariableTableDataController = async (req, res) => {
         }
       }
 
+
       const formulaData = {
         formulaString: mainFormulaString,
         id: parameter.id,
@@ -5264,7 +5176,6 @@ const createVariableTableDataController = async (req, res) => {
         // ...(parameter.manyToManyFormulaString && { "manyToManyFormulaString": parameter.manyToManyFormulaString }),
       };
 
-      // Crear campos específicos para formula
       const formulaFields = {
         "key": parameter.name,
         "label": parameter.name, 
@@ -5275,21 +5186,16 @@ const createVariableTableDataController = async (req, res) => {
         // "formulaData": formulaData,
         ...(parameter.databaseRelationship && { "databaseRelationship": parameter.databaseRelationship })
       };
-console.log('formulaFields',formulaFields)
-      // Inicializar headers si no existen
       if (!doc.headers) {
         doc.headers = [];
       }
 
-      // Agregar el campo formula a los headers en la segunda posición
       doc.headers.splice(1, 0, formulaFields);
 
-      // Agregar la variable a variables si no existe
       if (!doc.variables) {
         doc.variables = [];
       }
 
-      // Crear variable para formula
       const formulaVariable = {
         name: parameter.name,
         subName: parameter.name,
@@ -5582,136 +5488,10 @@ const checkPinExists = async (req, res) => {
     });
   }
 };
-// const getGeoInfoController = async (req, res) => {
-//   try {
-//     const userIp = req.ip;
-//     const ipToQuery = userIp === '::1' || userIp === '127.0.0.1' ? '8.8.8.8' : userIp;
-
-//     const geoResponse = await fetch(`http://ip-api.com/json/${ipToQuery}`);
-//     if (!geoResponse.ok) throw new Error(`Error HTTP: ${geoResponse.status}`);
-//     const geoData = await geoResponse.json();
 
 
-//     const userAgent = req.headers['user-agent'];
-//     let deviceInformation = {
-//       type: 'Unknown',
-//       browser: 'Unknown'
-//     };
-
-//     if (/Mobi/i.test(userAgent)) deviceInformation.type = 'Mobile';
-//     else if (/Tablet|iPad/i.test(userAgent)) deviceInformation.type = 'Tablet';
-//     else if (/Windows|Macintosh|Linux/i.test(userAgent)) deviceInformation.type = 'Desktop';
-//     else if (/Laptop/i.test(userAgent)) deviceInformation.type = 'Laptop';
-//     if (/Edg/i.test(userAgent)) {
-//       deviceInformation.browser = 'Edge';
-//     } else if (/OPR|Opera/i.test(userAgent)) {
-//       deviceInformation.browser = 'Opera';
-//     } else if (/Chrome/i.test(userAgent)) {
-//       deviceInformation.browser = 'Chrome';
-//     } else if (/Firefox/i.test(userAgent)) {
-//       deviceInformation.browser = 'Firefox';
-//     } else if (/Safari/i.test(userAgent)) {
-//       deviceInformation.browser = 'Safari';
-//     }
 
 
-//     const { pushSubscription } = req.body
-   
-
-//     const db = await connectDB("db_accounts");
-
-//     const userId = req.user?._id;
-//     if (!userId) {
-//       return res.status(400).json({ error: 'Usuario no autenticado o ID no disponible.' });
-//     }
-
-//     let userDoc;
-//     try {
-//       userDoc = await db.get(userId);
-//       console.log('📂 Usuario encontrado en CouchDB:', userDoc._id);
-//     } catch (err) {
-//       return res.status(404).json({ error: 'Usuario no encontrado en la base de datos.' });
-//     }
-
-//     if (!Array.isArray(userDoc.deviceConnection)) {
-//       userDoc.deviceConnection = [];
-//       console.log('🧹 deviceConnection no era array, creado como array vacío');
-//     } else {
-//       userDoc.deviceConnection = userDoc.deviceConnection.filter(conn =>
-//         conn && typeof conn === 'object' && conn.ip && conn.deviceInformation
-//       );
-//       console.log('🧹 deviceConnection saneado, quedan', userDoc.deviceConnection.length, 'elementos');
-//     }
-
-//     const currentSession = {
-//       ip: geoData.query,
-//       country: geoData.country,
-//       region: geoData.regionName,
-//       city: geoData.city,
-//       deviceInformation,
-//       activeSession: true,
-//       lastSession: new Date().toISOString()
-//       (pushSubscription && { pushSubscription })
-//     };
-
-//     console.log('🆕 currentSession creado:', currentSession);
-//     console.log("currentSession", currentSession);
-//     console.log("userDoc.deviceConnection (sanitized)", userDoc.deviceConnection);
-
-
-//     let existingConnectionIndex = -1;
-
-// if (pushSubscription && pushSubscription.endpoint) {
- 
-//   existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-//     conn.pushSubscription?.endpoint === pushSubscription.endpoint
-//   );
-//   console.log('🔍 Buscando por endpoint, índice encontrado:', existingConnectionIndex);
-
-// }
-
-// if (existingConnectionIndex === -1 && !pushSubscription) {
-  
-//   existingConnectionIndex = userDoc.deviceConnection.findIndex(conn => 
-//     conn.ip === currentSession.ip &&
-//     conn.deviceInformation?.browser === currentSession.deviceInformation.browser &&
-//     conn.deviceInformation?.type === currentSession.deviceInformation.type
-//   );
-//   console.log('🔍 Buscando por IP/browser/type, índice encontrado:', existingConnectionIndex);
-// }
-
-//    if (existingConnectionIndex !== -1) {
-//   userDoc.deviceConnection[existingConnectionIndex].lastSession = currentSession.lastSession;
-//   if (pushSubscription) {
-//     userDoc.deviceConnection[existingConnectionIndex].pushSubscription = pushSubscription;
-//   }
-//   console.log("→ Actualizando sesión existente en índice", existingConnectionIndex);
-// } else {
-//   userDoc.deviceConnection.push(currentSession);
-//   console.log("→ Añadiendo nueva sesión");
-// }
-
-//    console.log('💾 Intentando guardar documento con _rev:', userDoc._rev);
-
-    
-//     const updatedDoc = await db.insert(userDoc, userId, userDoc._rev);
-//   console.log('✅ Documento guardado con nueva rev:', updatedDoc.rev);
-
-
-//   res.json({
-
-//       message: existingConnectionIndex !== -1 ? 'Sesión actualizada' : 'Nueva sesión registrada',
-//       session: currentSession,
-//       _rev: updatedDoc.rev
-//     });
-
-//   } catch (error) {
-//     console.error("Error al obtener o guardar la información:", error);
-//     res.status(500).json({
-//       error: 'No se pudo obtener la información del dispositivo o geolocalización, o guardar en la base de datos.'
-//     });
-//   }
-// };
 const getDeviceInformationController = async (req, res) => {
   try {
     const userId = req.user?._id;
@@ -5807,8 +5587,7 @@ module.exports = {
   uploadHistorySearchNews: catchedAsync(uploadHistorySearchNews),
   getHistorySearchNews: catchedAsync(getHistorySearchNews),
   checkPinExists: catchedAsync(checkPinExists),
-  // updateTokensController: catchedAsync(updateTokensController),
-  // getTokensController: catchedAsync(getTokensController),
+
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   getProfileImageById: catchedAsync(getProfileImageById),
@@ -5872,7 +5651,7 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
-  // getTokensById,
+
   selectedWorkspace: catchedAsync(selectedWorkspace),
   reorderParametersTable,
   updateVariableTableDataController: catchedAsync(updateVariableTableDataController),
@@ -5880,6 +5659,6 @@ module.exports = {
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
-  // getGeoInfoController: getGeoInfoController,
+
   getDeviceInformationController: getDeviceInformationController,
 };

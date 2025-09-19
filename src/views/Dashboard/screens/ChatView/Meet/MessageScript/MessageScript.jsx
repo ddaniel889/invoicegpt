@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './MessageScript.module.css';
-import { AutomateDataComponent } from "../../../../components/Automate/utils/automatesJson.js";
+import { AutomateDataComponent } from "../../../Automate/utils/automatesJson.js";
 import IconFacturagpt from "../../../../assets/icon/facturagpt.png";
 
 const MessageScript = ({ message, messageContainerRef }) => {
@@ -15,7 +15,7 @@ const MessageScript = ({ message, messageContainerRef }) => {
     const chatContainerRef = useRef(null);
     const [fastForward, setFastForward] = useState(false);
 
-    const THRESHOLD_MS = 30 * 1000; // 30 seconds
+    const THRESHOLD_MS = 30 * 1000;
 
   
     const scriptData = message?.text?.data || message?.data?.data || message?.data;
@@ -111,7 +111,6 @@ const MessageScript = ({ message, messageContainerRef }) => {
             setIsTyping(false);
             setCurrentBot('');
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [message, allMessages]);
 
     useEffect(() => {
@@ -181,7 +180,6 @@ const MessageScript = ({ message, messageContainerRef }) => {
                     className={styles.avatar}
                     style={{ backgroundColor: bot.color }}
                 >
-                    {/* {bot.avatar} */}
                     <img
                         src={bot.avatar}
                         alt={bot.name}

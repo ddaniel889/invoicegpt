@@ -84,76 +84,74 @@ const Assessment = ({
   };
 
   return (
-  <div>
+    <div>
       <div className={styles.assessmentContainer}>
-      <p className={styles.textContent}>{t("assessment")}</p>
-      {parameterData?.percentageBarOrStars ? (
-      <div className={styles.assessmentContent}>
-        ({rating})
-        <div style={{ display: "flex", alignItems: "center" }}>
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Star
-              key={i}
-              fill={getFill(i)}
-              onClick={(e) => handleClick(e, i)}
-              onMouseMove={(e) => handleMouseMove(e, i)}
-              onMouseLeave={() => setHoverRating(0)}
-            />
-          ))}
-        </div>
+        <p className={styles.textContent}>{t("assessment")}</p>
+        {parameterData?.percentageBarOrStars ? (
+          <div className={styles.assessmentContent}>
+            ({rating})
+            <div style={{ display: "flex", alignItems: "center" }}>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star
+                  key={i}
+                  fill={getFill(i)}
+                  onClick={(e) => handleClick(e, i)}
+                  onMouseMove={(e) => handleMouseMove(e, i)}
+                  onMouseLeave={() => setHoverRating(0)}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className={styles.percentageBar}>
+            <div className={styles.bar}>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                defaultValue="50"
+                className={styles.slider}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const slider = e.target;
+                  const percentage = value + '%';
+                  slider.style.background = `linear-gradient(to right, #10A37F 0%, #10A37F ${percentage}, #d3d3d3 ${percentage}, #d3d3d3 100%)`;
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
-      ) : (
-      <div className={styles.percentageBar}>
-        <div className={styles.bar}>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            defaultValue="50"
-            className={styles.slider}
-            onChange={(e) => {
-              const value = e.target.value;
-              const slider = e.target;
-              const percentage = value + '%';
-              slider.style.background = `linear-gradient(to right, #10A37F 0%, #10A37F ${percentage}, #d3d3d3 ${percentage}, #d3d3d3 100%)`;
-            }}
-          />
-        </div>
-    </div>
-      )}
-    </div>
 
-    <div className={styles.switchContainer}>
-      {!parameterData?.percentageBarOrStars && (
-            <p>{t("percentageBar")}</p>
+      <div className={styles.switchContainer}>
+        {!parameterData?.percentageBarOrStars && (
+          <p>{t("percentageBar")}</p>
 
-      )}
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"0"}
-              blackBg={true}
-              isChecked={parameterData?.percentageBarOrStars || false}
-              setIsChecked={(value) => {
-                handleChange({ name: "percentageBarOrStars", newValue: value });
-              }}
-            />
-            {parameterData?.percentageBarOrStars && (
-            <p>{t("Stars")}</p>
-            )}
-          </div>
-          <div className={styles.switchContainer}>
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"0"}
-              blackBg={true}
-              isChecked={parameterData?.allowedHalvesAndDecimals || false}
-              setIsChecked={(value) => {
-                handleChange({ name: "allowedHalvesAndDecimals", newValue: value });
-              }}
-            />
-            <p>{t("allowedHalvesAndDecimals")}</p>
-          </div>
-  </div>
+        )}
+        <OptionsSwitchComponent
+          marginLeft={"0"}
+          blackBg={true}
+          isChecked={parameterData?.percentageBarOrStars || false}
+          setIsChecked={(value) => {
+            handleChange({ name: "percentageBarOrStars", newValue: value });
+          }}
+        />
+        {parameterData?.percentageBarOrStars && (
+          <p>{t("Stars")}</p>
+        )}
+      </div>
+      <div className={styles.switchContainer}>
+        <OptionsSwitchComponent
+          marginLeft={"0"}
+          blackBg={true}
+          isChecked={parameterData?.allowedHalvesAndDecimals || false}
+          setIsChecked={(value) => {
+            handleChange({ name: "allowedHalvesAndDecimals", newValue: value });
+          }}
+        />
+        <p>{t("allowedHalvesAndDecimals")}</p>
+      </div>
+    </div>
   );
 };
 

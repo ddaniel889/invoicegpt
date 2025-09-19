@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react';
 
 function CodeEditor({ value, onChange, language = "javascript", height = "300px",placeholder }) {
   const handleEditorDidMount = (editor, monaco) => {
-    console.log('Editor montado', editor);
+
   };
 
   const handleEditorChange = (newValue, event) => {

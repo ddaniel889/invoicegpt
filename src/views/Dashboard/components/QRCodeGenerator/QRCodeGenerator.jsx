@@ -3,15 +3,16 @@ import React, { useState, useEffect } from 'react';
 import ReactQRCode from 'react-qr-code';
 import styles from './QRCodeGenerator.module.css';
 import { ReactComponent as IconCopy } from '../../assets/icon-copy.svg';
-import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
+// import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
 import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBlackBgTemplate';
 import { fetchQRConfigurations } from '@src/actions/docs';
-import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { useAuth } from '../../../../hooks/useAuth';
 
 const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, disabled }) => {  const dispatch = useDispatch();
   const { user, loading } = useAuth();
-  const { savedConfigs } = useSelector(state => state.qrCode);
+  // const { savedConfigs } = useSelector(state => state.qrCode);
+  const savedConfigs = []
+  
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -149,13 +150,13 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
           }}
         >
           <div className={styles.editorContent}>           
-             <FacturaCustomizer 
+             {/* <FacturaCustomizer 
               onClose={!disabled ? handleCloseEditor : undefined}
               initialConfig={selectedConfig}
               onSave={handleSaveConfig}
               onSelect={handleSelectConfig}
               value={url}
-            />
+            /> */}
           </div>
         </ModalBlackBgTemplate>
       )}

@@ -16,7 +16,7 @@ import { deleteAssets } from "../../../../actions/assets";
 import { deleteContacts } from "@src/actions/contacts";
 import { deleteRowTable, getTableData } from "../../../../actions/user";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
-import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/contactsSlices";
+import { setFatherNewContact } from "../../../../slices/contactsSlices";
 
 const ModalTemplate = ({
   children,
@@ -154,7 +154,6 @@ const ModalTemplate = ({
                   father={"stateNewBill"}
                   setFeedBackIsOpen={handleSetDefaultState}
                   handleEditOption={handleEditCutomDropdownOptionState}
-                  ddOption={handleAddState}
                   handleDeleteOption={handleDeleteState}
                   customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
                   generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
@@ -167,10 +166,7 @@ const ModalTemplate = ({
                   <OpenEyeNewBill />
                   {t('preview')}
                 </Button>
-                {/* <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
-                  <input type="checkbox" />
-                  {t('recurrentDocument')}
-                </Button> */}
+       
                 <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument()}>
                   <SaveIcon />
                   {  saveOrUpdate ? t('update') : t('save')}

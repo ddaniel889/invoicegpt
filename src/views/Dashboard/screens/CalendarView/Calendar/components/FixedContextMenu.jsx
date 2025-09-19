@@ -4,8 +4,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './FixedContextMenu.module.css'
-import { deleteEvent } from '@src/actions/calendar'
-import { setModal } from '@src/slices/calendarSlices'
+// import { deleteEvent } from '@src/actions/calendar'
+// import { setModal } from '@src/slices/calendarSlices'
 
 const FixedContextMenu = ({
 	onClose,
@@ -17,7 +17,7 @@ const FixedContextMenu = ({
 	handleAddNewEvent,
 	handleEdit,
 }) => {
-	const { selectedCalendar } = useSelector((state) => state.calendar)
+	// const { selectedCalendar } = useSelector((state) => state.calendar)
 	const { user } = useSelector((state) => state.user)
 	const navigate = useNavigate()
 	const dispatch = useDispatch()
@@ -99,16 +99,17 @@ const FixedContextMenu = ({
 										title='Eliminar evento'
 										message='Seguro que desea eliminar este evento?'
 										onAccept={() => {
-											dispatch(
-												deleteEvent({
-													userId: user.id,
-													calendarId: selectedCalendar,
-													eventId: eventData.id,
-												})
-											)
-											dispatch(setModal())
+											// dispatch(
+											// 	deleteEvent({
+											// 		userId: user.id,
+											// 		// calendarId: selectedCalendar,
+											// 		calendarId: null,
+											// 		eventId: eventData.id,
+											// 	})
+											// )
+											// dispatch(setModal())
 										}}
-										onCancel={() => dispatch(setModal())}
+										// onCancel={() => dispatch(setModal())}
 									/>
 								)
 							)
@@ -123,27 +124,28 @@ const FixedContextMenu = ({
 						className={styles.chatMenuLi}
 						onClick={(e) => {
 							e.stopPropagation()
-							dispatch(
-								setModal(
-									<CustomAlertPopup
-										title='Eliminar eventos'
-										message='Seguro que desea eliminar todos los eventos de esta fecha?'
-										onAccept={() => {
-											eventsOnDate.forEach((ev) => {
-												dispatch(
-													deleteEvent({
-														userId: user.id,
-														calendarId: selectedCalendar,
-														eventId: ev.id,
-													})
-												)
-											})
-											dispatch(setModal())
-										}}
-										onCancel={() => dispatch(setModal())}
-									/>
-								)
-							)
+							// dispatch(
+							// 	setModal(
+							// 		<CustomAlertPopup
+							// 			title='Eliminar eventos'
+							// 			message='Seguro que desea eliminar todos los eventos de esta fecha?'
+							// 			onAccept={() => {
+							// 				eventsOnDate.forEach((ev) => {
+							// 					dispatch(
+							// 						deleteEvent({
+							// 							userId: user.id,
+							// 							// calendarId: selectedCalendar,
+							// 							calendarId: null,
+							// 							eventId: ev.id,
+							// 						})
+							// 					)
+							// 				})
+							// 				dispatch(setModal())
+							// 			}}
+							// 			onCancel={() => dispatch(setModal())}
+							// 		/>
+							// 	)
+							// )
 							onClose()
 						}}
 					>

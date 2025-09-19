@@ -8,18 +8,19 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './event.module.css'
 import { CalendarContext } from '../CalendarContext.jsx'
 import { daysOfWeek } from './utils.jsx'
-import CalendarUsersPopUp from './components/CalendarUsersPopUp.jsx'
-import CreateCalendarPopUp from './components/CreateCalendarPopUp.jsx'
-import EventCreationPopUp from './components/EventCreationPopUp.jsx'
+// import CalendarUsersPopUp from './components/CalendarUsersPopUp.jsx'
+// import CreateCalendarPopUp from './components/CreateCalendarPopUp.jsx'
+// import EventCreationPopUp from './components/EventCreationPopUp.jsx'
 import MenuWorkspace from './MenuWorkspace.jsx'
-import {
+// import {
 
-	setModal,
+// 	setModal,
 
-	setSecondaryCalendars,
-	setSelectedSecondaryCalendars,
-	swapMainCalendar,
-} from '@src/slices/calendarSlices.js'
+// 	setSecondaryCalendars,
+// 	setSelectedSecondaryCalendars,
+// 	swapMainCalendar,
+// } from '@src/slices/calendarSlices.js'
+
 import ProgressBar from './components/ProgressBar.jsx'
 import EventOptionsDropdown from './components/EventOptionsDropdown.jsx'
 
@@ -34,32 +35,32 @@ export const Menu = ({ handleCalendarCreation }) => {
 	const [hideNotSelectedCalendars, setHideNotSelectedCalendars] =
 		useState(false)
 	const { user } = useSelector((state) => state.user)
-	const {
-		userCalendars,
-		selectedCalendar,
-		allUserEvents,
-		selectedCalendarData,
-		selectedSecondaryCalendars,
-		selectedCalendarEvents,
-	} = useSelector((state) => state.calendar)
+	// const {
+	// 	userCalendars,
+	// 	selectedCalendar,
+	// 	allUserEvents,
+	// 	selectedCalendarData,
+	// 	selectedSecondaryCalendars,
+	// 	selectedCalendarEvents,
+	// } = useSelector((state) => state.calendar)
 
 	const searchPeopleRef = useRef(null)
 	const buttonRef = useRef(null)
 
-	const [showPeoplePopUp, setShowPeoplePopUp] = useState(false)
-	const [searchPeople, setSearchPeople] = useState('')
+	// const [showPeoplePopUp, setShowPeoplePopUp] = useState(false)
+	// const [searchPeople, setSearchPeople] = useState('')
 	const {
 		handlePreviousMonth,
 		handleNextMonth,
 		currentMonth,
 		currentYear,
-		showEventCreationPopUp,
-		setShowEventCreationPopUp,
-		handleCalendar,
-		currentMonthEventsTimes,
+		// showEventCreationPopUp,
+		// setShowEventCreationPopUp,
+		// handleCalendar,
+		// currentMonthEventsTimes,
 		formattedMonth,
-		getCurrentTimeInTimezone,
-		generateGradient,
+		// getCurrentTimeInTimezone,
+		// generateGradient,
 	} = useContext(CalendarContext)
 
 	const getTotalEventHours = (currentMonthEventsTimes) => {
@@ -113,7 +114,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 				</button>
 			</div>
 			<div className={styles.hour}>
-				<div>{`${selectedCalendarData.timezone ? selectedCalendarData.timezone.split(') ')[1] : ''}`}</div>
+				{/* <div>{`${selectedCalendarData.timezone ? selectedCalendarData.timezone.split(') ')[1] : ''}`}</div>
 				<div>
 					<span>
 						{selectedCalendarData?.timezone
@@ -121,10 +122,17 @@ export const Menu = ({ handleCalendarCreation }) => {
 							: ''}
 					</span>
 					<div className={styles.sun} />
+				</div> */}
+				<div>1</div>
+				<div>
+					<span>
+						11
+					</span>
+					<div className={styles.sun} />
 				</div>
 			</div>
 			<div className={styles.stats}>
-				{selectedCalendarEvents.length > 0 && <label>{formattedMonth}</label>}
+				{/* {selectedCalendarEvents.length > 0 && <label>{formattedMonth}</label>}
 				{selectedCalendarEvents.length > 0 && (
 					<label>
 						Tiempo de reuniones:{' '}
@@ -144,7 +152,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 							getTotalEventHours(currentMonthEventsTimes).remainingHours
 						}
 					/>
-				)}
+				)} */}
 			</div>
 
 
@@ -158,19 +166,21 @@ export const Menu = ({ handleCalendarCreation }) => {
 export const Event = () => {
 	const dispatch = useDispatch()
 
-	const handleClose = () => {
-		dispatch(setModal(null))
-	}
-	return <EventCreationPopUp />
+	// const handleClose = () => {
+	// 	dispatch(setModal(null))
+	// }
+	// return <EventCreationPopUp />
+	return null
 }
 
 export const CalendarCreation = () => {
 	const dispatch = useDispatch()
 
-	const handleClose = () => {
-		dispatch(setModal(null))
-	}
-	return <CreateCalendarPopUp />
+	// const handleClose = () => {
+	// 	dispatch(setModal(null))
+	// }
+	// return <CreateCalendarPopUp />
+	return null
 }
 
 export const MiniCalendar = ({
@@ -183,15 +193,15 @@ export const MiniCalendar = ({
 	handleDateTask,
 }) => {
 	const navigate = useNavigate()
-	const {
-		selectedCalendarEvents,
-		selectedSecondaryCalendars,
-		selectedCalendar,
-		selectedSecondaryCalendarEvents,
-		userSharedEvents,
-		userInvitations,
-		selectedCalendarData,
-	} = useSelector((state) => state.calendar)
+	// const {
+	// 	selectedCalendarEvents,
+	// 	selectedSecondaryCalendars,
+	// 	selectedCalendar,
+	// 	selectedSecondaryCalendarEvents,
+	// 	userSharedEvents,
+	// 	userInvitations,
+	// 	selectedCalendarData,
+	// } = useSelector((state) => state.calendar)
 	const {
 		generateMonthDays,
 		selectedDate,
@@ -212,18 +222,18 @@ export const MiniCalendar = ({
 	const currentDay = today.getDate()
 
 
-	useEffect(() => {
-		if (selectedCalendarEvents && selectedCalendarEvents.length > 0) {
-			const newEventColors = {}
-			Object.keys(groupEventsByDate(selectedCalendarEvents)).forEach((date) => {
-				const eventsOnDate = groupEventsByDate(selectedCalendarEvents)[date]
-				if (!newEventColors[date]) {
-					newEventColors[date] = eventsOnDate.map(() => getRandomColor())
-				}
-			})
-			setEventColors(newEventColors)
-		}
-	}, [selectedCalendarEvents])
+	// useEffect(() => {
+	// 	if (selectedCalendarEvents && selectedCalendarEvents.length > 0) {
+	// 		const newEventColors = {}
+	// 		Object.keys(groupEventsByDate(selectedCalendarEvents)).forEach((date) => {
+	// 			const eventsOnDate = groupEventsByDate(selectedCalendarEvents)[date]
+	// 			if (!newEventColors[date]) {
+	// 				newEventColors[date] = eventsOnDate.map(() => getRandomColor())
+	// 			}
+	// 		})
+	// 		setEventColors(newEventColors)
+	// 	}
+	// }, [selectedCalendarEvents])
 
 	return (
 		<table className={styles.miniCalendarTable}>
@@ -265,35 +275,38 @@ export const MiniCalendar = ({
 								dayObj.month === 'current'
 
 							const date = `${dayObj.day.toString().padStart(2, '0')}/${(month + 1).toString().padStart(2, '0')}/${formattedMonth.split(' ')[2]}`
-							const selectedCalendars = [
-								selectedCalendar,
-								...selectedSecondaryCalendars,
-							]
-							const currentSharedEvents =
-								userSharedEvents?.filter((e) =>
-									e.sharedWith.some((id) => selectedCalendars.includes(id))
-								) || []
-							const filteredUserInvitations = [...userInvitations || []]?.filter(
-								(inv) => {
-									if (selectedCalendarData.showDeniedEvents === true) {
-										return true
-									} else {
-										if (inv.response === 'denied') {
-											return false
-										} else if (inv.response === 'pending') {
-											return false
-										} else {
-											return true
-										}
-									}
-								}
-							)
-							const eventsOnDate = groupEventsByDate([
-								...selectedCalendarEvents,
-								...selectedSecondaryCalendarEvents,
-								...currentSharedEvents,
-								...filteredUserInvitations,
-							])[date]
+							// const selectedCalendars = [
+							// 	selectedCalendar,
+							// 	...selectedSecondaryCalendars,
+							// ]
+							// const selectedCalendar = []
+							// const currentSharedEvents =
+							// 	userSharedEvents?.filter((e) =>
+							// 		e.sharedWith.some((id) => selectedCalendars.includes(id))
+							// 	) || []
+							// const filteredUserInvitations = [...userInvitations || []]?.filter(
+							// 	(inv) => {
+							// 		if (selectedCalendarData.showDeniedEvents === true) {
+							// 			return true
+							// 		} else {
+							// 			if (inv.response === 'denied') {
+							// 				return false
+							// 			} else if (inv.response === 'pending') {
+							// 				return false
+							// 			} else {
+							// 				return true
+							// 			}
+							// 		}
+							// 	}
+							// )
+							// const eventsOnDate = groupEventsByDate([
+							// 	...selectedCalendarEvents,
+							// 	...selectedSecondaryCalendarEvents,
+							// 	...currentSharedEvents,
+							// 	...filteredUserInvitations,
+							// ])[date]
+
+							const eventsOnDate = []
 
 							return (
 								<td

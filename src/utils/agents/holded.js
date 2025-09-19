@@ -1,11 +1,9 @@
 const holdedAgent = {
-  // por qué usar Holded con FacturaGPT
   overview: `La API de Holded (REST/JSON sobre HTTPS) permite gestionar contactos, productos,
   facturas de venta/compra, cobros/pagos, bancos y asientos. Con una API Key en cabecera,
   FacturaGPT puede orquestar altas/consultas, conciliar pagos, generar PDFs y sincronizar
   maestros con otras apps (Drive, Gmail, Sheets, Odoo, A3, e-commerce) con trazabilidad.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const holdedAgent = {
     }
   },
 
-  // pasos/variables para activar la conexión con Holded (enfoque dev-friendly)
   auther: [
     "Generar API Key en Holded (Panel → Configuración/Integraciones → API). Variables: HOLDed_API_KEY, HOLDed_API_KEY_NAME (opcional).",
     "Definir BASE_URL y versión según documentación. Variables: HOLDed_BASE_URL, HOLDed_API_VERSION.",
@@ -61,7 +58,6 @@ const holdedAgent = {
     "Entorno de pruebas: si no hay sandbox, usar empresa separada o prefijos en series para no afectar producción."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Cómo mapear impuestos, series y cuentas contables para crear facturas sin errores.",
     "Diferencia entre factura de venta, gasto/compra y abono; campos mínimos en cada caso.",
@@ -73,7 +69,6 @@ const holdedAgent = {
     "Buenas prácticas de redondeos, tipos impositivos y monedas multi-empresa."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "holded-invoice-from-sheets",

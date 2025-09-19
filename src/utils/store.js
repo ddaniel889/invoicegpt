@@ -1,17 +1,17 @@
 import agentsSlices from '../slices/agentSlices';
 import assetsSlices from '../slices/assetsSlices';
 import automateSlices from '../slices/automateSlices';
-import calendarSlice from '../slices/calendarSlices';
+// import calendarSlice from '../slices/calendarSlices';
 import chatSlices from '../slices/chatSlices';
 import contactsSlices from '../slices/contactsSlices';
 import dashboardSlice from '../slices/dashboardSlices';
 import docsSlices from '../slices/docsSlices';
-import kanbanSlice from '../slices/kanbanSlices';
+// import kanbanSlice from '../slices/kanbanSlices';
 import menuAutomateSlices from '../slices/menuAutomateSlices';
 import newsSlice from '../slices/newsSlices';
 import notificationsSlices from '../slices/notificationsSlices';
 import paginationSlices from '../slices/paginationSlices';
-import qrCodeSlice from '../slices/qrCodeSlice';
+// import qrCodeSlice from '../slices/qrCodeSlice';
 import scalewaySlices from '../slices/scalewaySlices';
 import themeSlices from '../slices/themeSlices';
 import updateSlices from '../slices/updateSlices';
@@ -38,9 +38,9 @@ const store = configureStore({
     theme: themeSlices,
     dashboard: dashboardSlice,
     news: newsSlice,
-    qrCode: qrCodeSlice,
-    calendar: calendarSlice,
-    kanban: kanbanSlice,
+    // qrCode: qrCodeSlice,
+    // calendar: calendarSlice,
+    // kanban: kanbanSlice,
     workspace: workspaceSlice,
     update: updateSlices,
   },

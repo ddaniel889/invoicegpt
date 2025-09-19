@@ -89,7 +89,6 @@ const AddDiscount = ({
     dispatch(deleteVariable({variableId:discount._id}))}
   }
 
-  console.log(discounts)
 
   return (
     <div className={styles.overlay}>

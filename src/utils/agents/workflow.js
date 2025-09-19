@@ -1,10 +1,7 @@
 const workflowAgent = {
-  // por qué usar el orquestador de Workflows en FacturaGPT
   overview: `El orquestador de Workflows conecta APIs y módulos (Documentos, Tablas, Agents, Correos, Drives, ERPs)
   para automatizar procesos con triggers, condiciones y acciones encadenadas. Permite versionar flujos,
   testearlos en sandbox, monitorizar ejecuciones y operar con idempotencia, reintentos y trazabilidad completa.`,
-
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -45,8 +42,6 @@ const workflowAgent = {
       "type": "[variables]"
     }
   },
-
-  // pasos/variables para activar Workflows en el orquestador
   auther: [
     "Conexiones: prepara credenciales/API Keys de los conectores a usar (Gmail/Outlook, Drive/OneDrive, FTP, ERP, etc.) en un almacén seguro.",
     "Permisos: define scopes mínimos por conector y habilita RBAC por rol/equipo. Variables: WORKFLOW_TOKEN, CONNECTOR_SCOPES[].",
@@ -59,8 +54,6 @@ const workflowAgent = {
     "Observabilidad: habilita logs estructurados, métricas (duración, éxito, throughput) y alertas. Variables: ALERT_EMAILS/WEBHOOK.",
     "Versionado y despliegue: usa versiones de workflow, pruebas A/B y promoción dev→prod con rollback rápido."
   ],
-
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "¿Cómo conecto dos servicios y paso datos entre pasos con transformaciones?",
     "Quiero definir triggers (cron/webhook/correo/carpeta) y condiciones por importe, proveedor o estado.",
@@ -71,8 +64,6 @@ const workflowAgent = {
     "¿Cómo promuevo una versión de workflow a producción y hago rollback si algo falla?",
     "¿Puedo inyectar secretos/variables por entorno y limitar permisos por rol/equipo?"
   ],
-
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "wf-invoices-intake-email",

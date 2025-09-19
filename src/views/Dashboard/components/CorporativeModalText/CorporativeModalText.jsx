@@ -7,7 +7,14 @@ import Button from "../Button/Button";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 
-const CorporativeModalText = ({ title, message, setState, action, setAction, father }) => {
+const CorporativeModalText = ({ 
+  title, 
+  message, 
+  setState, 
+  action, 
+  setAction, 
+  father 
+}) => {
   const { t } = useTranslation("navbarAdmin");
 
   const close = () => {

@@ -468,7 +468,6 @@ wss.on("connection", (ws) => {
     const text = raw.toString();
     const data = safeJsonParse(text);
 
-    // console.log('data', data);
 
     if (!data || typeof data !== "object" || !data.type) {
       return;
@@ -565,16 +564,11 @@ serverws.listen(3004, () => {
 
 const PORT = 3006;
 server.listen(PORT, () => {
-  // const isProduction = process.argv.includes('-pro');
   const isDevelopment = process.argv.includes('--dev');
   
-  // Solo ejecutar startMonitoring si NO es desarrollo
   if (isDevelopment) {
-    // const { startMonitoring } = require('./services/automate/core');
     validAutomate();
     console.log('Monitoring started - Production mode');
-  } else {
-    console.log('Monitoring skipped - Development mode');
   }
 });
 

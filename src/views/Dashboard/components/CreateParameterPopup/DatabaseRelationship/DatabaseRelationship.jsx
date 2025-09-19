@@ -1,22 +1,14 @@
 import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect } from "react";
 import styles from "../CreateParameterPopup.module.css";
-import { ReactComponent as IconAdvertency } from "../../../assets/GreenExclamationIcon.svg";
-import { ReactComponent as IconClock } from "../../../assets/ClockTimerIcon.svg";
-import { ReactComponent as IconGmailCircle } from "../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as IconHelp } from "../../../assets/HelpExclamationIcon.svg";
-import { ReactComponent as IconOutlookCircle } from "../../../assets/outlook-icon.svg";
 import { ReactComponent as IconRelationFieldToField } from "../../../assets/RelationFieldToFieldIcon.svg";
-import { ReactComponent as IconWhatsappCircle } from "../../../assets/whatsapp-icon-green.svg";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
-import Button from "../../Button/Button";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import EditableField from "../components/EditableField";
 import ManyToManyRelationship from "./ManyToManyRelationship/ManyToManyRelationship";
 import OneToMany from "./OneToMany/OneToMany";
 import ActionDropdown from "../../ActionDropdown/ActionDropdown";
-import RelationshipsFormulas from "./RelationshipsFormulas/RelationshipsFormulas";
-import CustomNotify from "../../Automate/Components/SectionsAutomate/CustomNotify/CustomNotify";
+import CustomNotify from "../../../screens/Automate/Components/SectionsAutomate/CustomNotify/CustomNotify";
 import ParameterNavigation from "../../NavigationPopups/ParameterNavigation/ParameterNavigation";
 import { FaChevronDown } from "react-icons/fa";
 import { typeVariable } from "../../NavigationPopups/ParameterNavigation/TypeVariable";
@@ -27,20 +19,16 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const parameterButtonRef = useRef(null);
   const popupRef = useRef(null);
 
-  // Referencias necesarias para CustomNotify
   const formAutomateContainerRef = React.useRef(null);
 
-  // Función para manejar cambios de configuración usando parameterData
   const handleConfigurationChange = React.useCallback(
     (key, value) => {
       if (key === "showContentCustomNotify") {
-        // Manejar específicamente el showContentCustomNotify
         handleChange({
           name: "showContentCustomNotify",
           newValue: value,
         });
       } else {
-        // Manejar otros cambios de configuración
         handleChange({
           name: key,
           newValue: value,
@@ -52,7 +40,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
 
   const handleModalAddConnection = React.useCallback(() => {
     // Función para manejar la adición de conexiones
-    console.log("Agregar conexión");
   }, []);
 
   const setShowCategory = React.useCallback(
@@ -75,7 +62,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     [handleChange]
   );
 
-  // Función para manejar el cambio de tipo de parámetro
   const handleParameterTypeChange = React.useCallback(
     (parameterType) => {
       handleChange({
@@ -87,7 +73,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     [handleChange]
   );
 
-  // Efecto para cerrar el popup cuando se hace clic fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -129,16 +114,9 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     },
   ];
 
-  console.log('parameterData', parameterData)
-  console.log('oneToOneFormulaString:', parameterData.oneToOneFormulaString)
-  console.log('oneToManyFormulaString:', parameterData.oneToManyFormulaString)
-  console.log('manyToManyFormulaString:', parameterData.manyToManyFormulaString)
-  console.log('oneToOneRelationships:', parameterData.oneToOneRelationships)
-  console.log('oneToManyRelationships:', parameterData.oneToManyRelationships)
-  console.log('manyToManyRelationships:', parameterData.manyToManyRelationships)
+
   return (
     <div>
-      {/* Div clickeable que muestra el tipo de parámetro actual */}
       <p className={styles.textContent}>{t("identifier")}</p>
 
       <div className={styles.identifierContainer}>
@@ -159,7 +137,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           />
         </div>
 
-        {/* Popup flotante con ParameterNavigation */}
         {showParameterPopup && (
           <div ref={popupRef} className={styles.parameterPopup}>
             <ParameterNavigation
@@ -169,23 +146,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           </div>
         )}
       </div>
-      {/* <div className={styles.identifierContainer}>
-        <EditableField
-          title={t("identifier")}
-          type="text"
-          name="identifier"
-          value={parameterData.identifier}
-          onChange={handleChange}
-          placeholder={t("tableNameVariableName")}
-          toggleEdit={false}
-        />
-        <Button
-          type="white"
-          headerStyle={{ background: "transparent", border: "none" }}
-        >
-          {t("copy")}
-        </Button>
-      </div> */}
+    
 
       <p className={styles.textContent}>{t("relationshipsType")}</p>
       <div className={styles.databaseRelationshipContainer}>
@@ -265,23 +226,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
         setShowCategory={setShowCategory}
         setShowGmailModalAddConnection={handleModalAddConnection}
       />
-      {/* <div className={styles.wantCreateWorkspace}>
-           <div className={styles.wantCreateWorkspaceHeader}>
-           <IconAdvertency />
-            <div className={styles.wantCreateWorkspaceContent}>
-              <p>{t("wantCreateWorkflow")}</p>
-              <span>{t("wantCreateWorkflowDescription")}</span>
-              <div className={styles.wantCreateWorkspaceIcons}>
-                <div>
-                  <IconGmailCircle />
-                </div>
-                <IconOutlookCircle />
-                <IconWhatsappCircle />
-              </div>
-            </div>
-           </div>
-            <Button>{t("yesCreateWorkspace")}</Button>
-          </div> */}
+    
       <BasicAdvancedSelector
         selectedMode={parameterData.modeRelationship || "basic"}
         onModeChange={(mode) =>
@@ -339,7 +284,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                 data={parameterData?.oneToOneSelectedOption}
                 initialVariable={parameterData?.oneToOneSelectedOption}
                 handleOptionChange={(option) => {
-                  // Generar formulaString personalizado para oneToOne
                   const formulaString = option?.tableName
                     ? `(${option.tableName}${option.variableName ? `/${option.variableName}` : ""})`
                     : "";
@@ -357,7 +301,6 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                 placeholder={t("table/Variable")}
                 showVariableModal={true}
                 onVariableSelect={(type, variableData) => {
-                  // Generar formulaString personalizado para oneToOne
                   const formulaString = variableData?.tableName
                     ? `(${variableData.tableName}${variableData.variableName ? `:${variableData.variableName}` : ""})`
                     : "";
@@ -374,6 +317,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                 }}
                 blockScrollClasses={["contentParameter"]}
               />
+
               <RelationshipsFormulas 
             parameterData={{
               ...parameterData, 
@@ -382,6 +326,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
             }} 
             handleChange={handleChange} 
           />
+
             </>
           )}
 

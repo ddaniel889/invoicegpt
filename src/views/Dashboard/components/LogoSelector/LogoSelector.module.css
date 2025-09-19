@@ -160,8 +160,8 @@ label:hover,
     align-items: center;
     gap: 10px;
     flex: 1;
-    min-width: 0; /* permite que los hijos se encojan y elipsis funcione */
-    max-width: 90%; /* ocupa hasta el 80% del contenedor para el texto */
+    min-width: 0; 
+    max-width: 90%;
   }
 
 
@@ -192,5 +192,5 @@ label:hover,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 100% !important; /* asegura que use todo el ancho disponible del contenedor izquierdo */
+  max-width: 100% !important; 
 }

@@ -223,7 +223,6 @@ const BillNavigation = ({
             ? JSON.parse(userLocalStorage)
             : null;
           await dispatch(
-            // getUserFiles({ userId: user.id, token: parsedUser.accessToken })
             getUserFiles({ })
           ).unwrap();
           setShowNewBill(false);
@@ -644,9 +643,7 @@ const BillNavigation = ({
 
               <CustomDropdown
                 editable={true}
-                editing={true}
                 options={optionsName}
-                icons={icons}
                 stateStripe={true}
                 selectedOption={t(infoBill?.stateStripe)}
                 setSelectedOption={(option) => {
@@ -658,7 +655,6 @@ const BillNavigation = ({
                 selectedColor={selectedColor}
                 setSelectedColor={setSelectedColor}
                 setIcon={setIcon}
-                iconSelected={localIcon}
               />
             </div>
           </div>
@@ -668,7 +664,6 @@ const BillNavigation = ({
             <div className={styles.stateStripeContainer}>
               <CustomDropdown
                 editable={true}
-                editing={true}
                 options={languageFlags.map((flag) => flag.text)}
                 selectedOption={infoBill?.language}
                 setSelectedOption={(option) => {
@@ -687,7 +682,6 @@ const BillNavigation = ({
             <div className={styles.stateStripeContainer}>
               <CustomDropdown
                 editable={true}
-                editing={true}
                 options={currenciesOptions.map((currency) => currency.code)}
                 selectedOption={infoBill?.currency}
                 setSelectedOption={(option) => {
@@ -883,7 +877,6 @@ const BillNavigation = ({
           file={infoBill?.file}
           setFile={setFile}
           pdfName={pdfName}
-          pdfType={pdfType}
         />
       )}
 

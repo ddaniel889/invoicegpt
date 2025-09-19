@@ -22,13 +22,11 @@ export const syncNews = createAsyncThunk(
   );
 export const getNews = createAsyncThunk(
   "news/getNews",
-  async ({ category, formatDateToNews, langCode }, { dispatch }) => { // 👈 Destructura el parámetro
+  async ({ category, formatDateToNews, langCode }, { dispatch }) => { 
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log(langCode,'langCodeeeee')
-      // 👇 Agrega el parámetro 'category' a la URL como query string
       const response = await apiBackend.get(`/news/getNews?category=${encodeURIComponent(category)}&date=${formatDateToNews}&langCode=${encodeURIComponent(langCode)}`, {
         headers: {
           "Authorization": `Bearer ${token}`

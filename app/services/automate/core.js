@@ -33,7 +33,7 @@ const outlookPoller = {
     active: false,
     interval: null,
     lastCheck: null,
-    // checkInterval: 1000000, 
+    // checkIntexrval: 1000000, 
     // pendingInterval: 90, 
     checkInterval: 90000, 
     pendingInterval: 90, 
@@ -599,11 +599,6 @@ const DistributedProcessManager = {
 
 
 
-// DistributedProcessManager.initialize();
-// outlookPoller.start();
-
-
-
 global.automationValidActive = false
 global.automationValidActiveTime = null
 global.automationValidJob = null
@@ -614,7 +609,6 @@ global.systemsInitialized = false
 
 const validAutomate = async () => {
     try {
-        // Initialize systems only once
         if (!global.systemsInitialized) {
             logWithColor('🚀 Initializing automation systems...', COLORS.GREEN);
             DistributedProcessManager.initialize();

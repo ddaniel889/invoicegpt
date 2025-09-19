@@ -1,10 +1,10 @@
 import styles from "./Button.module.css";
-import classNames from "classnames"; // You'll need to install this package
+import classNames from "classnames"; 
 
 const Button = ({
     children,
-    variation = "primary", // primary, secondary, danger, ghost, ai
-    size = "md", // xxxs, xxs, xs, sm, md, lg
+    variation = "primary",
+    size = "md", 
     isIcon = false,
     className,
     ...props
