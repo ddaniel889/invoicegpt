@@ -225,7 +225,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 							case "bytedance/seedance-1-lite": {
 								//const { imageUrl: image } = prompt;
-								const image = imageUrl || files[0];
+								const image = files[0];
 								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
 									systemPrompt,
 									image,
