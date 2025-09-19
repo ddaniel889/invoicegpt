@@ -187,7 +187,6 @@ const dispatch = useDispatch();
        </div>
     );
   }
-console.log('commonProps', commonProps)
   return renderRow && tableDataMap[table.tableId] && newData.length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}

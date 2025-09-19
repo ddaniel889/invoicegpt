@@ -21,13 +21,13 @@ const ContactIdentification = (
                     <EditableInput
                         label={t("email")}
                         nameInput={"email"}
-                        placeholderInput={
+                        placeholder={
                             contactData.companyEmail || t("enterAMail")
                         }
                         isEditing={inputsEditing.email}
                         value={contactData.companyEmail}
-                        onChange={(e) => {
-                            handleContactData("companyEmail", e.target.value);
+                        onSave={(e) => {
+                            handleContactData("companyEmail", e.newValue);
                         }}
                         onClick={() =>
                             setInputsEditing((prev) => ({
@@ -43,13 +43,13 @@ const ContactIdentification = (
                     <EditableInput
                         label={t("corporativeWebsite")}
                         nameInput={"web"}
-                        placeholderInput={
+                        placeholder={
                             contactData.webSite || t("enterACorporativeWebsite")
                         }
                         isEditing={inputsEditing.web}
                         value={contactData.webSite}
-                        onChange={(e) => {
-                            handleContactData("webSite", e.target.value);
+                        onSave={(e) => {
+                            handleContactData("webSite", e.newValue);
                         }}
                         onClick={() =>
                             setInputsEditing((prev) => ({
@@ -65,13 +65,13 @@ const ContactIdentification = (
                     <EditableInput
                         label={t("identityDocument")}
                         nameInput={"DNI"}
-                        placeholderInput={
+                        placeholder={
                             contactData.dni || t("enterAIdentityDocument")
                         }
                         isEditing={inputsEditing.dni}
                         value={contactData.dni}
-                        onChange={(e) => {
-                            handleContactData("dni", e.target.value);
+                        onSave={(e) => {
+                            handleContactData("dni", e.newValue);
                         }}
                         onClick={() =>
                             setInputsEditing((prev) => ({
@@ -87,11 +87,11 @@ const ContactIdentification = (
                     <EditableInput
                         label={t("taxNumber")}
                         nameInput={"taxNumber"}
-                        placeholderInput={contactData.taxNumber || t("enterACif")}
+                        placeholder={contactData.taxNumber || t("enterACif")}
                         isEditing={inputsEditing.taxNumber}
                         value={contactData.taxNumber}
-                        onChange={(e) => {
-                            handleContactData("taxNumber", e.target.value);
+                        onSave={(e) => {
+                            handleContactData("taxNumber", e.newValue);
                         }}
                         onClick={() =>
                             setInputsEditing((prev) => ({

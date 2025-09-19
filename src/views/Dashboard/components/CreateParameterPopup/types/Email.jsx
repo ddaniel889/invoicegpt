@@ -13,10 +13,11 @@ const Email = ({
   handleChange,
   editingInput,
   setEditingInput,
+  data,
 }) => {
   const [t] = useTranslation("Contacts");
   const [emailInput, setEmailInput] = useState("");
-
+  const [modifiedData, setModifiedData] = useState(null);
   const handleModeChange = (mode) => {
     handleChange({ target: { name: 'mode', value: mode } });
   };
@@ -67,13 +68,17 @@ const Email = ({
     handleChange({
       target: {
         name: 'email',
-        value: [...(parameterData.email || []), ...updatedEmails]
+        // value: [...(parameterData.email || []), ...updatedEmails]
+        value: [...(modifiedData || (data?.companyEmail ? (typeof data.companyEmail === "string" ? [{email: data.companyEmail}] : data.companyEmail) : [])), ...validNewEmails]
       }
     });
+    console.log("validNewEmails", validNewEmails)
+    setModifiedData([...(modifiedData || (data?.companyEmail ? (typeof data.companyEmail === "string" ? [{email: data.companyEmail}] : data.companyEmail) : [])), ...validNewEmails]);
 
     setEmailInput("");
   };
 
+  console.log("modifiedData", modifiedData)
   const tableHeaders = [
     { label: t(""), key: "" },
     { label: 'example@example.com', key: "email" },
@@ -114,7 +119,7 @@ const Email = ({
         </div>
         <DynamicTable
           columns={tableHeaders}
-          data={parameterData.email || []}
+          data={modifiedData ? modifiedData : (data?.companyEmail ? (typeof data.companyEmail === "string" ? [{email: data.companyEmail}] : data.companyEmail) : [])}
           renderRow={renderRow}
           hideCheckbox={true}
           father={"pricing"}

@@ -818,6 +818,7 @@ const CreateParameterPopup = ({
             setLocationState={setLocationState}
             locationParameter={locationParameter}
             setShowAddTags={setShowAddTags}
+            data={data}
           />
         );
       case "phone":

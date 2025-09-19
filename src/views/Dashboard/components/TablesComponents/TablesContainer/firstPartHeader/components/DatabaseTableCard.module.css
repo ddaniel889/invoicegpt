@@ -48,10 +48,14 @@
   flex-direction: row;
   align-items: center;
   align-self: stretch;
+  background-color: black;
+  padding: 5px;
+  border-radius: 5px;
 
   svg {
-    width: 41px;
-    height: 41px;
+    width: 30px;
+    height: 30px;
+    fill: white;
   }
 }
 

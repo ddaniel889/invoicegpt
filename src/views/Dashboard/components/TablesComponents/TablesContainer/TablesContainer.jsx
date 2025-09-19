@@ -178,6 +178,7 @@ export default function TablesContainer({
             tagsChanges={tagsChanges}
             setWaitingForTags={setWaitingForTags}
             setFeedBackIsOpen={setFeedBackIsOpen}
+            typeIcons={typeIcons}
             />
           </div>}
         {editTable == index &&

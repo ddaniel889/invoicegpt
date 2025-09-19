@@ -641,7 +641,9 @@ const NewContact = ({
   const handleContactData = (field, value) => {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
-
+    console.log('field',field)
+    console.log('formattedValue',formattedValue)
+    console.log('contactData',contactData)
     setContactData((prev) => ({
       ...prev,
       [field]: formattedValue,
@@ -788,12 +790,17 @@ const NewContact = ({
   };
 
   const handleCreateContact = (e) => {
+
+    console.log('contactData',contactData)
     const fnSaveContact = async () => {
       await dispatch(createTableData({ tableId: "", headers: [], data: contactData, type: 'contacts' }));
       const res = await dispatch(getTables())
       let contactTable = res?.payload?.tables?.find((table) => table.type === "contacts")
       await dispatch(getTablesWithCounts())
+      console.log(' contactData',contactData)
+      console.log('contactTable',contactTable)
       await dispatch(getTableDataFiltered({ tableId: contactTable._id, }));
+
     }
     e.preventDefault();
     if (isGlobalTables) {
@@ -1340,6 +1347,10 @@ const NewContact = ({
     setShowPopupNewTable(true)
   }
 
+  useEffect(() => {
+    console.log('contactData',contactData)
+  }, [contactData])
+
 
   return (
     <div className={type !== "popup" && styles.overlay} style={{ zIndex: showPopupNewTable && 2, ...customStyleOverlay }} >
@@ -1427,15 +1438,15 @@ const NewContact = ({
                           <EditableInput
                             label={t("fullName")}
                             nameInput={"nombre"}
-                            placeholderInput={
+                            placeholder={
                               contactData.name || t("juanjo")
                             }
                             placeholderSpan={contactData.name || t("juanjo")}
                             isEditing={inputsEditing.name}
                             value={contactData.name}
                             inputVisible={true}
-                            onChange={(e) => {
-                              handleContactData("name", e.target.value);
+                            onSave={(e) => {
+                              handleContactData("name", e.newValue);
                             }}
                             onClick={() =>
                               setInputsEditing((prev) => ({
@@ -1451,13 +1462,13 @@ const NewContact = ({
                         <EditableInput
                           label={t("category")}
                           nameInput={"category"}
-                          placeholderInput={contactData?.category || t("other")}
+                          placeholder={contactData?.category || t("other")}
                           placeholderSpan={contactData?.category || t("other")}
                           isEditing={inputsEditing.category}
                           value={contactData?.category}
                           showEditButton={canCreateTables}
-                          onChange={(e) => {
-                            handleContactData("category", e.target.value);
+                          onSave={(e) => {
+                            handleContactData("category", e.newValue);
                           }}
                           onClick={() =>
                             setInputsEditing((prev) => ({
@@ -1475,14 +1486,14 @@ const NewContact = ({
                       label={t("email")}
                       nameInput={"email"}
                       inputVisible={true}
-                      placeholderInput={
+                      placeholder={
                         (contactData.companyEmail && typeof contactData.companyEmail === 'object' ? contactData.companyEmail[0].email : contactData.companyEmail) || t("juanjo@gmail.com")
                       }
                       placeholderSpan={(contactData.companyEmail && typeof contactData.companyEmail === 'object' ? contactData.companyEmail[0].email : contactData.companyEmail) || t("juanjo@gmail.com")}
                       isEditing={inputsEditing.email}
                       value={typeof contactData.companyEmail === 'object' ? contactData.companyEmail[0].email : contactData.companyEmail}
-                      onChange={(e) => {
-                        handleContactData("companyEmail", e.target.value);
+                      onSave={(e) => {
+                        handleContactData("companyEmail", e.newValue);
                       }}
                       onClick={() =>
                         setInputsEditing((prev) => ({
@@ -1740,15 +1751,15 @@ const NewContact = ({
                     <EditableInput
                       label={t("corporativeWebsite")}
                       nameInput={"web"}
-                      placeholderInput={
+                      placeholder={
                         contactData.webSite || t("www.web.com")
                       }
                       placeholderSpan={t("www.web.com")}
                       isEditing={inputsEditing.web}
                       value={typeof contactData.webSite === "string" ? contactData.webSite : contactData.webSite[0]}
                       inputVisible={true}
-                      onChange={(e) => {
-                        handleContactData("webSite", e.target.value);
+                      onSave={(e) => {
+                          handleContactData("webSite", e.newValue);
                       }}
                       onClick={() =>
                         setInputsEditing((prev) => ({
@@ -1765,13 +1776,13 @@ const NewContact = ({
                       nameInput={"DNI"}
                       inputVisible={true}
                       placeholderSpan={t("enterAIdentityDocument")}
-                      placeholderInput={
+                      placeholder={
                         contactData.dni || t("78128218A")
                       }
                       isEditing={inputsEditing.dni}
                       value={contactData.dni}
-                      onChange={(e) => {
-                        handleContactData("dni", e.target.value);
+                      onSave={(e) => {
+                        handleContactData("dni", e.newValue);
                       }}
                       onClick={() =>
                         setInputsEditing((prev) => ({
@@ -1786,13 +1797,13 @@ const NewContact = ({
                     <EditableInput
                       label={t("taxNumber")}
                       nameInput={"taxNumber"}
-                      placeholderInput={contactData.taxNumber || t("A28937")}
+                      placeholder={contactData.taxNumber || t("A28937")}
                       inputVisible={true}
                       placeholderSpan={t("CIFOthers")}
                       isEditing={inputsEditing.taxNumber}
                       value={contactData.taxNumber}
-                      onChange={(e) => {
-                        handleContactData("taxNumber", e.target.value);
+                      onSave={(e) => {
+                        handleContactData("taxNumber", e.newValue);
                       }}
                       onClick={() =>
                         setInputsEditing((prev) => ({

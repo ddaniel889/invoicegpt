@@ -13,7 +13,7 @@ import {
     SortableContext,
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 
 import SortableItem from '../../NavigationPopups/ContactAssetNavigation/SortableItem'
@@ -80,6 +80,7 @@ const HomeExplorer = ({
     const { t } = useTranslation(["Contacts", "Assets"]);
 
     const navigate = useNavigate();
+    const location = useLocation();
     const dispatch = useDispatch();
 
 
@@ -197,17 +198,17 @@ const HomeExplorer = ({
             })
         );
 
-        setMenuTables(prevTables =>
-            prevTables.map(table => {
-                if (table.name === t('tables')) {
-                    return {
-                        ...table,
-                        disabled: !shouldShowTables
-                    };
-                }
-                return table;
-            })
-        );
+        // setMenuTables(prevTables =>
+        //     prevTables.map(table => {
+        //         if (table.name === t('tables')) {
+        //             return {
+        //                 ...table,
+        //                 disabled: !shouldShowTables
+        //             };
+        //         }
+        //         return table;
+        //     })
+        // );
 
     }, [permissionsUserInWorkspace, t, chatList, userAutomations, userFiles]);
 
@@ -380,9 +381,12 @@ const HomeExplorer = ({
         name: t('tables'),
         icon: <TableIconDefault className={styles.iconTable} />,
         action: () => {
-            navigate("/admin/tables");
+            // Solo navegar si no estamos ya en la ruta de tables
+            if (location.pathname !== "/admin/tables") {
+                navigate("/admin/tables");
+            }
         },
-        disabled: false
+        disabled: location.pathname === "/admin/tables"
     }])
 
 
@@ -458,6 +462,20 @@ const HomeExplorer = ({
         getTables()
     }, [workspaceSelected])
 
+    // Actualizar el estado del botón de tables cuando cambie la ruta
+    useEffect(() => {
+        setMenuTables(prevTables =>
+            prevTables.map(table => {
+                if (table.name === t('tables')) {
+                    return {
+                        ...table,
+                        disabled: location.pathname === "/admin/tables"
+                    };
+                }
+                return table;
+            })
+        );
+    }, [location.pathname, t]);
 
     const sensors = useSensors(useSensor(PointerSensor));
 
@@ -684,15 +702,17 @@ const HomeExplorer = ({
                             </div>
                         )}
 
-                        {menuTables.filter(item => !item.disabled).map((item) => (
+                        {menuTables.map((item) => (
                             <div
                                 key={item.name}
-                                className={styles.menuItem}
+                                className={`${styles.menuItem} ${item.disabled ? styles.disabled : ''}`}
                                 onClick={() => {
-                                    item.action()
-                                    handleSidebarClose && handleSidebarClose()
+                                    if (!item.disabled) {
+                                        item.action()
+                                        handleSidebarClose && handleSidebarClose()
+                                    }
                                 }}
-                                onMouseEnter={(e) => isHover(e, item.name)}
+                                onMouseEnter={(e) => !item.disabled && isHover(e, item.name)}
                                 onMouseLeave={(e) => isHover(null)}
                             >
                                 <div className={styles.menuItemIcon} style={{ color: item.color }} >

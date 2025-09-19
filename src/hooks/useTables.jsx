@@ -52,6 +52,7 @@ export default function useTables({ id, styles }) {
   const { variables } = useSelector((state) => state.variables);
   const { t } = useTranslation(["Contacts", "Assets"]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isLoadingTables, setIsLoadingTables] = useState(false);
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [selectedOption, setSelectedOption] = useState({
@@ -263,8 +264,9 @@ export default function useTables({ id, styles }) {
     );
   };
 
-
   const getAllTables = async () => {
+    setIsLoadingTables(true);
+    console.log('getAllTables')
     let res;
     let tables = [];
 
@@ -279,13 +281,26 @@ export default function useTables({ id, styles }) {
         tables = res.payload.tables;
       }
     }
-
+    console.log('tables',tables)
     if (tables.length > 0) {
-      for (let table of tables) {
-        await fetchTableData(table._id);
+      for (let i = 0; i < tables.length; i++) {
+        await fetchTableData(tables[i]._id);
+        // Si es la última tabla, cambiar el estado a false
+        if (i === tables.length - 1) {
+          setIsLoadingTables(false);
+        }
       }
+    } else {
+      setIsLoadingTables(false);
     }
+  
   };
+
+  useEffect(() => {
+    if (isLoadingTables) {
+      console.log('isLoadingTables',isLoadingTables)
+    }
+  }, [isLoadingTables])
 
 
   const toggleEditTable = (
@@ -2206,5 +2221,6 @@ export default function useTables({ id, styles }) {
     createTypeOfAssetVariables,
     feedBackIsOpen,
     setFeedBackIsOpen,
+    isLoadingTables,
   };
 }

@@ -629,3 +629,15 @@
     gap: 5px;
   }
 }
+.iconContainerBlack{
+  svg{
+
+    fill: black;
+  }
+}
+
+.rowFlex{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

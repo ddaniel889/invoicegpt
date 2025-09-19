@@ -46,7 +46,9 @@ const CorporativeModalText = ({
     }}>
       <ModalBlackBgTemplate
         close={close}
+        customStyleBg={father === "NewBIll" && { top: "-50vh", left: "-50vw" }}
         customStyle={father === "logout" ? {
+         
           minHeight: "fit-content",
           width: "40%",
           maxWidth: "400px",
@@ -54,7 +56,8 @@ const CorporativeModalText = ({
           minHeight: "fit-content",
           width: "40%",
           height: "20%",
-          zIndex: ""
+          zIndex: "",
+          minWidth: father === "NewBIll" && "50vw",
         }}
       >
 

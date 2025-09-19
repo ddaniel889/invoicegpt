@@ -49,6 +49,7 @@ export default function DatabaseTableCard({
   setTagsChanges,
   setWaitingForTags,
   setFeedBackIsOpen,
+  typeIcons,
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
 
@@ -258,8 +259,8 @@ export default function DatabaseTableCard({
         <div className={styles.mainContent}>
           <div className={styles.flexContainer}>
             <div className={styles.flexContainerHeader}>
-              <div className={styles.iconContainer}>
-                <ManyCoinIcon />
+              <div className={styles.iconContainer} style={{ backgroundColor: table.color }}>
+                {typeIcons[table.type]}
               </div>
 
               <div className={styles.infoSection}>

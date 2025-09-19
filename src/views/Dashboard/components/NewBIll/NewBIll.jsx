@@ -1342,14 +1342,14 @@ const NewBIll = ({ setShowNewBill,
                       <EditableInput
                         disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                         nameInput={"documentTitle"}
-                        placeholderInput={infoBill?.documentTitle || t("documentTitle")}
+                        placeholder={infoBill?.documentTitle || t("documentTitle")}
                         isEditing={inputsEditing.documentTitle}
                         value={infoBill?.documentTitle}
                         canEdit={canCreateTables}
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setInfoBill({
                             ...infoBill,
-                            documentTitle: e.target.value,
+                            documentTitle: e.newValue,
                           });
                         }}
                         onClick={() =>
@@ -1473,15 +1473,15 @@ const NewBIll = ({ setShowNewBill,
                           label={t("purchaseOrder")}
                           purchaseOrder={true}
                           nameInput={"invoiceNumber"}
-                          placeholderInput={
+                          placeholder={
                             infoBill?.invoiceNumber || t("optional")
                           }
                           isEditing={inputsEditing.invoiceNumber}
                           value={infoBill?.invoiceNumber}
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setInfoBill((prev) => ({
                               ...prev,
-                              invoiceNumber: e.target.value,
+                              invoiceNumber: e.newValue,
                             }));
                           }}
                           onClick={() =>
@@ -1897,7 +1897,7 @@ const NewBIll = ({ setShowNewBill,
                                 <EditableInput
                                   disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                                   nameInput={"percentage"}
-                                  placeholderInput={t(infoBill.discountGlobal) || t("percentage")}
+                                  placeholder={t(infoBill.discountGlobal) || t("percentage")}
                                   isEditing={inputsEditing.discountGlobal}
                                   value={t(infoBill.discountGlobal)}
                                   showEditButton={true}
@@ -1905,10 +1905,10 @@ const NewBIll = ({ setShowNewBill,
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
                                   placeholderColor="#71717a"
-                                  onChange={(e) => {
+                                  onSave={(e) => {
                                     setInfoBill({
                                       ...infoBill,
-                                      discountGlobal: e.target.value,
+                                      discountGlobal: e.newValue,
                                     });
                                   }}
                                   onClick={() =>
@@ -1945,7 +1945,7 @@ const NewBIll = ({ setShowNewBill,
                                 <EditableInput
                                   disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                                   nameInput={"percentage"}
-                                  placeholderInput={t(infoBill.equivalenceSurcharge) || t("percentage")}
+                                  placeholder={t(infoBill.equivalenceSurcharge) || t("percentage")}
                                   isEditing={inputsEditing.equivalenceSurcharge}
                                   value={t(infoBill.equivalenceSurcharge)}
                                   showEditButton={true}
@@ -1953,10 +1953,10 @@ const NewBIll = ({ setShowNewBill,
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
                                   placeholderColor="#71717a"
-                                  onChange={(e) => {
+                                  onSave={(e) => {
                                     setInfoBill({
                                       ...infoBill,
-                                      equivalenceSurcharge: e.target.value,
+                                      equivalenceSurcharge: e.newValue,
                                     });
                                   }}
                                   onClick={() =>
@@ -1993,7 +1993,7 @@ const NewBIll = ({ setShowNewBill,
                                 <EditableInput
                                   disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                                   nameInput={"percentage"}
-                                  placeholderInput={t(infoBill.retention) || t("percentage")}
+                                  placeholder={t(infoBill.retention) || t("percentage")}
                                   isEditing={inputsEditing.retention}
                                   value={t(infoBill.retention)}
                                   showEditButton={true}
@@ -2001,10 +2001,10 @@ const NewBIll = ({ setShowNewBill,
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
                                   placeholderColor="#71717a"
-                                  onChange={(e) => {
+                                  onSave={(e) => {
                                     setInfoBill({
                                       ...infoBill,
-                                      retention: e.target.value,
+                                      retention: e.newValue,
                                     });
                                   }}
                                   onClick={() =>
@@ -2044,7 +2044,7 @@ const NewBIll = ({ setShowNewBill,
                                       disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                                       nameInput={"currency"}
                                       doubleInput={true}
-                                      placeholderInput={t(expense.expensesCovered) || t("expensesCovered")}
+                                      placeholder={t(expense.expensesCovered) || t("expensesCovered")}
                                       placeholderInput2={t(expense.import) || t("import")}
                                       spanInput2={t("0,00")}
                                       isEditing={inputsEditing[expense.id]}
@@ -2057,7 +2057,7 @@ const NewBIll = ({ setShowNewBill,
                                       customSpan2={{ fontSize: "14px", color: "#222222", display: "flex", alignItems: "center", justifyContent: "end" }}
                                       customLabelEditableInput={{ gap: "0" }}
                                       placeholderColor="#71717a"
-                                      onChange={(e) => {
+                                      onSave={(e) => {
                                         setInfoBill({
                                           ...infoBill,
                                           expensesCovered: infoBill.expensesCovered.map((item) =>
@@ -2333,6 +2333,7 @@ const NewBIll = ({ setShowNewBill,
             title={corporativeTitle}
             message={corporativeMessage}
             setState={setShowCorporativeModal}
+            father={'NewBIll'}
           />
         )}
         {hasNote && (
