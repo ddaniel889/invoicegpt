@@ -462,7 +462,7 @@ Para cada producto válido, extrae las siguientes propiedades:
 json
 [
   {
-    "productRef": "Referencia del producto o artículo, suele estar a la izquierda en cada linea de productos, no es el número del documento (Ej: '1001621', 'ABC123', 'REF. XXX'). No saltarse ningun carácter, es tu mayor objetivo. ",
+    "productRef": "Referencia del producto o artículo, suele estar a la izquierda en cada linea de productos, no es el número del documento (Ej: '1001621', 'ABC123', 'REF. XXX'). Siempre es una cadena de números o letras, pero nunca una descripción.	 No saltarse ningun carácter, es tu mayor objetivo. ",
     "productDescription": "Descripción detallada del producto, sin incluir la palabra 'albarán'.",
     "productQuantity": "Cantidad (numérica) del producto.",
     "productImportUnit": "Precio unitario en euros. Si no existe, usa '0.00'.",

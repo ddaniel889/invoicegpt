@@ -1,4 +1,6 @@
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
+const { parse, format, isValid } = require("date-fns");
+const { es } = require("date-fns/locale");
 
 const connectDB = async (tableName) => {
   let db;
@@ -80,29 +82,53 @@ module.exports = {
 };
 
 const formatDate = (dateStr, mask) => {
+  if (!dateStr || typeof dateStr !== 'string') return dateStr;
+
+  const trimmedDate = dateStr.trim();
+
+  // 1) Intentar con fechas en texto en español ("1 de abril de 2025", "01 Abril 2025", "1 abr 2025", etc.)
+  const hasLetters = /[A-Za-zÁÉÍÓÚÜáéíóúüÑñ]/.test(trimmedDate);
+  if (hasLetters) {
+    const patterns = [
+      "d 'de' MMMM 'de' yyyy",
+      "d 'de' MMMM yyyy",
+      "dd 'de' MMMM 'de' yyyy",
+      "dd 'de' MMMM yyyy",
+      "d MMMM yyyy",
+      "dd MMMM yyyy",
+      "d MMM yyyy",
+      "dd MMM yyyy"
+    ];
+
+    for (const pattern of patterns) {
+      const candidate = parse(trimmedDate, pattern, new Date(), { locale: es });
+      if (isValid(candidate)) {
+        return mask && mask.startsWith('AAAA')
+          ? format(candidate, 'yyyy-MM-dd')
+          : format(candidate, 'dd-MM-yyyy');
+      }
+    }
+  }
+
+  // 2) Fallback: formatos numéricos con separadores '/' o '-'
   let parts;
-  if (dateStr.includes('/')) {
-    parts = dateStr.split('/');
-  } else if (dateStr.includes('-')) {
-    parts = dateStr.split('-');
+  if (trimmedDate.includes('/')) {
+    parts = trimmedDate.split('/');
+  } else if (trimmedDate.includes('-')) {
+    parts = trimmedDate.split('-');
   } else {
-    return dateStr;
+    return trimmedDate;
   }
 
   let yearIndex = parts.findIndex(part => part.length === 4);
-  if (yearIndex === -1) {
-    yearIndex = 2;
-  }
+  if (yearIndex === -1) yearIndex = 2;
 
   const otherIndices = [0, 1, 2].filter(i => i !== yearIndex);
-  
   const day = parts[otherIndices[0]].replace(/^0+/, '');
   const month = parts[otherIndices[1]].replace(/^0+/, '');
   const year = parts[yearIndex];
 
-  if (mask.startsWith('AAAA')) {
-    return `${year}-${month}-${day}`;
-  } else {
-    return `${day}-${month}-${year}`;
-  }
+  return mask && mask.startsWith('AAAA')
+    ? `${year}-${month}-${day}`
+    : `${day}-${month}-${year}`;
 };
