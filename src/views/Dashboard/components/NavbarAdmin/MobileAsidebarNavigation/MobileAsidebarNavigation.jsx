@@ -11,12 +11,12 @@ import { ReactComponent as DashboardBlackIcon } from "../../../assets/DashboardB
 import { ReactComponent as ExploreCommunitiIcon } from "../../../assets/WorldIcon.svg";
 import { ReactComponent as GptsBlackIcon } from "../../../assets/GptsBlackIcon.svg";
 import { ReactComponent as HelpCenter } from "../../../assets/HelpcenterCircleIcon.svg";
-import { ReactComponent as IconAsset } from "../../HomeExplorer/assets/icon-asset.svg";
-import { ReactComponent as IconContact } from "../../HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconAsset } from "../../PanelTemplate/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconContact } from "../../PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconNews } from "../../../assets/icon-news.svg";
 import { ReactComponent as IconStar } from "../../../assets/icon-star.svg";
-import { ReactComponent as IconTables } from "../../HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../../PanelTemplate/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconWorkspace } from "../../../assets/icon-workspace.svg";
 import { ReactComponent as LogoutBlackIcon } from "../../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as More } from "../../../assets/plus.svg";

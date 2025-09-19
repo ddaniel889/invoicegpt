@@ -1,4 +1,3 @@
-import { FaChevronDown } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -35,10 +34,9 @@ import NewTag from "../NewTag/NewTag";
 import PayMethod from "../PayMethod/PayMethod";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
-import SearchSVG from "../Automate/svgs/SearchSVG";
+import SearchSVG from "../../screens/Automate/svgs/SearchSVG";
 import SelectLocation from "../SelectLocation/SelectLocation";
-import VariableModal from "../VariableModal/VariableModal";
-import { createTable, createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo, deleteRowTable, getTablesWithCounts } from "../../../../actions/user";
+import { createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo, deleteRowTable, getTablesWithCounts } from "../../../../actions/user";
 import { getOneDocsById } from "@src/actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
@@ -125,7 +123,6 @@ const NewBIll = ({ setShowNewBill,
   const [showClientSelected, setShowClientSelected] = useState(false);
   const [showNewContact, setShowNewContact] = useState(false);
   const [selectedColor, setSelectedColor] = useState("");
-  const [icon, setIcon] = useState(null);
   const [showBeforeApproveDocument, setShowBeforeApproveDocument] = useState(false);
   const [showHistoryStatesNewBill, setShowHistoryStatesNewBill] = useState(false);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
@@ -152,7 +149,6 @@ const NewBIll = ({ setShowNewBill,
     <LittleIconStateStripeVoided2 />,
   ];
 
-  const colorsIndex = ['#009F7A', '#FF9D00', '#FF5500', '#C5221F', '#8A0300'];
 
   const renderRow = (row, index) => (
     <tr key={index}>

@@ -36,10 +36,10 @@ import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxI
 import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
-import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconContact } from "../PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
-import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconAsset } from "../PanelTemplate/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import { ReactComponent as BillingDetailIcon } from "../../assets/billingDetailIcon.svg";
 import EditableInput from "../EditableInput/EditableInput";
