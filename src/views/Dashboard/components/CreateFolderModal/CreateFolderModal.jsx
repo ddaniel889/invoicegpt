@@ -17,7 +17,6 @@ import useCloseOnEsc from "../../../../utils/useClose";
 const CreateFolderModal = ({
   onClose,
   location,
-  setShowLocationModal,
   setFatherLocationModal,
   createFile,
   emailListColab,
@@ -69,7 +68,6 @@ const CreateFolderModal = ({
     try {
      await  dispatch(createFolder({ folderPath: fullPath }));
      
-      // await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,currentPath })).unwrap();
       await dispatch(getUserFiles({ token: parsedUser.accessToken,currentPath })).unwrap();
       
       setFolderName("");
@@ -184,7 +182,6 @@ const CreateFolderModal = ({
                   </div>
 
                   <OptionsSwitchComponent
-                    border={"none"}
                     marginLeft={"auto"}
                     isChecked={addColab || false}
                     setIsChecked={setAddColab}

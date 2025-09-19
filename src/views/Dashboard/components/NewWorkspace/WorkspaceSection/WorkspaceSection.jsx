@@ -10,7 +10,6 @@ import ImageEmpty from "../../../assets/ImageEmpty.svg";
 import AvailableRoles from "./AvailableRoles";
 import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
 import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
@@ -190,7 +189,6 @@ const locale = languageMap[currentLanguageDisplayName] || "es-ES";
               </>
             )}
             <OptionsSwitchComponent
-              border="none"
               marginLeft="auto"
               isChecked={workspaceData.type === "public"}
               blackBg={true}
@@ -231,7 +229,6 @@ const locale = languageMap[currentLanguageDisplayName] || "es-ES";
               <div>
                 <div className={styles.activateKeyContainer}>
                   <OptionsSwitchComponent
-                    border="none"
                     marginLeft="0"
                     isChecked={workspaceData.activateKey}
                     blackBg={true}
@@ -432,7 +429,6 @@ const locale = languageMap[currentLanguageDisplayName] || "es-ES";
             <span>{t("restrictThirdPartyBotsInfo")}</span>
           </div>
           <OptionsSwitchComponent
-            border="none"
             marginLeft="auto"
             blackBg={true}
             isChecked={workspaceData?.restrictThirdPartyBots} 

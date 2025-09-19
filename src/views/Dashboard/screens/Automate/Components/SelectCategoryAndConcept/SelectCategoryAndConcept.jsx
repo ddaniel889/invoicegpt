@@ -1,0 +1,76 @@
+import { FaChevronDown } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "./SelectCategoryAndConcept.module.css";
+import AiIcon2 from "../../../../assets/AIcon.svg";
+import VariableListModal from "../../../../components/VariableListModal/VariableListModal";
+
+const SelectCategoryAndConcept = ({  
+  typeVariableModal, 
+  setTypeVariableModal,
+  showVariableListModal, 
+  setShowVariableListModal,
+  setShowVariableModal
+}) => {
+  const { t } = useTranslation('InvoiceForm');
+  const dispatch = useDispatch();
+
+  
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedConcept, setSelectedConcept] = useState(null);
+
+  const handleSetSelectedVariable = (variableData) => {
+    if (variableData.category) {
+      setSelectedCategory(variableData.category);
+    }
+    if (variableData.concept) {
+      setSelectedConcept(variableData.concept);
+    }
+  };
+
+  return (
+    <header className={styles.header}>
+      <div className={styles.dropdownContainer}>
+        <div className={styles.dropdownsLeft}>
+          <div
+            className={styles.dropdown}
+            onClick={() => {
+              setTypeVariableModal("category");
+              setShowVariableListModal(true);
+            }}
+          >
+            <p>
+            {selectedCategory ? selectedCategory.title : t("selectCategory")}{" "}
+            <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
+            </p>
+            <FaChevronDown className={styles.chevronIcon} />
+          </div>
+          <div
+            className={styles.dropdown}
+            onClick={() => {
+              setTypeVariableModal("concept");
+              setShowVariableListModal(true);
+            }}
+          >
+            <p>
+            {selectedConcept ? selectedConcept.title : t("concept")}
+            </p>
+            <FaChevronDown className={styles.chevronIcon} />
+          </div>
+        </div>
+      </div>
+      {showVariableListModal && (
+        <VariableListModal
+          type={typeVariableModal}
+          setShowVariableListModal={setShowVariableListModal}
+          setShowVariableModal={setShowVariableModal}
+          fromAutomateOut={"SelectCategoryAndConcept"}
+          setSelectedVariable={handleSetSelectedVariable}
+        />
+      )}
+    </header>
+  );
+};
+
+export default SelectCategoryAndConcept;

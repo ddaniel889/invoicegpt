@@ -6,10 +6,6 @@ const { assistantAgent, assistantPrompt, assistantPromptAgent } = require("../au
 const { defaultAgents } = require("../../../src/utils/agentsModule.js");
 
 
-// import { KpisAutomate } from "../automate/utils.js";
-
-// const { defaultAgents } = require("../../../src/utils/agentsModule.js");
-
 const meetAutomate = async ({
     res,
     text,
@@ -28,11 +24,9 @@ const meetAutomate = async ({
 
                 const response = await assistantPromptAgent({
                     res,
-                    // type: 'automate',
                     prompt: text,
                     conf,
                     data: agent.data,
-                    // action: agent.action
                 })
     
             } else if(subFn == 'help') {
@@ -43,13 +37,11 @@ const meetAutomate = async ({
                         num: Math.floor(Math.random() * 3) + 1,
                         interlocutors: [
                             'FacturaGPT: host y lider de la conversación',
-                            // ..._prompt.data.scrapVariables.map(item => `${item.name}: ${item.description}`),
                         ],
                         kpis: [
                             'FacturaGPT va a ayudar a extraer información usando los interlocutores que son variables del scrap',
                             'Cada interlocutar es una variable habla sobre ella',
                             'Simula que FacturaGPT esta hablando a las variables para definir como seran',
-                            // _prompt.data.scrapItem.description
                         ]
                     },
                     conf
@@ -73,13 +65,11 @@ const meetAutomate = async ({
                     num: Math.floor(Math.random() * 3) + 1,
                     interlocutors: [
                         'FacturaGPT: host y lider de la conversación',
-                        // ..._prompt.data.scrapVariables.map(item => `${item.name}: ${item.description}`),
                     ],
                     kpis: [
                         'FacturaGPT va a ayudar a extraer información usando los interlocutores que son variables del scrap',
                         'Cada interlocutar es una variable habla sobre ella',
                         'Simula que FacturaGPT esta hablando a las variables para definir como seran',
-                        // _prompt.data.scrapItem.description
                     ]
                 },
                 conf
@@ -88,14 +78,12 @@ const meetAutomate = async ({
         } else if(fn == 'delete') {
             const response = await assistantPromptAgent({
                 res,
-                // type: 'automate',
                 prompt: text,
                 conf
             })
         } else if(fn == 'modify') {
             const response = await assistantPromptAgent({
                 res,
-                // type: 'automate',
                 prompt: text,
                 conf
             })

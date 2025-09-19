@@ -22,7 +22,7 @@ export const syncNews = createAsyncThunk(
   );
 export const getNews = createAsyncThunk(
   "news/getNews",
-  async ({ category, formatDateToNews, langCode }, { dispatch }) => { // 👈 Destructura el parámetro
+  async ({ category, formatDateToNews, langCode }, { dispatch }) => { 
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

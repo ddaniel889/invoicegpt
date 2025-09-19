@@ -7,16 +7,16 @@ import EventType from './EventType'
 import LocationType from './LocationType'
 import OffOfficeType from './OffOfficeType'
 import TasksType from './TasksType'
-import {
+// import {
 
-	createEvent,
-	createSharedEvent,
-	getUserSharedEvents,
-	updateEvent,
-} from '@src/actions/calendar'
-import { useSelector } from 'react-redux'
-import { useDispatch } from 'react-redux'
-import { setModal } from '@src/slices/calendarSlices'
+// 	createEvent,
+// 	createSharedEvent,
+// 	getUserSharedEvents,
+// 	updateEvent,
+// } from '@src/actions/calendar'
+import { useSelector, useDispatch } from 'react-redux'
+// import { useDispatch } from 'react-redux'
+// import { setModal } from '@src/slices/calendarSlices'
 
 const EventEditPopup = () => {
 	const dispatch = useDispatch()
@@ -117,8 +117,8 @@ const EventEditPopup = () => {
 			meetId,
 			addMeet,
 		}
-		dispatch(updateEvent({ eventId: eventToEdit.id, eventData }))
-		dispatch(setModal(null))
+		// dispatch(updateEvent({ eventId: eventToEdit.id, eventData }))
+		// dispatch(setModal(null))
 	}
 
 	const handleOptionClick = (option) => {

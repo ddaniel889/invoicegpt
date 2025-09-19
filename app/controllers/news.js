@@ -62,7 +62,6 @@ const getStock = async (req, res) => {
               });
 
               if (mainResponse.docs.length === 0) {
-                console.log(`⚠️ ${stockDbName}: No se encontró documento principal (main: true). Saltando stock.`);
                 return [];
               }
               
@@ -146,15 +145,13 @@ const syncNews = async (req, res) => {
         console.warn(`⚠️ Noticia descartada: título inválido o muy corto`, item.title);
         return false;
       }
-      // ❌ Descartar si no tiene language
+
       if (!item.language || typeof item.language !== 'string') {
         console.warn(`⚠️ Noticia descartada: language inválido`, item.language);
         return false;
       }
-      // ✅ Opcional: descartar si no tiene source o url
-      // if (!item.source || !item.url) return false;
 
-      return true; // ✅ Válida
+      return true;
     });
 
     if (validNews.length === 0) {
@@ -175,7 +172,7 @@ const syncNews = async (req, res) => {
             return { _id: item._id, exists: false };
           } else {
             // console.error(`❌ Error verificando existencia de ${item._id}:`, err.message);
-            return { _id: item._id, exists: false }; // asumimos que no existe si hay error
+            return { _id: item._id, exists: false }; 
           }
         }
       })
@@ -207,7 +204,7 @@ const syncNews = async (req, res) => {
   const insertedResults = await Promise.all(
     docsToInsert.map(async (doc) => {
       try {
-        const result = await db.insert(doc, doc._id); // ← Especifica _id explícitamente
+        const result = await db.insert(doc, doc._id);
         return result;
       } catch (err) {
         if (err.statusCode === 409) {
@@ -232,7 +229,7 @@ const syncNews = async (req, res) => {
       success: true,
       message: "Noticias sincronizadas y almacenadas correctamente",
       count: successfulInserts.length,
-      skipped: validNews.length - newsToInsert.length, // noticias ya existentes
+      skipped: validNews.length - newsToInsert.length,
       db: dbName,
       failed: failedCount,
       date: date,

@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./Toolbar.module.css";
-import { ReactComponent as AIcon } from "../../assets/AIcon.svg";
 import { ReactComponent as ArrowDown } from "../../assets/arrowDownBold.svg";
-import aiIcon from "../../assets/AI-button.svg";
 import alignCenter from "../../assets/text-align-center.svg";
 import alignLeft from "../../assets/text-align-left.svg";
 import alignRight from "../../assets/text-align-right.svg";

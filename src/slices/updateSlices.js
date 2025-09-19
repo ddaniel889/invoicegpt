@@ -85,8 +85,6 @@ const updateSlices = createSlice({
                 state.error = action.payload?.error || "Error al actualizar notas";
             })
             .addCase(deleteUpdateNote.fulfilled, (state, action) => {
-
-                console.log('state.notes', action.payload);
                 if (action.payload && action.payload.data.id) {
                     state.notes = state.notes.filter(note => note.id !== action.payload.data.id)
                     state.note = null

@@ -52,14 +52,12 @@ const Meet = ({
         message={message}
         messageContainerRef={messageContainerRef}
       />}
-      {type === 'app' && <FileExplorer
-        appData={message.text}
-        onFileUpdate={() => { }}
+      {/* {type === 'app' && <FileExplorer
         appId={''}
         onFolderSelect={() => { }}
         onAppSelect={() => { }}
         messageTimestamp={message.timestamp}
-      />}
+      />} */}
       {type === 'online' && <HighlightedText
         text={message.text?.text}
         annotations={message.text?.annotations}

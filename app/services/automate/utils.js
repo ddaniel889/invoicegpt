@@ -491,7 +491,6 @@ const assistantPrompt = async ({
   res,
   type,
   prompt,
-  // token,
   conf
 }) => {
   try {
@@ -704,60 +703,17 @@ const assistantPrompt1 = async ({
 
 const assistantPromptAgent = async ({
   res,
-  // type,
   prompt,
-  // agent,
-  // userId,
-  // agentId,
-  // chatId,
-  // selectedWorkspace,
-  // selectedAutomate,
-  // threadId = null,
-  // docId = null,
-  // appId = null,
-  // scrapId = null,
   conf,
-  // action = [],
   data = null,
 }) => {
 
-  // const getCurrentId = () => {
-  //   if (selectedAutomate) return { id: selectedAutomate._id, type: 'automateId' };
-  //   if (threadId) return { id: threadId, type: 'threadId' };
-  //   if (docId) return { id: docId, type: 'docId' };
-  //   if (appId) return { id: appId, type: 'appId' };
-  //   if (scrapId) return { id: scrapId, type: 'scrapId' };
-  //   return { id: uuidv4(), type: 'threadId' };
-  // };
 
-  // const buildConf = (currentIdInfo) => {
-  //   return {
-  //     userId: userId,
-  //     agentId: agentId,
-  //     chatId: chatId,
-  //     selectedAutomate: selectedAutomate ? selectedAutomate._id : null,
-  //     threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-  //     docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-  //     appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-  //     scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-  //     selectedWorkspace: selectedWorkspace
-  //   };
-  // };
 
   const fnAgent = async ({
     res,
-    // token,
     prompt,
     conf
-    // userId,
-    // agentId,
-    // chatId,
-    // threadId,
-    // docId,
-    // appId,
-    // scrapId,
-    // selectedWorkspace,
-    // selectedAutomate,
   }) => {
     try {
       const arr = []
@@ -809,10 +765,6 @@ entienda un joven de 7 años.
         userId,
         agentId,
         chatId,
-        // threadId,
-        // docId,
-        // appId,
-        // scrapId,
       })
     } catch (error) {
       console.error('Error in fnAgent:', error);
@@ -829,7 +781,6 @@ entienda un joven de 7 años.
 
       const num = prompt?.num || 3
 
-      // Datos del campo/variable
       const variableKey = prompt?.key || prompt?.name
       const variableDescription = prompt?.description || 'Sin descripción'
       const variableType = prompt?.type || 'text'
@@ -1020,12 +971,6 @@ Comienza ahora con tu primera pregunta para "${key}".
           `.trim()
         }
 
-
-        // let action = agent.action || []
-
-
-        // chat.action = action || []
-
         chat.data = {
           info: {
             ...iniData,
@@ -1039,7 +984,6 @@ Comienza ahora con tu primera pregunta para "${key}".
 
         await dbChat.insert(chat)
 
-        // 1) Enviar un pequeño guión (solo mensajes del Asistente) para hacer la interacción más real
         const scriptValue = await fnScript({
           res,
           type: 'automate',
@@ -1051,26 +995,14 @@ Comienza ahora con tu primera pregunta para "${key}".
             num: Math.floor(Math.random() * 4) + 1
           },
           conf
-          // conf: buildConf(currentIdInfo)
         })
 
-        // 2) Enviar además un mensaje en tiempo real alineado con el guión
         const firstAssistantLine = scriptValue?.conversation?.[0]?.text || answerPrompt()
 
         await fnAgent({
           res,
           conf,
-          // token,
           prompt: firstAssistantLine,
-          // userId,
-          // agentId,
-          // chatId,
-          // selectedWorkspace,
-          // selectedAutomate,
-          // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-          // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-          // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-          // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
         })
 
 
@@ -1244,37 +1176,17 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           if (currentAttempts < maxAttempts) {
             await generateGuidedQuestion({
               res,
-              // token,
               key,
               chat,
               json_response,
               conf
-              // userId,
-              // agentId,
-              // chatId,
-              // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-              // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-              // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-              // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-              // selectedWorkspace,
-              // selectedAutomate,
             })
           } else {
             await moveToNextQuestion({
               res,
               fnAgent,
-              // token,
               chat,
               conf
-              // userId,
-              // agentId,
-              // chatId,
-              // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-              // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-              // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-              // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-              // selectedWorkspace,
-              // selectedAutomate,
             })
           }
 
@@ -1336,7 +1248,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
                 action: chat.action.automate || []
               },
               type: 'automate',
-              // conf: buildConf(currentIdInfo)
               conf
             })
 
@@ -1400,7 +1311,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               },
               type: 'automate',
               conf
-              // conf: buildConf(currentIdInfo)
             })
             resolve({
               success: true,
@@ -1460,7 +1370,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               },
               type: 'automate',
               conf
-              // conf: buildConf(currentIdInfo)
             })
             resolve({
               success: true,
@@ -1557,23 +1466,12 @@ Comienza ahora con tu primera pregunta para "${keyPrompt}".
         }
 
         if (!isAllData) {
-          // Primero, mensaje en tiempo real adaptado a la respuesta previa
           await fnAgent({
             res,
-            // token,
             prompt: answerPrompt(),
             conf
-            // userId,
-            // agentId,
-            // chatId,
-            // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-            // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-            // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-            // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-            // selectedWorkspace
           })
 
-          // Después, un pequeño guión para acompañar la interacción
           await fnScript({
             res,
             type: 'script',
@@ -1585,7 +1483,6 @@ Comienza ahora con tu primera pregunta para "${keyPrompt}".
               num: 3
             },
             conf
-            // conf: buildConf(currentIdInfo)
           })
         } else {
           await sendTextData({
@@ -2400,9 +2297,7 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
   try {
     let systemPrompt = []
 
-    // if (text?.name && text?.description) {
     if (typeof text === 'object') {
-
       const arrText = Object.entries(text).map(([key, value]) => `Texto ${key}:${value}`).join('\n')
       const arrExample = Object.entries(text).reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {})
 
@@ -2472,43 +2367,12 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
 
 const generateGuidedQuestion = async ({
   res,
-  // token,
   key,
   chat,
   json_response,
   conf
-  // userId,
-  // agentId,
-  // chatId,
-  // threadId = null,
-  // docId = null,
-  // appId = null,
-  // selectedWorkspace = null,
-  // selectedAutomate = null,
 }) => {
 
-  // const getCurrentId = () => {
-  //   if (threadId) return { id: threadId, type: 'threadId' };
-  //   if (docId) return { id: docId, type: 'docId' };
-  //   if (appId) return { id: appId, type: 'appId' };
-  //   return { id: uuidv4(), type: 'threadId' };
-  // };
-
-  // const buildConf = (currentIdInfo) => {
-  //   return {
-  //     userId: userId,
-  //     agentId: agentId,
-  //     chatId: chatId,
-  //     selectedWorkspace: selectedWorkspace || null,
-  //     selectedAutomate: selectedAutomate || null,
-  //     threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-  //     docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-  //     appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-  //     scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
-  //   };
-  // };
-
-  // const currentIdInfo = getCurrentId();
   try {
     const {
       token,
@@ -2591,7 +2455,6 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
       res,
       text: guidedQuestion,
       type: 'stream',
-      // conf: buildConf(currentIdInfo)
       conf
     })
 
@@ -2602,7 +2465,6 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
       res,
       text: `Por favor, intenta responder de nuevo: ${chat.data.info[key].description}`,
       type: 'text',
-      // conf: buildConf(currentIdInfo)
       conf
     })
   }
@@ -2613,40 +2475,10 @@ const moveToNextQuestion = async ({
   token,
   conf,
   fnAgent
-  // userId,
-  // agentId,
-  // chatId,
-  // selectedWorkspace,
-  // selectedAutomate,
-  // threadId = null,
-  // docId = null,
-  // appId = null,
-  // scrapId = null
+
 }) => {
 
-  // const getCurrentId = () => {
-  //   if (threadId) return { id: threadId, type: 'threadId' };
-  //   if (docId) return { id: docId, type: 'docId' };
-  //   if (appId) return { id: appId, type: 'appId' };
-  //   if (scrapId) return { id: scrapId, type: 'scrapId' };
-  //   return { id: uuidv4(), type: 'threadId' };
-  // };
 
-  // const buildConf = (currentIdInfo) => {
-  //   return {
-  //     userId: userId,
-  //     agentId: agentId,
-  //     chatId: chatId,
-  //     selectedWorkspace: selectedWorkspace || null,
-  //     selectedAutomate: selectedAutomate || null,
-  //     threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-  //     docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-  //     appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-  //     scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
-  //   };
-  // };
-
-  // const currentIdInfo = getCurrentId();
   try {
     const {
       selectedWorkspace,
@@ -2655,8 +2487,6 @@ const moveToNextQuestion = async ({
     } = conf
 
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
-
-    // let chat = await dbChat.get(chatId)
 
     let chat = await dbChat.find({
       selector: {
@@ -2774,7 +2604,6 @@ const moveToNextQuestion = async ({
             action: chat.action.automate || []
           },
           type: 'automate',
-          // conf: buildConf(currentIdInfo)
           conf
         })
         return
@@ -2814,18 +2643,8 @@ const moveToNextQuestion = async ({
 
       await fnAgent({
         res,
-        // token,
         prompt: answerPrompt(),
         conf
-        // userId,
-        // agentId,
-        // chatId,
-        // selectedWorkspace,
-        // selectedAutomate,
-        // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-        // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-        // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-        // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
       })
     } else {
       await sendTextData({
@@ -2841,7 +2660,6 @@ const moveToNextQuestion = async ({
           action: chat.action.automate || []
         },
         type: 'automate',
-        // conf: buildConf(currentIdInfo)
         conf
       })
     }

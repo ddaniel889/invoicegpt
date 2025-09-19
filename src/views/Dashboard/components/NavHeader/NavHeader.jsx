@@ -3,29 +3,13 @@ import React, { useEffect, useState } from "react";
 import styles from "./NavHeader.module.css";
 import { ReactComponent as SeeVideoIcon } from "../../assets/PlayIcon.svg";
 import {ReactComponent as Logo} from "../../assets/FacturaLogoIconGreen.svg";
-import starIcon from "../../assets/starGroup.svg";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import StartIcon from "./StartIcon"; 
-import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
 const NavHeader = ({logo, primaryColor}) => {
   const { t } = useTranslation("Landing");
 
-  const handleScrollToFacturation = () => {
-    const facturationElement = document.getElementById("facturation");
-    if (facturationElement) {
-      const rect = facturationElement.getBoundingClientRect();
-      const offsetTop =
-        rect.top +
-        window.pageYOffset -
-        (window.innerHeight / 2 - rect.height / 2);
 
-      window.scrollTo({
-        top: offsetTop,
-        behavior: "smooth",
-      });
-    }
-  };
 
   const [isVideoOpen, setIsVideoOpen] = useState(false);
 
@@ -131,10 +115,12 @@ function darken(color, factor) {
           flexDirection: "column",
         }}
       >
-        <SubtitleTemplate
-          text={t("description")}
-          stylesProp={{ padding: "0 20px" }}
-        />
+        <h2 
+        className={styles.subtitle}
+        style={{ padding: "0 20px" }}
+        >
+          {t("description")}
+          </h2>
         <div className={styles.navButtons}>
           <FreeTrialButton/>
           <button

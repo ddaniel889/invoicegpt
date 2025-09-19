@@ -264,7 +264,6 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
         <div>
           <div className={styles.chronometersOptions}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.chronometerHours || false}
               setIsChecked={(value) => {
@@ -286,7 +285,6 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
           </div>
           <div className={styles.chronometersOptions}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.chronometerSeconds || false}
               setIsChecked={(value) =>
@@ -297,7 +295,6 @@ const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
           </div>
           <div className={styles.chronometersOptions}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.chronometerMilliseconds || false}
               setIsChecked={(value) =>

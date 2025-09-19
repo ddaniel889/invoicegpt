@@ -10,12 +10,11 @@ import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg
 import { ReactComponent as SearchGray } from "../../../assets/searchGray.svg";
 import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
-import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
 import { useVariableTablesSelector } from '../../../../../hooks/useVariableTablesSelector';
-import AutomateDataComponent from "../../Automate/utils/automatesJson";
+import AutomateDataComponent from "../../../screens/Automate/utils/automatesJson";
 import useTables from "../../../../../hooks/useTables";
 
 const initialSwitchStates = {
@@ -218,7 +217,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     );
 
     if (automationExists) {
-      console.log('La automatización ya existe en este workspace');
       setSearchAutomation("");
       setShowAutomationDropdown(false);
       return;
@@ -271,7 +269,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     );
 
     if (tableExists) {
-      console.log('La tabla ya existe en este workspace');
       setSearchTable("");
       setShowTableDropdown(false);
       return;
@@ -412,7 +409,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
         <div key={key} className={styles.agentWorkspaceSection}>
           <p>{t(key)}</p>
           <OptionsSwitchComponent
-            border="none"
             marginLeft="auto"
             isChecked={
               agentLevelSwitchKeys.includes(key)
@@ -484,7 +480,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                <div key={key} className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}>
                <p>{t(key)}</p>
                <OptionsSwitchComponent
-                 border="none"
                  marginLeft="auto"
                   isChecked={
                     agentLevelSwitchKeys.includes(key)

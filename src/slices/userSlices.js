@@ -3,8 +3,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   loginToManager,
   updateAccount,
-  // updateTokens,
-  // getTokens,
   getAllAccounts,
   deleteAccount,
   getVariable,
@@ -67,7 +65,6 @@ const userSlices = createSlice({
     assetsTable: [],
     docsTable: [],
     tableDataMap: {},
-    // tokens: [],
     lastPayment: '',
     question: '',
     fatherNewBill: "",
@@ -251,12 +248,6 @@ const userSlices = createSlice({
         state.error = action.payload;
         state.updatingAccountLoading = false;
       })
-      // .addCase(updateTokens.fulfilled, (state, action) => {
-      //   state.tokens = action.payload;
-      // })
-      // .addCase(getTokens.fulfilled, (state, action) => {
-      //   state.tokens = action.payload;
-      // })
 
 
       .addCase(getTablesWithCounts.pending, (state, action) => {
@@ -390,7 +381,6 @@ const userSlices = createSlice({
         state.error = action.payload;
       })
       .addCase(deviceInformation.fulfilled, (state, action) => {
-        console.log('estos son los devices desde el actions', action?.payload);
         state.devices = action?.payload.deviceConnections || []
       })
       .addCase(deviceInformation.rejected, (state, action) => {

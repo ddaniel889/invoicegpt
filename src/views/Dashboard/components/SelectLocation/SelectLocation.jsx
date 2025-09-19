@@ -11,8 +11,9 @@ import FolderClosed from "../../assets/folderClosed.svg";
 import folderIcon from "../../assets/S3/folderIcon.svg";
 import Button from "../Button/Button";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
-import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";
+import CustomCheckboxWithLabel from "./CustomCheckboxWithLabel/CustomCheckboxWithLabel";
 import HeaderCard from "../HeaderCard/HeaderCard";
+
 import { getUserFiles } from "../../../../actions/scaleway";
 import { setFromHome } from "../../../../slices/scalewaySlices";
 import { setNotification } from "@src/slices/notificationsSlices";
@@ -23,9 +24,7 @@ import useCloseOnEsc from "../../../../utils/useClose";
 const SelectLocation = ({
   onClose,
   pickLocation = () => { },
-  state,
   setSelectedLocationNew,
-  selectedLocationNew,
   showNewFolder = true,
   emailListColab,
   configuration,
@@ -39,7 +38,6 @@ const SelectLocation = ({
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
-  const { user } = useSelector((state) => state.user);
   const { userFiles } = useSelector((state) => state.scaleway);
   
   const [isClosing, setIsClosing] = useState(false);

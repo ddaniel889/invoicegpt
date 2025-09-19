@@ -17,7 +17,6 @@ const MessageImageImprove = ({
 	const [selectedModel, setSelectedModel] = useState(model);
 
 	const handleOptionClick = (improveOption) => {
-		// onOptionClick(improveOption);
 		sendMessage(
 			{
 				action: "edit-image",
@@ -130,7 +129,6 @@ const ImprovePanel = ({ context, onOptionClick }) => {
 	const [isLoading, setIsLoading] = useState(false);
 
 	const handleOptionClick = (improveOption) => {
-		console.log("Option clicked:", improveOption);
 		onOptionClick(improveOption);
 		setIsLoading(true);
 	};

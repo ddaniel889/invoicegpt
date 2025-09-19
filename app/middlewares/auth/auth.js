@@ -13,13 +13,7 @@ const authenticateToken = async (req, res, next) => {
     }
 
 
-    // add validacion del worksace y obtener privilegios ++ variables del usuario
-
-
-
     const decodedToken = jwt.verify(token, "your-secret-key"); 
-
-
     const query = {
       selector: {
         _id: decodedToken.userId,

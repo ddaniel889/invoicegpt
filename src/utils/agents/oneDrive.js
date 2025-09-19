@@ -1,11 +1,9 @@
 const oneDriveAgent = {
-  // descripción clara de por qué usar OneDrive/SharePoint (Microsoft Graph) en FacturaGPT
   overview: `La integración con OneDrive (y bibliotecas de documentos de SharePoint) vía Microsoft Graph
   permite almacenar, organizar y compartir documentos (PDF, XML, CSV, XLSX, imágenes) con permisos finos,
   versionado y búsquedas. En FacturaGPT habilita flujos como: ingreso/clasificación de facturas, aprobaciones
   por carpeta, compartición temporal con expiración, sincronización incremental (delta) y alertas por cambios.`,
 
-  // settings de automate de FacturaGPT — mismo esquema
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const oneDriveAgent = {
     }
   },
 
-  // pasos a seguir para obtener y preparar las claves de OneDrive/Graph
   auther: [
     "En Azure Portal → App registrations, crea una aplicación (single-tenant o multi-tenant) y anota AZURE_TENANT_ID y AZURE_CLIENT_ID.",
     "Configura Redirect URI (Web/SPA). Para backend (confidential client) genera AZURE_CLIENT_SECRET y guárdalo de forma segura; para SPA usa Authorization Code con PKCE (sin secretos en el cliente).",
@@ -60,7 +57,6 @@ const oneDriveAgent = {
     "Buenas prácticas: respeta 429/Retry-After, limita $select, registra x-ms-request-id para correlación, y aplica política de nombres/carpeta consistente (Empresa/Año/Mes/Proveedor)."
   ],
 
-  // cosas que puede hacer la API de OneDrive/SharePoint en FacturaGPT
   helper: [
     "Diseñar estructura de carpetas (Empresa/Año/Mes/Proveedor) y un naming estable (FAC_{proveedor}_{yyyyMM}_{num}.pdf).",
     "Guardar metadatos: en OneDrive personal, usar nombre/ruta convencionales; en SharePoint, usar columnas de lista (listItem) para búsqueda y reporting.",
@@ -71,7 +67,6 @@ const oneDriveAgent = {
     "Detectar nuevos documentos con delta queries o suscripciones (webhooks) a la biblioteca objetivo."
   ],
 
-  // ideas listas para activar como automatizaciones (mismo formato: id, title, description)
   suggestions: [
     {
       id: "invoices-intake-onedrive",

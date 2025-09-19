@@ -1,11 +1,11 @@
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react'
-import CardAutomate from '../../../../Automate/Components/CardAutomate/CardAutomate';
-import AutomateDataComponent from '../../../../Automate/utils/automatesJson';
+import CardAutomate from '../../../../../screens/Automate/Components/CardAutomate/CardAutomate';
+import AutomateDataComponent from '../../../../../screens/Automate/utils/automatesJson';
 
 const AutomateSection = () => {
-    const { t } = useTranslation();
+  const { t } = useTranslation();
   const { userAutomations } = useSelector((state) => state.automate);
 
   const [page, setPage] = useState(0);
@@ -24,65 +24,15 @@ const AutomateSection = () => {
   const handleShowContentAutomate = () => {
   };
 
-  const handleCloseNewClient = () => {  
+  const handleCloseNewClient = () => {
   };
 
   const close = () => {
   };
 
-  const options = [
-    {
-      name: "Orden Alfabético",
-      label: t("alphabeticOrder"),
-      subOptions: [
-        { display: "A-Z", value: "A-Z" },
-        { display: "Z-A", value: "Z-A" },
-      ],
-    },
-    {
-      name: t("orderByType"),
-      label: t("orderByType"),
-      subOptions: [
-        { display: t("all"), value: t("all") },
-        { display: t("input"), value: t("input") },
-        { display: t("output"), value: t("output") },
-      ],
-    },
-    {
-      name: t("orderByCategory"),
-      label: t("orderByCategory"),
-      subOptions: [
-        { display: t("Import"), value: t("Import") },
-        { display: t("ERP"), value: t("ERP") },
-        { display: t("CRM"), value: t("CRM") },
-        {
-          display: t("PublicAdministration"),
-          value: t("PublicAdministration"),
-        },
-        { display: t("Files"), value: t("Files") },
-        { display: t("Communications"), value: t("Communications") },
-        { display: t("Meetings"), value: t("Meetings") },
-        { display: t("AI"), value: t("AI") },
-        { display: t("HR"), value: t("HR") },
-        { display: t("Logistics"), value: t("Logistics") },
-        { display: t("Fintech"), value: t("Fintech") },
-        { display: t("Ecommerce"), value: t("Ecommerce") },
-      ],
-    },
-    {
-      name: "date",
-      label: t("date"),
-      subOptions: [
-        { display: t("1month"), value: "1month" },
-        { display: t("3month"), value: "3month" },
-        { display: t("6month"), value: "6month" },
-        { display: t("1year"), value: "1year" },
-      ],
-    },
-  ];
 
   let filteredData = userAutomations ? [...userAutomations] : [];
-  
+
   const data = AutomateDataComponent();
 
   return (

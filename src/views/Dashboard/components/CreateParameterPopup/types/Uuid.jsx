@@ -272,7 +272,6 @@ const Uuid = ({parameterData, handleChange}) => {
 
           <div className={styles.switchContainer}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.validateRFC || false}
               setIsChecked={(value) =>
@@ -286,7 +285,6 @@ const Uuid = ({parameterData, handleChange}) => {
           </div>
           <div className={styles.switchContainer}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.additionalValidation || false}
               setIsChecked={(value) =>
@@ -300,7 +298,6 @@ const Uuid = ({parameterData, handleChange}) => {
           </div>
           <div className={styles.switchContainer}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               isChecked={parameterData?.addIncrementalNumber || false}
               setIsChecked={(value) =>

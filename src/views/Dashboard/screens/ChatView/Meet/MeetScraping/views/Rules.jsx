@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
 import styles from "./index.module.css";
 
-const Rules = ({ onOperatorSelect, onClose, rules }) => {
+const Rules = ({ onComparasionSelect, onClose, rules }) => {
   const [labels, setLabels] = useState(rules?.[0].conditions);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredLabels, setFilteredLabels] = useState(rules?.[0].conditions || []);
@@ -14,7 +14,6 @@ const Rules = ({ onOperatorSelect, onClose, rules }) => {
     }
   }, []);
 
-  // Efecto para filtrar las reglas cuando cambie el término de búsqueda
   useEffect(() => {
     if (!searchTerm.trim()) {
       setFilteredLabels(labels || []);
@@ -38,8 +37,8 @@ const Rules = ({ onOperatorSelect, onClose, rules }) => {
       rule: rule
     };
 
-    if (onOperatorSelect) {
-      onOperatorSelect('rules', ruleData);
+    if (onComparasionSelect) {
+      onComparasionSelect('rules', ruleData);
     }
 
     if (onClose) {

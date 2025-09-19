@@ -1,12 +1,10 @@
 const a3Agent = {
-  // descripción clara de por qué usar Wolters Kluwer A3 en FacturaGPT
   overview: `La familia Wolters Kluwer A3 (a3innuva, a3ERP, a3asesor) permite integrar
   contabilidad, facturación e impuestos con FacturaGPT. Puedes automatizar la entrada de
   facturas (proveedor/cliente), sincronizar maestros, preparar modelos fiscales (303/349/347),
   y orquestar exportaciones/importaciones por API oficial (cuando la licencia lo permite) o
   mediante intercambios de ficheros (CSV/Excel/XML) y carpetas vigiladas.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -48,7 +46,6 @@ const a3Agent = {
     }
   },
 
-  // pasos/variables para autenticación, conexión e intercambio con A3
   auther: [
     "Identifica el producto y modo de integración: a) API oficial (p. ej., a3innuva, si tu licencia lo incluye), b) intercambio de ficheros (CSV/Excel/XML) con carpetas de entrada/salida, c) conectores/ODBC en on-prem (a3ERP).",
     "Para API: solicita credenciales (CLIENT_ID/CLIENT_SECRET) y URL base; define scopes y redirect_uri si aplica. Persiste ACCESS_TOKEN/REFRESH_TOKEN cifrados y rota periódicamente.",
@@ -61,7 +58,6 @@ const a3Agent = {
     "Testing/sandbox: prueba con dataset reducido y plan de rollback; valida redondeos y reglas fiscales antes de producción."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Cómo preparar un CSV de facturas recibidas con columnas mínimas (proveedor, NIF, fecha, base, IVA, total, serie).",
     "Mapeo de diarios y series: qué diario usar para compras/ventas y cómo numerar rectificativas.",
@@ -75,7 +71,6 @@ const a3Agent = {
     "Buenas prácticas: cierres mensuales con checklist y auditoría de cambios."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "a3-vendor-bills-intake",

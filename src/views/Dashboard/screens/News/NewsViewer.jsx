@@ -29,7 +29,7 @@ import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import { ReactComponent as IconWaves } from "./assets/icon-waves.svg";
 import ImageExample from "./assets/example-image.png";
 import { apiUrl } from "../../../../apiBackend.js";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../../components/HelpPopup/HelpPopup";
 import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
 import { getNews, getStock, syncNews } from "../../../../actions/news";
 import ImageComponent from "./components/image";
@@ -46,6 +46,7 @@ import { setNewsGlobal } from "../../../../slices/newsSlices.js";
 import ModalBlackBgTemplate from "../../components/ModalBlackBgTemplate/ModalBlackBgTemplate.jsx";
 import { getDefaultAutomateAgent } from "../../../../actions/agents.js";
 import { createAgent } from "../../../../actions/chat.js";
+
 import SimplePagination from "../../components/SimplePagination/SimplePagination.jsx";
 import Replicate from 'replicate'
 
@@ -145,6 +146,7 @@ const CategoryContainer = React.memo(({ selectedCategory, handleCategoryChange, 
 });
 // --- Fin de CategoryContainer ---
 
+
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -161,20 +163,22 @@ const PopUpNews = ({ }) => {
   ]);
   const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
 
-  // Este selector es necesario para la lógica de transcripción.
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
 
   const handleSendVoice = async ({ audioBlob, samples }) => {
     setShowVoiceRecorder(false);
+
     try {
       const transcribedText = await transcribeAudioOnly(audioBlob);
+
       if (transcribedText !== null) {
         setSearchValueTextArea(transcribedText);
       } else {
         alert("No se recibió ninguna transcripción del servidor.");
       }
+
     } catch (error) {
       console.error("❌ Error en handleSendVoice:", error);
       alert("Hubo un problema al procesar tu audio: " + (error.message || "Error desconocido"));
@@ -187,6 +191,7 @@ const PopUpNews = ({ }) => {
       alert("No estás autenticado. Por favor, inicia sesión.");
       return null;
     }
+
 
     let userJson;
     try {
@@ -229,6 +234,7 @@ const PopUpNews = ({ }) => {
         throw new Error(`Error del servidor: ${response.status} ${response.statusText}`);
       }
 
+
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let accumulatedChunks = "";
@@ -270,6 +276,7 @@ const PopUpNews = ({ }) => {
 
   // ✅ USAMOS useMemo PARA QUE 'categories' SEA ESTABLE
   const categories = React.useMemo(() => [
+
     { name: "Noticias", icon: <IconCategoryNews />, color: "#FF6B6B" },
     { name: "Vehículos", icon: <IconCategoryVehicle />, color: "#4ECDC4" },
     { name: "Tecnología", icon: <IconCategoryTech />, color: "#45B7D1" },
@@ -310,12 +317,14 @@ const PopUpNews = ({ }) => {
     { name: "Inmobiliario", icon: null, color: "#FF6633" },
     { name: "Startups", icon: null, color: "#33FF99" },
     { name: "Fotografía", icon: null, color: "#CC3366" }
+
   ], []); // Dependencias vacías
 
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
   const categoryButtonRef = useRef(null);
+
 
   useEffect(() => {
     if (showCategoryDropdown && categoryButtonRef.current) {
@@ -327,8 +336,10 @@ const PopUpNews = ({ }) => {
     }
   }, [showCategoryDropdown]);
 
+
   const [selectedCategory, setSelectedCategory] = useState(() => {
     const savedHistory = localStorage.getItem('categoryHistory');
+
     if (savedHistory) {
       const history = JSON.parse(savedHistory);
       const lastCategoryName = history[0];
@@ -340,6 +351,7 @@ const PopUpNews = ({ }) => {
 
   const [categoryHistory, setCategoryHistory] = useState(() => {
     const saved = localStorage.getItem('categoryHistory');
+
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -404,6 +416,7 @@ const PopUpNews = ({ }) => {
     }
     setFilters(filters.filter(filter => filter !== filterToRemove));
   };
+
 
   const fallbackNews = [
     {
@@ -492,6 +505,7 @@ const PopUpNews = ({ }) => {
 
   const close = () => {
     // setApproveDocument(false); // Esta función usa un estado no definido, la dejo comentada.
+
   };
 
   const createConfetti = (color) => {
@@ -577,6 +591,7 @@ const PopUpNews = ({ }) => {
       }
     }, 2500);
   };
+
 
   // --- Estado y lógica para _categories ---
   const [_categories, _setCategories] = useState([{
@@ -679,6 +694,7 @@ const PopUpNews = ({ }) => {
 
   const urlToBlob = async (url) => {
     const proxyUrl = 'https://corsproxy.io/?';
+
     try {
       const response = await fetch(proxyUrl + encodeURIComponent(url));
       if (!response.ok) {
@@ -733,6 +749,7 @@ const PopUpNews = ({ }) => {
     });
   };
 
+
   const[NewsFilterLength, setNewsFilterLength] = useState(0)
 
   useEffect(()=>{
@@ -755,6 +772,7 @@ const PopUpNews = ({ }) => {
 const getNewsSet = async () => {
   try {
     const languageMap = {
+
         Español: "spa",
         English: "eng",
         日本語: "jap",
@@ -764,6 +782,7 @@ const getNewsSet = async () => {
         Italiano: "ita",
         Português: "por",
       };
+
     const langCode = languageMap[i18n.language] || "spa";
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -777,10 +796,11 @@ const getNewsSet = async () => {
     const formattedDateBD = formatDateToDDMMYYYY(currentDate);
     const formattedDateApi = convertDDMMYYYYToYYYYMMDD(formattedDateBD);
      _setCategories(prev =>
+
         prev.map(cat =>
-          cat.type != 'stock' && cat.type != 'opportunity' 
-            ? { 
-              ...cat, 
+          cat.type != 'stock' && cat.type != 'opportunity'
+            ? {
+              ...cat,
               data: [],
               stats: [{
                 value: '0',
@@ -790,6 +810,7 @@ const getNewsSet = async () => {
             : cat
         )
       );
+
       const startTime = performance.now();
     const res = await dispatch(getNews({ category: selectedCategory.name, formatDateToNews:formattedDateBD, langCode:langCode}));
     let processedNews = [];
@@ -845,10 +866,13 @@ const getNewsSet = async () => {
                   value: '0',
                   label: 'resultados'
                 }]
+
               }
-              : cat
-          )
+            }
+            return newsItem;
+          })
         );
+
         return;
       }
       searchStats = {
@@ -889,6 +913,7 @@ const getNewsSet = async () => {
          cat.type != 'stock' 
           ? { 
               ...cat, 
+
               data: processedNews,
               stats: [{
                 value: cat.type == "opportunity" ? NewsFilterLength:  processedNews.length,
@@ -896,6 +921,7 @@ const getNewsSet = async () => {
               }],
               searchTime: searchStats.searchTime
             }
+
           : cat
       )
     );
@@ -907,6 +933,7 @@ const getNewsSet = async () => {
         cat.type != 'stock'
           ? { 
               ...cat, 
+
               data: fallbackNews,
               stats: [ {
                 value: '0',
@@ -914,10 +941,35 @@ const getNewsSet = async () => {
               }],
               searchTime: "0.00"
             }
+            : cat
+        )
+      );
+    }
+  };
+
+  const syncStock = async () => {
+    const res = await dispatch(getStock())
+    const data = res.payload.data
+    _setCategories(prev =>
+      prev.map(cat =>
+        cat.type === 'stock'
+          ? {
+            ...cat,
+            data: data,
+            stats: [{
+              value: '0',
+              label: 'Noticias seguidas'
+            }, {
+              value: '0',
+              label: 'resultados'
+            }],
+            searchTime: "0.00"
+          }
           : cat
       )
     );
   }
+
 };
 const syncStock = async () =>{
   const startTime = performance.now();
@@ -942,6 +994,7 @@ const syncStock = async () =>{
   );  
   }
   useEffect( () => {
+
     if (selectedCategory?.name) {
       getNewsSet();
       syncStock()
@@ -985,6 +1038,7 @@ const syncStock = async () =>{
     return user?.showNewsGrid || "list";
   });
 
+
    useEffect(()=>{
      dispatch(
        updateAccount({
@@ -1006,6 +1060,7 @@ const syncStock = async () =>{
         loadHistory();
     }, [])
 
+
   const [searchValueTextArea, setSearchValueTextArea] = useState('');
   const recorderRef = useRef();
   const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
@@ -1026,76 +1081,60 @@ const syncStock = async () =>{
   const [hiddenNewsIds, setHiddenNewsIds] = useState(new Set());
   const [selectAgentModalData, setSelectAgentModalData] = useState(null); 
 
+
   const handleSelectAgent = (data) => {
     setSelectAgentModalData(data);
   };
 
   const handleOpenInChat = async (news) => {
-      const finalTranscript = news.title;
-      if (!selectedAgent) {
-         const responseDefaultAgent = await dispatch(getDefaultAutomateAgent({type:"isAutomateDefaultNews"}));
-          if (responseDefaultAgent?.payload?.count == 0) {
-            const updatedUserData = {
-              name: 'agentDefault',
-              description: '',
-              category: '',
-              createdBy: user._id,
-              tone: 50,
-              answer: 50,
-              type: "public",
-              isGlobal: false,
-              isGlobalCopy: true,
-              isAutomateDefaultNews: true,
-              recommended: true,
-              systemAgent: true,
-              Capabilities: [
-                {
-                  webSearch: false,
-                  dallEImageGeneration: false,
-                  facturaGPTCodeInterpretor: false
-                }
-              ],
+    const finalTranscript = news.title;
+    if (!selectedAgent) {
+      const responseDefaultAgent = await dispatch(getDefaultAutomateAgent({ type: "isAutomateDefaultNews" }));
+      if (responseDefaultAgent?.payload?.count == 0) {
+        const updatedUserData = {
+          name: 'agentDefault',
+          description: '',
+          category: '',
+          createdBy: user._id,
+          tone: 50,
+          answer: 50,
+          type: "public",
+          isGlobal: false,
+          isGlobalCopy: true,
+          isAutomateDefaultNews: true,
+          recommended: true,
+          systemAgent: true,
+          Capabilities: [
+            {
+              webSearch: false,
+              dallEImageGeneration: false,
+              facturaGPTCodeInterpretor: false
             }
-            const responseCreateAgent = await dispatch(
-              createAgent({ userData: updatedUserData })
-            );
-            if (responseCreateAgent?.payload?.agent._id) {
-              navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
-                state: {
-                  rowId: finalTranscript,
-                  useDefaultAgent: responseCreateAgent?.payload?.agent
-                },
-              });
-            }
-          }else {
-            navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
-              state: {
-                rowId: finalTranscript,
-                useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
-              },
-            });
-          }
-      } else {
-        dispatch(
-          setSelectedAgent({
-            _id: selectedAgent._id,
-            ImageEmpty: selectedAgent.image,
-            name: selectedAgent.name,
-            pinned: selectedAgent.pinned,
-            instructions: selectedAgent.instructions,
-          })
+          ],
+        }
+        const responseCreateAgent = await dispatch(
+          createAgent({ userData: updatedUserData })
         );
-        navigate(`/admin/chat/${selectedAgent._id}/${uuidv4()}`, {
+        if (responseCreateAgent?.payload?.agent._id) {
+          navigate(`/admin/chat/${responseCreateAgent?.payload?.agent._id}/${uuidv4()}`, {
+            state: {
+              rowId: finalTranscript,
+              useDefaultAgent: responseCreateAgent?.payload?.agent
+            },
+          });
+        }
+      } else {
+        navigate(`/admin/chat/${responseDefaultAgent?.payload?.agents[0]._id}/${uuidv4()}`, {
           state: {
-            typeAutomate: true,
             rowId: finalTranscript,
+            useDefaultAgent: responseDefaultAgent?.payload?.agents[0]
           },
         });
-        dispatch(setGlobalSearch(""));
       }
     };
 
   const [PopupNew, setPopupNew] = useState(false); 
+
   const setPopupModalShow = () => {
     setPopupNew(true);
   };
@@ -1105,6 +1144,7 @@ const syncStock = async () =>{
   const [ShowModalNew, SetShowModalNew] = useState(); 
 
   // const categoryButtonRef = useRef(null);
+
 
   const [pagination, setPagination] = useState({
     new: { page: 0, limit: 20 },
@@ -1149,8 +1189,9 @@ React.useEffect(() => {
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
         <div className={styles.popUpNewsContainerHeaderTop}>
-         <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
+          <div className={styles.popUpNewsContainerHeaderTopFilters} style={{ position: 'relative' }}>
             <IconFilter />
+
           <span
             ref={categoryButtonRef}
             onClick={() => setShowCategoryDropdown(prev => !prev)}
@@ -1217,17 +1258,18 @@ React.useEffect(() => {
               ))}
             </div>
           )}
+
           </div>
           <div className={styles.popUpNewsContainerHeaderTopButtons}>
             <button>
               Seguir oportunidad
             </button>
             <button
-            onClick={() => {
-              localStorage.removeItem('categoryHistory');
-              setCategoryHistory([]);
-              setShowGradientNews(false)
-            }}
+              onClick={() => {
+                localStorage.removeItem('categoryHistory');
+                setCategoryHistory([]);
+                setShowGradientNews(false)
+              }}
             >
               Cobertura completa
               <IconMagic />
@@ -1243,14 +1285,14 @@ React.useEffect(() => {
               </b>
             </div>
             <div className={styles.popUpNewsContainerHeaderBottomDescription}>
-              <div style={{display:"flex", gap:"4px"}} >
-                <span onClick={()=>prevDay()} style={{cursor:"pointer"}}>
+              <div style={{ display: "flex", gap: "4px" }} >
+                <span onClick={() => prevDay()} style={{ cursor: "pointer" }}>
                   <IconArrow />
                 </span>
                 <span>{formatDate(currentDate)}</span>
-                <span onClick={()=>nextDay()} style={{cursor:"pointer"}}>
-                  <IconArrow style={{ 
-                    transform: 'rotate(180deg)', 
+                <span onClick={() => nextDay()} style={{ cursor: "pointer" }}>
+                  <IconArrow style={{
+                    transform: 'rotate(180deg)',
                   }} />
                 </span>
               </div>
@@ -1262,14 +1304,14 @@ React.useEffect(() => {
           <div className={styles.popUpNewsContainerHeaderBottomRight}>
             <div>
               <button
-                onClick={()=>(
+                onClick={() => (
                   setActiveList("grid")
                 )}
               >
                 <IconGrid />
               </button>
-              <button onClick={()=>(
-                  setActiveList("list")
+              <button onClick={() => (
+                setActiveList("list")
               )}>
                 <IconLine />
               </button>
@@ -1286,11 +1328,11 @@ React.useEffect(() => {
       />
 
       {isFutureDate ? (
-         <div className={styles.futureDateMessage}>
+        <div className={styles.futureDateMessage}>
           <h3>📅 Fecha seleccionada no válida</h3>
           <p>Las noticias de fechas futuras aún no están disponibles.</p>
         </div>
-      ): (
+      ) : (
         <div className={`${styles.items} ${activeList == "list" ? styles.itemsList : styles.itemsGrid}`}>
           <div className={styles.itemsHistory}>
             <span>
@@ -1309,6 +1351,7 @@ React.useEffect(() => {
             </ul>
           </div>
           <div className={styles.itemsSearch}>
+
           <textarea
                 value={searchValueTextArea}
                 onChange={(e) => setSearchValueTextArea(e.target.value)} 
@@ -1335,9 +1378,10 @@ React.useEffect(() => {
                 />
               )}
             <div className={styles.itemsSearchButtons}>
+
               <HelpPopup helpId="2-4">
                 <button
-                  className={btnActive =="voiceWave" ? styles.selectedButton : ""}
+                  className={btnActive == "voiceWave" ? styles.selectedButton : ""}
                   onClick={() => {
                     setBtnActive("voiceWave")
                     setShowVoiceRecorder((v) => !v)
@@ -1348,6 +1392,7 @@ React.useEffect(() => {
                 </button>
               </HelpPopup>
               {showVoiceRecorder && (
+
                   <>
                     {!hasStoppedRecording && (
                       <button onClick={() => {
@@ -1384,10 +1429,11 @@ React.useEffect(() => {
                     )}
                   </>
                 )}
+
               <button>
-                <IconArrowUp 
-                className={btnActive =="arrowup" ? styles.selectedButton : ""}
-                onClick={()=> setBtnActive("arrowup")}/>
+                <IconArrowUp
+                  className={btnActive == "arrowup" ? styles.selectedButton : ""}
+                  onClick={() => setBtnActive("arrowup")} />
               </button>
             </div>
           </div>
@@ -1401,14 +1447,15 @@ React.useEffect(() => {
                   role="button"
                   tabIndex={0}
                   onClick={(e) => {
-                      e.preventDefault();
-                      setSearchValueTextArea(li.message);
+                    e.preventDefault();
+                    setSearchValueTextArea(li.message);
                   }}
                 >
                   {li.message}
                 </li>
               ))}
           </ul>
+
           <div className={styles.itemsCategories}>
             <ul>
               <li
@@ -1472,12 +1519,14 @@ React.useEffect(() => {
                   </ul>
                 </div>
                 <div className={item.type == "opportunity" ? styles.sectionOportunitty :styles.section}>
+
                   {item.data.length === 0 ? (
                     <div className={styles.loadingMessage}>
                       Cargando noticias...
                     </div>
                   ) : (
                     <>
+
                      {item.type === 'opportunity' ? (
                       <div>
                         <OpportunityComponent
@@ -1540,6 +1589,7 @@ React.useEffect(() => {
                 </div>
                  {item.type != 'opportunity' &&(
                     <div style={{ width: "100%", display:"flex", justifyContent:"end" }}>
+
                         <SimplePagination
                           totalData={item.data.length}
                           limit={pagination[item.type].limit}
@@ -1549,8 +1599,10 @@ React.useEffect(() => {
                               ...prev,
                               [item.type]: {
                                 ...prev[item.type],
+
                                 page: newPage,
                               },
+
                             }));
                           }}
                           setLimit={(newLimit) => {
@@ -1559,6 +1611,7 @@ React.useEffect(() => {
                               [item.type]: {
                                 ...prev[item.type],
                                 limit: newLimit,
+
                                 page: 0,
                               },
                             }));
@@ -1580,8 +1633,8 @@ React.useEffect(() => {
           setState={false}
         />
       )}
-      {PopupNew &&(
-        <div style={{zIndex:"2"}}>
+      {PopupNew && (
+        <div style={{ zIndex: "2" }}>
           <ModalBlackBgTemplate
             close={setPopupModalClose}
             customStyle={{
@@ -1589,17 +1642,17 @@ React.useEffect(() => {
               minHeight: "fit-content",
               width: "600px",
             }}
-           >
-           {ShowModalNew && (
+          >
+            {ShowModalNew && (
               <div className={styles.containerModalNews}>
-                <h2 style={{display:"flex", gap:"5px", alignItems:"center"}}>
-                  {ShowModalNew.icon} 
+                <h2 style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                  {ShowModalNew.icon}
                   {ShowModalNew.category}
                 </h2>
                 <h3>{ShowModalNew.newsList.title}</h3>
                 <label>{ShowModalNew.newsList.description}</label>
                 <p><a className={styles.containerLinkNew} href={ShowModalNew.newsList.url} target="_blank" >{ShowModalNew.newsList.source}</a></p>
-                <img src={ShowModalNew.newsList.image}/>
+                <img src={ShowModalNew.newsList.image} />
               </div>
             )}
           </ModalBlackBgTemplate>
@@ -1631,8 +1684,8 @@ const handleDownloadImage = (data) => {
   if (data.title && typeof data.title === 'string') {
     let cleanTitle = data.title.trim().substring(0, 30);
     cleanTitle = cleanTitle.replace(/[^\w\s.-]/g, '')
-                          .replace(/\s+/g, '_');     
-    cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');    
+      .replace(/\s+/g, '_');
+    cleanTitle = cleanTitle.replace(/^_+|_+$/g, '');
     if (cleanTitle.length === 0) {
       cleanTitle = 'imagen';
     }

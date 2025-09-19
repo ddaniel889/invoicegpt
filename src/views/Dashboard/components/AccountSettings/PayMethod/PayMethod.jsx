@@ -13,7 +13,7 @@ import paypal from "../../../assets/paypalPayment.png";
 import visa from "../../../assets/visaPayment.png";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import HelpPopup from "../../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../../HelpPopup/HelpPopup";
 
 const defaultPaymentMethods = [
   {
@@ -47,9 +47,6 @@ const PayMethod = ({
 }) => {
   const { t } = useTranslation("accountSetting");
   const dispatch = useDispatch();
-
-
-
 
 
   const [payMethods, setPayMethods] = useState([]);

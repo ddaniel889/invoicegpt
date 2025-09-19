@@ -41,8 +41,6 @@ const accessTokenOutlook = async (
   const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
 
-  // console.log('userId', userId)
-
   let dataFromAuth;
   if (sendEmail) {
     dataFromAuth = await dbAuth.find({
@@ -285,8 +283,7 @@ const outlookAuthController = async (req, res) => {
 const outlookRedirectController = async (req, res) => {
   const code = req.query.code;
   const stateRaw = req.query.state;
-  console.log('stateRaw', stateRaw)
-  console.log('code', code)
+
   if (!code || !stateRaw) {
     return res.redirect("https://facturagpt.com/admin/error?error=outlook");
   }
@@ -300,8 +297,6 @@ const outlookRedirectController = async (req, res) => {
   const { userId, selectedWorkspace, origin, from } = state;
 
 
-  console.log('state', state)
-  console.log('intentando creaarrrrrrrr', selectedWorkspace)
   try {
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
@@ -392,7 +387,7 @@ const outlookIsAuthenticatedController = async (req, res) => {
 
 const outlookEmails = async (req, res) => {
   const { automationId } = req.body;
-  console.log('automationId leer emails', automationId)
+
   const user = req.user;
   const id = user._id.split("_").pop();
   const selectedWorkspace = user.selectedWorkspace;

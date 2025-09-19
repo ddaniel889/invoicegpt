@@ -1,11 +1,9 @@
 const smtpAgent = {
-  // descripción clara de por qué usar SMTP en FacturaGPT
   overview: `SMTP permite a FacturaGPT enviar correos transaccionales y operativos
   (confirmaciones, recordatorios, reportes y avisos) de forma fiable desde cualquier
   servidor o proveedor (SendGrid, Mailgun, AWS SES, Postmark, tu propio servidor).
   Soporta TLS/SSL, autenticación con usuario/contraseña o API key, adjuntos y plantillas.`,
 
-  // settings de automate de FacturaGPT — siempre el mismo esquema
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const smtpAgent = {
     }
   },
 
-  // pasos a seguir para obtener y preparar las credenciales SMTP
   auther: [
     "Solicita a tu proveedor SMTP las credenciales: usuario/contraseña o API key. Ej.: SendGrid (apikey), Mailgun, AWS SES, Postmark, o tu servidor.",
     "Configura el host y puerto: SMTP_HOST (p. ej. smtp.sendgrid.net), SMTP_PORT (587 STARTTLS recomendado o 465 SSL).",
@@ -60,7 +57,6 @@ const smtpAgent = {
     "Prueba de conexión: realiza un envío de test con adjunto pequeño y verifica que llega a Inbox (no spam). Ajusta contenido/plantillas si es necesario."
   ],
 
-  // cosas que puede hacer la conexión SMTP en FacturaGPT
   helper: [
     "Enviar correos transaccionales con texto/HTML y adjuntos desde /drive o rutas firmadas.",
     "Usar plantillas con variables ({{cliente}}, {{importe}}, {{fecha}}) para comunicaciones consistentes.",
@@ -71,7 +67,6 @@ const smtpAgent = {
     "Añadir CC/BCC, headers personalizados y prioridad cuando aplique."
   ],
 
-  // ideas listas para activar como automatizaciones (solo envío)
   suggestions: [
     {
       id: "invoice-delivery",

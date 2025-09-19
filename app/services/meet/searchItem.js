@@ -20,7 +20,6 @@ const meetSearchItem = async ({
         const typeItem = type.split('-')[1]
 
 
-        // const db = await connectDB(`db_${userId}_${typeItem}`)
         const db = await connectDB(`db_${selectedWorkspace}_${typeItem}`)
         const result = await db.find({
           selector: {
