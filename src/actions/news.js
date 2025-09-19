@@ -27,8 +27,6 @@ export const getNews = createAsyncThunk(
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
-      console.log(langCode,'langCodeeeee')
-      // 👇 Agrega el parámetro 'category' a la URL como query string
       const response = await apiBackend.get(`/news/getNews?category=${encodeURIComponent(category)}&date=${formatDateToNews}&langCode=${encodeURIComponent(langCode)}`, {
         headers: {
           "Authorization": `Bearer ${token}`

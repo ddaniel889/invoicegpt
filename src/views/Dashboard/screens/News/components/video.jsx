@@ -15,13 +15,14 @@ const getYouTubeEmbedUrl = (url) => {
   const match = url.match(regExp);
   const videoId = (match && match[2].length === 11) ? match[2] : null;
 
-  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+  return videoId ? `https://www.youtube.com/embed/${videoId}` : null; // ⚠️ Eliminé el espacio extra aquí
 };
 
 const Video = ({ data, news, onHide, hiddenNewsIds, formatDate, setPopupModalShow, SetShowModalNew, iconModal, handleOpenInChat }) => {
   if (hiddenNewsIds.has(data._id)) {
     return null;
   }
+
   const hasVideo = !!data.video && typeof data.video === 'string' && data.video.trim().length > 0;
   const embedUrl = hasVideo ? getYouTubeEmbedUrl(data.video) : null;
 
@@ -29,15 +30,22 @@ const Video = ({ data, news, onHide, hiddenNewsIds, formatDate, setPopupModalSho
     ? `https://www.youtube.com/results?search_query=${encodeURIComponent(data.title)}`
     : null;
 
+  // Extraer la imagen base64 o URL
+  const backgroundImage = data.image ? `url(${data.image})` : 'none';
+
   return (
-    <div className={styles.videoContainer} style={{cursor:"pointer"}}  onClick={() => {
+    <div 
+      className={styles.videoContainer} 
+      style={{ cursor: "pointer" }}  
+      onClick={() => {
         setPopupModalShow()
         SetShowModalNew({
           category: "Videos",
           icon: iconModal,
           newsList: news
         });
-      }}>
+      }}
+    >
       <div className={styles.video}>
         {hasVideo && embedUrl ? (
           <iframe
@@ -51,9 +59,15 @@ const Video = ({ data, news, onHide, hiddenNewsIds, formatDate, setPopupModalSho
             className={styles.videoIframe}
           ></iframe>
         ) : (
-          <div className={styles.videoPlay}>
-            <div>
-              <IconPlay />
+          /* Mostrar imagen de fondo + ícono de YouTube */
+          <div
+            className={styles.videoBackground}
+            style={{
+              backgroundImage: data.image ? `url(${data.image})` : 'none',
+            }}
+          >
+            <div className={styles.youtubeOverlay}>
+              <IconYoutube className={styles.youtubeIcon} />
             </div>
           </div>
         )}
@@ -70,10 +84,12 @@ const Video = ({ data, news, onHide, hiddenNewsIds, formatDate, setPopupModalSho
             <IconUpload />
           </button>
           <button>
-            <IconMagic  onClick={(e)=>{
-            e.stopPropagation();
-            handleOpenInChat(news)
-          }}/>
+            <IconMagic
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenInChat(news);
+              }}
+            />
           </button>
           <button>
             <IconCog />
@@ -89,7 +105,7 @@ const Video = ({ data, news, onHide, hiddenNewsIds, formatDate, setPopupModalSho
         </ul>
         <div className={styles.footer}>
           <span>{formatDate}</span>
-          <div onClick={(e)=>e.stopPropagation()}>
+          <div onClick={(e) => e.stopPropagation()}>
             {!hasVideo && (
               <a 
                 href={youtubeSearchUrl}

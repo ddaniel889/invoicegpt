@@ -10,10 +10,12 @@ const getNews = async (req, res) => {
     const response = await db.find({
       selector: {
         language: langCode
-      }
+      }, 
+      limit : 1000
     });
 
     const allNews = response.docs || [];
+   allNews.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
 
     return res.status(200).json({
       success: true,
