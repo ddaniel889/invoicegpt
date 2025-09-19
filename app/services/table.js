@@ -44,6 +44,7 @@ const ensureTable = async ({
   tableName,
   type,
   headers,
+  data,
 }) => {
   const tableDbName = `db_${selectedWorkspace}_table`;
   const tableDb = await connectDB(tableDbName);
@@ -102,6 +103,30 @@ const ensureTable = async ({
   return { tableId: currentTableId, dataDbName: `db_${selectedWorkspace}_table_${currentTableId}` };
 };
 
+const ensureTableAndInsert = async ({ selectedWorkspace, tableId, tableName, type, headers, data }) => {
+  const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+    selectedWorkspace,
+    tableId,
+    tableName,
+    type,
+    headers,
+  });
+
+  const dataDb = await connectDB(dataDbName);
+
+  if (Array.isArray(data) && data.length > 1) {
+    await dataDb.bulk({ docs: data });
+  } else if (Array.isArray(data) && data.length === 1) {
+    await dataDb.insert(data[0]);
+  } else if (data && !Array.isArray(data)) {
+    await dataDb.insert(data);
+  }
+  
+
+  return { tableId: resolvedTableId };
+};
+
 module.exports = {
   ensureTable,
+  ensureTableAndInsert,
 };

@@ -9,8 +9,8 @@ const sharp = require('sharp');
 
 const { sendTextData, sendRealTime } = require('../processChat');
 
-// const { ensureTable } = require('../../controllers/user');
-const { ensureTable } = require('../table.js');
+// const { ensureTableAndInsert } = require('../../controllers/user');
+const { ensureTableAndInsert } = require('../table.js');
 
 
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
@@ -563,7 +563,7 @@ const saveAttachmentData = async ({ docId, data, user }) => {
 
 
     try {
-      const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
         selectedWorkspace: user.selectedWorkspace,
         // tableId: 'null',
         tableName: 'automate_docs',
@@ -574,11 +574,11 @@ const saveAttachmentData = async ({ docId, data, user }) => {
 
       console.log(`\nresolvedTableId ${resolvedTableId}`);
     } catch (err) {
-      console.error("err doc", err);
+      console.error("err doc", err.description);
     }
 
     try {
-      const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
         selectedWorkspace: user.selectedWorkspace,
         // tableId: 'null',
         tableName: 'automate_contacts',
@@ -589,11 +589,11 @@ const saveAttachmentData = async ({ docId, data, user }) => {
 
       console.log(`\nresolvedTableId ${resolvedTableId}`);
     } catch (err) {
-      console.error("err contact", err);
+      console.error("err contact", err.description);
     }
 
     try {
-      const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
         selectedWorkspace: user.selectedWorkspace,
         // tableId: 'null',
         tableName: 'automate_assets',
@@ -604,7 +604,7 @@ const saveAttachmentData = async ({ docId, data, user }) => {
 
       console.log(`\nresolvedTableId ${resolvedTableId}`);
     } catch (err) {
-      console.error("err assets", err);
+      console.error("err assets", err.description);
     }
 
 

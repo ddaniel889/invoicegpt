@@ -17,7 +17,7 @@ const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 const { sendOtpEmail, sendWelcomeEmail, sendBillingFailedEmail } = require("../services/email");
-const { ensureTable } = require("../services/table");
+const { ensureTableAndInsert } = require("../services/table");
 const { v4: uuidv4 } = require("uuid");
 
 const { connectDB } = require("./utils");
@@ -3656,6 +3656,7 @@ const getTableByIdController = async (req, res) => {
 };
 
 
+
 const createTableDataController = async (req, res) => {
   try {
     const { tableId, tableName, headers, data, type, changeHeaders } = req.body;
@@ -3711,12 +3712,17 @@ const createTableDataController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     // Use service to resolve or create the table by id or name
-    const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+    const docsToInsert = Array.isArray(data)
+      ? data.map((row) => ({ ...newData, _id: uuidv4(), ...row }))
+      : { ...newData };
+
+    const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
       selectedWorkspace,
       tableId,
       tableName,
       type,
       headers,
+      data: docsToInsert,
     });
 
     newData.tableId = resolvedTableId;
@@ -3805,8 +3811,6 @@ const createTableDataController = async (req, res) => {
       }
     }
 
-    await db.insert(newData);
-
     return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
 
   } catch (error) {
@@ -3814,6 +3818,167 @@ const createTableDataController = async (req, res) => {
     return res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
+
+// const createTableDataController = async (req, res) => {
+//   try {
+//     const { tableId, tableName, headers, data, type, changeHeaders } = req.body;
+//     const user = req.user;
+//     const idFormated = user._id.split('_').pop();
+//     try {
+//       const userPermissions = await checkUserPermissions(user);
+
+//       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+//         return res.status(403).json({
+//           error: "No tienes permisos para crear datos de tablas",
+//           canCreateTableData: false
+//         });
+//       }
+//     } catch (permissionError) {
+//       console.error("Error verificando permisos:", permissionError);
+//       return res.status(403).json({
+//         error: "Error verificando permisos del usuario",
+//         canCreateTableData: false
+//       });
+//     }
+   
+
+//     let newData
+
+//     if (Array.isArray(headers) && headers.length > 0) {
+
+//       const emptyData = headers.reduce((acc, header) => {
+//         if (header.key) {
+//           ac
+
+// c[header.key] = '';
+//         }
+//         return acc;
+//       }, {});
+
+//       newData = {
+//         _id: uuidv4(),
+//         tableId,
+//         createdAt: new Date().toISOString(),
+//         ...emptyData,
+//         ...data,
+//         type: type || 'blank'
+//       };
+//     } else {
+//       newData = {
+//         _id: uuidv4(),
+//         tableId,
+//         createdAt: new Date().toISOString(),
+//         ...data,
+//         type: type || 'blank'
+//       };
+//     }
+
+//     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+//     // Use service to resolve or create the table by id or name
+//     const { tableId: resolvedTableId, dataDbName } = await ensureTable({
+//       selectedWorkspace,
+//       tableId,
+//       tableName,
+//       type,
+//       headers,
+//     });
+
+//     newData.tableId = resolvedTableId;
+
+//     const dbName = dataDbName;
+//     const db = await connectDB(dbName);
+//     if (changeHeaders === "create") {
+//       const result = await db.find({ selector: { main: true } });
+//       const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+
+//       if (mainDocument) {
+//         const existingHeaders = mainDocument.headers || [];
+//         const newHeaders = headers || [];
+//         const existingKeys = existingHeaders.map(header => header.key);
+//         const headersToAdd = newHeaders.filter(header => !existingKeys.includes(header.key));
+//         const updatedHeaders = newHeaders;
+
+//         const existingVariables = mainDocument.variables || [];
+//         const headerKeys = newHeaders.map(header => header.key);
+//         const updatedVariables = [...existingVariables];
+
+//         const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+
+//         existingVariables.forEach((variable, index) => {
+//           if (headerKeys.includes(variable.name)) {
+//             updatedVariables[index] = {
+//               ...variable,
+//               hidden: false
+//             };
+//           } else if (variable.hidden === false) {
+//             updatedVariables[index] = {
+//               ...variable,
+//               hidden: true
+//             };
+//           }
+
+//         }) 
+//       } else if(changeHeaders === "update"){
+//         const result = await db.find({ selector: { main: true } });
+//         const mainDocument = result.docs && result.docs.length > 0 ? result.docs[0] : null;
+//         if (mainDocument) {
+//           const existingHeaders = Array.isArray(mainDocument.headers) ? mainDocument.headers : [];
+//           const newHeaders = Array.isArray(headers) ? headers : [];
+
+//           const existingKeys = existingHeaders.map(h => h && h.key).filter(Boolean);
+//           const headersToAdd = newHeaders.filter(h => h && h.key && !existingKeys.includes(h.key));
+
+//           if (headersToAdd.length > 0) {
+//             mainDocument.headers = [...existingHeaders, ...headersToAdd];
+
+//             const existingVariables = Array.isArray(mainDocument.variables) ? mainDocument.variables : [];
+//             const firstPositionCode = existingVariables.length > 0 ? existingVariables[0].code : 'default';
+//             const existingVariableNames = existingVariables
+//               .filter(v => v && v.hasOwnProperty("category"))
+//               .map(v => v.name);
+
+//             const newVariables = headersToAdd
+//               .filter(header => header && header.key && !existingVariableNames.includes(header.key))
+//               .map((header) => ({
+//                 name: header.key,
+//                 subName: header.key,
+//                 category: firstPositionCode,
+//                 hidden: false,
+//                 delete: false,
+//                 noDelete: false,
+//                 value: "",
+//                 title: "",
+//                 type: "textBox",
+//                 id: Date.now().toString(36) + Math.random().toString(36).substr(2)
+//               }));
+
+//             if (newVariables.length > 0) {
+//               const variablesCopy = [...existingVariables];
+//               variablesCopy.splice(1, 0, ...newVariables);
+//               mainDocument.variables = variablesCopy;
+//             }
+
+//             await db.insert(mainDocument);
+//           }
+
+//           await db.insert(newData);
+//         } else {
+//           await db.insert(newData);
+
+//         }
+//       }
+//     }
+
+//     await db.insert(newData);
+
+//     return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
+
+//   } catch (error) {
+//     console.error('Error al crear fila vacía de tabla:', error);
+//     return res.status(500).json({ error: 'Error interno del servidor' });
+//   }
+// };
 
 const updateTableDataController = async (req, res) => {
   try {
