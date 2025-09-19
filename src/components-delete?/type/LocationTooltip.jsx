@@ -2,11 +2,12 @@ import React from 'react';
 import styles from './Tooltip.module.css';
 import { ReactComponent as LocationIcon } from "../../views/Dashboard/assets/LocationIcon.svg";
 import BaseTooltip from './BaseTooltip';
+import openGoogleMaps from '../../views/Dashboard/components/NavigationPopups/ContactAssetNavigation/openGoogleMaps';
 
-const LocationField = ({ title, address, className }) => {
+const LocationField = ({ title, address, className, location }) => {
   return (
     <div className={`${styles.fieldContainer} ${className ? styles.customFieldContainer : ""}`}>
-      <div className={styles.fieldRow}>
+      <div className={styles.fieldRow} onClick={() => openGoogleMaps(location)}>
         <div className={styles.fieldContentStart}>
           <div className={styles.fieldInfo}>
             <div className={styles.fieldHeader}>
@@ -37,6 +38,7 @@ const LocationTooltip = ({ className, data, array, left, width }) => {
       data?.length > 0 && data.map((location, index) => (
         <LocationField className={className}
           title="Ubicación" 
+          location={location}
           address={`${location.address || "" }, ${location.population || "" }, ${location.province || "" }, ${location.zipCode || "" }, ${location.country || "" }`} 
         />
       ))

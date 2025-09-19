@@ -4809,10 +4809,13 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
+  console.log('entra en updateVariableTableDataController')
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
+    console.log("tableId",tableId)
+    console.log("mainId",mainId)
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -5113,7 +5116,7 @@ const updateVariableTableDataController = async (req, res) => {
 const createVariableTableDataController = async (req, res) => {
   try {
 
-    const { tableId, mainId, parameter } = req.body;
+    const { tableId, mainId, parameter, code } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
@@ -5195,14 +5198,40 @@ const createVariableTableDataController = async (req, res) => {
     } else if (parameter.hasOwnProperty("code")) {
       doc.variables.unshift(parameter);
     } else if (doc?.variables?.length > 0) {
+      console.log('code',code)
       const newParameter = {
         ...parameter,
-        category: doc?.variables[0]?.code
+        category: code || doc?.variables[0]?.code
       }
       if (newParameter.hasOwnProperty("hidden")) {
         delete newParameter.hidden
       }
-      const newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+      let newVariables = []
+      if(code){
+        // Find the last index in doc.variables with category equal to code
+        const lastIndexWithCode = Array.isArray(doc?.variables)
+       ? doc.variables.reduce((lastIndex, item, idx) => {
+              if (item && item.category === code) return idx;
+              return lastIndex;
+            }, -1)
+          : -1;
+
+        if (lastIndexWithCode >= 0) {
+          newVariables = [
+            ...doc.variables.slice(0, lastIndexWithCode + 1),
+            newParameter,
+            ...doc.variables.slice(lastIndexWithCode + 1)
+          ]
+        } else {
+          // If no items with that category exist, insert after the first element
+          newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+        }
+      }
+      else{
+
+          newVariables = [doc?.variables[0], newParameter, ...doc?.variables.slice(1)]
+       }
+      
 
 
 

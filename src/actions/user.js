@@ -1502,14 +1502,14 @@ export const updateVariableTableData = createAsyncThunk(
 
 export const createVariableTableData = createAsyncThunk(
   "user/create-variable-table-data",
-  async ({ tableId, mainId, parameter }, { rejectWithValue }) => {
+  async ({ tableId, mainId, parameter, code }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.put(`/user/create-variable-table-data`, {
-        tableId, mainId, parameter
+        tableId, mainId, parameter, code
       }, {
         headers: {
           Authorization: `Bearer ${token}`,

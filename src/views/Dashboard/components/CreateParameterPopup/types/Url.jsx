@@ -8,8 +8,9 @@ import EditableField from '../components/EditableField';
 import LabelParameters from '../LabelParameters';
 import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent';
 
-const Url = ({ parameterData, handleChange, editingInput, setEditingInput }) => {
+const Url = ({ parameterData, handleChange, editingInput, setEditingInput, data }) => {
   const [t] = useTranslation("Contacts");
+  const [modifiedData, setModifiedData] = useState(null);
 
   const handleModeChange = (mode) => {
     handleChange({ target: { name: 'mode', value: mode } });
@@ -20,7 +21,15 @@ const Url = ({ parameterData, handleChange, editingInput, setEditingInput }) => 
   const handleAddUrls = () => {
     if (!urlInput.trim()) return;
     const urls = urlInput.split(',').map(url => url.trim());
-    handleChange({ target: { name: 'url', value: [...(parameterData.url || []), urls] } });
+    // handleChange({ target: { name: 'url', value: [...(parameterData.url || []), urls] } });
+
+    console.log("modifiedData", modifiedData)
+
+    handleChange({ target: { name: 'url', value: 
+      [...(modifiedData || (data?.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) 
+      : data?.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : [])), ...urls] } });
+    setModifiedData([...(modifiedData || (data?.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) 
+    : data?.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : [])), ...urls]);
     setUrlInput("");
   };
 
@@ -65,7 +74,9 @@ const Url = ({ parameterData, handleChange, editingInput, setEditingInput }) => 
         </div>
         <DynamicTable
           columns={tableHeaders}
-          data={parameterData.url || []}
+          // data={parameterData.url || []}
+          data={ modifiedData || (data?.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) 
+            : data?.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : [])}
           renderRow={renderRow}
           hideCheckbox={true}
           father={"pricing"}

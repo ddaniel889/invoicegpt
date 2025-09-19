@@ -7,6 +7,7 @@ import styles from "./HeaderFormsComponent.module.css";
 import { ReactComponent as IconAuth } from "../../assets/icon-auth.svg";
 import { ReactComponent as IconChat } from "../../assets/icon-chat.svg";
 import { ReactComponent as IconSetting } from "../../assets/icon-settings.svg";
+import { ReactComponent as OutlookIcon } from "../../assets/outlook.svg";
 
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
@@ -42,10 +43,12 @@ const HeaderFormsComponent = ({
       {roleAutomate !== 'workflow' && (
         <div className={styles.headerMail}>
           <div className={styles.iconContainer}>
-            <img
+            {/* <img
               src={icon}
               alt="icon"
-            />
+            /> */}
+            <OutlookIcon/>
+            {/* {icon} */}
           </div>
           <CustomDropdown
             options={emailConnections}

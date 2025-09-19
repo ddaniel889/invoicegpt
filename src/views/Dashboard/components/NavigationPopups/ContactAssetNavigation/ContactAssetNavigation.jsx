@@ -56,7 +56,7 @@ import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
 import { ReactComponent as NewTagsIcon } from '../../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
-
+import { ReactComponent as TalkWithIASidebar } from "../../../assets/talkWithIASidebar.svg";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import SortableItem from './SortableItem.jsx'
@@ -73,6 +73,19 @@ import EmailTooltip from "../../../../../components/type/EmailTooltip";
 import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { clearDoc } from "@src/slices/docsSlices";
+import openGoogleMaps from './openGoogleMaps';
+import SendEmailModal from "../../SendEmailModal/SendEmailModal";
+import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
+
+
+const address = {
+  address: 'CALLE SANT DOMENEC 3',
+  population: '',
+  province: 'Barcelona',
+  zipCode: '08241',
+  country: 'España',
+};
+
 
 const ContactAssetNavigation = ({
   type,
@@ -125,7 +138,7 @@ const ContactAssetNavigation = ({
   const [draggingGroupId, setDraggingGroupId] = useState(null);
   const [showSubtitlesOnly, setShowSubtitlesOnly] = useState(false);
   const dragGroupRef = useRef(null);
-
+  const [showSendEmailModal, setShowSendEmailModal] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const [showButtonAdd, setShowButtonAdd] = useState(false)
@@ -140,6 +153,13 @@ const ContactAssetNavigation = ({
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false)
   const [showUrlTooltip, setShowUrlTooltip] = useState(false)
   const [showEmailTooltip, setShowEmailTooltip] = useState(false)
+  const [showLocationTooltip, setShowLocationTooltip] = useState(false)
+  const [isAnimating, setIsAnimating] = useState(false);
+  const variables = useSelector((state) => state.variables.variables);
+  const [locationVariables, setLocationVariables] = useState([])
+  const [showSelectAgent, setShowSelectAgent] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState(false);
+  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState("");
   const dispatch = useDispatch()
   const getButtonPositions = () => {
     const container = document.querySelector(`.${styles.btnContactInfoContainer}`);
@@ -148,6 +168,8 @@ const ContactAssetNavigation = ({
     const buttons = container.querySelectorAll('button');
     const positions = [];
     const containerRect = container.getBoundingClientRect();
+
+    
 
     buttons.forEach((button, index) => {
       const rect = button.getBoundingClientRect();
@@ -325,16 +347,20 @@ const ContactAssetNavigation = ({
   const contactItems = [
     { id: "contactIdentification", label: t('contactIdentification'), Icon: ContactIdentification, ref: contactRef },
     { id: "billingDetails", label: t('billingDetails'), Icon: BillingDetailIcon, ref: billingRef },
+    { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
+    { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
   ];
 
   const assetItems = [
     { id: "assetIdentification", label: t('assetIdentification'), Icon: ContactIdentification, ref: assetRef },
     { id: "financialInformation", label: t('financialInformation'), Icon: BillingDetailIcon, ref: financialRef },
-    { id: "inputs", label: t('inputs'), Icon: AddAssetIcon, },
-    { id: "substitutes", label: t('substitutes'), Icon: AddAssetIcon,  },
-    { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
+    // { id: "inputs", label: t('inputs'), Icon: AddAssetIcon, },
+    // { id: "substitutes", label: t('substitutes'), Icon: AddAssetIcon,  },
+    // { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
     { id: "productsOrServicesRelated", label: t('productsOrServicesRelated'), Icon: BillingDetailIcon, ref: productsOrServicesRelatedRef },
     { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
+    { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
+    
   ];
 
   const addParameter = () => {
@@ -891,7 +917,7 @@ const ContactAssetNavigation = ({
     } else {
       setShowPhoneTooltip(false)
     }
-    if(data.webSite){
+    if(data.webSite || data.referenceUrl){
       setShowUrlTooltip(true)
     } else {
       setShowUrlTooltip(false)
@@ -901,7 +927,29 @@ const ContactAssetNavigation = ({
     } else {
       setShowEmailTooltip(false)
     }
+    if(data.infoBill?.length > 0 ){
+      setShowLocationTooltip(true)
+    } else {
+      setShowLocationTooltip(false)
+    }
   }, [data])
+
+
+  useEffect(() => {
+    if(locationVariables?.length === 0){
+      dispatch(getVariable({ type: "location" }));
+    }
+  }, []);
+
+  useEffect(() => {
+    if(variables?.data?.length > 0){
+      setLocationVariables(variables?.data?.[0]?.locations)
+    }
+  }, [variables])
+
+  const talkToAi = () => {
+    setShowSelectAgent(true);
+  };
 
   return (
     <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
@@ -993,18 +1041,19 @@ const ContactAssetNavigation = ({
             }}>
             <Button
               action={() => {
-                if(canEdit){
+                if(canEdit && data.companyPhoneNumber?.length === 1){
                   handleBtnsActions("callPhoneNumber")
                 }
               }}
             >
               <GreenPhoneIcon />
             </Button>
-            {showVariableTooltip &&
-              showVariableTooltip === "phone" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><PhoneTooltip
+            {showVariableTooltip && showVariableTooltip === "phone" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><PhoneTooltip
                 data={data.companyPhoneNumber}
                 array={true}
                 className={"contactAssetNavigation"}
+                left={ !showUrlTooltip && !showEmailTooltip && !showLocationTooltip ? -35 : 0}
+                handleBtnsActions={handleBtnsActions}
               /></div>}
               </div>
           )}
@@ -1017,7 +1066,7 @@ const ContactAssetNavigation = ({
             }}>
             <Button
               action={() => {
-                if(canEdit){
+                if(canEdit && typeof data.webSite === "string"){
                   handleBtnsActions("website")
                 }
               }}
@@ -1025,10 +1074,15 @@ const ContactAssetNavigation = ({
               <GreenWebIcon />
             </Button>
             {showVariableTooltip && showVariableTooltip === "url" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><WebTooltip
-                data={[data.webSite]}
+                data={typeof data.webSite === "string" ? [data.webSite] : data.webSite}
                 array={true}
                 className={"contactAssetNavigation"}
-                left={showPhoneTooltip ? -17 : 0}
+                left={ showPhoneTooltip && !showEmailTooltip && !showLocationTooltip ? -70 
+                  : showPhoneTooltip && showEmailTooltip && showLocationTooltip ? -15 
+                  : showEmailTooltip && showLocationTooltip ? 0 
+                  : showPhoneTooltip && (showEmailTooltip || showLocationTooltip) ? -45
+                  : showEmailTooltip || showLocationTooltip ? -25 : -45}
+                  handleBtnsActions={handleBtnsActions}
               /></div>}
               </div>
           )}
@@ -1041,24 +1095,30 @@ const ContactAssetNavigation = ({
             }}>
             <Button
               action={() => {
-                if(canEdit){
-                  handleBtnsActions("email")
+                if(canEdit && typeof data.companyEmail === "string" && data.companyEmail.length > 0){
+                  // handleBtnsActions("email")
+
+                  setShowSendEmailModal(data.companyEmail)
                 }
               }}
             >
               <GreenMailIcon />
             </Button>
-            {showVariableTooltip &&
-              showVariableTooltip === "email" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><EmailTooltip
-                data={[{email: data.companyEmail}]}
+            {showVariableTooltip && showVariableTooltip === "email" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><EmailTooltip
+                data={typeof data.companyEmail === "string"? [{email: data.companyEmail}] : data.companyEmail}
                 array={true}
                 className={"contactAssetNavigation"}
-                left={(showPhoneTooltip && showUrlTooltip) ? -65 : (showPhoneTooltip || showUrlTooltip ? -40 : 0)}
-                minWidth={"160px"}
+                left={(showLocationTooltip && showPhoneTooltip && showUrlTooltip) ? -65 
+                  : (showLocationTooltip && (showPhoneTooltip || showUrlTooltip)) ? -40 
+                  :  (showPhoneTooltip && showUrlTooltip) ? -90
+                  : (showPhoneTooltip || showUrlTooltip) ? -65 
+                  : (showLocationTooltip && !showPhoneTooltip && !showUrlTooltip) ? -25 : -45}
+                minWidth={"240px"}
+                setShowSendEmailModal={setShowSendEmailModal}
               /></div>}
               </div>
           )}
-          {canEdit && (
+          {canEdit && data?.infoBill?.length > 0 && (
             <div className={styles.tooltipContainer} onMouseEnter={() => {
               setShowVariableTooltip("location")
             }}
@@ -1066,9 +1126,9 @@ const ContactAssetNavigation = ({
               setShowVariableTooltip(false)
             }}>
            <Button
-
            action={() => {
-             if(canEdit){
+             if(canEdit && data.infoBill?.length === 1){
+              openGoogleMaps(data.infoBill[0])
              }
            }}
          >
@@ -1109,6 +1169,58 @@ const ContactAssetNavigation = ({
            />
          </Button> 
         )}
+        {data?.referenceUrl && canEdit && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("url")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
+            <Button
+              action={() => {
+                if(canEdit && typeof data.referenceUrl === "string"){
+                  handleBtnsActions("website")
+                }
+              }}
+            >
+              <GreenWebIcon />
+            </Button>
+            { showVariableTooltip && showVariableTooltip === "url" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><WebTooltip
+                data={typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl}
+                array={true}
+                className={"contactAssetNavigation"}
+                left={locationVariables?.length > 0 ? 20 : 0}
+                  handleBtnsActions={handleBtnsActions}
+              /></div>}
+              </div>
+          )}
+          {canEdit && locationVariables?.length > 0 && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("location")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
+           <Button
+           action={() => {
+             if(canEdit && locationVariables?.length === 1){
+              openGoogleMaps(locationVariables[0])
+             }
+           }}
+         >
+           <LocationParamIcon
+             className={showAddTags && styles.activeBtn}
+           />
+         </Button>
+         { showVariableTooltip && showVariableTooltip === "location" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><LocationTooltip
+            data={locationVariables}
+            array={true}
+            left={ showUrlTooltip ? -20 : 0}
+            width={"240px"}
+            className={"contactAssetNavigation"}
+          /></div>}
+          </div>
+         )}
           {canEdit && (
            <Button
 
@@ -1127,21 +1239,9 @@ const ContactAssetNavigation = ({
           
          </Button> 
           )}
-         {canEdit && (
-           <Button
 
-           action={() => {
-             if(canEdit){
-               setTypeLocation('location')
-               setLocationState(true)
-             }
-           }}
-         >
-           <LocationParamIcon
-             className={showAddTags && styles.activeBtn}
-           />
-         </Button>
-         )}
+
+
 
         </div>
       )}
@@ -1160,6 +1260,9 @@ const ContactAssetNavigation = ({
               financialInformation: value,
             });
           }}
+          setTalkToAIAssetInfo={setTalkToAIAssetInfo}
+          talkToAi={talkToAi}
+          data={data}
         />
       </div>
 
@@ -1406,6 +1509,29 @@ const ContactAssetNavigation = ({
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModal}
           setShowDeleteTableModal={setShowDeleteTableModal}
+        />
+      )}
+       {showSelectAgent && (
+        <SelectAgentModal
+          setState={setShowSelectAgent}
+          setSelectedAgent={setSelectedAgent}
+        />
+      )}
+
+      {showSendEmailModal && (
+        <SendEmailModal
+          setMailModal={setShowSendEmailModal}
+          mailModal={showSendEmailModal}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          addressee={showSendEmailModal}
+          // currentId={currentId}
+          // pdfUrl={infoBill?.pdfUrl}
+          // setSeeBill={setSeeBill}
+          // file={infoBill?.file}
+          // setFile={setFile}
+          // pdfName={pdfName}
+          // pdfType={pdfType}
         />
       )}
 

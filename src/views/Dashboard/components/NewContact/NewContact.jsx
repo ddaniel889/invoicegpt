@@ -52,7 +52,10 @@ import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import NewTag from "../NewTag/NewTag";
 import PayMethod from "../PayMethod/PayMethod";
 import { setShowModal } from "../../../../slices/userSlices";
-
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
+import optionDots from "../../assets/optionDots.svg";
+import ImageEmpty from "../../assets/ImageEmpty.svg";
 
 const NewContact = ({
   setShowNewContact,
@@ -101,6 +104,8 @@ const NewContact = ({
   const parametersRef = useRef(null)
   const billingRef = useRef(null)
   const contactRef = useRef(null)
+  const documentsAssociatedRef = useRef(null)
+
   const [tableSelected, setTableSelected] = useState([])
   const [currentPhone, setCurrentPhone] = useState("")
   const [dropdownTable, setDropdownTable] = useState(null)
@@ -111,6 +116,14 @@ const NewContact = ({
   const [locationParameter, setLocationParameter] = useState(null)
   const [initialParameterType, setInitialParameterType] = useState(null)
   const [locationState, setLocationState] = useState(null)
+  const { currentCode } = useSelector(state => state.variables)
+  const [searchTerm3, setSearchTerm3] = useState("")
+  const [searchTerm4, setSearchTerm4] = useState("")
+  const searchTermRef3 = useRef(null)
+  const searchTermRef4 = useRef(null)
+  const dynamicTableRef2 = useRef(null)
+  const inputCheckboxRef = useRef(null)
+  const popupButtonRef = useRef([]);
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
     return {
@@ -149,10 +162,235 @@ const NewContact = ({
     folder: <IconFolder />,
   };
 
+  const renderRowdocumentsAssociated = (row, index, onSelect, orderedColumns, tableId, tableType, columns) => {
+    // const isEditing = selectedInsumo === row.id;
+
+    return (
+      <tr key={row.id} >
+        <td className={styles.tdCheckBoxDocument}
+          style={{
+            position:
+              // selectedRowIndex === index &&
+              // currentTableId === tableId &&
+              "static",
+          }}
+        >
+          <div className={`${styles.optionsTd} ${styles.CheckBoxDocumentContent}`}>
+            <div className={styles.inputWrapperHover}>
+              <input
+                ref={inputCheckboxRef}
+                type="checkbox"
+                name="contactSelected"
+                onChange={() => { }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+              />
+              <div
+                className={styles.inputContainerCheckDocument}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  selectContact(index, row, tableId);
+                  setAllAssetsInfo((prevState) => {
+                    const exists = prevState.some(
+                      (asset) => asset._id === row._id
+                    );
+
+                    if (exists) {
+                      return prevState.filter((asset) => asset._id !== row._id);
+                    } else {
+                      return [...prevState, row];
+                    }
+                  });
+                }}
+              ></div>
+            </div>
+
+            <div className={styles.editCheckDocument}>
+              <div
+                ref={(el) => {
+                  if (!popupButtonRef.current[tableId]) {
+                    popupButtonRef.current[tableId] = {};
+                  }
+                  return (popupButtonRef.current[tableId][index] = el);
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleActions(index, row, tableId);
+                }}
+                className={styles.dotsOptions}
+              >
+                <img src={optionDots} alt="options" />
+              </div>
+            </div>
+          </div>
+          {/* {selectedRowIndex === index && currentTableId === tableId && (
+            <div className={styles.optionsPopupContainer}>
+              <OptionsPopup
+                style={{
+                  position: "fixed",
+                  top:
+                    popupButtonRef.current[tableId]?.[
+                      index
+                    ]?.getBoundingClientRect().bottom +
+                      200 >
+                      window.innerHeight
+                      ? popupButtonRef.current[tableId]?.[
+                        index
+                      ]?.getBoundingClientRect().top -
+                      180 -
+                      popupButtonRef.current[tableId]?.[index]?.offsetHeight
+                      : popupButtonRef.current[tableId]?.[
+                        index
+                      ]?.getBoundingClientRect().top +
+                      popupButtonRef.current[tableId]?.[index]?.offsetHeight,
+                  left: popupButtonRef.current[tableId]?.[
+                    index
+                  ]?.getBoundingClientRect().left,
+                }}
+                close={setSelectedRowIndex}
+                options={[
+                  {
+                    label: t("edit"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      setSelectedRowIndex(null);
+                      dispatch(setAsset(row));
+                      dispatch(
+                        setPaginationSlice({ limitSlice: limit, pageSlice: page })
+                      );
+                      dispatch(setContactTableId(tableId));
+                      dispatch(setFatherNewAsset("tables"));
+                      navigate(`/admin/assets/${row._id}`, {
+                        state: { backgroundLocation: location },
+                      });
+                    },
+                  },
+                  {
+                    label: t("delete"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDelete(tableId, row._id);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: `${t("share")}`,
+                    onClick: (e) => onShareAssetLink(e, row._id),
+                  },
+                  {
+                    label: `${t("talkToAI")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      talkToAi();
+                      setSelectedRowIndex(null);
+                      setTalkToAIAssetInfo(row);
+                    },
+                  },
+                  {
+                    label: `${t("double")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDoubleAsset(tableId, columns, row, "assets");
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                ]}
+              />
+            </div>
+          )} */}
+        </td>
+        {orderedColumns.map(({ key, createdAt }, index) => {
+          const value =
+            key === "document" ? (
+              <div className={styles.tdDocument}>
+                <div className={styles.firstRow}>
+                  <IconDocument />
+                  <p> {row.document}</p>
+                </div>
+                <Button
+                  headerStyle={{
+                    color: "white",
+                    padding: "4px",
+                    fontSize: "10px",
+                  }}
+                  action={() => console.log(row)}
+                >
+                  {t("approved")}
+                </Button>
+              </div>
+            ) : key === "createdAt" ? (
+              row.createdAt ? (
+                formatAgoDate({ dateString: row.createdAt, t })
+              ) : (
+                ""
+              )
+            ) : key === "contact" ? (
+              <div className={styles.tdContact}>
+                <img onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = ImageEmpty;
+                }} src={row?.contact?.img || ImageEmpty} alt="" />
+                <div className={styles.contactInfo}>
+                  <p className={styles.contactName}>{row?.contact?.name}</p>
+                  <p>{row?.contact?.email}</p>
+                  <p>{row?.contact?.address}</p>
+                </div>
+              </div>
+            ) : key === "priceMax" || key === "priceMin" || key === "priceMedium" ? (
+              <>
+                {row[key] || "00,00"} {""} {user?.currency || "EUR"}
+              </>
+            ) : key === "tax" ? (
+              <>{row?.tax ? `Si, ${row?.tax} %` : "No"} </>
+            ) : key === "state" ? (
+              <div className={styles.tdStateContainer}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
+              >
+                <div className={styles.pointStateIcon}> </div>
+                {/* {row.state === "paid" ? <StripePaidIcon /> : <AcceptedIcon />} */}
+                <p>{t(row.state)}</p>
+              </div>
+            ) : key === "items" ? (
+              <div className={styles.actions}>
+                {" "}
+                <div className={styles.transacciones}>
+                  <a
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/admin/panel/${row._id}`);
+                    }}
+                    href="#"
+                  >
+                    {t("seeArticles")}
+                  </a>
+                  <span>(2.345)</span>
+                </div>{" "}
+              </div>
+            ) : (
+              key.split(".").reduce((acc, part) => acc?.[part], row) || ""
+            );
+
+          return (
+            <td
+              key={key}
+            >
+              {value}
+            </td>
+          );
+        })}
+      </tr>
+    );
+  };
+
   const updateParameter = async (parameter, tableId) => {
     await dispatch(updateVariableTableData({
       tableId: contactData.tableId,
-      mainId: tableDataMap[contactData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap[contactData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))?.[0]?._id,
       data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
     }))
     const response = await dispatch(getTableDataFiltered({ tableId: contactData.tableId }))
@@ -241,7 +479,8 @@ const NewContact = ({
     await dispatch(createVariableTableData({
       tableId: contactData.tableId,
       mainId: tableDataMap[contactData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-      parameter: parameter
+      parameter: parameter,
+      code: currentCode || ""
     }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId: contactData.tableId }))
@@ -950,7 +1189,7 @@ const NewContact = ({
   }, [editingFileTitle]);
 
 
-  const handleBtnsActions = (type) => {
+  const handleBtnsActions = (type, individual) => {
     if (!contactData) return;
 
     const { companyPhoneNumber, webSite, companyEmail } = contactData;
@@ -968,16 +1207,24 @@ const NewContact = ({
 
       case 'callPhoneNumber':
         if (companyPhoneNumber?.length > 0) {
-          const { code, number } = companyPhoneNumber[0];
+          const { code, number } = individual ? individual : companyPhoneNumber[0];
           window.location.href = `tel:${code}${number}`;
         }
         break;
 
       case 'website':
-        if (webSite) {
+        if (webSite && typeof webSite === "string") {
+          console.log("webSite", webSite)
           const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
             ? webSite
             : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        } else if (webSite && typeof webSite === "object") {
+          console.log("webSite", webSite)
+          console.log("url", individual)
+          const formattedWebsite = individual[0].startsWith('http://') || individual[0].startsWith('https://')
+            ? individual[0]
+            : `https://${individual[0]}`;
           window.open(formattedWebsite, '_blank');
         }
         break;
@@ -1143,6 +1390,7 @@ const NewContact = ({
                 parametersRef={parametersRef}
                 billingRef={billingRef}
                 contactRef={contactRef}
+                documentsAssociatedRef={documentsAssociatedRef}
                 contactId={contactId ? contactId : contact?._id}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType}
@@ -1497,7 +1745,7 @@ const NewContact = ({
                       }
                       placeholderSpan={t("www.web.com")}
                       isEditing={inputsEditing.web}
-                      value={contactData.webSite}
+                      value={typeof contactData.webSite === "string" ? contactData.webSite : contactData.webSite[0]}
                       inputVisible={true}
                       onChange={(e) => {
                         handleContactData("webSite", e.target.value);
@@ -2121,6 +2369,102 @@ const NewContact = ({
 
                 }
 
+                <div ref={documentsAssociatedRef} className={styles.documentsAssociated} style={customStyleSectionContact}>
+                  <div className={styles.headerRow}>
+                    <h5 id="productsOrServicesRelated">{t("documentsAssociated")}</h5>
+                    <div className={styles.headerContent}>
+                      <input type="text" placeholder={t("productsOrServicesRelatedDescription")} />
+                      <SearchIconWithIcon
+                        searchTerm={searchTerm3}
+                        setSearchTerm={setSearchTerm3}
+                        placeholder={t("searchForAssetsRelated")}
+                        ref={searchTermRef3}
+                      />
+
+                      {true && (
+                        <Button headerStyle={{
+                          borderRadius: "50px",
+                        }} type="white" action={() => { }}>{t("addAssetRelated")}</Button>
+                      )}
+                    </div>
+                  </div>
+                  <div className={styles.searchContainer}>
+                    <SearchIconWithIcon
+                      searchTerm={searchTerm4}
+                      setSearchTerm={setSearchTerm4}
+                      slash={true}
+                      ref={searchTermRef4}
+
+                    />
+                  </div>
+
+                  <div className={styles.infoLabelIdentification}>
+
+                    <DynamicTable
+                      documentAssociated={true}
+                      columns={[
+
+                        { label: t("document"), key: "document" },
+                        { label: t("contact"), key: "contact" },
+                        { label: t('date'), key: "date" },
+                        { label: t('category'), key: "category" },
+                        { label: t('quantity'), key: "quantity" },
+                        { label: t('generated'), key: "generated" },
+                        { label: t('priceMax'), key: "priceMax" },
+                        { label: t('priceMin'), key: "priceMin" },
+                        { label: t('priceMedium'), key: "priceMedium" },
+                        { label: t('tax'), key: "tax" },
+                        { label: t('state'), key: "state" },
+
+
+                      ]}
+                      ref={dynamicTableRef2}
+                      data={[
+                        {
+                          id: 1,
+                          document: "T001",
+                          contact: {
+                            img: "img",
+                            name: "Aythen",
+                            email: "email",
+                            address: "address",
+                          },
+                          date:
+                            new Date("2025-01-01T00:00:00.000Z").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                          category: "suplemento",
+                          quantity: 1,
+                          generated: "10%",
+                          priceMax: 0.00,
+                          priceMin: 0.00,
+                          priceMedium: 0.00,
+                          tax: 21,
+                          state: "paid",
+                        },
+                        {
+                          id: 2,
+                          document: "T001",
+                          contact: {
+                            img: "",
+                            name: "Aythen",
+                            email: "email",
+                            address: "address",
+                          },
+                          date: new Date("2025-01-01T00:00:00.000Z").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                          category: "suplemento",
+                          quantity: 1,
+                          generated: "10%",
+                          priceMax: 0.00,
+                          priceMin: 0.00,
+                          priceMedium: 0.00,
+                          tax: "",
+                          state: "accepted",
+                        },
+                      ]}
+                      renderRow={renderRowdocumentsAssociated}
+                    />
+                  </div>
+                </div>
+
 
               </form>
             </div>
@@ -2171,6 +2515,7 @@ const NewContact = ({
             setInitialParameterType={setInitialParameterType}
             setCurrentParameter={setCurrentLocalParameter}
             currentParameter={currentLocalParameter}
+            data={contactData}
           />
         )}
       </div>
