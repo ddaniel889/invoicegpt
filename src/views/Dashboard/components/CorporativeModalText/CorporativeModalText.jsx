@@ -7,7 +7,14 @@ import Button from "../Button/Button";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 
-const CorporativeModalText = ({ title, message, setState, action, setAction, father }) => {
+const CorporativeModalText = ({ 
+  title, 
+  message, 
+  setState, 
+  action, 
+  setAction, 
+  father 
+}) => {
   const { t } = useTranslation("navbarAdmin");
 
   const close = () => {
@@ -39,7 +46,9 @@ const CorporativeModalText = ({ title, message, setState, action, setAction, fat
     }}>
       <ModalBlackBgTemplate
         close={close}
+        customStyleBg={father === "NewBIll" && { top: "-50vh", left: "-50vw" }}
         customStyle={father === "logout" ? {
+         
           minHeight: "fit-content",
           width: "40%",
           maxWidth: "400px",
@@ -47,7 +56,8 @@ const CorporativeModalText = ({ title, message, setState, action, setAction, fat
           minHeight: "fit-content",
           width: "40%",
           height: "20%",
-          zIndex: ""
+          zIndex: "",
+          minWidth: father === "NewBIll" && "50vw",
         }}
       >
 

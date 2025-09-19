@@ -14,17 +14,13 @@ const useTableCreator = () => {
      */
     const createTableProgrammatically = async (tableData) => {
         try {
-            // Esta acción de Redux es la que realmente hace la llamada a la API para crear la tabla.
             const resultAction = await dispatch(createTable(tableData));
             
             if (createTable.fulfilled.match(resultAction)) {
-                // Después de crear, es buena idea refrescar la lista de tablas en el estado de Redux.
                 await dispatch(getTablesWithCounts());
-                console.log(`Tabla "${tableData.name}" creada exitosamente.`);
-                return resultAction.payload; // Devuelve la tabla recién creada
+                return resultAction.payload;
             }
             
-            // Si la acción falla (por ejemplo, la tabla ya existe con ese nombre), Redux Toolkit lo manejará.
             if (createTable.rejected.match(resultAction)) {
                 console.warn(`No se pudo crear la tabla "${tableData.name}". Puede que ya exista.`);
                 return null;

@@ -9,6 +9,7 @@
 .tablesContainer {
   width: 100%;
   padding: 15px;  
+  padding-top: 0px;
   overflow-y: scroll;
 
   scrollbar-width: none;
@@ -397,6 +398,20 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+
+.loadingMessage {
+  padding: 10%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 80px;
+  gap: 10px;
+
+  svg {
+    height: 80px;
+    width: 80px;
+  }
 }
 
 .iconContainerWhite {

@@ -2,13 +2,12 @@ import { useState, useEffect } from 'react';
 import styles from './DatabaseTableCard.module.css';
 import { ReactComponent as AddContentIcon } from '../assets/addContentIcon.svg';
 import { ReactComponent as AddFilterIcon } from '../../../../../assets/addFilterIcon.svg';
-import { ReactComponent as EqualIcon } from "../../../../../assets/equalIcon.svg";
 import { ReactComponent as HeaderTableIcon1 } from '../assets/headerTableIcon1.svg';
 import { ReactComponent as ManyCoinIcon } from '../assets/manyCoinIcon.svg';
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
 import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
 import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
-import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../../../../HelpPopup/HelpPopup";
 import { createTableData, refreshTableInfo, exportTable, updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
 import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
@@ -50,6 +49,7 @@ export default function DatabaseTableCard({
   setTagsChanges,
   setWaitingForTags,
   setFeedBackIsOpen,
+  typeIcons,
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
 
@@ -259,8 +259,8 @@ export default function DatabaseTableCard({
         <div className={styles.mainContent}>
           <div className={styles.flexContainer}>
             <div className={styles.flexContainerHeader}>
-              <div className={styles.iconContainer}>
-                <ManyCoinIcon />
+              <div className={styles.iconContainer} style={{ backgroundColor: table.color }}>
+                {typeIcons[table.type]}
               </div>
 
               <div className={styles.infoSection}>

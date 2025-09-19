@@ -2,22 +2,18 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styles from "./Tables.module.css";
-import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
-import Button from "../../components/Button/Button";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import NewContact from "../../components/NewContact/NewContact";
-import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { usePermissions } from "../../../../utils/usePermissions";
 import useTables from "../../../../hooks/useTables";
+import {ReactComponent as FacturaGPT} from "../../assets/facturaGPTBlackIcon.svg";
 
 import {
   setCurrentTableNew,
@@ -164,6 +160,7 @@ const Tables = () => {
     typeOfAsset,
     feedBackIsOpen,
     setFeedBackIsOpen,
+    isLoadingTables,
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -261,55 +258,6 @@ const Tables = () => {
   }, []);
 
 
-
-
-  const clientsHeaderObjectProps = {
-    customClientsHeaderStyles: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: "20px",
-    },
-    conditionalPaginationComponent: totalPaginationTables > 20 && (
-      <PaginationTables
-        totalData={totalPaginationTables}
-        limit={limit}
-        page={page}
-        setPage={setPage}
-        setLimit={setLimit}
-        father={"contact"} />
-    ),
-    localSearchParameters: {
-      ref: searchInputRef,
-      searchTerm: searchTerm,
-      setSearchTerm: setSearchTerm,
-    },
-    filterButtonAndDropdown: (<>
-      <Button
-        headerStyle={{
-          all: "unset",
-          background: "var(--f0-border)",
-          color: "var(--_6-color)",
-          padding: "1.5px 4.5px",
-          borderRadius: "4px",
-          fontWeight: 300,
-          cursor: "pointer",
-          fontSize: "12px",
-          marginRight: "4px",
-        }}
-        type="white"
-        action={() => searchInputRef.current.focus()}
-      >
-        K
-      </Button>
-
-      <FiltersDropdownContainer
-        setSelectedFilters={setSelectedOption}
-        selectedFilters={selectedOption}
-        options={options} />
-    </>)
-
-  };
-
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
 
@@ -338,7 +286,6 @@ const Tables = () => {
               typeIcons={typeIcons}
               tables={tables}
               setTablesFiltered={setTablesFiltered}
-
               createNewTable={createNewTable}
             />
           </div>
@@ -347,10 +294,19 @@ const Tables = () => {
 
 
         <div className={styles.tablesContent}>
-          {tables.length == 0 && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+          {isLoadingTables && (
+            <div className={styles.loadingMessage}>
+                    <FacturaGPT />
+                <div className={styles.hiddenMobile}>
+                Factura
+                <strong> GPT</strong>
+                </div>
+            </div>
+          )}
+          {tables.length == 0 && !isLoadingTables && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
             <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
           </div>}
-          <TablesContainer
+          {!isLoadingTables && <TablesContainer
             tablesFiltered={tablesFiltered}
             tables={tables}
             styles={styles}
@@ -441,7 +397,7 @@ const Tables = () => {
             tablesSidebar={tablesSidebar}
             feedBackIsOpen={feedBackIsOpen}
             setFeedBackIsOpen={setFeedBackIsOpen}
-          />
+          />}
 
 
         </div>

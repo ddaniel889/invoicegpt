@@ -30,6 +30,7 @@ export default function App({
   setTagsChanges,
   setWaitingForTags,
   setFeedBackIsOpen,
+  typeIcons,
 }) {
   const handleEdit = () => {
     console.log('Editar tabla');
@@ -95,6 +96,7 @@ export default function App({
           setTagsChanges={setTagsChanges}
           setWaitingForTags={setWaitingForTags}
           setFeedBackIsOpen={setFeedBackIsOpen}
+          typeIcons={typeIcons}
         />
     </div>
   );

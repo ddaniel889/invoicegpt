@@ -1,9 +1,9 @@
-import { useNavigate } from "react-router-dom";
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 import styles from "./AudioWaves.module.css";
-import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 
-const AudioWaves = ({ isRecording = false, setIsRecording }) => {
+const AudioWaves = ({ 
+  isRecording = false, 
+}) => {
   return (
     <>
       <svg

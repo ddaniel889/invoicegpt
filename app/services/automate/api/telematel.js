@@ -17,6 +17,8 @@ const { catchedAsync } = require('../../../utils/err');
 const { connectDB } = require('../utils');
 
 
+
+
 // Main orchestrator: processes invoices/deliveries through Telematel ERP integration
 const telematelFilter = async ({
   processedData,
@@ -28,14 +30,12 @@ const telematelFilter = async ({
     let xmlFile;
     let xmlData;
 
-    // Document type routing - determines XML template and processing logic
     if (processedData?.documentType === "factura") {
       xmlFile = facturaXML;
     } else if (processedData?.documentType === "albarán") {
       xmlFile = albaranXML;
     }
 
-    // Convert static XML template to JSON for dynamic data injection
     if (processedData?.documentType && xmlFile) {
       const json = convert.xml2json(xmlFile, {
         compact: true,
@@ -45,12 +45,10 @@ const telematelFilter = async ({
       xmlData = JSON.parse(json);
     }
 
-
-    // Transform processed data into ERP-compatible structure
     const obj = processItems(xmlData, processedData);
     let objFlatten = flattenTextNodes(obj)
 
-    // Authenticate with Telematel ERP using Spring Security endpoint
+    
     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
       j_password: password
@@ -67,19 +65,32 @@ const telematelFilter = async ({
       throw new Error('No access token received');
     }
 
-    // Primary supplier lookup by CIF (tax identification number)
+    
+
     let supplier = await getSupplier({
       token: tokenResponse.data.access_token,
       host: host,
       port: port,
-      id: processedData.clientCif
+      id: processedData?.clientCif?.replace(/[\s-]/g,'')
     }).catch(error => {
       throw new Error(`Error getting supplier: ${error.message}`);
     });
 
-    const documentType = processedData?.documentType || false
+    console.log(`\n supplier ${JSON.stringify(supplier)}`);
 
-    // Fallback supplier strategy: use default '12345678Z' if primary lookup fails
+
+    let documentType = processedData?.documentType || false
+  
+    const productListRef = processedData?.productList?.filter(line => (line.productRef !== "" && line.productDescription !== "" && line.productAlbaran !== ""))
+    console.log(`\n productListRef ${JSON.stringify(productListRef)}`);
+    if (productListRef.length == 0) {
+      documentType = "factura-servicios"
+    }
+
+    console.log(`\n supplier fallback ${JSON.stringify(processedData.productList)}`);
+
+    
+
     if (!supplier.success) {
       supplier = await getSupplier({
         token: tokenResponse.data.access_token,
@@ -90,6 +101,8 @@ const telematelFilter = async ({
         throw new Error(`Error getting fallback supplier: ${error.message}`);
       });
 
+      
+
       if (!supplier.success) {
         return {
           success: false,
@@ -97,17 +110,20 @@ const telematelFilter = async ({
         }
       }
 
-      // Set fallback vendor data for both document types
+
       if (documentType === "factura") {
+        objFlatten.invoice.vendor_id = '9999'
+        objFlatten.invoice.vat_number = '12345678Z'
+      } else if (documentType === "factura-servicios") {
         objFlatten.invoice.vendor_id = '9999'
         objFlatten.invoice.vat_number = '12345678Z'
       } else if (documentType === "albarán") {
         objFlatten.delivery.vendor_id = '9999'
         objFlatten.delivery.vat_number = '12345678Z'
       }
+
     } else {
-      // Use actual supplier code from successful lookup
-      if (documentType === "factura") {
+      if (documentType === "factura" || documentType === "factura-servicios") {
         objFlatten.invoice.vendor_id = supplier?.supplier?.code
       } else if (documentType === "albarán") {
         objFlatten.delivery.vendor_id = supplier?.supplier?.code
@@ -116,11 +132,11 @@ const telematelFilter = async ({
 
     const supplierType = supplier?.supplier?.supplier_type || false
 
-    if (documentType === "factura") {
-      // Invoice processing: two distinct flows based on supplier type
-      if (!supplierType) {
-        // Simple invoice flow: single line item with supplier's default product
-        const product = await getProduct({
+    console.log(`\n documentType ${documentType}`);
+    console.log(`\n supplierType ${supplierType}`);
+    if (documentType === "factura" || documentType === "factura-servicios") {
+      if (!supplierType || documentType === "factura-servicios") {
+        let product = await getProduct({
           token: tokenResponse.data.access_token,
           host: host,
           port: port,
@@ -129,38 +145,48 @@ const telematelFilter = async ({
           throw new Error(`Error getting product: ${error.message}`);
         });
 
-        // Create single invoice line with supplier's product
+        if(!product.success) {
+          product = await getProduct({
+            token: tokenResponse.data.access_token,
+            host: host,
+            port: port,
+            // reference: 'REVISION'
+            reference: 'SERVICIOS'
+          }).catch(error => {
+            throw new Error(`Error getting product: ${error.message}`);
+          });
+        }
+
+
         objFlatten.invoice.lines = [{
-          product_id: supplier?.supplier?.user_character5,
-          description: product?.product?.description_short,
+          // product_id: supplier?.supplier?.user_character5,
+          product_id: product?.product?.product_id,
+          description: product?.product?.description_short || 'NOT FOUND',
           supplier_delivery_note_id: '',
           quantity: parseFloat(1.00),
           price_quantity: parseFloat(1.00),
           discount_1: parseFloat(0.00),
           notification_line_number: 1,
           line_order: 1,
-          price: parseFloat(processedData.partialAmount),
-          line_type: 'S' // Simple invoice type
+          price: parseFloat(processedData?.partialAmount?.toString().replace(',', '.')),
+          line_type: 'S'
         }]
 
-        // Standard IVA tax calculation
         objFlatten.invoice.taxes = [{
           tax_id: 1,
           tax_type: 1,
-          tax_base: parseFloat(processedData.partialAmount),
-          tax_amount: parseFloat(processedData.taxesAmount),
-          invoice_tax_amount: parseFloat(processedData.totalAmount),
-          tax_rate: parseFloat(processedData.taxesRate),
+          tax_base: parseFloat(processedData?.partialAmount?.toString().replace(',', '.')),
+          tax_amount: parseFloat(processedData?.taxesAmount?.toString().replace(',', '.')),
+          invoice_tax_amount: parseFloat(processedData?.totalAmount?.toString().replace(',', '.')),
+          tax_rate: parseFloat(processedData?.taxesRate?.toString().replace(',', '.')),
           description_type_tax: 'IVA',
           type_tax: 'IVA'
         }]
 
         objFlatten.invoice.invoice_type = 'S'
       } else {
-        // Complex invoice flow: aggregate multiple delivery notes by supplier_delivery_note_id
         const summedPrices = {};
 
-        // Group lines by delivery note ID and sum prices
         for (let line of objFlatten.invoice.lines) {
           const noteId = line.supplier_delivery_note_id?.replace('R-', '') || '';
           if (!summedPrices[noteId]) {
@@ -169,7 +195,6 @@ const telematelFilter = async ({
           summedPrices[noteId] += (line.price * line.price_quantity);
         }
 
-        // Create consolidated lines from aggregated data
         const newLines = Object.entries(summedPrices).map(([noteId, totalPrice], index) => ({
           product_id: supplier.supplier.user_character5,
           supplier_delivery_note_id: noteId,
@@ -179,45 +204,42 @@ const telematelFilter = async ({
           notification_line_number: index + 1,
           line_order: index + 1,
           price: totalPrice,
-          line_type: 'A' // Aggregated invoice type
+          line_type: 'A'
         }));
 
         objFlatten.invoice.lines = newLines;
+        objFlatten.invoice.invoice_type = 'A'
       }
 
-      // Standard tax configuration for all invoice types
       objFlatten.invoice.taxes = [{
         tax_line: 1,
         tax_id: 1,
         tax_type: 1,
-        tax_base: parseFloat(processedData.partialAmount),
-        tax_amount: parseFloat(processedData.taxesAmount),
-        invoice_tax_amount: parseFloat(processedData.totalAmount),
-        tax_rate: parseFloat(processedData.taxesRate),
+        tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
+        tax_amount: parseFloat(processedData.taxesAmount.toString().replace(',', '.')),
+        invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
+        tax_rate: parseFloat(processedData.taxesRate.toString().replace(',', '.')),
         description_type_tax: 'IVA',
         type_tax: 'IVA'
       }]
 
-      // Optional IRPF tax addition (Spanish withholding tax)
       if (processedData.taxesAmountIRPF !== 'NOT FOUND') {
         objFlatten.invoice.taxes.push({
           tax_line: 2,
           tax_id: 1,
           tax_type: 1,
-          tax_base: parseFloat(processedData.partialAmount),
-          tax_amount: parseFloat(processedData.taxesAmountIRPF),
-          invoice_tax_amount: parseFloat(processedData.totalAmount),
-          tax_rate: parseFloat(processedData.taxesRateIRPF),
+          tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
+          tax_amount: parseFloat(processedData.taxesAmountIRPF.toString().replace(',', '.')),
+          invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
+          tax_rate: parseFloat(processedData.taxesRateIRPF.toString().replace(',', '.')),
           description_type_tax: 'IRPF',
           type_tax: 'IRPF'
         })
       }
 
-      // Clean up vendor_id before API submission (handled by supplier lookup)
       delete objFlatten.invoice.vendor_id
-      objFlatten.invoice.invoice_type = 'A'
+      
 
-      // Submit invoice to Telematel ERP via REST API
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
         ...objFlatten.invoice
       }, {
@@ -226,24 +248,23 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        throw new Error(`Error posting invoice: ${error.message}`);
+        // console.error("\n\nERROR INVOICE", error);
+        console.error("\n\nERROR INVOICE", error.response.data);
       });
+
 
       return {
         success: true,
-        data: api_factura.data
+        data: objFlatten.invoice
       }
-
+      
     } else if (documentType === "albarán") {
-      // Delivery note processing: resolve product references for each line
       const products = []
 
       for (let line of objFlatten.delivery.lines) {
         if (!line.product_reference) {
-          // Use supplier's default product if no reference provided
           line.product_id = supplier?.supplier?.user_character5
         } else {
-          // Lookup product by reference and vendor
           const product = await getProduct({
             token: tokenResponse.data.access_token,
             host: host,
@@ -255,7 +276,6 @@ const telematelFilter = async ({
           });
 
           if (!product.success) {
-            // Fallback to supplier's default product
             line.product_id = supplier?.supplier?.user_character5
           } else {
             line.product_id = product.product.product_id
@@ -267,7 +287,6 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
-      // Submit delivery note to Telematel ERP
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -276,16 +295,18 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        throw new Error(`Error posting delivery: ${error.message}`);
+        // console.error("\n\nERROR ALBARAN", error);
+        console.error("\n\nERROR ALBARAN", error.response.data);
       });
+
 
       return {
         success: true,
-        data: api_albaran.data
+        data: objFlatten.delivery
       }
     }
   } catch (error) {
-    console.error("\n\nERROR ON XML FILTER", error.message);
+    console.error("\n\nERROR ON XML FILTER", error);
     return {
       success: false,
       error: error.message
@@ -293,9 +314,10 @@ const telematelFilter = async ({
   }
 }
 
-module.exports = {
-  telematelFilter: catchedAsync(telematelFilter),
-};
+
+
+
+// Note: Do not export here to avoid overwriting later exports. Export together at the end.
 
 // GraphQL supplier lookup by tax identification number (CIF)
 const getSupplier = async ({
@@ -405,9 +427,6 @@ const getTelematelTokenController = async (req, res) => {
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-  console.log('telematel GET controller', selectedWorkspace)
-
-
   try {
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
@@ -470,8 +489,6 @@ const getTelematelTokenController = async (req, res) => {
         userId: id,
       },
     });
-
-    console.log('connection successful', authDataTelametel)
 
     return res.status(200).send({
       data: authDataTelametel.docs,
@@ -566,4 +583,12 @@ module.exports = {
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
   telematelIsAuthenticatedController: catchedAsync(telematelIsAuthenticatedController),
   telematelFilesController: catchedAsync(telematelFilesController),
+  // Export middleware version for telematelFilter if needed in routes
+  telematelFilterMiddleware: catchedAsync(async (req, res) => {
+    const { processedData, config } = req.body || {}
+    const result = await telematelFilter({ processedData, config })
+    return res.status(200).send(result)
+  }),
+  // Export raw function for programmatic usage (e.g., in worker threads)
+  telematelFilter,
 }

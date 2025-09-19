@@ -10,7 +10,10 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import OptionsPopup from "../OptionsPopup/OptionsPopup";
 
-const ApproveDocument = ({ setApproveDocument, setWantCancelDocument }) => {
+const ApproveDocument = ({ 
+  setApproveDocument, 
+  setWantCancelDocument 
+}) => {
   const [t] = useTranslation("Preview");
   const [openPopupIndex, setOpenPopupIndex] = useState(null); 
 

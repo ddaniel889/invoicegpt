@@ -10,13 +10,10 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
     const [t] = useTranslation("Contacts");
     const [selectedVariable, setSelectedVariable] = useState(null);
 
-    // Función para extraer información de variable desde response.action
     const extractVariableFromAction = (action) => {
         if (!action) return null;
         
-        // Si action es un string que contiene información de tabla/variable
         if (typeof action === 'string') {
-            // Buscar patrones como "Tabla1.campo1" o "Tabla1/campo1"
             const match = action.match(/^([^./]+)[./](.+)$/);
             if (match) {
                 return {
@@ -25,20 +22,16 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
                     name: action
                 };
             }
-            // Si no tiene el patrón, asumir que es solo el nombre de la tabla
             return {
                 tableName: action,
                 name: action
             };
         }
         
-        // Si action es un objeto, verificar si tiene la estructura de variable o workflow
         if (typeof action === 'object' && action !== null) {
-            // Verificar si es un workflow (tiene campos específicos de workflow)
             if (action.inputValue || action._id || action.userId || action.type || action.role) {
-                return action; // Es un workflow, devolver tal como está
+                return action;
             }
-            // Verificar si es una variable (tiene campos de tabla/variable)
             if (action.tableName || action.variableName || action.name) {
                 return action;
             }
@@ -47,7 +40,6 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
         return null;
     };
 
-    // Inicializar selectedVariable basándose en response.action
     useEffect(() => {
         const variable = extractVariableFromAction(response?.action);
         setSelectedVariable(variable);
@@ -73,7 +65,6 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
 
     const handleVariableSelect = (type, variableData) => {
         if (type === 'workflow') {
-            // Para workflows, manejar de manera diferente
             setSelectedVariable(variableData);
             
             let displayText = '';
@@ -85,7 +76,6 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
                 onUpdateResponse(variableData, 'action');
             }
         } else {
-            // Para variables, crear el objeto completo con toda la información necesaria
             const completeVariableData = {
                 ...variableData,
                 type: type,
@@ -186,15 +176,7 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
         
         return (
             <div className={styles.actionsDropdownContainer}>
-                {/* {(response?.type === 'newChat' || response?.type === 'searchChat') && (
-                    <ActionDropdown
-                        type={type}
-                        data={response?.action}
-                        handleOptionChange={handleActionChange}
-                        placeholder={t('agent')}
-                        options={options}
-                    />
-                )} */}
+      
                 <ActionDropdown
                     type={type}
                     data={response?.action}

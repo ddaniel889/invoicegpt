@@ -34,7 +34,6 @@ const {
 } = require("../services/automate/api");
 
 
-// const { getStatsPolling } = require("../services/automate/core");
 const { oneDriveAuthController, oneDriveRedirectController, oneDriveIsAuthenticatedController, oneDriveLogOutController, oneDriveFiles } = require("../services/automate/api/onedrive");
 const { tryConnectionAutomateController } = require("../services/automate/api/gmail");
 const { outlookAuthController, outlookRedirectController, outlookIsAuthenticatedController, outlookLogOutController, outlookEmails } = require("../services/automate/api/outlook");
@@ -49,7 +48,6 @@ const {
 } = require("../controllers/automate");
 
 automationsRouter
-// .get("/status/polling", authenticateToken, getStatsPolling)
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)
 
@@ -83,7 +81,6 @@ automationsRouter
 .post("/filtergpt", authenticateToken, filterGptController)
 .post("/filterImageGpt", authenticateToken, upload.single("file"), filterImageGptController)
 
-// Upload/Download auths
 .post("/uploadAuths", authenticateToken, upload.single("file"), uploadAuthsController)
 .get("/downloadAuths", authenticateToken, downloadAuthsController)
 

@@ -5,7 +5,11 @@ import styles from './SelectHourMinuteDropdown.module.css'
 import {ReactComponent as BlackCheckboxIcon} from '../../assets/blackCheckboxIcon.svg'
 import {ReactComponent as ClockIcon} from '../../assets/GrayClock.svg'
 
-const SelectHourMinuteDropdown = ({type="hour", value, onChange}) => {
+const SelectHourMinuteDropdown = ({
+    type="hour", 
+    value, 
+    onChange
+}) => {
     const [t] = useTranslation("Contacts");
     const [isOpen, setIsOpen] = useState(false);
     const [selectedValue, setSelectedValue] = useState(value );

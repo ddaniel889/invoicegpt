@@ -77,7 +77,6 @@ const Value1View = ({ onComparasionSelect, onClose }) => {
       title: variable.title,
       description: variable.description || `Variable: ${variable.title}`,
       variableType: variable?.variables?.[0]?.type || 'textBox',
-      // variableIcon: typeVariable[variable?.variables?.[0]?.type] || <TextBoxIcon />
     };
 
     if (onComparasionSelect) {
@@ -165,7 +164,6 @@ const Value1View = ({ onComparasionSelect, onClose }) => {
             >
               <div>
                 <p className={styles.variableName}>
-                  {/* {variable?.variables?.[0]?.type} */}
                   <span className={styles.variableIcon}>
                     {typeVariable[variable?.variables?.[0]?.type]}
                   </span>

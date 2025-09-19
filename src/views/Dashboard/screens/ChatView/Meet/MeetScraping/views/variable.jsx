@@ -70,7 +70,6 @@ const ValueView = ({
 
                     tableType: selectedTable.type,
                     variableType: selectedTable.type,
-                    // icon: typeIcons[selectedTable.type],
 
                     tableIcon: typeIcons[selectedTable.type],
                     color: selectedTable.color,
@@ -186,7 +185,6 @@ const ValueView = ({
             variable: variable,
             tableType: table.type,
             variableType: variable.type,
-            // icon: typeIcons[table.type],
             tableIcon: typeIcons[table.type],
             color: table.color,
         };
@@ -234,18 +232,7 @@ const ValueView = ({
                         <b>
                             {selectedTable?.name || selectedTable?.title}
                         </b>
-                        {/* <div className={styles.arrow}>
-                            &gt;
-                        </div> */}
                     </div>
-                    {/* <div className={styles.breadcrumbsItem}>
-                        <div className={styles.icon}>
-                            <TableIconColor />
-                        </div>
-                        <b>
-                            Variables
-                        </b>
-                    </div> */}
                 </div>
             )}
 

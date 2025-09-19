@@ -6,7 +6,7 @@ import styles from './WatchCalendar.module.css'
 import CustomAppointmentCalendar from './CustomAppointmentCalendar/CustomAppointmentCalendar'
 import CustomCalendar from './CustomCalendar/CustomCalendar'
 import CustomCalendarPreview from './CustomPreviewCalendar/CustomPreviewCalendar'
-import { getCalendarByShareId } from '@src/actions/calendar'
+// import { getCalendarByShareId } from '@src/actions/calendar'
 import { colors } from '../../utils'
 
 const WatchCalendar = () => {
@@ -60,7 +60,8 @@ const WatchCalendar = () => {
 
 	useEffect(() => {
 		const getCalendarData = async (shareId) => {
-			const data = await dispatch(getCalendarByShareId({ shareId }))
+			const data = {}
+			// const data = await dispatch(getCalendarByShareId({ shareId }))
 			setSelectedCalendarData(data.payload)
 			setSelectedCalendarEvents(data.payload.events)
 			return data

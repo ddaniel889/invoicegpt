@@ -19,7 +19,6 @@ const meetToken = async ({
 
         await sendTextData({
             res,
-            // token: token,
             text: `¡Hola! Te ayudo a configurar y gestionar tus tokens de API para diferentes proveedores de IA. Puedes tener múltiples tokens por proveedor y yo te ayudo a organizarlos.`,
             conf: {
                 userId: userId,

@@ -184,11 +184,13 @@ const Relationship = React.memo(
   
       const handleOptionConfirm = useCallback(
         (optionType, selectedValue) => {
+
           const isUpdatingComparasion = window.isUpdatingComparasion || false;
           const isUpdatingRightComparasion = window.isUpdatingRightComparasion || false;
           const isUpdatingRightLogical = window.isUpdatingRightLogical || false;
           // console.log("isUpdatingOperator", isUpdatingOperator);
           // console.log("isUpdatingRightOperator", isUpdatingRightOperator);
+
   
           if (
             (optionType === "comparasion" ||
@@ -546,7 +548,6 @@ const Relationship = React.memo(
         prompt: <IconPrompt />,
       };
   
-      // console.log('localData',localData)
       return (
         <div
           className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}

@@ -30,7 +30,7 @@ const sendPushNotification = async (subscription, title, body) => {
     console.error('Error enviando notificación push:', error);
   
     if (error.statusCode === 410) {
-      console.log(' Token expirado o inválido. Deberías eliminarlo de la DB.');
+      console.error(' Token expirado o inválido. Deberías eliminarlo de la DB.');
     }
   }
 };

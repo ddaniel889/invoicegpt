@@ -89,8 +89,6 @@ const meetGPT = async ({
           : tokenObject = { token: prompt, type: "claudeAnthropic" }
         let text
 
-        // const tokens = await getTokensById(id)
-
         const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
         const auths = await dbAuth.find({ selector: { userId: id } });
 
@@ -103,9 +101,6 @@ const meetGPT = async ({
             },
             id: selectedWorkspace
           })
-
-
-          // const userData = await getUserById(id)
 
           const db = await connectDB("db_accounts");
           const result = await db.find({
@@ -149,8 +144,6 @@ const meetGPT = async ({
         return false
       }
 
-
-      console.log('🎤 prompt', prompt)
 
       if (typeof prompt === 'string' && prompt?.startsWith('fn-')) {
         await fnPrompt({
@@ -871,10 +864,6 @@ const fnPrompt = async ({
 
     }
 
-    // resolve({
-    //   success: true,
-    //   text: 'fn-' + fn
-    // })
 
     return false
   } catch (error) {

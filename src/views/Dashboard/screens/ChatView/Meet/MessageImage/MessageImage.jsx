@@ -17,7 +17,6 @@ import useTableMedia from "./hooks/useTableMedia.js";
 import { useParams } from "react-router-dom";
 
 const MessageImage = ({ message, insertMessage }) => {
-	console.log("MessageImage render", message);
 	const [imageId, setImageId] = useState();
 	const [model, setModel] = useState("dall-e-2");
 	const [prompt, setPrompt] = useState("");
@@ -42,21 +41,18 @@ const MessageImage = ({ message, insertMessage }) => {
 				let type = "image-ai-studio";
 				let data = {};
 
-				// Robust parsing: handle concatenated JSON strings like '}{'
 				const parseMessageText = (txt) => {
 					if (typeof txt !== "string") return null;
 					try {
 						return JSON.parse(txt);
 					} catch (_) {
 						try {
-							// Separate occurrences of '}{' which indicate back-to-back JSON objects
 							const parts = txt.replace(/}\s*\{/g, '}|{').split('|');
 							let lastValid = null;
 							for (const p of parts) {
 								try {
 									lastValid = JSON.parse(p);
 								} catch (e) {
-									// ignore piece
 								}
 							}
 							return lastValid;
@@ -66,7 +62,7 @@ const MessageImage = ({ message, insertMessage }) => {
 					}
 				};
 
-				if(typeof message.text === "string") {
+				if (typeof message.text === "string") {
 					const parsed = parseMessageText(message.text);
 					if (parsed && typeof parsed === "object") {
 						type = parsed.type;
@@ -92,14 +88,12 @@ const MessageImage = ({ message, insertMessage }) => {
 					if (imageUrl.startsWith("http")) {
 						setUrl(imageUrl);
 					} else {
-						//setUrl(`data:image/png;base64,${imageUrl}`);
 						setUrl(imageUrl);
 					}
 
-					
+
 					setImageId(imageId);
 
-					console.log("data", data);
 
 					const newRow = {
 						imageId,
@@ -109,9 +103,7 @@ const MessageImage = ({ message, insertMessage }) => {
 						costo: data.cost || "0",
 					};
 
-					console.log("newRow", newRow);
 
-					// Envolvemos la lógica asíncrona en una función autoejecutable
 					(async () => {
 						await insertMediaRow({
 							imageId,
@@ -120,7 +112,6 @@ const MessageImage = ({ message, insertMessage }) => {
 							fecha: new Date().toISOString(),
 							costo: data.cost || "0",
 						});
-						console.log("Fila insertada para la imagen:", imageId);
 					})();
 				} else if (type === "image-improve") {
 					const { imageId, model, prompt } = message.text;
@@ -282,12 +273,7 @@ const MessageImage = ({ message, insertMessage }) => {
 	) : messageType === "image-ai-studio" ? (
 		<MessageImageAIEstudio
 			sendMessage={async (data) => {
-				// This will be handled by your chat context
-				// Example:
-				// await sendMessage({
-				//   type: 'image-generation',
-				//   data: data
-				// });
+
 			}}
 		/>
 	) : (

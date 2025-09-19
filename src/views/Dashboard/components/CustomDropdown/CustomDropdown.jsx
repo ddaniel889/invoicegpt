@@ -52,9 +52,9 @@ import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
 import english_flag from "../../assets/english_flag.svg";
 import spanish_flag from "../../assets/spain_flag.svg";
 
-import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+import CardAutomate from "../../screens/Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
-import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import { AutomateDataComponent } from "../../screens/Automate/utils/automatesJson";
 
 import { usePermissions } from "../../../../utils/usePermissions";
 
@@ -128,7 +128,6 @@ const CustomDropdown = ({
   tableSelected,
   handleOptionClickCreateTable,
   handleEditOption,
-  infoBill,
   addOption,
   handleDeleteOption,
   disabled
@@ -484,12 +483,21 @@ const CustomDropdown = ({
               })) ||
 
             (translate ? t(selectedOption) : father == "docHome" ? <span style={{ color: initialColor }}> {selectedOption}</span> :
-              father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor }} >
+              father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor || "#000000" }} >
                 {typeIcons[selectedOption]}
               </div>
                 :
                 father == "columns" ? <span style={customSelectedOption} >
                   {selectedOption?.type ? t(selectedOption.type) : placeholder}
+                </span>
+                :
+                father == "newTable" ? <span style={customSelectedOption} >
+                  <div className={styles.rowFlex} >
+                  <div className={styles.iconContainerBlack} >
+                  { typeIcons[selectedOption.key]}
+                  </div>
+                 {selectedOption?.value ? t(selectedOption.value) : placeholder}
+                  </div>
                 </span>
                   :
                   father == "operators" ? <span style={customSelectedOption} >
@@ -752,7 +760,6 @@ const CustomDropdown = ({
                             dispatch(
                               deleteAutomation({
                                 automationId: options[index].id,
-                                // userId: userId,
                               })
                             )
                           }
@@ -845,15 +852,21 @@ const CustomDropdown = ({
                       ) : (
                         <>
                           {translate ? t(option) :
-                            father == "tablesType" ? <div style={{
-                              display: "flex", gap: "5px", alignItems: "center",
-                              background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
-                              borderRadius: "4px", padding: "2px 8px",
-                            }}>
-                              <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
-                                {typeIcons[option]}
+                              father == "tablesType" ? <div style={{
+                                display: "flex", gap: "5px", alignItems: "center",
+                                background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
+                                borderRadius: "4px", padding: "2px 8px",
+                              }}>
+                                <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
+                                  {typeIcons[option]}
+                                </div>
                               </div>
-                            </div>
+                              : father == "newTable" ? <div className={styles.rowFlex} >
+                                <div className={ styles.iconContainerBlack}>
+                                  {typeIcons[option.key]}
+                                </div>
+                                  {option.value}
+                              </div>
                               : father == "columns" ? <div className={styles.columnOption}>
                                 <div className={styles.columnOptionIcon}>
                                   {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}
@@ -957,7 +970,6 @@ const CustomDropdown = ({
                               type: 'automation',
                               variant: 'confirm',
                               action: async () => {
-                                console.log('!!!!option delet echat', option)
                                 await dispatch(deleteAuth(option._id || option.id));
                                 type === "Gmail" &&
                                   await dispatch(setDeleteAuthData(option._id));
@@ -967,7 +979,6 @@ const CustomDropdown = ({
                                 await handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
                                 setIsOpen(false);
                                 type === "WhatsApp" &&
-                                  // await dispatch(getUserDevices(userId));
                                   await dispatch(getUserDevices());
 
                               }
@@ -984,7 +995,6 @@ const CustomDropdown = ({
               e.stopPropagation()
               addOption()
             }}>
-              {console.log(father)}
               <p>+ {t("customized")}</p>
             </div>
           )}

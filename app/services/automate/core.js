@@ -33,11 +33,12 @@ const outlookPoller = {
     active: false,
     interval: null,
     lastCheck: null,
-    // checkInterval: 1000000, 
+    // checkIntexrval: 1000000, 
     // pendingInterval: 90, 
-    checkInterval: 90000, 
-    pendingInterval: 90, 
-    activeAutomations: new Map(), 
+    // checkInterval: 90000,
+    checkInterval: 10000,
+    pendingInterval: 90,
+    activeAutomations: new Map(),
 
     start: function () {
         if (!this.active) {
@@ -51,7 +52,7 @@ const outlookPoller = {
     reset: async function (id) {
         try {
             const db_doc = await connectDB(`db_${id}_docs`);
-            
+
             const allDocs = await db_doc.find({
                 selector: {
                     status: 'pending'
@@ -64,18 +65,18 @@ const outlookPoller = {
                 } catch (deleteError) {
                     console.error(`Error deleting doc ${doc._id}:`, deleteError);
                 }
-            }   
+            }
 
         } catch (error) {
             console.error(COLORS.RED + "❌ Error resetting automation: " + error.message + COLORS.RESET);
         }
     },
 
-    addAutomation: function (automationId, { automate, tokenGPT, auth }) {
+    addAutomation: function (automationId, { automate, tokenGPT, auth, selectedWorkspace }) {
         logWithColor(`\n🔍 Añadiendo automatización (${automate.type}): ${automationId}`, COLORS.CYAN);
-        
-        if(automate.type == 'Outlook'){
-            this.activeAutomations.set(automationId, { automate, tokenGPT, auth });
+
+        if (automate.type == 'Outlook') {
+            this.activeAutomations.set(automationId, { automate, tokenGPT, auth, selectedWorkspace });
         }
     },
 
@@ -84,26 +85,36 @@ const outlookPoller = {
         this.lastCheck = now;
 
 
+        // console.log('\n activeAutomations', this.activeAutomations);
         for (const [automationId, config] of this.activeAutomations) {
             try {
-                logWithColor(`\n📧 Procesando automatización ${JSON.stringify(config)} ${new Date().toISOString()}\n`, COLORS.MAGENTA);
+                logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
                 const files = await filterOutlook(config.automate);
                 const userId = config?.automate?.userId;
                 // logWithColor(`\nconfig automate ${JSON.stringify(config.automate, null, 2)}` , COLORS.MAGENTA)
                 const selectedWorkspace = config?.automate?.selectedEmailConnection?.selectedWorkspace;
                 const id = userId?.split("_").pop();
                 const db_doc = await connectDB(`db_${selectedWorkspace}_docs`);
-                const accessToken = await accessTokenOutlook(id, selectedWorkspace, config.automate);
-                
+                const accessToken = await accessTokenOutlook({
+                    userId: id,
+                    selectedWorkspace,
+                    selectedEmailConnection: config.automate,
+                    sendEmail: false
+                });
+
                 let num = 0;
 
                 for (const file of files) {
                     try {
                         const doc = await db_doc.find({
                             selector: {
-                                _id: file.id
+                                id: file.id
                             }
                         });
+
+
+                        console.log(`\n doc search ${file.id} outlook ${JSON.stringify(doc)}`);
+
 
                         const attachmentResponse = await axios.get(
                             `https://graph.microsoft.com/v1.0/me/messages/${file.messageId}/attachments/${file.id}/$value`,
@@ -115,13 +126,14 @@ const outlookPoller = {
                             }
                         );
 
-                        
+
                         const buffer = attachmentResponse.data;
                         file.buffer = Buffer.from(buffer);
                         file.size = buffer.byteLength;
 
                         if (doc.docs.length > 0) {
                             const existingDoc = doc.docs[0];
+
 
                             if (existingDoc.status === 'processed') {
                                 logWithColor(`⏭️  File ${file.name} already processed`, COLORS.YELLOW);
@@ -130,18 +142,19 @@ const outlookPoller = {
 
                             const secondsPassed = Math.floor((Date.now() - new Date(existingDoc.statusAt).getTime()) / 1000);
 
-                            if (existingDoc.statusAt && existingDoc.status === 'pending' ) {
+                            if (existingDoc.statusAt && existingDoc.status === 'pending') {
                                 logWithColor(`⏭️  File ${file.name} is pending but not enough time has passed (${secondsPassed}s)`, COLORS.YELLOW);
                                 continue;
                             }
 
                             try {
                                 logWithColor(`⏳ Loading file ${file.name} (${secondsPassed}s)`, COLORS.RED);
-                                
+
                                 try {
                                     const updatedDoc = await db_doc.insert({
                                         _id: existingDoc._id,
                                         _rev: existingDoc._rev,
+                                        id: existingDoc.id,
                                         name: file.name,
                                         status: 'pending',
                                         statusAt: new Date().toISOString()
@@ -155,13 +168,15 @@ const outlookPoller = {
                                         data: {
                                             type: config.automate.type,
                                             userId: userId,
+                                            selectedWorkspace: selectedWorkspace,
                                             result: file,
                                             tokenGPT: config.tokenGPT,
                                             auth: config.auth,
                                             pageCost: 0.20,
                                             db: {
-                                                _id: updatedDoc.id,
-                                                _rev: updatedDoc.rev
+                                                _id: updatedDoc._id,
+                                                _rev: updatedDoc.rev,
+                                                id: file.id,  
                                             }
                                         },
                                         priority: {
@@ -174,7 +189,7 @@ const outlookPoller = {
                                         }
                                     });
                                     logWithColor(`\n✅ File ${file.name} added to queue`, COLORS.GREEN);
-                                    
+
                                 } catch (updateError) {
                                     logWithColor(`⚠️ Error updating document for ${file.name}: ${updateError.message}`, COLORS.RED);
                                     continue;
@@ -185,7 +200,7 @@ const outlookPoller = {
                         } else {
                             try {
                                 const newDoc = await db_doc.insert({
-                                    _id: file.id,
+                                    id: file.id,
                                     name: file.name,
                                     status: 'pending',
                                     statusAt: new Date().toISOString()
@@ -198,14 +213,16 @@ const outlookPoller = {
                                     name: file.name,
                                     data: {
                                         type: config.type,
-                                        userId: userId,
+                                        userId: userId, 
+                                        selectedWorkspace: selectedWorkspace,
                                         result: file,
                                         tokenGPT: config.tokenGPT,
                                         auth: config.auth,
                                         pageCost: 0.20,
                                         db: {
-                                            _id: newDoc.id,
-                                            _rev: newDoc.rev
+                                            _id: newDoc._id,
+                                            _rev: newDoc.rev,
+                                            id: file.id,
                                         }
                                     },
                                     priority: {
@@ -240,12 +257,12 @@ const outlookPoller = {
 
 const DistributedProcessManager = {
     config: {
-        maxMemoryPerProcess: 200, 
-        totalServerMemory: 8192,  
+        maxMemoryPerProcess: 200,
+        totalServerMemory: 8192,
         minProcesses: 2,
         maxProcesses: 10,
-        processCheckInterval: 10000, 
-        memoryThreshold: 0.8, 
+        processCheckInterval: 10000,
+        memoryThreshold: 0.8,
     },
 
     state: {
@@ -326,7 +343,7 @@ const DistributedProcessManager = {
     calculateOptimalBatchSize: function () {
         const availableMemory = this.config.totalServerMemory - this.state.totalMemoryUsed;
         const maxTasks = Math.floor(availableMemory / this.config.maxMemoryPerProcess);
-        return Math.min(maxTasks, 10); 
+        return Math.min(maxTasks, 10);
     },
 
     calculateOptimalDistribution: function (tasks, processes) {
@@ -359,10 +376,12 @@ const DistributedProcessManager = {
     },
 
     distributeTasks: function () {
-        
+
         const availableProcesses = Array.from(this.state.activeProcesses.values())
-        .filter(p => p.queue.length < 5);
-        
+            .filter(p => p.queue.length < 5);
+
+        // console.log('\n availableProcesses', availableProcesses);
+
         console.log(`\n🔄 Iniciando distribución de ${this.state.processQueue.length} tareas | ⚡Activos: ${this.state.activeProcesses.size} | ⚡Disponibles: ${availableProcesses.length}`);
 
         if (availableProcesses.length === 0) {
@@ -462,7 +481,7 @@ const DistributedProcessManager = {
         if (processes.length === 0) return 0;
 
         const totalLoad = processes.reduce((sum, p) => sum + p.queue.length, 0);
-        return totalLoad / (processes.length * 5); 
+        return totalLoad / (processes.length * 5);
     },
 
     optimizeProcesses: function () {
@@ -542,7 +561,7 @@ const DistributedProcessManager = {
 
         const recentMetrics = this.metrics.processCompletionTimes.filter(
             m => m.processId === processId &&
-                Date.now() - m.timestamp < 60000 
+                Date.now() - m.timestamp < 60000
         );
 
         if (recentMetrics.length > 0) {
@@ -599,11 +618,6 @@ const DistributedProcessManager = {
 
 
 
-// DistributedProcessManager.initialize();
-// outlookPoller.start();
-
-
-
 global.automationValidActive = false
 global.automationValidActiveTime = null
 global.automationValidJob = null
@@ -614,7 +628,6 @@ global.systemsInitialized = false
 
 const validAutomate = async () => {
     try {
-        // Initialize systems only once
         if (!global.systemsInitialized) {
             logWithColor('🚀 Initializing automation systems...', COLORS.GREEN);
             DistributedProcessManager.initialize();
@@ -678,35 +691,41 @@ const validAutomate = async () => {
                 let processed = 0;
                 let users = {}
 
+                const dbAccounts = await connectDB(`db_accounts`);
+
                 for (const automate of automates) {
                     try {
                         const id = automate?.userId?.split("_").pop();
-                        const dbAuth = await connectDB(`db_${id}_auth`);
-                        const dbAccounts = await connectDB(`db_accounts`);
+                        const selectedWorkspace = automate?.selectedEmailConnection?.selectedWorkspace;
+                        const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
 
-                        let user = await dbAccounts.find({
-                            selector: {
-                                _id: automate.userId,
-                                tokenGPT: { $exists: true }
-                            },
-                            fields: ['tokenGPT']
-                        });
-
-                        if (!user.docs.length) {
-                            console.log(`⚠️ Usuario sin token GPT: ${automate.userId}`);
-                            processed++;
-                            continue;
-                        }
-                        
-                        user = user.docs[0];
-                        
-                        if(!users[automate.userId]){
+                        let user = null;
+                        if (!users[id]) {
                             logWithColor(`\n👤 New user detected: ${automate.userId}`, COLORS.BRIGHT + COLORS.GREEN);
-                            users[automate.userId] = true;
+                            // users[automate.userId] = true;
+                            // outlookPoller.reset(id);
+                            outlookPoller.reset(selectedWorkspace);
 
-                            outlookPoller.reset(id);
+                            user = await dbAccounts.find({
+                                selector: {
+                                    _id: automate.userId,
+                                    tokenGPT: { $exists: true }
+                                },
+                                fields: ['tokenGPT']
+                            });
+
+
+                            if (!user.docs.length) {
+                                console.log(`⚠️ Usuario sin token GPT: ${automate.userId}`);
+                                processed++;
+                                continue;
+                            }
+                            user = user.docs[0];
+                        } else {
+                            user = users[id];
                         }
+
 
                         let auth = null;
                         let tokenGPT = user.tokenGPT;
@@ -721,6 +740,7 @@ const validAutomate = async () => {
                                 limit: 1
                             });
 
+
                             if (!auth.docs.length) {
                                 console.log(`⚠️ Usuario sin autenticación Telematel: ${automate.userId}`);
                                 processed++;
@@ -729,12 +749,14 @@ const validAutomate = async () => {
                             auth = auth.docs[0];
                         }
 
+                        console.log('\n addAutomation', automate._id);
+
                         outlookPoller.addAutomation(automate._id, {
                             automate,
                             tokenGPT,
                             auth,
+                            selectedWorkspace
                         });
-
 
                         processed++;
                     } catch (error) {
@@ -779,7 +801,7 @@ const validAutomate = async () => {
 
 const getStatsPolling = async (req, res) => {
     try {
-       
+
         const metrics = {
             totalTasks: 0,
             activeProcesses: 0,
@@ -787,30 +809,30 @@ const getStatsPolling = async (req, res) => {
             performance: {}
         };
 
-        
+
         if (global.processManager && global.processManager.state) {
             const processes = Array.from(global.processManager.state.activeProcesses.values());
             metrics.activeProcesses = processes.length;
 
-            
+
             metrics.totalTasks = processes.reduce((sum, p) => sum + p.tasksCompleted, 0);
             metrics.averageLoad = processes.reduce((sum, p) => sum + p.queue.length, 0) /
-                (processes.length * 5 || 1); 
+                (processes.length * 5 || 1);
 
-            
+
             const totalMemoryUsage = processes.reduce((sum, p) => sum + (p.memoryUsage || 0), 0);
             const totalUptime = processes.reduce((sum, p) => sum + (Date.now() - p.startTime), 0);
             const totalQueueLength = processes.reduce((sum, p) => sum + p.queue.length, 0);
-            
-            
+
+
             const memoryScore = Math.max(0, 30 - (totalMemoryUsage / (metrics.activeProcesses * 200)) * 30);
-            
+
 
             const uptimeScore = Math.min(30, (totalUptime / (metrics.activeProcesses * 3600000)) * 30);
-            
-            
+
+
             const queueEfficiency = Math.max(0, 40 - (totalQueueLength / (metrics.activeProcesses * 5)) * 40);
-            
+
             metrics.performance = Math.round(memoryScore + uptimeScore + queueEfficiency);
         }
 

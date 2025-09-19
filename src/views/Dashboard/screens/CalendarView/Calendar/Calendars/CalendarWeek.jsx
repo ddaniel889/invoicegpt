@@ -4,8 +4,8 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './CalendarWeek.module.css'
 import { CalendarContext } from '../../CalendarContext'
 import EventEditPopup from '../components/EventEditPopup'
-import { setModal } from '@src/slices/calendarSlices'
-import { updateEvent } from '@src/actions/calendar'
+// import { setModal } from '@src/slices/calendarSlices'
+// import { updateEvent } from '@src/actions/calendar'
 import { getCurrentDay, generateWeekDays, generateDayHours } from '../utils'
 
 const ITEM_TYPE = 'event'
@@ -146,7 +146,7 @@ const CalendarWeek = ( {scrollX}) => {
 						month: parseInt(ev.date.split('/')[1] - 1),
 						year: parseInt(ev.date.split('/')[2]),
 					})
-					dispatch(setModal(<EventEditPopup />))
+					// dispatch(setModal(<EventEditPopup />))
 				}}
 			>
 				{ev.type === 'Post' && (
@@ -175,12 +175,12 @@ const CalendarWeek = ( {scrollX}) => {
 						date: day,
 						hour: `${hour.split(' ').join('').toLowerCase()} - ${getEventFinishHour(hour).split(' ').join('').toLowerCase()}`,
 					}
-					dispatch(
-						updateEvent({
-							eventId: draggedEvent.id,
-							eventData: updatedEventData,
-						})
-					)
+					// dispatch(
+					// 	updateEvent({
+					// 		eventId: draggedEvent.id,
+					// 		eventData: updatedEventData,
+					// 	})
+					// )
 				}
 			},
 		})

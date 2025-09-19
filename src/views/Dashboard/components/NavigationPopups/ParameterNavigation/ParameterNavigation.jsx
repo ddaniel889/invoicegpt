@@ -45,16 +45,6 @@ import { ReactComponent as PasswordIcon } from "../../../assets/PasswordParamete
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentParameterParameterIcon.svg";
 import KIcon from "../../../assets/KIcon.svg";
 
-// import { ReactComponent as DateHourIcon } from "../../../assets/DateHourParameterIcon.svg";
-// import { ReactComponent as CategoryIcon } from "../../../assets/CategoryIcon.svg";
-// import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
-// import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
-// import { ReactComponent as DiscountIcon } from "../../../assets/DiscountIcon.svg";
-// import { ReactComponent as FilesMediaIcon } from "../../../assets/FilesMediaIcon.svg";
-// import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
-// import { ReactComponent as listIcon } from "../../../assets/ListIconNew.svg";
-// import { ReactComponent as StatusIcon } from "../../../assets/StatusIcon.svg";
-// import { ReactComponent as TagIcon } from "../../../assets/TagIconNew.svg";
 import ItemNavigation from '../ItemNavigation/ItemNavigation';
 import SearchIconWithIcon from '../../SearchIconWithIcon/SearchIconWithIcon';
 
@@ -63,7 +53,6 @@ const ParameterNavigation = ({setParameterType, initialParameterType, FunctionsV
   const [searchTerm, setSearchTerm] = useState("");
   const searchInputRef = useRef(null);
 
-  // Función para filtrar items basado en el término de búsqueda
   const filterItems = (items, searchTerm) => {
     if (!searchTerm.trim()) return items;
     
@@ -109,7 +98,6 @@ const ParameterNavigation = ({setParameterType, initialParameterType, FunctionsV
         { id: "contact", label: t('contact'), desc:t('contactDesc')},
         { id: "asset", label: t('asset'), desc:t('assetDesc')},
         { id: "language", label: t('language'), desc:t('languageDesc')},
-        // { id: "localLocation", label: t('localLocation'), desc:t('localLocationDesc')},
         { id: "dataset", label: t('dataset'), desc:t('datasetDesc')},
         { id: "image", label: t('image'), desc:t('imageDesc')},
         { id: "video", label: t('video'), desc:t('videoDesc')},

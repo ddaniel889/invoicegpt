@@ -55,10 +55,10 @@ import DontHavePermissions from "../../components/DontHavePermissions/DontHavePe
 import DonutTimer from "./DonutTimer/DonutTimer";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../../components/HelpPopup/HelpPopup";
 import Meet from "./Meet/index";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
+import ModalConnectionGoogle from "../Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent";
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel";
 import Scroller from "./ChatTags/Scroller";
@@ -68,7 +68,7 @@ import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio";
 const { defaultAgents } = await import("../../../../utils/agentsModule.js");
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
+import AutomateDataComponent from "../Automate/utils/automatesJson.js";
 import { getWorkflowsByIds, importData } from "../../../../actions/automate.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
@@ -114,15 +114,11 @@ import {
 
 import {
   setAppFiles,
-  setMessageDocsShow,
-  // setMessageDocsData,
-  // setMessageDocsDocId,
   setMessageDocsSelectedSection,
   createAppFile
 } from "../../../../slices/docsSlices";
 
 import {
-  // setChatList,
   setEmptyChat
 } from "../../../../slices/chatSlices";
 
@@ -131,13 +127,10 @@ import {
 
 export const ChatBody = ({
   typingUsers,
-  // setTypingUsers,
   emitTyping,
   configurationData,
 
   insertMessage,
-  // scrap,
-  // setScrap,
   itemsSelected,
   setItemsSelected,
   handleSendMessage,
@@ -150,7 +143,6 @@ export const ChatBody = ({
   messageContainerRef,
   inputValue,
   setInputValue,
-  // userData,
   isAgentPopup,
   hiddeCarousel,
   chatId,
@@ -184,8 +176,6 @@ export const ChatBody = ({
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
-  // chatList,
-  // scrapingPanelActive,
   typeChat
 }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
@@ -232,7 +222,6 @@ export const ChatBody = ({
   const dragCounterRef = useRef(0);
   const dragContainerRef = useRef(null);
   const attachmentAreaRef = useRef(null);
-  // const dynamicTableRef = useRef(null)
 
   const [loadingStates, setLoadingStates] = useState([]);
 
@@ -1383,7 +1372,6 @@ export const ChatBody = ({
 
 
   const handleFileUpdate = async (operation, path, content = null, appId) => {
-    console.log('🔄 handleFileUpdate called:', { operation, path, contentLength: content?.length, appId });
 
     try {
       const user = localStorage.getItem("user");
@@ -1403,7 +1391,6 @@ export const ChatBody = ({
         }
       };
 
-      console.log('📤 Sending payload to backend:', payload);
       const startTime = Date.now();
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${chatId}/messages`, {
@@ -1711,18 +1698,6 @@ export const ChatBody = ({
 
   const automateData = AutomateDataComponent()
 
-
-
-
-
-  // const openModalAutomate = () => {
-  //   setIsModalAutomate(true);
-  //   setIsOpen(false);
-  // };
-  // const closeModalAutomate = () => {
-  //   setTypeContentAutomate("");
-  //   setIsModalAutomate(false);
-  // };
 
 
   const buildChatGptPayload = (info) => {
@@ -2491,7 +2466,6 @@ export const ChatBody = ({
 
     setShowFolderIndicator(false);
 
-    console.log('🚀 ChatView abierto con mensaje inicial:', initialMessage);
   }, [isFolderPath, getFileExtension, setInputValue, setShowFolderIndicator]);
 
 
@@ -2657,7 +2631,6 @@ export const ChatBody = ({
                     <div className={styles.messageDragAgentItemHeaderIcon}>
                       <div>
                         <img src={workflow.image} alt="automation icon" />
-                        {/* <auto.image /> */}
                       </div>
 
                     </div>
@@ -3125,7 +3098,6 @@ export const ChatBody = ({
                                     type="token"
                                     message={message}
                                     setMessages={setMessages}
-                                    // insertMessage={insertMessage}
                                     conf={{
                                       agentId: selectedAgent?._id,
                                       chatId: chatId,
@@ -4175,9 +4147,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
     }
 
 
-    console.log('🎤 typeChat', typeChat)
     if ((agentName == "" || agentName == undefined) && typeChat == 'chat') {
-      console.log('🎤 agentName está vacío o undefined, mostrando modal de selección de agente');
       setPendingMessage({
         text,
         type,
@@ -4391,7 +4361,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     } else if (type === "api") {
                       insertMessage({ text, isApi: true, apiId, timestamp });
                     } else if (type === "script") {
-                      console.log('🎤 scrapid', scrapId)
                       insertMessage({ text, isScript: true, threadId, scrapId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
@@ -4529,7 +4498,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     } else if (type == "helper") {
                       insertMessage({ text, isHelper: true, threadId, timestamp });
                     } else if (type == "me") {
-                      // insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     } else if (type == "stream") {
                       insertMessage({ text: text.text, timestamp: text.timestamp });
                     } else {
@@ -4772,7 +4740,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
     socket.onopen = () => {
       setWsConnected(true);
       setWsError(null);
-      console.log('🔴 WebSocket connection opened');
       try {
         if (chatId) {
           currentRoomIdRef.current = chatId;
@@ -4797,7 +4764,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
     socket.onclose = () => {
       setWsConnected(false);
-      console.log('WebSocket connection closed');
     };
 
     return () => socket.close();
@@ -5013,12 +4979,9 @@ const ChatView = ({ typeChat = 'chat' }) => {
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
       let text = ''
       if (location.state.rowId && !location.state.auther) {
-        // if (!location.state.useDefaultAgent) {
-        //   text = location.state.rowId
-        // } else {
+
         text = `Quiero que hagas una explicación de: ${defaultAgents?.[location.state.rowId]?.overview} \n
 ${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).join('\n')} \n`
-        // }
       } else if (location.state.rowId && location.state.auther) {
         text = `Quiero que hagas una explicación para conectarte: \n
   ${defaultAgents?.[location.state.rowId]?.auther.map(auther => `- ${auther}`).join('\n')} \n`

@@ -78,11 +78,7 @@ const DigitalSignature = ({ parameterData, handleChange }) => {
     });
   };
 
-  const saveSignature = () => {
-    if (signatureData) {
-      console.log('Firma guardada:', signatureData);
-    }
-  };
+
 
   return (
     <div>

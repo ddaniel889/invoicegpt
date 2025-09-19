@@ -14,29 +14,22 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { apiUrl } from "../../../../apiBackend";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import dataCodes from "./codes.json";
 import Button from "../Button/Button";
-import EditableInput from "../AccountSettings/EditableInput/EditableInput";
-import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
+import EditableInput from "../EditableInput/EditableInput";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import styles from "./NewAgentComponent.module.css";
-import { AutomateDataComponent } from "../Automate/utils/automatesJson";
+import { AutomateDataComponent } from "../../screens/Automate/utils/automatesJson";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
 import { ReactComponent as NotificationSoundActive } from "../../assets/NotificationSoundActive.svg";
 import { ReactComponent as NotificationSoundDisabled } from "../../assets/NotificationSoundDisabled.svg";
+import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
 import { v4 as uuidv4 } from "uuid";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { ReactComponent as SearchGray } from "../../assets/searchGray.svg";
-import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
-import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
-import { ReactComponent as PlayIcon } from "../../assets/PlayIcon.svg";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
-import { ReactComponent as ClosedEyeIcon } from "../../assets/ClosedEyeIcon.svg";
-import { ReactComponent as WorldIcon } from "../../assets/WorldIcon.svg";
 import { ReactComponent as Padlock } from "../../assets/PadlockOutlineIcon.svg";
 import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
 import ChatView, { ChatBody } from "../../screens/ChatView/ChatView";
@@ -100,88 +93,88 @@ const NewAgentComponent = ({
     userData
       ? userData
       : {
-          Capabilities: [],
-          pinned: false,
-          tone: 50,
-          answer: 50,
-          workspaces: [],
-          type: "private",
-          typePay: "singlePayment",
-          temperature: [
-            {
-              subtitle: t('useOfEmojis'),
-              desc: t('useOfEmojisDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            }, {
-              subtitle: t('levelOfDetail'),
-              desc: t('levelOfDetailDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('ageOfInterlocutor'),
-              desc: t('ageOfInterlocutorDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('availabilityAndSuggestions'),
-              desc: t('availabilityAndSuggestionsDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('inclusiveLanguage'),
-              desc: t('inclusiveLanguageDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('formality'),
-              desc: t('formalityDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('presicion'),
-              desc: t('presicionDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('coherence'),
-              desc: t('coherenceDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-            {
-              subtitle: t('emotionalLanguage'),
-              desc: t('emotionalLanguageDesc'),
-              value: 1,
-              min: -100,
-              max: 100,
-              id: uuidv4(),
-            },
-           
-          ],
-        }
+        Capabilities: [],
+        pinned: false,
+        tone: 50,
+        answer: 50,
+        workspaces: [],
+        type: "private",
+        typePay: "singlePayment",
+        temperature: [
+          {
+            subtitle: t('useOfEmojis'),
+            desc: t('useOfEmojisDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          }, {
+            subtitle: t('levelOfDetail'),
+            desc: t('levelOfDetailDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('ageOfInterlocutor'),
+            desc: t('ageOfInterlocutorDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('availabilityAndSuggestions'),
+            desc: t('availabilityAndSuggestionsDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('inclusiveLanguage'),
+            desc: t('inclusiveLanguageDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('formality'),
+            desc: t('formalityDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('presicion'),
+            desc: t('presicionDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('coherence'),
+            desc: t('coherenceDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('emotionalLanguage'),
+            desc: t('emotionalLanguageDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+
+        ],
+      }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
     (state) => state.agents
@@ -236,8 +229,8 @@ const NewAgentComponent = ({
           if (idSelectedAgent || id) {
             const selectedAgent = idSelectedAgent
               ? agents.payload.agents.find(
-                  (agent) => agent._id === idSelectedAgent
-                )
+                (agent) => agent._id === idSelectedAgent
+              )
               : agents.payload.agents.find((agent) => agent._id === id);
 
             if (selectedAgent) {
@@ -317,7 +310,7 @@ const NewAgentComponent = ({
       subtitle: ``,
       desc: ""
     };
-    
+
     setLocalAgent(prev => ({
       ...prev,
       temperature: [...(prev.temperature || []), newTemperature]
@@ -327,7 +320,7 @@ const NewAgentComponent = ({
   const handleTemperatureChange = (temperatureId, newValue) => {
     setLocalAgent(prev => ({
       ...prev,
-      temperature: prev.temperature?.map(temp => 
+      temperature: prev.temperature?.map(temp =>
         temp.id === temperatureId ? { ...temp, value: newValue } : temp
       ) || []
     }));
@@ -336,7 +329,7 @@ const NewAgentComponent = ({
   const handleTemperatureSubtitleChange = (temperatureId, newSubtitle) => {
     setLocalAgent(prev => ({
       ...prev,
-      temperature: prev.temperature?.map(temp => 
+      temperature: prev.temperature?.map(temp =>
         temp.id === temperatureId ? { ...temp, subtitle: newSubtitle } : temp
       ) || []
     }));
@@ -345,7 +338,7 @@ const NewAgentComponent = ({
   const handleTemperatureDescChange = (temperatureId, newDesc) => {
     setLocalAgent(prev => ({
       ...prev,
-      temperature: prev.temperature?.map(temp => 
+      temperature: prev.temperature?.map(temp =>
         temp.id === temperatureId ? { ...temp, desc: newDesc } : temp
       ) || []
     }));
@@ -372,7 +365,7 @@ const NewAgentComponent = ({
       setLocalAgent(prev => {
         const oldIndex = prev.temperature?.findIndex(temp => temp.id === active.id) || 0;
         const newIndex = prev.temperature?.findIndex(temp => temp.id === over.id) || 0;
-        
+
         return {
           ...prev,
           temperature: arrayMove(prev.temperature || [], oldIndex, newIndex)
@@ -417,7 +410,7 @@ const NewAgentComponent = ({
       navigate('/admin/chat');
       localStorage.setItem("lastPath", `/admin/chat`);
     }
-  }, [canCreateTables,id]);
+  }, [canCreateTables, id]);
 
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
@@ -470,7 +463,7 @@ const NewAgentComponent = ({
       await dispatch(getAgents({}));
       navigate(`/admin/chat/${responseCreateAgent.payload.agent._id}`);
     }
-   await dispatch(getAgents({}));
+    await dispatch(getAgents({}));
   };
 
   useEffect(() => {
@@ -747,7 +740,7 @@ const NewAgentComponent = ({
       title: "",
       entries: [
         {
-          id:`id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: `id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           question: "",
           responses: [{
             id: `id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -776,9 +769,9 @@ const NewAgentComponent = ({
     }));
   };
   const soundFiles = {
-    sound1: "/Ringtones/sound1.mp3", 
-    sound2: "/Ringtones/sound2.mp3", 
-    sound3: "/Ringtones/sound3.mp3", 
+    sound1: "/Ringtones/sound1.mp3",
+    sound2: "/Ringtones/sound2.mp3",
+    sound3: "/Ringtones/sound3.mp3",
   };
 
   const audioRef = useRef(null);
@@ -855,7 +848,7 @@ const NewAgentComponent = ({
                 />
 
                 <div className={styles.newAgentSection}>
-                 
+
                   <EditableInput
                     label={t("name")}
                     placeholder={t("nameYourGpt")}
@@ -888,7 +881,7 @@ const NewAgentComponent = ({
                     textareaInputClassname={styles.textareaEditableInput}
                   />
 
-               
+
                   <InputWithTitle
                     bgColor="var(--f4-background)"
                     titleColor="var(--_18181b-color)"
@@ -950,7 +943,6 @@ const NewAgentComponent = ({
                         <NotificationSoundDisabled />
                       )}
                       <OptionsSwitchComponent
-                        border="none"
                         marginLeft="auto"
                         isChecked={localAgent.notificationSound}
                         blackBg={true}
@@ -1069,7 +1061,6 @@ const NewAgentComponent = ({
                         </>
                       )}
                       <OptionsSwitchComponent
-                        border="none"
                         marginLeft="auto"
                         isChecked={localAgent.type === "public"}
                         blackBg={true}
@@ -1082,76 +1073,75 @@ const NewAgentComponent = ({
                       />
                     </div>
                   </div>
-                  
+
                   {(localAgent.type === "private" ||
                     localAgent.type === "public") && (
-                    <>
-                      <CustomDropdown
-                        placeholder={t("category")}
-                        options={(variables?.data ?? []).map(
-                          (variable) => variable.title
-                        )}
-                        selectedOption={localAgent?.category}
-                        height="31px"
-                        textStyles={{
-                          display: "flex",
-                          fontWeight: 300,
+                      <>
+                        <CustomDropdown
+                          placeholder={t("category")}
+                          options={(variables?.data ?? []).map(
+                            (variable) => variable.title
+                          )}
+                          selectedOption={localAgent?.category}
+                          height="31px"
+                          textStyles={{
+                            display: "flex",
+                            fontWeight: 300,
 
-                          userSelect: "none",
-                        }}
-                        setSelectedOption={(selected) =>
-                          setLocalAgent((prev) => ({
-                            ...prev,
-                            category: selected,
-                          }))
-                        }
-                      />
-                      {localAgent.type === "private" && (
-                        <div>
-  <div className={styles.activateKeyContainer}>
-  <OptionsSwitchComponent
-                        border="none"
-                        marginLeft="0"
-                        isChecked={localAgent.activateKey}
-                        blackBg={true}
-                        setIsChecked={(val) =>
-                          setLocalAgent((prev) => ({
-                            ...prev,
-                            activateKey: val,
-                          }))
-                        }
-                      />
-                      <p>{t('key')}</p>
-                      <span>{t('peopleKnowKey')}</span>
-  </div>
-                      {localAgent.activateKey && (
-                          <InputWithTitle
-                            bgColor="var(--f4-background)"
-                            titleColor="var(--_18181b-color)"
-                            placeholder={t("key")}
-                            textStyles={{
-                              display: "flex",
-                              gap: "5px",
-                              fontWeight: 500,
-                              color: "var(--black-color)",
-  
-                              userSelect: "none",
-                            }}
-                            inputHeight="31px"
-                            title=""
-                            onChange={(e) =>
-                              setLocalAgent((prev) => ({
-                                ...prev,
-                                key: e.target.value,
-                              }))
-                            }
-                            value={localAgent.key}
-                          />
-                      )}
-                        </div>
-                      )}
-                    </>
-                  )}
+                            userSelect: "none",
+                          }}
+                          setSelectedOption={(selected) =>
+                            setLocalAgent((prev) => ({
+                              ...prev,
+                              category: selected,
+                            }))
+                          }
+                        />
+                        {localAgent.type === "private" && (
+                          <div>
+                            <div className={styles.activateKeyContainer}>
+                              <OptionsSwitchComponent
+                                marginLeft="0"
+                                isChecked={localAgent.activateKey}
+                                blackBg={true}
+                                setIsChecked={(val) =>
+                                  setLocalAgent((prev) => ({
+                                    ...prev,
+                                    activateKey: val,
+                                  }))
+                                }
+                              />
+                              <p>{t('key')}</p>
+                              <span>{t('peopleKnowKey')}</span>
+                            </div>
+                            {localAgent.activateKey && (
+                              <InputWithTitle
+                                bgColor="var(--f4-background)"
+                                titleColor="var(--_18181b-color)"
+                                placeholder={t("key")}
+                                textStyles={{
+                                  display: "flex",
+                                  gap: "5px",
+                                  fontWeight: 500,
+                                  color: "var(--black-color)",
+
+                                  userSelect: "none",
+                                }}
+                                inputHeight="31px"
+                                title=""
+                                onChange={(e) =>
+                                  setLocalAgent((prev) => ({
+                                    ...prev,
+                                    key: e.target.value,
+                                  }))
+                                }
+                                value={localAgent.key}
+                              />
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
                   {localAgent.type == "public" && (
                     <>
                       <div className={`${styles.typeContact}`}>
@@ -1198,30 +1188,30 @@ const NewAgentComponent = ({
                       </div>
                       {localAgent.typePay != "free" && (
                         <div className={styles.customLabel}>
-                         
+
                           <div className={styles.infoCustomLabel}>
-                          <InputWithTitle
-                            bgColor="var(--f4-background)"
-                            titleColor="var(--_18181b-color)"
-                            placeholder={t("price")}
-                            textStyles={{
-                              display: "flex",
-                              gap: "5px",
-                              fontWeight: 500,
-                              color: "var(--black-color)",
-  
-                              userSelect: "none",
-                            }}
-                            inputHeight="31px"
-                            title=""
-                            onChange={(e) =>
-                              setLocalAgent((prev) => ({
-                                ...prev,
-                                price: e.target.value,
-                              }))
-                            }
-                            value={localAgent.price}
-                          />
+                            <InputWithTitle
+                              bgColor="var(--f4-background)"
+                              titleColor="var(--_18181b-color)"
+                              placeholder={t("price")}
+                              textStyles={{
+                                display: "flex",
+                                gap: "5px",
+                                fontWeight: 500,
+                                color: "var(--black-color)",
+
+                                userSelect: "none",
+                              }}
+                              inputHeight="31px"
+                              title=""
+                              onChange={(e) =>
+                                setLocalAgent((prev) => ({
+                                  ...prev,
+                                  price: e.target.value,
+                                }))
+                              }
+                              value={localAgent.price}
+                            />
                           </div>
                         </div>
                       )}
@@ -1236,7 +1226,7 @@ const NewAgentComponent = ({
               id={"instructions"}
               rightSide={
                 <>
-                 
+
                 </>
               }
             />
@@ -1260,32 +1250,32 @@ const NewAgentComponent = ({
                 >
                   {localAgent.temperature?.map((temp, index) => (
                     <div key={temp.id} className={styles.temperatureItem}>
-                                             <SliderRangeControlWithoutButtons
-                           subtitle={temp.subtitle}
-                           desc={temp.desc}
-                           fieldName={temp.name}
-                           value={temp.value}
-                           onChange={(changeData) => handleTemperatureChange(temp.id, changeData.newValue)}
-                           leftButtonText={temp.leftButtonText}
-                           rightButtonText={temp.rightButtonText}
-                           LeftIcon={MoreCasualGreenIcon}
-                           RightIcon={MoreFormalGreenIcon}
-                           min={temp.min}
-                           max={temp.max}
-                           index={index}
-                           id={temp.id}
-                           deleteTemperature={() => handleDeleteTemperature(temp.id)}
-                           onSubtitleChange={(newSubtitle) => handleTemperatureSubtitleChange(temp.id, newSubtitle)}
-                           onDescChange={(newDesc) => handleTemperatureDescChange(temp.id, newDesc)}
-                         />
-                  
-                  </div>
-              ))}
-              
-                  <Button 
-                    type="white" 
+                      <SliderRangeControlWithoutButtons
+                        subtitle={temp.subtitle}
+                        desc={temp.desc}
+                        fieldName={temp.name}
+                        value={temp.value}
+                        onChange={(changeData) => handleTemperatureChange(temp.id, changeData.newValue)}
+                        leftButtonText={temp.leftButtonText}
+                        rightButtonText={temp.rightButtonText}
+                        LeftIcon={MoreCasualGreenIcon}
+                        RightIcon={MoreFormalGreenIcon}
+                        min={temp.min}
+                        max={temp.max}
+                        index={index}
+                        id={temp.id}
+                        deleteTemperature={() => handleDeleteTemperature(temp.id)}
+                        onSubtitleChange={(newSubtitle) => handleTemperatureSubtitleChange(temp.id, newSubtitle)}
+                        onDescChange={(newDesc) => handleTemperatureDescChange(temp.id, newDesc)}
+                      />
+
+                    </div>
+                  ))}
+
+                  <Button
+                    type="white"
                     action={handleAddTemperature}
-                    headerStyle={{marginRight:"auto",width:"fit-content"}} 
+                    headerStyle={{ marginRight: "auto", width: "fit-content" }}
                     rounded={true}
                   >
                     {t('addTemperature')}
@@ -1331,7 +1321,7 @@ const NewAgentComponent = ({
           </HeaderCard>
 
           <div className={styles.chatSection}>
-          <ChatView typeChat={'agentConfiguration'} />
+            <ChatView typeChat={'agentConfiguration'} />
           </div>
         </ModalBlackBgTemplate>
       )}

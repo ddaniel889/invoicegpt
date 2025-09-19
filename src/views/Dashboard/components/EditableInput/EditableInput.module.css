@@ -1,0 +1,530 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+.editableInputContainer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  font-family: "Inter", sans-serif;
+  gap: 5px;
+}
+
+.editableInputHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+
+  .info {
+    font-size: 11px;
+    user-select: none;
+    color: var(--_67-color);
+  }
+
+  div {
+    text-decoration: underline;
+    cursor: pointer;
+    user-select: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--_292d32-color);
+    opacity: 0;
+  }
+  p,span {
+    margin: 5px 0;
+    color:var(--black) !important;
+    margin: 0;
+    font-weight: 500;
+    font-size: 18px;
+  }
+}
+.editableInputContainer:hover {
+  .editableInput,.editableInputHeader {
+    .button {
+      opacity: 1;
+    }
+  }
+}
+.limit{
+  margin-left: auto !important;
+  width: fit-content;
+  font-size: 11px;
+  color: var(--_67-color);
+}
+.editableInput {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  width: 100%;
+  gap: 8.5px;
+.button {
+  text-decoration: underline;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--_292d32-color);
+  opacity: 0;
+  text-align: end;
+}
+  span {
+    font-size: 14px;
+    font-weight: 400;
+    color: #717171;
+  }
+  input,
+  .textarea {
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--_67-color);
+    min-height: 21px !important;
+    background-color: var(--f5-background);
+    border-radius: 5px;
+    font-family: "Inter", sans-serif;
+    box-sizing: border-box;
+    width: 100%;
+    field-sizing: content;
+    min-height: 21px !important;
+    padding: 8px 4px;
+  }
+  .textarea{
+    padding: 8px;
+  }
+
+  .textarea {
+    resize: none;
+    width: 100%;
+    min-height: 60px !important;
+  }
+  input:disabled,
+  select:disabled,
+  option:disabled,
+  input[readonly],
+  select[readonly],
+  option[readonly],
+  input::placeholder,
+  select::placeholder {
+    color: var(--_67-color); 
+  }
+  input::placeholder,
+  select::placeholder,
+  option::placeholder,
+  input::placeholder,
+  select::placeholder,
+  option::placeholder,
+  input::placeholder,
+  select::placeholder {
+    color: var(--_67-color); 
+  }
+
+  input,
+  select,
+  option {
+    color: var(--_67-color); 
+  }
+  input[readonly],
+  textarea[readonly] {
+    background-color: transparent;
+  }
+}
+
+.verify {
+  right: 10px;
+  top: 31px;
+  font-weight: 600 !important;
+  font-size: 14px;
+  color:var(--black) !important;
+  cursor: pointer;
+  text-align: end;
+}
+
+.verify:hover {
+  text-decoration: underline;
+}
+
+.error {
+  font-size: 10px;
+  font-weight: 400;
+  color: #b40e1b;
+}
+
+@media (width <= 658px) {
+  .editableInputHeader {
+    div {
+      opacity: 1;
+    }
+  }
+}
+
+.typeClient {
+  display: flex;
+  background-color: #f3f3f3;
+  border-radius: 6px;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  padding: 6px;
+  gap: 10px;
+  width: 300px;
+  input {
+    flex: 2;
+  }
+  button {
+    border: none;
+    outline: none;
+    padding: 12px;
+    box-sizing: border-box;
+    flex: 1;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    -ms-border-radius: 6px;
+    -o-border-radius: 6px;
+  }
+  button[disabled],
+  input[disabled],
+  select[disabled],
+  option[disabled],
+  textarea[disabled] {
+    background-color: transparent;
+  }
+}
+
+.typeClientActivate {
+  button {
+    background-color: transparent;
+    cursor: pointer;
+    color: #999999;
+  }
+  .selected {
+    background-color: var(--white-color);
+    box-shadow: 0px 3px 8px rgb(172, 172, 172);
+    color: black;
+  }
+}
+
+.typeClientDisabled {
+  background-color: transparent;
+}
+
+.editableInputHeaderNewFormat {
+  justify-content: flex-start;
+  gap: 10px;
+  span{
+    font-size: 14px;
+  }
+}
+
+.editableInputVisible {
+  flex-direction: row;
+  align-items: center;
+
+  input,
+  textarea {
+    width: 100%;
+    height: 30px;
+  }
+}
+
+
+
+/* @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+.labelEditableInput {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  font-family: "Inter", sans-serif;
+
+  &:hover{
+    .buttonEdit{
+      opacity: 1;
+    }
+  }
+  .buttonEdit{
+    opacity: 0;
+    cursor: pointer;
+    margin-left: 1rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--_292d32-color);
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    height: fit-content;
+  }
+
+  button[disabled],
+  input[disabled],
+  select[disabled],
+  option[disabled],
+  textarea[disabled] {
+    background-color: transparent;
+  }
+
+  button,
+  input,
+  select,
+  option,
+  textarea {
+    border: none;
+    outline: none;
+    background-color: var(--f5-background);
+    padding: 8px;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+  }
+
+  .button {
+    cursor: pointer;
+    background-color: transparent;
+    text-decoration: underline;
+    font-weight: 600;
+    color: var(--_18181b-color);
+  }
+  input,
+  textarea {
+    resize: none;
+    width: 100%;
+    border-radius: 4px;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
+
+  }
+  .row{
+
+
+  }
+  .inputTextareaContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--black);
+    @media (width<=768px) {
+      width: 100%;
+    }
+    span{
+      color: var(--_67-color);
+      width: 100%;
+    }
+  }
+  .newFormatInputTextarea{
+    width: 100% !important;
+    color: var(--black);
+  }
+
+  .newFormatInputTextarea::placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea::-webkit-input-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea::-moz-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+.newFormatInputTextarea:-ms-input-placeholder { color: var(--placeholder-color, var(--aaa-color)); }
+  textarea {
+    field-sizing: content;
+    min-height: 100px;
+    color: var(--black);
+  }
+  input::placeholder,
+  select::placeholder,
+  option::placeholder,
+  input::placeholder,
+  select::placeholder,
+  option::placeholder,
+  input::placeholder,
+  select::placeholder {
+    color: var(--aaa-color);
+  }
+}
+.phoneContainer {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 30px;
+}
+
+.delete {
+  background-color: var(--red-color);
+  height: 20px;
+  min-width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  -ms-border-radius: 50%;
+  -o-border-radius: 50%;
+  cursor: pointer;
+  .icon {
+    height: 13px;
+    width: 13px;
+  }
+}
+
+.inputPopupContainer{
+  display: flex;
+  gap: 10px;
+  flex-direction:column;
+  width: 100%;
+
+   span{
+    font-size: 12px;
+  }
+
+  input{
+    font-size: 12px;
+  }
+
+    &:hover{
+    .buttonEdit{
+      opacity: 1;
+    }
+  }
+    .buttonEdit{
+    opacity: 0;
+    cursor: pointer;
+    margin-left: 1rem;
+  }
+}
+
+.textPopupContainer{
+   display: flex;
+  gap: 10px;
+  width: 100%;
+  justify-content: start;
+  align-items: center;
+
+  span{
+    font-size: 12px;
+  }
+
+  input{
+    font-size: 12px;
+  }
+
+    &:hover{
+    .buttonEdit{
+      opacity: 1;
+    }
+  }
+    .buttonEdit{
+    opacity: 0;
+    cursor: pointer;
+    margin-left: 1rem;
+  }
+}
+
+.spanAndInput{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width:100%
+
+}
+
+.spanAndPencil{
+  display: flex;
+  align-items: center;
+  gap:5px;
+  width: fit-content;
+  span{
+    width: auto;
+  }
+
+  .buttonEdit{
+    margin-left: 3px;
+  }
+
+  svg{
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.inputTextareaContainerVisible{
+  width:100%;
+}
+
+.pencilPetit{
+  margin-left:0;
+  svg{
+    width:16px;
+    height:16px;
+  }
+}
+
+.textarea{
+  height: 100px;
+}
+
+.rigthText{
+  color:var(--_67-color);
+}
+
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.numberInput {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.placeholderCustom{
+  color: #757575;
+  font-size: 12px;
+  font-weight: 600;
+
+  &::placeholder{
+    color: #757575;
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.purchaseOrder{
+  gap: 8px;
+
+  p{
+    font-size: 14px;
+    font-weight: 600 ;
+  }
+  strong{
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+
+}
+.percentageSpanInput{
+  font-weight: 600;
+  width: 15px !important;
+  margin-left: -30px;
+}
+
+.doubleSpanContainer{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.doubleInputContainer{
+
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+} */

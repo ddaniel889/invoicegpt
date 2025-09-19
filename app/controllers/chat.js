@@ -480,7 +480,6 @@ const sendMessageController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
 
-  console.log('🎤 user sendmenssage', user)
   try {
     const userPermissions = await checkUserPermissions(user);
     
@@ -517,17 +516,12 @@ const sendMessageController = async (req, res) => {
     imageId,
     scrapId,
     selectedAutomate,
-    // workspaceId,
-    // typeChat
   } = JSON.parse(req.body);
 
-  // console.log('🎤 selectedAutomate', selectedAutomate)
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-  console.log('🎤 uu selectedWorkspace', selectedWorkspace)
   let agent = {}
 
-  // if(type !== 'automate'){
   if(!selectedWorkspace){
     const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
   
@@ -547,8 +541,6 @@ const sendMessageController = async (req, res) => {
     agent = agent.docs[0];
   }
 
-  console.log('🎤 type', type)
-  // if(type !== 'fn' && type !== 'automate'){
   if(type !== 'fn'){
     await sendTextData({
       res,
@@ -603,7 +595,6 @@ const sendMessageController = async (req, res) => {
     }
 
 
-    console.log('🎤 processedData', processedData)
 
 
  
@@ -794,7 +785,6 @@ const sendMessageController = async (req, res) => {
     replyId: replyId,
     isRAG: isRAG,
     isHelper: isHelper,
-    // typeChat
     type,
   });
 
@@ -1433,24 +1423,19 @@ const updateAgentController = async (req, res) => {
     }
     const previousAgentName = existingAgent.name;
     
-    // Quitar _rev de updatedFields para evitar conflictos
     const { _rev, ...fieldsWithoutRev } = updatedFields;
     
-    // Crear updatedAgent para la base privada
     const updatedAgent = {
       ...existingAgent,
       ...fieldsWithoutRev, 
       updatedAt: new Date().toISOString(),
     };
 
-    // Actualizar la base privada
     const result = await dbAgent.insert(updatedAgent);
     
-    // Solo actualizar la base pública si el agente ya existe en ella
     let resultPublic = null;
     try {
       const existingPublicAgent = await dbPlubicAgent.get(agentId);
-      // Si existe, actualizarlo
       const updatedPublicAgent = {
         ...existingPublicAgent,
         ...fieldsWithoutRev,
@@ -1458,7 +1443,7 @@ const updateAgentController = async (req, res) => {
       };
       resultPublic = await dbPlubicAgent.insert(updatedPublicAgent);
     } catch (publicError) {
-      // Si no existe en la base pública, no hacer nada
+
     }
     if (updatedFields.image && updatedFields.image.startsWith("data:image")) {
       const matches = updatedFields.image.match(/^data:(.+);base64,(.+)$/);
@@ -1476,7 +1461,6 @@ const updateAgentController = async (req, res) => {
             { rev: result.rev }
           );
           
-          // Solo insertar attachment en base pública si el agente existe allí
           if (resultPublic) {
             await dbPlubicAgent.attachment.insert(
               resultPublic.id,

@@ -386,7 +386,11 @@
  "deleteApproveDocumentDescription":"¿Quieres aprobar el documento?",
  "cancelDocument":"Anulado ",
  "noApproveDocument":"No aprobado",
- "approveDocument":"Aprobado"
+ "approveDocument":"Aprobado",
+ "newTable":"Nueva tabla",
+ "docs":"Documentos",
+ "nameAndFileIsRequired":"El nombre y el archivo son requeridos",
+ "nameFileRequiredCreateTransaction":"El nombre del archivo es requerido para crear una transacción"
 
 
 }

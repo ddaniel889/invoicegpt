@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import style from "./LeftPanel.module.css";
+
 import { ReactComponent as Canceled } from '../assets/canceled.svg';
 import { ReactComponent as CheckCircleBlack } from '../assets/checkCircleBlack.svg';
 import { ReactComponent as CheckGreen } from '../assets/checkGreen.svg';
@@ -14,14 +15,7 @@ import { ReactComponent as EmailIcon } from '../assets/emailIcon.svg';
 import { ReactComponent as Fail } from '../assets/fail.svg';
 import { ReactComponent as FilterIcon1InExplore } from "../../../../assets/filterIcon1InExplore.svg"
 import { ReactComponent as Folder } from '../assets/folder.svg';
-import { ReactComponent as GrayTagIcon } from "../../../../assets/tagNewIcon.svg";
-import { ReactComponent as GreenMailIcon } from "../../../../assets/greenMailIcon.svg";
-import { ReactComponent as GreenPhoneIcon } from "../../../../assets/greenPhoneIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../../../assets/greenWebIcon.svg";
 import { ReactComponent as HouseIcon } from '../../../../assets/HouseIcon.svg';
-import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
-import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
-import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
 import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
 import { ReactComponent as IconSearch } from '../assets/icon-search.svg';
@@ -30,7 +24,6 @@ import { ReactComponent as ImageDefaultContact } from "../../../../assets/imageD
 import { ReactComponent as ImageIcon } from '../assets/imageIcon.svg';
 import { ReactComponent as LittleClock } from '../assets/littleClock.svg';
 import { ReactComponent as MapIcon } from '../assets/mapIcon.svg';
-import { ReactComponent as NoData } from '../../../../assets/noData.svg';
 import { ReactComponent as Padlock } from '../assets/padlock.svg';
 import { ReactComponent as Paid } from '../assets/paid.svg';
 import { ReactComponent as PhoneIcon } from '../assets/phoneIcon.svg';
@@ -39,58 +32,49 @@ import { ReactComponent as TagIcon } from '../assets/tagIcon.svg';
 import { ReactComponent as ThreeVerticalPoints } from '../assets/threeVerticalPoints.svg';
 import { ReactComponent as WebIcon } from '../assets/webIcon.svg';
 import codeIcon from "../../../../assets/S3/codeIcon.svg";
-import fileIcon from "../../../../assets/S3/fileIcon.svg";
-import folderIcon from "../../../../assets/folderClosed.svg";
 import imageDefaultAsset from '../assets/imageDefaultAsset.svg';
 import imageDefaultContact from "../../../../assets/imageDefaultContact.svg"
-import imageEmpty from "../../../../assets/ImageEmpty.svg";
-import imageIcon2 from "../../../../assets/imageIcon2.svg";
-import pdfIcon2 from "../../../../assets/pdfIcon2.svg";
-import { FileOptionsPopup, FolderOptionsPopup } from "../../../FileExplorer/FileOptionsPopup";
-import { getAgents } from "../../../../../../actions/agents.js";
-import ActionButtons from "../ActionButtons/ActionButtons";
-import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
+
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import DeleteChatAgents from "../../../DeleteChatAgents/DeleteChatAgents";
 import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
-import PaginationTables from "../../..//PaginationTables/PaginationTables";
-import { clearCurrentChat } from "@src/slices/chatSlices";
-import { getAllAssets } from "@src/actions/assets"
-import { getAllContacts } from "@src/actions/contacts"
+import PaginationTables from "../../../PaginationTables/PaginationTables";
+import { FileOptionsPopup, FolderOptionsPopup } from "../../../FileExplorer/FileOptionsPopup";
+import HelpPopup from "../../../HelpPopup/HelpPopup";
+import Button from "../../../Button/Button";
+import NewTag from "../../../NewTag/NewTag";
+
+
+
+import { getAgents } from "../../../../../../actions/agents.js";
 import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
 import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
 import { setTab } from "../../../../../../slices/dashboardSlices";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil"
 
 import {
-  deleteAgent,
-  getAgentById,
-  getImagesAgents,
-  getPublicAgents,
-  restartLastMessage,
-  searchInWebAction,
+  fetchByMenu,
 } from "../../../../../../actions/chat.js";
 
 
-import {
-  fetchByMenu,
-  fetchByChat,
-  deleteChat,
-  validateTokenGPT,
-} from "@src/actions/chat";
-
-import Button from "../../../Button/Button";
-import NewTag from "../../../NewTag/NewTag";
-import { updateContact } from "../../../../../../actions/contacts.js";
-import { updateAsset } from "../../../../../../actions/assets.js";
+import { updateContact, getAllContacts} from "../../../../../../actions/contacts.js";
+import { getAllAssets, updateAsset } from "../../../../../../actions/assets.js";
 import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
-import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
+import { setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
 import { fetchMetadataPDF, handleFileUpdate, deletePDF, deleteManyPDF, weighFolder, moveManyFileLocally } from "../../../../../../utils/pdfUtils.js";
 
-import HelpPopup from "../../../../../../components/HelpPopup/HelpPopup";
 
-const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit, tabEffect }) => {
+const NavigationTabs = ({ 
+  tabs, 
+  onTabChange, 
+  totalPagination, 
+  limit, 
+  page, 
+  setPage, 
+  setLimit, 
+  tabEffect 
+}) => {
 
   return (
     <div className={style.navTabs}>
@@ -324,9 +308,6 @@ const DocumentsSection = ({ documents, t, documentsRef, searchQuery, user, handl
       const userLocalStorage = localStorage.getItem("user");
       const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
       dispatch(setFromHome(true))
-      // await dispatch(
-      //   getUserFiles({ userId: user?.id, token: parsedUser?.accessToken, filters: userFilters, currentPath })
-      // );
       await dispatch(
         getUserFiles({ filters: userFilters, currentPath })
       );
@@ -390,7 +371,7 @@ const DocumentsSection = ({ documents, t, documentsRef, searchQuery, user, handl
               ?.filter((item) => {
                 if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
 
-                const fileName = item.Key.split("/").pop(); 
+                const fileName = item.Key.split("/").pop();
                 return filteredAssetIds.some(id => fileName.includes(id));
               }).map((item, index) => {
                 const isFolder = item?.Key?.endsWith("/");
@@ -454,7 +435,7 @@ const IncomeItem = ({ income }) => {
 
           </div>
         </div>
-      
+
       </div>
     </div>
   );
@@ -549,7 +530,6 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
     const res = await dispatch(
       duplicateFolderFiles({
-        // userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
         newText: t('new')
@@ -557,11 +537,9 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
     );
 
     dispatch(setFromHome(true))
-    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-    await dispatch(getUserFiles({ })).unwrap();
+    await dispatch(getUserFiles({})).unwrap();
     dispatch(setFromHome(false))
-    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-    await dispatch(getUserFiles({ })).unwrap();
+    await dispatch(getUserFiles({})).unwrap();
   };
 
 
@@ -605,11 +583,9 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
     if (!isFolder) handleFileUpdate({ destinationKey, eTag: draggedItem.ETag.replace(/^"|"$/g, '') })
 
-    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-    await dispatch(getUserFiles({ })).unwrap();
+    await dispatch(getUserFiles({})).unwrap();
     dispatch(setFromHome(true))
-    // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-    await dispatch(getUserFiles({ })).unwrap();
+    await dispatch(getUserFiles({})).unwrap();
     dispatch(setFromHome(false))
 
     draggedItemRef.current = null;
@@ -843,14 +819,14 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
   const match = item?.Key?.match(/^account_([^_]+@[^_]+)\_/);
 
   const userName = match ? match[1] : null;
-  const [folderSize, setFolderSize] = useState(null) // Inicializar con null para que el useEffect se ejecute
+  const [folderSize, setFolderSize] = useState(null)
 
   useEffect(() => {
     if (isFolder && item.Key) {
       const getFolderSize = async () => {
         try {
           const response = await weighFolder(item.Key);
-          setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
+          setFolderSize(response.totalSize);
         } catch (error) {
           console.error("Error al obtener el peso de la carpeta:", error);
           setFolderSize(0);
@@ -949,16 +925,13 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
                 await dispatch(
                   updateNameFolderS3({
-                    // userId,
                     oldFolder,
                     newFolder,
                   })
                 );
-                // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-                await dispatch(getUserFiles({ })).unwrap();
+                await dispatch(getUserFiles({})).unwrap();
                 dispatch(setFromHome(true))
-                // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-                await dispatch(getUserFiles({ })).unwrap();
+                await dispatch(getUserFiles({})).unwrap();
                 dispatch(setFromHome(false))
               }
             }}
@@ -975,16 +948,13 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
 
               await dispatch(
                 updateNameFolderS3({
-                  // userId,
                   oldFolder,
                   newFolder,
                 })
               );
-              // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-              await dispatch(getUserFiles({ })).unwrap();
+              await dispatch(getUserFiles({})).unwrap();
               dispatch(setFromHome(true))
-              // await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken, })).unwrap();
-              await dispatch(getUserFiles({ })).unwrap();
+              await dispatch(getUserFiles({})).unwrap();
               dispatch(setFromHome(false))
             }}
           />
@@ -1019,8 +989,8 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
         </div>
         {!isFolder &&
 
-          <div 
-          className={style.secondPart} 
+          <div
+            className={style.secondPart}
           >
             {currentIcon == null ? (document?.statusColor == "paid" ? <Paid /> : document?.statusColor == "fail" ? <Fail /> : document?.statusColor == "canceled" ? <Canceled /> :
               document?.statusColor == "draft" ? <Draft /> : document?.statusColor == "defeated" ? <Defeated /> : document?.statusColor == "pending" ? <IconPending /> : <></>) :
@@ -1120,7 +1090,7 @@ const DocumentItem = ({ t, key, document, searchQuery, user,
           setDeleteChats={setShowDeleteChatsAgents}
           type={typeDeleteChatsAgents}
           deleteFileS3={() => {
-            const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+            const key = selectedOptionToDelete.Key.split("/").pop();
             const match = key.match(/^FILE-([a-f0-9\-]+)/i);
 
             if (match && match[1]) {
@@ -1234,7 +1204,14 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
       <div className={style.contactInfo}>
         <div className={style.contactName}>{contact.contactName || t('contactName')}</div>
         <div className={style.contactStats}>
-          {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={contact} /></div> {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
+          {"# Transacciones "}
+          <div style={{ marginLeft: "5px", marginRight: "5px" }}>
+            {/* <AmountTransaction row={contact} /> */}
+            <div>
+              {contact?.totalDocs ? <span>{contact?.totalDocs}</span> : <span>0</span>}
+            </div>
+          </div>
+          {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
         </div>
       </div>
       <div className={style.contactRightColumn}>
@@ -1404,7 +1381,14 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
       <div className={style.contactInfo}>
         <div className={style.contactName}>{asset.name || t('assetTitle')}</div>
         <div className={style.contactStats}>
-          {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={asset} /></div> {` Total 0  (${formatAgoDate({ dateString: asset.createdAt, t })}) `}
+          {"# Transacciones "}
+          <div style={{ marginLeft: "5px", marginRight: "5px" }}>
+            {/* <AmountTransaction row={asset} /> */}
+            <div>
+              {asset?.totalDocs ? <span>{asset?.totalDocs}</span> : <span>0</span>}
+            </div>
+          </div>
+          {` Total 0  (${formatAgoDate({ dateString: asset.createdAt, t })}) `}
         </div>
       </div>
 
@@ -1471,7 +1455,7 @@ const TeamSection = ({ t, handleSelectCard, teams, teamRef }) => {
 
   return (
     <div className={style.contentSection} ref={teamRef} name={'team'}>
-    
+
       {teams?.length > 0 ? teams.map((team, index) => (
         <TeamItem key={index} team={team} t={t} handleSelectCard={handleSelectCard}
         />
@@ -2184,27 +2168,27 @@ const LeftPanel = ({ incomeRef,
       <div className={style.leftPanel}>
 
         <div className={style.sectionHeaderContainer}>
-          <NavigationTabs 
-          tabEffect={tabEffect} 
-          tabs={tabs} 
-          activeTab={activeTab} 
-          onTabChange={(value) => {
-            setActiveTab(value)
-            setTabEffect(value)
-          }} 
-          totalPagination={totalPagination || 0}
-          limit={limit} 
-          setLimit={setLimit} 
-          page={page} 
-          setPage={setPage} 
+          <NavigationTabs
+            tabEffect={tabEffect}
+            tabs={tabs}
+            activeTab={activeTab}
+            onTabChange={(value) => {
+              setActiveTab(value)
+              setTabEffect(value)
+            }}
+            totalPagination={totalPagination || 0}
+            limit={limit}
+            setLimit={setLimit}
+            page={page}
+            setPage={setPage}
           />
           <div className={style.searchContainer}>
-            <SearchBar 
-            searchQuery={searchQuery} 
-            onSearchChange={setSearchQuery} 
-            options={options} 
-            selectedOption={selectedOption} 
-            setSelectedOption={setSelectedOption} 
+            <SearchBar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              options={options}
+              selectedOption={selectedOption}
+              setSelectedOption={setSelectedOption}
             />
           </div>
         </div>

@@ -12,8 +12,8 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './EventOptionsPopUp.module.css'
 import { CalendarContext } from '../../CalendarContext'
 import EventEditPopup from './EventEditPopup'
-import { createEvent } from '@src/actions/calendar'
-import { setModal } from '@src/slices/calendarSlices'
+// import { createEvent } from '@src/actions/calendar'
+// import { setModal } from '@src/slices/calendarSlices'
 import { transformEventHourToSelectedFormat } from '../utils'
 
 const EventOptionsPopUp = ({
@@ -26,9 +26,9 @@ const EventOptionsPopUp = ({
 }) => {
 	const dispatch = useDispatch()
 	const navigate = useNavigate()
-	const { selectedCalendar, selectedCalendarData } = useSelector(
-		(state) => state.calendar
-	)
+	// const { selectedCalendar, selectedCalendarData } = useSelector(
+	// 	(state) => state.calendar
+	// )
 	const { user } = useSelector((state) => state.user)
 	const {
 		setShowEventOptionsPopUp,
@@ -45,7 +45,8 @@ const EventOptionsPopUp = ({
 		handleSendInvitationEmail,
 	} = useContext(CalendarContext)
 	const popupRef = useRef(null)
-	const eventDuration = selectedCalendarData.eventsDuration
+	// const eventDuration = selectedCalendarData.eventsDuration
+	const eventDuration = 0
 
 	useEffect(() => {
 		const handleClickOutside = (event) => {
@@ -157,38 +158,38 @@ const EventOptionsPopUp = ({
 		}
 
 		
-		dispatch(
-			createEvent({
-				userId: user.id,
-				calendarId: selectedCalendar,
-				eventData,
-			})
-		).then((res) => {
-			event.invitedUsers.forEach((invitedUser) => {
-				const dataToEmailWith = {
-					month: dateData.month,
-					dayNumber: dateData.dayNumber,
-					day: dateData.day,
-					senderName: user.user.split('@')[0],
-					reminderHour,
-					receiverName: invitedUser.user.split('@')[0],
-					timezone: event.timeZone,
-					receiverEmail: invitedUser.user,
-					eventName: `${event.title} (1)`,
-					location: event.location,
-					completeDate: dateData.completeDate,
-					joinId,
-					shareId: selectedCalendarData.shareId,
-					senderEmail: user.user,
-					description: event.description,
-					participants: event.invitedUsers.map(
-						(user) => user.user.split('@')[0]
-					),
-					hour: `${startHourForNextEvent.split(' ').join('').toLowerCase()} - ${endHourForNextEvent.split(' ').join('').toLowerCase()}`,
-				}
-				handleSendInvitationEmail(dataToEmailWith)
-			})
-		})
+		// dispatch(
+		// 	createEvent({
+		// 		userId: user.id,
+		// 		calendarId: selectedCalendar,
+		// 		eventData,
+		// 	})
+		// ).then((res) => {
+		// 	event.invitedUsers.forEach((invitedUser) => {
+		// 		const dataToEmailWith = {
+		// 			month: dateData.month,
+		// 			dayNumber: dateData.dayNumber,
+		// 			day: dateData.day,
+		// 			senderName: user.user.split('@')[0],
+		// 			reminderHour,
+		// 			receiverName: invitedUser.user.split('@')[0],
+		// 			timezone: event.timeZone,
+		// 			receiverEmail: invitedUser.user,
+		// 			eventName: `${event.title} (1)`,
+		// 			location: event.location,
+		// 			completeDate: dateData.completeDate,
+		// 			joinId,
+		// 			shareId: selectedCalendarData.shareId,
+		// 			senderEmail: user.user,
+		// 			description: event.description,
+		// 			participants: event.invitedUsers.map(
+		// 				(user) => user.user.split('@')[0]
+		// 			),
+		// 			hour: `${startHourForNextEvent.split(' ').join('').toLowerCase()} - ${endHourForNextEvent.split(' ').join('').toLowerCase()}`,
+		// 		}
+		// 		handleSendInvitationEmail(dataToEmailWith)
+		// 	})
+		// })
 	}
 
 	return (
@@ -229,7 +230,7 @@ const EventOptionsPopUp = ({
 							month: parseInt(event.date.split('/')[1] - 1),
 							year: parseInt(event.date.split('/')[2]),
 						})
-						dispatch(setModal(<EventEditPopup />))
+						// dispatch(setModal(<EventEditPopup />))
 					}}
 					onMouseEnter={() => setHovered('edit')}
 					onMouseLeave={() => setHovered('')}

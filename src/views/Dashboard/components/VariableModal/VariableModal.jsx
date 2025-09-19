@@ -15,7 +15,14 @@ import {
   updateSelectedVariable,
 } from "../../../../actions/user";
 
-const VariableModal = ({ setShowVariableModal, type, VariableModal, configuration, setConfiguration, uniqueVariable, bgCustom = {} }) => {
+const VariableModal = ({ 
+  setShowVariableModal, 
+  type, VariableModal, 
+  configuration, 
+  setConfiguration, 
+  uniqueVariable, 
+  bgCustom = {} 
+}) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 

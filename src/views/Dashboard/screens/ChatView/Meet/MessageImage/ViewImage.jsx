@@ -37,12 +37,9 @@ const ViewImage = ({
 				prompt: prompt,
 				imageUrl: url,
 			});
-			// Reset state after a delay to show loading state
-			// TODO: indicar loadin real aqui
 			setTimeout(() => setIsRegenerating(false), 2000);
 		}
 	};
-	// Bloquear el scroll del body cuando el modal está abierto
 	useEffect(() => {
 		if (isOpen) {
 			document.body.style.overflow = "hidden";
@@ -117,7 +114,6 @@ const ViewImage = ({
 							onClick={() => {
 								const link = document.createElement("a");
 								link.href = url;
-								// Generate a filename based on the current timestamp
 								const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
 								link.download = `image-${timestamp}.png`;
 								document.body.appendChild(link);
@@ -133,7 +129,6 @@ const ViewImage = ({
 							size="xxxs"
 							isIcon
 							onClick={() => {
-								// Crear un input file temporal para seleccionar una imagen
 								const input = document.createElement("input");
 								input.type = "file";
 								input.accept = "image/*";

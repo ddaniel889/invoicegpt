@@ -3,12 +3,12 @@ import React, { useContext, useMemo } from 'react'
 import styles from './SingleEventCard.module.css'
 import { CalendarContext } from '../../CalendarContext'
 import DraggableEvent from './DraggableEvent'
-import EventCreationPopUp from './EventCreationPopUp'
-import { setModal } from '@src/slices/calendarSlices'
+// import EventCreationPopUp from './EventCreationPopUp'
+// import { setModal } from '@src/slices/calendarSlices'
 
 const SingleEventCard = ({ date, events, last, onEventDropOutside }) => {
 	const dispatch = useDispatch()
-	const { selectedCalendarData } = useSelector((state) => state.calendar)
+	// const { selectedCalendarData } = useSelector((state) => state.calendar)
 	const {
 		formatDateEs,
 		setSelectedDate,
@@ -21,8 +21,9 @@ const SingleEventCard = ({ date, events, last, onEventDropOutside }) => {
 		convertTimeRangeTo24Hour,
 	} = useContext(CalendarContext)
 	const actualDate = useMemo(() => formatDateEs(date), [date])
-	const eventDuration = selectedCalendarData.eventsDuration
+	// const eventDuration = selectedCalendarData.eventsDuration
 
+	const eventDuration = 0
 	return (
 		<div
 			onClick={() => {
@@ -34,7 +35,7 @@ const SingleEventCard = ({ date, events, last, onEventDropOutside }) => {
 					start: '7:00 AM',
 					end: addMinutesToTime('7:00 AM', eventDuration),
 				})
-				dispatch(setModal(<EventCreationPopUp />))
+				// dispatch(setModal(<EventCreationPopUp />))
 			}}
 			className={
 				last

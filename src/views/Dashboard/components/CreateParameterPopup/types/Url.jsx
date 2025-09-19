@@ -46,31 +46,32 @@ const Url = ({ parameterData, handleChange, editingInput, setEditingInput, data 
       </tr>
     );
   };
-return (
+
+  return (
 
     <div>
-    <BasicAdvancedSelector
-      selectedMode={parameterData.mode}
-      onModeChange={handleModeChange}
-    />
+      <BasicAdvancedSelector
+        selectedMode={parameterData.mode}
+        onModeChange={handleModeChange}
+      />
       <>
-       <div className={styles.addEmailContainer}>
-       <EditableField
-          title={'URL'}
-          type="text"
-          name="url"
-          value={urlInput}
-          onChange={(e) => setUrlInput(e.target.value)}
-          placeholder="https://www.example.com"
-        />
-        <Button 
-          type='white' 
-          headerStyle={{borderRadius:"999px"}}
-          action={handleAddUrls}
-        >
-          {t('addUrl')}
-        </Button>
-       </div>
+        <div className={styles.addEmailContainer}>
+          <EditableField
+            title={'URL'}
+            type="text"
+            name="url"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            placeholder="https://www.example.com"
+          />
+          <Button
+            type='white'
+            headerStyle={{ borderRadius: "999px" }}
+            action={handleAddUrls}
+          >
+            {t('addUrl')}
+          </Button>
+        </div>
         <DynamicTable
           columns={tableHeaders}
           // data={parameterData.url || []}
@@ -81,45 +82,42 @@ return (
           father={"pricing"}
         />
       </>
-    {parameterData.mode !== "basic" && (
-    <>
-      <div className={styles.corporateEmailContainer}>
-         <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"0"}
-                isChecked={parameterData?.ignoreHttp || false}
-                setIsChecked={() =>
-                {
-                  if(parameterData?.ignoreHttp){
-                    handleChange({ target: { name: 'ignoreHttp', value: false } })
-                  } else {
-                    handleChange({ target: { name: 'ignoreHttp', value: true } })
-                  }
+      {parameterData.mode !== "basic" && (
+        <>
+          <div className={styles.corporateEmailContainer}>
+            <OptionsSwitchComponent
+              border={"none"}
+              marginLeft={"0"}
+              isChecked={parameterData?.ignoreHttp || false}
+              setIsChecked={() => {
+                if (parameterData?.ignoreHttp) {
+                  handleChange({ target: { name: 'ignoreHttp', value: false } })
+                } else {
+                  handleChange({ target: { name: 'ignoreHttp', value: true } })
                 }
+              }
+              }
+            />
+            <p>{t("ignoreHttp")}</p>
+          </div>
+          <div className={styles.corporateEmailContainer}>
+            <OptionsSwitchComponent
+              marginLeft={"0"}
+              isChecked={parameterData?.ignoreExtension || false}
+              setIsChecked={() => {
+                if (parameterData?.ignoreExtension) {
+                  handleChange({ target: { name: 'ignoreExtension', value: false } })
+                } else {
+                  handleChange({ target: { name: 'ignoreExtension', value: true } })
                 }
-              />
-              <p>{t("ignoreHttp")}</p>
-      </div>
-      <div className={styles.corporateEmailContainer}>
-         <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"0"}
-                isChecked={parameterData?.ignoreExtension || false}
-                setIsChecked={() =>
-                  {
-                    if(parameterData?.ignoreExtension){
-                      handleChange({ target: { name: 'ignoreExtension', value: false } })
-                    } else {
-                      handleChange({ target: { name: 'ignoreExtension', value: true } })
-                    }
-                  }
-                }
-              />
-              <p>{t("ignoreExtension")}</p>
-      </div>
-    </>
-    )}
-  </div>
+              }
+              }
+            />
+            <p>{t("ignoreExtension")}</p>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 

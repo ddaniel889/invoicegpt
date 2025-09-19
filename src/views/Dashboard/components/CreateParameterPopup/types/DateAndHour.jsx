@@ -178,7 +178,6 @@ const DateAndHour = ({
           )}
           <div className={styles.corporateEmailContainer}>
             <OptionsSwitchComponent
-              border={"none"}
               marginLeft={"0"}
               blackBg={true}
               isChecked={parameterData?.dateAndHourRange || false}

@@ -14,7 +14,6 @@ const Rules = ({ onComparasionSelect, onClose, rules }) => {
     }
   }, []);
 
-  // Efecto para filtrar las reglas cuando cambie el término de búsqueda
   useEffect(() => {
     if (!searchTerm.trim()) {
       setFilteredLabels(labels || []);

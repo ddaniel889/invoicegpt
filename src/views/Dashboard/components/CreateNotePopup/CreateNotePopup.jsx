@@ -4,20 +4,15 @@ import styles from "./CreateNotePopup.module.css";
 import Button from "../Button/Button";
 import CircleTagsComponent from "../CircleTagsComponent/CircleTagsComponent";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
-import Toolbar from "../Toolbar/Toolbar";
 
 const CreateNotePopup = ({
   hasNote,
   setHasNote,
-  noteText,
-  setNoteText,
   setNoteColor,
   noteColor,
   setCreatedNote,
   editorContentFinal,
   setEditorContentFinal,
-  setEditingNote,
   isAnimating,
   setIsAnimating,
   editingNote,

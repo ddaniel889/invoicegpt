@@ -11,62 +11,28 @@ import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
 
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import EditableInput from "../EditableInput/EditableInput";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import Button from "../Button/Button";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as AssetIconColor } from "../../assets/AssettSectionIcon.svg";
 import OptionsPopup from "../OptionsPopup/OptionsPopup";
-import { TbBackground } from "react-icons/tb";
 
 
 
 const SortableItem = ({ parameter,
   index,
-  showEyes,
-  showButtonAdd,
-  setShowEyes,
-  setShowButtonAdd,
-  setShowEye,
-  showEye,
-  handleHidden,
-  addParameterColumn,
-  deleteParameter,
-  type, father,
-  action, TruncatedText,
-  typeIcons,
-  isOpen, isHover,
-  isGroupDragging = false,
-  groupId = null,
-  showSubtitlesOnly = false,
-  onSubtitleClick = null,
   parameters = [],
-  handleEditParameter = null,
-  tableId = null,
-  tableData = null,
-  addParameter = null,
-  setCurrentParameter = null,
-  data = null,
-  setCurrentLocalParameter = null,
-  canEdit,
-  canDelete,
   setInputsEditing,
   inputsEditing,
   setInfoBill,
   infoBill,
-  setShowContactPopupProductsOrServicesRelated,
-  showContactPopupProductsOrServicesRelated,
-  setShowNewAssetProductsOrServicesRelated,
-  userData,
   setShowDiscountModal,
-  showDiscountModal,
   setShowTaxModal,
-  showTaxModal,
   setSelectedAssetLine,
   handleOpenAsset,
   handleAddAssetWithTitle,
@@ -133,9 +99,7 @@ const SortableItem = ({ parameter,
 
 
   const handleClick = () => {
-    // if (parameter.type === "title") {
-    //   onSubtitleClick(parameter.title);
-    // }
+
   };
 
   const handleContactPopupClick = (asset) => {
@@ -250,7 +214,6 @@ const SortableItem = ({ parameter,
   }
   }, [parameter.baseImport, parameter.discountQuantity, parameter.taxQuantity]);
 
-  // ---- Context menu positioning helpers ----
   const MENU_ESTIMATED_HEIGHT = 100;
   const VERTICAL_GAP = 2;
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
@@ -269,7 +232,6 @@ const SortableItem = ({ parameter,
     return { top, left };
   };
 
-  // Recompute menu position when opening and on scroll/resize while visible
   useEffect(() => {
     if (selectedRowIndex !== null) {
       const triggerEl = popupButtonRef.current?.[parameter.id]?.[index];
@@ -324,7 +286,7 @@ const SortableItem = ({ parameter,
                 <EditableInput
                           nameInput={"title"}
 
-                          placeholderInput={t(parameter.title)  || t("title")}
+                          placeholder={t(parameter.title)  || t("title")}
                           placeholderSpan={t(parameter?.title)  || t("title")}
                           isEditing={inputsEditing[parameter?.id]?.title}
                           value={t(parameter?.title)}
@@ -332,11 +294,11 @@ const SortableItem = ({ parameter,
                           inputVisible={true}
                           customSpan={{fontSize:"14px", color:"black", fontWeight:"700"}}
                           customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600", background:"white"}}
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setInfoBill({
                               ...infoBill,
                               localAssets: infoBill.localAssets.map((item) =>
-                                item.id === parameter.id ? { ...item, title: e.target.value } : item
+                                item.id === parameter.id ? { ...item, title: e.newValue } : item
                               ),
                             });
                           }}
@@ -353,7 +315,7 @@ const SortableItem = ({ parameter,
 <EditableInput
                           nameInput={"description"}
 
-                          placeholderInput={t(parameter.description) || t("description")}
+                          placeholder={t(parameter.description) || t("description")}
                           placeholderSpan={t(parameter.description) || t("description")}
                           isEditing={inputsEditing[parameter.id]?.description}
                           value={t(parameter.description)}
@@ -361,11 +323,11 @@ const SortableItem = ({ parameter,
                           inputVisible={true}
                           customSpan={{fontSize:"14px", color:"black", fontWeight:"700"}}
                           customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600", background:"white"}}
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setInfoBill({
                               ...infoBill,
                               localAssets: infoBill.localAssets.map((item) =>
-                                item.id === parameter.id ? { ...item, description: e.target.value } : item
+                                item.id === parameter.id ? { ...item, description: e.newValue } : item
                               ),
                             });
                           }}
@@ -456,7 +418,7 @@ const SortableItem = ({ parameter,
                         <EditableInput
                           disabled={disabled}
                           nameInput={"name"}
-                          placeholderInput={t(parameter.name)  || t("assetName3")}
+                          placeholder={t(parameter.name)  || t("assetName3")}
                           isEditing={inputsEditing[parameter.id]?.assetName}
                           value={t(parameter.name)}
                           showEditButton={true}
@@ -464,11 +426,11 @@ const SortableItem = ({ parameter,
                           customSpan={{fontSize:"12px", color:"black"}}
                           customLabelEditableInput={{gap:"0"}}
                           placeholderColor="black"
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setInfoBill({
                               ...infoBill,
                               localAssets: infoBill.localAssets.map((item) =>
-                                item.id === parameter.id ? { ...item, name: e.target.value } : item
+                                item.id === parameter.id ? { ...item, name: e.newValue } : item
                               ),
                             });
                           }}
@@ -486,7 +448,7 @@ const SortableItem = ({ parameter,
                         <EditableInput
                         disabled={disabled}
                         nameInput={"description"}
-                        placeholderInput={t(parameter.title)  || t("description")}
+                        placeholder={t(parameter.title)  || t("description")}
                         isEditing={inputsEditing[parameter.id]?.assetDescription}
                         value={t(parameter.description)}
                         showEditButton={true}
@@ -494,11 +456,11 @@ const SortableItem = ({ parameter,
                           customSpan={{fontSize:"12px", color:"black"}}
                           customLabelEditableInput={{gap:"0"}}
                          placeholderColor="black"
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setInfoBill({
                             ...infoBill,
                             localAssets: infoBill.localAssets.map((item) =>
-                              item.id === parameter.id ? { ...item, description: e.target.value } : item
+                              item.id === parameter.id ? { ...item, description: e.newValue } : item
                             ),
                           });
                         }}
@@ -515,7 +477,7 @@ const SortableItem = ({ parameter,
                       <EditableInput
                       disabled={disabled}
                       nameInput={"referenceCode"}
-                      placeholderInput={t(parameter.referenceCode)  || t("assetReferenceCode2")}
+                      placeholder={t(parameter.referenceCode)  || t("assetReferenceCode2")}
                       isEditing={inputsEditing[parameter.id]?.assetReferenceCode}
                       value={t(parameter.referenceCode)}
                       showEditButton={true}
@@ -523,11 +485,11 @@ const SortableItem = ({ parameter,
                       customSpan={{fontSize:"12px", color:"black"}}
                       customLabelEditableInput={{gap:"0"}}
                       placeholderColor="black"
-                      onChange={(e) => {
+                      onSave={(e) => {
                         setInfoBill({
                           ...infoBill,
                           localAssets: infoBill.localAssets.map((item) =>
-                            item.id === parameter.id ? { ...item, referenceCode: e.target.value } : item
+                            item.id === parameter.id ? { ...item, referenceCode: e.newValue } : item
                           ),
                         });
                       }}
@@ -549,7 +511,7 @@ const SortableItem = ({ parameter,
                         <EditableInput
                           disabled={disabled}
                           nameInput={"quantity"}
-                          placeholderInput={t(parameter.quantity)  || "1"}
+                          placeholder={t(parameter.quantity)  || "1"}
                           placeholderSpan={t(parameter.quantity)  || "1"}
                           isEditing={inputsEditing[parameter.id]?.assetQuantity}
                           value={t(parameter.quantity)}
@@ -558,11 +520,11 @@ const SortableItem = ({ parameter,
                           customInput={{fontSize:"12px", color:"black"}}
                           customLabelEditableInput={{gap: "0"}}
                           placeholderColor="black"
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setInfoBill({
                               ...infoBill,
                               localAssets: infoBill.localAssets.map((item) =>
-                                item.id === parameter.id ? { ...item, quantity: e.target.value } : item
+                                item.id === parameter.id ? { ...item, quantity: e.newValue } : item
                               ),
                             });
                           }}
@@ -580,7 +542,7 @@ const SortableItem = ({ parameter,
                          <EditableInput
                         disabled={disabled}
                         nameInput={"currency"}
-                        placeholderInput={parameter.baseImport  || "0.0 €"}
+                        placeholder={parameter.baseImport  || "0.0 €"}
                         placeholderSpan={parameter.baseImport  || "0.0"}
                         isEditing={inputsEditing[parameter.id]?.assetBaseImport}
                         value={t(parameter.baseImport)}
@@ -593,7 +555,7 @@ const SortableItem = ({ parameter,
                           setInfoBill({
                             ...infoBill,
                             localAssets: infoBill.localAssets.map((item) =>
-                              item.id === parameter.id ? { ...item, baseImport: e.target.value} : item
+                              item.id === parameter.id ? { ...item, baseImport: e.newValue} : item
                             ),
                           });
                         }}
@@ -741,7 +703,6 @@ const SortableItem = ({ parameter,
                       <Button
                         type="white"
                         headerStyle={{padding: "8px", borderRadius: "8px"}} 
-                        // disabledOption={disabled}
                         action={() => {
                           handleAssetEdit()
                         }}
