@@ -1,26 +1,27 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import React, { createContext, useEffect, useRef, useState } from 'react'
-import {
+// import {
 
-	checkForCalendarDB,
-	deleteEvent,
-	getAcceptedInvitationsEvents,
-	getUserCalendars,
-	getUserSharedEvents,
-	sendInvitationEmail,
-	updateCalendar,
-} from '@src/actions/calendar'
-import { 
-	setModal,
-	setSelectedCalendar 
-} from '@src/slices/calendarSlices'
+// 	checkForCalendarDB,
+// 	deleteEvent,
+// 	getAcceptedInvitationsEvents,
+// 	getUserCalendars,
+// 	getUserSharedEvents,
+// 	sendInvitationEmail,
+// 	updateCalendar,
+// } from '@src/actions/calendar'
+
+// import { 
+// 	setModal,
+// 	setSelectedCalendar 
+// } from '@src/slices/calendarSlices'
+
 import {
 	getNextMonth,
 	getPreviousMonth,
 } from './Calendar/utils/timeline'
-import { Event } from './Calendar/event'
-import { fetchsKanban } from '@src/actions/kanban'
+// import { fetchsKanban } from '@src/actions/kanban'
 
 
 
@@ -30,14 +31,14 @@ export const CalendarContext = createContext()
 export const CalendarContextProvider = ({ children }) => {
 	const { tag } = useParams()
 	const { user } = useSelector((state) => state.user)
-	const {
-		userCalendars,
-		selectedCalendar,
-		allUserEvents,
-		selectedCalendarEvents,
-		selectedCalendarData,
-		userSharedEvents,
-	} = useSelector((state) => state.calendar)
+	// const {
+	// 	userCalendars,
+	// 	selectedCalendar,
+	// 	allUserEvents,
+	// 	selectedCalendarEvents,
+	// 	selectedCalendarData,
+	// 	userSharedEvents,
+	// } = useSelector((state) => state.calendar)
 	const navigate = useNavigate()
 	const dispatch = useDispatch()
 	const [eventToEdit, setEventToEdit] = useState()
@@ -79,41 +80,41 @@ export const CalendarContextProvider = ({ children }) => {
 
 	useEffect(() => {
 		const initializeCalendars = async () => {
-			if (userCalendars.length === 0 && user) {
-				await dispatch(
-					checkForCalendarDB({ userId: user.id, userEmail: user.user })
-				)
-				await dispatch(getUserCalendars({ userId: user.id }))
-				await dispatch(getUserSharedEvents({ userId: user.id }))
-				await dispatch(getAcceptedInvitationsEvents({ userId: user.id }))
-				await dispatch(
-					fetchsKanban({
-						workspaceId: user?.id,
-					})
-				)
-			}
+			// if (userCalendars.length === 0 && user) {
+			// 	// await dispatch(
+			// 	// 	checkForCalendarDB({ userId: user.id, userEmail: user.user })
+			// 	// )
+			// 	// await dispatch(getUserCalendars({ userId: user.id }))
+			// 	// await dispatch(getUserSharedEvents({ userId: user.id }))
+			// 	// await dispatch(getAcceptedInvitationsEvents({ userId: user.id }))
+			// 	// await dispatch(
+			// 	// 	fetchsKanban({
+			// 	// 		workspaceId: user?.id,
+			// 	// 	})
+			// 	// )
+			// }
 		}
 
 		initializeCalendars()
 	}, [user])
 	const [currentMonthEventsTimes, setCurrentMonthEventsTimes] = useState()
 
-	useEffect(() => {
-		if (userCalendars.length > 0 && allUserEvents.length > 0) {
-			const { passedTime, remainingTime } = calculateEventTimes(allUserEvents)
-			setCurrentMonthEventsTimes({ passedTime, remainingTime })
-		}
-		if (userCalendars.length > 0 && !selectedCalendar) {
-			const defaultExists = userCalendars.filter(
-				(calendar) => calendar.id === `calendar_${user.id}_default`
-			)
-			if (defaultExists.length > 0) {
-				dispatch(setSelectedCalendar(defaultExists[0]))
-			} else {
-				dispatch(setSelectedCalendar(userCalendars[0]))
-			}
-		}
-	}, [userCalendars])
+	// useEffect(() => {
+	// 	if (userCalendars.length > 0 && allUserEvents.length > 0) {
+	// 		const { passedTime, remainingTime } = calculateEventTimes(allUserEvents)
+	// 		setCurrentMonthEventsTimes({ passedTime, remainingTime })
+	// 	}
+	// 	if (userCalendars.length > 0 && !selectedCalendar) {
+	// 		const defaultExists = userCalendars.filter(
+	// 			(calendar) => calendar.id === `calendar_${user.id}_default`
+	// 		)
+	// 		// if (defaultExists.length > 0) {
+	// 		// 	dispatch(setSelectedCalendar(defaultExists[0]))
+	// 		// } else {
+	// 		// 	dispatch(setSelectedCalendar(userCalendars[0]))
+	// 		// }
+	// 	}
+	// }, [userCalendars])
 
 	const convertTo24Hour = (time) => {
 		const [hourMinute, period] = time.split(' ')
@@ -148,12 +149,12 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const [hourFormat, setHourFormat] = useState(
-		selectedCalendarData?.hourFormat || '1:00am'
+		'1:00am'
 	)
 
-	useEffect(() => {
-		setHourFormat(selectedCalendarData.hourFormat)
-	}, [selectedCalendar])
+	// useEffect(() => {
+	// 	setHourFormat(selectedCalendarData.hourFormat)
+	// }, [selectedCalendar])
 
 	const [selectedInterval, setSelectedInterval] = useState(30)
 
@@ -387,9 +388,9 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const handleDeleteEvent = (eventId) => {
-		dispatch(
-			deleteEvent({ userId: user.id, calendarId: selectedCalendar, eventId })
-		)
+		// dispatch(
+		// 	deleteEvent({ userId: user.id, calendarId: selectedCalendar, eventId })
+		// )
 		setShowEventOptionsPopUp()
 	}
 
@@ -1011,9 +1012,9 @@ export const CalendarContextProvider = ({ children }) => {
 			senderEmail,
 			receiverEmail,
 		}
-		dispatch(
-			sendInvitationEmail({ email: emailData.receiverEmail, data: emailData })
-		)
+		// dispatch(
+		// 	sendInvitationEmail({ email: emailData.receiverEmail, data: emailData })
+		// )
 	}
 	const [currentTimelineDate, setCurrentTimelineDate] = useState(new Date())
 	const goToNextTimelineMonth = () => {
@@ -1086,32 +1087,32 @@ export const CalendarContextProvider = ({ children }) => {
 	const handleAddParticipantToCalendar = (userData) => {
 		const { id, user } = userData
 		let finalUserData = { id, user, permissions: 'read' }
-		if (selectedCalendar) {
-			const actualParticipants = [...selectedCalendarData.participants]
-			if (actualParticipants.some((p) => p.id === finalUserData.id)) {
-				dispatch(
-					updateCalendar({
-						userId: user.id,
-						calendarId: selectedCalendar,
-						toUpdate: {
-							participants: actualParticipants.filter(
-								(par) => par.id !== finalUserData.id
-							),
-						},
-					})
-				)
-			} else {
-				dispatch(
-					updateCalendar({
-						userId: user.id,
-						calendarId: selectedCalendar,
-						toUpdate: {
-							participants: [...actualParticipants, finalUserData],
-						},
-					})
-				)
-			}
-		}
+		// if (selectedCalendar) {
+		// 	const actualParticipants = [...selectedCalendarData.participants]
+		// 	if (actualParticipants.some((p) => p.id === finalUserData.id)) {
+		// 		// dispatch(
+		// 		// 	updateCalendar({
+		// 		// 		userId: user.id,
+		// 		// 		calendarId: selectedCalendar,
+		// 		// 		toUpdate: {
+		// 		// 			participants: actualParticipants.filter(
+		// 		// 				(par) => par.id !== finalUserData.id
+		// 		// 			),
+		// 		// 		},
+		// 		// 	})
+		// 		// )
+		// 	} else {
+		// 		// dispatch(
+		// 		// 	updateCalendar({
+		// 		// 		userId: user.id,
+		// 		// 		calendarId: selectedCalendar,
+		// 		// 		toUpdate: {
+		// 		// 			participants: [...actualParticipants, finalUserData],
+		// 		// 		},
+		// 		// 	})
+		// 		// )
+		// 	}
+		// }
 	}
 
 	return (

@@ -70,7 +70,6 @@ const Tag = ({
         <div>
           <CustomDropdown
             editable={true}
-            editing={true}
             options={
               parameterData?.tags?.map(tag => tag.name) || []
             }              

@@ -12,10 +12,11 @@ import apiBackend from "@src/apiBackend.js";
 import Button from "../Button/Button";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import HeaderFormsComponent from "../HeadersFormsComponent/HeaderFormsComponent";
-import MiniWordDocs from "../Automate/Components/SectionsAutomate/MiniWordDocs/MiniWordDocs";
-import ModalAddConnectionGmail from "../Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
+import ModalAddConnectionGmail from "../../screens/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
 import { getAuth } from "../../../../actions/automate";
 import { createAsyncThunk } from "@reduxjs/toolkit";
+
+
 
 const SendEmailModal = ({
   mailModal,
@@ -28,6 +29,7 @@ const SendEmailModal = ({
   file,
   setFile,
   pdfName,
+  addressee,
 }) => {
   const [t] = useTranslation("Preview");
   const [documentoPDF, setDocumentoPDF] = useState(null);
@@ -106,6 +108,7 @@ const SendEmailModal = ({
   };
   const [configuration, setConfiguration] = useState({
     selectedEmailConnection: "",
+    recipient: addressee || "",
   });
 
   const handleConfigurationChange = (key, value) => {

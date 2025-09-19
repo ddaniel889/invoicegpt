@@ -25,22 +25,7 @@ const getHelpText = () => {
   }
 };
 
-// const getToken = async (userId, conf) => {
-//   if (conf?.token && typeof conf.token === "string") return conf.token;
-//   if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY;
-//   try {
-//     // const authDoc = await getTokensById(userId);
 
-//     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
-//     const auths = await dbAuth.find({ selector: { userId: id } });
-
-
-//     const active = auths?.auths?.find((t) => t?.active && t?.token);
-//     return active?.token || null;
-//   } catch (e) {
-//     return null;
-//   }
-// };
 
 const meetHelper = async ({ res, text, type, conf }) => {
   try {

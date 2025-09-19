@@ -38,7 +38,7 @@ import { ReactComponent as UnitMeasureParamIcon } from "../../../../../assets/Un
 import { ReactComponent as UnitOfMeasurementIcon } from "../../../../../assets/UnitOfMeasurementIcon.svg";
 import { ReactComponent as UrlIcon } from "../../../../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../../../../assets/VoiceRecorderIcon.svg";
-const Value1View = ({ onOperatorSelect, onClose }) => {
+const Value1View = ({ onComparasionSelect, onClose }) => {
   const [showCreateParameter, setShowCreateParameter] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const dispatch = useDispatch();
@@ -77,11 +77,10 @@ const Value1View = ({ onOperatorSelect, onClose }) => {
       title: variable.title,
       description: variable.description || `Variable: ${variable.title}`,
       variableType: variable?.variables?.[0]?.type || 'textBox',
-      // variableIcon: typeVariable[variable?.variables?.[0]?.type] || <TextBoxIcon />
     };
 
-    if (onOperatorSelect) {
-      onOperatorSelect('value', variableData);
+    if (onComparasionSelect) {
+      onComparasionSelect('value', variableData);
     }
 
     if (onClose) {
@@ -165,7 +164,6 @@ const Value1View = ({ onOperatorSelect, onClose }) => {
             >
               <div>
                 <p className={styles.variableName}>
-                  {/* {variable?.variables?.[0]?.type} */}
                   <span className={styles.variableIcon}>
                     {typeVariable[variable?.variables?.[0]?.type]}
                   </span>

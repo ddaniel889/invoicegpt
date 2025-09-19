@@ -9,7 +9,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import InputComponent from "../InputComponent/InputComponent";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import SearchSVG from "../Automate/svgs/SearchSVG";
+import SearchSVG from "../../screens/Automate/svgs/SearchSVG";
 import { createFolder, getUserFiles } from "../../../../actions/scaleway";
 import { setShowModal } from "../../../../slices/userSlices";
 import useCloseOnEsc from "../../../../utils/useClose";
@@ -17,7 +17,6 @@ import useCloseOnEsc from "../../../../utils/useClose";
 const CreateFolderModal = ({
   onClose,
   location,
-  setShowLocationModal,
   setFatherLocationModal,
   createFile,
   emailListColab,
@@ -69,7 +68,6 @@ const CreateFolderModal = ({
     try {
      await  dispatch(createFolder({ folderPath: fullPath }));
      
-      // await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken,currentPath })).unwrap();
       await dispatch(getUserFiles({ token: parsedUser.accessToken,currentPath })).unwrap();
       
       setFolderName("");
@@ -184,7 +182,6 @@ const CreateFolderModal = ({
                   </div>
 
                   <OptionsSwitchComponent
-                    border={"none"}
                     marginLeft={"auto"}
                     isChecked={addColab || false}
                     setIsChecked={setAddColab}

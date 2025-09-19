@@ -25,18 +25,18 @@ import printIcon from "../../assets/printIcon.svg";
 import sendMail from "../../assets/sendMail.svg";
 import shareDiagonalIcon from "../../assets/shareDiagonalIcon.svg";
 import wolters from "../../assets/wolters-icon.svg";
-import { AutomateDataComponent } from "../Automate/utils/automatesJson.js";
+import { AutomateDataComponent } from "../../screens/Automate/utils/automatesJson.js";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import ApproveDocument from "../ApproveDocument/ApproveDocument.jsx";
 import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.jsx";
 import Button from "../Button/Button";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
-import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
-import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
+import CardAutomate from "../../screens/Automate/Components/CardAutomate/CardAutomate";
+import CurrencyDropdownBtn from "./CurrencyDropdownBtn/CurrencyDropdownBtn";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DynamicTable from "../DynamicTable/DynamicTable";
-import EditableInput from "../AccountSettings/EditableInput/EditableInput";
+import EditableInput from "../EditableInput/EditableInput";
 import EditableRow from "./EditableRow/EditableRow";
 import LogoSelector from "../LogoSelector/LogoSelector";
 import ModalStatesDoc from '../modalStatesDoc/ModalStatesDoc';
@@ -63,12 +63,12 @@ import {
 } from '../../../../utils/pdfUtils.js';
 import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
 import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
-import {
-  saveQRConfig,
-  selectQRConfig,
-  saveQRConfigToDb,
-  saveSelectedQRConfigToDb
-} from '../../../../redux/slices/qrCodeSlice';
+// import {
+//   saveQRConfig,
+//   selectQRConfig,
+//   saveQRConfigToDb,
+//   saveSelectedQRConfigToDb
+// } from '../../../../redux/slices/qrCodeSlice';
 
 
 let documentoPDF;
@@ -676,16 +676,13 @@ const DocumentPreview = ({
 
                 <CustomDropdown
                   editable={true}
-                  editing={true}
                   options={optionsName}
-                  icons={icons}
                   stateStripe={true}
                   selectedOption={stateStripe}
                   setSelectedOption={setStateStripe}
                   selectedColor={selectedColor}
                   setSelectedColor={setSelectedColor}
                   setIcon={setIcon}
-                  iconSelected={localIcon}
                   fnUpDateDoc={fnUpDateDoc}
                 />
               </div>
@@ -860,17 +857,9 @@ const DocumentPreview = ({
 
             {beforeApproveDocument && (
               <BeforeApprovingPopup
-                setBeforeApproveDocument={setBeforeApproveDocument}
-                setApproveDocument={setApproveDocument}
                 icons={icons}
                 selectedOption={stateStripe}
-                setSelectedOption={(option) => {
-                  setStateStripe(option);
-                }}
                 selectedColor={selectedColor}
-                setSelectedColor={setSelectedColor}
-                setIcon={setIcon}
-                fnUpDateDoc={fnUpDateDoc}
               />
             )}
 
@@ -887,7 +876,6 @@ const DocumentPreview = ({
 
             {approveDocument && (
               <ApproveDocument
-                approveDocument={approveDocument}
                 setApproveDocument={setApproveDocument}
                 setWantCancelDocument={setWantCancelDocument}
               />
@@ -1009,11 +997,11 @@ const DocumentPreview = ({
   const { selectedConfig } = useSelector((state) => state.qrCode);
 
   const handleSaveQRConfig = (config) => {
-    dispatch(saveQRConfig(config));
+    // dispatch(saveQRConfig(config));
   };
 
   const handleSelectQRConfig = async (config) => {
-    dispatch(selectQRConfig(config));
+    // dispatch(selectQRConfig(config));
 
 
     if (id) {
@@ -1192,7 +1180,6 @@ const DocumentPreview = ({
               <div className={styles.dropdownContainer}></div>
               <CurrencyDropdownBtn
                 selectedCurrency={selectedCurrency}
-                setSelectedCurrency={setSelectedCurrency}
                 setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
               />
             </div>
@@ -1289,7 +1276,6 @@ const DocumentPreview = ({
           file={file}
           setFile={setFile}
           pdfName={pdfName}
-          pdfType={pdfType}
         />
       )}
       {seeBill && (

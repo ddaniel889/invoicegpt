@@ -92,7 +92,6 @@ const SortableObjectItem = ({
         />
         <DeleteButton
           action={() => handleRemoveObject(obj.id)}
-          className={styles.removeValueButton}
           type="grey"
           customIconStyles={{
             width: "20px",
@@ -125,7 +124,6 @@ const SortableObjectItem = ({
                   />
                   <DeleteButton
                     action={() => handleRemoveArrayValue(obj.id, index)}
-                    className={styles.removeValueButton}
                     type="grey"
                     customIconStyles={{ width: "20px", height: "20px" }}
                     colorIcon="#fff"

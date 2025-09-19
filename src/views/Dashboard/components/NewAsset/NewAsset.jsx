@@ -2,9 +2,9 @@ import { useDispatch, useSelector } from "react-redux";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./NewAsset.module.css";
 import { ReactComponent as AcceptedIcon } from "../../assets/acceptedIcon.svg";
-import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
-import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconAsset } from "../PanelTemplate/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconContact } from "../PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
@@ -18,15 +18,12 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import Button from "../Button/Button";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import DynamicTable from "../DynamicTable/DynamicTable";
+import EditableInput from "../EditableInput/EditableInput";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import NewTag from "../NewTag/NewTag";
 import { getOneContact } from "../../../../actions/contacts";
 import {
-
-  createAsset,
-  deleteAssets,
   updateAsset,
   getAsset,
 } from "../../../../actions/assets";
@@ -39,7 +36,6 @@ import VariableModal from "../VariableModal/VariableModal";
 import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
 import AddLocation from "../AddLocation/AddLocation";
-import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import NewAsset from "../NewAsset/NewAsset";
@@ -273,6 +269,7 @@ const NewProduct = ({
   const [initialParameterType, setInitialParameterType] = useState(null)
   const [showPopupNewTable, setShowPopupNewTable] = useState(false)
   const [docData, setDocData] = useState(null)
+  const { currentCode } = useSelector(state => state.variables)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
     
@@ -291,12 +288,17 @@ const NewProduct = ({
     blank: "#000000",
   }
 
+
+
   const updateParameter = async (parameter, tableId) => {
 
 
-    await dispatch(updateVariableTableData({
+   const tableResponse =  await dispatch(getTableDataFiltered({ tableId: userData.tableId }))
+      const tables = tableResponse?.payload?.data
+
+await dispatch(updateVariableTableData({
       tableId: userData.tableId,
-      mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tables?.filter(tab => tab?.hasOwnProperty("main"))[0]?._id,
       data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
     }))
     await dispatch(getTableDataFiltered({ tableId: userData.tableId }))
@@ -312,6 +314,8 @@ const NewProduct = ({
       }))
       await dispatch(getVariable({ type: "location" }));
     }
+    const response = await dispatch(getTableDataById({ tableId: userData.tableId, rowId: userData._id }))
+    setUserData(response.payload.data[0])
 
   }
 
@@ -322,7 +326,6 @@ const NewProduct = ({
   }, [currentLocalParameter])
 
   useEffect(() => {
-
     if (productsOrServicesRelatedTableBackup?.length < productsOrServicesRelatedTable?.length) {
       setProductsOrServicesRelatedTableBackup(productsOrServicesRelatedTable)
     }
@@ -542,7 +545,6 @@ const NewProduct = ({
   ];
 
   useEffect(() => {
-
     if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
       const fn = async () => {
         let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
@@ -585,7 +587,6 @@ const NewProduct = ({
             skip: 0,
           })
         );
-
         setUserData(response?.payload?.data);
         setUserData((prev) => ({
           ...prev,
@@ -964,7 +965,7 @@ const NewProduct = ({
   const renderRowInsumo = (row, index) => {
     const isEditing = selectedInsumo === row.id;
 
-
+ 
 
     return (
       <tr key={row.id} className={styles.insumoRow}>
@@ -1158,8 +1159,6 @@ const NewProduct = ({
 
   const renderRowdocumentsAssociated = (row, index, onSelect, orderedColumns, tableId, tableType, columns) => {
     const isEditing = selectedInsumo === row.id;
-
-
 
     return (
       <tr key={row.id} >
@@ -1575,10 +1574,10 @@ const NewProduct = ({
   }, [editingFileTitle]);
 
 
-  const handleBtnsActions = (type) => {
+  const handleBtnsActions = (type, individual) => {
     if (!userData) return;
 
-    const { companyPhoneNumber, webSite, companyEmail } = userData;
+    const { companyPhoneNumber, referenceUrl, companyEmail } = userData;
     switch (type) {
       case 'clipboard':
         navigator.clipboard.writeText(window.location.href)
@@ -1598,10 +1597,18 @@ const NewProduct = ({
         break;
 
       case 'website':
-        if (webSite) {
-          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
-            ? webSite
-            : `https://${webSite}`;
+        if (typeof referenceUrl === "string" ) {
+          console.log("webSite", referenceUrl)
+          const formattedWebsite = referenceUrl.startsWith('http://') || referenceUrl.startsWith('https://')
+            ? referenceUrl
+            : `https://${referenceUrl}`;
+          window.open(formattedWebsite, '_blank');
+        } else if (referenceUrl && typeof referenceUrl === "object") {
+          console.log("webSite", referenceUrl)
+          console.log("url", individual)
+          const formattedWebsite = individual[0].startsWith('http://') || individual[0].startsWith('https://')
+            ? individual[0]
+            : `https://${individual[0]}`;
           window.open(formattedWebsite, '_blank');
         }
         break;
@@ -1722,7 +1729,8 @@ const NewProduct = ({
     await dispatch(createVariableTableData({
       tableId: userData.tableId,
       mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-      parameter: parameter
+      parameter: parameter,
+      code: currentCode || ""
     }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId: userData.tableId }))
@@ -1947,7 +1955,7 @@ const NewProduct = ({
                         placeholderSpan={t("autogenerated")}
                         placeholderInput={"#"}
                         isEditing={inputsEditing.referenceUrl}
-                        value={userData?.referenceUrl}
+                        value={typeof userData?.referenceUrl === "string" ? userData?.referenceUrl : userData?.referenceUrl?.[0]}
                         showEditButton={canCreateTables}
                         inputVisible={true}
                         onChange={(e) => {
@@ -2643,6 +2651,7 @@ const NewProduct = ({
           setInitialParameterType={setInitialParameterType}
           setCurrentParameter={setCurrentLocalParameter}
           currentParameter={currentLocalParameter}
+          data={userData}
         />
       )}
 

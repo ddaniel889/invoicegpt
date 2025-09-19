@@ -341,7 +341,6 @@ const AvailableRoles = ({
                   <div className={styles.option}>
                     <p>{t("inviteUsersToWorkspace")}</p>
                     <OptionsSwitchComponent
-                      border="none"
                       marginLeft="auto"
                       blackBg={true}
                       isChecked={Boolean(role?.inviteUsers)}
@@ -354,7 +353,6 @@ const AvailableRoles = ({
                   <div className={styles.option}>
                     <p>{t("approveOrCancelDocument")}</p>
                     <OptionsSwitchComponent
-                      border="none"
                       marginLeft="auto"
                       blackBg={true}
                       isChecked={Boolean(role?.approveDocuments)}
@@ -495,7 +493,6 @@ const AvailableRoles = ({
                     <div className={styles.limitedAccesToFolder}>
                       <p>{t("limitedAccesToFolder")}</p>
                       <OptionsSwitchComponent
-                        border="none"
                         marginLeft="auto"
                         blackBg={true}
                         isChecked={Boolean(role?.restrictions)}

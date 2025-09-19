@@ -9,7 +9,7 @@ import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
 import menuIcon from "../../assets/menuIconBlack.svg";
 import AboutUs from "./AboutUs/AboutUs";
 import HeaderCard from "../HeaderCard/HeaderCard";
-import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
+import LanguagesPopup from "./LanguagesPopup/LanguagesPopup";
 import SaaS from "./SaaS/SaaS";
 import Solutions from "./Solutions/Solutions";
 import { languageFlags } from "../../../../utils/flags";

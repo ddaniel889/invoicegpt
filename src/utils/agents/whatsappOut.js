@@ -1,11 +1,9 @@
 const whatsappOutAgent = {
-  // descripción clara de por qué usar WhatsApp OUT en FacturaGPT
   overview: `WhatsApp OUT permite a FacturaGPT enviar mensajes automáticos (texto, media y plantillas)
   a clientes y equipos: confirmaciones, recordatorios, avisos de estado, campañas y flujos transaccionales.
   Puede operar vía librerías no oficiales (whatsapp-web.js/Baileys) con sesión por QR o con la Cloud API oficial
   de Meta (WABA) usando token y phone_number_id. Soporta programación, variables y trazabilidad.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar (nota: "remitentes" = números E.164 para WhatsApp)
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -46,25 +44,19 @@ const whatsappOutAgent = {
       "type": "[variables]"
     }
   },
-  // pasos/variables de conexión para ENVÍO (OUT). Elige una de las dos rutas: Web (QR) o Cloud API (oficial).
   auther: [
-    // Ruta A) Sesión por QR (no oficial)
     "A1) Elegir librería (whatsapp-web.js o Baileys) y levantar servicio con Node LTS.",
     "A2) Autenticarse escaneando el QR desde el móvil (multi-device activado). Persistir sesión en disco seguro.",
     "A3) Variables sugeridas: WPP_SESSION_PATH, WPP_DATA_DIR, SESSION_ENC_KEY, PUPPETEER_HEADLESS=true.",
     "A4) Estabilidad: auto-reconexión, backoff, healthchecks y límite de velocidad por número (rate limiting).",
-    // Ruta B) Cloud API oficial de Meta (recomendada para producción)
     "B1) Configurar WhatsApp Business (WABA): obtener WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID y WABA_ID.",
     "B2) Endpoint base: https://graph.facebook.com/vXX.X/ . Autorización: Bearer ${WHATSAPP_ACCESS_TOKEN}.",
     "B3) Para plantillas (HSM): tener TEMPLATE_NAME y idioma aprobado (ej.: es_ES).",
-    // Comunes
     "C1) Normalizar números E.164 (+34…), validar opt-in y respetar la ventana de 24h (si estás fuera, usar plantilla).",
     "C2) Multimedia: alojar archivos en URL accesible o subir a media API; límites de tamaño por tipo.",
     "C3) Auditoría: guardar wa_message_id, estado (sent/delivered/read/failed) y payload de respuesta.",
     "C4) Seguridad: cifrar secretos, rotar tokens y registrar accesos; nunca loggear PII sin enmascarar."
   ],
-
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Enviar texto simple, imágenes, documentos (PDF/XML), audio o video a uno o varios destinatarios.",
     "Usar plantillas oficiales (HSM) con variables ({{nombre}}, {{importe}}, {{fecha}}) fuera de la ventana de 24h.",
@@ -75,7 +67,6 @@ const whatsappOutAgent = {
     "Buenas prácticas: consentimientos (opt-in), textos no intrusivos, horarios y baja (opt-out)."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "wa-invoice-delivery",

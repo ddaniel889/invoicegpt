@@ -58,7 +58,7 @@ const MessageImageAIEstudio = ({ sendMessage, onClose }) => {
         model: selectedModel.value,
         prompt: prompt,
       });
-      setPrompt(""); // Clear prompt after sending
+      setPrompt(""); 
     } catch (err) {
       setError("Error al generar la imagen. Intenta de nuevo.");
       console.error("Error:", err);

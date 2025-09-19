@@ -276,7 +276,6 @@
     border: 1px solid #f5c6cb;
   }
 
-  /* Select styles */
   .select {
     width: 100%;
     padding: 8px 32px 8px 12px;
@@ -308,12 +307,10 @@
     cursor: not-allowed;
   }
   
-  /* Remove default arrow in IE10 and IE11 */
   .select::-ms-expand {
     display: none;
   }
   
-  /* Model selector */
   .modelSelector {
     display: flex;
     align-items: center;
@@ -327,7 +324,6 @@
     white-space: nowrap;
   }
 
-  /* Upload Container */
   .uploadContainer {
     display: flex;
     align-items: center;
@@ -363,7 +359,6 @@
     color: #6c757d;
   }
 
-  /* Image Preview */
   .imagePreview {
     display: flex;
     flex-wrap: wrap;

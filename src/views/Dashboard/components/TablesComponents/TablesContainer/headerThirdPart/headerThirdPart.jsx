@@ -92,7 +92,6 @@ export default function HeaderThirdPart({options, table,
           selectedFilters={selectedOption}
           options={options}
           father={"tables"}
-          feedBackIsOpen={feedBackIsOpen}
           customDropdownContainer={{position: feedBackIsOpen && "initial"}}
           />
       </>

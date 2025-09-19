@@ -96,7 +96,8 @@ const CreateParameterPopup = ({
   initialParameterType,
   setInitialParameterType,
   setCurrentParameter,
-  currentParameter
+  currentParameter,
+  data,
 }) => {
   const [t] = useTranslation("Contacts");
 
@@ -128,12 +129,12 @@ const CreateParameterPopup = ({
 
 
   const handleChange = (eOrObj) => {
+    console.log("eOrObj", eOrObj)
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));
     } else if (eOrObj?.name && eOrObj?.newValue !== undefined) {
       const { name, newValue, relationships } = eOrObj;
-      // console.log('eOrObj', eOrObj)
       setParameterData((prev) => ({ 
         ...prev, 
         [name]: newValue,
@@ -155,7 +156,7 @@ const CreateParameterPopup = ({
       setEditingTitle(false);
     }
   };
-// console.log("parameterData", parameterData)
+
   const handleAddParameter = () => {
     if (!parameterData || typeof parameterData !== "object") {
       console.error("parameterData no es un objeto válido:", parameterData);
@@ -177,7 +178,6 @@ const CreateParameterPopup = ({
       type: parameterType,
       id: Date.now().toString(36) + Math.random().toString(36),
     };
-    console.log('newParam',newParam)
 
     setState((prev) => ({
       ...prev,
@@ -193,6 +193,7 @@ const CreateParameterPopup = ({
       value2: "",
     });
 
+   console.log("newParam", newParam)
     saveParameter && saveParameter(newParam, tableId);
 
   }
@@ -644,6 +645,7 @@ const CreateParameterPopup = ({
             setTypeLocation={setTypeLocation}
             setLocationState={setLocationState}
             locationParameter={locationParameter}
+            data={data}
           />
         );
       case "filesMedia":
@@ -872,6 +874,7 @@ const CreateParameterPopup = ({
             setLocationState={setLocationState}
             locationParameter={locationParameter}
             setShowAddTags={setShowAddTags}
+            data={data}
           />
         );
       case "chronometer":

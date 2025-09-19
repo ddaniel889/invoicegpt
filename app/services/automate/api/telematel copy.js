@@ -5,6 +5,7 @@ const axios = require('axios');
 const fs = require("fs");
 const path = require("path");
 
+// Static XML templates loaded at module initialization for performance
 const facturaXMLPath = path.join(__dirname, "../../telematel/fac_data.txt");
 const albaranXMLPath = path.join(__dirname, "../../telematel/alb_data.txt");
 
@@ -16,6 +17,7 @@ const { catchedAsync } = require('../../../utils/err');
 const { connectDB } = require('../utils');
 
 
+// Main orchestrator: processes invoices/deliveries through Telematel ERP integration
 const telematelFilter = async ({
   processedData,
   config
@@ -26,12 +28,14 @@ const telematelFilter = async ({
     let xmlFile;
     let xmlData;
 
+    // Document type routing - determines XML template and processing logic
     if (processedData?.documentType === "factura") {
       xmlFile = facturaXML;
     } else if (processedData?.documentType === "albarán") {
       xmlFile = albaranXML;
     }
 
+    // Convert static XML template to JSON for dynamic data injection
     if (processedData?.documentType && xmlFile) {
       const json = convert.xml2json(xmlFile, {
         compact: true,
@@ -41,9 +45,12 @@ const telematelFilter = async ({
       xmlData = JSON.parse(json);
     }
 
+
+    // Transform processed data into ERP-compatible structure
     const obj = processItems(xmlData, processedData);
     let objFlatten = flattenTextNodes(obj)
 
+    // Authenticate with Telematel ERP using Spring Security endpoint
     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
       j_password: password
@@ -60,6 +67,7 @@ const telematelFilter = async ({
       throw new Error('No access token received');
     }
 
+    // Primary supplier lookup by CIF (tax identification number)
     let supplier = await getSupplier({
       token: tokenResponse.data.access_token,
       host: host,
@@ -71,6 +79,7 @@ const telematelFilter = async ({
 
     const documentType = processedData?.documentType || false
 
+    // Fallback supplier strategy: use default '12345678Z' if primary lookup fails
     if (!supplier.success) {
       supplier = await getSupplier({
         token: tokenResponse.data.access_token,
@@ -88,6 +97,7 @@ const telematelFilter = async ({
         }
       }
 
+      // Set fallback vendor data for both document types
       if (documentType === "factura") {
         objFlatten.invoice.vendor_id = '9999'
         objFlatten.invoice.vat_number = '12345678Z'
@@ -96,6 +106,7 @@ const telematelFilter = async ({
         objFlatten.delivery.vat_number = '12345678Z'
       }
     } else {
+      // Use actual supplier code from successful lookup
       if (documentType === "factura") {
         objFlatten.invoice.vendor_id = supplier?.supplier?.code
       } else if (documentType === "albarán") {
@@ -106,7 +117,9 @@ const telematelFilter = async ({
     const supplierType = supplier?.supplier?.supplier_type || false
 
     if (documentType === "factura") {
+      // Invoice processing: two distinct flows based on supplier type
       if (!supplierType) {
+        // Simple invoice flow: single line item with supplier's default product
         const product = await getProduct({
           token: tokenResponse.data.access_token,
           host: host,
@@ -116,6 +129,7 @@ const telematelFilter = async ({
           throw new Error(`Error getting product: ${error.message}`);
         });
 
+        // Create single invoice line with supplier's product
         objFlatten.invoice.lines = [{
           product_id: supplier?.supplier?.user_character5,
           description: product?.product?.description_short,
@@ -126,9 +140,10 @@ const telematelFilter = async ({
           notification_line_number: 1,
           line_order: 1,
           price: parseFloat(processedData.partialAmount),
-          line_type: 'S'
+          line_type: 'S' // Simple invoice type
         }]
 
+        // Standard IVA tax calculation
         objFlatten.invoice.taxes = [{
           tax_id: 1,
           tax_type: 1,
@@ -142,8 +157,10 @@ const telematelFilter = async ({
 
         objFlatten.invoice.invoice_type = 'S'
       } else {
+        // Complex invoice flow: aggregate multiple delivery notes by supplier_delivery_note_id
         const summedPrices = {};
 
+        // Group lines by delivery note ID and sum prices
         for (let line of objFlatten.invoice.lines) {
           const noteId = line.supplier_delivery_note_id?.replace('R-', '') || '';
           if (!summedPrices[noteId]) {
@@ -152,6 +169,7 @@ const telematelFilter = async ({
           summedPrices[noteId] += (line.price * line.price_quantity);
         }
 
+        // Create consolidated lines from aggregated data
         const newLines = Object.entries(summedPrices).map(([noteId, totalPrice], index) => ({
           product_id: supplier.supplier.user_character5,
           supplier_delivery_note_id: noteId,
@@ -161,12 +179,13 @@ const telematelFilter = async ({
           notification_line_number: index + 1,
           line_order: index + 1,
           price: totalPrice,
-          line_type: 'A'
+          line_type: 'A' // Aggregated invoice type
         }));
 
         objFlatten.invoice.lines = newLines;
       }
 
+      // Standard tax configuration for all invoice types
       objFlatten.invoice.taxes = [{
         tax_line: 1,
         tax_id: 1,
@@ -179,6 +198,7 @@ const telematelFilter = async ({
         type_tax: 'IVA'
       }]
 
+      // Optional IRPF tax addition (Spanish withholding tax)
       if (processedData.taxesAmountIRPF !== 'NOT FOUND') {
         objFlatten.invoice.taxes.push({
           tax_line: 2,
@@ -193,9 +213,11 @@ const telematelFilter = async ({
         })
       }
 
+      // Clean up vendor_id before API submission (handled by supplier lookup)
       delete objFlatten.invoice.vendor_id
       objFlatten.invoice.invoice_type = 'A'
 
+      // Submit invoice to Telematel ERP via REST API
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
         ...objFlatten.invoice
       }, {
@@ -213,12 +235,15 @@ const telematelFilter = async ({
       }
 
     } else if (documentType === "albarán") {
+      // Delivery note processing: resolve product references for each line
       const products = []
 
       for (let line of objFlatten.delivery.lines) {
         if (!line.product_reference) {
+          // Use supplier's default product if no reference provided
           line.product_id = supplier?.supplier?.user_character5
         } else {
+          // Lookup product by reference and vendor
           const product = await getProduct({
             token: tokenResponse.data.access_token,
             host: host,
@@ -230,6 +255,7 @@ const telematelFilter = async ({
           });
 
           if (!product.success) {
+            // Fallback to supplier's default product
             line.product_id = supplier?.supplier?.user_character5
           } else {
             line.product_id = product.product.product_id
@@ -241,6 +267,7 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
+      // Submit delivery note to Telematel ERP
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -270,6 +297,7 @@ module.exports = {
   telematelFilter: catchedAsync(telematelFilter),
 };
 
+// GraphQL supplier lookup by tax identification number (CIF)
 const getSupplier = async ({
   token,
   host,
@@ -277,8 +305,7 @@ const getSupplier = async ({
   id,
 }) => {
   try {
-
-
+    // GraphQL query to find supplier by tax ID - optimized for single result
     const query = `query GetSupplier {
         master_files {
           suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
@@ -320,6 +347,7 @@ const getSupplier = async ({
   }
 }
 
+// REST API product lookup with dual parameter strategy
 const getProduct = async ({
   token,
   host,
@@ -330,6 +358,7 @@ const getProduct = async ({
   try {
     let params = {}
 
+    // Conditional parameter building: direct product_id vs product_reference + customer_id
     if (!id) {
       params = {
         product_id: reference
@@ -368,22 +397,18 @@ const getProduct = async ({
 
 
 
-
-
-/**
- * 
-*/
-
-
-
+// Controller: validates and stores Telematel authentication credentials
 const getTelematelTokenController = async (req, res) => {
   const { host, port, j_username, j_password } = req.body;
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  try {
-    const dbAuth = await connectDB(`db_${id}_auth`);
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+  try {
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
+
+    // Check for existing authentication to prevent duplicates
     const existingAuth = await dbAuth.find({
       selector: {
         j_username,
@@ -401,6 +426,7 @@ const getTelematelTokenController = async (req, res) => {
       });
     }
 
+    // Validate credentials against Telematel ERP
     const response = await axios.post(
       `http://${host}:${port}/gomanage/static/auth/j_spring_security_check`,
       {
@@ -416,7 +442,7 @@ const getTelematelTokenController = async (req, res) => {
       }
     );
 
-
+    // Store validated credentials in user-specific database
     const authData = {
       j_username,
       j_password,
@@ -424,11 +450,13 @@ const getTelematelTokenController = async (req, res) => {
       port,
       telematelData: response.data,
       type: "Telematel",
+      selectedWorkspace: selectedWorkspace,
       userId: id,
     };
 
     await dbAuth.insert(authData);
 
+    // Return stored authentication data
     const authDataTelametel = await dbAuth.find({
       selector: {
         j_username,
@@ -453,12 +481,15 @@ const getTelematelTokenController = async (req, res) => {
   }
 };
 
+// Controller: checks if user has valid Telematel authentication
 const telematelIsAuthenticatedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
   try {
-    const dbAuth = await connectDB(`db_${id}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
     const result = await dbAuth.find({
       selector: { userId: id, type: "Telematel" },
     });
@@ -480,15 +511,23 @@ const telematelIsAuthenticatedController = async (req, res) => {
   }
 };
 
+// Controller: retrieves documents grouped by automation type for Telematel processing
 const telematelFilesController = async (req, res) => {
   const { automationIds } = req.body;
   const id = req.user._id.split("_").pop();
+
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
   try {
-    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
     const dbAutomations = await connectDB(`db_automations`);
+
+    // Fetch automation metadata for type classification
     const automations = await dbAutomations.find({
       selector: { _id: { $in: automationIds } },
     });
+
+    // Parallel document retrieval with type mapping
     const allDocsFromId = await automationIds.map(async (automationId) => {
       const findAutomation = automations.docs.find(
         (automation) => automation._id === automationId
@@ -499,7 +538,6 @@ const telematelFilesController = async (req, res) => {
       return { data: result.docs, type: findAutomation.type };
     });
     const result = await Promise.all(allDocsFromId);
-
 
     if (result.length > 0) {
       res.status(200).send({
@@ -517,7 +555,6 @@ const telematelFilesController = async (req, res) => {
       .send({ message: "Error al obtener el token", success: false });
   }
 };
-
 
 module.exports = {
 

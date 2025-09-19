@@ -113,7 +113,6 @@
 }
 
 
-/* Animación para el estado de carga 'Analizando' */
 .analyzingWrapper {
 	display: flex;
 	justify-content: center;

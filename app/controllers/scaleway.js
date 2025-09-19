@@ -124,7 +124,6 @@ const putFile = async (bucketName, key, body, contentType) => {
 
 const checkOrCreateUserBucketController = async (req, res) => {
   try {
-    // const { userId } = req.params;
     const {user} = req
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
@@ -177,7 +176,6 @@ const checkOrCreateUserBucketController = async (req, res) => {
 
 const getUserFilesController = async (req, res) => {
   try {
-    // const { userId } = req.params;
     const {user} = req
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { filters,currentPath } = req.body;
@@ -475,7 +473,6 @@ const createFolderController = async (req, res) => {
 const renameFolderController = async (req, res) => {
   try {
     const {user} = req
-    // const { userId } = req.params;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const userId = user._id;
@@ -804,7 +801,6 @@ const changeLocation = async (req, res) => {
 
 const uploadUserFileController = async (req, res) => {
   try {
-    // const { userId } = req.params;
     const {user} = req
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const userId = user._id;
@@ -893,7 +889,6 @@ const uploadFilesController = async (req, res) => {
 
 const duplicateUserFolderController = async (req, res) => {
   try {
-    // const { userId } = req.params;
     const {user} = req
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const userId = user._id;

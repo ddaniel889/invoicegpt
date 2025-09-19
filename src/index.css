@@ -158,4 +158,4 @@
   position: relative;
 }
 
-@import url('./components/HelpPopup/HelpPopup.css');
+@import url('./views/Dashboard/components/HelpPopup/HelpPopup.css');

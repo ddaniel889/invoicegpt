@@ -6,14 +6,13 @@ import { ReactComponent as GoogleLogo } from "../../assets/googleLogo.svg";
 import { ReactComponent as IconFacturaLogo } from "../../assets/newFacturaGPTGreenIcon.svg";
 import lock from "../../assets/LockIcon.svg";
 import mail from "../../assets/emailIcon.svg";
-import openai from "../../assets/openaiIcon.svg";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import Navbar from "../../components/Navbar/Navbar";
 import { useAuth0 } from "@auth0/auth0-react";
 
 const FreeTrial = () => {
-  const { loginWithRedirect, user, isAuthenticated, logout } = useAuth0();
+  const { loginWithRedirect } = useAuth0();
   const { t } = useTranslation("freeTrial");
   const navigate = useNavigate();
 

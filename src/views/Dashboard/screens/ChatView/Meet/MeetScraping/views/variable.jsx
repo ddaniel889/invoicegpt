@@ -46,7 +46,7 @@ import { ReactComponent as UrlIcon } from "../../../../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../../../../assets/VoiceRecorderIcon.svg";
 
 const ValueView = ({
-    onOperatorSelect,
+    onComparasionSelect,
     onClose,
 }) => {
     const [t] = useTranslation("AutomatesComponent");
@@ -70,18 +70,17 @@ const ValueView = ({
 
                     tableType: selectedTable.type,
                     variableType: selectedTable.type,
-                    // icon: typeIcons[selectedTable.type],
 
                     tableIcon: typeIcons[selectedTable.type],
                     color: selectedTable.color,
                 };
 
-                if (onOperatorSelect) {
-                    onOperatorSelect('variable', tableData);
+                if (onComparasionSelect) {
+                    onComparasionSelect('variable', tableData);
                 }
             }
         };
-    }, [selectedTable, onOperatorSelect]);
+    }, [selectedTable, onComparasionSelect]);
 
   
     
@@ -186,13 +185,12 @@ const ValueView = ({
             variable: variable,
             tableType: table.type,
             variableType: variable.type,
-            // icon: typeIcons[table.type],
             tableIcon: typeIcons[table.type],
             color: table.color,
         };
 
-        if (onOperatorSelect) {
-            onOperatorSelect('variable', variableData);
+        if (onComparasionSelect) {
+            onComparasionSelect('variable', variableData);
         }
         
         if (onClose) {
@@ -234,18 +232,7 @@ const ValueView = ({
                         <b>
                             {selectedTable?.name || selectedTable?.title}
                         </b>
-                        {/* <div className={styles.arrow}>
-                            &gt;
-                        </div> */}
                     </div>
-                    {/* <div className={styles.breadcrumbsItem}>
-                        <div className={styles.icon}>
-                            <TableIconColor />
-                        </div>
-                        <b>
-                            Variables
-                        </b>
-                    </div> */}
                 </div>
             )}
 

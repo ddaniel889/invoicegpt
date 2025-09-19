@@ -9,6 +9,10 @@ const sharp = require('sharp');
 
 const { sendTextData, sendRealTime } = require('../processChat');
 
+// const { ensureTableAndInsert } = require('../../controllers/user');
+const { ensureTableAndInsert } = require('../table.js');
+
+
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 const connectDB = async (tableName) => {
@@ -372,18 +376,111 @@ const saveNotificationData = async ({ selectedWorkspace }) => {
   }
 }
 
-const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) => {
+// const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) => {
+//   try {
+//     const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
+//     const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+//     const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
+
+//     let contactId = uuidv4();
+
+
+//     let doc = {
+//       ...(docId && { _id: docId }),
+//       ...(dovRev && { _rev: dovRev }),
+//       status: 'processed',
+//       statusAt: new Date().toISOString(),
+//       name: data?.name || "factuaaa.pdf",
+//       mymeType: 'pdf',
+//       contactId: contactId,
+//       date: data?.invoiceDate,
+//       year: data?.invoiceDate,
+//       month: data?.invoiceDate,
+//       day: data?.invoiceDate,
+//       number: data?.numberDocument,
+//       total: data?.totalAmount,
+//       discount: data?.discountAmount,
+//       partial: data?.partialAmount,
+//     };
+
+//     let contact = {
+//       _id: contactId,
+
+//       contactName: data?.clientName || "",
+//       companyEmail: "",
+//       type: data?.type || "",
+//       companyPhoneNumber: data?.clientPhoneNumber ? [data?.clientPhoneNumber] : [],
+//       codeCountry: "",
+//       webSite: "",
+//       billingEmail: "",
+//       contactZip: "",
+//       country: "",
+//       contactCif: data?.clientCif || "",
+//       preferredCurrency: "",
+//       cardNumber: "",
+//       companyAddress: data?.clientAddress || "",
+//       companyCity: "",
+//       companyProvince: "",
+//       companyCountry: "",
+//       infoBill: [],
+//       paymethod: [],
+
+//     };
+
+//     data.productList?.map(async (asset, index) => {
+//       let assetId = uuidv4();
+//       let assetDoc = {
+//         _id: assetId,
+//         docId: docId,
+//         contactId: contactId,
+//         ref: asset?.productRef,
+//         name: "",
+//         type: "other",
+//         category: "other",
+//         taxe: "",
+//         provider_default: "",
+//         cost_production: "",
+//         retail_price: "",
+//         supplement: "",
+//         name_store: "",
+//         sku: "",
+//         tags: [],
+//         parameters: [],
+//         description: asset?.productDescription,
+//         code: asset?.code,
+//         generated: asset?.generated,
+//         maxPrice: asset?.maxPrice,
+//         minPrice: asset?.minPrice,
+//         averagePrice: asset?.averagePrice,
+//         supplier_name: asset?.supplier_name,
+//         supplier_address: asset?.supplier_address,
+//         quantity: asset?.productQuantity,
+//         unit: asset?.productUnit,
+//         partial: asset?.productPartial,
+//         import: asset?.productImport,
+//         discount: asset?.productDiscount,
+//         rate: asset?.productDiscountRate,
+//         partial: asset?.productPartial,
+//       };
+
+//       await dbAssets.insert(assetDoc);
+//     });
+
+//     await dbDocs.insert(doc);
+//     await dbContacts.insert(contact);
+//   } catch (err) {
+//     console.error("err", err);
+//   }
+// };
+
+
+const saveAttachmentData = async ({ docId, data, user }) => {
   try {
-    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
-    const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
-    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     let contactId = uuidv4();
 
-
     let doc = {
       ...(docId && { _id: docId }),
-      ...(dovRev && { _rev: dovRev }),
       status: 'processed',
       statusAt: new Date().toISOString(),
       name: data?.name || "factuaaa.pdf",
@@ -423,10 +520,12 @@ const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) =>
 
     };
 
+
+    let assets = [];
+
     data.productList?.map(async (asset, index) => {
-      let assetId = uuidv4();
       let assetDoc = {
-        _id: assetId,
+        _id: uuidv4(),
         docId: docId,
         contactId: contactId,
         ref: asset?.productRef,
@@ -459,15 +558,60 @@ const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) =>
         partial: asset?.productPartial,
       };
 
-      await dbAssets.insert(assetDoc);
+      assets.push(assetDoc);
     });
 
-    await dbDocs.insert(doc);
-    await dbContacts.insert(contact);
+
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: 'automate_docs',
+        headers: [],
+        data: doc,
+        type: 'docs', // assets, contacts, docs
+      });
+
+      console.log(`\nresolvedTableId ${resolvedTableId}`);
+    } catch (err) {
+      console.error("err doc", err.description);
+    }
+
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: 'automate_contacts',
+        headers: [],
+        data: contact,
+        type: 'contacts', // assets, contacts, docs
+      });
+
+      console.log(`\nresolvedTableId ${resolvedTableId}`);
+    } catch (err) {
+      console.error("err contact", err.description);
+    }
+
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: 'automate_assets',
+        headers: [],
+        data: assets,
+        type: 'assets', // assets, contacts, docs
+      });
+
+      console.log(`\nresolvedTableId ${resolvedTableId}`);
+    } catch (err) {
+      console.error("err assets", err.description);
+    }
+
+
   } catch (err) {
     console.error("err", err);
   }
-};
+}
 
 
 
@@ -491,7 +635,6 @@ const assistantPrompt = async ({
   res,
   type,
   prompt,
-  // token,
   conf
 }) => {
   try {
@@ -704,60 +847,17 @@ const assistantPrompt1 = async ({
 
 const assistantPromptAgent = async ({
   res,
-  // type,
   prompt,
-  // agent,
-  // userId,
-  // agentId,
-  // chatId,
-  // selectedWorkspace,
-  // selectedAutomate,
-  // threadId = null,
-  // docId = null,
-  // appId = null,
-  // scrapId = null,
   conf,
-  // action = [],
   data = null,
 }) => {
 
-  // const getCurrentId = () => {
-  //   if (selectedAutomate) return { id: selectedAutomate._id, type: 'automateId' };
-  //   if (threadId) return { id: threadId, type: 'threadId' };
-  //   if (docId) return { id: docId, type: 'docId' };
-  //   if (appId) return { id: appId, type: 'appId' };
-  //   if (scrapId) return { id: scrapId, type: 'scrapId' };
-  //   return { id: uuidv4(), type: 'threadId' };
-  // };
 
-  // const buildConf = (currentIdInfo) => {
-  //   return {
-  //     userId: userId,
-  //     agentId: agentId,
-  //     chatId: chatId,
-  //     selectedAutomate: selectedAutomate ? selectedAutomate._id : null,
-  //     threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-  //     docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-  //     appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-  //     scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-  //     selectedWorkspace: selectedWorkspace
-  //   };
-  // };
 
   const fnAgent = async ({
     res,
-    // token,
     prompt,
     conf
-    // userId,
-    // agentId,
-    // chatId,
-    // threadId,
-    // docId,
-    // appId,
-    // scrapId,
-    // selectedWorkspace,
-    // selectedAutomate,
   }) => {
     try {
       const arr = []
@@ -809,10 +909,6 @@ entienda un joven de 7 años.
         userId,
         agentId,
         chatId,
-        // threadId,
-        // docId,
-        // appId,
-        // scrapId,
       })
     } catch (error) {
       console.error('Error in fnAgent:', error);
@@ -829,7 +925,6 @@ entienda un joven de 7 años.
 
       const num = prompt?.num || 3
 
-      // Datos del campo/variable
       const variableKey = prompt?.key || prompt?.name
       const variableDescription = prompt?.description || 'Sin descripción'
       const variableType = prompt?.type || 'text'
@@ -939,7 +1034,7 @@ Indicaciones creativas:
 
   return new Promise(async (resolve, reject) => {
     try {
-    
+
       // let data = agent.data || {}
 
       if (!chat.data?.info
@@ -1020,12 +1115,6 @@ Comienza ahora con tu primera pregunta para "${key}".
           `.trim()
         }
 
-
-        // let action = agent.action || []
-
-
-        // chat.action = action || []
-
         chat.data = {
           info: {
             ...iniData,
@@ -1039,7 +1128,6 @@ Comienza ahora con tu primera pregunta para "${key}".
 
         await dbChat.insert(chat)
 
-        // 1) Enviar un pequeño guión (solo mensajes del Asistente) para hacer la interacción más real
         const scriptValue = await fnScript({
           res,
           type: 'automate',
@@ -1051,26 +1139,14 @@ Comienza ahora con tu primera pregunta para "${key}".
             num: Math.floor(Math.random() * 4) + 1
           },
           conf
-          // conf: buildConf(currentIdInfo)
         })
 
-        // 2) Enviar además un mensaje en tiempo real alineado con el guión
         const firstAssistantLine = scriptValue?.conversation?.[0]?.text || answerPrompt()
 
         await fnAgent({
           res,
           conf,
-          // token,
           prompt: firstAssistantLine,
-          // userId,
-          // agentId,
-          // chatId,
-          // selectedWorkspace,
-          // selectedAutomate,
-          // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-          // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-          // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-          // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
         })
 
 
@@ -1244,37 +1320,17 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           if (currentAttempts < maxAttempts) {
             await generateGuidedQuestion({
               res,
-              // token,
               key,
               chat,
               json_response,
               conf
-              // userId,
-              // agentId,
-              // chatId,
-              // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-              // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-              // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-              // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-              // selectedWorkspace,
-              // selectedAutomate,
             })
           } else {
             await moveToNextQuestion({
               res,
               fnAgent,
-              // token,
               chat,
               conf
-              // userId,
-              // agentId,
-              // chatId,
-              // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-              // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-              // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-              // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-              // selectedWorkspace,
-              // selectedAutomate,
             })
           }
 
@@ -1336,7 +1392,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
                 action: chat.action.automate || []
               },
               type: 'automate',
-              // conf: buildConf(currentIdInfo)
               conf
             })
 
@@ -1400,7 +1455,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               },
               type: 'automate',
               conf
-              // conf: buildConf(currentIdInfo)
             })
             resolve({
               success: true,
@@ -1460,7 +1514,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               },
               type: 'automate',
               conf
-              // conf: buildConf(currentIdInfo)
             })
             resolve({
               success: true,
@@ -1557,23 +1610,12 @@ Comienza ahora con tu primera pregunta para "${keyPrompt}".
         }
 
         if (!isAllData) {
-          // Primero, mensaje en tiempo real adaptado a la respuesta previa
           await fnAgent({
             res,
-            // token,
             prompt: answerPrompt(),
             conf
-            // userId,
-            // agentId,
-            // chatId,
-            // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-            // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-            // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-            // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null,
-            // selectedWorkspace
           })
 
-          // Después, un pequeño guión para acompañar la interacción
           await fnScript({
             res,
             type: 'script',
@@ -1585,7 +1627,6 @@ Comienza ahora con tu primera pregunta para "${keyPrompt}".
               num: 3
             },
             conf
-            // conf: buildConf(currentIdInfo)
           })
         } else {
           await sendTextData({
@@ -2400,9 +2441,7 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
   try {
     let systemPrompt = []
 
-    // if (text?.name && text?.description) {
     if (typeof text === 'object') {
-
       const arrText = Object.entries(text).map(([key, value]) => `Texto ${key}:${value}`).join('\n')
       const arrExample = Object.entries(text).reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {})
 
@@ -2472,43 +2511,12 @@ const assistantLanguage = async ({ text, language = "español", token = null }) 
 
 const generateGuidedQuestion = async ({
   res,
-  // token,
   key,
   chat,
   json_response,
   conf
-  // userId,
-  // agentId,
-  // chatId,
-  // threadId = null,
-  // docId = null,
-  // appId = null,
-  // selectedWorkspace = null,
-  // selectedAutomate = null,
 }) => {
 
-  // const getCurrentId = () => {
-  //   if (threadId) return { id: threadId, type: 'threadId' };
-  //   if (docId) return { id: docId, type: 'docId' };
-  //   if (appId) return { id: appId, type: 'appId' };
-  //   return { id: uuidv4(), type: 'threadId' };
-  // };
-
-  // const buildConf = (currentIdInfo) => {
-  //   return {
-  //     userId: userId,
-  //     agentId: agentId,
-  //     chatId: chatId,
-  //     selectedWorkspace: selectedWorkspace || null,
-  //     selectedAutomate: selectedAutomate || null,
-  //     threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-  //     docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-  //     appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-  //     scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
-  //   };
-  // };
-
-  // const currentIdInfo = getCurrentId();
   try {
     const {
       token,
@@ -2591,7 +2599,6 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
       res,
       text: guidedQuestion,
       type: 'stream',
-      // conf: buildConf(currentIdInfo)
       conf
     })
 
@@ -2602,7 +2609,6 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
       res,
       text: `Por favor, intenta responder de nuevo: ${chat.data.info[key].description}`,
       type: 'text',
-      // conf: buildConf(currentIdInfo)
       conf
     })
   }
@@ -2613,40 +2619,10 @@ const moveToNextQuestion = async ({
   token,
   conf,
   fnAgent
-  // userId,
-  // agentId,
-  // chatId,
-  // selectedWorkspace,
-  // selectedAutomate,
-  // threadId = null,
-  // docId = null,
-  // appId = null,
-  // scrapId = null
+
 }) => {
 
-  // const getCurrentId = () => {
-  //   if (threadId) return { id: threadId, type: 'threadId' };
-  //   if (docId) return { id: docId, type: 'docId' };
-  //   if (appId) return { id: appId, type: 'appId' };
-  //   if (scrapId) return { id: scrapId, type: 'scrapId' };
-  //   return { id: uuidv4(), type: 'threadId' };
-  // };
 
-  // const buildConf = (currentIdInfo) => {
-  //   return {
-  //     userId: userId,
-  //     agentId: agentId,
-  //     chatId: chatId,
-  //     selectedWorkspace: selectedWorkspace || null,
-  //     selectedAutomate: selectedAutomate || null,
-  //     threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-  //     docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-  //     appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-  //     scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
-  //   };
-  // };
-
-  // const currentIdInfo = getCurrentId();
   try {
     const {
       selectedWorkspace,
@@ -2655,8 +2631,6 @@ const moveToNextQuestion = async ({
     } = conf
 
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
-
-    // let chat = await dbChat.get(chatId)
 
     let chat = await dbChat.find({
       selector: {
@@ -2774,7 +2748,6 @@ const moveToNextQuestion = async ({
             action: chat.action.automate || []
           },
           type: 'automate',
-          // conf: buildConf(currentIdInfo)
           conf
         })
         return
@@ -2814,18 +2787,8 @@ const moveToNextQuestion = async ({
 
       await fnAgent({
         res,
-        // token,
         prompt: answerPrompt(),
         conf
-        // userId,
-        // agentId,
-        // chatId,
-        // selectedWorkspace,
-        // selectedAutomate,
-        // threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
-        // docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-        // appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
-        // scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
       })
     } else {
       await sendTextData({
@@ -2841,7 +2804,6 @@ const moveToNextQuestion = async ({
           action: chat.action.automate || []
         },
         type: 'automate',
-        // conf: buildConf(currentIdInfo)
         conf
       })
     }

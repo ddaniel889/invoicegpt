@@ -1,0 +1,75 @@
+import React, { useEffect, useState } from "react";
+import styles from "./VolumeSlider.module.css";
+
+export const MinimalistVolumeSlider = ({ 
+  value = 0, 
+  onChange, 
+}) => {
+  const [internalValue, setInternalValue] = useState(value);
+
+  useEffect(() => {
+    if (value !== internalValue) {
+      setInternalValue(value);
+    }
+  }, [value]);
+
+  const handleChange = (val) => {
+    setInternalValue(val);
+    onChange?.(val);
+  };
+
+  const getVisualPercentage = (val) => {
+    return ((val + 100) / 200) * 100;
+  };
+
+
+  return (
+    <div className={styles.volumeSliderContainerMinimal}>
+      <div className={`${styles.sliderContainerMinimal} `}>
+        <div className={styles.sliderLineMinimal} />
+        <div
+          className={styles.sliderActiveLineMinimal}
+          style={{
+            width: `${getVisualPercentage(internalValue)}%`,
+            left: '0%',
+          }}
+        />
+        <div
+          className={styles.sliderIndicatorMinimal}
+          style={{ left: `${getVisualPercentage(internalValue)}%` }}
+        />
+        <input
+          type="range"
+          min="-100"
+          max="100"
+          value={internalValue}
+          onChange={(e) => handleChange(Number(e.target.value))}
+          className={styles.nativeSliderMinimal}
+        />
+      </div>
+    </div>
+  );
+};
+
+const VolumeSlider = ({ value, onChange }) => {
+    return (
+        <div className={styles.volumeSliderContainer}>
+            <div className={styles.sliderContainer}>
+                <div
+                    className={styles.sliderBackground}
+                    style={{ width: `${value}%` }}
+                ></div>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={value}
+                    onChange={(e) => onChange(Number(e.target.value))}
+                    className={styles.volumeSlider}
+                />
+            </div>
+        </div>
+    );
+};
+
+export default VolumeSlider;

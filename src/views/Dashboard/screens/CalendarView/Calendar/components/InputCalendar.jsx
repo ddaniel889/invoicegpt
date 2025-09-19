@@ -8,16 +8,27 @@ import { MiniCalendar } from '../event'
 import { t } from 'i18next';
 
 export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper,customCalendarPopup,disabled}) => {
-	const { selectedCalendarData } = useSelector((state) => state.calendar)
-	const {
-		selectedDate,
-		formattedMonth,
-		handlePreviousMonth,
-		handleNextMonth,
-		currentYear,
-		currentMonth,
-		formatSelectedDate,
-	} = useContext(CalendarContext)
+	// const { selectedCalendarData } = useSelector((state) => state.calendar)
+	// const {
+	// 	selectedDate,
+	// 	formattedMonth,
+	// 	handlePreviousMonth,
+	// 	handleNextMonth,
+	// 	currentYear,
+	// 	currentMonth,
+	// 	formatSelectedDate,
+	// } = useContext(CalendarContext)
+
+
+	const selectedCalendarData = {}
+	const selectedDate = {}
+	const formattedMonth = {}
+	const handlePreviousMonth = () => {}
+	const handleNextMonth = () => {}
+	const currentYear = {}
+	const currentMonth = {}
+	const formatSelectedDate = () => {}
+
 	const calendarRef = useRef(null)
 	const [showCalendar, setShowCalendar] = useState(false)
 	const inputRef = useRef(null)

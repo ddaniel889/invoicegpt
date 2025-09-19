@@ -442,7 +442,6 @@
     align-items: flex-start;
     justify-content: flex-start;
     gap: 3.5px;
-    /* height: 19.5px; */
     padding: 0;
     position: relative;
     flex-shrink: 0;
@@ -462,7 +461,6 @@
             align-items: center;
             justify-content: center;
             gap: 3.5px;
-            /* height: 19.5px; */
             overflow: hidden;
             padding: 3.75px 5px;
             position: relative;

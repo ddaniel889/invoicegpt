@@ -6,15 +6,13 @@ import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
 import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
-import { getAllAssets } from "../../../../actions/assets";
-import { getAllContacts, getContactImage } from "../../../../actions/contacts";
-import { getTableDataFiltered, getTables, getVariable } from "../../../../actions/user";
+import { getTableDataFiltered, getTables } from "../../../../actions/user";
 import { setAsset } from "@src/slices/assetsSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 const ContactsPopup = forwardRef(
-  ({ handleContactClick,
-    handleAssetClick,
+  ({ 
+    handleContactClick,
     type,
     inputValue,
     setNewContact,
@@ -25,17 +23,12 @@ const ContactsPopup = forwardRef(
     father,
     currentAsset,
     customAssetAction
-
   }, ref) => {
     const dispatch = useDispatch();
-    const { contacts } = useSelector((state) => state.contacts);
     const { t } = useTranslation("Assets");
-    const { assets } = useSelector((state) => state.assets);
-    const [contactImages, setContactImages] = useState({});
     const [contactsAssetsContainer, setContactsAssetsContainer] = useState([])
     const [falloCarga, setFalloCarga] = useState(false)
     const { tables, contactsTable, assetsTable, docsTable, tablesFiltered } = useSelector((state) => state.user)
-    const { tableView } = useSelector(state => state.user)
     const [parametersTables, setParametersTables] = useState([])
     const [parametersTablesBackup, setParametersTablesBackup] = useState([])
     const [tablesFilteredCurrent, setTablesFilteredCurrent] = useState([])

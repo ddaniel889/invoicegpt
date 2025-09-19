@@ -4,25 +4,19 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./MobileAsidebarNavigation.module.css";
-import { ReactComponent as AssetIconColor } from "../../../assets/assetIconColor.svg";
-import { ReactComponent as BoxIcon } from "../../../assets/assetsBlack.svg";
 import { ReactComponent as Calendar } from "../../../assets/calendarNewIcon.svg";
 import { ReactComponent as Camera } from "../../../assets/camIconBW.svg";
 import { ReactComponent as ChatIcon } from "../../../assets/chatBlack.svg";
-import { ReactComponent as ClientIcon } from "../../../assets/contactsBlack.svg";
-import { ReactComponent as ContactIconColor } from "../../../assets/CorporationPeopleIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../../assets/DashboardBlackIcon.svg";
-import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg";
-import { ReactComponent as DotsNotification } from "../../../assets/dotsNotificationBlack.svg";
 import { ReactComponent as ExploreCommunitiIcon } from "../../../assets/WorldIcon.svg";
 import { ReactComponent as GptsBlackIcon } from "../../../assets/GptsBlackIcon.svg";
 import { ReactComponent as HelpCenter } from "../../../assets/HelpcenterCircleIcon.svg";
-import { ReactComponent as IconAsset } from "../../HomeExplorer/assets/icon-asset.svg";
-import { ReactComponent as IconContact } from "../../HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconAsset } from "../../PanelTemplate/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconContact } from "../../PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconNews } from "../../../assets/icon-news.svg";
 import { ReactComponent as IconStar } from "../../../assets/icon-star.svg";
-import { ReactComponent as IconTables } from "../../HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../../PanelTemplate/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconWorkspace } from "../../../assets/icon-workspace.svg";
 import { ReactComponent as LogoutBlackIcon } from "../../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as More } from "../../../assets/plus.svg";
@@ -37,18 +31,15 @@ import { ReactComponent as NewTableIcon } from "../../../assets/NewTableIcon.svg
 import { ReactComponent as NewWorkflowIcon } from "../../../assets/NewWorkflowIcon.svg";
 import { ReactComponent as PanelMobileIcon } from "../../../assets/panelBlack.svg";
 import { ReactComponent as PaperClipWhite } from "../../../assets/paperClipWhite.svg";
-import { ReactComponent as Plusgreen } from "../../../assets/plusIconGreen2.svg";
 import { ReactComponent as SendSuggestionIcon } from "../../../assets/SendSuggestionIcon.svg";
 import { ReactComponent as SettingBlackIcon } from "../../../assets/SettingBlackIcon.svg";
 import { ReactComponent as SettingNewIcon } from "../../../assets/SettingsWhite.svg";
 import { ReactComponent as StarPlus } from "../../../assets/starPlus.svg";
-import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import { ReactComponent as WorkflowIcon } from "../../../assets/automatizaIconNew.svg";
 import { setShowModal } from "../../../../../slices/userSlices.js";
 import { setTheme } from "../../../../../slices/themeSlices.js";
-import GetPlusButton from "../../GetPlusButton/GetPlusButton.jsx";
+import GetPlusButton from "./GetPlusButton/GetPlusButton.jsx";
 import TruncatedText from "../../FileExplorer/TruncatedText/TruncatedText.jsx";
-import { createVariable } from "../../../../../actions/user";
 
 const MobileAsidebarNavigation = ({
   menuOpen,
@@ -57,21 +48,16 @@ const MobileAsidebarNavigation = ({
   setMenuOpenChat,
   fromPath,
   setShowPlusModal,
-  setIsOpen,
-  setShowOptions,
   setShowSidebar,
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const { theme } = useSelector((state) => state.theme);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [numNotification, setNumNotification] = useState(0);
 
   const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [showTables, setShowTables] = useState(false);
   const { user, tablesSidebar } = useSelector((state) => state.user);
-  const [clickCount, setClickCount] = useState(0);
-  const [clickTimer, setClickTimer] = useState(null);
   const [imageError, setImageError] = useState(false);
   const [showSetting, setShowSetting] = useState(false);
   const handleProfileClick = () => {
@@ -81,7 +67,7 @@ const MobileAsidebarNavigation = ({
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
-  const [showDeletePopup, setShowDeletePopup] = useState(false);
+
   useEffect(() => {
     if (logout) {
       localStorage.clear();

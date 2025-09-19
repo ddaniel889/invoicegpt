@@ -16,9 +16,7 @@ const ScheduledResponses = React.memo(({ userData, setUserData, seeResponses, se
 
   const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
 
-  console.log('debouncedScheduledResponses', debouncedScheduledResponses)
   
-  // Memoizar el cálculo del total de caracteres para evitar recálculos innecesarios
   const totalCharacters = useMemo(() => {
     return (debouncedScheduledResponses || []).reduce((acc, item) => {
       const entries = item.entries || [];
@@ -42,7 +40,6 @@ const ScheduledResponses = React.memo(({ userData, setUserData, seeResponses, se
     setCurrentTotal(totalCharacters);
   }, [totalCharacters]);
 
-  // Memoizar el cálculo del porcentaje de progreso
   const progressPercent = useMemo(() => 
     Math.min((currentTotal / maxCharacters) * 100, 100), 
     [currentTotal, maxCharacters]
@@ -125,7 +122,6 @@ const ScheduledResponses = React.memo(({ userData, setUserData, seeResponses, se
     }
   }, [setUserData]);
 
-  // Memoizar los estilos que no cambian
   const headerStyle = useMemo(() => ({
     display: "flex",
     gap: "10px",
@@ -140,13 +136,11 @@ const ScheduledResponses = React.memo(({ userData, setUserData, seeResponses, se
     padding: "10px 10px",
   }), []);
 
-  // Memoizar la lista de IDs para SortableContext
   const sortableItems = useMemo(() => 
     userData?.scheduledResponses?.map((item) => item.id) || [], 
     [userData?.scheduledResponses]
   );
 
-  // Memoizar el estilo del contenedor de parámetros
   const parametersInfoStyle = useMemo(() => ({
     height: seeResponses ? "auto" : "0px",
     padding: seeResponses ? "20px 0" : "0px",

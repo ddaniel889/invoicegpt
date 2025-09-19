@@ -11,62 +11,28 @@ import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
 
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import EditableInput from "../EditableInput/EditableInput";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import Button from "../Button/Button";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as AssetIconColor } from "../../assets/AssettSectionIcon.svg";
 import OptionsPopup from "../OptionsPopup/OptionsPopup";
-import { TbBackground } from "react-icons/tb";
 
 
 
 const SortableItem = ({ parameter,
   index,
-  showEyes,
-  showButtonAdd,
-  setShowEyes,
-  setShowButtonAdd,
-  setShowEye,
-  showEye,
-  handleHidden,
-  addParameterColumn,
-  deleteParameter,
-  type, father,
-  action, TruncatedText,
-  typeIcons,
-  isOpen, isHover,
-  isGroupDragging = false,
-  groupId = null,
-  showSubtitlesOnly = false,
-  onSubtitleClick = null,
   parameters = [],
-  handleEditParameter = null,
-  tableId = null,
-  tableData = null,
-  addParameter = null,
-  setCurrentParameter = null,
-  data = null,
-  setCurrentLocalParameter = null,
-  canEdit,
-  canDelete,
   setInputsEditing,
   inputsEditing,
   setInfoBill,
   infoBill,
-  setShowContactPopupProductsOrServicesRelated,
-  showContactPopupProductsOrServicesRelated,
-  setShowNewAssetProductsOrServicesRelated,
-  userData,
   setShowDiscountModal,
-  showDiscountModal,
   setShowTaxModal,
-  showTaxModal,
   setSelectedAssetLine,
   handleOpenAsset,
   handleAddAssetWithTitle,
@@ -133,9 +99,7 @@ const SortableItem = ({ parameter,
 
 
   const handleClick = () => {
-    // if (parameter.type === "title") {
-    //   onSubtitleClick(parameter.title);
-    // }
+
   };
 
   const handleContactPopupClick = (asset) => {
@@ -250,7 +214,6 @@ const SortableItem = ({ parameter,
   }
   }, [parameter.baseImport, parameter.discountQuantity, parameter.taxQuantity]);
 
-  // ---- Context menu positioning helpers ----
   const MENU_ESTIMATED_HEIGHT = 100;
   const VERTICAL_GAP = 2;
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
@@ -269,7 +232,6 @@ const SortableItem = ({ parameter,
     return { top, left };
   };
 
-  // Recompute menu position when opening and on scroll/resize while visible
   useEffect(() => {
     if (selectedRowIndex !== null) {
       const triggerEl = popupButtonRef.current?.[parameter.id]?.[index];
@@ -741,7 +703,6 @@ const SortableItem = ({ parameter,
                       <Button
                         type="white"
                         headerStyle={{padding: "8px", borderRadius: "8px"}} 
-                        // disabledOption={disabled}
                         action={() => {
                           handleAssetEdit()
                         }}

@@ -3,40 +3,24 @@ const { connectDB } = require("./utils");
 const { v4: uuidv4 } = require("uuid");
 const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
 const Imap = require("imap");
-// const { google } = require("googleapis");
+
 const nodemailer = require("nodemailer");
 const axios = require("axios");
 
 
 const {
   filterGpt,
-  filterImageGpt,
   automateGPT,
   imageToHtmlGPT
 } = require("../services/automate/gpt");
 
-const {
-  sendEmailWithGmail,
-} = require("../services/automate/api/gmail");
-
-const getAttachmentFromtEmail = () => { }
 const getOneDriveFileData = () => { }
 
 const uploadToScalewayS3FromBuffer = require("../services/upFileToS3");
 
-const {
-  getEmailsFromOutlook,
-  sendEmailWithOutlook,
-} = require("../services/automate/api/outlook");
-
-const {
-  getOneDriveFiles,
-} = require("../services/automate/api/onedrive");
 
 
 const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
-const { searchGmail } = require("./gmail");
-// const { updateDoc } = require("../../src/actions/docs");
 
 
 const importDataController = async (req, res) => {
@@ -310,27 +294,17 @@ const deleteAuthController = async (req, res) => {
       });
     }
 
-    
+
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    console.log('!!!!delete', selectedWorkspace)
     const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
 
-    // const auth = await dbAutomations.get(authId).catch(() => null);
-
-    console.log('!!!!authId', authId)
 
     let auth = await dbAutomations.find({
       selector: {
         _id: authId,
       },
     });
-    // let auth = await dbAutomations.find({
-    //   selector: {
-    //     _id: authId,
-    //   },
-    // });
 
-    console.log('!!!!auth', auth)
 
     if (auth.docs.length === 0) {
       return res.status(404).json({ error: "Auth no encontrado" });
@@ -348,12 +322,10 @@ const deleteAuthController = async (req, res) => {
   }
 };
 
-// Upload a file with auths and import them after validating structure
 const uploadAuthsController = async (req, res) => {
   try {
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -380,7 +352,6 @@ const uploadAuthsController = async (req, res) => {
 
     const fileContent = file.buffer.toString('utf8');
 
-    // Try to parse JSON first; if fails, try simple `module.exports = {...}` .js format
     let parsed;
     try {
       parsed = JSON.parse(fileContent);
@@ -404,12 +375,10 @@ const uploadAuthsController = async (req, res) => {
 
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
-    // Validate structure versus existing docs per type (if any). Ignore PouchDB meta fields.
     const sanitizeKeys = (obj) => Object.keys(obj || {}).filter((k) => !['_id', '_rev', 'createdAt', 'updatedAt'].includes(k)).sort();
 
     const typesToExistingKeys = {};
 
-    // Preload one example doc per type to compare structure
     const uniqueTypes = Array.from(new Set(authsArray.map((a) => a?.type).filter(Boolean)));
     for (const type of uniqueTypes) {
       const existing = await dbAuth.find({ selector: { type }, limit: 1 });
@@ -430,7 +399,6 @@ const uploadAuthsController = async (req, res) => {
       const keys = sanitizeKeys(rawAuth);
       const expectedKeys = typesToExistingKeys[rawAuth.type];
       if (expectedKeys && expectedKeys.length > 0) {
-        // Simple structure check: same set of keys
         if (JSON.stringify(keys) !== JSON.stringify(expectedKeys)) {
           return res.status(400).json({
             success: false,
@@ -441,7 +409,6 @@ const uploadAuthsController = async (req, res) => {
         }
       }
 
-      // Upsert rule: prefer by _id, else by (email + type), else insert new
       let toInsert = { ...rawAuth };
       if (!toInsert.createdAt) toInsert.createdAt = new Date().toISOString();
 
@@ -475,7 +442,6 @@ const uploadAuthsController = async (req, res) => {
   }
 };
 
-// Download all auths as a JS file module.exports = { auths: [...] }
 const downloadAuthsController = async (req, res) => {
   try {
     const user = req.user;
@@ -499,13 +465,9 @@ const downloadAuthsController = async (req, res) => {
       });
     }
 
-    console.log('🎤 selectedWorkspace', selectedWorkspace)
-
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
     const all = await dbAuth.find({ selector: {}, limit: 100000 });
     const docs = (all?.docs || []).map((d) => d);
-
-    console.log('🎤 docs', docs)
 
     const payload = { version: '1.0', exportedAt: new Date().toISOString(), auths: docs };
     const fileBody = 'module.exports = ' + JSON.stringify(payload, null, 2) + ';;\n';
@@ -582,9 +544,7 @@ const createAutomationController = async (req, res) => {
 
 const getAllUserAutomationsController = async (req, res) => {
   try {
-    // const { userId } = req.params;
     const user = req.user;
-
     const userId = user._id;
 
     try {
@@ -608,8 +568,11 @@ const getAllUserAutomationsController = async (req, res) => {
       const dbAutomations = await connectDB("db_automations");
 
       const automations = await dbAutomations.find({
-        selector: { userId },
+        selector: {
+          userId
+        },
       });
+
 
       const data = automations.docs.length > 0 ? automations.docs : [];
       return res.status(200).send(data);
@@ -736,7 +699,6 @@ const updateAutomationController = async (req, res) => {
 
       const automationDoc = await dbAutomations.get(automationId);
 
-      // console.log('🎤 automationDoc', toUpdate)
       const updatedDoc = {
         ...automationDoc,
         ...toUpdate,
@@ -757,10 +719,7 @@ const updateAutomationController = async (req, res) => {
           selector: { _id: { $in: automationDoc.agents } },
         });
 
-        console.log('🎤 agents', agents)
-
         if (agents.docs.length > 0) {
-          console.log('🎤 agents.docs[0]', agents.docs[0])
           const existWorkflow = agents.docs[0].workflows?.includes(automationId);
 
           if (!existWorkflow) {
@@ -772,7 +731,6 @@ const updateAutomationController = async (req, res) => {
               ],
             };
 
-            console.log('🎤 agentsWithAutomation', updatedAgent)
             await dbAgents.insert(updatedAgent);
           }
         }
@@ -793,7 +751,6 @@ const updateAutomationController = async (req, res) => {
 const deleteAutomationController = async (req, res) => {
   try {
     const { automationId } = req.params;
-    // const { userId } = req.body;
     const user = req.user;
 
     const userId = user._id;
@@ -1281,7 +1238,7 @@ const getAuthsController = async (req, res) => {
     const { id } = req.body;
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    // const tokenData = await getTokensById(id);
+
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
     const tokenData = await dbAuth.find({ selector: { userId: id } });
 
@@ -1358,7 +1315,6 @@ module.exports = {
   downloadAuthsController: catchedAsync(downloadAuthsController),
 
   importConnectionAttachmentController: catchedAsync(importConnectionAttachmentController),
-  // deleteAutomationController: catchedAsync(deleteAutomationController),
   createAutomationController: catchedAsync(createAutomationController),
   getAllUserAutomationsController: catchedAsync(getAllUserAutomationsController),
   getAllUserAutomationsControllerWithFilter: catchedAsync(getAllUserAutomationsControllerWithFilter),

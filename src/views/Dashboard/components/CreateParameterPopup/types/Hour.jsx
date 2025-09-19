@@ -32,7 +32,6 @@ const Hour = ({parameterData, handleChange}) => {
 
         <div className={styles.corporateEmailContainer}>
           <OptionsSwitchComponent
-            border={"none"}
             marginLeft={"0"}
             blackBg={true}
             isChecked={parameterData?.hourRange || false}
@@ -46,7 +45,6 @@ const Hour = ({parameterData, handleChange}) => {
           <>
             <CustomDropdown
               editable={true}
-              editing={true}
               options={[t("today")]}
               selectedOption={parameterData?.fromHour}
               setSelectedOption={(option) =>
@@ -57,7 +55,6 @@ const Hour = ({parameterData, handleChange}) => {
             />{" "}
             <CustomDropdown
               editable={true}
-              editing={true}
               options={[
                 t("today"),
                 t("yesterday"),

@@ -6,11 +6,11 @@ import Button from "../../../../../components/Button/Button";
 import { createVariable, getVariable } from "../../../../../../../actions/user";
 import { useDispatch } from "react-redux";
 
-const Constants = ({ onOperatorSelect, onClose }) => {
+const Constants = ({ onComparasionSelect, onClose }) => {
   const [searchFilter, setSearchFilter] = useState("");
   const [constantName, setConstantName] = useState("");
   const [constantValue, setConstantValue] = useState("");
-  const [originalConstant, setOriginalConstant] = useState(null); // Guardar la constante original
+  const [originalConstant, setOriginalConstant] = useState(null); 
   const inputRef = useRef(null);
 const dispatch = useDispatch();
   useEffect(() => {
@@ -153,34 +153,19 @@ const dispatch = useDispatch();
   const handleConstantClick = (constant) => {
     setConstantName(constant.title);
     setConstantValue(constant.value);
-    setOriginalConstant(constant); // Guardar la constante original
+    setOriginalConstant(constant); 
   };
 
   const handleAddConstant = () => {
     if (constantName.trim() === "" || constantValue.trim() === "") {
-      console.log('vacio')
       return;
     }
 
-    // Verificar si hay una constante original guardada (usuario hizo clic en una constante)
       const nameChanged = originalConstant.title !== constantName;
       const valueChanged = originalConstant.value !== constantValue;
       
       
-      // Si se modificó la constante original, ejecutar dispatch
       if (nameChanged || valueChanged) {
-        console.log("El usuario modificó la constante original:", {
-          original: originalConstant,
-          modified: {
-            name: constantName,
-            value: constantValue
-          },
-          changes: {
-            nameChanged,
-            valueChanged
-          }
-        });
-
         const constantDataModified = {
           type: "global",
           name: constantName,
@@ -194,7 +179,7 @@ const dispatch = useDispatch();
         dispatch(getVariable({ type: 'global' }))
       }
 
-    // Siempre ejecutar onOperatorSelect (tanto para constantes originales como modificadas)
+
     const constantData = {
       type: "constant",
       name: constantName,
@@ -204,8 +189,8 @@ const dispatch = useDispatch();
       description: `Constante: ${constantName} = ${constantValue}`,
     };
 
-    if (onOperatorSelect) {
-      onOperatorSelect("constant", constantData);
+    if (onComparasionSelect) {
+      onComparasionSelect("constant", constantData);
     }
 
     if (onClose) {

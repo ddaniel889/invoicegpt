@@ -36,7 +36,6 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
               </div>
               <CustomDropdown
                 height="25px"
-                width="100px"
                 placeholder={t(stat.title)}
                 options={options}
                 selectedOption={optionSelected}

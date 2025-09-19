@@ -13,15 +13,15 @@ import PaginationTables from "../../../../components/PaginationTables/Pagination
 import SingleEventCard from '../components/SingleEventCard'
 import SkeletonScreen from "../../../../components/SkeletonScreen/SkeletonScreen"
 import { deleteNotification, getAllNotifications } from '@src/actions/notifications'
-import { updateEvent } from '@src/actions/calendar'
+// import { updateEvent } from '@src/actions/calendar'
 import { getAdjacentDay } from '../utils'
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
 const CalendarSchedule = () => {
 	const dispatch = useDispatch()
 	const { groupEventsByDate } = useContext(CalendarContext)
-	const { selectedCalendarEvents, selectedSecondaryCalendarEvents } =
-		useSelector((state) => state.calendar)
+	// const { selectedCalendarEvents, selectedSecondaryCalendarEvents } =
+	// 	useSelector((state) => state.calendar)
 
 	const formatDate = (dateString) => {
 		let [day, month, year] = dateString.split('/')
@@ -37,12 +37,12 @@ const CalendarSchedule = () => {
 			...event,
 			date: getAdjacentDay(event.date, 'prev'),
 		}
-		dispatch(
-			updateEvent({
-				eventId: event.id,
-				eventData: updatedEventData,
-			})
-		)
+		// dispatch(
+		// 	updateEvent({
+		// 		eventId: event.id,
+		// 		eventData: updatedEventData,
+		// 	})
+		// )
 	}
 
 	const handleBottomDrop = (event) => {
@@ -72,10 +72,10 @@ const CalendarSchedule = () => {
 		},
 	})
 
-	const groupedEvents = groupEventsByDate([
-		...selectedCalendarEvents,
-		...selectedSecondaryCalendarEvents,
-	])
+	// const groupedEvents = groupEventsByDate([
+	// 	...selectedCalendarEvents,
+	// 	...selectedSecondaryCalendarEvents,
+	// ])
 
 	const EventCard = ({ date, events }) => {
 		const dispatch = useDispatch()
