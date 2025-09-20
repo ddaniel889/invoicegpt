@@ -58,6 +58,9 @@
     outline: none;
     transition: border-color 0.2s ease;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    height: 30px;
   }
 
 

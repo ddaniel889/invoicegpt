@@ -1008,7 +1008,7 @@ export default function useTables({ id, styles }) {
               }}
             >
               {/* j */}
-              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : typeof row[key]}
+              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
             </td>
           );
         })}

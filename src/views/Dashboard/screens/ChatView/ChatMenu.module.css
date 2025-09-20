@@ -77,13 +77,13 @@
     display: inline-flex;
     flex-direction: column;
     height: fit-content;
-    min-height: unset;
-    max-height: unset !important;
+    min-height: 100px;
+    max-height: 340px !important;
     width: 200px !important;
     padding: 6px !important;
     margin: 0px !important;
     border-radius: 10px;
-    overflow-y: hidden !important;
+    overflow-y: auto !important;
 
 
     &.create {
@@ -331,3 +331,41 @@ li.disabled {
         }
     }
 }
+
+.capacities{
+    position: absolute;
+    width: 200px !important;
+    right: -403px;
+    bottom: -20px;
+    background: var(--white-color);
+    box-shadow: 0px 0px 10px -2px var(--gray-300);
+
+}
+
+.searchIconsWrappers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: var(--db-background);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 3px;
+  }
+  
+
+  .disabledItem{
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .searchIncluded{
+    position: relative;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    width: 100% !important;
+    overflow: initial !important;
+  }

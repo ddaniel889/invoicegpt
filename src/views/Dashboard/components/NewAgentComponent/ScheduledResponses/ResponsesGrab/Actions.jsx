@@ -9,6 +9,9 @@ import DeleteButton from '../../../DeleteButton/DeleteButton'
 const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, blockScrollClasses  }) => {
     const [t] = useTranslation("Contacts");
     const [selectedVariable, setSelectedVariable] = useState(null);
+    const [originalVariable, setOriginalVariable] = useState(null);
+    const [originalType, setOriginalType] = useState(null);
+    const [selectedConditional, setSelectedConditional] = useState(null);
 
     const extractVariableFromAction = (action) => {
         if (!action) return null;
@@ -45,7 +48,33 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
         setSelectedVariable(variable);
     }, [response?.action]);
 
+    // useEffect separado para guardar la variable original solo una vez
+    useEffect(() => {
+        if (response?.action && response?.type && !originalVariable) {
+            const variable = extractVariableFromAction(response.action);
+            if (variable) {
+                setOriginalVariable(variable);
+                setOriginalType(response.type);
+            }
+        }
+    }, [response?.action, response?.type, originalVariable]);
+
+    // useEffect para inicializar la opción condicional seleccionada
+    useEffect(() => {
+        if (response?.conditional) {
+            setSelectedConditional(response.conditional);
+        }
+    }, [response?.conditional]);
+
     const handleTypeChange = (newType) => {
+        // Si se vuelve al tipo original, restaurar la variable original
+        if (newType === originalType && originalVariable) {
+            setSelectedVariable(originalVariable);
+        } else {
+            // Limpiar selectedVariable cuando se cambia a un tipo diferente
+            setSelectedVariable(null);
+        }
+        
         if (onUpdateResponse) {
             onUpdateResponse(newType, 'type');
         }
@@ -60,6 +89,13 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
     const handleActionChange = (newAction) => {
         if (onUpdateResponse) {
             onUpdateResponse(newAction, 'action');
+        }
+    };
+
+    const handleConditionalSelect = (conditionalKey) => {
+        setSelectedConditional(conditionalKey);
+        if (onUpdateResponse) {
+            onUpdateResponse(conditionalKey, 'conditional');
         }
     };
 
@@ -173,7 +209,7 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
         const type = response?.type || 'newChat';
         const options = getOptionsByType(type);
         const placeholder = getPlaceholderByType(type);
-        
+        // console.log('selectedVariable',selectedVariable)
         return (
             <div className={styles.actionsDropdownContainer}>
       
@@ -234,7 +270,8 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
                 {buttons.map(button => (
                     <Button
                         key={button.key}
-                        type="white"
+                        type={selectedConditional === button.key ? "white" : ""}
+                        action={() => handleConditionalSelect(button.key)}
                     >
                         {button.label}
                     </Button>
