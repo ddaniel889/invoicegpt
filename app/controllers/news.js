@@ -2,14 +2,15 @@ const axios = require("axios");
 const { connectDB } = require("./utils");
 
 const getNews = async (req, res) => {
-  const { date, langCode } = req.query;
+  const { date,category, langCode } = req.query;
   const dbName = `db_${date}_notices`;
   const db = await connectDB(dbName);
 
   try {
     const response = await db.find({
       selector: {
-        language: langCode
+        language: langCode,
+        category:category
       }, 
       limit : 1000
     });
@@ -245,11 +246,119 @@ const syncNews = async (req, res) => {
   }
 };
 
+const checkNewsHour = async (req, res) => { // <-- 'res' es el de Express
+  const { date, hour, category, langCode } = req.body;
+
+  if (!date || !hour || !category || !langCode) {
+    return res.status(400).json({
+      success: false,
+      message: "Faltan parámetros: date, hour, category, langCode",
+    });
+  }
+
+  const dbName = "db_news_hour_registry";
+  const db = await connectDB(dbName);
+
+  try {
+    // Construir _id compuesto
+    const docId = `${date}_${hour}_${category}_${langCode}`;
+
+    try {
+      const docFromDB = await db.get(docId); // ✅ ¡NUEVO NOMBRE! No sobrescribe 'res'
+      console.log(docFromDB, 'Documento encontrado en CouchDB');
+
+      // Si llegamos aquí, el documento existe
+      return res.status(200).json({ // ✅ Ahora 'res' es el de Express
+        success: true,
+        exists: true,
+        message: "Registro de hora encontrado",
+      });
+    } catch (err) {
+      if (err.status === 404) {
+        return res.status(200).json({
+          success: true,
+          exists: false,
+          message: "No existe registro para esta hora",
+        });
+      } else {
+        console.error("❌ Error inesperado al obtener documento:", err);
+        throw err; // otro error
+      }
+    }
+  } catch (error) {
+    console.error("❌ Error en checkNewsHour:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Error al verificar registro de hora",
+      error: error.message,
+    });
+  }
+};
+
+const recordNewsHour = async (req, res) => {
+  const { date, hour, category, langCode } = req.body;
+
+  // Validaciones
+  if (!date || !hour || !category || !langCode) {
+    return res.status(400).json({
+      success: false,
+      message: "Faltan campos en el body: date, hour, category, langCode",
+    });
+  }
+
+  const dbName = "db_news_hour_registry";
+  const db = await connectDB(dbName);
+
+  try {
+    // Construir _id único
+    const docId = `${date}_${hour}_${category}_${langCode}`;
+    const now = new Date();
+
+    const doc = {
+      _id: docId,
+      date,
+      hour: parseInt(hour, 10),
+      category,
+      langCode,
+      recordedAt: now.toISOString(),
+    };
+
+    try {
+      // Intentar insertar
+      const result = await db.insert(doc);
+      return res.status(201).json({
+        success: true,
+        message: "Registro de hora creado",
+        docId: result.id,
+        rev: result.rev,
+      });
+    } catch (err) {
+      if (err.statusCode === 409) {
+        // Ya existe → no es error, es normal
+        return res.status(200).json({
+          success: true,
+          message: "Registro ya existía (conflicto esperado)",
+          docId,
+        });
+      } else {
+        throw err;
+      }
+    }
+  } catch (error) {
+    console.error("❌ Error en recordNewsHour:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Error al registrar hora",
+      error: error.message,
+    });
+  }
+};
 module.exports = {
   syncNews,
   getNews,
-  getStock
+  getStock,
+  checkNewsHour, 
+  recordNewsHour,
 };
-
 
 

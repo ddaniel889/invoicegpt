@@ -1,10 +1,8 @@
 import { useDispatch, useSelector } from 'react-redux';
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import styles from "./NavbarNews.module.css";
 import { ReactComponent as IconArrowDown } from "../../screens/News/assets/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../../screens/News/assets/icon-arrow-up.svg";
-import { setTheme } from "../../../../slices/themeSlices";
-import { syncNews } from "../../../../actions/news";
 import ModalBlackBgTemplate from '../ModalBlackBgTemplate/ModalBlackBgTemplate';
 
 const NavbarNews = () => {
@@ -16,17 +14,32 @@ const NavbarNews = () => {
     }, [globalNews]);
     const [selectedNews, setSelectedNews] = useState([]);
     const [showPopUpNews, setShowPopUpNews] = useState(false);
-  const setPopupModalClose = () => {
-    setShowPopUpNews(false);
-  };
+    
+    const setPopupModalClose = () => {
+        setShowPopUpNews(false);
+    };
+    
+    const carouselItems = useMemo(() => {
+    if (!Array.isArray(news) || news.length === 0) {
+        return [];
+    }
+
+    let duplicatedNews = [...news];
+    while (duplicatedNews.length < news.length * 3) {
+        duplicatedNews = [...duplicatedNews, ...news];
+    }
+
+    return duplicatedNews;
+    }, [globalNews]);
+
     return (
         <div>
             <div className={styles.popUpNewsCarousel}>
                <div className={styles.popUpNewsCarouselContent}>
                     {Array.isArray(news) && news.length > 0 ? (
-                        news.map((item, index) => (
+                        carouselItems.map((item, index) => (
                             <div
-                                key={index}
+                                key={`${index}-${item._id || index}`}
                                 className={styles.popUpNewsCarouselItem}
                                 onClick={() => {
                                     setSelectedNews(item);
@@ -36,15 +49,14 @@ const NavbarNews = () => {
                             >
                                 <img
                                     src={
-                                        item.image && item.image.startsWith("http")
-                                            ? item.image
-                                            : "https://cdn-icons-png.flaticon.com/512/21/21601.png"
+                                        item.image && (item.image.startsWith("http") || item.image.startsWith("data:image"))
+                                        ? item.image
+                                        : "https://cdn-icons-png.flaticon.com/512/21/21601.png"
                                     }
                                     alt={item.title}
                                     onError={(e) => {
                                         e.target.onerror = null;
-                                        e.target.src =
-                                            "https://cdn-icons-png.flaticon.com/512/21/21601.png";
+                                        e.target.src = "https://cdn-icons-png.flaticon.com/512/21/21601.png";
                                     }}
                                 />
                                 <div className={styles.popUpNewsCarouselItemContent}>
@@ -99,12 +111,7 @@ const NavbarNews = () => {
                     )}
             </div>
         </div>
-
     )
 }
 
 export default NavbarNews;
-
-
-
-

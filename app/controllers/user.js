@@ -670,7 +670,6 @@ const createTimestampIndex = async (db) => {
       ddoc: 'timestamp-index-design-doc',
       type: 'json'
     });
-    console.log('✅ Índice para "timestamp" creado:', indexResponse);
   } catch (error) {
     if (error.status === 409) {
       console.log('ℹ️ El índice para "timestamp" ya existe.');

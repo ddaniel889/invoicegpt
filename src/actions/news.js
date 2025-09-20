@@ -38,6 +38,57 @@ export const getNews = createAsyncThunk(
     }
   }
 );
+export const checkNewsHour = createAsyncThunk(
+  'news/checkNewsHourExistence',
+  async (payload, { rejectWithValue }) => {
+    if (!payload) {
+      return rejectWithValue("No se proporcionaron parámetros para verificar la hora de noticias.");
+    }
+
+    const { date, hour, category, langCode } = payload; // <-- Ahora seguro
+
+    if (!date || !category || !langCode) {
+      return rejectWithValue("Faltan parámetros obligatorios: date, category, langCode");
+    }
+
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(
+        '/news/checkHour',
+        { date, hour, category, langCode },
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      return response.data.exists;
+
+    } catch (err) {
+      if (err.status === 404 || err.message?.includes('missing') || err.error === 'not_found') {
+        console.log(`ℹ️ Documento no encontrado: ${docId}`);
+        return res.status(200).json({
+          success: true,
+          exists: false,
+          message: "No existe registro para esta hora",
+        });
+      } else {
+        console.error("❌ Error inesperado al obtener documento:", err);
+      
+        return res.status(500).json({
+          success: false,
+          message: "Error interno al verificar registro",
+          error: err.message || "unknown_error"
+        });
+      }
+    }
+  }
+);
 
 export const getStock = createAsyncThunk(
     "news/getStock",
@@ -59,3 +110,30 @@ export const getStock = createAsyncThunk(
       }
     }
   );  
+export const recordNewsHour = createAsyncThunk(
+  'news/recordNewsHour',
+  async ({ date, hour, category, langCode }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      // ✅ Axios: cuerpo como segundo argumento
+      const response = await apiBackend.post(
+        '/news/recordHour',
+        { date, hour, category, langCode }, // 👈 cuerpo
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      return response.data; // ya parseado
+
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || error.message);
+    }
+  }
+);
