@@ -33,6 +33,8 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
 	const [imageFileName, setImageFileName] = useState("");
+	const [isImageLoading, setIsImageLoading] = useState(false);
+	const [isImageError, setIsImageError] = useState(false);
 
 	useEffect(() => {
 		try {
@@ -91,6 +93,8 @@ const MessageImage = ({ message, insertMessage }) => {
 						setUrl(imageUrl);
 					}
 
+					setIsImageLoading(true);
+					setIsImageError(false);
 
 					setImageId(imageId);
 
@@ -132,6 +136,9 @@ const MessageImage = ({ message, insertMessage }) => {
 					}
 
 					setImageId(null);
+				}else if (type === "image-ai-studio") {
+					
+					setImageId("image-ai-studio");
 				}
 			}
 		} catch (error) {
@@ -189,27 +196,45 @@ const MessageImage = ({ message, insertMessage }) => {
 				</div>
 
 				<div className={styles.imageContainer}>
-					{url && (
+					{url ? (
 						<>
-							<img
-								ref={imgRef}
-								src={url}
-								alt="Imagen generada"
-								className={styles.mainImage}
-								onLoad={(e) => {
-									setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
-								}}
-							/>
-							<div className={styles.imageOverlayButtons}>
-								<button
-									type="button"
-									className={styles.downloadButton}
-									onClick={handleDownload}
-								>
-									<DownloadIcon className={styles.downloadIcon} />
-								</button>
-							</div>
+							{!isImageError && (
+								<img
+									ref={imgRef}
+									src={url}
+									alt="Imagen generada"
+									className={styles.mainImage}
+									onLoad={(e) => {
+										setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
+										setIsImageLoading(false);
+									}}
+									onError={() => {
+										setIsImageLoading(false);
+										setIsImageError(true);
+									}}
+								/>
+							)}
+							{isImageLoading && (
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
+							)}
+							{isImageError && (
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#fef2f2", border: "1px dashed #ef4444", borderRadius: 8 }} />
+							)}
+
+							{!isImageLoading && !isImageError && (
+								<div className={styles.imageOverlayButtons}>
+									<button
+										type="button"
+										className={styles.downloadButton}
+										onClick={handleDownload}
+									>
+										<DownloadIcon className={styles.downloadIcon} />
+									</button>
+								</div>
+							)}
 						</>
+					) : (
+						<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
 					)}
 				</div>
 
@@ -272,13 +297,15 @@ const MessageImage = ({ message, insertMessage }) => {
 		<MessageVideo videoUrl={url} />
 	) : messageType === "image-ai-studio" ? (
 		<MessageImageAIEstudio
-			sendMessage={async (data) => {
-
+			insertMessage={insertMessage}
+			onClose={() => {
+				// Opcional: función para cerrar el componente si es necesario
 			}}
 		/>
 	) : (
-		<div style={{ color: "green", fontSize: "14px" }}>
-			Estamos procesando tu solicitud...
+		<div>
+			No se reconoce el tipo de mensaje, por favor, contacta al soporte, revice la herramientas de desarrollo para ver el mensaje.
+			{console.log(message)}
 		</div>
 	);
 };

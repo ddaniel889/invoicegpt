@@ -114,8 +114,10 @@ const sendTextData = async ({
 
 
       if(message.isImage){
-        message.text = false
+        
         data = JSON.stringify(data)
+        message.text = data;
+
       }
 
 

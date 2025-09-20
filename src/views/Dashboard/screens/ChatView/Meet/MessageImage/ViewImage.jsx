@@ -24,6 +24,8 @@ const ViewImage = ({
 	const [isRegenerating, setIsRegenerating] = useState(false);
 	const [prompt, setPrompt] = useState(originPrompt);
 	const [fileList, setFileList] = useState([]);
+  const [isImageLoading, setIsImageLoading] = useState(true);
+  const [isImageError, setIsImageError] = useState(false);
 
 	const selectedModelData =
 		MODEL_OPTIONS.find((m) => m.id === selectedModel) || MODEL_OPTIONS[0];
@@ -73,12 +75,25 @@ const ViewImage = ({
 				</button>
 
 				<div className={styles.viewImageContent}>
-					<img
-						src={url}
-						alt="Vista previa a pantalla completa"
-						className={styles.viewImage}
-						onClick={(e) => e.stopPropagation()}
-					/>
+          {!isImageError && (
+            <img
+              src={url}
+              alt="Vista previa a pantalla completa"
+              className={styles.viewImage}
+              onClick={(e) => e.stopPropagation()}
+              onLoad={() => setIsImageLoading(false)}
+              onError={() => {
+                setIsImageLoading(false);
+                setIsImageError(true);
+              }}
+            />
+          )}
+          {isImageLoading && (
+            <div style={{ width: "100%", height: "100%", background: "#0b0f19" }} />
+          )}
+          {isImageError && (
+            <div style={{ width: "100%", height: "100%", background: "#1f2937", border: "1px dashed #ef4444" }} />
+          )}
 				</div>
 
 				<div className={styles.viewImageToolbar}>
@@ -106,44 +121,6 @@ const ViewImage = ({
 								</div>
 							);
 						})}
-
-						<Button
-							variation="secondary"
-							size="xxxs"
-							isIcon
-							onClick={() => {
-								const link = document.createElement("a");
-								link.href = url;
-								const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-								link.download = `image-${timestamp}.png`;
-								document.body.appendChild(link);
-								link.click();
-								document.body.removeChild(link);
-							}}
-						>
-							<IoDownload />
-						</Button>
-
-						<Button
-							variation="secondary"
-							size="xxxs"
-							isIcon
-							onClick={() => {
-								const input = document.createElement("input");
-								input.type = "file";
-								input.accept = "image/*";
-								input.onchange = (e) => {
-									const file = e.target.files[0];
-									if (file) {
-										const newFiles = Array.from(e.target.files);
-										setFileList([...fileList, ...newFiles]);
-									}
-								};
-								input.click();
-							}}
-						>
-							<IoAddCircle /> Adjuntar imagen
-						</Button>
 
 						<SelectModel
 							onChange={(e) => setSelectedModel(e.target.value)}
