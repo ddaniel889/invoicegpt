@@ -181,7 +181,7 @@ const NavigationPopups = ({
     },
   ];
 
-  const matched = components.find((item) => item.types.includes(type));
+  const matched = components.find((item) => item?.types?.includes(type));
 
   return (
     <div style={{maxWidth: typeContainer === "popup" && "100%"}} 

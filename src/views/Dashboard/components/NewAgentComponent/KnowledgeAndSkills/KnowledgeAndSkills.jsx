@@ -16,6 +16,31 @@ import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
 import { useVariableTablesSelector } from '../../../../../hooks/useVariableTablesSelector';
 import AutomateDataComponent from "../../../screens/Automate/utils/automatesJson";
 import useTables from "../../../../../hooks/useTables";
+import ChatMenuCapacities from "../../../screens/ChatView/CapabilitiesMenu/CapabilitiesMenu";
+import { ReactComponent as AbcIcon } from "../../../screens/ChatView/assets/menu/capacities-ABC-icon.svg";
+import { ReactComponent as TableSuggestionsIcon } from "../../../screens/ChatView/assets/menu/capacities-table-suggestions-icon.svg";
+import { ReactComponent as DocumentIcon } from "../../../screens/ChatView/assets/menu/capacities-document-icon.svg";
+import { ReactComponent as BillableDocumentIcon } from "../../../screens/ChatView/assets/menu/capacities-billable-document-icon.svg";
+import { ReactComponent as PresentationIcon } from "../../../screens/ChatView/assets/menu/capacities-presentation-icon.svg";
+import { ReactComponent as FormIcon } from "../../../screens/ChatView/assets/menu/capacities-form-icon.svg";
+import { ReactComponent as MindmapIcon } from "../../../screens/ChatView/assets/menu/capacities-mindmap-icon.svg";
+import { ReactComponent as GraphIcon } from "../../../screens/ChatView/assets/menu/capacities-graph-icon.svg";
+import { ReactComponent as ScenarioSimulationIcon } from "../../../screens/ChatView/assets/menu/capacities-scenarioSimulation-icon.svg";
+import { ReactComponent as ImageIcon } from "../../../screens/ChatView/assets/menu/capacities-image-icon.svg";
+import { ReactComponent as VideoIcon } from "../../../screens/ChatView/assets/menu/capacities-video-icon.svg";
+import { ReactComponent as LipsyncIcon } from "../../../screens/ChatView/assets/menu/capacities-lipsync-icon.svg";
+import { ReactComponent as TextToSpeechIcon } from "../../../screens/ChatView/assets/menu/capacities-text-to-speech-icon.svg";
+import { ReactComponent as SpeechToTextIcon } from "../../../screens/ChatView/assets/menu/capacities-speech-to-text-icon.svg";
+import { ReactComponent as TranslationIcon } from "../../../screens/ChatView/assets/menu/capacities-translation-icon.svg";
+import { ReactComponent as ContactIcon } from "../../../screens/ChatView/assets/menu/capacities-contact-icon.svg";
+import { ReactComponent as SentimentAnalysisIcon } from "../../../screens/ChatView/assets/menu/capacities-sentiment-analysis-icon.svg";
+import { ReactComponent as AutomateIcon } from "../../../screens/ChatView/assets/menu/capacities-automate-icon.svg";
+import { ReactComponent as AssetIcon } from "../../../screens/ChatView/assets/menu/capacities-asset-icon.svg";
+import { ReactComponent as AppIcon } from "../../../screens/ChatView/assets/menu/capacities-app-icon.svg";
+import { ReactComponent as CodeIcon } from "../../../screens/ChatView/assets/menu/capacities-code-icon.svg";
+import { ReactComponent as AvatarIcon } from "../../../screens/ChatView/assets/menu/capacities-avatar-icon.svg";
+import { ReactComponent as MusicIcon } from "../../../screens/ChatView/assets/menu/capacities-music-icon.svg";
+import { ReactComponent as LogoIcon } from "../../../screens/ChatView/assets/menu/capacities-logo-icon.svg";
 
 const initialSwitchStates = {
   documents: false,
@@ -41,13 +66,48 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const [dataFilter, setDataFilter] = useState(data);
   const { userAutomations } = useSelector((state) => state.automate);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showDropdownCapabilities, setShowDropdownCapabilities] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchTermCapabilities, setSearchTermCapabilities] = useState("");
   const [searchTermAutomate, setSearchTermAutomate] = useState("");
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(null);
   const [searchAutomation, setSearchAutomation] = useState("");
   const [showAutomationDropdown, setShowAutomationDropdown] = useState(false);
   const [searchTable, setSearchTable] = useState("");
   const [showTableDropdown, setShowTableDropdown] = useState(false);
+  const [showToolsDropdown, setShowToolsDropdown] = useState(false);
+  // Mapeo de iconos para renderizar correctamente
+  const iconMap = {
+    'ocrWriting': AbcIcon,
+    'tableSuggestions': TableSuggestionsIcon,
+    'document': DocumentIcon,
+    'billableDocument': BillableDocumentIcon,
+    'presentation': PresentationIcon,
+    'form': FormIcon,
+    'mindmap': MindmapIcon,
+    'graph': GraphIcon,
+    'scenarioSimulation': ScenarioSimulationIcon,
+    'predictions': ScenarioSimulationIcon,
+    'image': ImageIcon,
+    'video': VideoIcon,
+    'lipsync': LipsyncIcon,
+    'textToSpeech': TextToSpeechIcon,
+    'speechToText': SpeechToTextIcon,
+    'translation': TranslationIcon,
+    'sentimentAnalysis': SentimentAnalysisIcon,
+    'contact': ContactIcon,
+    'automation': AutomateIcon,
+    'asset': AssetIcon,
+    'app': AppIcon,
+    'code': CodeIcon,
+    'avatar3d': AvatarIcon,
+    'music': MusicIcon,
+    'logo': LogoIcon,
+    'map': LogoIcon,
+  };
+
+  // Función para manejar el clic en los capacityItems
+
   const { mainTables } = useVariableTablesSelector();
 
 
@@ -402,6 +462,44 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     }
   }, [workspaces]);
 
+
+  const handleCapacityItemClick = (item) => {
+    console.log("Capacity item clicked:", item);
+    
+    // Verificar si la capacidad ya existe en el agente
+    const capacityExists = localAgent.capabilities?.some(
+      existingCapacity => existingCapacity.id === item.id
+    );
+    
+    if (!capacityExists) {
+      // Agregar la capacidad al agente
+      const updatedCapabilities = [...(localAgent.capabilities || []), item];
+      
+      setLocalAgent({
+        ...localAgent,
+        capabilities: updatedCapabilities
+      });
+      
+      console.log("Capacidad agregada al agente:", item.label);
+    } else {
+      console.log("La capacidad ya existe en el agente:", item.label);
+    }
+  };
+
+  const handleRemoveCapacity = (capacityId) => {
+    const updatedCapabilities = localAgent.capabilities?.filter(
+      capacity => capacity.id !== capacityId
+    ) || [];
+    
+    setLocalAgent({
+      ...localAgent,
+      capabilities: updatedCapabilities
+    });
+    
+    console.log("Capacidad removida del agente:", capacityId);
+  };
+
+  
   return (
     <div className={styles.newAgentSection}>
 
@@ -420,6 +518,75 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
           />
         </div>
       ))}
+
+
+
+      <div className={`${styles.workspaceHeader} ${styles.toolsHeader}`}>
+        <p>Herramientas</p>
+        
+
+        <ArrowDown onClick={() => setShowToolsDropdown(!showToolsDropdown)} style={{transform: showToolsDropdown ? 'rotate(180deg)' : 'rotate(0deg)', cursor: 'pointer', transition: 'transform 0.2s', height: '20px', width: '20px'}} />
+      </div>
+
+   <div className={`${showToolsDropdown ? styles.toolsSearch : ''} ${styles.toolsSearchContainer}`}>
+   <div className={`${styles.workspacesSearch}`}>
+          <SearchGray />
+          <input
+            type="text"
+            placeholder={t("selectCapabilities")}
+            value={searchTermCapabilities}
+            onChange={(e) => setSearchTermCapabilities(e.target.value)}
+            onFocus={() => setShowDropdownCapabilities(true)}
+            onBlur={() => setShowDropdownCapabilities(false)}
+          />
+          <ArrowDown />
+          {showDropdownCapabilities && (
+            <div 
+              className={styles.dropdown} 
+              // style={{minHeight: "250px"}}
+              onMouseDown={(e) => e.preventDefault()}
+            >
+             <ChatMenuCapacities 
+               searchIncluded={false}
+               searchValue={searchTermCapabilities}
+               onCapacityItemClick={handleCapacityItemClick}
+             />
+            </div>
+          )}
+        </div>
+
+        {/* Sección de capacidades seleccionadas */}
+        {localAgent.capabilities && localAgent.capabilities.length > 0 && (
+            <div className={`${styles.capabilitiesList} `}>
+              {localAgent.capabilities.map((capacity) => {
+                const IconComponent = iconMap[capacity.id];
+                return (
+                  <div key={capacity.id} className={styles.capacityItem}>
+                  <div className={styles.capacityItemContent}>
+                  <div className={styles.capacityIcon}>
+                      {IconComponent && <IconComponent />}
+                    </div>
+                    <div className={styles.capacityInfo}>
+                      <div className={styles.capacityLabel}>{capacity.label}</div>
+                      <div className={styles.capacityDescription}>{capacity.description}</div>
+                    </div>
+                  </div>
+                    <DeleteButton
+                      action={() => handleRemoveCapacity(capacity.id)}
+                    />
+                    {/* <button 
+                      className={styles.removeCapacity}
+                      onClick={() => handleRemoveCapacity(capacity.id)}
+                    >
+                      ×
+                    </button> */}
+                  </div>
+                );
+              })}
+            </div>
+        )}
+   </div>
+
       <div className={styles.workspaceHeader}>
         <p>Workspaces</p>
 

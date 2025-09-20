@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./ChatMenu.module.css";
 import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
 import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
@@ -32,11 +32,30 @@ import { ReactComponent as IconSearch } from "./assets/menu/icon-search.svg";
 import { ReactComponent as IconTable } from "./assets/menu/icon-table.svg";
 import { ReactComponent as IconWeb } from "./assets/menu/icon-web.svg";
 import { ReactComponent as ImageDefault } from "./assets/menu/image-default.svg";
+import { ReactComponent as CapacitiesIcon } from "./assets/capacities-icon.svg";
+import { ReactComponent as DocumentsIcon } from "./assets/documents-icon.svg";
+import { ReactComponent as UploadDocumentChatIcon } from "./assets/upload-document-chat-icon.svg";
+import { ReactComponent as TablesIcon } from "./assets/tables-icon.svg";
+import { ReactComponent as GalleryIcon } from "./assets/gallery-icon.svg";
+import { ReactComponent as YourPromptsIcon } from "./assets/your-prompts-icon.svg";
+import { ReactComponent as ConnectionBluetoothIcon } from "./assets/connection-bluetooth-icon.svg";
+import { ReactComponent as WebExtractionIcon } from "./assets/web-extraction-icon.svg";
+import { ReactComponent as AppsIcon } from "./assets/apps-icon.svg";
+import { ReactComponent as IntegrationsIcon } from "./assets/integrations-icon.svg";
+import { ReactComponent as TasksCalendarIcon } from "./assets/tasks-calendar-icon.svg";
+import { ReactComponent as ActivityIcon } from "./assets/activity-icon.svg";
+import { ReactComponent as HelpIcon } from "./assets/help-icon.svg";
+import { ReactComponent as NewFolderIcon } from "./assets/menu/new-folder-icon.svg";
+import { ReactComponent as NewChatIcon } from "./assets/menu/new-chat-icon.svg";
+import { ReactComponent as IconGenerateCode } from "./assets/generate-code-icon.svg";
+import { ReactComponent as ImageGenerationIcon } from "./assets/image-generation.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal";
 import { updateAgent } from "../../../../actions/chat";
 import { useVariableTablesSelector } from "../../../../hooks/useVariableTablesSelector";
 import AutomateDataComponent from "../Automate/utils/automatesJson";
+import ChatMenuCapacities from "./CapabilitiesMenu/CapabilitiesMenu";
+import { setIsEditingAutomation, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
 
 const ChatMenu = ({ setOpen, setIsOpen }) => {
 
@@ -88,6 +107,7 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
             <div style={{ display: showSelectAgentModal ? 'none' : 'block' }}>
                 <ChatMenuHome setState={setState} />
                 {state == 'create' && <ChatMenuCreate setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'capacities' && <ChatMenuCapacities setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
                 {state == 'agent' && <ChatMenuAgent setState={setState} closeMenu={closeMenu} />}
                 {state == 'contact' && <ChatMenuContact setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
                 {state == 'asset' && <ChatMenuAsset setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
@@ -121,106 +141,231 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
 
 export default ChatMenu;
 
-const ChatMenuHome = ({ setState }) => {
-    const { agentId, chatId } = useParams();
+// Componente optimizado para cada elemento del menú
+const MenuItem = React.memo(({ icon: Icon, label, onClick, className, badge }) => (
+    <li onClick={onClick} className={className}>
+        <div className={styles.icon}>
+            <Icon />
+        </div>
+        {label}
+        {badge && (
+            <label className={styles.label}>
+                {badge}
+            </label>
+        )}
+    </li>
+));
 
+const ChatMenuHome = ({ setState }) => {
+    const { agentId } = useParams();
     const { userAutomations } = useSelector((state) => state.automate);
-    const data = AutomateDataComponent();
-    const { selectedAgent } = useSelector((state) => state.chat);
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-    const filteredData = useMemo(() => {
-      if (!userAutomations || userAutomations.length === 0) {
-        return [];
-      }
-  
-      let result = [...userAutomations];
-      
-      result = result.filter(item => item.role === "workflow");
-  
-      return result;
+    
+    // Memoizar el conteo de automatizaciones
+    const automationCount = useMemo(() => {
+        if (!userAutomations || userAutomations.length === 0) {
+            return 0;
+        }
+        return userAutomations.filter(item => item.role === "workflow").length;
     }, [userAutomations]);
+
+    // Memoizar los callbacks para evitar re-renderizados innecesarios
+    const handleCreate = useCallback(() => setState('create'), [setState]);
+    const handleCapacities = useCallback(() => setState('capacities'), [setState]);
+    const handleTable = useCallback(() => setState('table'), [setState]);
+    const handleAutomate = useCallback(() => setState('automate'), [setState]);
+    const handleGallery = useCallback(() => setState('graph'), [setState]);
+    const handleGraph = useCallback(() => setState('graph'), [setState]);
+    const handleAgent = useCallback(() => setState('agent'), [setState]);
+
+    // Memoizar la lista de elementos del menú
+    const menuItems = useMemo(() => {
+        const items = [
+            {
+                id: 'create',
+                icon: IconAdd,
+                label: 'Crear',
+                onClick: handleCreate
+            },
+            {
+                id: 'capacities',
+                icon: CapacitiesIcon,
+                label: 'Capacidades',
+                onClick: handleCapacities
+            },
+            {
+                id: 'documents',
+                icon: DocumentsIcon,
+                label: 'Documentos',
+                onClick: null
+            },
+            {
+                id: 'uploadDocumentChat',
+                icon: UploadDocumentChatIcon,
+                label: 'Subir documento al chat',
+                onClick: null
+            },
+            {
+                id: 'table',
+                icon: IconTable,
+                label: 'Tablas',
+                onClick: handleTable
+            },
+            {
+                id: 'automate',
+                icon: IconAutomate,
+                label: 'Automatizaciones',
+                onClick: handleAutomate,
+                badge: automationCount > 0 ? automationCount : null
+            },
+            {
+                id: 'gallery',
+                icon: GalleryIcon,
+                label: 'Galeria',
+                onClick: handleGallery
+            },
+            {
+                id: 'graph',
+                icon: IconGraph,
+                label: 'Gráficas',
+                onClick: handleGraph
+            },
+            {
+                id: 'yourPrompts',
+                icon: YourPromptsIcon,
+                label: 'Tus prompts',
+                onClick: null
+            },
+            {
+                id: 'bluetoothConnection',
+                icon: ConnectionBluetoothIcon,
+                label: 'Conexión Bluetooth',
+                onClick: null
+            },
+      
+            {
+                id: 'scrap',
+                icon: WebExtractionIcon,
+                label: 'Extracción Web',
+                onClick: () => false,
+                className: styles.disabled
+            },
+            {
+                id: 'app',
+                icon: AppsIcon,
+                label: 'Apps',
+                onClick: () => false,
+                className: styles.disabled
+            },
+            {
+                id: 'integrations',
+                icon: IntegrationsIcon,
+                label: 'Integraciones',
+                onClick: () => false,
+            },
+            {
+                id: 'taksCalendar',
+                icon: TasksCalendarIcon,
+                label: 'Tareas y Calendario',
+                onClick: () => false,
+            },
+            {
+                id: 'activity',
+                icon: ActivityIcon,
+                label: 'Actividad',
+                onClick: () => false,
+            },
+            {
+                id: 'help',
+                icon: HelpIcon,
+                label: 'Ayuda',
+                onClick: () => false,
+            },
+        ];
+
+        // Agregar elemento de agente condicionalmente
+        if (agentId) {
+            items.push({
+                id: 'agent',
+                icon: IconAgent,
+                label: 'Agente',
+                onClick: handleAgent
+            });
+        }
+
+        return items;
+    }, [agentId, automationCount, handleCreate, handleCapacities, handleTable, handleAutomate, handleGallery, handleGraph, handleAgent]);
+
     return (
         <ul className={styles.menu}>
-            <li onClick={() => setState('create')}>
-                <div className={styles.icon}>
-                    <IconAdd />
-                </div>
-                Crear
-            </li>
-            <li onClick={() => setState('table')}>
-                <div className={styles.icon}>
-                    <IconTable />
-                </div>
-                Tablas
-            </li>
-            <li onClick={() => setState('automate')}>
-                <div className={styles.icon}>
-                    <IconAutomate />
-                </div>
-                Automatizaciones
-                {filteredData.length > 0 && (
-                    <label className={styles.label}>
-                        {filteredData.length}
-                    </label>
-                )}
-            </li>
-            <li onClick={() => setState('graph')}>
-                <div className={styles.icon}>
-                    <IconImage />
-                </div>
-                Galeria
-            </li>
-            <li onClick={() => setState('graph')}>
-                <div className={styles.icon}>
-                    <IconGraph />
-                </div>
-                Gráficas
-            </li>
-            <li onClick={() => false && setState('scrap')} className={styles.disabled}>
-                <div className={styles.icon}>
-                    <IconWeb />
-                </div>
-                Extracción Web
-            </li>
-            <li onClick={() => false && setState('app')} className={styles.disabled}>
-                <div className={styles.icon}>
-                    <IconApp />
-                </div>
-                Apps
-            </li>
-            {agentId && (
-                <li onClick={() => setState('agent')}>
-                <div className={styles.icon}>
-                    <IconAgent />
-                </div>
-                Agente
-            </li>
-            )}
+            {menuItems.map((item) => (
+                <MenuItem
+                    key={item.id}
+                    icon={item.icon}
+                    label={item.label}
+                    onClick={item.onClick}
+                    className={item.className}
+                    badge={item.badge}
+                />
+            ))}
         </ul>
-    )
-}
+    );
+};
 
 
 const ChatMenuCreate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const handleShowContentAutomate = (
+        type,
+        automationData,
+        fromSelectedAutomation
+      ) => {
+        if (fromSelectedAutomation) {
+          dispatch(setTypeContentAutomateSlice(""))
+          setTimeout(() => {
+            dispatch(setTypeContentAutomateSlice(type))
+            dispatch(setSelectedAutomationDataSlice(automationData))
+          }, 300);
+        } else {
+          dispatch(setTypeContentAutomateSlice(""))
+          dispatch(setSelectedAutomationDataSlice(''))
+          setTimeout(() => {
+            dispatch(setTypeContentAutomateSlice(type))
+            dispatch(setSelectedAutomationDataSlice(automationData))
+          }, 300);
+        }
+      };
+    
+
     const createItems = [
+        {
+            id: 'folder',
+            icon: NewFolderIcon,
+            label: 'Nueva Carpeta',
+            prompt: 'crea una nueva carpeta',
+            action: () => { dispatch(setShowModal('createFolder'))}
+        },
         {
             id: 'contact',
             icon: IconAddContact,
             label: 'Nuevo Contacto',
-            prompt: 'crea un nuevo contacto'
+            prompt: 'crea un nuevo contacto',
+            action: () => { dispatch(setShowModal('newContact'))}
         },
         {
-            id: 'document',
-            icon: IconAddDoc,
-            label: 'Nuevo Documento',
-            prompt: 'crea un nuevo documento'
+            id: 'table',
+            icon: IconTable,
+            label: 'Nueva Tabla',
+            prompt: 'crea un nuevo tabla'
         },
         {
             id: 'asset',
             icon: IconAddAsset,
             label: 'Nuevo Activo',
-            prompt: 'crea un nuevo activo'
+            prompt: 'crea un nuevo activo',
+            action: () => { dispatch(setShowModal('newAsset'))}
         },
         {
             id: 'graph',
@@ -232,7 +377,65 @@ const ChatMenuCreate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
             id: 'automate',
             icon: IconAddAutomate,
             label: 'Nueva Automatización',
-            prompt: 'crea una nueva automatización'
+            prompt: 'crea una nueva automatización',
+            action: () => {
+                const uuid = uuidv4();
+                const params = new URLSearchParams(location.search);
+                uuid ? params.set("automation", uuid) : params.delete("automation");
+            
+                navigate({
+                  pathname: '/admin/workflow',
+                  search: params.toString() ? `?${params.toString()}` : "",
+                });
+            
+            
+                dispatch(setShowModal('automate'))
+                handleShowContentAutomate("workflow", {
+                    labels: [
+                      {
+                        name: "",
+                        conditions: [
+                          {
+                            title: "",
+                            description: "",
+                          },
+                        ],
+                        newCondition: {
+                          title: "",
+                          description: "",
+                        },
+                        filters: [
+                          {
+                            id: Date.now(),
+                            conditionCurrency: {
+                              title: "",
+                              description: "",
+                            },
+                            conditionOperator: "CONTAINS",
+                            conditionValue: "",
+                            type: "Condition",
+                          },
+                        ],
+                      },
+                    ],
+      
+                  })
+                dispatch(setRoleAutomateSlice("workflow"))
+                dispatch(setIsEditingAutomation('setting'))
+            }
+        },
+        {
+            id: 'document',
+            icon: IconAddDoc,
+            label: 'Nuevo Documento',
+            prompt: 'crea un nuevo documento',
+            action: () => { dispatch(setShowModal('newBill'))}
+        },
+        {
+            id: 'chat',
+            icon: NewChatIcon,
+            label: 'Nuevo chat',
+            prompt: 'crea un nuevo chat'
         },
         {
             id: 'app',
@@ -256,7 +459,9 @@ const ChatMenuCreate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
                 return (
                     <li 
                         key={item.id}
-                        onClick={() => handleCreateItem(item)}
+                        onClick={() => {
+                            item.action? item.action() : handleCreateItem(item)
+                        }}
                         style={{ cursor: 'pointer' }}
                     >
                         <IconComponent />
@@ -269,110 +474,167 @@ const ChatMenuCreate = ({ setState, closeMenu, handleNavigationWithAgent }) => {
 };
 
 
+// Componente optimizado para elementos del menú de agente con switch
+const AgentMenuItem = React.memo(({ icon: Icon, label, field, checked, onToggle }) => (
+    <li>
+        <div className={styles.icon}>
+            <Icon />
+        </div>
+        {label}
+        <label className={styles.switch} onClick={() => onToggle(field)}>
+            <input 
+                type="checkbox" 
+                checked={checked}
+                onChange={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+            />
+            <span className={styles.slider}></span>
+        </label>
+    </li>
+));
+
+// Componente optimizado para elementos del menú de agente sin switch
+const AgentActionItem = React.memo(({ icon: Icon, label, onClick }) => (
+    <li onClick={onClick}>
+        <div className={styles.icon}>
+            <Icon />
+        </div>
+        {label}
+    </li>
+));
+
+
+
 const ChatMenuAgent = ({ setState, closeMenu }) => {
- const navigate = useNavigate();
- const { agentId, chatId } = useParams();
- const dispatch = useDispatch();
- const { selectedAgent } = useSelector((state) => state.chat);
- const [localSelectedAgent, setLocalSelectedAgent] = useState(selectedAgent);
+    const navigate = useNavigate();
+    const { agentId } = useParams();
+    const dispatch = useDispatch();
+    const { selectedAgent } = useSelector((state) => state.chat);
+    const [localSelectedAgent, setLocalSelectedAgent] = useState(selectedAgent);
 
- const handleAgentConfigChange = async (field, value) => {
-   if (!localSelectedAgent || !agentId) return;
-   
-   const updatedAgentData = {
-     ...localSelectedAgent,
-     [field]: value
-   };
-   setLocalSelectedAgent(updatedAgentData);
-   try {
-     const result = await dispatch(updateAgent({ agentId: agentId, agentData: updatedAgentData }));
-     
-     if(result.payload.success){
+    // Sincronizar estado local con el estado global cuando cambie
+    useEffect(() => {
+        setLocalSelectedAgent(selectedAgent);
+    }, [selectedAgent]);
+
+    // Memoizar la función de actualización del agente
+    const handleAgentConfigChange = useCallback(async (field, value) => {
+        if (!localSelectedAgent || !agentId) return;
         
-     }
- 
-   } catch (error) {
-     console.error('Error updating agent:', error);
-   }
- };
+        const updatedAgentData = {
+            ...localSelectedAgent,
+            [field]: value
+        };
+        setLocalSelectedAgent(updatedAgentData);
+        
+        try {
+            const result = await dispatch(updateAgent({ agentId: agentId, agentData: updatedAgentData }));
+            
+            if(result.payload.success){
+                // Manejar éxito si es necesario
+            }
+        } catch (error) {
+            console.error('Error updating agent:', error);
+        }
+    }, [localSelectedAgent, agentId, dispatch]);
 
- const handleToggle = (field) => {
-   const currentValue = localSelectedAgent?.[field] || false;
-   handleAgentConfigChange(field, !currentValue);
- };
+    // Memoizar la función de toggle
+    const handleToggle = useCallback((field) => {
+        console.log('field', field);
+        const currentValue = localSelectedAgent?.[field] || false;
+        handleAgentConfigChange(field, !currentValue);
+    }, [localSelectedAgent, handleAgentConfigChange]);
+
+    // Memoizar la función de navegación
+    const handleEditAgent = useCallback(() => {
+        navigate(`/admin/bot/${agentId}`);
+        closeMenu();
+    }, [navigate, agentId, closeMenu]);
+
+    // Memoizar los elementos del menú
+    const agentMenuItems = useMemo(() => [
+        {
+            id: 'orchestrator',
+            icon: IconOrchestrator,
+            label: 'Orquestador',
+            field: 'orchestrator',
+            checked: localSelectedAgent?.orchestrator || false,
+            onToggle: handleToggle
+        },
+        {
+            id: 'imageGeneration',
+            icon: ImageGenerationIcon,
+            label: 'Generacion de imagenes',
+            field: 'imageGeneration',
+            checked: localSelectedAgent?.imageGeneration || false,
+            onToggle: handleToggle
+        },
+        {
+            id: 'webNavigation',
+            icon: IconWeb,
+            label: 'Navegacion Web',
+            field: 'webNavigation',
+            checked: localSelectedAgent?.webNavigation || false,
+            onToggle: handleToggle
+        },
+        {
+            id: 'bluetoothConnection',
+            icon: IconBluetooth,
+            label: 'Conexión Bluetooth',
+            field: 'bluetoothConnection',
+            checked: localSelectedAgent?.bluetoothConnection || false,
+            onToggle: handleToggle
+        },
+        {
+            id: 'apps',
+            icon: AppsIcon,
+            label: 'Apps',
+            field: 'apps',
+            checked: localSelectedAgent?.apps || false,
+            onToggle: handleToggle
+        },
+        {
+            id: 'generateCode',
+            icon: IconGenerateCode,
+            label: 'Generar código',
+            field: 'generateCode',
+            checked: localSelectedAgent?.generateCode || false,
+            onToggle: handleToggle
+        }
+    ], [localSelectedAgent, handleToggle]);
+
+    const agentActionItems = useMemo(() => [
+        {
+            id: 'editAgent',
+            icon: IconEditAgent,
+            label: 'Editar agente',
+            onClick: handleEditAgent
+        }
+    ], [handleEditAgent]);
 
     return (
         <ul className={`${styles.menu} ${styles.agent}`}>
-
-            <li>
-                <div className={styles.icon}>
-                    <IconOrchestrator />
-                </div>
-                Orquestador
-                <label className={styles.switch} onClick={() => handleToggle('orchestrator')}>
-                    <input 
-                        type="checkbox" 
-                        checked={localSelectedAgent?.orchestrator || false}
-                        onChange={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                    <span className={styles.slider}></span>
-                </label>
-            </li>
-            <li >
-                <div className={styles.icon}>
-                    <IconImage />
-                </div>
-                Generacion de imagenes
-                <label className={styles.switch} onClick={() => handleToggle('imageGeneration')}>
-                    <input 
-                        type="checkbox" 
-                        checked={localSelectedAgent?.imageGeneration || false}
-                        onChange={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                    <span className={styles.slider}></span>
-                </label>
-            </li>
-            <li >
-                <div className={styles.icon}>
-                    <IconWeb />
-                </div>
-                Navegacion Web
-                <label className={styles.switch} onClick={() => handleToggle('webNavigation')}>
-                    <input 
-                        type="checkbox" 
-                        checked={localSelectedAgent?.webNavigation || false}
-                        onChange={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                    <span className={styles.slider}></span>
-                </label>
-            </li>
-            <li >
-                <div className={styles.icon}>
-                    <IconBluetooth />
-                </div>
-                Conexión Bluetooth
-                <label className={styles.switch} onClick={() => handleToggle('bluetoothConnection')}>
-                    <input 
-                        type="checkbox" 
-                        checked={localSelectedAgent?.bluetoothConnection || false}
-                        onChange={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                    <span className={styles.slider}></span>
-                </label>
-            </li>
-            <li onClick={() => { navigate(`/admin/bot/${agentId}`); closeMenu(); }}>
-                <div className={styles.icon}>
-                    <IconEditAgent />
-                </div>
-                Editar agente
-            </li>
+            {agentMenuItems.map((item) => (
+                <AgentMenuItem
+                    key={item.id}
+                    icon={item.icon}
+                    label={item.label}
+                    field={item.field}
+                    checked={item.checked}
+                    onToggle={item.onToggle}
+                />
+            ))}
+            {agentActionItems.map((item) => (
+                <AgentActionItem
+                    key={item.id}
+                    icon={item.icon}
+                    label={item.label}
+                    onClick={item.onClick}
+                />
+            ))}
         </ul>
-    )
-}
+    );
+};
 
 
 const ChatMenuContact = ({ setState, closeMenu, handleNavigationWithAgent }) => {

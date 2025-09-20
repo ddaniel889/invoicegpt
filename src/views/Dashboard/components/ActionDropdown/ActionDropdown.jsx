@@ -6,6 +6,7 @@ import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.sv
 import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as IconClock } from "../../assets/ClockTimerIcon.svg";
+import IconFacturagpt from "../../assets/icon/facturagpt.png";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import OptionContent from '../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/OptionContent';
 import AutomateDataComponent from '../../screens/Automate/utils/automatesJson';
@@ -201,7 +202,7 @@ const ActionDropdown = ({
     setSearchTerm(displayText);
     setSearchFilter('');
     setIsOpen(false);
-    handleOptionChange(chat);
+    handleOptionChange({...chat, type: "chat",agentName: agentName});
   };
 
   const handleBackToAgents = () => {
@@ -322,7 +323,7 @@ const ActionDropdown = ({
     ? `${styles.relationshipDropdownContainer} ${styles.workflowSelected}`
     : styles.relationshipDropdownContainer;
 
-
+console.log('selectedVariable',selectedAutomation)
   return (
     <div className={styles.actionDropdownWrapper} ref={dropdownRef}>
       <div className={containerClassName} >
@@ -337,12 +338,16 @@ const ActionDropdown = ({
             className={styles.searchInput}
             onClick={handleInputFocus}
           >
+            {selectedAutomation?.role == "workflow" && (
+              <img src={IconFacturagpt} alt="workflow" style={{ height: "30px", width: "30px" }}/>
+            )}
             {selectedVariable ?
-              (selectedVariable.tableName && selectedVariable.variableName ?
-                `${selectedVariable.tableName}/${selectedVariable.variableName}` :
-                selectedVariable.tableName) :
-              searchTerm || placeholder
-            }
+              (selectedVariable.type === 'chat' ?
+                `${selectedVariable.agentName} / ${selectedVariable.name || selectedVariable.title}` :
+                (selectedVariable.tableName && selectedVariable.variableName ?
+                  `${selectedVariable.tableName}/${selectedVariable.variableName}` :
+                  selectedVariable.tableName)) :
+              searchTerm || placeholder}
           </span>
           <FaChevronDown
             className={`${styles.dropdownArrow} ${isOpen ? styles.rotated : ''}`}
@@ -450,7 +455,7 @@ const ActionDropdown = ({
             selectedOption="variable"
             onClose={handleVariableModalClose}
             onConfirm={handleVariableSelect}
-            onOperatorSelect={handleVariableSelect}
+            onComparasionSelect={handleVariableSelect}
             blockScrollClasses={blockScrollClasses}
             triggerElement={dropdownRef.current}
             position={{

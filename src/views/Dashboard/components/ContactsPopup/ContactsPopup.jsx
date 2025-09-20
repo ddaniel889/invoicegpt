@@ -6,7 +6,7 @@ import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
 import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
-import { getTableDataFiltered, getTables } from "../../../../actions/user";
+import { getTableDataFiltered, getTables, getVariable } from "../../../../actions/user";
 import { setAsset } from "@src/slices/assetsSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
@@ -29,9 +29,11 @@ const ContactsPopup = forwardRef(
     const [contactsAssetsContainer, setContactsAssetsContainer] = useState([])
     const [falloCarga, setFalloCarga] = useState(false)
     const { tables, contactsTable, assetsTable, docsTable, tablesFiltered } = useSelector((state) => state.user)
+    const { variables } = useSelector((state) => state.variables)
     const [parametersTables, setParametersTables] = useState([])
     const [parametersTablesBackup, setParametersTablesBackup] = useState([])
     const [tablesFilteredCurrent, setTablesFilteredCurrent] = useState([])
+    const [globalVariables, setGlobalVariables] = useState([])
 
     useEffect(() => {
       if (inputValue.length > 0) {
@@ -79,6 +81,19 @@ const ContactsPopup = forwardRef(
       if (inputValue.length === 0) { setTablesFilteredCurrent(tables) }
     }, [inputValue])
 
+    // Cargar variables globales
+    useEffect(() => {
+      const getGlobalVariables = async () => {
+        const res = await dispatch(
+          getVariable({ type: "global", search: inputValue })
+        );
+        if (res.payload?.data) {
+          setGlobalVariables(res.payload.data);
+        }
+      };
+      getGlobalVariables();
+    }, [dispatch, inputValue])
+
     function ordenarAlfabeticamente(array) {
       return array.sort((a, b) => {
         const nombreA = (a.contactName || a.name || '').toLowerCase();
@@ -86,7 +101,8 @@ const ContactsPopup = forwardRef(
         return nombreA.localeCompare(nombreB);
       });
     }
-
+console.log('assetsTable',assetsTable)
+console.log('tablesFilteredCurrent',tablesFilteredCurrent)
 
 
     useEffect(() => {
@@ -203,42 +219,251 @@ const ContactsPopup = forwardRef(
           ))
         )
         ) : type === "chat" ? (
-          contactsAssetsContainer.map((item) => (
-            <div
-              key={item._id}
-              className={`${styles.asset} ${styles.chatCard}`}
-              onMouseDown={() => {
-                handleSelectItem(item)
-                setTimeout(() => {
-                  handleClickFocus();
-                }, 0);
-              }
-              }
-            >
-              <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
-                src={item.image || emptyImage}
-                width={30}
-                height={30}
-                alt=""
-                onError={(e) => {
-                  setFalloCarga(true)
-                  e.target.onerror = null;
-                  e.target.src = emptyImage;
-                }}
-              />
-              <div >
-                <p>{item.name ? item.name : "substitute" in item ? "Nombre del Activo" : "accessPermitType" in item ? "Elemento" :
-                  item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" :
-                    item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
-                      "hidden" in item ? "Nombre de variable" : ""}</p>
+          <>
+            {/* Documentos */}
+            {docsTable.filter(item => !item.main).length > 0 && (
+              <>
+                <div className={styles.sectionTitle}>
+                  <span>Documentos</span>
+                </div>
+                {docsTable.filter(item => !item.main).slice(0, 2).map((item) => (
+                  <div
+                    key={item._id}
+                    className={`${styles.asset} ${styles.chatCard}`}
+                    onMouseDown={() => {
+                      handleSelectItem(item)
+                      setTimeout(() => {
+                        handleClickFocus();
+                      }, 0);
+                    }}
+                  >
+                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                      src={item.image || emptyImage}
+                      width={30}
+                      height={30}
+                      alt=""
+                      onError={(e) => {
+                        setFalloCarga(true)
+                        e.target.onerror = null;
+                        e.target.src = emptyImage;
+                      }}
+                    />
+                    <div>
+                      <p>{item.documentTitle || "Nombre del documento"}</p>
+                      <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {item.category || "Categoria"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
 
-                <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.description ? item.description : "substitute" in item ? 'Descripción' :
-                  item.companyEmail ? item.companyEmail : "contactName" in item ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' :
-                    item.category ? item.category : "stateStripe" in item ? "Categoria" : item.headers?.length ? item.headers?.length :
-                      "accessPermitType" in item ? "Numero de parámetros" : ""}</span>
-              </div>
-            </div>
-          ))
+            {/* Assets */}
+            {assetsTable.filter(item => !item.main).length > 0 && (
+              <>
+                <div className={styles.sectionTitle}>
+                  <span>Activos</span>
+                </div>
+                {assetsTable.filter(item => !item.main).slice(0, 2).map((item) => (
+                  <div
+                    key={item._id}
+                    className={`${styles.asset} ${styles.chatCard}`}
+                    onMouseDown={() => {
+                      handleSelectItem(item)
+                      setTimeout(() => {
+                        handleClickFocus();
+                      }, 0);
+                    }}
+                  >
+                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                      src={item.image || emptyImage}
+                      width={30}
+                      height={30}
+                      alt=""
+                      onError={(e) => {
+                        setFalloCarga(true)
+                        e.target.onerror = null;
+                        e.target.src = emptyImage;
+                      }}
+                    />
+                    <div>
+                      <p>{item.name || "Nombre del Activo"}</p>
+                      <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {item.description || item.category || "Descripción"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* Contactos */}
+            {contactsTable.filter(item => !item.main).length > 0 && (
+              <>
+                <div className={styles.sectionTitle}>
+                  <span>Contactos</span>
+                </div>
+                {contactsTable.filter(item => !item.main).slice(0, 2).map((item) => (
+                  <div
+                    key={item._id}
+                    className={`${styles.asset} ${styles.chatCard}`}
+                    onMouseDown={() => {
+                      handleSelectItem(item)
+                      setTimeout(() => {
+                        handleClickFocus();
+                      }, 0);
+                    }}
+                  >
+                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                      src={item.image || emptyImage}
+                      width={30}
+                      height={30}
+                      alt=""
+                      onError={(e) => {
+                        setFalloCarga(true)
+                        e.target.onerror = null;
+                        e.target.src = emptyImage;
+                      }}
+                    />
+                    <div>
+                      <p>{item.contactName || item.name || "Nombre de la Cuenta"}</p>
+                      <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {item.companyEmail || "Email adress, Dirección, Población, Provincia, Código Postal, País"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* Elementos principales */}
+            {[
+              ...docsTable.filter(item => item.main),
+              ...assetsTable.filter(item => item.main),
+              ...contactsTable.filter(item => item.main),
+              ...parametersTables.filter(item => item.main)
+            ].length > 0 && (
+              <>
+                <div className={styles.sectionTitle}>
+                  <span>Tablas</span>
+                </div>
+                {[
+                  ...docsTable.filter(item => item.main),
+                  ...assetsTable.filter(item => item.main),
+                  ...contactsTable.filter(item => item.main),
+                  ...parametersTables.filter(item => item.main)
+                ].slice(0, 6).map((item) => (
+                  <div
+                    key={item._id}
+                    className={`${styles.asset} ${styles.chatCard}`}
+                    onMouseDown={() => {
+                      handleSelectItem(item)
+                      setTimeout(() => {
+                        handleClickFocus();
+                      }, 0);
+                    }}
+                  >
+                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                      src={item.image || emptyImage}
+                      width={30}
+                      height={30}
+                      alt=""
+                      onError={(e) => {
+                        setFalloCarga(true)
+                        e.target.onerror = null;
+                        e.target.src = emptyImage;
+                      }}
+                    />
+                    <div>
+                      <p>{item.name || item.contactName || item.documentTitle || "Elemento Principal"}</p>
+                      <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {item.description || item.companyEmail || item.category || "Descripción del elemento"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* Parámetros de tablas */}
+            {parametersTables.filter(item => !item.main).length > 0 && (
+              <>
+                <div className={styles.sectionTitle}>
+                  <span>⚙️ Parámetros</span>
+                </div>
+                {parametersTables.filter(item => !item.main).slice(0, 2).map((item) => (
+                  <div
+                    key={item._id}
+                    className={`${styles.asset} ${styles.chatCard}`}
+                    onMouseDown={() => {
+                      handleSelectItem(item)
+                      setTimeout(() => {
+                        handleClickFocus();
+                      }, 0);
+                    }}
+                  >
+                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                      src={item.image || emptyImage}
+                      width={30}
+                      height={30}
+                      alt=""
+                      onError={(e) => {
+                        setFalloCarga(true)
+                        e.target.onerror = null;
+                        e.target.src = emptyImage;
+                      }}
+                    />
+                    <div>
+                      <p>{item.name || "Nombre de variable"}</p>
+                      <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {item.description || "Numero de parámetros"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* Variables Globales */}
+            {globalVariables.length > 0 && (
+              <>
+                <div className={styles.sectionTitle}>
+                  <span>Variables</span>
+                </div>
+                {globalVariables.slice(0, 2).map((item) => (
+                  <div
+                    key={item._id}
+                    className={`${styles.asset} ${styles.chatCard}`}
+                    onMouseDown={() => {
+                      handleSelectItem(item)
+                      setTimeout(() => {
+                        handleClickFocus();
+                      }, 0);
+                    }}
+                  >
+                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                      src={item.image || emptyImage}
+                      width={30}
+                      height={30}
+                      alt=""
+                      onError={(e) => {
+                        setFalloCarga(true)
+                        e.target.onerror = null;
+                        e.target.src = emptyImage;
+                      }}
+                    />
+                    <div>
+                      <p>{item.title || "Variable Global"}</p>
+                      <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {item.description || item.type || "Descripción de la variable"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+          </>
         ) : null}
         {(type === 'asset' && father !== 'newAsset' || type === 'contact') &&
           <div
