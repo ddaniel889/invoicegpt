@@ -4,10 +4,43 @@ import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 // import e from "cors"; // Importe innecesario, removido
 import styles from "./NewsViewer.module.css";
-import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
+
 import { ReactComponent as IconArrow } from "./assets/icon-arrow.svg";
 import { ReactComponent as IconArrowUp } from "./assets/icon-arrow-up.svg";
 import { ReactComponent as IconCategoryEmployee } from "./assets/icon-category-employee.svg";
+import { ReactComponent as IconVivienda } from "./assets/viviendaIcon.svg";
+import { ReactComponent as IconBuy } from "./assets/comprasIcon.svg";
+import { ReactComponent as IconEducation } from "./assets/educationIcon.svg";
+import { ReactComponent as IconFood } from "./assets/IconFood.svg";
+import { ReactComponent as Iconentertainment } from "./assets/Iconentertainment.svg";
+import { ReactComponent as IconBeauty } from "./assets/IconBeauty.svg";
+import { ReactComponent as IconLiterary } from "./assets/IconLIterary.svg";
+import { ReactComponent as IconEvent } from "./assets/IconEvent.svg";
+import { ReactComponent as IconPet } from "./assets/IconPet.svg";
+import { ReactComponent as IconHome } from "./assets/IconHome.svg";
+import { ReactComponent as IconArt } from "./assets/iconArt.svg";
+import { ReactComponent as IconModa } from "./assets/IconModa.svg";
+import { ReactComponent as IconMusic } from "./assets/IconMusic.svg";
+import { ReactComponent as IconServices } from "./assets/IconServices.svg";
+import { ReactComponent as IconSecuries } from "./assets/IconSecuries.svg";
+import { ReactComponent as IconLegal } from "./assets/IconLegal.svg";
+import { ReactComponent as IconQueries } from "./assets/IconQueries.svg";
+import { ReactComponent as IconRepairs } from "./assets/IconRepairs.svg";
+import { ReactComponent as Iconconstruction } from "./assets/Iconconstruction.svg";
+import { ReactComponent as IconAgriculture } from "./assets/IconAgriculture.svg";
+import { ReactComponent as Iconenergy } from "./assets/Iconenergy.svg";
+import { ReactComponent as IconTransport } from "./assets/IconTransport.svg";
+import { ReactComponent as IconComunication } from "./assets/IconComunication.svg";
+import { ReactComponent as IconSecurity } from "./assets/IconSecurity.svg";
+import { ReactComponent as IconAmbient } from "./assets/IconAmbient.svg";
+import { ReactComponent as IconScience } from "./assets/IconScience.svg";
+import { ReactComponent as IconSocial } from "./assets/IconSocial.svg";
+import { ReactComponent as IconEspiritualidad } from "./assets/IconEspiritualidad.svg";
+import { ReactComponent as IconBussiness } from "./assets/IconBussiness.svg";
+import { ReactComponent as IconINversiones } from "./assets/IconINversiones.svg";
+import { ReactComponent as IconRealestate } from "./assets/IconRealestate.svg";
+import { ReactComponent as IconStartups } from "./assets/IconStartups.svg";
+import { ReactComponent as IconCamera } from "./assets/IconCamera.svg";
 import { ReactComponent as IconCategoryFintech } from "./assets/icon-category-fintech.svg";
 import { ReactComponent as IconCategoryHealth } from "./assets/icon-category-health.svg";
 import { ReactComponent as IconCategoryImage } from "./assets/icon-category-image.svg";
@@ -31,7 +64,7 @@ import ImageExample from "./assets/example-image.png";
 import { apiUrl } from "../../../../apiBackend.js";
 import HelpPopup from "../../components/HelpPopup/HelpPopup";
 import { getHistorySearchNews, updateAccount, uploadHistorySearchNews } from "../../../../actions/user";
-import { checkNewsHour, getNews, getStock, recordNewsHour, syncNews } from "../../../../actions/news";
+import { autocomplete, checkNewsHour, getNews, getStock, recordNewsHour, syncNews } from "../../../../actions/news";
 import ImageComponent from "./components/image";
 import NewComponent from "./components/new";
 import OpportunityComponent from "./components/opportunity";
@@ -277,45 +310,44 @@ const PopUpNews = ({ }) => {
     { name: "Salud", icon: <IconCategoryHealth />, color: "#D4A5A5" },
     { name: "Deporte", icon: <IconCategorySport />, color: "#9DE0AD" },
     { name: "Viajes", icon: <IconCategoryTravel />, color: "#FF9999" },
-    { name: "Vivienda", icon: null, color: "#45B7D1" },
-    { name: "Compras", icon: null, color: "#96CEB4" },
-    { name: "Educación", icon: null, color: "#FFEEAD" },
-    { name: "Comida", icon: null, color: "#FF9966" },
-    { name: "Entretenimiento", icon: null, color: "#66CCFF" },
-    { name: "Belleza", icon: null, color: "#FF99CC" },
-    { name: "Literatura", icon: null, color: "#99FF99" },
-    { name: "Eventos", icon: null, color: "#FFCC66" },
-    { name: "Mascotas", icon: null, color: "#CC99FF" },
-    { name: "Hogar", icon: null, color: "#99CCFF" },
-    { name: "Arte", icon: null, color: "#FF9999" },
-    { name: "Moda", icon: null, color: "#99FFCC" },
-    { name: "Música", icon: null, color: "#FFFF99" },
-    { name: "Servicios", icon: null, color: "#FF99FF" },
-    { name: "Seguros", icon: null, color: "#99FF66" },
-    { name: "Legal", icon: null, color: "#FF6666" },
-    { name: "Consultoría", icon: null, color: "#66FF99" },
-    { name: "Reparaciones", icon: null, color: "#FFCC99" },
-    { name: "Construcción", icon: null, color: "#9999FF" },
-    { name: "Agricultura", icon: null, color: "#66FFCC" },
-    { name: "Energía", icon: null, color: "#FF6699" },
-    { name: "Transporte", icon: null, color: "#99FFFF" },
-    { name: "Comunicación", icon: null, color: "#FFCC33" },
-    { name: "Seguridad", icon: null, color: "#CC66FF" },
-    { name: "Medio ambiente", icon: null, color: "#66FF66" },
-    { name: "Ciencia", icon: null, color: "#FF3366" },
-    { name: "Espiritualidad", icon: null, color: "#33CCFF" },
-    { name: "Negocios", icon: null, color: "#FF9933" },
-    { name: "Inversiones", icon: null, color: "#66CC99" },
-    { name: "Inmobiliario", icon: null, color: "#FF6633" },
-    { name: "Startups", icon: null, color: "#33FF99" },
-    { name: "Fotografía", icon: null, color: "#CC3366" }
+    { name: "Vivienda", icon: <IconVivienda/>, color: "#45B7D1" },
+    { name: "Compras", icon: <IconBuy/>, color: "#96CEB4" },
+    { name: "Educación", icon: <IconEducation/>, color: "#FFEEAD" },
+    { name: "Comida", icon: <IconFood/>, color: "#FF9966" },
+    { name: "Entretenimiento", icon: <Iconentertainment/>, color: "#66CCFF" },
+    { name: "Belleza", icon: <IconBeauty/>, color: "#FF99CC" },
+    { name: "Literatura", icon: <IconLiterary/>, color: "#99FF99" },
+    { name: "Eventos", icon: <IconEvent/>, color: "#FFCC66" },
+    { name: "Mascotas", icon: <IconPet/>, color: "#CC99FF" },
+    { name: "Hogar", icon: <IconHome/>, color: "#99CCFF" },
+    { name: "Arte", icon: <IconArt/>, color: "#FF9999" },
+    { name: "Moda", icon: <IconModa/>, color: "#99FFCC" },
+    { name: "Música", icon: <IconMusic/>, color: "#FFFF99" },
+    { name: "Servicios", icon: <IconServices/>, color: "#FF99FF" },
+    { name: "Seguros", icon: <IconSecuries/>, color: "#99FF66" },
+    { name: "Legal", icon: <IconLegal/>, color: "#FF6666" },
+    { name: "Consultoría", icon: <IconQueries/>, color: "#66FF99" },
+    { name: "Reparaciones", icon: <IconRepairs/>, color: "#FFCC99" },
+    { name: "Construcción", icon: <Iconconstruction/>, color: "#9999FF" },
+    { name: "Agricultura", icon: <IconAgriculture/>, color: "#66FFCC" },
+    { name: "Energía", icon: <Iconenergy/>, color: "#FF6699" },
+    { name: "Transporte", icon: <IconTransport/>, color: "#99FFFF" },
+    { name: "Comunicación", icon: <IconComunication/>, color: "#FFCC33" },
+    { name: "Seguridad", icon: <IconSecurity/>, color: "#CC66FF" },
+    { name: "Medio ambiente", icon: <IconAmbient/>, color: "#66FF66" },
+    { name: "Ciencia", icon: <IconScience/>, color: "#FF3366" },
+    { name: "Espiritualidad", icon: <IconEspiritualidad/>, color: "#33CCFF" },
+    { name: "Negocios", icon: <IconBussiness/>, color: "#FF9933" },
+    { name: "Inversiones", icon: <IconINversiones/>, color: "#66CC99" },
+    { name: "Inmobiliario", icon: <IconRealestate/>, color: "#FF6633" },
+    { name: "Startups", icon: <IconStartups/>, color: "#33FF99" },
+    { name: "Fotografía", icon: <IconCamera/>, color: "#CC3366" }
   ], []);
 
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-
+  const dropdownRef = useRef(null);
   const categoryButtonRef = useRef(null);
-
   useEffect(() => {
     if (showCategoryDropdown && categoryButtonRef.current) {
       const rect = categoryButtonRef.current.getBoundingClientRect();
@@ -324,8 +356,35 @@ const PopUpNews = ({ }) => {
         left: rect.left + window.scrollX,
       });
     }
-  }, [showCategoryDropdown]);
 
+    const handleClickOutside = (event) => {
+      if (!showCategoryDropdown) return;
+
+      if (
+        categoryButtonRef.current?.contains(event.target) ||
+        dropdownRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      setShowCategoryDropdown(false);
+    };
+
+    if (showCategoryDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+    
+  }, [showCategoryDropdown]);
+  const [suggestedAutocomplete, setSuggestedAutocomplete] = useState([])
+  const handleAutocomplete = async (texto) =>{
+    const res = await dispatch(autocomplete({texto:texto}))
+    setSuggestedAutocomplete(res)
+  }
+  
   const [selectedCategory, setSelectedCategory] = useState(() => {
     const savedHistory = localStorage.getItem('categoryHistory');
     if (savedHistory) {
@@ -372,68 +431,8 @@ const PopUpNews = ({ }) => {
     });
   }, []);
 
-  const carouselRef = useRef(null);
-  const animationRefs = useRef([]);
 
-  const handleSearchClick = () => {
-    setShowSearchInput(!showSearchInput);
-    if (!showSearchInput) {
-      setSearchValue("");
-    }
-  };
 
-  const handleSearchInputChange = (e) => {
-    setSearchValue(e.target.value);
-  };
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchValue.trim() && !filters.includes(searchValue.trim())) {
-      setFilters([...filters, searchValue.trim()]);
-      setSearchValue("");
-      setShowSearchInput(false);
-    }
-  };
-
-  const handleRemoveFilter = (filterToRemove) => {
-    if (filterToRemove === "Para ti" || filterToRemove === "Noticias destacadas") {
-      return;
-    }
-    setFilters(filters.filter(filter => filter !== filterToRemove));
-  };
-
-  const fallbackNews = [
-    {
-      href: "/noticias-destacadas",
-      title: "Diario de Noticias de Navarra",
-      description: "Confirmada la identidad del hombre muerto en San Juan de forma violenta",
-      time: "Hace 5 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "El Comercio",
-      description: "Noticias destacadas del día en tu ciudad",
-      time: "Hace 3 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "La República",
-      description: "Reportan situación de emergencia en distintas regiones",
-      time: "Hace 2 horas",
-      image: ImageExample,
-    },
-    {
-      href: "/noticias-destacadas",
-      title: "La República",
-      description: "Noticias destacadas del día en tu región",
-      time: "Hace 4 horas",
-      image: ImageExample,
-    },
-  ];
-
-  const [news, setNews] = useState([]);
   const [isFutureDate, setIsFutureDate] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
 
@@ -486,59 +485,6 @@ const PopUpNews = ({ }) => {
 
     return generateGradient(baseColor, lighterColor, Math.random() * 360);
   };
-
-  const close = () => {
-    // setApproveDocument(false); // Esta función usa un estado no definido, la dejo comentada.
-  };
-
-  const createConfetti = (color) => {
-    const confettiContainer = document.createElement('div');
-    confettiContainer.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9999;
-      overflow: hidden;
-    `;
-
-    const colors = [color, '#ffffff', '#f8fafc', '#e2e8f0'];
-    const shapes = ['circle', 'square'];
-
-    for (let i = 0; i < 20; i++) {
-      const confetti = document.createElement('div');
-      const randomColor = colors[Math.floor(Math.random() * colors.length)];
-      const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
-      const size = 3 + Math.random() * 4;
-
-      confetti.style.cssText = `
-        position: absolute;
-        width: ${size}px;
-        height: ${size}px;
-        background: ${randomColor};
-        left: ${Math.random() * 100}%;
-        top: -20px;
-        animation: confettiFall ${4 + Math.random() * 2}s linear forwards;
-        transform: rotate(${Math.random() * 360}deg);
-        ${randomShape === 'circle' ? 'border-radius: 50%;' : ''}
-        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-        opacity: 0.8;
-      `;
-
-      confettiContainer.appendChild(confetti);
-    }
-
-    document.body.appendChild(confettiContainer);
-
-    setTimeout(() => {
-      if (document.body.contains(confettiContainer)) {
-        document.body.removeChild(confettiContainer);
-      }
-    }, 6000);
-  };
-
 
 
   const [_categories, _setCategories] = useState([{
@@ -1143,13 +1089,12 @@ const getNewsSet = async () => {
 
         if (articles.length === 0) {
           console.warn("🟡 La API no devolvió artículos. Mostrando noticias de respaldo.");
-          setNews(fallbackNews);
           _setCategories(prev =>
             prev.map(cat =>
               cat.type != 'stock' 
                 ? { 
                     ...cat, 
-                    data: fallbackNews,
+                    data: false,
                     stats: [{
                       value: '0',
                       label: 'resultados'
@@ -1236,10 +1181,12 @@ const getNewsSet = async () => {
         );
 
         // ✅ Solo guardar en BD si hay noticias filtradas
+        console.log(processedNews,'processedNews');
         if (processedNews.length > 0) {
           await dispatch(syncNews({ data: processedNews, date: formattedDateBD }));
           
           try {
+            console.log(currentHour,'currentHour')
             await dispatch(
               recordNewsHour({
                 date: formattedDateBD,
@@ -1248,7 +1195,6 @@ const getNewsSet = async () => {
                 langCode
               })
             );
-            console.log("✅ Hora de noticias registrada en BD.");
           } catch (error) {
             console.error("❌ Error al registrar hora de noticias:", error);
           }
@@ -1261,7 +1207,7 @@ const getNewsSet = async () => {
           }));
         } else {
           console.warn("🟡 Ningún artículo coincidió con las palabras clave. Mostrando noticias de respaldo.");
-          processedNews = fallbackNews;
+          processedNews = false;
         }
 
         const endTime = performance.now();
@@ -1304,7 +1250,7 @@ const getNewsSet = async () => {
       }
     } else {
       console.warn("🟡 No se encontraron noticias en la BD después de intentar guardar. Mostrando noticias de respaldo.");
-      processedNews = fallbackNews;
+      processedNews = false;
       searchStats = {
         totalResults: 0,
         searchTime: "0.00",
@@ -1330,13 +1276,12 @@ const getNewsSet = async () => {
 
   } catch (error) {
     console.error("❌ Error getting news:", error);
-    setNews(fallbackNews);
     _setCategories(prev =>
       prev.map(cat =>
         cat.type != 'stock'
           ? { 
               ...cat, 
-              data: fallbackNews,
+              data: false,
               stats: [ {
                 value: '0',
                 label: 'resultados'
@@ -1350,8 +1295,13 @@ const getNewsSet = async () => {
 };
 
   const syncStock = async () => {
+    const startTime = performance.now();
+
     const res = await dispatch(getStock())
     const data = res.payload.data
+
+    const endTime = performance.now();
+    const searchTimeSeconds = ((endTime - startTime) / 1000).toFixed(2);
     _setCategories(prev =>
       prev.map(cat =>
         cat.type === 'stock'
@@ -1359,13 +1309,10 @@ const getNewsSet = async () => {
             ...cat,
             data: data,
             stats: [{
-              value: '0',
+              value: data.length,
               label: 'Noticias seguidas'
-            }, {
-              value: '0',
-              label: 'resultados'
             }],
-            searchTime: "0.00"
+            searchTime: searchTimeSeconds
           }
           : cat
       )
@@ -1572,7 +1519,7 @@ const { filteredNews, filteredCount } = React.useMemo(() => {
 React.useEffect(() => {
   setNewsFilterLength(filteredCount);
 }, [filteredCount]);
-
+  const [ selectedIndex, setSelectedIndex] = useState();
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -1593,6 +1540,7 @@ React.useEffect(() => {
           </span>
            {showCategoryDropdown && (
             <div 
+              ref={dropdownRef}
               className={`${styles.categoryDropdown} ${styles.dropdownContainer}`}   
               onClick={(e) => e.stopPropagation()}
             >
@@ -1738,23 +1686,87 @@ React.useEffect(() => {
           </div>
           <div className={styles.itemsSearch}>
           <textarea
-                value={searchValueTextArea}
-                onChange={(e) => setSearchValueTextArea(e.target.value)} 
-                placeholder="Start writing what you are looking for..."
-                onKeyDown={async (e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    await dispatch(
-                      uploadHistorySearchNews({
-                      message: searchValueTextArea ,
-                        }
-                      )
-                    );
-                    loadHistory();
-                    setSearchValueTextArea('')
-                  }
+            value={searchValueTextArea}
+            onChange={(e) => {
+              setSearchValueTextArea(e.target.value);
+              handleAutocomplete(e.target.value);
+            }}
+            placeholder="Start writing what you are looking for..."
+            onKeyDown={async (e) => {
+              if (suggestedAutocomplete.payload?.data?.length > 0) {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setSelectedIndex((prev) => Math.min(prev + 1, suggestedAutocomplete.payload?.data?.length - 1));
+                }
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setSelectedIndex((prev) => Math.max(prev - 1, 0));
+                }
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  const selectedSuggestion = suggestedAutocomplete.payload?.data[selectedIndex];
+                  setSearchValueTextArea(selectedSuggestion);
+                  setSuggestedAutocomplete([]);
+                  setSelectedIndex(-1);
+                  return;
+                }
+              }
+
+
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                await dispatch(
+                  uploadHistorySearchNews({
+                    message: searchValueTextArea,
+                  })
+                );
+                loadHistory();
+                setSearchValueTextArea('');
+                setSuggestedAutocomplete([]);
+              }
+            }}
+            style={{ width: '100%' }}
+          />
+          {suggestedAutocomplete.payload?.data?.length > 0 && (
+          <div
+            className={styles.suggestionsDropdown}
+            style={{
+              position: 'absolute',
+              top: '75%',
+              left: 0,
+              right: 0,
+              backgroundColor: 'white',
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+              zIndex: 1000,
+              maxHeight: '200px',
+              overflowY: 'auto',
+              padding: '4px 0',
+            }}
+          >
+            {suggestedAutocomplete.payload?.data?.map((suggestion, index) => (
+              <div
+                key={index}
+                onClick={() => {
+                  setSearchValueTextArea(suggestion);
+                  setSuggestedAutocomplete([]);
+                  setSelectedIndex(-1);
                 }}
-              />
+                onMouseEnter={() => setSelectedIndex(index)}
+                style={{
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                  backgroundColor: index === selectedIndex ? '#f0f0f0' : 'transparent',
+                  fontSize: '14px',
+                  borderBottom: index < suggestedAutocomplete.payload?.data?.length - 1 ? '1px solid #eee' : 'none',
+                }}
+              >
+                {suggestion}
+              </div>
+            ))}
+          </div>
+        )}
               {showVoiceRecorder && (
                 <VoiceRecorderWave
                   onSend={handleSendVoice}
@@ -1899,75 +1911,79 @@ React.useEffect(() => {
                     ))}
                   </ul>
                 </div>
-                <div className={item.type == "opportunity" || item.data.length === 0  ? styles.sectionOportunitty :styles.section}>
-                  {item.data.length === 0 ? (
-                    <div className={styles.loadingMessage}>
-                      Cargando noticias
-                      <span className={styles.dot}>.</span>
-                      <span className={styles.dot}>.</span>
-                      <span className={styles.dot}>.</span>
-                    </div>
-                  ) : (
-                    <>
-                     {item.type === 'opportunity' ? (
-                      <div>
-                        <OpportunityComponent
-                          key="opportunity-full"
-                          newsList={filteredNews} 
-                          onHide={(id) => setHiddenNewsIds(prev => new Set([...prev, id]))}
-                          hiddenNewsIds={hiddenNewsIds}
-                          selectedAgent={selectedAgent}
-                          onSelectAgent={handleSelectAgent}
-                          handleOpenInChat={handleOpenInChat}
-                          setPopupModalShow={setPopupModalShow}
-                          SetShowModalNew={SetShowModalNew}
-                          iconModal={item.icon}
-                          FilterSearch={lista}
-                        />
+                <div className={item.type == "opportunity" || item.data.length === 0 || !Array.isArray(item.data) ? styles.sectionOportunitty :styles.section}>
+                 {!Array.isArray(item.data) ? (
+                      <div className={styles.noNewsMessage}>
+                        No hay noticias para esta categoría
                       </div>
-                    )  : (
-                        item.data
-                          .slice(
-                            pagination[item.type].page * pagination[item.type].limit,
-                            (pagination[item.type].page + 1) * pagination[item.type].limit
-                          )
-                          .map((itemData, index) => {
-                            let ComponentToRender = null;
-                            if (item.type === 'web') {
-                              ComponentToRender = WebComponent;
-                            } else if (item.type === 'new') {
-                              ComponentToRender = NewComponent;
-                            } else if (item.type === 'image') {
-                              ComponentToRender = ImageComponent;
-                            } else if (item.type === 'video') {
-                              ComponentToRender = VideoComponent;
-                            } else if (item.type === 'stock') {
-                              ComponentToRender = StockComponent;
-                            }
-                            const formatDate = formatTimeAgo(itemData.publishedAt);
-                            return ComponentToRender ? (
-                              <ComponentToRender
-                                key={index}
-                                news={itemData}
-                                data={itemData}
-                                onHide={() =>
-                                  setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))
-                                }
-                                hiddenNewsIds={hiddenNewsIds}
-                                selectedAgent={selectedAgent}
-                                onSelectAgent={handleSelectAgent}
-                                handleOpenInChat={handleOpenInChat}
-                                setPopupModalShow={setPopupModalShow}
-                                SetShowModalNew={SetShowModalNew}
-                                iconModal={item.icon}
-                                formatDate={formatDate}
-                                handleDownloadImage={handleDownloadImage}
-                              />
-                            ) : null;
-                          })
-                      )}
-                    </>
-                  )}
+                    ) : item.data.length === 0 ? (
+                      <div className={styles.loadingMessage}>
+                        Cargando noticias
+                        <span className={styles.dot}>.</span>
+                        <span className={styles.dot}>.</span>
+                        <span className={styles.dot}>.</span>
+                      </div>
+                    ) : (
+                      <>
+                        {item.type === 'opportunity' ? (
+                          <div>
+                            <OpportunityComponent
+                              key="opportunity-full"
+                              newsList={filteredNews} 
+                              onHide={(id) => setHiddenNewsIds(prev => new Set([...prev, id]))}
+                              hiddenNewsIds={hiddenNewsIds}
+                              selectedAgent={selectedAgent}
+                              onSelectAgent={handleSelectAgent}
+                              handleOpenInChat={handleOpenInChat}
+                              setPopupModalShow={setPopupModalShow}
+                              SetShowModalNew={SetShowModalNew}
+                              iconModal={item.icon}
+                              FilterSearch={lista}
+                            />
+                          </div>
+                        ) : (
+                          item.data
+                            .slice(
+                              pagination[item.type].page * pagination[item.type].limit,
+                              (pagination[item.type].page + 1) * pagination[item.type].limit
+                            )
+                            .map((itemData, index) => {
+                              let ComponentToRender = null;
+                              if (item.type === 'web') {
+                                ComponentToRender = WebComponent;
+                              } else if (item.type === 'new') {
+                                ComponentToRender = NewComponent;
+                              } else if (item.type === 'image') {
+                                ComponentToRender = ImageComponent;
+                              } else if (item.type === 'video') {
+                                ComponentToRender = VideoComponent;
+                              } else if (item.type === 'stock') {
+                                ComponentToRender = StockComponent;
+                              }
+                              const formatDate = formatTimeAgo(itemData.publishedAt);
+                              return ComponentToRender ? (
+                                <ComponentToRender
+                                  key={index}
+                                  news={itemData}
+                                  data={itemData}
+                                  onHide={() =>
+                                    setHiddenNewsIds(prev => new Set([...prev, itemData._id || itemData.title]))
+                                  }
+                                  hiddenNewsIds={hiddenNewsIds}
+                                  selectedAgent={selectedAgent}
+                                  onSelectAgent={handleSelectAgent}
+                                  handleOpenInChat={handleOpenInChat}
+                                  setPopupModalShow={setPopupModalShow}
+                                  SetShowModalNew={SetShowModalNew}
+                                  iconModal={item.icon}
+                                  formatDate={formatDate}
+                                  handleDownloadImage={handleDownloadImage}
+                                />
+                              ) : null;
+                            })
+                        )}
+                      </>
+                    )}
                 </div>
                  {item.type != 'opportunity' &&(
                     <div style={{ width: "100%", display:"flex", justifyContent:"end" }}>

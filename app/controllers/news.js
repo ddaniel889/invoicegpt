@@ -222,9 +222,9 @@ const syncNews = async (req, res) => {
     const successfulInserts = insertedResults.filter(r => r !== null);
     const failedCount = docsToInsert.length - successfulInserts.length;
 
-    if (failedCount > 0) {
-      console.warn(`⚠️ ${failedCount} documentos no se pudieron insertar.`);
-    }
+    // if (failedCount > 0) {
+    //   console.warn(`⚠️ ${failedCount} documentos no se pudieron insertar.`);
+    // }
 
     res.status(200).json({
       success: true,
@@ -298,14 +298,6 @@ const checkNewsHour = async (req, res) => { // <-- 'res' es el de Express
 const recordNewsHour = async (req, res) => {
   const { date, hour, category, langCode } = req.body;
 
-  // Validaciones
-  if (!date || !hour || !category || !langCode) {
-    return res.status(400).json({
-      success: false,
-      message: "Faltan campos en el body: date, hour, category, langCode",
-    });
-  }
-
   const dbName = "db_news_hour_registry";
   const db = await connectDB(dbName);
 
@@ -353,12 +345,52 @@ const recordNewsHour = async (req, res) => {
     });
   }
 };
+
+const Replicate = require('replicate')
+const replicate = new Replicate({
+  auth: process.env.REPLICATE_API_TOKEN, 
+});
+const autocompleteController = async (req, res) => {
+  const { texto } = req.body;
+
+  if (!texto || typeof texto !== 'string') {
+    return res.status(400).json({ error: 'Texto requerido' });
+  }
+
+  try {
+
+    const output = await replicate.run(
+      "naklecha/search-autocomplete:727be041581f8fa1c05ef6b1772f5956a86f9adb31fcad489375c0091c951826",
+      {
+        input: {
+          prompt: texto,
+        },
+      }
+    );
+
+    res.json({
+      success: true,
+      data: output || '',
+    });
+
+  } catch (error) {
+    console.error('❌ Error en autocompleteController:', error.message);
+    res.status(500).json({
+      success: false,
+      error: 'Error al generar autocompletado',
+    });
+  }
+};
+
+module.exports = { autocompleteController };
+
 module.exports = {
   syncNews,
   getNews,
   getStock,
   checkNewsHour, 
   recordNewsHour,
+  autocompleteController
 };
 
 

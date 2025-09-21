@@ -1,5 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { LandPlot } from "lucide-react";
 
 export const syncNews = createAsyncThunk(
     "news/sync",
@@ -113,6 +114,7 @@ export const getStock = createAsyncThunk(
 export const recordNewsHour = createAsyncThunk(
   'news/recordNewsHour',
   async ({ date, hour, category, langCode }, { rejectWithValue }) => {
+    console.log(date, hour, category,langCode,"AQUII")
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -122,6 +124,33 @@ export const recordNewsHour = createAsyncThunk(
       const response = await apiBackend.post(
         '/news/recordHour',
         { date, hour, category, langCode }, // 👈 cuerpo
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      return response.data; // ya parseado
+
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || error.message);
+    }
+  }
+);
+
+export const autocomplete = createAsyncThunk(
+  'news/autocomplete',
+  async ({ texto,maxTokens }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(
+        '/news/autocomplete',
+        { texto,maxTokens }, // 👈 cuerpo
         {
           headers: {
             'Authorization': `Bearer ${token}`,
