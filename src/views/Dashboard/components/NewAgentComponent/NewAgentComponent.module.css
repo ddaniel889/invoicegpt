@@ -538,3 +538,53 @@
   margin-top: 2px;
   display: block;
 }
+
+.capabilitiesList{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px;
+
+  .capacityItem{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    .capacityItemContent{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .capacityDescription{
+        color: #71717A;
+        font-size: 12px;
+      }
+    }
+
+    .capacityIcon{
+      display: flex;
+      svg{
+        height: 40px;
+        width: 40px;
+      }
+    }
+  }
+}
+
+
+.toolsHeader{
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+.toolsSearchContainer{
+  transition: height 0.2s;
+  interpolate-size: allow-keywords;
+}
+.toolsSearch{
+  height: 0px;
+  overflow: hidden;
+}

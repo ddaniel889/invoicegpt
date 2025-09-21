@@ -374,6 +374,7 @@
     padding: 4px;
     border-radius: 6px;
     width: fit-content;
+    overflow-x: auto;
   }
 
   textarea {

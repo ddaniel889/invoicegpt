@@ -205,7 +205,7 @@ const ValueView = ({
         inputRef.current.focus();
       }
     }, []);
-  
+  console.log('filteredMainTables',filteredMainTables)
     return (
         <div className={styles.container}>
             <div className={styles.search}>
@@ -252,10 +252,10 @@ const ValueView = ({
                                     </div>
                                     <div className={styles.info}>
                                         <b>
-                                            {tableInfo.name || tableInfo.title}
+                                            {tableInfo.name || tableInfo.title || 'No tiene nombre'}
                                         </b>
                                         <p>
-                                            {tableInfo.description}
+                                            {tableInfo.description || 'Sin descripción'}
                                         </p>
                                     </div>
                                 </div>
@@ -283,7 +283,7 @@ const ValueView = ({
                                             {typeVariable[variable.type]}
                                         </div>
                                       <div>
-                                      <b>{variable.name || variable.key}</b>
+                                      <b>{variable.name || variable.key || 'No tiene nombre'}</b>
                                       <p>{variable.description || variable.type || 'Sin descripción'}</p>
                                       </div>
                                     </div>

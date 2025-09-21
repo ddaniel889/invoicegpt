@@ -97,9 +97,10 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				case "improve-image": {
 					const originPrompt = prompt.prompt;
 					const originModel = prompt.model;
+
 					const improve = await getImageImproveContext({
 						token,
-						image: imageDoc.data,
+						image: imageDoc.url,
 					});
 
 					return await sendTextData({
@@ -154,6 +155,21 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 								break;
 							}
+
+							case "media": {
+								return await sendTextData({
+									res,
+									data: {
+										type: "image-ai-studio",
+										url: imageDoc.url,
+										prompt: sysPrompt,
+										model: model,
+										imageId: imageDoc.imageId,
+									},
+									type: "image",
+								});
+
+							}
 						}
 					}
 
@@ -173,7 +189,17 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "regenerate-image":
 					{
-						const { model, prompt: sysPrompt } = prompt;
+						const { model, prompt: sysPrompt, files } = prompt;
+						
+						// Si hay archivos adjuntos, procesarlos primero
+						if (files && files.length > 0) {
+							// Por ahora, usar el primer archivo como imagen de referencia
+							const referenceImage = files[0];
+							// Aquí podrías implementar lógica para usar la imagen como referencia
+							// Por ejemplo, para edición de imagen o generación basada en imagen
+							console.log("Archivos adjuntos recibidos:", files.length);
+						}
+						
 						switch (model) {
 							case "dall-e-2": {
 								const imageData = await getImageFromGPTImage1(token, sysPrompt);
@@ -198,7 +224,8 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "bytedance/seedance-1-lite": {
-								const { imageUrl: image } = prompt;
+								//const { imageUrl: image } = prompt;
+								const image = prompt.imageUrl || files[0];
 								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
 									systemPrompt,
 									image,
@@ -370,6 +397,15 @@ const getImageImproveContext = async ({ token, image }) => {
         No uses comillas invertidas para el JSON.
         `;
 
+		let imageUrl;
+
+		if(image.startsWith("http")) {
+			imageUrl = image;
+		} else {
+			imageUrl = await fetchImageAsBase64(image);
+		}
+	
+		
 		const analysis = await axios.post(
 			`https://api.openai.com/v1/chat/completions`,
 			{
@@ -382,7 +418,7 @@ const getImageImproveContext = async ({ token, image }) => {
 							{
 								type: "image_url",
 								image_url: {
-									url: image,
+									url: imageUrl,
 								},
 							},
 						],

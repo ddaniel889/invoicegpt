@@ -1,5 +1,21 @@
 import styles from "./Button.module.css";
 
+const combineClasses = (...args) => {
+    return args
+        .filter(Boolean)
+        .map(arg => {
+            if (typeof arg === 'string') return arg;
+            if (typeof arg === 'object' && arg !== null) {
+                return Object.keys(arg)
+                    .filter(key => arg[key])
+                    .join(' ');
+            }
+            return '';
+        })
+        .join(' ')
+        .trim();
+};
+
 const Button = ({
     children,
     variation = "primary",
@@ -8,13 +24,11 @@ const Button = ({
     className,
     ...props
 }) => {
-    const buttonClasses = classNames(
+    const buttonClasses = combineClasses(
         styles.button,
         styles[variation],
         styles[size],
-        {
-            [styles.icon]: isIcon,
-        },
+        isIcon ? styles.icon : '',
         className
     );
 

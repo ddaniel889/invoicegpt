@@ -42,6 +42,7 @@
   .chatCard{
     border-radius: 8px;
     background-color: var(--white-color);
+    border: 1px solid #00000024;
            p {
       margin: 0;
       font-size: 14px;
@@ -101,3 +102,20 @@
 .transparent{
   background-color: transparent !important;
 }
+
+
+.sectionTitle {
+  color: #666666;
+  padding: 4px;
+  font-size: 14px;
+  font-weight: 600;
+    
+    span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
