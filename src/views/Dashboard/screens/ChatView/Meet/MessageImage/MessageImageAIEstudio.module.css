@@ -423,3 +423,13 @@
     margin-top: 10px;
     font-size: 14px;
   }
+
+  .description {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #495057;
+    background: #f1f3f5;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+  }

@@ -33,6 +33,13 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			selectedWorkspace,
 		} = conf;
 
+		// Debug logs
+		console.log("🔍 meetImage debug:", {
+			type,
+			providedImageId,
+			prompt: typeof prompt === "object" ? prompt : "string",
+		});
+
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
 		}
@@ -47,26 +54,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			prompt,
 		);
 
-		const targetImageId =
-			type === "image" ||
-				type === "image-generate" ||
-				type === "regenerate-image" ||
-				type === "media"
-				? providedImageId
-				: await getImageState(userId, agentId, chatId, selectedWorkspace);
-
-		if (
-			!targetImageId &&
-			type !== "image" &&
-			type !== "image-generate" &&
-			type !== "media"
-		) {
-			// TODO: Modificar por image-generate en vez de image
-			throw new Error(
-				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
-			);
-		}
-
 		let action;
 		let systemPrompt;
 
@@ -78,7 +65,34 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			systemPrompt = prompt;
 		}
 
-		if (targetImageId) {
+		// Debug log para la acción
+		console.log("🔍 Action detected:", action);
+
+		const targetImageId =
+			type === "image" ||
+			type === "image-generate" ||
+			type === "regenerate-image" ||
+			type === "media" ||
+			action === "regenerate-image"
+				? providedImageId
+				: await getImageState(userId, agentId, chatId, selectedWorkspace);
+
+		console.log("🔍 targetImageId:", targetImageId);
+
+		if (
+			!targetImageId &&
+			type !== "image" &&
+			type !== "image-generate" &&
+			type !== "media" &&
+			action !== "regenerate-image"
+		) {
+			// TODO: Modificar por image-generate en vez de image
+			throw new Error(
+				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
+			);
+		}
+
+		if (targetImageId && targetImageId !== "image-ai-studio") {
 			const imageDoc = await getImage(userId, targetImageId, selectedWorkspace);
 
 			switch (action) {
@@ -95,6 +109,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					break;
 
 				case "improve-image": {
+					console.log("🔍 improve-image detected", { data: imageDoc });
 					const originPrompt = prompt.prompt;
 					const originModel = prompt.model;
 
@@ -147,8 +162,11 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "google/nano-banana": {
+								console.log("🔍 google/nano-banana detected", {
+									data: imageDoc,
+								});
 								const imageData = await editImageWithGoogleNanoBanana(
-									[imageDoc.data],
+									[imageDoc.url],
 									sysPrompt,
 								);
 								await sendNewImage(imageData);
@@ -168,7 +186,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									},
 									type: "image",
 								});
-
 							}
 						}
 					}
@@ -190,7 +207,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				case "regenerate-image":
 					{
 						const { model, prompt: sysPrompt, files } = prompt;
-						
+
 						// Si hay archivos adjuntos, procesarlos primero
 						if (files && files.length > 0) {
 							// Por ahora, usar el primer archivo como imagen de referencia
@@ -199,7 +216,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							// Por ejemplo, para edición de imagen o generación basada en imagen
 							console.log("Archivos adjuntos recibidos:", files.length);
 						}
-						
+
 						switch (model) {
 							case "dall-e-2": {
 								const imageData = await getImageFromGPTImage1(token, sysPrompt);
@@ -233,12 +250,106 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
 								break;
 							}
+
+							case "google/nano-banana": {
+								const imageData = await editImageWithGoogleNanoBanana(
+									files,
+									systemPrompt,
+								);
+								await sendNewImage(imageData);
+
+								break;
+							}
 						}
 					}
 					break;
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
+			}
+		} else if (targetImageId === "image-ai-studio") {
+			// Caso especial para image-ai-studio - generar imagen sin referencia previa
+			switch (action) {
+				case "regenerate-image":
+					{
+						const { model, prompt: sysPrompt, files } = prompt;
+
+						// Si hay archivos adjuntos, procesarlos primero
+						if (files && files.length > 0) {
+							console.log(
+								"Archivos adjuntos recibidos para image-ai-studio:",
+								files.length,
+							);
+						}
+
+						switch (model) {
+							case "dall-e-2": {
+								const imageData = await getImageFromGPTImage1(token, sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "google/imagen-4-fast": {
+								const imageData =
+									await getImageFromGoogleImagen4Fast(sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "prunaai/wan-2.2-image": {
+								const imageData = await getImageFromPrunaaiWanImage(sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "gpt-image-1": {
+								const imageData = await getImageFromGPTImage1(token, sysPrompt);
+								await sendNewImage(imageData, model);
+								break;
+							}
+							case "bytedance/seedance-1-lite": {
+								const image = files && files.length > 0 ? files[0] : null;
+								if (!image) {
+									throw new Error(
+										"Se requiere una imagen para generar video con Seedance",
+									);
+								}
+								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
+									sysPrompt,
+									image,
+								);
+								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
+								break;
+							}
+							case "google/nano-banana": {
+								if (!files || files.length === 0) {
+									throw new Error(
+										"Se requiere al menos una imagen para editar con Nano Banana",
+									);
+								}
+								const imageData = await editImageWithGoogleNanoBanana(
+									files,
+									sysPrompt,
+								);
+								await sendNewImage(imageData, model);
+								break;
+							}
+
+							case "zsyoaoa/invsr": {
+								const imageData = await getImageFromZsyoaoaInvsr(files[0]);
+								await sendNewImage(imageData, model);
+								break;
+							}
+
+							case "tencentarc/gfpgan": {
+								const imageData = await getImageFromTencentArcGFPgan(files[0]);
+								await sendNewImage(imageData, model);
+								break;
+							}
+						}
+					}
+					break;
+				default:
+					throw new Error(
+						`Acción no soportada para image-ai-studio: ${action}`,
+					);
 			}
 		} else {
 			switch (type) {
@@ -251,16 +362,15 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					});
 				}
 
-				case "media":
-					{
-						return await sendTextData({
-							res,
-							data: {
-								type: "image-ai-studio",
-							},
-							type: "image",
-						});
-					}
+				case "media": {
+					return await sendTextData({
+						res,
+						data: {
+							type: "image-ai-studio",
+						},
+						type: "image",
+					});
+				}
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
@@ -399,13 +509,12 @@ const getImageImproveContext = async ({ token, image }) => {
 
 		let imageUrl;
 
-		if(image.startsWith("http")) {
+		if (image.startsWith("http")) {
 			imageUrl = image;
 		} else {
 			imageUrl = await fetchImageAsBase64(image);
 		}
-	
-		
+
 		const analysis = await axios.post(
 			`https://api.openai.com/v1/chat/completions`,
 			{
@@ -536,7 +645,6 @@ const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
 			systemPrompt = await getPromptCompletionFromText(prePrompt);
 		}
 
-
 		const { action, optimizedPrompt } =
 			typeof systemPrompt === "string"
 				? JSON.parse(systemPrompt)
@@ -664,8 +772,10 @@ const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
 
 		const maskAreaFromPrompt = await getPromptCompletionFromText(systemPrompt);
 
-		const imageMask = await getMaskFromReplicate(imageBase64, maskAreaFromPrompt);
-
+		const imageMask = await getMaskFromReplicate(
+			imageBase64,
+			maskAreaFromPrompt,
+		);
 
 		return imageMask;
 	} catch (error) {
@@ -1039,7 +1149,6 @@ const utilSendMessages = (
 };
 
 const getMaskFromReplicate = async (imageUrl, prompt) => {
-
 	if (!imageUrl.startsWith("data:image")) {
 		imageUrl = `data:image/png;base64,${imageUrl}`;
 	}
@@ -1058,7 +1167,6 @@ const getMaskFromReplicate = async (imageUrl, prompt) => {
 				},
 			},
 		);
-
 
 		for (const [index, item] of Object.entries(output)) {
 			console.log(`Output item ${index}:`, item.url());
@@ -1182,7 +1290,7 @@ const getImageFromGoogleImagen4Fast = async (prompt) => {
 
 	const input = {
 		prompt: prompt,
-		aspect_ratio: "1:1", 
+		aspect_ratio: "1:1",
 		//permitodo valores: "1:1", "4:3"
 	};
 
@@ -1190,7 +1298,6 @@ const getImageFromGoogleImagen4Fast = async (prompt) => {
 		const output = await replicate.run("google/imagen-4-fast", {
 			input: input,
 		});
-
 
 		return output.url().href;
 	} catch (error) {
@@ -1231,7 +1338,6 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 	const replicate = new Replicate({
 		auth: replicate_token,
 	});
-
 
 	const input = {
 		prompt: prompt,
@@ -1279,6 +1385,62 @@ const editImageWithGoogleNanoBanana = async (image, prompt) => {
 		console.error("Error:", error);
 		throw error;
 	}
+};
+
+const getImageFromZsyoaoaInvsr = async (image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	console.log("REPLICATE_API_KEY:", replicate_token ? "set" : "not set");
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		in_path: image,
+	};
+
+	const output = await replicate.run(
+		"zsyoaoa/invsr:37eebabfb6cdc4be2892b884b96b361d6fedc9f6a934d2fa3c1a2f85f004b0f0",
+		{ input },
+	);
+
+	console.log("Output de zsyoaoa/invsr:", output);
+	console.log("Output de zsyoaoa/invsr:", output.url().href);
+
+	return output.url().href;
+};
+
+const getImageFromTencentArcGFPgan = async (image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	console.log("REPLICATE_API_KEY:", replicate_token ? "set" : "not set");
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		img: image,
+	};
+
+	const output = await replicate.run(
+		"tencentarc/gfpgan:0fbacf7afc6c144e5be9767cff80f25aff23e52b0708f17e20f9879b2f21516c",
+		{ input },
+	);
+
+	console.log("Output de tencentarc/gfpgan:", output);
+	console.log("Output de tencentarc/gfpgan:", output.url().href);
+
+	return output.url().href;
 };
 
 module.exports = {
