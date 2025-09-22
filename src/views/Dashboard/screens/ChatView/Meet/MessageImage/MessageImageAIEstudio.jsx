@@ -8,6 +8,7 @@ const MODEL_OPTIONS = modelOptions;
 
 const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
   const [prompt, setPrompt] = useState("");
+  const [description, setDescription] = useState("");
   const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0]);
   const [supportsFiles, setSupportsFiles] = useState(false);
   const [maxFiles, setMaxFiles] = useState(1);
@@ -15,7 +16,7 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const fileInputRef = useRef(null);
   
-  const { sendMessage, isLoading } = useImageChat(insertMessage, "image-ai-studio");
+  const { sendMessage, isLoading } = useImageChat(insertMessage, "image-ai-studio", "image");
   
   const handleModelChange = (e) => {
     const selectedValue = e.target.value;
@@ -23,6 +24,7 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
     setSelectedModel(model);
     setSupportsFiles(model.supportsFiles);
     setMaxFiles(model.maxFiles);
+    setDescription(model.description);
   };
 
   const handleFileSelect = (e) => {
@@ -175,6 +177,10 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
               ))}
             </select>
           </div>
+        </div>
+
+        <div className={styles.description}>
+          <strong>Descripción del modelo:</strong> {description}
         </div>
 
         {error && <div className={styles.error}>{error}</div>}

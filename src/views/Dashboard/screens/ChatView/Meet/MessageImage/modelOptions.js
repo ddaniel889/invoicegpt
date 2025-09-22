@@ -1,9 +1,114 @@
 const modelOptions = [
-  { label: "DALL·E 2", value: "dall-e-2", precie: "0.02", type: "image", model:"dall-e-2", supportsFiles: true, maxFiles: 1 },
-  { label: "Imagen 4 Fast", value: "google", precie: "0.02", type: "image", model:"google/imagen-4-fast", supportsFiles: true, maxFiles: 1 },
-  { label: "Prunaai", value: "prunaai", precie: "0.02", type: "image", model:"prunaai/wan-2.2-image", supportsFiles: true, maxFiles: 1 },
-  { label: "GPT Image 1", value: "gpt-image-1", precie: "-.--", type: "image", model:"gpt-image-1", supportsFiles: true, maxFiles: 1 },
-  { label: "Seedance (Video 5s)", value: "seedance", precie: "0.09", type: "video", model:"bytedance/seedance-1-lite", supportsFiles: true, maxFiles: 1 },
+	{
+		label: "DALL·E 2",
+		description:
+			"DALL·E 2 es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.",
+		value: "dall-e-2",
+		precie: "0.02",
+		type: "image",
+		model: "dall-e-2",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "Imagen 4 Fast",
+		description:
+			"Imagen 4 Fast es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.",
+		value: "google",
+		precie: "0.02",
+		type: "image",
+		model: "google/imagen-4-fast",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "Prunaai",
+		description:
+			"Prunaai es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.",
+		value: "prunaai",
+		precie: "0.02",
+		type: "image",
+		model: "prunaai/wan-2.2-image",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "GPT Image 1",
+		description:
+			"GPT Image 1 es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.",
+		value: "gpt-image-1",
+		precie: "-.--",
+		type: "image",
+		model: "gpt-image-1",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "Seedance (Video 5s)",
+		description:
+			"Seedance es un modelo de generación de videos que utiliza una arquitectura de red neuronal profunda para crear videos realistas y detallados.",
+		value: "seedance",
+		precie: "0.09",
+		type: "video",
+		model: "bytedance/seedance-1-lite",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "Nano Banana",
+		description:
+			"Nano Banana es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas, mas util para edicion de imágenes",
+		value: "nano-banana",
+		precie: "0.049",
+		type: "image",
+		model: "google/nano-banana",
+		supportsFiles: true,
+		maxFiles: 2,
+	},
+	{
+		label: "Invsr",
+		description:
+			"Invsr es un modelo de generación de imágenes que se utiliza para mejorar la calidad de las imágenes de baja resolución",
+		value: "invsr",
+		precie: "0.060",
+		type: "image",
+		model: "zsyoaoa/invsr",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "GFP-GAN",
+		description:
+			"GFP-GAN es un modelo de generación de imágenes que se utiliza para mejorar la calidad de las imágenes de baja resolución",
+		value: "gfp-gan",
+		precie: "0.002",
+		type: "image",
+		model: "tencentarc/gfpgan",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "BNB Icon (Youngbloodcyber)",
+		description:
+			"Genera un icono de BNB (Binance Coin) estilizado y personalizado, ideal para aplicaciones financieras y criptomonedas.",
+		value: "youngbloodcyb/bnb-icon",
+		precie: "0.02",
+		type: "image",
+		model: "youngbloodcyb/bnb-icon",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "Flux Ico (Miike AI)",
+		description:
+			"Genera iconos estilizados y personalizados, ideales para aplicaciones y sitios web que requieren gráficos distintivos.",
+		value: "miike-ai/flux-ico",
+		precie: "0.02",
+		type: "image",
+		model: "miike-ai/flux-ico",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
 ];
 
 export default modelOptions;

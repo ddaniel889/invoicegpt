@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useState } from "react";
 import { apiUrl } from "../../../../../../../apiBackend";
 
-const useImageChat = (insertMessage, imageId) => {
+const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 	const [isLoading, setIsLoading] = useState(false);
 	const { agentId, chatId } = useParams();
 
@@ -19,8 +19,21 @@ const useImageChat = (insertMessage, imageId) => {
 			const userJson = JSON.parse(user || "{}");
 			const token = userJson?.accessToken;
 
+			// Determinar el tipo de mensaje basado en el contenido
+			let finalType = messageType;
+			if (typeof text === 'string') {
+				try {
+					const parsed = JSON.parse(text);
+					if (parsed.action === "regenerate-image") {
+						finalType = "image";
+					}
+				} catch (e) {
+					// No es JSON, mantener el tipo original
+				}
+			}
+
 			const message = {
-				type: "bot",
+				type: finalType,
 				userId: "1234",
 				text: text,
 				timestamp: new Date().toISOString(),
