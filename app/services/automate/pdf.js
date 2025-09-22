@@ -21,7 +21,7 @@ const ini_document = `**INSTRUCCIONES**
     Tu tarea es analizar el contenido del documento proporcionado para extraer información relevante. Debes seguir estas reglas estrictamente:
     
     1. **Identificar el Tipo de Documento**
-       - Determina si el documento es una **factura** o un **albarán**. En los casos en los que se encuentre la palabra "factura" en el documento, considera que es una factura. De caso contrario, considera que es un albarán. ESTA PROPIEDAD TIENE QUE TENER UNO DE LOS DOS VALORES OBLIGATORIOS: "factura" o "albarán".
+       - Determina si el documento es una **factura** o un **albarán**. En los casos en los que se encuentre la palabra "factura" en el documento, considera que es una factura. De caso contrario, considera que es un albarán. ESTA PROPIEDAD TIENE QUE TENER UNO DE LOS DOS VALORES OBLIGATORIOS: "factura" o "albarán". Si no es ninguno, devuelve "NOT FOUND".
        - Devuelve una propiedad llamada "documentType" con los valores "factura" o "albarán" según corresponda.
     
     
@@ -32,7 +32,7 @@ const ini_document = `**INSTRUCCIONES**
 
     3. **Datos Específicos por Tipo de Documento**
   
-      - "documentType": Si es un albarán o factura
+      - "documentType": Si es un albarán o factura, si no es ninguno, devuelve "NOT FOUND".
       - "invoiceDate": Fecha de la factura
       - "invoiceIssueDate": Fecha de emisión de la factura en formato YYYY-MM-DD.
       - "expirationDateYear": Año de vencimiento de la factura.
@@ -63,20 +63,23 @@ const ini_document = `**INSTRUCCIONES**
     2. Evita confusiones entre el número de pedido, número de factura, y número de albarán.
     `
 
+const documentGPTTelematel = async ({
+    token,
+    image,
+    searchCif = false,
+    searchCifCompany = false,
+    imageSize = "1536x2048",
+  }) => {
 
+    console.log(`\n image ${JSON.stringify(image).slice(0, 100)}`)
 
-    const documentGPTTelematel = async ({
-      token,
-      image,
-      searchCif = false,
-      searchCifCompany = false,
-      imageSize = "1536x2048",
-    }) => {
+    // Normaliza y sanea imagen a data URL base64 si es Buffer o base64 crudo
+    let imageUrl = image;
+   
+    let systemPrompt = '';
 
-      let systemPrompt = '';
-    
-      if (searchCif) {
-        systemPrompt = `
+    if (searchCif) {
+      systemPrompt = `
         Busca los atributos: el CIF del cliente.
           
           - **CIF**: Puede aparecer al lado de "CIF", "C.I.F.", o variantes similares. 
@@ -86,8 +89,8 @@ const ini_document = `**INSTRUCCIONES**
             - Si encuentras el CIF, devuélvelo como un objeto con la propiedad "clientCif" y ese valor. Si no encuentras ninguno, usa {"clientCif": "NOT FOUND"}.
          
         Devuelve los resultados como un JSON válido, incluyendo ambos atributos.`;
-      } else if (searchCifCompany) {
-        systemPrompt = `
+    } else if (searchCifCompany) {
+      systemPrompt = `
         Busca los atributos: 
         - companyCif: el CIF de la empresa.
         - refDocument: referencia del documento.
@@ -179,91 +182,88 @@ const ini_document = `**INSTRUCCIONES**
             "refDocument": "valor encontrado"
            }
         `
-      } else {
-        systemPrompt = ini_document;
-      }
-    
+    } else {
+      systemPrompt = ini_document;
+    }
 
-  
-    
-      const conversation = [
-        {
-          role: "user",
-          content: [
-            {
-              type: "image_url",
-              image_url: {
-                url: image,
-                detail: "high",
-                size: imageSize,
-              },
-            },
-            {
-              type: "text",
-              text: systemPrompt,
-            },
-          ],
-        },
-      ];
-    
-      try {
-        const body = {
-          model: "gpt-4o-mini",
-          temperature: 0.9,
-          max_tokens: 12096,
-          messages: conversation,
-        };
-    
-        const response = await axios.post(
-          "https://api.openai.com/v1/chat/completions",
-          body,
+    const conversation = [
+      {
+        role: "user",
+        content: [
           {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
+            type: "image_url",
+            image_url: {
+              url: imageUrl,
+              detail: "high",
+              size: imageSize,
             },
-          }
-        );
-    
-        const result = response.data.choices[0].message.content;
-    
-        const inputTokens = systemPrompt.split(/\s+/).length;
-        const outputTokens = result.split(/\s+/).length;
-        const totalTokens = inputTokens + outputTokens;
-    
-        const { totalCost } = calculateCost({
-          inputTokens,
-          outputTokens,
-          imageSize
-        });
-    
-    
-        let [codeType, cleanedCode] = await extractCodeBlocks(result);
-    
-        let parsedResponse;
-        try {
-          parsedResponse = JSON.parse(cleanedCode);
-        } catch (parseError) {
+          },
+          {
+            type: "text",
+            text: systemPrompt,
+          },
+        ],
+      },
+    ];
+
+    try {
+      const body = {
+        model: "gpt-4o-mini",
+        temperature: 0.9,
+        max_tokens: 12096,
+        messages: conversation,
+      };
+
+      const response = await axios.post(
+        "https://api.openai.com/v1/chat/completions",
+        body,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
         }
-    
-        if (parsedResponse?.error) {
-          return {
-            error: parsedResponse?.error,
-            totalTokens,
-            totalPrice: totalCost,
-          };
-        }
-    
-        return { ...parsedResponse, totalTokens, totalPrice: totalCost };
-      } catch (e) {
-        console.error("Error in documentGPT pdf:", e.response.data);
+      );
+
+      const result = response.data.choices[0].message.content;
+
+      const inputTokens = systemPrompt.split(/\s+/).length;
+      const outputTokens = result.split(/\s+/).length;
+      const totalTokens = inputTokens + outputTokens;
+
+      const { totalCost } = calculateCost({
+        inputTokens,
+        outputTokens,
+        imageSize
+      });
+
+
+      let [codeType, cleanedCode] = await extractCodeBlocks(result);
+
+      let parsedResponse;
+      try {
+        parsedResponse = JSON.parse(cleanedCode);
+      } catch (parseError) {
+      }
+
+      if (parsedResponse?.error) {
         return {
-          error: e.message || "An error occurred in documentGPT",
-          totalTokens: 0,
-          totalPrice: 0,
+          error: parsedResponse?.error,
+          totalTokens,
+          totalPrice: totalCost,
         };
       }
-    };
+
+      return { ...parsedResponse, totalTokens, totalPrice: totalCost };
+    } catch (e) {
+      console.error("Error in documentGPTTemalate pdf:", e.response.data);
+      return {
+        error: e.message || "An error occurred in documentGPT",
+        totalTokens: 0,
+        totalPrice: 0,
+      };
+    }
+  };
 
 
 const getGPTDataTelematel = async ({ attach, token }) => {
@@ -280,16 +280,17 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       imageBuffers.push(fileBuffer);
     }
 
-    let totalTokens = 0; 
-    let totalPrice = 0; 
-    let allResults = []; 
+    let totalTokens = 0;
+    let totalPrice = 0;
+    let allResults = [];
 
     let documentType = null;
     let documentTypeChanged = false;
 
     if (imageBuffers.length > 0) {
       const firstPageBuffer = imageBuffers[0];
-      
+
+
       let firstPageResult = {};
       let attempts = 0;
       const maxAttempts = 2;
@@ -369,7 +370,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       }
 
       let { products, tokens, price } = await processProductsSection(firstPageBuffer, token);
-     
+
       firstPageResult.productList = products ? JSON.parse(products) : [];
 
       totalTokens += tokens;
@@ -383,7 +384,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       const pagePromises = remainingPages.map(async (imageBuffer, index) => {
 
         let result = {};
-      
+
         let { products, tokens, price } = await processProductsSection(imageBuffer, token);
         result.productList = products ? JSON.parse(products) : [];
 
@@ -394,9 +395,9 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       });
 
       const remainingResults = await Promise.all(pagePromises);
-      
+
       const validResults = remainingResults.filter(result => result !== null);
-      
+
       if (validResults.length !== remainingResults.length) {
         return {
           error: "Document type changed, stopping processing",
@@ -550,7 +551,7 @@ json
       tokens: totalTokens,
       price: totalCost,
     };
-  } catch (e) {   
+  } catch (e) {
     return {
       error: e.message || "An error occurred in documentGPT",
       totalTokens: 0,
@@ -613,7 +614,7 @@ const processItems = (obj, gpt) => {
 
     let replacementValue = "";
 
-    
+
     if (typeof updatedGPT === "string") {
       let dateResponse = getDateComponent(updatedGPT, opt);
       return dateResponse;
@@ -747,12 +748,8 @@ const processImageSections = async (
   imageBuffer,
   token,
   searchCompanyCif = false,
-
 ) => {
-
   try {
-  
-
     const image = sharp(imageBuffer);
     const metadata = await image.metadata();
 
@@ -768,7 +765,7 @@ const processImageSections = async (
         {
           name: "Top Company Cif",
           left: 0,
-          top:  Math.round(height * 0.10),
+          top: Math.round(height * 0.10),
           width: Math.round(width),
           height: Math.round(height * 0.40),
         },
@@ -914,7 +911,7 @@ const processProductsSection = async (imageBuffer, token) => {
       let previousProducts = [];
       let attempts = 0;
       let consecutiveNoNewProducts = 0;
-      const requiredConsecutiveNoNew = 2; 
+      const requiredConsecutiveNoNew = 2;
 
 
       let totalTokens = 0;
@@ -955,10 +952,10 @@ const processProductsSection = async (imageBuffer, token) => {
         });
 
         if (newProducts.length > 0) {
-         
+
           allProducts = [...allProducts, ...newProducts];
           previousProducts = currentProducts;
-          consecutiveNoNewProducts = 0; 
+          consecutiveNoNewProducts = 0;
         } else {
           consecutiveNoNewProducts++;
         }
@@ -982,7 +979,7 @@ const processProductsSection = async (imageBuffer, token) => {
 
 
 
-module.exports = {  
+module.exports = {
   documentGPTTelematel,
   getGPTDataTelematel,
   getProductsGPT,

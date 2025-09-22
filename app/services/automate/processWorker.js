@@ -1,18 +1,19 @@
 // const { connectDB } = require("../../controllers/utils");
-const { parentPort } = require('worker_threads');
+const { parentPort, workerData } = require('worker_threads');
 const { getGPTDataTelematel } = require('./pdf');
 // const { getGPTData } = require('./gpt')
 const { saveNotificationData, saveAttachmentData } = require("./utils");
 
 const { v4: uuidv4 } = require('uuid');
 
+const { sendEmailWithOutlook } = require('./api/outlook')
 
 
 // const { filterGoogleSheet } = require('./api/googlesheet')
 
 const { createFolder, putFile } = require('../../controllers/scaleway')
 
-const { processItems } = require('./pdf')
+// const { processItems } = require('./pdf')
 const { flattenTextNodes, connectDB } = require('../../controllers/utils')
 
 const axios = require('axios');
@@ -64,12 +65,18 @@ parentPort.on('message', async (message) => {
     switch (message.type) {
       case 'NEW_TASKS':
         console.log(`📦 Procesando ${message.tasks.length} tareas nuevas`);
-        for (const task of message.tasks) {
+
+        // Concurrency control: run multiple CHAT tasks in parallel up to chatConcurrency
+        const chatConcurrency = (workerData && workerData.chatConcurrency) || 8;
+        const running = new Set();
+
+        const runTask = async (task) => {
+          running.add(task.id);
 
           logWithColor(`\n📧 Procesando tarea (${task.name})\n`, COLORS.MAGENTA);
 
           if (task.type === 'AUTOMATION') {
-            const { result,tokenGPT, userId, selectedWorkspace, db, auth, pageCost = 0.20 } = task.data;
+            const { result, tokenGPT, userId, selectedWorkspace, db, auth, automate, pageCost = 0.20 } = task.data;
             
             const file = {
               buffer: result.buffer,
@@ -88,7 +95,35 @@ parentPort.on('message', async (message) => {
               token: tokenGPT
             });
 
+            if(processedData.type === 'NOT FOUND') {
+              return parentPort.postMessage({
+                type: 'TASK_COMPLETED',
+                taskId: task.id,
+                metrics: {
+                  cost: 0,
+                  // processedData: processedData
+                }
+              })
+            }
+
+
+            const day = new Date().getDate();
+            const month = new Date().getMonth() + 1;
+            const year = new Date().getFullYear();
+            const documentType = processedData?.documentType;
+            const documentStatus = 'false';
+
             if(processedData.error) {
+              await sendEmailWithOutlook({
+                userId: userId,
+                selectedWorkspace: selectedWorkspace,
+                automate: automate,
+                emailHtml: `Se ha detectado una ${documentType} el día ${day} de ${month} del ${year}. Número de ${documentType} la conexión a GoManager ha sido ${documentStatus} \n [${processedData.error}]`,
+                emailTo: automate?.selectedEmailConnection?.email,
+                emailSubject: 'Notificación FacturaGPT'
+              })
+
+
               return parentPort.postMessage({
                 type: 'TASK_COMPLETED',
                 taskId: task.id,
@@ -117,24 +152,24 @@ parentPort.on('message', async (message) => {
             const nameFolder = processedData.clientCif || 'default';
             const folderPath = `${userId}/${dateFolder}/${nameFolder}/`;
 
-            const responseFolder = await createFolder(
+            await createFolder(
               'factura-gpt',
               folderPath
             )
 
 
-            const responseFile = await putFile(
+            await putFile(
               'factura-gpt', 
               `${userId}/FILE-${uuidv4()}_${result.name}`, 
               result.buffer, 
               result.contentType
             )
 
-            console.log(`\ninseeerrrrter selectedWorkspace ${selectedWorkspace}`);
 
             await saveNotificationData({
               userId: userId
             })
+
             await saveAttachmentData({
               docId: db._id,
               data: processedData,
@@ -143,6 +178,22 @@ parentPort.on('message', async (message) => {
                 selectedWorkspace: selectedWorkspace
               }
             });
+
+
+            console.log('send message', processedData)
+
+
+            if(telematel.error) { 
+             
+              await sendEmailWithOutlook({
+                userId: userId,
+                selectedWorkspace: selectedWorkspace,
+                automate: automate,
+                emailHtml: `Se ha detectado una ${documentType} el día ${day} de ${month} del ${year}. Número de ${documentType} la conexión a GoManager ha sido ${documentStatus} \n [${telematel.error}]`,
+                emailTo: automate?.selectedEmailConnection?.email,
+                emailSubject: 'Notificación FacturaGPT'
+              })
+            }
 
 
             const dbDoc = await connectDB(`db_${selectedWorkspace}_docs`);
@@ -154,7 +205,6 @@ parentPort.on('message', async (message) => {
             });
             
 
-            console.log(`\n 333updatedDoc ${JSON.stringify(updatedDoc)}`);
 
             if(updatedDoc.docs.length > 0) {
               updatedDoc = updatedDoc.docs[0];
@@ -181,12 +231,118 @@ parentPort.on('message', async (message) => {
             console.log(`✅ Tarea ${task.id} completada y mensaje enviado al proceso principal`);
           }
 
+          if (task.type === 'CHAT') {
+            try {
+              const { token, systemPrompt, meta, conf } = task.data || {};
+              if (!token || !systemPrompt) {
+                throw new Error('CHAT task missing token or systemPrompt');
+              }
+
+              const response = await axios({
+                method: 'post',
+                url: 'https://api.openai.com/v1/chat/completions',
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                data: {
+                  model: 'gpt-4o-mini',
+                  messages: systemPrompt,
+                  stream: true
+                },
+                responseType: 'stream'
+              });
+
+              let finalText = '';
+              let buffer = '';
+              const MIN_CHUNK_SIZE = 30;
+              let timestamp = new Date().toISOString();
+
+              await new Promise((resolve, reject) => {
+                response.data.on('data', chunk => {
+                  const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
+                  for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    const jsonStr = line.replace('data: ', '');
+                    if (jsonStr === '[DONE]') continue;
+                    try {
+                      const json = JSON.parse(jsonStr);
+                      const content = json.choices?.[0]?.delta?.content;
+                      if (content) {
+                        buffer += content;
+                        if (buffer.length >= MIN_CHUNK_SIZE) {
+                          parentPort.postMessage({
+                            type: 'CHAT_STREAM',
+                            taskId: task.id,
+                            chunk: { text: buffer, timestamp },
+                          });
+                          finalText += buffer;
+                          buffer = '';
+                        }
+                      }
+                    } catch (e) {
+                    }
+                  }
+                });
+
+                response.data.on('end', () => {
+                  if (buffer) {
+                    parentPort.postMessage({
+                      type: 'CHAT_STREAM',
+                      taskId: task.id,
+                      chunk: { text: buffer, timestamp },
+                    });
+                    finalText += buffer;
+                    buffer = '';
+                  }
+                  resolve();
+                });
+                response.data.on('error', (err) => reject(err));
+              });
+
+              parentPort.postMessage({
+                type: 'TASK_COMPLETED',
+                taskId: task.id,
+                task: { type: 'CHAT', id: task.id },
+                metrics: { finalText }
+              });
+
+              const memoryUsage = process.memoryUsage();
+              parentPort.postMessage({
+                type: 'MEMORY_UPDATE',
+                memoryUsage: memoryUsage.heapUsed / 1024 / 1024 
+              });
+
+            } catch (err) {
+              parentPort.postMessage({
+                type: 'ERROR',
+                error: err.message || String(err)
+              });
+            }
+          }
+
           const memoryUsage = process.memoryUsage();
           parentPort.postMessage({
             type: 'MEMORY_UPDATE',
             memoryUsage: memoryUsage.heapUsed / 1024 / 1024 
           });
-        }
+
+          running.delete(task.id);
+        };
+
+        const queue = [...message.tasks];
+        const launchNext = async () => {
+          while (running.size < chatConcurrency && queue.length) {
+            const next = queue.shift();
+            runTask(next);
+          }
+          if (queue.length || running.size) {
+            setTimeout(launchNext, 10);
+          }
+        };
+
+        launchNext();
+        break;
         break;
     }
   } catch (error) {

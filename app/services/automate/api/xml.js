@@ -100,7 +100,7 @@ const xmlFilter = async ({
       await s3.upload(params).promise();
   
     } catch (error) {
-      console.error("ERROR ON XML FILTER", error);
+      console.error("ERROR ON XML FILTER11", error);
     }
   }
   

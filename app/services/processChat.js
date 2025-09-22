@@ -4,6 +4,20 @@ const { connectDB } = require('../controllers/utils');
 const { v4: uuidv4 } = require("uuid");
 const tiktoken = require('tiktoken');
 
+// Robust stream writer with backpressure handling
+const writeStreamLine = async (res, line) => {
+  try {
+    if (!res || typeof res.write !== 'function') return;
+    if (res.writableEnded || res.destroyed) return;
+    const ok = res.write(line);
+    if (!ok) {
+      await new Promise((resolve) => res.once('drain', resolve));
+    }
+  } catch (e) {
+    // socket may be closed; swallow
+  }
+};
+
 const sendTextData = async ({
   res,
   type,
@@ -147,11 +161,11 @@ const sendTextData = async ({
 
       let n = 1
 
-      if (
-        data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent' || type == 'stream'
-      ) {
-        n = 2
-      }
+      // if (
+      //   data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent' || type == 'stream'
+      // ) {
+      //   n = 2
+      // }
 
       const sendData = {
         type: 'info',
@@ -185,9 +199,7 @@ const sendTextData = async ({
       }
 
       for (let i = 0; i < n; i++) {
-        res.write(
-          JSON.stringify(sendData) + '\n'
-        );
+        await writeStreamLine(res, JSON.stringify(sendData) + '\n');
       }
     }
 
@@ -213,6 +225,32 @@ const sendRealTime = async ({
   imageId = null,
 }) => {
   return new Promise(async (resolve, reject) => {
+    try {
+      // If chat manager is initialized, enqueue task to worker-based streaming
+      if (global.chatManager && typeof global.chatManager.addTask === 'function') {
+        const { v4: uuidv4 } = require('uuid');
+        const taskId = uuidv4();
+
+        global.chatManager.addTask({
+          type: 'CHAT',
+          id: taskId,
+          name: `chat-${chatId || 'nochat'}`,
+          data: {
+            res,
+            stream: {
+              token,
+              systemPrompt,
+              meta: { threadId, docId, appId, scrapId, imageId },
+            },
+            conf: { userId, agentId, chatId, selectedWorkspace, selectedAutomate },
+            resolve
+          }
+        });
+        return; // manager will resolve
+      }
+    } catch (err) {
+      // fallback to local streaming
+    }
 
     try {
 

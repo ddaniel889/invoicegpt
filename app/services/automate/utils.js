@@ -572,7 +572,6 @@ const saveAttachmentData = async ({ docId, data, user }) => {
         type: 'docs', // assets, contacts, docs
       });
 
-      console.log(`\nresolvedTableId ${resolvedTableId}`);
     } catch (err) {
       console.error("err doc", err.description);
     }
@@ -587,7 +586,7 @@ const saveAttachmentData = async ({ docId, data, user }) => {
         type: 'contacts', // assets, contacts, docs
       });
 
-      console.log(`\nresolvedTableId ${resolvedTableId}`);
+      // console.log(`\nresolvedTableId ${resolvedTableId}`);
     } catch (err) {
       console.error("err contact", err.description);
     }
@@ -602,7 +601,7 @@ const saveAttachmentData = async ({ docId, data, user }) => {
         type: 'assets', // assets, contacts, docs
       });
 
-      console.log(`\nresolvedTableId ${resolvedTableId}`);
+      // console.log(`\nresolvedTableId ${resolvedTableId}`);
     } catch (err) {
       console.error("err assets", err.description);
     }

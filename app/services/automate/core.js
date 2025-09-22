@@ -1,10 +1,15 @@
 const { Worker } = require('worker_threads');
 const { connectDB } = require("../../controllers/utils");
-const { filterOutlook } = require("./api/outlook");
-const { accessTokenOutlook } = require("./api/outlook");
-const path = require('path');
-const fs = require('fs');
+const { filterOutlook, accessTokenOutlook, sendEmailWithOutlook } = require("./api/outlook");
+// const { accessTokenOutlook } = require("./api/outlook");
+// const path = require('path');
+// const fs = require('fs');
 const axios = require('axios');
+// const os = require('os');
+
+// Chat pipeline deps
+const { sendTextData } = require('../processChat');
+// const { meetGPT } = require('../gpt-meet');
 
 const COLORS = {
     RESET: '\x1b[0m',
@@ -91,6 +96,8 @@ const outlookPoller = {
                 logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
                 const files = await filterOutlook(config.automate);
                 const userId = config?.automate?.userId;
+
+                // console.log('u!!!!!<serId', userId)
                 // logWithColor(`\nconfig automate ${JSON.stringify(config.automate, null, 2)}` , COLORS.MAGENTA)
                 const selectedWorkspace = config?.automate?.selectedEmailConnection?.selectedWorkspace;
                 const id = userId?.split("_").pop();
@@ -113,9 +120,6 @@ const outlookPoller = {
                         });
 
 
-                        console.log(`\n doc search ${file.id} outlook ${JSON.stringify(doc)}`);
-
-
                         const attachmentResponse = await axios.get(
                             `https://graph.microsoft.com/v1.0/me/messages/${file.messageId}/attachments/${file.id}/$value`,
                             {
@@ -131,6 +135,20 @@ const outlookPoller = {
                         file.buffer = Buffer.from(buffer);
                         file.size = buffer.byteLength;
 
+
+
+                        // const sendEmailResponse = await sendEmailWithOutlook({
+                        //     userId: userId,
+                        //     selectedWorkspace: selectedWorkspace,
+                        //     automate: config.automate,
+                        //     emailHtml: `prueba`,
+                        //     emailTo: config.automate?.selectedEmailConnection?.email,
+                        //     emailSubject: 'Notificación FacturaGPT'
+                        // })
+
+                
+
+                        
                         if (doc.docs.length > 0) {
                             const existingDoc = doc.docs[0];
 
@@ -172,11 +190,12 @@ const outlookPoller = {
                                             result: file,
                                             tokenGPT: config.tokenGPT,
                                             auth: config.auth,
+                                            automate: config.automate,
                                             pageCost: 0.20,
                                             db: {
                                                 _id: updatedDoc._id,
                                                 _rev: updatedDoc.rev,
-                                                id: file.id,  
+                                                id: file.id,
                                             }
                                         },
                                         priority: {
@@ -198,6 +217,8 @@ const outlookPoller = {
                                 logWithColor(`❌ Error procesando archivo ${file.name} en automatización ${automationId}: ${fileError.message}`, COLORS.RED);
                             }
                         } else {
+
+                            // console.log('config', config);
                             try {
                                 const newDoc = await db_doc.insert({
                                     id: file.id,
@@ -206,6 +227,8 @@ const outlookPoller = {
                                     statusAt: new Date().toISOString()
                                 });
 
+        
+
                                 num++;
                                 DistributedProcessManager.addTask({
                                     type: 'AUTOMATION',
@@ -213,11 +236,12 @@ const outlookPoller = {
                                     name: file.name,
                                     data: {
                                         type: config.type,
-                                        userId: userId, 
+                                        userId: userId,
                                         selectedWorkspace: selectedWorkspace,
                                         result: file,
                                         tokenGPT: config.tokenGPT,
                                         auth: config.auth,
+                                        automate: config.automate,
                                         pageCost: 0.20,
                                         db: {
                                             _id: newDoc._id,
@@ -259,10 +283,11 @@ const DistributedProcessManager = {
     config: {
         maxMemoryPerProcess: 200,
         totalServerMemory: 8192,
-        minProcesses: 2,
-        maxProcesses: 10,
+        minProcesses: 4,
+        maxProcesses: 32,
         processCheckInterval: 10000,
         memoryThreshold: 0.8,
+        maxQueuePerProcess: 100,
     },
 
     state: {
@@ -322,7 +347,12 @@ const DistributedProcessManager = {
             lastTaskTime: null,
         };
 
-        const worker = new Worker(__dirname + '/processWorker.js');
+        const worker = new Worker(__dirname + '/processWorker.js', {
+            workerData: {
+                chatConcurrency: ChatProcessManager.config.maxConcurrentStreamsPerWorker || 8,
+                automationConcurrency: 1
+            }
+        });
         worker.on('message', (message) => {
             console.log(`📨 Mensaje recibido del worker ${processId}:`, message.type);
             this.handleWorkerMessage(processId, message);
@@ -378,7 +408,7 @@ const DistributedProcessManager = {
     distributeTasks: function () {
 
         const availableProcesses = Array.from(this.state.activeProcesses.values())
-            .filter(p => p.queue.length < 5);
+            .filter(p => p.queue.length < this.config.maxQueuePerProcess);
 
         // console.log('\n availableProcesses', availableProcesses);
 
@@ -502,6 +532,14 @@ const DistributedProcessManager = {
         }
 
         switch (message.type) {
+            case 'CHAT_STREAM': {
+                try {
+                    ChatProcessManager && ChatProcessManager.handleStreamChunk(message);
+                } catch (e) {
+                    console.error('Error handling CHAT_STREAM:', e);
+                }
+                break;
+            }
             case 'TASK_COMPLETED':
                 process.tasksCompleted++;
                 process.lastTaskTime = Date.now();
@@ -524,6 +562,14 @@ const DistributedProcessManager = {
 
                 this.updateProcessMetrics(processId, message.metrics);
                 logWithColor(`✅ Tarea completada en proceso ${processId}`, COLORS.GREEN);
+
+                if (message.task && message.task.type === 'CHAT') {
+                    try {
+                        ChatProcessManager && ChatProcessManager.handleTaskCompleted(message);
+                    } catch (e) {
+                        console.error('Error completing CHAT task:', e);
+                    }
+                }
                 break;
 
             case 'MEMORY_UPDATE':
@@ -617,6 +663,165 @@ const DistributedProcessManager = {
 };
 
 
+// Chat process manager leveraging DistributedProcessManager workers
+const ChatProcessManager = {
+    config: {
+        maxConcurrentStreamsPerWorker: 2,
+        heartbeatIntervalMs: 20000,
+        minChunkSize: 30,
+    },
+
+    state: {
+        pending: new Map(), // taskId -> { res, meta, conf, resolve }
+        activeChats: new Set(),
+        totals: {
+            streamsStarted: 0,
+            streamsCompleted: 0,
+            bytesSent: 0,
+        },
+        lastHeartbeatAt: 0,
+    },
+
+    initialize: function () {
+        if (global.chatProcessManagerInitialized) return;
+        global.chatProcessManagerInitialized = true;
+        global.chatManager = this;
+
+        setInterval(() => {
+            this.sendHeartbeats();
+        }, this.config.heartbeatIntervalMs);
+    },
+
+    addTask: function (task) {
+        // Expect task: { id, name, data: { res, stream:{ token, systemPrompt, meta }, conf } }
+        const { id, name, data } = task;
+        const { res, stream, conf } = data;
+        if (!id || !res || !stream) {
+            console.error('Invalid CHAT task payload');
+            return;
+        }
+
+        // Save mapping to forward chunks
+        this.state.pending.set(id, {
+            res,
+            meta: stream.meta || {},
+            conf: conf || {},
+            startedAt: Date.now(),
+            resolve: data.resolve,
+        });
+        if (conf && conf.chatId) this.state.activeChats.add(conf.chatId);
+        this.state.totals.streamsStarted++;
+
+        // Enqueue sanitized task to distributed manager
+        DistributedProcessManager.addTask({
+            type: 'CHAT',
+            id,
+            name: name || `chat-${id}`,
+            data: {
+                token: stream.token,
+                systemPrompt: stream.systemPrompt,
+                meta: stream.meta || {},
+                conf: {
+                    userId: conf.userId,
+                    agentId: conf.agentId,
+                    chatId: conf.chatId,
+                    selectedWorkspace: conf.selectedWorkspace,
+                    selectedAutomate: conf.selectedAutomate,
+                }
+            },
+            priority: {
+                score: 1,
+                factors: { taskType: 1, resourceIntensity: 0.6 }
+            }
+        });
+    },
+
+    handleStreamChunk: function (message) {
+        const { taskId, chunk } = message;
+        const entry = this.state.pending.get(taskId);
+        if (!entry) return;
+        const { res, meta } = entry;
+        const { text, timestamp } = chunk || {};
+        if (!text) return;
+
+        this.state.totals.bytesSent += Buffer.byteLength(text, 'utf8');
+
+        // Forward using existing formatter (keeps frontend unchanged)
+        sendTextData({
+            res,
+            data: { text, timestamp },
+            type: 'stream',
+            conf: {
+                threadId: meta.threadId,
+                docId: meta.docId,
+                appId: meta.appId,
+                scrapId: meta.scrapId,
+                imageId: meta.imageId,
+            }
+        });
+    },
+
+    handleTaskCompleted: function (message) {
+        const { task, metrics } = message;
+        if (!task || task.type !== 'CHAT') return;
+        const entry = this.state.pending.get(task.id);
+        if (!entry) return;
+        const { res, meta, conf, resolve } = entry;
+
+        // Persist and finalize with the current helper
+        const finalText = metrics && metrics.finalText ? metrics.finalText : '';
+        sendTextData({
+            res,
+            text: finalText,
+            type: 'bot-end',
+            conf: {
+                userId: conf.userId,
+                agentId: conf.agentId,
+                chatId: conf.chatId,
+                threadId: meta.threadId,
+                selectedWorkspace: conf.selectedWorkspace,
+                selectedAutomate: conf.selectedAutomate,
+                docId: meta.docId,
+                appId: meta.appId,
+                scrapId: meta.scrapId,
+                imageId: meta.imageId,
+            }
+        });
+
+        if (conf.chatId) this.state.activeChats.delete(conf.chatId);
+        this.state.pending.delete(task.id);
+        this.state.totals.streamsCompleted++;
+        resolve && resolve({ success: true, text: finalText });
+    },
+
+    sendHeartbeats: function () {
+        const now = Date.now();
+        this.state.lastHeartbeatAt = now;
+        for (const [, entry] of this.state.pending) {
+            const { res } = entry;
+            try {
+                // lightweight heartbeat to keep proxies from closing long-lived streams
+                res.write('\n');
+            } catch (e) { }
+        }
+    },
+
+    getLatestMetrics: function () {
+        const mem = process.memoryUsage();
+        return {
+            timestamp: Date.now(),
+            activeChats: this.state.activeChats.size,
+            pendingStreams: this.state.pending.size,
+            streamsStarted: this.state.totals.streamsStarted,
+            streamsCompleted: this.state.totals.streamsCompleted,
+            bytesSent: this.state.totals.bytesSent,
+            rssGB: (mem.rss / 1024 / 1024 / 1024).toFixed(2),
+            ramAlert: mem.rss > 4 * 1024 * 1024 * 1024,
+        };
+    }
+};
+
+
 
 global.automationValidActive = false
 global.automationValidActiveTime = null
@@ -631,6 +836,7 @@ const validAutomate = async () => {
         if (!global.systemsInitialized) {
             logWithColor('🚀 Initializing automation systems...', COLORS.GREEN);
             DistributedProcessManager.initialize();
+            ChatProcessManager.initialize();
             outlookPoller.start();
             global.systemsInitialized = true;
             logWithColor('✅ Automation systems initialized successfully', COLORS.GREEN);
@@ -806,7 +1012,8 @@ const getStatsPolling = async (req, res) => {
             totalTasks: 0,
             activeProcesses: 0,
             averageLoad: 0,
-            performance: {}
+            performance: {},
+            chat: {}
         };
 
 
@@ -836,6 +1043,15 @@ const getStatsPolling = async (req, res) => {
             metrics.performance = Math.round(memoryScore + uptimeScore + queueEfficiency);
         }
 
+        try {
+            if (ChatProcessManager) {
+                metrics.chat = ChatProcessManager.getLatestMetrics();
+                if (metrics.chat && metrics.chat.ramAlert) {
+                    logWithColor('⚠️ RAM threshold exceeded (>4GB). Consider scaling or clustering.', COLORS.BG_YELLOW + COLORS.RED);
+                }
+            }
+        } catch (e) { }
+
         console.log("metrics", metrics);
 
         return res.status(200).json({
@@ -856,6 +1072,8 @@ const getStatsPolling = async (req, res) => {
 
 module.exports = {
     validAutomate,
-    getStatsPolling
+    getStatsPolling,
+    addChatTask: (...args) => ChatProcessManager.addTask(...args),
+    chatStats: () => ChatProcessManager.getLatestMetrics && ChatProcessManager.getLatestMetrics()
 }
 

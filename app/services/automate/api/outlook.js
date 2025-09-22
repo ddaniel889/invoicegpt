@@ -38,62 +38,77 @@ const accessTokenOutlook = async ({
   selectedEmailConnection,
   sendEmail
 }) => {
-  const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
-
-
-  let dataFromAuth;
-  if (sendEmail) {
+  try {
+    
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
+  
+    // console.log('----', selectedEmailConnection)
+    let dataFromAuth;
+    // if (sendEmail) {
+    //   dataFromAuth = await dbAuth.find({
+    //     selector: {
+    //       userId: selectedEmailConnection.selectedOutlookCustomNotify.userId,
+    //       type: selectedEmailConnection.selectedOutlookCustomNotify.type,
+    //       _id: selectedEmailConnection.selectedOutlookCustomNotify.id,
+    //     },
+    //   });
+    // } else {
+    //   dataFromAuth = await dbAuth.find({
+    //     selector: {
+    //       userId: selectedEmailConnection.selectedEmailConnection.userId,
+    //       type: selectedEmailConnection.selectedEmailConnection.type,
+    //       _id: selectedEmailConnection.selectedEmailConnection.id,
+    //     },
+    //   });
+    // }
+  
     dataFromAuth = await dbAuth.find({
       selector: {
-        userId: selectedEmailConnection.selectedOutlookCustomNotify.userId,
-        type: selectedEmailConnection.selectedOutlookCustomNotify.type,
-        _id: selectedEmailConnection.selectedOutlookCustomNotify.id,
+        userId: selectedEmailConnection?.selectedEmailConnection?.userId,
+        type: selectedEmailConnection?.selectedEmailConnection?.type,
+        _id: selectedEmailConnection?.selectedEmailConnection?.id,
       },
     });
-  } else {
-    dataFromAuth = await dbAuth.find({
-      selector: {
-        userId: selectedEmailConnection.selectedEmailConnection.userId,
-        type: selectedEmailConnection.selectedEmailConnection.type,
-        _id: selectedEmailConnection.selectedEmailConnection.id,
-      },
-    });
+    
+  
+  
+    let accessToken = dataFromAuth.docs[0].accessToken;
+    let refreshToken = dataFromAuth.docs[0].refreshToken;
+    let expiresIn = dataFromAuth.docs[0].expiresIn;
+  
+  
+    if (Date.now() > expiresIn - 5 * 60 * 1000) {
+      const tokenResponse = await axios.post(
+        "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        new URLSearchParams({
+          client_id: CLIENT_ID_MICROSOFT,
+          client_secret: CLIENT_SECRET_MICROSOFT,
+          refresh_token: refreshToken,
+          grant_type: "refresh_token",
+          scope: "Mail.Read Mail.Send User.Read offline_access",
+        }).toString(),
+        {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        }
+      );
+  
+      accessToken = tokenResponse.data.access_token;
+  
+      const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
+  
+      docToUpdate.accessToken = tokenResponse.data.access_token;
+      docToUpdate.refreshToken = tokenResponse.data.refresh_token;
+      docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
+  
+      await dbAuth.insert(docToUpdate);
+    }
+  
+  
+    return accessToken;
+  } catch (error) {
+    console.error('Error al obtener el token de Outlook:', error);
+    throw error;
   }
-
-
-  let accessToken = dataFromAuth.docs[0].accessToken;
-  let refreshToken = dataFromAuth.docs[0].refreshToken;
-  let expiresIn = dataFromAuth.docs[0].expiresIn;
-
-
-  if (Date.now() > expiresIn - 5 * 60 * 1000) {
-    const tokenResponse = await axios.post(
-      "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-      new URLSearchParams({
-        client_id: CLIENT_ID_MICROSOFT,
-        client_secret: CLIENT_SECRET_MICROSOFT,
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-        scope: "Mail.Read Mail.Send User.Read offline_access",
-      }).toString(),
-      {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      }
-    );
-
-    accessToken = tokenResponse.data.access_token;
-
-    const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
-
-    docToUpdate.accessToken = tokenResponse.data.access_token;
-    docToUpdate.refreshToken = tokenResponse.data.refresh_token;
-    docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
-
-    await dbAuth.insert(docToUpdate);
-  }
-
-
-  return accessToken;
 };
 
 const buildDynamicFilter = (filters) => {
@@ -148,7 +163,7 @@ const filterAttachments = (attachments, fileTypes) => {
 
 async function getEmailsFromOutlook(automate) {
   const userId = automate.selectedEmailConnection?.userId;
-  console.log('\n automate getEmailsFromOutlook', userId);
+  // console.log('\n automate getEmailsFromOutlook', userId);
   const selectedWorkspace = automate.selectedEmailConnection?.selectedWorkspace;
   const id = userId.split("_").pop();
   const accessToken = await accessTokenOutlook({
@@ -213,12 +228,23 @@ async function sendEmailWithOutlook({
       selectedEmailConnection: automate,
       sendEmail: true
     });
-
-    const toRecipients = emailTo.map((email) => ({
-      emailAddress: {
-        address: email,
-      },
-    }));
+    
+    
+    let toRecipients = [];
+    if(typeof emailTo === 'string') {
+      toRecipients = [{
+        emailAddress: {
+          address: emailTo,
+        }
+      }];
+    } else {
+      toRecipients = emailTo.map((email) => ({
+        emailAddress: {
+          address: email,
+        },
+      }));
+    }
+    
 
     const emailData = {
       message: {
@@ -242,6 +268,8 @@ async function sendEmailWithOutlook({
         },
       }
     );
+
+    return sendResponse;
 
   } catch (error) {
     console.error(
