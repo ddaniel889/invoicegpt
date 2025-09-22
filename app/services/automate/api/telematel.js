@@ -82,14 +82,11 @@ const telematelFilter = async ({
     let documentType = processedData?.documentType || false
   
     const productListRef = processedData?.productList?.filter(line => (line.productRef !== "" && line.productDescription !== "" && line.productAlbaran !== ""))
-    console.log(`\n productListRef ${JSON.stringify(productListRef)}`);
     if (productListRef.length == 0) {
       documentType = "factura-servicios"
     }
 
-    console.log(`\n supplier fallback ${JSON.stringify(processedData.productList)}`);
 
-    
 
     if (!supplier.success) {
       supplier = await getSupplier({
@@ -111,6 +108,7 @@ const telematelFilter = async ({
       }
 
 
+      console.log('\n objFlatten', JSON.stringify(objFlatten))
       if (documentType === "factura") {
         objFlatten.invoice.vendor_id = '9999'
         objFlatten.invoice.vat_number = '12345678Z'
@@ -241,21 +239,26 @@ const telematelFilter = async ({
       
 
       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
-        ...objFlatten.invoice
+        ...objFlatten?.invoice
       }, {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
+
         // console.error("\n\nERROR INVOICE", error);
         console.error("\n\nERROR INVOICE", error.response.data);
+        return {
+          success: false,
+          error: error.response.data
+        }
       });
 
 
       return {
         success: true,
-        data: objFlatten.invoice
+        data: objFlatten?.invoice
       }
       
     } else if (documentType === "albarán") {
