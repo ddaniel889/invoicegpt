@@ -210,3 +210,18 @@
   user-select: none;
   border-radius: 3px;
 }
+
+.ItemNavigationOfContactAssetNavigation {
+  gap: 20px;
+
+  li {
+   border-bottom: none;
+
+   .labelContainerWithSwitch {
+
+    font-weight: 100;
+
+   }
+
+  }
+}

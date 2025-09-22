@@ -29,7 +29,7 @@
 }
 
 .sectionTableMoreBill {
-  grid-template-columns: 3fr 400px;
+  grid-template-columns: 3fr 300px;
 }
 
 .tableHeader {

@@ -29,7 +29,8 @@ const NewTag = ({
   setShowAddTags,
   customStyleAssetLine,
   customoBg,
-  setSaveTime
+  setSaveTime,
+  customStyleNewTagContainer
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const [selectedColor, setSelectedColor] = useState("");
@@ -44,7 +45,6 @@ const NewTag = ({
       setLocalSelectedTags(selectedTags);
     }
   }, [selectedTags]);
-  
 
   const handleColorSelect = useCallback((color) => {
     setSelectedColor(color);
@@ -117,7 +117,7 @@ const NewTag = ({
           setShowNewTagModal(false)}}
       ></div>
 
-      <div className={styles.newTagContainer}>
+      <div className={styles.newTagContainer} style={customStyleNewTagContainer}>
         <HeaderCard title={t('newLabel')} setState={setShowNewTagModal}>
           <Button  action={()=> setShowNewTagModal(false) } type="white">{t('cancel')}</Button>
           <Button action={()=> handleSelectTag(localSelectedTags)}>{t('save')}</Button>

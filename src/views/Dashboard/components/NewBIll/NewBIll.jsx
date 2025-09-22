@@ -36,7 +36,9 @@ import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import SearchSVG from "../../screens/Automate/svgs/SearchSVG";
 import SelectLocation from "../SelectLocation/SelectLocation";
-import { createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo, deleteRowTable, getTablesWithCounts } from "../../../../actions/user";
+import { createTableData, getTableDataById, getTableDataFiltered,
+   getTables, refreshTableInfo, deleteRowTable, getTablesWithCounts,
+    createVariableTableData,createVariable,getVariable,updateVariableTableData } from "../../../../actions/user";
 import { getOneDocsById } from "@src/actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
@@ -54,6 +56,7 @@ import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup.j
 import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 
 
 import {
@@ -94,7 +97,9 @@ const NewBIll = ({ setShowNewBill,
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
-  const { contact } = useSelector((state) => state.contacts);
+  const { contact,contactTableId } = useSelector((state) => state.contacts);
+  const { tableView, tableDataMap } = useSelector(state => state.user)
+  const { currentCode } = useSelector(state => state.variables)
   const navigate = useNavigate();
   const { user, fatherNewBill, fatherIdNewBill } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
@@ -127,6 +132,19 @@ const NewBIll = ({ setShowNewBill,
   const [showHistoryStatesNewBill, setShowHistoryStatesNewBill] = useState(false);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [disabled, setDisabled] = useState(false);
+  const [copyClipboard, setCopyclipboard] = useState(false)
+  const identificationRef = useRef(null);
+  const clientRef = useRef(null);
+  const invoicesLinesRef = useRef(null);
+  const detailsFinancialRef = useRef(null);
+  const payMethodsRef = useRef(null);
+  const [showDeleteBill, setShowDeleteBill] = useState(false);
+  const [showCreateParameter, setShowCreateParameter] = useState(false)
+  const [initialParameterType, setInitialParameterType] = useState(null)
+  const [locationState, setLocationState] = useState(null)
+  const [typeLocation, setTypeLocation] = useState(null)
+  const [locationParameter, setLocationParameter] = useState(null)
+  const [currentLocalParameter, setCurrentLocalParameter] = useState(null)
 
   const [stateDoc, setStateDoc] = useState(fatherDoc ? { ...fatherDoc } : {
     _id: uuidv4(),
@@ -341,7 +359,12 @@ const NewBIll = ({ setShowNewBill,
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
           setUpdatingDoc(true);
-          setInfoBill(response.payload.doc);
+          console.log('response.payload.doc', response.payload.doc)
+          const { parameters, ...rest } = response.payload.doc
+          setInfoBill((prev) => ({
+            ...prev,
+            ...rest
+          }));
         }
       };
       fn();
@@ -460,7 +483,6 @@ const NewBIll = ({ setShowNewBill,
   const [selectedPdf, setSelectedPdf] = useState(null);
 
   const handleCreateBill = () => { };
-  const handleDelete = () => { };
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -518,7 +540,7 @@ const NewBIll = ({ setShowNewBill,
       ...prev,
       ...(type === "corporativeLogos"
         ? {
-          corporativeLogos: [...(prev.corporativeLogos || []), { logo: imageUrl, id: uuidv4() }],
+          corporativeLogos: [...(prev.corporativeLogos || []), { logo: imageUrl, id: uuidv4(), name: name }],
         }
         : {
           signatureImages: [...(prev.signatureImages || []), { logo: imageUrl, id: uuidv4(), name: name }],
@@ -933,7 +955,23 @@ const NewBIll = ({ setShowNewBill,
     });
   };
 
-  const handleBtnsActions = (type) => { };
+  const handleBtnsActions = (type) => {
+    if (!infoBill) return;
+
+    switch (type) {
+      case 'clipboard':
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('URL copiada al portapapeles'))
+          .catch((err) => console.error('Error al copiar al portapapeles:', err));
+        setCopyclipboard(true)
+        setTimeout(() => {
+          setCopyclipboard(false)
+        }, 5000);
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+   };
 
 
   useEffect(() => {
@@ -1251,6 +1289,103 @@ const NewBIll = ({ setShowNewBill,
     }
   }, [infoBill]);
 
+  const handleDelete = async () => {
+    setShowDeleteBill(true)
+  };
+
+  const handleDeleteBill = async () => {
+    setShowDeleteBill(false)
+    try {
+      await dispatch(deleteRowTable({ tableId: infoBill.tableId, rowId: infoBill._id }))
+      await dispatch(getTableDataFiltered({
+        tableId: infoBill.tableId,
+      }));
+      handleCloseAnimation();
+    } catch (error) {
+      console.error("Error eliminando assets:", error);
+    }
+  }
+
+   useEffect(() => {
+    console.log('infoBill', infoBill)
+   }, [infoBill])
+
+   const saveParameter = async (parameter) => {
+    if (parameter.hasOwnProperty("code")) {
+      if (tableView?.variables?.length > 0) await dispatch(createVariable(
+        {
+          variableData: {
+            category: "tableView", title: "tableView",
+            type: "tableView",
+            variables: [parameter, ...tableView.variables]
+          }
+        }))
+      else await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
+    } else {
+      const newParameter = {
+        ...parameter,
+        category: tableView?.variables?.length > 0 ? tableView?.variables?.[0]?.code : "",
+      }
+      if (tableView?.variables?.length > 0) await dispatch(createVariable(
+        {
+          variableData: {
+            category: "tableView", title: "tableView",
+            type: "tableView",
+            variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
+          }
+        }))
+      else await dispatch(createVariable
+        ({
+          variableData: {
+            category: "tableView", title: "tableView",
+            type: "tableView", variables: [newParameter]
+          }
+        }))
+    }
+
+    await dispatch(createVariableTableData({
+      tableId: infoBill.tableId,
+      mainId: tableDataMap[infoBill.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      parameter: parameter,
+      code: currentCode || ""
+    }))
+    await dispatch(getVariable({ type: 'tableView' }))
+    await dispatch(getTableDataFiltered({ tableId: infoBill.tableId }))
+
+  }
+
+  const updateParameter = async (parameter, tableId) => {
+
+    const tableData = await dispatch(getTableDataFiltered({ tableId: infoBill.tableId }))
+    const tableDataMap = tableData.payload.data
+
+    await dispatch(updateVariableTableData({
+      tableId: infoBill.tableId,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))?.[0]?._id,
+      data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
+    }))
+    const response = await dispatch(getTableDataFiltered({ tableId: infoBill.tableId }))
+    const newInfoBillData = response.payload?.data?.find(tab => tab._id === infoBill._id)
+    setInfoBill((prev) => ({
+      ...prev,
+      ...newInfoBillData
+    }))
+    if (parameter.name === "locations") {
+
+      let newInfoBill = parameter.infoBill.map(detail => ({ ...detail, id_: detail.id }))
+      await dispatch(createVariable({
+        variableData: {
+          locations: newInfoBill,
+          type: "location",
+          category: "location",
+          title: "location",
+        },
+      }))
+      await dispatch(getVariable({ type: "location" }));
+    }
+
+  }
+
   return (
     <div style={customStyleOverlay}>
       <div
@@ -1299,8 +1434,8 @@ const NewBIll = ({ setShowNewBill,
             <div className={styles.leftSide} style={customStyleLeftSide}>
               <NavigationPopups
                 type={"bill"}
-                setParameters={setStateDoc}
-                parameters={stateDoc.parameters}
+                setParameters={setInfoBill}
+                parameters={infoBill.parameters}
                 newContact={true}
                 handleDelete={handleDelete}
                 text={t("bill")}
@@ -1325,6 +1460,15 @@ const NewBIll = ({ setShowNewBill,
                 tableType={tableType}
                 canCreateTables={canCreateTables}
                 canDeleteTables={canDeleteTables}
+                identificationRef={identificationRef}
+                clientRef={clientRef}
+                invoicesLinesRef={invoicesLinesRef}
+                detailsFinancialRef={detailsFinancialRef}
+                payMethodsRef={payMethodsRef}
+                newBillTableId={contactTableId || infoBill.tableId || tableId }
+                showCreateParameter={showCreateParameter}
+                setShowCreateParameter={setShowCreateParameter}
+                setCurrentLocalParameter={setCurrentLocalParameter}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
@@ -1332,7 +1476,7 @@ const NewBIll = ({ setShowNewBill,
                 className={styles.newContactForm}
                 id="scrollContainer"
               >
-                <div className={styles.sectionContact}>
+                <div className={styles.sectionContact} ref={identificationRef}>
                   <h5 id="identification">{t("identification")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
@@ -1449,6 +1593,7 @@ const NewBIll = ({ setShowNewBill,
                             father={"EmissionDateNewBill"}
                             customInput={{ color: "#6e6e80", fontWeight: "550", background: "#f4f4f4", fontSize: "13px" }}
                             customInputWrapper={{ background: "#f4f4f4" }}
+                            customInputContainer={{ zIndex: "0" }}
                           />
                         </CalendarContextProvider>
                       </div>
@@ -1464,6 +1609,7 @@ const NewBIll = ({ setShowNewBill,
                             father={"ExpirationDateNewBill"}
                             customInput={{ color: "#6e6e80", fontWeight: "550", background: "#f4f4f4", fontSize: "13px" }}
                             customInputWrapper={{ background: "#f4f4f4" }}
+                            customInputContainer={{ zIndex: "0" }}
                           />
                         </CalendarContextProvider>
                       </div>
@@ -1503,7 +1649,7 @@ const NewBIll = ({ setShowNewBill,
                           disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                           text={t("logo")}
                           flexBetWeen={true}
-                          logos={infoBill?.corporativeLogos}
+                          logos={infoBill?.corporativeLogos || []}
                           selectedLogo={infoBill?.selectedCorporativeLogo}
                           onAddLogo={() =>
                             handleAddImageClick("corporativeLogos")
@@ -1528,7 +1674,7 @@ const NewBIll = ({ setShowNewBill,
                           disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                           text={t("signature")}
                           flexBetWeen={true}
-                          logos={infoBill?.signatureImages}
+                          logos={infoBill?.signatureImages || []}
                           selectedLogo={infoBill?.selectedSignatureImage}
                           onAddLogo={() => handleAddImageClick("signatureImages")}
                           onDeleteLogo={(logo) =>
@@ -1580,7 +1726,7 @@ const NewBIll = ({ setShowNewBill,
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div className={styles.sectionContact} ref={clientRef}>
                   <h5 id="client">{t("client")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.ClientRow1}>
@@ -1726,7 +1872,7 @@ const NewBIll = ({ setShowNewBill,
                   </div>
                 </div>
 
-                <div className={styles.invoicesLinesContainer}>
+                <div className={styles.invoicesLinesContainer} ref={invoicesLinesRef}>
                   <div className={styles.invoicesLinesHeader}>
 
                     <h5 id="invoicesLines">{t("invoicesLines")}</h5>
@@ -1797,7 +1943,7 @@ const NewBIll = ({ setShowNewBill,
 
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div className={styles.sectionContact} ref={detailsFinancialRef}>
                   <h5 id="detailsFinancial">{t("detailsFinancial")}</h5>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.detailsFinancialContainer}>
@@ -2145,7 +2291,7 @@ const NewBIll = ({ setShowNewBill,
                 </div>
 
 
-                <div className={styles.sectionContact}>
+                <div className={styles.sectionContact} ref={payMethodsRef}>
                   <div className={styles.payMethodsheader} style={customStyleColumnDirection}>
                     <h5 id="paymentMethods">{t("conditionsPaymethod")}</h5>
                   </div>
@@ -2483,6 +2629,37 @@ const NewBIll = ({ setShowNewBill,
             selectedTags={selectedTags}
             setTags={setTags}
             tags={tags}
+            customStyleNewTagContainer={{ width: "50vw" }}
+          />
+        )}
+
+        {showDeleteBill &&
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteBill}
+            handleDeleteCategory={handleDeleteBill}
+            deleteCategory={showDeleteBill}
+            setShowDeleteTableModal={setShowDeleteBill}
+            type={'bill'}
+            father={'NewBIll'}
+            variant={'simple'}
+          />}
+
+        {showCreateParameter && (
+          <CreateParameterPopup
+            saveParameter={saveParameter}
+            updateParameter={updateParameter}
+            setShowCreateParameter={setShowCreateParameter}
+            setState={setInfoBill}
+            setLocationState={setLocationState}
+            setTypeLocation={setTypeLocation}
+            locationParameter={locationParameter}
+            setLocationParameter={setLocationParameter}
+            initialParameterType={currentLocalParameter?.type || null}
+            setInitialParameterType={setInitialParameterType}
+            setCurrentParameter={setCurrentLocalParameter}
+            currentParameter={currentLocalParameter}
+            data={infoBill}
           />
         )}
 

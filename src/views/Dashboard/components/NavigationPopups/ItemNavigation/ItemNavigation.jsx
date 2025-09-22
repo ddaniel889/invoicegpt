@@ -13,7 +13,8 @@ const ItemNavigation = ({ items,
        setFinancialInformation,
         setTalkToAIAssetInfo,
          talkToAi,
-          data
+          data,
+          contianer
          }) => {
   const [activeId, setActiveId] = useState(initialParameterType || "textBox");
     const isProgrammaticScroll = useRef(false); 
@@ -79,10 +80,10 @@ const ItemNavigation = ({ items,
   };
 
   return (
-  <ul className={styles.ItemNavigation}>
+  <ul className={`${styles.ItemNavigation} ${ contianer === 'contactAssetNavigation' ? styles.ItemNavigationOfContactAssetNavigation : ""}`}>
   {FunctionsValidation ? (
 
-    items.map(({ id, label, Icon, desc, ref }, index) => (
+    items.map(({ id, label, Icon, desc, ref, customIcon }, index) => (
 
       <li
         key={id}
@@ -112,7 +113,7 @@ const ItemNavigation = ({ items,
                 />
               </div>
             ) : (
-              <Icon
+              <Icon style={customIcon}
                 className={
                   activeId === id && father !== "asset"
                     ? id === "parameters"

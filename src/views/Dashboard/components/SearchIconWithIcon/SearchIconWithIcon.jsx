@@ -30,7 +30,8 @@ const SearchIconWithIcon = memo(
         slash = false,
         customSearchInputWrapper,
         customInputStyle,
-        disabled
+        disabled,
+        colorGray = false
       },
       ref
     ) => {
@@ -90,7 +91,7 @@ const SearchIconWithIcon = memo(
         ${father === "clientNewBill" && styles.clientSearchContainer} 
         ${father === "InvoiceNewBill" && styles.invoiceNewBillSearchContainer}
         ` } style={{ ...stylesComponent }}>
-          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper}`} style={customSearchInputWrapper}>
+          <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper} ${colorGray && styles.colorGrayInputWrapper}`} style={customSearchInputWrapper}>
             <div className={styles.searchIcon}>
              {slash ? <SearchRed style={{width: "16px", height: "16px"}}/> : <img src={searchMagnify} alt="searchMagnify" />}
             </div>

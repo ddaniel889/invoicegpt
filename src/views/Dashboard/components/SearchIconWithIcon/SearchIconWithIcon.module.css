@@ -184,3 +184,13 @@
     }
   }
 }
+
+.colorGrayInputWrapper{
+  .searchInput::placeholder{
+    color: #6E6E80;
+  }
+
+  .searchInput{
+  color: #6E6E80;
+  }
+}

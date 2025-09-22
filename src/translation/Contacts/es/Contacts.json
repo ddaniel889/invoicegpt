@@ -40,7 +40,7 @@
   "compayPhoneNumber": "company Phone Number",
   "companyAddres": "Company Address",
   "cardNumber": "Card Number",
-  "state": "State",
+  "state": "Estado",
   "email": "Email",
   "fileMustContainColumnsContacts": "El archivo debe contener las columnas: Nombre, ID y Teléfono.",
   "code": "Código",
@@ -596,7 +596,33 @@
   "approveDocument":"Aprobar documento",
   "addAssetRelated":"Añadir activo",
   "productsOrServicesRelatedDescription":"Insumo, variante, suplente, etc.",
-  "searchForAssetsRelated":"Buscar entre tus activos ..."
+  "searchForAssetsRelated":"Buscar entre tus activos ...",
+  "invoiceDoesntContainFile":"La factura no contiene ningún archivo",
+  "identification":"Identificación",
+  "lines":"Líneas",
+  "financialDetails":"Detalles financieros",
+  "conditionsAndPaymentMethods":"Condiciones y formas de pago",
+  "findVariables":"Buscar variables",
+  "documentType":"Tipo de documento",
+  "documentTitle":"Título del documento",
+  "issueDate":"Fecha de emisión",
+  "expirationDate":"Fecha de vencimiento",
+  "invoiceNumber":"Número de factura",
+  "corporativeLogos":"Logos corporativos",
+  "signatureImages":"Firmas digitales",
+  "incomeType":"Tipo de ingreso",
+  "totalBaseImport":"Base de importe",
+  "totalTaxes":"Impuestos",
+  "totalExpensesCovered":"Gastos cubiertos",
+  "subtotal":"Subtotal",
+  "discountGlobal":"Descuento global",
+  "amountAlreadyPaid":"Importe ya pagado",
+  "totalToPay":"Total a pagar",
+  "conditionsPaymethod":"Condiciones de pago",
+  "paymentMethods":"Métodos de pago",
+  "localAssets":"Nombre de activo",
+  "paymethod":"Método de pago"
+
 
 
 }
