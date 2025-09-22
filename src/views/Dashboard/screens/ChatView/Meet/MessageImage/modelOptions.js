@@ -87,6 +87,28 @@ const modelOptions = [
 		supportsFiles: true,
 		maxFiles: 1,
 	},
+	{
+		label: "BNB Icon (Youngbloodcyber)",
+		description:
+			"Genera un icono de BNB (Binance Coin) estilizado y personalizado, ideal para aplicaciones financieras y criptomonedas.",
+		value: "youngbloodcyb/bnb-icon",
+		precie: "0.02",
+		type: "image",
+		model: "youngbloodcyb/bnb-icon",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
+		label: "Flux Ico (Miike AI)",
+		description:
+			"Genera iconos estilizados y personalizados, ideales para aplicaciones y sitios web que requieren gráficos distintivos.",
+		value: "miike-ai/flux-ico",
+		precie: "0.02",
+		type: "image",
+		model: "miike-ai/flux-ico",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
 ];
 
 export default modelOptions;

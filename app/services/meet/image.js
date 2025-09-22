@@ -343,6 +343,23 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 								await sendNewImage(imageData, model);
 								break;
 							}
+
+							case "youngbloodcyb/bnb-icon": {
+								const imageData = await getImageFromYoungbloodcybBnbIcon(
+									sysPrompt,
+									!files || files.length === 0 ? null : files[0],
+								);
+								await sendNewImage(imageData, model);
+								break;
+							}
+
+							case "miike-ai/flux-ico": {
+								const imageData = await getImageFromMiikeAiFluxIco(sysPrompt, 
+									!files || files.length === 0 ? null : files[0],
+								);
+								await sendNewImage(imageData, model);
+								break;
+							}
 						}
 					}
 					break;
@@ -1441,6 +1458,79 @@ const getImageFromTencentArcGFPgan = async (image) => {
 	console.log("Output de tencentarc/gfpgan:", output.url().href);
 
 	return output.url().href;
+};
+
+const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		...(image && { image: image }),
+	};
+
+	try {
+		const output = await replicate.run(
+			"youngbloodcyb/bnb-icon:b0186ea9baf54a72ac7fcc8251f73d632127b34482a28d2d6c8917559824ee69",
+			{
+				input: input,
+			},
+		);
+
+		for (const [index, item] of Object.entries(output)) {
+			console.log(`Output item ${index}:`, item.url());
+		}
+
+		return output[0].url().href;
+	} catch (error) {
+		console.error("Error:", error);
+		throw error;
+	}
+};
+
+const getImageFromMiikeAiFluxIco = async (prompt, image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		lora_scale: 0.5,
+		guidance_scale: 3.5,
+		output_quality: 90,
+		...(image && { image: image }),
+	};
+
+	try {
+		const output = await replicate.run(
+			"miike-ai/flux-ico:478cae37f1aec0fde7977fdd54b272aaeabede7d8060801841920c16306369a9",
+			{
+				input: input,
+			},
+		);
+
+		for (const [index, item] of Object.entries(output)) {
+			console.log(`Output item ${index}:`, item.url());
+		}
+
+		return output[0].url().href;
+	} catch (error) {
+		console.error("Error:", error);
+		throw error;
+	}
 };
 
 module.exports = {
