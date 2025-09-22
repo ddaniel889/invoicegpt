@@ -312,7 +312,7 @@ const SortableItem = ({ parameter,
                     }} />}
                 {parameter.hasOwnProperty("subName") && !isEditing ?
                   <span className={styles.subNameParameter}>
-                    {data[parameter.name] ? (typeof data[parameter.name] === "string" ? (data[parameter.name].length > 20 ? data[parameter.name].slice(0, 20) + "..." : data[parameter.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
+                    {data?.[parameter?.name] ? (typeof data[parameter?.name] === "string" ? (data[parameter?.name].length > 20 ? data[parameter?.name].slice(0, 20) + "..." : data[parameter?.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
                   : parameter.hasOwnProperty("subName") && isEditing ?
 
                     <input onBlur={(e) => {

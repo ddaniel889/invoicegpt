@@ -569,7 +569,8 @@ display: flex;
   cursor: pointer;
   color: #E7000B;
   font-size: 12px;
-  padding: 0px 10px;
+  padding: 20px 10px;
+
 }
 
 .tooltipContainer{
@@ -626,4 +627,34 @@ display: flex;
     background: #f5f5f5;
     padding: 8px 14px;
     z-index: 1;
+}
+
+.newPrintIcon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  svg{
+    width: 20px;
+    height: 20px;
+    fill:transparent !important;
+  }
+}
+
+.DownloadNewIcon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  svg{
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.plinthpaceContainer{
+  height: 40px;
+  padding: 12px;
 }

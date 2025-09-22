@@ -7,7 +7,7 @@ import { CalendarContext } from '../../CalendarContext'
 import { MiniCalendar } from '../event'
 import { t } from 'i18next';
 
-export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper,customCalendarPopup,disabled}) => {
+export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper,customCalendarPopup,disabled,customInputContainer}) => {
 	// const { selectedCalendarData } = useSelector((state) => state.calendar)
 	// const {
 	// 	selectedDate,
@@ -68,7 +68,7 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,cust
 
 
 	return (
-		<div className={styles.inputCalendarContainer}>
+		<div className={styles.inputCalendarContainer} style={customInputContainer}>
 			<div style={customInputWrapper} className={fromKanban ? styles.kbWrapper : styles.inputWrapper}>
 			<HomeClock/>
 				<input 

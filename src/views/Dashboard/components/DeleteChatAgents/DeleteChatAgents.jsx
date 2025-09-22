@@ -144,6 +144,8 @@ const DeleteChatAgents = ({
         handleDeleteCategory(deleteCategory);
       } else if (type == "contact") {
         handleDeleteCategory(deleteCategory);
+      } else if (type == "bill") {
+        handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
         handleDeleteCategory();
       } else if (type == "folder") {
@@ -196,7 +198,7 @@ const DeleteChatAgents = ({
 
     dispatch(setShowModal(false));
    closeModal && closeModal()
-    if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact") setDeleteChats(false);
+    if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact" || type == "bill") setDeleteChats(false);
 
 
   };
@@ -287,6 +289,10 @@ const DeleteChatAgents = ({
       title: t("deleteAssetTitle"),
       description: t("deleteOneAssetDescription"),
     },
+    bill: {
+      title: t("deleteBillTitle"),
+      description: t("deleteBillDescription"),
+    },
     cancelDocument: {
       title: t("deleteCancelDocumentTitle"),
       description: t("deleteCancelDocumentDescription"),
@@ -342,7 +348,11 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal" || type == "asset" || type == "contact" || type == "cancelDocument" || type == "noApproveDocument" || type == "approveDocument") setShowDeleteTableModal(null)
+          if (type == "table"
+             || type == "parameterGlobal" 
+             || type == "asset" || type == "contact" 
+             || type == "cancelDocument" || type == "noApproveDocument" 
+             || type == "approveDocument" || type == "bill") setShowDeleteTableModal(null)
 
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
@@ -351,7 +361,8 @@ const DeleteChatAgents = ({
           <Button type="discard" action={verifyPassword}>
             <WhiteLock />
 
-            {type === "accounts" ? t("charge") : type === "cancelDocument" || type === "noApproveDocument" || type === "approveDocument" ? t("confirm") : t("delete")}
+            {type === "accounts" ? t("charge") : type === "cancelDocument" 
+            || type === "noApproveDocument" || type === "approveDocument" ? t("confirm") : t("delete")}
           </Button>
         )}
       </HeaderCard>

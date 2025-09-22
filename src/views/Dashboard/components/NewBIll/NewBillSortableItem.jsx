@@ -551,7 +551,7 @@ const SortableItem = ({ parameter,
                         customInput={{fontSize:"12px", color:"black"}}
                         customLabelEditableInput={{gap: "0",marginBottom:"0"}}
                          placeholderColor="black"
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setInfoBill({
                             ...infoBill,
                             localAssets: infoBill.localAssets.map((item) =>

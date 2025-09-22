@@ -53,6 +53,17 @@ import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
 import { ReactComponent as NewTagsIcon } from '../../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
 import { ReactComponent as TalkWithIASidebar } from "../../../assets/talkWithIASidebar.svg";
+import { ReactComponent as DownloadNewIcon } from "../../../assets/downloadNewIcon.svg";
+import { ReactComponent as UploadNewIcon } from "../../../assets/uploadNewIcon.svg";
+import { ReactComponent as SendMail } from "../../../assets/sendMail.svg";
+import { ReactComponent as NewPrint } from "../../../assets/newPrint.svg";
+import { ReactComponent as NewDuplicate } from "../../../assets/newDuplicate.svg";
+import { ReactComponent as HashtagIcon } from "../../../assets/hashtag.svg";
+import { ReactComponent as ClientIcon } from "../../../assets/client.svg";
+import { ReactComponent as LinesIcon } from "../../../assets/linesIcon.svg";
+import { ReactComponent as ConditionsAndPaymentMethodsIcon } from "../../../assets/conditionsAndPaymentMethods.svg";
+import { ReactComponent as SearchVariablesIcon } from "../../../assets/searchVariables.svg";
+import { ReactComponent as NewQrIcon } from "../../../assets/newQR.svg";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import SortableItem from './SortableItem.jsx'
@@ -130,6 +141,11 @@ const ContactAssetNavigation = ({
   setInfoBill,
   setSeeBill,
   seeBill,
+  identificationRef,
+  clientRef,
+  invoicesLinesRef,
+  detailsFinancialRef,
+  payMethodsRef,
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -217,7 +233,17 @@ const ContactAssetNavigation = ({
     }
   };
 
-  const currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  let currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  // if((currentVariables?.length === 0 || !currentVariables) &&  assetTableId || contactTableId){
+  //   console.log('entra al if de no hay currentVariables', currentVariables)
+  //   const fn = async () => {
+  //     const res = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+  //     if(res.payload?.data){
+  //       currentVariables = res.payload.data.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  //     }
+  //   }
+  //   fn()
+  // }
 
   useEffect(() => {
     if (!activeId) {
@@ -307,9 +333,12 @@ const ContactAssetNavigation = ({
   const handleEditParameter = async (parameter, parameterName, parameterSubName, tableId) => {
     try {
 
+      const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+      const tableDataMap = tableData.payload.data
+
       await dispatch(updateVariableTableData({
         tableId: assetTableId || contactTableId,
-        mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+        mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
         data: { editParameter: { name: parameterName, id: parameter.id } }
       }))
       await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
@@ -322,9 +351,12 @@ const ContactAssetNavigation = ({
 
   const handleHidden = async (boolean, parameter) => {
 
+  const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+  const tableDataMap = tableData.payload.data
+
     await dispatch(updateVariableTableData({
       tableId: assetTableId || contactTableId,
-      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { hidden: boolean, parameter: parameter }
     }))
 
@@ -366,6 +398,18 @@ const ContactAssetNavigation = ({
     // { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
     { id: "productsOrServicesRelated", label: t('productsOrServicesRelated'), Icon: BillingDetailIcon, ref: productsOrServicesRelatedRef },
     { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
+    { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
+    
+  ];
+
+  const docItems = [
+    { id: "documentIdentification", label: t('identification'), Icon: HashtagIcon, ref: identificationRef,  },
+    { id: "clientInformation", label: t('client'), Icon: ClientIcon, ref: clientRef,customIcon: {fill: "transparent"} },
+    { id: "lines", label: t('lines'), Icon: LinesIcon, ref: invoicesLinesRef,customIcon: {fill: "transparent"} },
+    { id: "detailsFinancial", label: t('detailsFinancial'), Icon: BillingDetailIcon, ref: detailsFinancialRef },
+    { id: "conditionsAndPaymentMethods", label: t('conditionsAndPaymentMethods'), Icon: ConditionsAndPaymentMethodsIcon, ref: payMethodsRef,customIcon: {fill: "transparent"} },
+    // { id: "QRCode", label: t('QR'), Icon: NewQrIcon, ref: documentsAssociatedRef },
+    // { id: "findVariables", label: t('findVariables'), Icon: SearchVariablesIcon, ref: financialRef },
     { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
     
   ];
@@ -624,11 +668,11 @@ const ContactAssetNavigation = ({
     },
   };
 
-
-
   useEffect(() => {
     if (parameters?.length == 0 && assetTableId) {
+      console.log('entra al if de no hay parameters')
       const table = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+      console.log('table', table)
       setParameters((prev) => ({
         ...prev,
         parameters: table?.variables
@@ -638,11 +682,14 @@ const ContactAssetNavigation = ({
 
   useEffect(() => {
     if (currentVariables?.length > 0) {
+      console.log('entra al if de hay currentVariables')
+      console.log('currentVariables', currentVariables)
       setParameters((prev) => ({
         ...prev,
         parameters: currentVariables
       }))
     }
+
   }, [currentVariables])
 
 
@@ -803,9 +850,13 @@ const ContactAssetNavigation = ({
         parameters: finalArray
       }))
       const fn = async () => {
+
+       const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+       const tableDataMap = tableData.payload.data
+
         await dispatch(updateVariableTableData({
           tableId: assetTableId || contactTableId,
-          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
           data: { reorderParameters: { newParameters: finalArray } }
         }))
         await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
@@ -840,9 +891,13 @@ const ContactAssetNavigation = ({
   };
 
   const deleteParameter = async (id) => {
+
+    const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+    const tableDataMap = tableData.payload.data
+
     await dispatch(deleteVariableTableData({
       tableId: assetTableId || contactTableId,
-      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { id }
     }))
 
@@ -853,9 +908,12 @@ const ContactAssetNavigation = ({
 
   const addParameterVisibleList = async (parameter) => {
 
+    const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+    const tableDataMap = tableData.payload.data
+
     await dispatch(createVariableTableData({
       tableId: contactTableId || assetTableId,
-      mainId: tableDataMap[contactTableId || assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       parameter: parameter
     }))
     await dispatch(getTableDataFiltered({ tableId: contactTableId || assetTableId }))
@@ -897,9 +955,12 @@ const ContactAssetNavigation = ({
       id: Date.now().toString(36) + Math.random().toString(36),
     };
 
+    const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+    const tableDataMap = tableData.payload.data
+
     await dispatch(createVariableTableData({
       tableId: contactTableId || assetTableId,
-      mainId: tableDataMap[contactTableId || assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       parameter: newCategory
     }))
     await dispatch(getTableDataFiltered({ tableId: contactTableId || assetTableId }))
@@ -907,7 +968,7 @@ const ContactAssetNavigation = ({
   }
 
   let parametersGlobals = []
-  if (tableView?.variables?.length > 0 && parameters?.length > 0) {
+  if (tableView?.variables?.length > 0 && parameters?.length > 0 ) {
     parametersGlobals = tableView?.variables.map(item => {
       const parameter = parameters.find(param => param.name == item.name)
       if (parameter) {
@@ -1039,6 +1100,10 @@ const ContactAssetNavigation = ({
     event.preventDefault();
   };
 
+  useEffect(() => {
+    console.log('parameters', parameters)
+  }, [parameters])
+
   return (
     <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
       {type !== "bill" && (
@@ -1067,7 +1132,7 @@ const ContactAssetNavigation = ({
               height="300px"
               width="100%"
             />
-            <div
+            {/* <div
               className={styles.seeBillContent}
               onClick={() => {
                 setFile(null);
@@ -1075,7 +1140,7 @@ const ContactAssetNavigation = ({
               }}
             >
               {t("viewPreview")}
-            </div>
+            </div> */}
           </div>
         ) : loadingPdf ? (
           <div className={styles.centedText}>{t("loading")}</div>
@@ -1093,7 +1158,11 @@ const ContactAssetNavigation = ({
               }}
             >
               {t("invoiceDoesntContainFile")}
-              <input
+             
+            </div>
+          )
+        )}
+         <input
                 type="file"
                 ref={fileInputRef}
                 style={{ display: "none" }}
@@ -1102,9 +1171,6 @@ const ContactAssetNavigation = ({
                 }
                 }
               />
-            </div>
-          )
-        )}
       </div>
       )}
       <div className={styles.dataInfo}>
@@ -1295,7 +1361,7 @@ const ContactAssetNavigation = ({
           </div>
          )}
         </div>
-      ) : (
+      ) : type === "asset" ? (
 
         <div className={styles.btnContactInfoContainer}>
 
@@ -1388,15 +1454,108 @@ const ContactAssetNavigation = ({
 
 
         </div>
-      )}
+      ) : type === "bill" ? (
+        <div className={styles.btnContactInfoContainer} style={{ justifyContent: typeContainer === "popup" ? "start" : "center" }}>
+
+        <>
+          <Button
+            action={() => handleBtnsActions("")}
+          >
+            <div className={styles.newPrintIcon}>
+            <NewPrint
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          <Button
+            action={() => handleBtnsActions("clipboard")}
+          >
+            <div className={styles.newPrintIcon}>
+            <NewDuplicate
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          
+          <Button
+            action={() => handleBtnsActions("")}
+          >
+              <div className={styles.DownloadNewIcon}>
+            <DownloadNewIcon width={30} height={30}
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          <Button
+           action={() => {
+              setShowSendEmailModal(true) 
+          }}
+          >
+            <SendMail
+              className={false && styles.activeBtn}
+            />
+          </Button>
+          <Button
+            action={handleClickBill}
+          >
+             <div className={styles.DownloadNewIcon}>
+            <UploadNewIcon
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          <Button
+            action={() => setShowAddTags(true)}
+          >
+           <div className={styles.newTagsIcon}>
+            <NewTagsIcon
+                className={showAddTags && styles.activeBtn}
+              />
+              </div>
+          </Button>
+        </>
+
+
+
+      </div>
+      ) : null}
+
+{infoBill?.selectedtags?.length > 0 && <div className={styles.tagsContainer2}>
+          {infoBill.selectedtags.map(tag => (<span
+            style={{ backgroundColor: tag.color + '20', color: tag.color }}
+            key={tag}
+            className={styles.tag2}
+          >
+            {tag.name}
+            <span
+              style={{ color: tag.color }}
+              onClick={() => {setParameters((prev) => ({
+                ...prev,
+                selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
+              }))
+            
+              setSelectedTags((prev) => prev.filter(t => t.id !== tag.id))
+            }
+            
+            }
+              className={styles.x}
+            >
+              x
+            </span>
+          </span>
+          )
+          )}
+        </div>}
       
 
 
       <div style={{ pointerEvents: "auto" }}>
 
-        <ItemNavigation items={type === "contact" ? contactItems : assetItems}
+        <ItemNavigation items={type === "contact" ? contactItems : type === 'asset' ? assetItems : docItems}
           typeContainer={typeContainer}
           father={father}
+          contianer={'contactAssetNavigation'}
+
           financialInformation={data?.financialInformation}
           setFinancialInformation={(value) => {
             setParameters({
@@ -1406,14 +1565,16 @@ const ContactAssetNavigation = ({
           }}
           setTalkToAIAssetInfo={setTalkToAIAssetInfo}
           talkToAi={talkToAi}
-          data={data}
+          data={data || infoBill}
         />
       </div>
 
-     {(assetId || contactId) && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
+     {(assetId || contactId || docsId) && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
         handleDelete()
       }}>
-        <DeleteButton
+        <DeleteButton action={() => {
+          handleDelete()
+        }}
         /> {t('delete')}
       </div> }
 
@@ -1477,9 +1638,10 @@ const ContactAssetNavigation = ({
           setSearchTerm={setSearchTerm}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => setIsFilterOpen(true)}
-          placeholder={t("searchAutomations")}
+          placeholder={t("findVariables")}
           stylesComponent={{ padding: "0" }}
           slash={true}
+          colorGray={true}
         >
 
         </SearchIconWithIcon>
@@ -1554,7 +1716,7 @@ const ContactAssetNavigation = ({
                   handleEditParameter={handleEditParameter}
                   addParameter={addParameter}
                   setCurrentParameter={setCurrentParameter}
-                  data={data}
+                  data={data || infoBill}
                   setCurrentLocalParameter={setCurrentLocalParameter}
                   canEdit={canEdit}
                   canDelete={canDelete}
@@ -1603,6 +1765,8 @@ const ContactAssetNavigation = ({
         </div>
       </div>
 
+
+
       <div className={styles.buttonsContainer} >
         <Button
           action={addCategory}
@@ -1643,6 +1807,10 @@ const ContactAssetNavigation = ({
 
         )
       }
+
+      <div className={styles.plinthpaceContainer}>
+        
+      </div>
 
       {showDeleteTableModal !== null && (
         <DeleteChatAgents

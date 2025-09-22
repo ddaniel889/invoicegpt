@@ -67,6 +67,12 @@ const NavigationPopups = ({
   setCurrentLocalParameter,
   canEdit = true,
   canDelete = false,
+  identificationRef,
+  clientRef,
+  invoicesLinesRef,
+  detailsFinancialRef,
+  payMethodsRef,
+  newBillTableId,
 }) => {
   const components = [
     {
@@ -106,7 +112,7 @@ const NavigationPopups = ({
           setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
           tableType={tableType}
           contactTableId={contactTableId}
-          assetTableId={assetTableId}
+          assetTableId={assetTableId || newBillTableId}
           saveParameter={saveParameter} 
           showPopupNewAsset={showPopupNewAsset}
           setShowDeleteTableModalParameter={setShowDeleteTableModalParameter}
@@ -124,6 +130,11 @@ const NavigationPopups = ({
           fileInputRef={fileInputRef}
           docsId={docsId}
           setInfoBill={setInfoBill}
+          identificationRef={identificationRef}
+          clientRef={clientRef}
+          invoicesLinesRef={invoicesLinesRef}
+          detailsFinancialRef={detailsFinancialRef}
+          payMethodsRef={payMethodsRef}
         />
       ),
     },
