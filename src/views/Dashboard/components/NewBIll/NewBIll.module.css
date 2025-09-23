@@ -1220,6 +1220,10 @@ gap: 50px;
   flex-direction: column;
 }
 
+.logoSelectorContainerPopup{
+  flex-direction: column;
+}
+
 
 
 

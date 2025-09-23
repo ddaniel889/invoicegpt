@@ -113,6 +113,7 @@ import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
 import { setConfigurationData } from "../../../../slices/automateSlices.js";
+import { setGlobalInfoBill, setIsLoadingLocationNewBill } from "../../../../slices/docsSlices.js";
 
 
 
@@ -133,7 +134,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
-
+  const { globalInfoBill, isLoadingLocationNewBill, existCreateFolderNewBill } = useSelector((state) => state.docs);
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -2450,6 +2451,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         />
 
       )}
+      {showModal == 'locationNewBill' && (
+                  <SelectLocation
+                    onClose={() => dispatch(setShowModal(false))}
+                    setSelectedLocationNew={(option) => {
+                      dispatch(setGlobalInfoBill({
+                        ...globalInfoBill,
+                        location: option,
+                      }));
+                    }}
+                    selectedLocationNew={globalInfoBill?.location}
+                    showNewFolder={false}
+                    setIsLoading={setIsLoadingLocationNewBill}
+                    existCreateFolder={existCreateFolderNewBill}
+                  />
+                )}
 
 
       {true && (

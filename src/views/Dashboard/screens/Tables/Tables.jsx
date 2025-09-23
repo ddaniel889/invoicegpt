@@ -812,6 +812,8 @@ const Tables = () => {
             type={'bill'}
             variant={'simple'}
           />}
+
+          
     </div>
   );
 };
