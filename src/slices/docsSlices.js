@@ -48,7 +48,10 @@ const docsSlices = createSlice({
         width: 600,
         height: 600
       }
-    }
+    },
+    globalInfoBill: null,
+    isLoadingLocationNewBill: false,
+    existCreateFolderNewBill: false,
   },
   reducers: {
     setDoc: (state, action) => {
@@ -171,7 +174,19 @@ const docsSlices = createSlice({
           height: 600
         }
       };
-    }
+    },
+    setGlobalInfoBill: (state, action) => {
+      state.globalInfoBill = action.payload;
+    },
+    clearGlobalInfoBill: (state) => {
+      state.globalInfoBill = null;
+    },
+    setIsLoadingLocationNewBill: (state, action) => {
+      state.isLoadingLocationNewBill = action.payload;
+    },
+    setExistCreateFolderNewBill: (state, action) => {
+      state.existCreateFolderNewBill = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -250,7 +265,11 @@ export const {
    setAppStatus,
    setAppPosition,
    setAppSize,
-   clearApp
+   clearApp,
+   setGlobalInfoBill,
+   clearGlobalInfoBill,
+   setIsLoadingLocationNewBill,
+   setExistCreateFolderNewBill,
 } = docsSlices.actions;
 
 export default docsSlices.reducer;

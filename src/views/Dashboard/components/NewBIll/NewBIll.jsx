@@ -57,6 +57,7 @@ import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
+import { setShowModal } from "../../../../slices/userSlices.js";
 
 
 import {
@@ -103,12 +104,15 @@ const NewBIll = ({ setShowNewBill,
   setShowSelectAgentInTable,
   setTalkToAIAssetInfoInTable,
   setShowDeleteBillInTable,
+  setShowLocationModalInTable,
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
   const { contact,contactTableId } = useSelector((state) => state.contacts); 
   const { tableView, tableDataMap } = useSelector(state => state.user)
   const { currentCode } = useSelector(state => state.variables)
+  const { globalInfoBill, isLoadingLocationNewBill, existCreateFolderNewBill } = useSelector((state) => state.docs);
+
   const navigate = useNavigate();
   const { user, fatherNewBill, fatherIdNewBill } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
@@ -1412,10 +1416,25 @@ const NewBIll = ({ setShowNewBill,
   }
 
   useEffect(() => {
-    console.log('entra al useEffect de infoBill')
-    console.log('infoBill', infoBill)
    setInfoBillInTable &&  setInfoBillInTable(infoBill);
   }, [infoBill])
+
+  useEffect(() => {
+    if(globalInfoBill){
+      setInfoBill(globalInfoBill);
+    }
+  }, [globalInfoBill])
+
+  useEffect(() => {
+    if(isLoadingLocationNewBill){
+      setIsLoading(isLoadingLocationNewBill);
+    }
+  }, [isLoadingLocationNewBill])
+  useEffect(() => {
+    if(existCreateFolderNewBill){
+      setExistCreateFolder(existCreateFolderNewBill);
+    }
+  }, [existCreateFolderNewBill])
 
   return (
     <div style={customStyleOverlay}>
@@ -1588,7 +1607,7 @@ const NewBIll = ({ setShowNewBill,
                           }
                           placeholder={"/" + t('accountName')}
                           icon={<SearchSVG />}
-                          action={() => setShowLocationModal(true)}
+                          action={() => dispatch(setShowModal('locationNewBill'))}
                           graySelectLocationBtn={true}
 
                         />
@@ -1617,7 +1636,7 @@ const NewBIll = ({ setShowNewBill,
                       </div>
                     </div>
 
-                    <div className={styles.rowContainer}>
+                    <div className={`${styles.rowContainer} ${typeContainer === "popup" && styles.rowContainerPopup}`}>
                       <div className={styles.stateContainer}>
                         <p>{t("issueDate2")}</p>
                         <CalendarContextProvider>
@@ -1680,8 +1699,8 @@ const NewBIll = ({ setShowNewBill,
                     </div>
 
 
-                    <div className={styles.rowContainer}>
-                      <div className={styles.logoSelectorContainer}>
+                    <div className={`${styles.rowContainer} ${typeContainer === "popup" && styles.rowContainerPopup}`}>
+                      <div className={`${styles.logoSelectorContainer} ${typeContainer === "popup" && styles.logoSelectorContainerPopup}`}>
                         <LogoSelector
                           disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                           text={t("logo")}
