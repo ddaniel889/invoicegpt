@@ -621,7 +621,9 @@
   "conditionsPaymethod":"Condiciones de pago",
   "paymentMethods":"Métodos de pago",
   "localAssets":"Nombre de activo",
-  "paymethod":"Método de pago"
+  "paymethod":"Método de pago",
+  "approvedSingular":"Aprobado",
+  "talkWithAI":"Habla con la IA"
 
 
 

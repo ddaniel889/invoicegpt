@@ -658,3 +658,33 @@ display: flex;
   height: 40px;
   padding: 12px;
 }
+
+.approveContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  p{
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16.9px;
+    color: #10A37F;
+  }
+  
+}
+
+.approveDocumentIcon{
+  display: flex;
+  align-items: center;
+  gap: 5px; 
+
+  svg{
+    width: 15px;
+    height: 15px;
+    fill:white
+  }
+}
+
+.buttonsContainerPopup{
+  position: relative;
+}

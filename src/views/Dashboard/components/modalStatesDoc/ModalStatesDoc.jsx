@@ -46,7 +46,7 @@ const ModalStatesDoc = ({
           title={t('stateHistory')}
           setState={setShowStatesStripes}
         >
-          {father === 'NewBIll' && <Button disabledOption={disabled} type="white" action={() => setShowSecurityModal("cancelDocument")}>
+          {(father === 'NewBIll' || father === 'newBillInTable') && <Button disabledOption={disabled} type="white" action={() => setShowSecurityModal("cancelDocument")}>
             <div className={styles.cancelDocumentIcon}><PadlockIcon /></div> {t('cancelDocument')}
           </Button>}
           <Button disabledOption={disabled} action={() => setShowSecurityModal("noApproveDocument")}> {t('noApprove')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>

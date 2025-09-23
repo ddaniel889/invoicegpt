@@ -14,6 +14,10 @@ import TablesContainer from "../../components/TablesComponents/TablesContainer/T
 import { usePermissions } from "../../../../utils/usePermissions";
 import useTables from "../../../../hooks/useTables";
 import {ReactComponent as FacturaGPT} from "../../assets/facturaGPTBlackIcon.svg";
+import BeforeApprovingPopup from "../../components/BeforeApprovingPopup/BeforeApprovingPopup.jsx";
+import ModalStatesDoc from "../../components/modalStatesDoc/ModalStatesDoc.jsx";
+import NewTag from "../../components/NewTag/NewTag.jsx";
+import SendEmailModal from "../../components/SendEmailModal/SendEmailModal.jsx";
 
 import {
   setCurrentTableNew,
@@ -161,6 +165,49 @@ const Tables = () => {
     feedBackIsOpen,
     setFeedBackIsOpen,
     isLoadingTables,
+    showBeforeApproveDocumentInTable,
+    setShowBeforeApproveDocumentInTable,
+    showHistoryStatesNewBill,
+    setShowHistoryStatesNewBill,
+    showSecurityModal,
+    setShowSecurityModal,
+    disabledInfoBillInTable,
+    setDisabledInfoBillInTable,
+    handleFinalState,
+    handleSetDefaultState,
+    handleEditCutomDropdownOptionState,
+    handleAddState,
+    handleDeleteState,
+    tableHeaders,
+    renderRowHistoryStatesNewBill,
+    icons,
+    optionsName,
+    setSelectedOptionState,
+    selectedOptionState,
+    stateOptions,
+    selectedColor,
+    setSelectedColor,
+    infoBillInTable,
+    setInfoBillInTable,
+    showAddTagsInTable,
+    setShowAddTagsInTable,
+    selectedTagsInTable,
+    setSelectedTagsInTable,
+    tagsInTable,
+    setTagsInTable,
+    showSendEmailModalInTable,
+    setShowSendEmailModalInTable,
+    isAnimating,
+    setIsAnimating,
+    showSelectAgentInTable,
+    setShowSelectAgentInTable,
+    selectedAgentInTable,
+    setSelectedAgentInTable,
+    talkToAIAssetInfoInTable,
+    setTalkToAIAssetInfoInTable,
+    showDeleteBillInTable,
+    setShowDeleteBillInTable,
+    handleDeleteBillInTable,
   } = useTables({ id, styles });
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -460,7 +507,7 @@ const Tables = () => {
       <div style={{ position: "relative", }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh" }}
+          style={{ height: "93vh", width: "300px" }}
         >
           <NewContact
             type="popup"
@@ -524,7 +571,7 @@ const Tables = () => {
 
         <div
           className={`${styles.popupContainer} ${showPopupNewAsset ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh" }}
+          style={{ height: "93vh", width: "300px" }}
         >
           <NewAsset
             typeContainer="popup"
@@ -583,7 +630,7 @@ const Tables = () => {
         </div>
         <div
           className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh" }}
+          style={{ height: "93vh", width: "300px" }}
         >
           <NewBIll
             typeContainer="popup"
@@ -601,7 +648,7 @@ const Tables = () => {
               alignItems: "center",
             }}
             customStyleModalTemplate={{ height: "100%" }}
-            customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
+            customStyleModalTemplateHeader={{ padding: "15px 33px 15px 20px" }}
             customStyleLeftSide={{
               width: "100%",
               height: "auto",
@@ -627,6 +674,16 @@ const Tables = () => {
             tableType={currentTableType}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
+            setShowBeforeApproveDocumentInTable={setShowBeforeApproveDocumentInTable}
+            setInfoBillInTable={setInfoBillInTable}
+            currentDocument={docSelected}
+            disabledInfoBillInTable={disabledInfoBillInTable}
+            setShowAddTagsInTable={setShowAddTagsInTable}
+            setSelectedTagsInTable={setSelectedTagsInTable}
+            setShowSendEmailModalInTable={setShowSendEmailModalInTable}
+            setShowSelectAgentInTable={setShowSelectAgentInTable}
+            setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
+            setShowDeleteBillInTable={setShowDeleteBillInTable}
           />
         </div>
       </div>
@@ -667,6 +724,94 @@ const Tables = () => {
           setSelectedAgent={setSelectedAgent}
         />
       )}
+
+{showBeforeApproveDocumentInTable && (
+          <BeforeApprovingPopup
+            handleFinalState={handleFinalState}
+            user={user}
+            disabled={disabledInfoBillInTable}
+            stateOptions={stateOptions}
+            setSelectedOptionState={setSelectedOptionState}
+            selectedOptionState={selectedOptionState}
+            setBeforeApproveDocument={setShowBeforeApproveDocumentInTable}
+            icons={[]}
+            father={'newBillInTable'}
+            selectedOption={selectedOptionState}
+            selectedColor={selectedColor}
+            handleSetDefaultState={handleSetDefaultState}
+            handleEditCutomDropdownOptionState={handleEditCutomDropdownOptionState}
+            handleAddState={handleAddState}
+            handleDeleteState={handleDeleteState}
+            stateArrayOptions={infoBillInTable?.stateArray}
+            setShowHistoryStatesNewBill={setShowHistoryStatesNewBill}
+            state={infoBillInTable?.state}
+          />
+        )}
+
+        {showHistoryStatesNewBill && (
+          <ModalStatesDoc
+            disabled={disabledInfoBillInTable}
+            tableHeaders={tableHeaders}
+            statesStripe={infoBillInTable?.historyStateArray || []}
+            renderRow={renderRowHistoryStatesNewBill}
+            icons={icons}
+            setShowStatesStripes={setShowHistoryStatesNewBill}
+            optionsName={optionsName}
+            setShowSecurityModal={setShowSecurityModal}
+            father={'newBillInTable'}
+          />
+        )}
+        {showSecurityModal && (
+          <DeleteChatAgents
+            user={user}
+            variant={'confirm'}
+            type={showSecurityModal}
+            showDeleteTableModal={showSecurityModal}
+            setShowDeleteTableModal={setShowSecurityModal}
+            handleFinalState={handleFinalState}
+            father={'newBillInTable'}
+
+          />
+        )}
+
+            {showAddTagsInTable && ( 
+          <NewTag
+            setShowNewTagModal={setShowAddTagsInTable}
+            setSelectedTags={setSelectedTagsInTable}
+            selectedTags={selectedTagsInTable}
+            setTags={setTagsInTable}
+            tags={tagsInTable}
+            customStyleNewTagContainer={{ width: "50vw" }}
+          />
+        )}
+
+        {showSendEmailModalInTable && (
+        <SendEmailModal
+          setMailModal={setShowSendEmailModalInTable}
+          mailModal={showSendEmailModalInTable}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          addressee={showSendEmailModalInTable}
+        />
+      )}
+
+        {showSelectAgentInTable && (
+        <SelectAgentModal
+          setState={setShowSelectAgentInTable}
+          setSelectedAgent={setSelectedAgentInTable}
+        />
+      )}
+
+          {showDeleteBillInTable &&
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteBillInTable}
+            handleDeleteCategory={handleDeleteBillInTable}
+            deleteCategory={showDeleteBillInTable}
+            setShowDeleteTableModal={setShowDeleteBillInTable}
+            type={'bill'}
+            variant={'simple'}
+          />}
     </div>
   );
 };

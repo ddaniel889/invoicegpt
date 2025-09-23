@@ -621,6 +621,7 @@
     background: #F4F4F4;
     padding: 6px;
     border-radius: 4px;
+    width: 100% !important;
   }
 
   .buttonsContainer{

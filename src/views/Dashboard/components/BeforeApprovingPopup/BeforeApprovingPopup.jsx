@@ -94,7 +94,7 @@ const BeforeApprovingPopup = ({
           title={t('InformationBeforeApprove')}
           setState={setBeforeApproveDocument}
         >
-         {father === 'NewBIll' && <Button action={() => setBeforeApproveDocument(false)} type="white">
+         {(father === 'NewBIll' || father === 'newBillInTable') && <Button action={() => setBeforeApproveDocument(false)} type="white">
             {t('cancel')}
           </Button>}
           <Button disabledOption={disabled} action={() => {
@@ -108,8 +108,8 @@ const BeforeApprovingPopup = ({
           }}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
 
-        {father === 'NewBIll' ? (
-         <div className={`${styles.BeforeApproving} ${father === 'NewBIll' && styles.BeforeApprovingNewBill}`} >
+        {(father === 'NewBIll' || father === 'newBillInTable') ? (
+         <div className={`${styles.BeforeApproving} ${(father === 'NewBIll' || father === 'newBillInTable') && styles.BeforeApprovingNewBill}`} >
           <div className={styles.padLockAndCircleWhite}>
           <PadLockAndCircleWhite />
           </div>
@@ -129,13 +129,14 @@ const BeforeApprovingPopup = ({
                           selectedOption={state || selectedOptionState}
                           father={"stateNewBill"}
                           customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-                          generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%", background: "white" , minWidth: "120px" }}
+                          generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%", background: "white" , minWidth: "150px" }}
                           arrowColorCustom={"#757575"}
                           customStylesOptions={{background: "white", height: "190px",
                             overflowY: "scroll", scrollbarWidth: "none", 
                             msOverflowStyle: "none",
                             WebkitScrollbar: "none" 
                           }}
+                          notEditable={true}
                          
                         />
            </div>

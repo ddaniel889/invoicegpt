@@ -1216,5 +1216,10 @@ gap: 50px;
   }
 }
 
+.rowContainerPopup{
+  flex-direction: column;
+}
+
+
 
 

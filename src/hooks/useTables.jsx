@@ -18,7 +18,8 @@ import {
   updateTableName,
   updateTableType,
   createVariableTableData,
-  updateVariableTableData
+  updateVariableTableData,
+  getTableDataById
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -41,10 +42,18 @@ import { ReactComponent as IconAsset } from "../views/Dashboard/components/Panel
 import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
 import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderClosed.svg";
 import { ReactComponent as TableIconColor } from "../views/Dashboard/assets/tableIconColor.svg";
+import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../views/Dashboard/assets/littleIconStateStripeDefaulted2.svg";
+import { ReactComponent as LittleIconStateStripeDue } from "../views/Dashboard/assets/littleIconStateStripeDue.svg";
+import { ReactComponent as LittleIconStateStripePaid2 } from "../views/Dashboard/assets/littleIconStateStripePaid2.svg";
+import { ReactComponent as LittleIconStateStripePending } from "../views/Dashboard/assets/littleIconStateStripePending.svg";
+import { ReactComponent as LittleIconStateStripeVoided2 } from "../views/Dashboard/assets/littleIconStateStripeVoided2.svg";
+import { ReactComponent as ApproveDocument } from "../views/Dashboard/assets/approveDocument.svg";
+import { ReactComponent as CancelDocument } from "../views/Dashboard/assets/canceledDocument.svg"
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
 import { usePermissions } from "../utils/usePermissions";
+import { v4 as uuidv4 } from "uuid";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
@@ -77,8 +86,11 @@ export default function useTables({ id, styles }) {
 
   const [newAsset, setShowNewAsset] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
+  const [showAddTagsInTable, setShowAddTagsInTable] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
+  const [selectedTagsInTable, setSelectedTagsInTable] = useState([]);
+  const [tagsInTable, setTagsInTable] = useState([]);
   const [showNewBill, setShowNewBill] = useState(false);
 
   const [currentTableId, setCurrentTableId] = useState(null);
@@ -94,6 +106,20 @@ export default function useTables({ id, styles }) {
   const [isChecked, setIsChecked] = useState(false);
   const [isChecked2, setIsChecked2] = useState(true);
   const [feedBackIsOpen, setFeedBackIsOpen] = useState(false);
+  const [showBeforeApproveDocumentInTable, setShowBeforeApproveDocumentInTable] = useState(false);
+  const [showHistoryStatesNewBill, setShowHistoryStatesNewBill] = useState(false);
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
+  const [disabledInfoBillInTable, setDisabledInfoBillInTable] = useState(false);
+  const [copyClipboard, setCopyclipboard] = useState(false)
+  const [selectedOptionState, setSelectedOptionState] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
+  const [infoBillInTable, setInfoBillInTable] = useState(null);
+  const [showSendEmailModalInTable, setShowSendEmailModalInTable] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [showSelectAgentInTable, setShowSelectAgentInTable] = useState(false);
+  const [selectedAgentInTable, setSelectedAgentInTable] = useState(false);
+  const [talkToAIAssetInfoInTable, setTalkToAIAssetInfoInTable] = useState("");
+  const [showDeleteBillInTable, setShowDeleteBillInTable] = useState(false);
   const [state, setState] = useState({
     parameters: [],
   })
@@ -2203,6 +2229,288 @@ export default function useTables({ id, styles }) {
     folder: <IconFolder />,
   };
 
+  const handleFinalState = (type) => {
+    setShowSecurityModal(false);
+    setInfoBillInTable((prev) => ({
+      ...prev,
+      historyStateArray: [
+        {
+          icon: type === "cancelDocument" ? 1 : type === "noApproveDocument" ? 1 : 0,
+          title: type, id: uuidv4(), createdAt: new Date().toISOString()
+        },
+        ...(prev.historyStateArray || [])],
+      finalState: type,
+    }));
+
+    const data = {
+      ...infoBillInTable,
+      historyStateArray: [
+        {
+          icon: type === "cancelDocument" ? 1 : type === "noApproveDocument" ? 1 : 0,
+          title: type, id: uuidv4(), createdAt: new Date().toISOString()
+        },
+        ...(infoBillInTable?.historyStateArray || [])],
+      finalState: type,
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+
+  }
+
+  const stateOptions = [
+    {
+      title: t("invalid"),
+      id: "invalid",
+      color: "#C92D45"
+    },
+    {
+      title: t("error"),
+      id: "error",
+      color: "#F93e3e"
+    },
+    {
+      title: t("empty"),
+      id: "empty",
+      color: "#d1d5db"
+    },
+    {
+      title: t("draft"),
+      id: "draft",
+      color: "#DE6313"
+    },
+    {
+      title: t("processing2"),
+      id: "processing",
+      color: "#F6851B"
+    },
+    {
+      title: t("registered"),
+      id: "registered",
+      color: "#24C9A0"
+    },
+    {
+      title: t("sent"),
+      id: "sent",
+      color: "#0000FF"
+    },
+    {
+      title: t("paid"),
+      id: "paid",
+      color: "#10A37F"
+    },
+  ];
+
+  const handleSetDefaultState = () => {
+      if (!infoBillInTable?.stateArray) {
+
+    const data = {
+      ...infoBillInTable,
+      stateArray: stateOptions,
+    }
+
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    }
+  }
+
+  const handleEditCutomDropdownOptionState = (value, index) => {
+    let data = null;
+    if (infoBillInTable?.stateArray?.length === 0 || !infoBillInTable?.stateArray) {
+      const newStateArray = stateOptions.map((item, i) => i === index ? { ...item, title: value } : item)
+      data = {
+        ...infoBillInTable,
+        stateArray: newStateArray,
+      }
+    } else {
+      data = {
+        ...infoBillInTable,
+        stateArray: infoBillInTable.stateArray.map((item, i) => i === index ? { ...item, title: value } : item),
+      }
+    }
+
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    }
+  
+
+
+  const handleAddState = () => {
+
+    const data = {
+      ...infoBillInTable,
+      stateArray: [...(infoBillInTable.stateArray || []), { title: "", id: Date.now(), canDelete: true, color: "#10A37F" }],
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    }
+
+
+  const handleDeleteState = (index) => {
+
+    const data = {
+      ...infoBillInTable,
+      stateArray: infoBillInTable.stateArray.filter((_, i) => i !== index),
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    
+  }
+
+  const tableHeaders = [
+    { label: t('state'), key: 'state' },
+    { label: t('date'), key: 'date' },
+  ];
+  const icons = [
+    <ApproveDocument />,
+    <CancelDocument />,
+    <LittleIconStateStripePaid2 />,
+    <LittleIconStateStripePending />,
+    <LittleIconStateStripeDefaulted2 />,
+    <LittleIconStateStripeDue />,
+    <LittleIconStateStripeVoided2 />,
+  ];
+
+  const renderRowHistoryStatesNewBill = (row, index) => (
+    <tr key={index}>
+      <td> <div className={styles.quadrateStateTextContainer}>
+        {row.icon !== undefined ? icons[row.icon] : <div className={styles.quadrateStateContainer} style={{ backgroundColor: row?.color ? `${row?.color}20` : "#4F566020" }}>
+          <div className={styles.quadrateState} style={{ backgroundColor: row?.color ? row?.color : "#4F5660" }}></div> </div>}
+        {t(row.title)} </div></td>
+      <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
+      </td>
+    </tr>
+  );
+
+ 
+
+  const optionsName = [
+    t('Paid'),
+    t('pending'),
+    t('defaulted'),
+    t('due'),
+    t('voided'),
+  ];
+
+
+useEffect(() => {
+  console.log('infoBillInTable', infoBillInTable)
+}, [infoBillInTable])
+
+useEffect(() => {
+  console.log('selectedOptionState', selectedOptionState)
+  if (selectedOptionState?.title) {
+
+    const data = {
+      ...infoBillInTable,
+      historyStateArray: [{ ...selectedOptionState, createdAt: new Date().toISOString() }, ...(infoBillInTable?.historyStateArray || []),],
+      state: selectedOptionState,
+    }
+    setInfoBillInTable(data);
+
+    const fn = async () => {
+    await dispatch(
+      updateTableData({ tableId: data.tableId, data: data })
+    );
+  }
+  fn()
+    setDocSelected(data);
+    
+  }
+
+}, [selectedOptionState]);
+
+
+useEffect(() => {
+  if (infoBillInTable?.finalState === "cancelDocument" || infoBillInTable?.finalState === "approveDocument") {
+    setDisabledInfoBillInTable(true);
+  } else {
+    setDisabledInfoBillInTable(false);
+  }
+}, [infoBillInTable]);
+
+
+useEffect(() => {
+
+  const data = {
+    ...infoBillInTable,
+    selectedtags: selectedTagsInTable,
+    tags: tagsInTable,
+  }
+  setInfoBillInTable(data);
+
+  const fn = async () => {
+  await dispatch(
+    updateTableData({ tableId: data.tableId, data: data })
+  );
+}
+fn()
+  setDocSelected(data);
+  
+}, [selectedTagsInTable, tagsInTable ]);
+
+
+useEffect(() => {
+
+  if (showAddTagsInTable) {
+    if(tagsInTable?.length === 0){
+    const fn = async () => {
+      const response = await dispatch(getTableDataById({ tableId: showAddTagsInTable.tableId, rowId: showAddTagsInTable.rowId }))
+      if(response?.payload?.data?.length > 0) {
+        setTagsInTable(response?.payload?.data[0]?.tags)
+        setSelectedTagsInTable(response?.payload?.data[0]?.selectedtags)
+      }
+     await dispatch(getTableDataFiltered({tableId: showAddTagsInTable.tableId}))
+    }
+    fn()
+  }
+  }
+}, [showAddTagsInTable])
+
+const handleDeleteBillInTable = async () => {
+  setShowDeleteBillInTable(false)
+  setShowPopupNewTransaction(false)
+  setShowPopup(false)
+  try {
+    await dispatch(deleteRowTable({ tableId: infoBillInTable.tableId, rowId: infoBillInTable._id }))
+    await dispatch(getTableDataFiltered({
+      tableId: infoBillInTable.tableId,
+    }));
+  } catch (error) {
+    console.error("Error eliminando assets:", error);
+  }
+}
+
+
   return {
     options,
     headersTable,
@@ -2340,5 +2648,48 @@ export default function useTables({ id, styles }) {
     feedBackIsOpen,
     setFeedBackIsOpen,
     isLoadingTables,
+    showBeforeApproveDocumentInTable,
+    setShowBeforeApproveDocumentInTable,
+    showHistoryStatesNewBill,
+    setShowHistoryStatesNewBill,
+    showSecurityModal,
+    setShowSecurityModal,
+    disabledInfoBillInTable,
+    setDisabledInfoBillInTable,
+    setSelectedOptionState,
+    selectedOptionState,
+    stateOptions,
+    selectedColor,
+    setSelectedColor,
+    infoBillInTable,
+    setInfoBillInTable,
+    tableHeaders,
+    renderRowHistoryStatesNewBill,
+    icons,
+    optionsName,
+    handleFinalState,
+    handleSetDefaultState,
+    handleEditCutomDropdownOptionState,
+    handleAddState,
+    handleDeleteState,
+    showAddTagsInTable,
+    setShowAddTagsInTable,
+    selectedTagsInTable,
+    setSelectedTagsInTable,
+    tagsInTable,
+    setTagsInTable,
+    showSendEmailModalInTable,
+    setShowSendEmailModalInTable,
+    isAnimating,
+    setIsAnimating,
+    showSelectAgentInTable,
+    setShowSelectAgentInTable,
+    selectedAgentInTable,
+    setSelectedAgentInTable,
+    talkToAIAssetInfoInTable,
+    setTalkToAIAssetInfoInTable,
+    handleDeleteBillInTable,
+    showDeleteBillInTable,
+    setShowDeleteBillInTable,
   };
 }
