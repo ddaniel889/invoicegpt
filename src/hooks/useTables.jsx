@@ -201,6 +201,8 @@ export default function useTables({ id, styles }) {
 
   });
 
+  // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
+
   const deleteParameterDB = async (parameter) => {
 
     if (tableView?.variables?.length > 0 && tableView?.variables?.find(param => param.id == parameter.id)) {
@@ -2422,9 +2424,6 @@ export default function useTables({ id, styles }) {
   ];
 
 
-useEffect(() => {
-  console.log('infoBillInTable', infoBillInTable)
-}, [infoBillInTable])
 
 useEffect(() => {
   console.log('selectedOptionState', selectedOptionState)

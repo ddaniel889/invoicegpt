@@ -4,6 +4,10 @@ const { v4: uuidv4 } = require("uuid");
 const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
 const Imap = require("imap");
 
+const { ensureTableAndInsert } = require('../services/table.js');
+
+
+
 const nodemailer = require("nodemailer");
 const axios = require("axios");
 
@@ -11,7 +15,8 @@ const axios = require("axios");
 const {
   filterGpt,
   automateGPT,
-  imageToHtmlGPT
+  imageToHtmlGPT,
+  getGPTData
 } = require("../services/automate/gpt");
 
 const getOneDriveFileData = () => { }
@@ -938,6 +943,8 @@ const filterImageGptController = async (req, res) => {
 
     const file = req.file;
     const user = req.user;
+    const userId = user._id;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -956,13 +963,65 @@ const filterImageGptController = async (req, res) => {
       });
     }
 
-    const attachmentData = await filetImageGPT({
+    const attachmentData = await getGPTData({
       attach: file,
       token: user.tokenGPT,
     });
 
+    console.log('attachmentData', attachmentData)
 
-    return res.status(200).send(attachmentData.data[0]);
+
+    // const jsonKey = {
+
+    // }
+
+    
+    
+    await saveNotificationData({
+      // userId: userId,
+      selectedWorkspace: selectedWorkspace
+    })
+    
+    // const resp2 = await saveAttachmentData({ selectedWorkspace: selectedWorkspace, data })
+    
+    
+    // const { ensureTableAndInsert } = require('../table.js');
+    
+    
+    
+    const name = `upload_${attachmentData.sheetName}`
+    console.log('name', name)
+    try {
+      const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+        selectedWorkspace: user.selectedWorkspace,
+        // tableId: 'null',
+        tableName: name,
+        headers: [],
+        data: Object.fromEntries(Object.entries(attachmentData).filter(([, v]) => v != null)),
+        type: 'docs', // assets, contacts, docs
+      });
+
+      console.log('resolvedTableId', resolvedTableId)
+      console.log('dataDbName', dataDbName)
+
+    } catch (err) {
+      console.error("err doc", err);
+    }
+
+
+    // await saveAttachmentData({
+    //   // docId: db._id,
+    //   data: attachmentData.items,
+    //   user: {
+    //     _id: userId,
+    //     selectedWorkspace: selectedWorkspace
+    //   }
+    // });
+
+
+    return res.status(200).send({
+      ...attachmentData,
+    });
 
   } catch (error) {
     console.error("error", error);

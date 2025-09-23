@@ -1412,8 +1412,6 @@ const NewBIll = ({ setShowNewBill,
   }
 
   useEffect(() => {
-    console.log('entra al useEffect de infoBill')
-    console.log('infoBill', infoBill)
    setInfoBillInTable &&  setInfoBillInTable(infoBill);
   }, [infoBill])
 

@@ -66,7 +66,10 @@ const Packs = ({primaryColor}) => {
 
                   <p className={styles.step} style={{color:primaryColor}}>{step.step}</p>
                   <h4 className={styles.title}>{wrapFirstWordInSpan(step.title)}</h4>
-                  <SubtitleTemplate text={step.description} />
+                  {/* <SubtitleTemplate text={step.description} /> */}
+                  <h4 className={styles.description}>
+                    {step.description}
+                  </h4>
                 </div>
               ))}
             </div>
