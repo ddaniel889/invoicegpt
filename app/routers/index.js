@@ -14,7 +14,7 @@ const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
 // const qrCodeRouter = require("./qrCode");
 // const calendarRouter = require("./calendar");
-// const gmailRouter = require("./gmail");
+const gmailRouter = require("./gmail");
 const scrapingRouter = require("./scraping");
 const workspacesManagerRouter = require("./workspaces");
 
@@ -26,7 +26,7 @@ const formulasRouter = require("./formulas");
 
 // mainRouter.use("/calendar", calendarRouter);
 mainRouter.use("/update", updateRouter);
-// mainRouter.use("/gmail", gmailRouter);
+mainRouter.use("/gmail", gmailRouter);
 
 mainRouter.use("/news", newsRouter);
 

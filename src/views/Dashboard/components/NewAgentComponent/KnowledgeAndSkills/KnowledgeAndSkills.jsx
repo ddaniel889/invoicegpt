@@ -467,36 +467,36 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     console.log("Capacity item clicked:", item);
     
     // Verificar si la capacidad ya existe en el agente
-    const capacityExists = localAgent.capabilities?.some(
+    const toolsExists = localAgent.tools?.some(
       existingCapacity => existingCapacity.id === item.id
     );
     
-    if (!capacityExists) {
+    if (!toolsExists) {
       // Agregar la capacidad al agente
-      const updatedCapabilities = [...(localAgent.capabilities || []), item];
+      const updatedCapabilities = [...(localAgent.tools || []), item];
       
       setLocalAgent({
         ...localAgent,
-        capabilities: updatedCapabilities
+        tools: updatedCapabilities
       });
       
-      console.log("Capacidad agregada al agente:", item.label);
+      console.log("Herramienta agregada al agente:", item.label);
     } else {
-      console.log("La capacidad ya existe en el agente:", item.label);
+      console.log("La herramienta ya existe en el agente:", item.label);
     }
   };
 
-  const handleRemoveCapacity = (capacityId) => {
-    const updatedCapabilities = localAgent.capabilities?.filter(
-      capacity => capacity.id !== capacityId
+  const handleRemoveCapacity = (toolId) => {
+    const updatedTools = localAgent.tools?.filter(
+      tool => tool.id !== toolId
     ) || [];
     
     setLocalAgent({
       ...localAgent,
-      capabilities: updatedCapabilities
+      tools: updatedTools
     });
     
-    console.log("Capacidad removida del agente:", capacityId);
+    console.log("Herramienta removida del agente:", toolId);
   };
 
   
@@ -533,7 +533,7 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
           <SearchGray />
           <input
             type="text"
-            placeholder={t("selectCapabilities")}
+            placeholder={t("selectTools")}
             value={searchTermCapabilities}
             onChange={(e) => setSearchTermCapabilities(e.target.value)}
             onFocus={() => setShowDropdownCapabilities(true)}
@@ -556,9 +556,9 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
         </div>
 
         {/* Sección de capacidades seleccionadas */}
-        {localAgent.capabilities && localAgent.capabilities.length > 0 && (
+        {localAgent.tools && localAgent.tools.length > 0 && (
             <div className={`${styles.capabilitiesList} `}>
-              {localAgent.capabilities.map((capacity) => {
+              {localAgent.tools.map((capacity) => {
                 const IconComponent = iconMap[capacity.id];
                 return (
                   <div key={capacity.id} className={styles.capacityItem}>

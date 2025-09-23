@@ -127,6 +127,7 @@ const CreateParameterPopup = ({
     ...currentParameter
   });
 
+  console.log('currentParameter',currentParameter)
 
   const handleChange = (eOrObj) => {
     console.log("eOrObj", eOrObj)

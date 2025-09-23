@@ -369,3 +369,9 @@ li.disabled {
     width: 100% !important;
     overflow: initial !important;
   }
+
+  .formButtons{
+    display: flex;
+    align-items: center;
+    justify-content: end;
+  }

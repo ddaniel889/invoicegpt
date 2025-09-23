@@ -22,6 +22,7 @@
     gap: 10px;
     padding: 5px;
     cursor: pointer;
+    height: 50px;
     img {
       border-radius: 999px;
       -webkit-border-radius: 999px;
@@ -29,6 +30,12 @@
       -ms-border-radius: 999px;
       -o-border-radius: 999px;
       object-fit: cover;
+    }
+    .iconImages {
+      height: 20px;
+      width: 20px;
+      border-radius: 0;
+      object-fit: initial;
     }
     p {
       color: #09090b;
@@ -119,3 +126,31 @@
       letter-spacing: 0.5px;
     }
   }
+  .backGroundImg{
+    padding: 3px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    width: 30px;
+    justify-content: center;
+  }
+  
+  .loadingImage{
+    display: none;
+  }
+  
+  .iconImages {
+    height: 20px;
+    width: 20px;
+    border-radius: 0;
+    object-fit: initial;
+    &.iconClosed{
+      width: 20px;
+      height: 24px;
+      margin-left: -3px;
+      margin-right: -2px;
+      border-radius: 8px;
+    }
+  }
+  

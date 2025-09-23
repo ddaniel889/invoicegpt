@@ -56,6 +56,7 @@ import { useVariableTablesSelector } from "../../../../hooks/useVariableTablesSe
 import AutomateDataComponent from "../Automate/utils/automatesJson";
 import ChatMenuCapacities from "./CapabilitiesMenu/CapabilitiesMenu";
 import { setIsEditingAutomation, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
+import ChatMenuPrompts from "./ChatMenuPrompts/ChatMenuPrompts";
 
 const ChatMenu = ({ setOpen, setIsOpen }) => {
 
@@ -107,7 +108,7 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
             <div style={{ display: showSelectAgentModal ? 'none' : 'block' }}>
                 <ChatMenuHome setState={setState} />
                 {state == 'create' && <ChatMenuCreate setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
-                {state == 'capacities' && <ChatMenuCapacities setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
+                {state == 'capacities' && <ChatMenuCapacities setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} selectedAgent={selectedAgent} />}
                 {state == 'agent' && <ChatMenuAgent setState={setState} closeMenu={closeMenu} />}
                 {state == 'contact' && <ChatMenuContact setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
                 {state == 'asset' && <ChatMenuAsset setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
@@ -118,6 +119,7 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
                 {state == 'app' && <ChatMenuApp setState={setState} closeMenu={closeMenu} />}
                 {state == 'image' && <ChatMenuImage setState={setState} closeMenu={closeMenu} />}
                 {state == 'scrap' && <ChatMenuScrap setState={setState} closeMenu={closeMenu} />}
+                {state == 'prompts' && <ChatMenuPrompts setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} selectedAgent={selectedAgent} />}
             </div>
             
             {showSelectAgentModal && (
@@ -176,6 +178,7 @@ const ChatMenuHome = ({ setState }) => {
     const handleGallery = useCallback(() => setState('graph'), [setState]);
     const handleGraph = useCallback(() => setState('graph'), [setState]);
     const handleAgent = useCallback(() => setState('agent'), [setState]);
+    const handlePrompts = useCallback(() => setState('prompts'), [setState]);
 
     // Memoizar la lista de elementos del menú
     const menuItems = useMemo(() => {
@@ -233,7 +236,7 @@ const ChatMenuHome = ({ setState }) => {
                 id: 'yourPrompts',
                 icon: YourPromptsIcon,
                 label: 'Tus prompts',
-                onClick: null
+                onClick: handlePrompts
             },
             {
                 id: 'bluetoothConnection',
@@ -293,7 +296,7 @@ const ChatMenuHome = ({ setState }) => {
         }
 
         return items;
-    }, [agentId, automationCount, handleCreate, handleCapacities, handleTable, handleAutomate, handleGallery, handleGraph, handleAgent]);
+    }, [agentId, automationCount, handleCreate, handleCapacities, handleTable, handleAutomate, handleGallery, handleGraph, handleAgent, handlePrompts]);
 
     return (
         <ul className={styles.menu}>
@@ -1268,6 +1271,7 @@ const ChatMenuApp = ({ setState }) => {
         </div>
     )
 }
+
 
 
 

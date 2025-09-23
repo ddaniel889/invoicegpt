@@ -51,6 +51,7 @@ import ChatMenu from "./ChatMenu";
 import ChatTags from "./ChatTags/ChatTags";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
 import DonutTimer from "./DonutTimer/DonutTimer";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
@@ -262,6 +263,8 @@ export const ChatBody = ({
   const [voiceMessage, setVoiceMessage] = useState(null);
   const [editingVariableIndices, setEditingVariableIndices] = useState([]);
   const [editingVariableValues, setEditingVariableValues] = useState({});
+  const [showCreateParameter, setShowCreateParameter] = useState(false);
+  const [currentParameter, setCurrentParameter] = useState(null);
 
 
   let lastDateLabel = null;
@@ -444,24 +447,28 @@ export const ChatBody = ({
     return formattedText || '';
   };
 
-  const calculatePopupPosition = () => {
+  const [popupPosition, setPopupPosition] = useState({
+    left: "0",
+    right: "auto",
+    transform: "none"
+  });
+
+  const calculatePopupPosition = useCallback(() => {
     const containerWidth = 300;
     const popupWidth = 200;
     const windowWidth = window.innerWidth;
     const element = contactsRef.current;
-
 
     if (element) {
       const rect = element.getBoundingClientRect();
       const spaceToRight = windowWidth - rect.right;
       const spaceToLeft = rect.left;
 
-
       if (spaceToRight < popupWidth) {
         return {
-          left: "auto",
-          right: "0",
-          transform: "translateX(0%)"
+          left: "0",
+          right: "auto",
+          transform: "none"
         };
       }
 
@@ -479,7 +486,33 @@ export const ChatBody = ({
       right: "auto",
       transform: "none"
     };
-  };
+  }, []);
+
+  // Actualizar posición cuando cambie el inputValue, se haga focus o cambie el tamaño de ventana
+  useEffect(() => {
+    if (containsArroba && inputValue) {
+      // Pequeño delay para asegurar que el DOM se haya actualizado
+      const timeoutId = setTimeout(() => {
+        const newPosition = calculatePopupPosition();
+        setPopupPosition(newPosition);
+      }, 10);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [containsArroba, inputValue, calculatePopupPosition]);
+
+  // Actualizar posición cuando cambie el tamaño de la ventana
+  useEffect(() => {
+    const handleResize = () => {
+      if (containsArroba && inputValue) {
+        const newPosition = calculatePopupPosition();
+        setPopupPosition(newPosition);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [containsArroba, inputValue, calculatePopupPosition]);
 
   const parseText = (text) => {
     const regex = /(?:^|\s)(@\w*)/g;
@@ -498,7 +531,9 @@ export const ChatBody = ({
               className={styles.arrobaText}
               onClick={() => {
                 if (part != "@not" && !containsArroba) {
-                  if ("substitute" in itemsSelected[((index + 1) / 2) - 1]) {
+                  if (itemsSelected[((index + 1) / 2) - 1]?.type === "global") {
+                    // para cuadno es variable global
+                  } else if ("substitute" in itemsSelected[((index + 1) / 2) - 1]) {
                     dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
                     dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'))
                     dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
@@ -512,7 +547,7 @@ export const ChatBody = ({
                     dispatch(setFatherNewBill(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
                     navigate(`/admin/docs/${undefined}/${itemsSelected[((index + 1) / 2) - 1]._id}`);
                   } else if ("accessPermitType" in itemsSelected[((index + 1) / 2) - 1]) {
-                    navigate(`/admin/tables/${itemsSelected[((index + 1) / 2) - 1]._id}`);
+                    navigate(`/admin/tables/${itemsSelected[((index + 1) / 2) - 1].tableId}`);
                   }
                 }
               }}
@@ -526,26 +561,28 @@ export const ChatBody = ({
                 showMiniProfileModal={showMiniProfileModal}
                 index={((index + 1) / 2) - 1}
                 name={itemsSelected[((index + 1) / 2) - 1] &&
-                  (itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name :
-                    itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
-                      itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
-                        "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
-                          "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
-                            "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
-                              "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
-                                "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
-                                  "")}
-                email={itemsSelected[((index + 1) / 2) - 1] &&
-                  (itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail :
-                    itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
-                      "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
-                        itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
-                          "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
-                            itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
-                              "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
-                                "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
-                                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
+                  (itemsSelected[((index + 1) / 2) - 1]?.type === "global" ? itemsSelected[((index + 1) / 2) - 1].title :
+                    itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name :
+                      itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
+                        itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
+                          "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
+                            "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
+                              "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
+                                "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
+                                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
                                     "")}
+                email={itemsSelected[((index + 1) / 2) - 1] &&
+                  (itemsSelected[((index + 1) / 2) - 1]?.type === "global" ? itemsSelected[((index + 1) / 2) - 1].description || "Variable global" :
+                    itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail :
+                      itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
+                        "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                          itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
+                            "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
+                              itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
+                                "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
+                                  "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                                    "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
+                                      "")}
                 imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
               />
             )
@@ -568,7 +605,7 @@ export const ChatBody = ({
                   gap: "0px",
                   pointerEvents: 'auto',
                   minWidth: "200px",
-                  ...calculatePopupPosition()
+                  ...popupPosition
                 }}
                 handleClickFocus={handleClickFocus}
               />
@@ -3957,9 +3994,10 @@ const ChatView = ({ typeChat = 'chat' }) => {
   const handleSelectItem = (item) => {
     setSelectedItemActive(true)
     setContainsArroba(false)
+    console.log('item',item)
     const prev = inputValue.split("@").slice(0, -1).join("@")
     setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName :
-      item.documentTitle ? item.documentTitle : "not found"}`)
+      item.documentTitle ? item.documentTitle : item.title ? item.title : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected, item])
 
@@ -5125,6 +5163,8 @@ ${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).joi
 
         />
       )}
+
+   
 
     </div>
   );
