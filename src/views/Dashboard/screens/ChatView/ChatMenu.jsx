@@ -58,7 +58,7 @@ import ChatMenuCapacities from "./CapabilitiesMenu/CapabilitiesMenu";
 import { setIsEditingAutomation, setRoleAutomateSlice, setSelectedAutomationDataSlice, setShowModal, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
 import ChatMenuPrompts from "./ChatMenuPrompts/ChatMenuPrompts";
 
-const ChatMenu = ({ setOpen, setIsOpen }) => {
+const ChatMenu = ({ setOpen, setIsOpen, handleButtonClick }) => {
 
     const [state, setState] = useState('');
     const [showSelectAgentModal, setShowSelectAgentModal] = useState(false);
@@ -106,7 +106,7 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
     return (
         <div ref={menuRef} style={{ position: 'relative' }}>
             <div style={{ display: showSelectAgentModal ? 'none' : 'block' }}>
-                <ChatMenuHome setState={setState} />
+                <ChatMenuHome setState={setState} handleButtonClick={handleButtonClick} closeMenu={closeMenu}/>
                 {state == 'create' && <ChatMenuCreate setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} />}
                 {state == 'capacities' && <ChatMenuCapacities setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} selectedAgent={selectedAgent} />}
                 {state == 'agent' && <ChatMenuAgent setState={setState} closeMenu={closeMenu} />}
@@ -119,7 +119,7 @@ const ChatMenu = ({ setOpen, setIsOpen }) => {
                 {state == 'app' && <ChatMenuApp setState={setState} closeMenu={closeMenu} />}
                 {state == 'image' && <ChatMenuImage setState={setState} closeMenu={closeMenu} />}
                 {state == 'scrap' && <ChatMenuScrap setState={setState} closeMenu={closeMenu} />}
-                {state == 'prompts' && <ChatMenuPrompts setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} selectedAgent={selectedAgent} />}
+                {state == 'prompts' && <ChatMenuPrompts setState={setState} closeMenu={closeMenu} handleNavigationWithAgent={handleNavigationWithAgent} selectedAgent={selectedAgent}  />}
             </div>
             
             {showSelectAgentModal && (
@@ -158,7 +158,7 @@ const MenuItem = React.memo(({ icon: Icon, label, onClick, className, badge }) =
     </li>
 ));
 
-const ChatMenuHome = ({ setState }) => {
+const ChatMenuHome = ({ setState,handleButtonClick,closeMenu }) => {
     const { agentId } = useParams();
     const { userAutomations } = useSelector((state) => state.automate);
     
@@ -179,6 +179,11 @@ const ChatMenuHome = ({ setState }) => {
     const handleGraph = useCallback(() => setState('graph'), [setState]);
     const handleAgent = useCallback(() => setState('agent'), [setState]);
     const handlePrompts = useCallback(() => setState('prompts'), [setState]);
+
+    const uploadDocument = () => {
+        handleButtonClick()
+        closeMenu()
+    }
 
     // Memoizar la lista de elementos del menú
     const menuItems = useMemo(() => {
@@ -204,8 +209,14 @@ const ChatMenuHome = ({ setState }) => {
             {
                 id: 'uploadDocumentChat',
                 icon: UploadDocumentChatIcon,
-                label: 'Subir documento al chat',
-                onClick: null
+                label: 'Subir documento',
+                onClick: uploadDocument
+            },
+            {
+                id: 'yourPrompts',
+                icon: YourPromptsIcon,
+                label: 'Tus prompts',
+                onClick: handlePrompts
             },
             {
                 id: 'table',
@@ -232,57 +243,51 @@ const ChatMenuHome = ({ setState }) => {
                 label: 'Gráficas',
                 onClick: handleGraph
             },
-            {
-                id: 'yourPrompts',
-                icon: YourPromptsIcon,
-                label: 'Tus prompts',
-                onClick: handlePrompts
-            },
-            {
-                id: 'bluetoothConnection',
-                icon: ConnectionBluetoothIcon,
-                label: 'Conexión Bluetooth',
-                onClick: null
-            },
+            // {
+            //     id: 'bluetoothConnection',
+            //     icon: ConnectionBluetoothIcon,
+            //     label: 'Conexión Bluetooth',
+            //     onClick: null
+            // },
       
-            {
-                id: 'scrap',
-                icon: WebExtractionIcon,
-                label: 'Extracción Web',
-                onClick: () => false,
-                className: styles.disabled
-            },
-            {
-                id: 'app',
-                icon: AppsIcon,
-                label: 'Apps',
-                onClick: () => false,
-                className: styles.disabled
-            },
-            {
-                id: 'integrations',
-                icon: IntegrationsIcon,
-                label: 'Integraciones',
-                onClick: () => false,
-            },
-            {
-                id: 'taksCalendar',
-                icon: TasksCalendarIcon,
-                label: 'Tareas y Calendario',
-                onClick: () => false,
-            },
-            {
-                id: 'activity',
-                icon: ActivityIcon,
-                label: 'Actividad',
-                onClick: () => false,
-            },
-            {
-                id: 'help',
-                icon: HelpIcon,
-                label: 'Ayuda',
-                onClick: () => false,
-            },
+            // {
+            //     id: 'scrap',
+            //     icon: WebExtractionIcon,
+            //     label: 'Extracción Web',
+            //     onClick: () => false,
+            //     className: styles.disabled
+            // },
+            // {
+            //     id: 'app',
+            //     icon: AppsIcon,
+            //     label: 'Apps',
+            //     onClick: () => false,
+            //     className: styles.disabled
+            // },
+            // {
+            //     id: 'integrations',
+            //     icon: IntegrationsIcon,
+            //     label: 'Integraciones',
+            //     onClick: () => false,
+            // },
+            // {
+            //     id: 'taksCalendar',
+            //     icon: TasksCalendarIcon,
+            //     label: 'Tareas y Calendario',
+            //     onClick: () => false,
+            // },
+            // {
+            //     id: 'activity',
+            //     icon: ActivityIcon,
+            //     label: 'Actividad',
+            //     onClick: () => false,
+            // },
+            // {
+            //     id: 'help',
+            //     icon: HelpIcon,
+            //     label: 'Ayuda',
+            //     onClick: () => false,
+            // },
         ];
 
         // Agregar elemento de agente condicionalmente

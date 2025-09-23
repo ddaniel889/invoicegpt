@@ -130,7 +130,7 @@ const CreateParameterPopup = ({
   console.log('currentParameter',currentParameter)
 
   const handleChange = (eOrObj) => {
-    console.log("eOrObj", eOrObj)
+    // console.log("eOrObj", eOrObj)
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));

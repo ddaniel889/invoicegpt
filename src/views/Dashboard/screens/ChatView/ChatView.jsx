@@ -3617,7 +3617,7 @@ export const ChatBody = ({
                         </button>
 
                         {isOpen && (
-                          <ChatMenu setOpen={setIsOpen} />
+                          <ChatMenu setOpen={setIsOpen} handleButtonClick={handleButtonClick}/>
                         )}
 
                         {inputValue && !isAgentPopup && (

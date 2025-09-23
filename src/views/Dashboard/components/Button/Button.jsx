@@ -31,7 +31,8 @@ const Button = ({
       style={{
         ...(fromWhere
           ? { background: "var(--white-background)", color: "var(--black-color)", border: "1px solid gray" }
-          : headerStyle),
+          : {}),
+        ...headerStyle,
         ...(rounded ? { borderRadius: "999px" } : {})
       }}
       disabled={disabledOption}
