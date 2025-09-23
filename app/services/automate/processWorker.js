@@ -23,8 +23,8 @@ const path = require("path");
 const facturaXMLPath = path.join(__dirname, "../telematel/fac_data.txt");
 const albaranXMLPath = path.join(__dirname, "../telematel/alb_data.txt");
 
-const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); 
-const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
+const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8");
+const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8");
 
 const convert = require("xml-js");
 
@@ -76,8 +76,8 @@ parentPort.on('message', async (message) => {
           logWithColor(`\n📧 Procesando tarea (${task.name})\n`, COLORS.MAGENTA);
 
           if (task.type === 'AUTOMATION') {
-            const { result, tokenGPT, userId, selectedWorkspace, db, auth, automate, pageCost = 0.20 } = task.data;
-            
+            const { result, tokenGPT, userId, selectedWorkspace, emailSender, db, auth, automate, pageCost = 0.20 } = task.data;
+
             const file = {
               buffer: result.buffer,
               originalname: result.name,
@@ -85,7 +85,7 @@ parentPort.on('message', async (message) => {
               size: result.size
             };
 
-            
+
             let processedData = null;
             let telematel = null;
 
@@ -95,33 +95,55 @@ parentPort.on('message', async (message) => {
               token: tokenGPT
             });
 
-            if(processedData.type === 'NOT FOUND') {
-              return parentPort.postMessage({
-                type: 'TASK_COMPLETED',
-                taskId: task.id,
-                metrics: {
-                  cost: 0,
-                  // processedData: processedData
-                }
-              })
-            }
+            // console.log(`\n 555555555555555555 ${JSON.stringify(processedData)}`)
+
+            // if (processedData.documentType === 'NOT FOUND') {
+            //   return parentPort.postMessage({
+            //     type: 'TASK_COMPLETED',
+            //     taskId: task.id,
+            //     metrics: {
+            //       cost: 0,
+            //       // processedData: processedData
+            //     }
+            //   })
+            // }
 
 
             const day = new Date().getDate();
             const month = new Date().getMonth() + 1;
             const year = new Date().getFullYear();
-            const documentType = processedData?.documentType;
+            const documentType = processedData?.documentType || 'documento';
+            const documentFileName = file.originalname;
             const documentStatus = 'false';
 
-            if(processedData.error) {
+            if (processedData.error) {
+
               await sendEmailWithOutlook({
                 userId: userId,
                 selectedWorkspace: selectedWorkspace,
                 automate: automate,
-                emailHtml: `Se ha detectado una ${documentType} el día ${day} de ${month} del ${year}. Número de ${documentType} la conexión a GoManager ha sido ${documentStatus} \n [${processedData.error}]`,
+                emailHtml: `1-[${emailSender}] ha enviado un email y se ha detectado un ${documentType} [${documentFileName}] el día ${day} de ${month} del ${year}. La conexión a GoManager ha sido ${documentStatus} \n [${processedData.error}]`,
                 emailTo: automate?.selectedEmailConnection?.email,
                 emailSubject: 'Notificación FacturaGPT'
               })
+
+
+              const dbDoc = await connectDB(`db_${selectedWorkspace}_docs`);
+              let updatedDoc = await dbDoc.find({
+                selector: {
+                  // _id: db._id
+                  id: db.id
+                }
+              });
+
+              if (updatedDoc.docs.length > 0) {
+                updatedDoc = updatedDoc.docs[0];
+                updatedDoc.status = 'processed';
+                updatedDoc.statusAt = new Date().toISOString();
+                await dbDoc.insert(updatedDoc);
+
+                console.log(`\n updatedDoc ${JSON.stringify(updatedDoc)}`);
+              }
 
 
               return parentPort.postMessage({
@@ -136,6 +158,12 @@ parentPort.on('message', async (message) => {
 
             const { telematelFilter } = require('./api/telematel')
 
+
+
+            if(processedData.documentType === 'NOT FOUND') {
+             
+            }
+
             telematel = await telematelFilter({
               processedData: processedData,
               config: {
@@ -145,6 +173,10 @@ parentPort.on('message', async (message) => {
                 password: auth.j_password,
               }
             });
+
+            console.log(`\n 111send message ${JSON.stringify(processedData)}`)
+            console.log(`\n 222222222222222222 send message ${JSON.stringify(telematel)}`)
+
 
 
             const today = new Date();
@@ -159,9 +191,9 @@ parentPort.on('message', async (message) => {
 
 
             await putFile(
-              'factura-gpt', 
-              `${userId}/FILE-${uuidv4()}_${result.name}`, 
-              result.buffer, 
+              'factura-gpt',
+              `${userId}/FILE-${uuidv4()}_${result.name}`,
+              result.buffer,
               result.contentType
             )
 
@@ -180,16 +212,14 @@ parentPort.on('message', async (message) => {
             });
 
 
-            console.log('send message', processedData)
 
 
-            if(telematel.error) { 
-             
+            if (telematel.error) {
               await sendEmailWithOutlook({
                 userId: userId,
                 selectedWorkspace: selectedWorkspace,
                 automate: automate,
-                emailHtml: `Se ha detectado una ${documentType} el día ${day} de ${month} del ${year}. Número de ${documentType} la conexión a GoManager ha sido ${documentStatus} \n [${telematel.error}]`,
+                emailHtml: `2-[${emailSender}] ha enviado un email y se ha detectado un ${documentType} [${documentFileName}] el día ${day} de ${month} del ${year}. La conexión a GoManager ha sido ${documentStatus} \n [${processedData.error}]`,
                 emailTo: automate?.selectedEmailConnection?.email,
                 emailSubject: 'Notificación FacturaGPT'
               })
@@ -203,20 +233,15 @@ parentPort.on('message', async (message) => {
                 id: db.id
               }
             });
-            
 
-
-            if(updatedDoc.docs.length > 0) {
+            if (updatedDoc.docs.length > 0) {
               updatedDoc = updatedDoc.docs[0];
               updatedDoc.status = 'processed';
               updatedDoc.statusAt = new Date().toISOString();
               await dbDoc.insert(updatedDoc);
-  
+
               console.log(`\n updatedDoc ${JSON.stringify(updatedDoc)}`);
             }
-
-
-            
 
 
             parentPort.postMessage({
@@ -233,7 +258,7 @@ parentPort.on('message', async (message) => {
 
           if (task.type === 'CHAT') {
             try {
-              const { token, systemPrompt, meta, conf } = task.data || {};
+              const { token, systemPrompt, meta, conf, emailSender } = task.data || {};
               if (!token || !systemPrompt) {
                 throw new Error('CHAT task missing token or systemPrompt');
               }
@@ -310,7 +335,7 @@ parentPort.on('message', async (message) => {
               const memoryUsage = process.memoryUsage();
               parentPort.postMessage({
                 type: 'MEMORY_UPDATE',
-                memoryUsage: memoryUsage.heapUsed / 1024 / 1024 
+                memoryUsage: memoryUsage.heapUsed / 1024 / 1024
               });
 
             } catch (err) {
@@ -324,7 +349,7 @@ parentPort.on('message', async (message) => {
           const memoryUsage = process.memoryUsage();
           parentPort.postMessage({
             type: 'MEMORY_UPDATE',
-            memoryUsage: memoryUsage.heapUsed / 1024 / 1024 
+            memoryUsage: memoryUsage.heapUsed / 1024 / 1024
           });
 
           running.delete(task.id);
@@ -360,7 +385,7 @@ process.on('unhandledRejection', (reason, promise) => {
     type: 'ERROR',
     error: reason.message || reason
   });
-}); 
+});
 
 
 
@@ -381,359 +406,3 @@ process.on('unhandledRejection', (reason, promise) => {
 
 
 
-
-
-
-// const telematelFilter = async ({
-//   processedData,
-//   config
-// }) => {
-//   try {
-//     const { host, port, username, password } = config
-
-//     let xmlFile;
-//     let xmlData;
-
-//     if (processedData?.documentType === "factura") {
-//       xmlFile = facturaXML;
-//     } else if (processedData?.documentType === "albarán") {
-//       xmlFile = albaranXML;
-//     }
-
-//     if (processedData?.documentType && xmlFile) {
-//       const json = convert.xml2json(xmlFile, {
-//         compact: true,
-//         spaces: 4,
-//       });
-
-//       xmlData = JSON.parse(json);
-//     }
-
-//     const obj = processItems(xmlData, processedData);
-//     let objFlatten = flattenTextNodes(obj)
-
-    
-//     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
-//       j_username: username,
-//       j_password: password
-//     }, {
-//       headers: {
-//         'Accept': 'application/json',
-//         'Content-Type': 'application/x-www-form-urlencoded'
-//       }
-//     }).catch(error => {
-//       throw new Error(`Error getting token: ${error.message}`);
-//     });
-
-//     if (!tokenResponse?.data?.access_token) {
-//       throw new Error('No access token received');
-//     }
-
-    
-//     const documentType = processedData?.documentType || false
-    
-//     let supplier = await getSupplier({
-//       token: tokenResponse.data.access_token,
-//       host: host,
-//       port: port,
-//       id: processedData?.clientCif?.replace(/[\s-]/g,'')
-//     }).catch(error => {
-//       throw new Error(`Error getting supplier: ${error.message}`);
-//     });
-
-
-//     if (!supplier.success) {
-//       supplier = await getSupplier({
-//         token: tokenResponse.data.access_token,
-//         host: host,
-//         port: port,
-//         id: '12345678Z'
-//       }).catch(error => {
-//         throw new Error(`Error getting fallback supplier: ${error.message}`);
-//       });
-
-//       if (!supplier.success) {
-//         return {
-//           success: false,
-//           message: 'Supplier not found and create 9999'
-//         }
-//       }
-
-//       if (documentType === "factura") {
-//         objFlatten.invoice.vendor_id = '9999'
-//         objFlatten.invoice.vat_number = '12345678Z'
-//       } else if (documentType === "albarán") {
-//         objFlatten.delivery.vendor_id = '9999'
-//         objFlatten.delivery.vat_number = '12345678Z'
-//       }
-//     } else {
-//       if (documentType === "factura") {
-//         objFlatten.invoice.vendor_id = supplier?.supplier?.code
-//       } else if (documentType === "albarán") {
-//         objFlatten.delivery.vendor_id = supplier?.supplier?.code
-//       }
-//     }
-
-//     const supplierType = supplier?.supplier?.supplier_type || false
-
-//     if (documentType === "factura") {
-//       if (!supplierType) {
-//         const product = await getProduct({
-//           token: tokenResponse.data.access_token,
-//           host: host,
-//           port: port,
-//           reference: supplier?.supplier?.user_character5
-//         }).catch(error => {
-//           throw new Error(`Error getting product: ${error.message}`);
-//         });
-
-//         objFlatten.invoice.lines = [{
-//           product_id: supplier?.supplier?.user_character5,
-//           description: product?.product?.description_short,
-//           supplier_delivery_note_id: '',
-//           quantity: parseFloat(1.00),
-//           price_quantity: parseFloat(1.00),
-//           discount_1: parseFloat(0.00),
-//           notification_line_number: 1,
-//           line_order: 1,
-//           price: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
-//           line_type: 'S'
-//         }]
-
-//         objFlatten.invoice.taxes = [{
-//           tax_id: 1,
-//           tax_type: 1,
-//           tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
-//           tax_amount: parseFloat(processedData.taxesAmount.toString().replace(',', '.')),
-//           invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
-//           tax_rate: parseFloat(processedData.taxesRate.toString().replace(',', '.')),
-//           description_type_tax: 'IVA',
-//           type_tax: 'IVA'
-//         }]
-
-//         objFlatten.invoice.invoice_type = 'S'
-//       } else {
-//         const summedPrices = {};
-
-//         for (let line of objFlatten.invoice.lines) {
-//           const noteId = line.supplier_delivery_note_id?.replace('R-', '') || '';
-//           if (!summedPrices[noteId]) {
-//             summedPrices[noteId] = 0;
-//           }
-//           summedPrices[noteId] += (line.price * line.price_quantity);
-//         }
-
-//         const newLines = Object.entries(summedPrices).map(([noteId, totalPrice], index) => ({
-//           product_id: supplier.supplier.user_character5,
-//           supplier_delivery_note_id: noteId,
-//           quantity: 1.00,
-//           price_quantity: 1.00,
-//           discount_1: 0.00,
-//           notification_line_number: index + 1,
-//           line_order: index + 1,
-//           price: totalPrice,
-//           line_type: 'A'
-//         }));
-
-//         objFlatten.invoice.lines = newLines;
-//       }
-
-//       objFlatten.invoice.taxes = [{
-//         tax_line: 1,
-//         tax_id: 1,
-//         tax_type: 1,
-//         tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
-//         tax_amount: parseFloat(processedData.taxesAmount.toString().replace(',', '.')),
-//         invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
-//         tax_rate: parseFloat(processedData.taxesRate.toString().replace(',', '.')),
-//         description_type_tax: 'IVA',
-//         type_tax: 'IVA'
-//       }]
-
-//       if (processedData.taxesAmountIRPF !== 'NOT FOUND') {
-//         objFlatten.invoice.taxes.push({
-//           tax_line: 2,
-//           tax_id: 1,
-//           tax_type: 1,
-//           tax_base: parseFloat(processedData.partialAmount.toString().replace(',', '.')),
-//           tax_amount: parseFloat(processedData.taxesAmountIRPF.toString().replace(',', '.')),
-//           invoice_tax_amount: parseFloat(processedData.totalAmount.toString().replace(',', '.')),
-//           tax_rate: parseFloat(processedData.taxesRateIRPF.toString().replace(',', '.')),
-//           description_type_tax: 'IRPF',
-//           type_tax: 'IRPF'
-//         })
-//       }
-
-//       delete objFlatten.invoice.vendor_id
-//       objFlatten.invoice.invoice_type = 'A'
-
-//       const api_factura = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-invoicenotifications/`, {
-//         ...objFlatten.invoice
-//       }, {
-//         headers: {
-//           'Content-Type': 'application/json',
-//           'Authorization': `OECP ${tokenResponse.data.access_token}`
-//         }
-//       }).catch(error => {
-//         // console.error("\n\nERROR INVOICE", error);
-//         console.error("\n\nERROR INVOICE", error.response.data);
-//       });
-
-
-//       return {
-//         success: true,
-//         data: objFlatten.invoice
-//       }
-      
-//     } else if (documentType === "albarán") {
-//       const products = []
-
-//       for (let line of objFlatten.delivery.lines) {
-//         if (!line.product_reference) {
-//           line.product_id = supplier?.supplier?.user_character5
-//         } else {
-//           const product = await getProduct({
-//             token: tokenResponse.data.access_token,
-//             host: host,
-//             port: port,
-//             id: objFlatten.delivery.vendor_id,
-//             reference: line.product_reference
-//           }).catch(error => {
-//             throw new Error(`Error getting product for delivery: ${error.message}`);
-//           });
-
-//           if (!product.success) {
-//             line.product_id = supplier?.supplier?.user_character5
-//           } else {
-//             line.product_id = product.product.product_id
-//             line.product_reference = product.product.product_reference
-//           }
-//         }
-
-//         products.push(line)
-//       }
-//       objFlatten.delivery.lines = products
-
-//       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
-//         ...objFlatten.delivery
-//       }, {
-//         headers: {
-//           'Content-Type': 'application/json',
-//           'Authorization': `OECP ${tokenResponse.data.access_token}`
-//         }
-//       }).catch(error => {
-//         // console.error("\n\nERROR ALBARAN", error);
-//         console.error("\n\nERROR ALBARAN", error.response.data);
-//       });
-
-
-//       return {
-//         success: true,
-//         data: objFlatten.delivery
-//       }
-//     }
-//   } catch (error) {
-//     console.error("\n\nERROR ON XML FILTER", error);
-//     return {
-//       success: false,
-//       error: error.message
-//     }
-//   }
-// }
-
-
-
-// const getSupplier = async ({
-//   token,
-//   host,
-//   port,
-//   id,
-// }) => {
-//   try {
-
-
-//     const query = `query GetSupplier {
-//         master_files {
-//           suppliers(first: 1, where: {tax_identification_number: { equals: "${id}" }}) {
-//             totalCount
-//             nodes {
-//               tax_identification_number
-//               code
-//               supplier_type
-//               user_character5
-//             }
-//           }
-//         }
-//       }`
-
-//     const api_graphql = await axios.post(`http://${host}:${port}/gomanage/web/data/graphql/`, {
-//       query
-//     }, {
-//       headers: {
-//         'Content-Type': 'application/json',
-//         'Authorization': `OECP ${token}`
-//       }
-//     })
-
-//     const supplier = api_graphql.data.data.master_files.suppliers
-
-//     if (supplier.nodes.length === 0) {
-//       return {
-//         success: false,
-//       }
-//     }
-
-//     return {
-//       success: true,
-//       supplier: supplier.nodes[0]
-//     }
-
-//   } catch (error) {
-//     console.error('\nERROR ON GET SUPPLIER', error)
-//   }
-// }
-
-// const getProduct = async ({
-//   token,
-//   host,
-//   port,
-//   id,
-//   reference
-// }) => {
-//   try {
-//     let params = {}
-
-//     if (!id) {
-//       params = {
-//         product_id: reference
-//       }
-//     } else {
-//       params = {
-//         product_reference: reference,
-//         customer_id: parseInt(id)
-//       }
-//     }
-
-//     const api_product = await axios.get(`http://${host}:${port}/gomanage/web/data/apitmt-products/Get`, {
-//       params: params,
-//       headers: {
-//         'Content-Type': 'application/json',
-//         'Authorization': `OECP ${token}`
-//       }
-//     })
-
-//     const product = api_product.data
-//     if (!product?.product_id) {
-//       return {
-//         success: false,
-//       }
-//     }
-
-//     return {
-//       success: true,
-//       product: product
-//     }
-//   } catch (error) {
-//     console.error('\nERROR ON GET PRODUCT', error.response.data)
-//   }
-// }

@@ -30,10 +30,19 @@ const telematelFilter = async ({
     let xmlFile;
     let xmlData;
 
+    console.log(`\n processedData ${JSON.stringify(processedData)}`);
+    console.log(`\n config ${JSON.stringify(config)}`);
+    
+
     if (processedData?.documentType === "factura") {
       xmlFile = facturaXML;
     } else if (processedData?.documentType === "albarán") {
       xmlFile = albaranXML;
+    } else {
+      return {
+        success: false,
+        error: 'Document type not found'
+      }
     }
 
     if (processedData?.documentType && xmlFile) {
@@ -46,8 +55,11 @@ const telematelFilter = async ({
     }
 
     const obj = processItems(xmlData, processedData);
+    console.log(`\n obj ${JSON.stringify(obj)}`);
     let objFlatten = flattenTextNodes(obj)
 
+
+    console.log(`\n objFlatten ${JSON.stringify(objFlatten)}`);
     
     const tokenResponse = await axios.post(`http://${host}:${port}/gomanage/static/auth/j_spring_security_check`, {
       j_username: username,
@@ -58,10 +70,12 @@ const telematelFilter = async ({
         'Content-Type': 'application/x-www-form-urlencoded'
       }
     }).catch(error => {
+      console.error(`\n Error getting token: ${error.message}`);
       throw new Error(`Error getting token: ${error.message}`);
     });
 
     if (!tokenResponse?.data?.access_token) {
+      console.error(`\n No access token received`);
       throw new Error('No access token received');
     }
 
@@ -73,6 +87,7 @@ const telematelFilter = async ({
       port: port,
       id: processedData?.clientCif?.replace(/[\s-]/g,'')
     }).catch(error => {
+      console.error(`\n Error getting supplier: ${error.message}`);
       throw new Error(`Error getting supplier: ${error.message}`);
     });
 
@@ -82,7 +97,7 @@ const telematelFilter = async ({
     let documentType = processedData?.documentType || false
   
     const productListRef = processedData?.productList?.filter(line => (line.productRef !== "" && line.productDescription !== "" && line.productAlbaran !== ""))
-    if (productListRef.length == 0) {
+    if (productListRef.length == 0 && objFlatten.invoice) {
       documentType = "factura-servicios"
     }
 
@@ -95,12 +110,14 @@ const telematelFilter = async ({
         port: port,
         id: '12345678Z'
       }).catch(error => {
+        console.error(`\n Error getting fallback supplier: ${error.message}`);
         throw new Error(`Error getting fallback supplier: ${error.message}`);
       });
 
       
 
       if (!supplier.success) {
+        console.error(`\n Fallback supplier not found`);
         return {
           success: false,
           message: 'Supplier not found and create 9999'
@@ -109,6 +126,7 @@ const telematelFilter = async ({
 
 
       console.log('\n objFlatten', JSON.stringify(objFlatten))
+      console.log('\n documentType', documentType)
       if (documentType === "factura") {
         objFlatten.invoice.vendor_id = '9999'
         objFlatten.invoice.vat_number = '12345678Z'
@@ -119,7 +137,6 @@ const telematelFilter = async ({
         objFlatten.delivery.vendor_id = '9999'
         objFlatten.delivery.vat_number = '12345678Z'
       }
-
     } else {
       if (documentType === "factura" || documentType === "factura-servicios") {
         objFlatten.invoice.vendor_id = supplier?.supplier?.code
@@ -140,6 +157,7 @@ const telematelFilter = async ({
           port: port,
           reference: supplier?.supplier?.user_character5
         }).catch(error => {
+          console.error(`\n Error getting product: ${error.message}`);
           throw new Error(`Error getting product: ${error.message}`);
         });
 
@@ -151,6 +169,7 @@ const telematelFilter = async ({
             // reference: 'REVISION'
             reference: 'SERVICIOS'
           }).catch(error => {
+            console.error(`\n Error getting product: ${error.message}`);
             throw new Error(`Error getting product: ${error.message}`);
           });
         }
@@ -275,6 +294,7 @@ const telematelFilter = async ({
             id: objFlatten.delivery.vendor_id,
             reference: line.product_reference
           }).catch(error => {
+            console.error(`\n Error getting product for delivery: ${error.message}`);
             throw new Error(`Error getting product for delivery: ${error.message}`);
           });
 
@@ -298,6 +318,7 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
+        console.error(`\n Error getting albaran: ${error.message}`);
         // console.error("\n\nERROR ALBARAN", error);
         console.error("\n\nERROR ALBARAN", error.response.data);
       });

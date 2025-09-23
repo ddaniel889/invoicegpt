@@ -158,6 +158,27 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       highlight: true
     },
     {
+      id: 'privacity',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none"><path d="M3 11H5M21.5 11H19M19 11V6C19 4.89543 18.1046 4 17 4H7C5.89543 4 5 4.89543 5 6V11M19 11H5" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><circle cx="7" cy="17" r="3" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><circle cx="17" cy="17" r="3" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><path d="M10 16H14" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /></svg>
+      ),
+      text: 'Privacity',
+      action: () => {
+        const html = document.documentElement;
+        const isIncogniteActive = html.classList.contains('isIncognite');
+
+        if (isIncogniteActive) {
+          html.classList.remove('isIncognite');
+          localStorage.setItem('isIncognite', 'false');
+        } else {
+          html.classList.add('isIncognite');
+          localStorage.setItem('isIncognite', 'true');
+        }
+
+        onClose()
+      }
+    },
+    {
       id: 'logout',
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -304,7 +325,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
               ) : option.shortcut ? (
                 <button className={styles.shortcut}>{option.shortcut}</button>
               ) : null}
-              
+
             </button>
           ))}
         </div>
