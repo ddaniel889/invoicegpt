@@ -345,18 +345,28 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "youngbloodcyb/bnb-icon": {
-								const imageData = await getImageFromYoungbloodcybBnbIcon(
+								let imageData = await getImageFromYoungbloodcybBnbIcon(
 									sysPrompt,
 									!files || files.length === 0 ? null : files[0],
 								);
+								const response = await axios.get(imageData, { responseType: 'arraybuffer' });
+								const { data: imageBuffer, info } = await sharp(response.data).toBuffer({ resolveWithObject: true });
+								const imageDataPng = `data:image/png;base64,${imageBuffer.toString('base64')}`;
+								imageData = imageDataPng;
+
 								await sendNewImage(imageData, model);
 								break;
 							}
 
 							case "miike-ai/flux-ico": {
-								const imageData = await getImageFromMiikeAiFluxIco(sysPrompt, 
+								let imageData = await getImageFromMiikeAiFluxIco(sysPrompt,
 									!files || files.length === 0 ? null : files[0],
 								);
+								const response = await axios.get(imageData, { responseType: 'arraybuffer' });
+								const { data: imageBuffer, info } = await sharp(response.data).toBuffer({ resolveWithObject: true });
+								const imageDataPng = `data:image/png;base64,${imageBuffer.toString('base64')}`;
+								imageData = imageDataPng;
+
 								await sendNewImage(imageData, model);
 								break;
 							}
@@ -1523,10 +1533,6 @@ const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
 				input: input,
 			},
 		);
-
-		for (const [index, item] of Object.entries(output)) {
-			console.log(`Output item ${index}:`, item.url());
-		}
 
 		return output[0].url().href;
 	} catch (error) {
