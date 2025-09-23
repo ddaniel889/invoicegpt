@@ -73,6 +73,12 @@ const NavigationPopups = ({
   detailsFinancialRef,
   payMethodsRef,
   newBillTableId,
+  setShowBeforeApproveDocument,
+  setShowAddTagsInTable,
+  setSelectedTagsInTable,
+  setShowSendEmailModalInTable,
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
 }) => {
   const components = [
     {
@@ -135,6 +141,12 @@ const NavigationPopups = ({
           invoicesLinesRef={invoicesLinesRef}
           detailsFinancialRef={detailsFinancialRef}
           payMethodsRef={payMethodsRef}
+          setShowBeforeApproveDocument={setShowBeforeApproveDocument}
+          setShowAddTagsInTable={setShowAddTagsInTable}
+          setSelectedTagsInTable={setSelectedTagsInTable}
+          setShowSendEmailModalInTable={setShowSendEmailModalInTable}
+          setShowSelectAgentInTable={setShowSelectAgentInTable}
+          setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
         />
       ),
     },

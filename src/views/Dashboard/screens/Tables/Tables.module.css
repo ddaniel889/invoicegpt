@@ -486,3 +486,34 @@
     transform: translateY(0);
   }
 }
+
+.quadrateStateTextContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 4px;
+  height: 20px;
+
+  .quadrateStateContainer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 1.5px;
+
+    .quadrateState{
+      padding: 4px;
+      border-radius: 1.5px;
+    }
+    
+    
+  }
+  .dotsButtonContainer{
+    rotate: 90deg;
+    -webkit-rotate: 90deg;
+    -moz-rotate: 90deg;
+    -ms-rotate: 90deg;
+    -o-rotate: 90deg;
+    cursor: pointer;
+  }
+}

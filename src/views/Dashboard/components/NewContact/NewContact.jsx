@@ -1416,7 +1416,7 @@ const NewContact = ({
             <div className={styles.containerNewContactForm} style={{ width: type !== "popup" && `${widthScreen}px`, pointerEvents: "auto" }}>
               <form
                 className={styles.newContactForm}
-                id="scrollContainer"
+                id="scrollContainerContact"
               >
 
                 {type !== "popup" &&

@@ -61,7 +61,9 @@ import { ReactComponent as NewDuplicate } from "../../../assets/newDuplicate.svg
 import { ReactComponent as HashtagIcon } from "../../../assets/hashtag.svg";
 import { ReactComponent as ClientIcon } from "../../../assets/client.svg";
 import { ReactComponent as LinesIcon } from "../../../assets/linesIcon.svg";
+import { ReactComponent as PadlockIcon } from "../../../assets/padlockIcon.svg";
 import { ReactComponent as ConditionsAndPaymentMethodsIcon } from "../../../assets/conditionsAndPaymentMethods.svg";
+import { ReactComponent as ApproveIcon } from "../../../assets/checkApprove.svg";
 import { ReactComponent as SearchVariablesIcon } from "../../../assets/searchVariables.svg";
 import { ReactComponent as NewQrIcon } from "../../../assets/newQR.svg";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
@@ -77,7 +79,8 @@ import PhoneTooltip from "../../type/PhoneTooltip";
 import WebTooltip from "../../type/WebTooltip";
 import EmailTooltip from "../../type/EmailTooltip";
 
-import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
+import { createVariable, getVariable, updateVariableTableData, 
+  getTableDataFiltered, deleteVariableTableData, createVariableTableData} from "../../../../../actions/user";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { clearDoc } from "@src/slices/docsSlices";
 import openGoogleMaps from './openGoogleMaps';
@@ -146,6 +149,12 @@ const ContactAssetNavigation = ({
   invoicesLinesRef,
   detailsFinancialRef,
   payMethodsRef,
+  setShowBeforeApproveDocument,
+  setShowAddTagsInTable,
+  setSelectedTagsInTable,
+  setShowSendEmailModalInTable,
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -670,9 +679,7 @@ const ContactAssetNavigation = ({
 
   useEffect(() => {
     if (parameters?.length == 0 && assetTableId) {
-      console.log('entra al if de no hay parameters')
       const table = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
-      console.log('table', table)
       setParameters((prev) => ({
         ...prev,
         parameters: table?.variables
@@ -682,8 +689,6 @@ const ContactAssetNavigation = ({
 
   useEffect(() => {
     if (currentVariables?.length > 0) {
-      console.log('entra al if de hay currentVariables')
-      console.log('currentVariables', currentVariables)
       setParameters((prev) => ({
         ...prev,
         parameters: currentVariables
@@ -1016,7 +1021,11 @@ const ContactAssetNavigation = ({
   }, [variables])
 
   const talkToAi = () => {
-    setShowSelectAgent(true);
+    if(setShowSelectAgentInTable){
+      setShowSelectAgentInTable(true)
+    }else{
+      setShowSelectAgent(true)
+    }
   };
 
   const handleClickBill = () => {
@@ -1099,10 +1108,6 @@ const ContactAssetNavigation = ({
   const handleDrop = (event) => {
     event.preventDefault();
   };
-
-  useEffect(() => {
-    console.log('parameters', parameters)
-  }, [parameters])
 
   return (
     <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
@@ -1213,6 +1218,50 @@ const ContactAssetNavigation = ({
           )
           )}
         </div>}
+
+        {infoBill?.selectedtags?.length > 0 && (setShowAddTagsInTable) && <div className={styles.tagsContainer2}>
+          {infoBill.selectedtags.map(tag => (<span
+            style={{ backgroundColor: tag.color + '20', color: tag.color }}
+            key={tag}
+            className={styles.tag2}
+          >
+            {tag.name}
+            <span
+              style={{ color: tag.color }}
+              onClick={() => {
+              //   setParameters((prev) => ({
+              //   ...prev,
+              //   selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
+              // }))
+            
+              setSelectedTagsInTable((prev) => prev.filter(t => t.id !== tag.id))
+            }
+            
+            }
+              className={styles.x}
+            >
+              x
+            </span>
+          </span>
+          )
+          )}
+        </div>}
+
+         {type === "bill" && typeContainer == "popup" && infoBill?.finalState === "approveDocument" && (
+          <div className={styles.approveContainer}>
+            <p>{t("approvedSingular")}</p>
+            <ApproveIcon />
+          </div>
+         )}
+
+            {type === "bill" && typeContainer == "popup" && (
+          <Button headerStyle={{width:"100%",  color:"white"}} action={() => setShowBeforeApproveDocument(true)}>
+          <div className={styles.approveDocumentIcon}>
+            <PadlockIcon />
+          </div>
+          {t('approveDocument')}
+        </Button> 
+         )}
 
       </div>
       {type === 'contact' ? (
@@ -1488,7 +1537,11 @@ const ContactAssetNavigation = ({
           </Button>
           <Button
            action={() => {
+            if(setShowSendEmailModalInTable){
+              setShowSendEmailModalInTable(true)
+            }else{
               setShowSendEmailModal(true) 
+            }
           }}
           >
             <SendMail
@@ -1505,7 +1558,13 @@ const ContactAssetNavigation = ({
             </div>
           </Button>
           <Button
-            action={() => setShowAddTags(true)}
+            action={() => {
+              if(setShowAddTagsInTable){
+                setShowAddTagsInTable(infoBill?._id && {tableId: assetTableId || contactTableId, rowId: infoBill?._id})
+              }else{
+                setShowAddTags(true)
+              }
+            }}
           >
            <div className={styles.newTagsIcon}>
             <NewTagsIcon
@@ -1520,7 +1579,7 @@ const ContactAssetNavigation = ({
       </div>
       ) : null}
 
-{infoBill?.selectedtags?.length > 0 && <div className={styles.tagsContainer2}>
+{infoBill?.selectedtags?.length > 0 && (!setShowAddTagsInTable) && <div className={styles.tagsContainer2}>
           {infoBill.selectedtags.map(tag => (<span
             style={{ backgroundColor: tag.color + '20', color: tag.color }}
             key={tag}
@@ -1563,7 +1622,7 @@ const ContactAssetNavigation = ({
               financialInformation: value,
             });
           }}
-          setTalkToAIAssetInfo={setTalkToAIAssetInfo}
+          setTalkToAIAssetInfo={setTalkToAIAssetInfoInTable || setTalkToAIAssetInfo}
           talkToAi={talkToAi}
           data={data || infoBill}
         />
@@ -1767,7 +1826,7 @@ const ContactAssetNavigation = ({
 
 
 
-      <div className={styles.buttonsContainer} >
+      <div className={`${styles.buttonsContainer} ${typeContainer === "popup" && styles.buttonsContainerPopup}`} >
         <Button
           action={addCategory}
           type="white"
@@ -1808,9 +1867,7 @@ const ContactAssetNavigation = ({
         )
       }
 
-      <div className={styles.plinthpaceContainer}>
-        
-      </div>
+     {typeContainer !== "popup" && <div className={styles.plinthpaceContainer}></div>}
 
       {showDeleteTableModal !== null && (
         <DeleteChatAgents
@@ -1837,13 +1894,6 @@ const ContactAssetNavigation = ({
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
           addressee={showSendEmailModal}
-          // currentId={currentId}
-          // pdfUrl={infoBill?.pdfUrl}
-          // setSeeBill={setSeeBill}
-          // file={infoBill?.file}
-          // setFile={setFile}
-          // pdfName={pdfName}
-          // pdfType={pdfType}
         />
       )}
 {seeBill && (

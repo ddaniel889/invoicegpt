@@ -193,15 +193,38 @@ const ModalTemplate = ({
             )}
 
             {type === "popup" &&
+            <div className={ bill && styles.rightContainer}>
+           {bill && 
+           <div className={styles.customDropdownContainer}>
+                <CustomDropdown
+                  disabled={disabled}
+                  options={stateArrayOptions || stateOptions}
+                  placeholder={'onlyState'}
+                  setSelectedOption={setSelectedOptionState}
+                  selectedOption={state || selectedOptionState}
+                  father={"stateNewBill"}
+                  setFeedBackIsOpen={handleSetDefaultState}
+                  handleEditOption={handleEditCutomDropdownOptionState}
+                  handleDeleteOption={handleDeleteState}
+                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
+                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
+                    borderRadius:"8px", minWidth:"120px", maxWidth:"140px", width:"fit-content"}}
+                  arrowColorCustom={"#757575"}
+                  customStylesOptions={{ background: "white" }}
+                />
+                </div>
+                
+                }
               <div ref={popupButtonRef} className={styles.dotsContainer} onClick={() => setShowOptionsPopup(!showOptionsPopup)}>
                 <HorizontalDots />
+              </div>
               </div>
             }
 
             {showOptionsPopup && type === "popup" &&
 
               <OptionsPopup
-                style={{ position: "fixed", width: "fit-content" }}
+                style={{ position: "fixed", width: "fit-content", top: bill ? "50px" : "30px", left: bill ? "130px" : "150px" }}
                 close={() => setShowOptionsPopup(false)}
                 father={type}
                 options={[

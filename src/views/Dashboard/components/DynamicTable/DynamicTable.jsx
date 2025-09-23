@@ -109,7 +109,7 @@ const DynamicTable = forwardRef(({
 
 
 
-  let orderedColumns = columnOrder.map((key) => {
+  let orderedColumns = columnOrder?.map((key) => {
     const found = columns.find((col) => col.key === key);
     let newColumn
     if (tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers?.length) {

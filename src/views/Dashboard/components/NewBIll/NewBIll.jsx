@@ -93,11 +93,20 @@ const NewBIll = ({ setShowNewBill,
   tableType,
   idDOcument,
   canCreateTables,
-  canDeleteTables
+  canDeleteTables,
+  setShowBeforeApproveDocumentInTable,
+  setInfoBillInTable,
+  currentDocument,
+  setShowAddTagsInTable,
+  setSelectedTagsInTable,
+  setShowSendEmailModalInTable,
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
+  setShowDeleteBillInTable,
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
-  const { contact,contactTableId } = useSelector((state) => state.contacts);
+  const { contact,contactTableId } = useSelector((state) => state.contacts); 
   const { tableView, tableDataMap } = useSelector(state => state.user)
   const { currentCode } = useSelector(state => state.variables)
   const navigate = useNavigate();
@@ -359,7 +368,6 @@ const NewBIll = ({ setShowNewBill,
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
           setUpdatingDoc(true);
-          console.log('response.payload.doc', response.payload.doc)
           const { parameters, ...rest } = response.payload.doc
           setInfoBill((prev) => ({
             ...prev,
@@ -370,6 +378,12 @@ const NewBIll = ({ setShowNewBill,
       fn();
     }
   }, [docsId, dispatch, id]);
+
+  useEffect(() => {
+    if (currentDocument) {
+      setInfoBill(currentDocument);
+    }
+  }, [currentDocument])
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -960,6 +974,9 @@ const NewBIll = ({ setShowNewBill,
 
     switch (type) {
       case 'clipboard':
+        if(currentDocument){
+          navigator.clipboard.writeText(window.location.href.replace("/tables", "/docs/undefined/" + currentDocument._id))
+        }else{
         navigator.clipboard.writeText(window.location.href)
           .then(() => console.log('URL copiada al portapapeles'))
           .catch((err) => console.error('Error al copiar al portapapeles:', err));
@@ -967,6 +984,7 @@ const NewBIll = ({ setShowNewBill,
         setTimeout(() => {
           setCopyclipboard(false)
         }, 5000);
+      }
         break;
       default:
         console.warn('Tipo de acción no reconocido:', type);
@@ -981,6 +999,13 @@ const NewBIll = ({ setShowNewBill,
       tags: tags,
     }));
   }, [selectedTags, tags]);
+
+  useEffect(() => {
+    if(infoBill?.tags && tags.length == 0){
+    setSelectedTags(infoBill?.selectedtags || []);
+    setTags(infoBill?.tags || []);
+    }
+  }, [infoBill?.selectedtags, infoBill?.tags]);
 
 
   const handleUploadFile = async (nameDoc, id, type, infoBill) => {
@@ -1290,7 +1315,11 @@ const NewBIll = ({ setShowNewBill,
   }, [infoBill]);
 
   const handleDelete = async () => {
-    setShowDeleteBill(true)
+    if(setShowDeleteBillInTable){
+      setShowDeleteBillInTable(true)
+    }else{
+      setShowDeleteBill(true)
+    }
   };
 
   const handleDeleteBill = async () => {
@@ -1305,10 +1334,6 @@ const NewBIll = ({ setShowNewBill,
       console.error("Error eliminando assets:", error);
     }
   }
-
-   useEffect(() => {
-    console.log('infoBill', infoBill)
-   }, [infoBill])
 
    const saveParameter = async (parameter) => {
     if (parameter.hasOwnProperty("code")) {
@@ -1386,6 +1411,12 @@ const NewBIll = ({ setShowNewBill,
 
   }
 
+  useEffect(() => {
+    console.log('entra al useEffect de infoBill')
+    console.log('infoBill', infoBill)
+   setInfoBillInTable &&  setInfoBillInTable(infoBill);
+  }, [infoBill])
+
   return (
     <div style={customStyleOverlay}>
       <div
@@ -1445,7 +1476,7 @@ const NewBIll = ({ setShowNewBill,
                 setShowNewBill={setShowNewBill}
                 setShowDiscountModalNavigation={setShowDiscountModalNavigation}
                 setShowTaxModalNavigation={setShowTaxModalNavigation}
-                docsId={docsId}
+                docsId={docsId || infoBill._id}
                 beforeApproveDocument={beforeApproveDocument}
                 setBeforeApproveDocument={setBeforeApproveDocument}
                 handleBtnsActions={handleBtnsActions}
@@ -1469,12 +1500,18 @@ const NewBIll = ({ setShowNewBill,
                 showCreateParameter={showCreateParameter}
                 setShowCreateParameter={setShowCreateParameter}
                 setCurrentLocalParameter={setCurrentLocalParameter}
+                setShowBeforeApproveDocument={setShowBeforeApproveDocumentInTable}
+                setShowAddTagsInTable={setShowAddTagsInTable}
+                setSelectedTagsInTable={setSelectedTagsInTable}
+                setShowSendEmailModalInTable={setShowSendEmailModalInTable}
+                setShowSelectAgentInTable={setShowSelectAgentInTable}
+                setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
               <form
                 className={styles.newContactForm}
-                id="scrollContainer"
+                id="scrollContainerBill"
               >
                 <div className={styles.sectionContact} ref={identificationRef}>
                   <h5 id="identification">{t("identification")}</h5>
@@ -1507,7 +1544,7 @@ const NewBIll = ({ setShowNewBill,
                       ></EditableInput>
 
                     </div>
-                    <div className={styles.rowContainer}>
+                    <div className={`${styles.rowContainer} ${typeContainer === "popup" && styles.rowContainerPopup}`}>
                       <div className={styles.type}>
                         <p>{t("documentType")}</p>
                         <div className={styles.dropdownContainer}>

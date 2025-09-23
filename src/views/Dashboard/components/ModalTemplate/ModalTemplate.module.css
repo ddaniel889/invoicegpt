@@ -273,3 +273,11 @@
   justify-content: center;
 
 }
+
+.rightContainer{
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 210px;
+}
