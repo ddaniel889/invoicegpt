@@ -55,6 +55,17 @@ const modelOptions = [
 		maxFiles: 1,
 	},
 	{
+		label: "Seedance Pro (Video 5s)",
+		description:
+			"Seedance Pro es un modelo de generación de videos que utiliza una arquitectura de red neuronal profunda para crear videos realistas y detallados.",
+		value: "seedance-pro",
+		precie: "0.09",
+		type: "video",
+		model: "bytedance/seedance-1-pro",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
 		label: "Nano Banana",
 		description:
 			"Nano Banana es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas, mas util para edicion de imágenes",

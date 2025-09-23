@@ -8,7 +8,7 @@ const MODEL_OPTIONS = modelOptions;
 
 const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
   const [prompt, setPrompt] = useState("");
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState("dall-e-2 es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.");
   const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0]);
   const [supportsFiles, setSupportsFiles] = useState(false);
   const [maxFiles, setMaxFiles] = useState(1);

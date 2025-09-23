@@ -345,19 +345,38 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "youngbloodcyb/bnb-icon": {
-								const imageData = await getImageFromYoungbloodcybBnbIcon(
+								let imageData = await getImageFromYoungbloodcybBnbIcon(
 									sysPrompt,
 									!files || files.length === 0 ? null : files[0],
 								);
+								const response = await axios.get(imageData, { responseType: 'arraybuffer' });
+								const { data: imageBuffer, info } = await sharp(response.data).toBuffer({ resolveWithObject: true });
+								const imageDataPng = `data:image/png;base64,${imageBuffer.toString('base64')}`;
+								imageData = imageDataPng;
+
 								await sendNewImage(imageData, model);
 								break;
 							}
 
 							case "miike-ai/flux-ico": {
-								const imageData = await getImageFromMiikeAiFluxIco(sysPrompt, 
+								let imageData = await getImageFromMiikeAiFluxIco(sysPrompt,
 									!files || files.length === 0 ? null : files[0],
 								);
+								const response = await axios.get(imageData, { responseType: 'arraybuffer' });
+								const { data: imageBuffer, info } = await sharp(response.data).toBuffer({ resolveWithObject: true });
+								const imageDataPng = `data:image/png;base64,${imageBuffer.toString('base64')}`;
+								imageData = imageDataPng;
+
 								await sendNewImage(imageData, model);
+								break;
+							}
+							case "bytedance/seedance-1-pro": {
+								const image = files && files.length > 0 ? files[0] : null;
+								const videoUrl = await generateVideoWithBytedanceSeedance1Pro(
+									sysPrompt,
+									image,
+								);
+								await sendVideo(videoUrl, "bytedance/seedance-1-pro");
 								break;
 							}
 						}
@@ -453,7 +472,7 @@ const analyzeImage = async ({ token, image, prompt }) => {
         Eres un agente de inteligencia artificial que analiza imagenes y responde en referencia al siguiente prompt:
 
 		{${prompt}}
-        
+
         - No uses saltos de línea ni markdown.
         `;
 
@@ -497,9 +516,9 @@ const getImageImproveContext = async ({ token, image }) => {
 	try {
 		const systemPrompt = `
         Analiza esta imagen y determina qué categorías de mejora son más relevantes.
-        
+
         Categorías disponibles: ["character","hairStyle","clothing","accessories","facialExpression","age","gender","gaze","landscape","scenario","weather","lightTone","imageFilter","proportions","artStyle","mask"]
-        
+
         Devuelve solo un JSON con esta estructura exacta:
         {
           "context": ["array", "de", "categorias", "disponibles"],
@@ -514,7 +533,7 @@ const getImageImproveContext = async ({ token, image }) => {
 			      "removableBackground": {"isRemovable": true/false, "color": "colorHex"},
           }
         }
-        
+
 
 		    - removableBackground: Indica si el fondo de la imagen puede ser removido o no, en base a que tenga un color solido.
 
@@ -633,7 +652,7 @@ const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
 		const prePrompt = `
         Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
         Si el usuario quiere editar el cabello, por ejemplo, debes identificar que el usuario quiere editar el cabello y que quiere hacer con con el cabello.
-        
+
 		Debuelve un JSON con el sigiente formato:
 
 		{
@@ -1376,6 +1395,37 @@ const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
 	}
 };
 
+const generateVideoWithBytedanceSeedance1Pro = async (prompt, image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		prompt: prompt,
+		...(image && { image: image }),
+		duration: 5, // Duración en segundos
+		resolution: "480p", // Opciones: "480p", "720p", "1080p"
+		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
+	};
+
+	try {
+		const output = await replicate.run("bytedance/seedance-1-pro", {
+			input: input,
+		});
+
+		return output.url().href;
+	} catch (error) {
+		console.error("Error obteniendo video de Replicate:", error);
+		throw error;
+	}
+};
+
 const editImageWithGoogleNanoBanana = async (image, prompt) => {
 	const replicate_token = process.env.REPLICATE_API_KEY;
 
@@ -1483,10 +1533,6 @@ const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
 				input: input,
 			},
 		);
-
-		for (const [index, item] of Object.entries(output)) {
-			console.log(`Output item ${index}:`, item.url());
-		}
 
 		return output[0].url().href;
 	} catch (error) {

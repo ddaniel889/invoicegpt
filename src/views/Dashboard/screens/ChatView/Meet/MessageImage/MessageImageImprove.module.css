@@ -5,11 +5,26 @@
 }
 
 .improvePanelContainer {
-	margin-top: 16px;
+	margin-top: 12px;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px; 
-	align-items: flex-start; 
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.improveTitlecontainer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 16px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #e9ecef;
+}
+
+.improveTitle {
+	font-size: 13px;
+	color: #495057;
+	font-weight: 500;
 }
 
 .buttonGroup {
@@ -165,21 +180,21 @@
 }
 
 .replicateButton {
-	height: 32px;
+	height: 28px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
-	background: rgba(255, 255, 255, 0.95);
+	gap: 6px;
+	background: #f8f9fa;
 	text-overflow: ellipsis;
-	color: #121212;
+	color: #343a40;
 	border: 1px solid #dee2e6;
 	border-radius: 6px;
-	padding: 8px 16px;
-	font-size: 12px;
+	padding: 0 12px;
+	font-size: 11px;
 	font-weight: 500;
 	cursor: pointer;
-	transition: background-color 0.2s;
+	transition: all 0.2s;
 	overflow: hidden;
 	white-space: nowrap;
 	box-sizing: border-box;
@@ -198,12 +213,13 @@
 	object-fit: contain;
 }
 
-.replicateButtonChip{
-	border-radius: 100px;
-	background: #0f8b6c;
+.replicateButtonChip {
+	border-radius: 4px;
+	background: #e9ecef;
 	padding: 2px 6px;
-	color: white;
-	font-size: xx-small;
+	color: #495057;
+	font-size: 10px;
+	font-weight: 600;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -224,15 +240,16 @@
 }
 
 .modelSelect {
-  background: #2e2e2e;
-  color: #fafafa;
-  border: 1px solid #3e3e3e;
+  background: #ffffff;
+  color: #343a40;
+  border: 1px solid #ced4da;
   border-radius: 6px;
-  padding: 4px 6px;
-  font-size: xx-small;
+  padding: 4px 8px;
+  font-size: 12px;
   cursor: pointer;
-  min-width: 100px;
+  min-width: 120px;
   transition: all 0.2s;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .modelSelect:hover {
