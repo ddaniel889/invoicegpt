@@ -35,13 +35,16 @@ const EmailConfiguration = ({
 
   const [showMailBox, setShowMailBox] = useState(false);
   const [userDevices, setUserDevices] = useState([]);
-  const [authData, setAuthData] = useState([]);
+  // const [authData, setAuthData] = useState([]);
   const [authOutlook, setAuthOutlook] = useState([]);
   const [selectedEmailConnection, setSelectedEmailConnection] = useState("");
   const [selectedOutlookConnection, setSelectedOutlookConnection] =
     useState("");
   const [selectedNumberConnection, setSelectedNumberConnection] = useState("");
 
+  const { authData, tryConnectionAutomate } = useSelector((state) => state.automate);
+
+  console.log('authData',authData)
   const dispatch = useDispatch();
 
   const automates = useSelector((state) => state.automate);
@@ -66,9 +69,9 @@ const EmailConfiguration = ({
       });
       setUserDevices(devices);
     }
-    if (automates.authData) {
-      setAuthData(automates.authData);
-    }
+    // if (automates.authData) {
+    //   setAuthData(automates.authData);
+    // }
     if (automates.authOutlook?.success) {
       const constructorEqualAuthData = automates.authOutlook?.data?.map(
         (ele) => {

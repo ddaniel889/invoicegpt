@@ -14,6 +14,7 @@ import Value1View from "../../../../screens/ChatView/Meet/MeetScraping/views/val
 import VariableView from "../../../../screens/ChatView/Meet/MeetScraping/views/variable";
 import Rules from "../../../../screens/ChatView/Meet/MeetScraping/views/Rules";
 import LogicalView from "../../../../screens/ChatView/Meet/MeetScraping/views/LogicalView";
+import { useFormulaJSONContext } from "./RelationshipsFormulas";
 
 const OptionContent = React.memo(({ 
   selectedOption, 
@@ -28,6 +29,7 @@ const OptionContent = React.memo(({
 
 }) => {
   const { t } = useTranslation();
+  const { addToFormulaJSON } = useFormulaJSONContext();
   const [searchOption, setSearchOption] = useState("");
   const searchInputOptionRef = useRef(null);
   const containerRef = useRef(null);
@@ -35,12 +37,33 @@ const OptionContent = React.memo(({
   const [useBottom, setUseBottom] = useState(false);
 
   const handleOperatorSelect = (optionType, operatorData) => {
+    // Agregar al JSON de fórmula
+    const jsonItem = {
+      _id: operatorData._id || `item-${Date.now()}-${Math.random()}`,
+      name: operatorData.name || operatorData.displayName || "sin_nombre",
+      type: optionType,
+      ...(operatorData.symbol && { symbol: operatorData.symbol }),
+      ...(operatorData.value && { value: operatorData.value }),
+    };
+    addToFormulaJSON(jsonItem);
+
     if (onComparasionSelect) {
       onComparasionSelect(optionType, operatorData);
     }
   };
 
   const handleVariableSelect = (optionType, variableData) => {
+    // Agregar al JSON de fórmula
+    const jsonItem = {
+      _id: variableData._id || `item-${Date.now()}-${Math.random()}`,
+      name: variableData.name || variableData.displayName || variableData.variableName || "sin_nombre",
+      type: optionType,
+      ...(variableData.tableName && { tableName: variableData.tableName }),
+      ...(variableData.variableName && { variableName: variableData.variableName }),
+      ...(variableData.value && { value: variableData.value }),
+    };
+    addToFormulaJSON(jsonItem);
+
     if (onComparasionSelect) {
       onComparasionSelect(optionType, variableData);
     }

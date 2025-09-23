@@ -9,6 +9,55 @@ import { clearContact, setFatherNewContact } from "../../../../slices/contactsSl
 import { getTableDataFiltered, getTables, getVariable } from "../../../../actions/user";
 import { setAsset } from "@src/slices/assetsSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { getDocsBGColor } from "../../../../actions/docs";
+import codeIcon from "../../assets/S3/codeIcon.svg";
+import fileIcon from "../../assets/S3/fileIcon.svg";
+import folderIcon from "../../assets/folderClosed.svg";
+import horizontalDots from "../../assets/S3/horizontalDots.svg";
+import imageIcon from "../../assets/S3/imageIcon.svg";
+import imageIcon2 from "../../assets/imageIcon2.svg";
+import pdfIcon2 from "../../assets/pdfIcon2.svg";
+import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
+import { ReactComponent as TableIconDefault } from "../../assets/tableIconDefault.svg";
+
+import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
+import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
+import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
+import { ReactComponent as CategoryIcon } from "../../assets/CategoryIcon.svg";
+import { ReactComponent as CharacterParamIcon } from "../../assets/CharacterParamIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../assets/ChecklistIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../assets/ChronometerIcon.svg";
+import { ReactComponent as ContactIcon } from "../../assets/ContactIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as DateIcon } from "../../assets/DateIcon.svg";
+import { ReactComponent as DateParamIcon } from "../../assets/DateParamIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../assets/DateRangesIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../assets/DiscountIcon.svg";
+import { ReactComponent as EmailIcon } from "../../assets/EmailIconNew.svg";
+import { ReactComponent as FilesMediaIcon } from "../../assets/FilesMediaIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
+import { ReactComponent as listIcon } from "../../assets/ListIconNew.svg";
+import { ReactComponent as LocationIcon } from "../../assets/LocationIcon.svg";
+import { ReactComponent as LocationParamIcon } from "../../assets/LocationParamIcon.svg";
+import { ReactComponent as NumberIcon } from "../../assets/NumberIcon.svg";
+import { ReactComponent as PencilEditIcon } from "../../assets/pencilEdit.svg";
+import { ReactComponent as PercentageIcon } from "../../assets/PercentageIcon.svg";
+import { ReactComponent as PhoneIcon } from "../../assets/phoneIcon.svg";
+import { ReactComponent as StatusIcon } from "../../assets/StatusIcon.svg";
+import { ReactComponent as TagIcon } from "../../assets/TagIconNew.svg";
+import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
+import { ReactComponent as TextBoxParamIcon } from "../../assets/TextBoxParamIcon.svg";
+import { ReactComponent as UnitMeasureParamIcon } from "../../assets/UnitMeasureParamIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
+
+
 
 const ContactsPopup = forwardRef(
   ({ 
@@ -34,7 +83,20 @@ const ContactsPopup = forwardRef(
     const [parametersTablesBackup, setParametersTablesBackup] = useState([])
     const [tablesFilteredCurrent, setTablesFilteredCurrent] = useState([])
     const [globalVariables, setGlobalVariables] = useState([])
+    const [bgDocuments, setBgDocuments] = useState([])
+    const {  userFiles } = useSelector((state) => state.scaleway);
+    const [iconSkeleton, setIconSkeleton] = useState(false);
 
+
+    
+    const typeIcons = {
+      contacts: <ContactIconColor />,
+      docs: <DocIconColor />,
+      assets: <AssetIconColor />,
+      blank: <TableIconColor />,
+  };
+
+console.log('userFiles',userFiles)
     useEffect(() => {
       if (inputValue.length > 0) {
         setTablesFilteredCurrent(tablesFiltered)
@@ -101,8 +163,6 @@ const ContactsPopup = forwardRef(
         return nombreA.localeCompare(nombreB);
       });
     }
-console.log('assetsTable',assetsTable)
-console.log('tablesFilteredCurrent',tablesFilteredCurrent)
 
 
     useEffect(() => {
@@ -113,7 +173,168 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
 
     }, [docsTable, assetsTable, contactsTable, tablesFilteredCurrent, parametersTables])
 
+    
+  const getBackground = (key) => {
+    if (key.endsWith("/")) {
+      return "#ADD8E6";
+    }
 
+    const extension = key.split(".").pop().toLowerCase();
+
+    if (["svg", "gif"].includes(extension)) {
+      return "#7FFFD4";
+    }
+
+    if (["jpg", "jpeg"].includes(extension)) {
+      return "#90EE90";
+    }
+
+    if (["js", "css", "java"].includes(extension)) {
+      return "#B0C4DE";
+    }
+
+    if (["pdf"].includes(extension)) {
+      return "#FFB6C1";
+    }
+
+    if (["xml"].includes(extension)) {
+      return "#DAA520";
+    }
+
+    if (["html"].includes(extension)) {
+      return "#FFA07A";
+    }
+
+    if (["json"].includes(extension)) {
+      return "#D8BFD8";
+    }
+
+    if (["png"].includes(extension)) {
+      return "#ADFF2F";
+    }
+
+    return "#D3D3D3";
+  };
+
+  const getFileIcon = (key) => {
+    if (key.endsWith("/")) {
+      return folderIcon;
+    }
+
+    const extension = key.split(".").pop().toLowerCase();
+
+    if (["svg", "gif"].includes(extension)) {
+      return imageIcon2;
+    }
+
+    if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
+      return imageIcon2;
+    }
+
+    if (["js", "css", "java"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["pdf", "PDF"].includes(extension)) {
+      return pdfIcon2;
+    }
+
+    if (["xml", "XML"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["html", "HTML"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["json", "JSON"].includes(extension)) {
+      return codeIcon;
+    }
+
+    if (["png", "PNG"].includes(extension)) {
+      return imageIcon2;
+    }
+
+    return fileIcon;
+  };
+
+
+    const getBGDocs = async () => {
+      const res = await dispatch(getDocsBGColor())
+      setBgDocuments(res?.payload?.docs)
+    }
+  
+
+    const iconToUserFiles = (key, ETag, isFolder) => {
+      let matchedDoc = null;
+  
+      if (isFolder) {
+        matchedDoc = bgDocuments.find(doc => doc.path === key);
+      } else {
+        matchedDoc = bgDocuments.find(doc => doc.ETag === ETag);
+      }
+  
+      const customBgColor = matchedDoc?.bgColor;
+  
+      const color = customBgColor || getBackground(key);
+  
+      return (
+        <>
+    
+          <div
+            style={{ background: color }}
+            className={styles.backGroundImg}
+          >
+            <img
+              src={getFileIcon(key)}
+              className={`${styles.iconImages} ${key.split('/').pop() === "" ? styles.iconClosed : ""}`}
+              onLoad={() => setIconSkeleton(true)}
+              alt="file-icon"
+            />
+          </div>
+        </>
+      );
+    };
+  
+    const typeVariable = {
+      textBox: <TextBoxIcon style={{ fill: '#656b74' }}/>,
+      number: <NumberIcon style={{ fill: '#656b74' }}/>,
+      unitOfMeasurement: <UnitOfMeasurementIcon style={{ fill: '#656b74' }}/>,
+      amount: <AmountIcon style={{ fill: '#656b74' }}/>,
+      percentage: <PercentageIcon style={{ fill: '#656b74' }}/>,
+      email: <EmailIcon style={{ fill: '#656b74' }}/>,
+      url: <UrlIcon style={{ fill: '#656b74' }}/>,
+      phone: <PhoneIcon style={{ fill: '#656b74' }}/>,
+      date: <DateIcon style={{ fill: '#656b74' }}/>,
+      hour: <DateIcon style={{ fill: '#656b74' }}/>,
+      dateAndHour: <DateIcon style={{ fill: '#656b74' }}/>,
+      chronometer: <ChronometerIcon style={{ fill: '#656b74' }}/>,
+      richTextEditor: <ChronometerIcon style={{ fill: '#656b74' }}/>,
+      tag: <TagIcon style={{ fill: '#656b74' }}/>,
+      html: <TagIcon style={{ fill: '#656b74' }}/>,
+      array: <TagIcon style={{ fill: '#656b74' }}/>,
+      object: <TagIcon style={{ fill: '#656b74' }}/>,
+      filesMedia: <FilesMediaIcon style={{ fill: '#656b74' }}/>,
+      voiceRecorder: <VoiceRecorderIcon style={{ fill: '#656b74' }}/>,
+      checklist: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      json: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      xml: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      currency: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      uuid: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      qr: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      barCode: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      digitalSignature: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      coordinates: <ChecklistIcon style={{ fill: '#656b74' }}/>,
+      location: <LocationIcon style={{ fill: '#656b74' }}/>,
+      colorList: <ContactIdentification style={{ fill: '#656b74' }}/>,
+      status: <StatusIcon style={{ fill: '#656b74' }}/>,
+      contact: <ContactIcon style={{ fill: '#656b74' }}/>,
+      asset: <AssetIcon style={{ fill: '#656b74' }}/>,
+      language: <LanguageIcon style={{ fill: '#656b74' }}/>,
+      audio: <LanguageIcon style={{ fill: '#656b74' }}/>,
+      formula: <FormulaIcon style={{ fill: '#656b74' }}/>,
+      assessment: <AssessmentIcon style={{ fill: '#656b74' }}/>,
+    };
     return (
       <div
         className={styles.contacts}
@@ -353,7 +574,9 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
                   ...assetsTable.filter(item => item.main),
                   ...contactsTable.filter(item => item.main),
                   ...parametersTables.filter(item => item.main)
-                ].slice(0, 6).map((item) => (
+                ].slice(0, 6).map((item) =>{
+                  console.log('item',item)
+                  return (
                   <div
                     key={item._id}
                     className={`${styles.asset} ${styles.chatCard}`}
@@ -364,7 +587,10 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
                       }, 0);
                     }}
                   >
-                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                  <div style={{ color: item?.color || "#000000" }}>
+                  {typeIcons[item.type] || typeIcons['blank']}
+                  </div>
+                    {/* <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
                       src={item.image || emptyImage}
                       width={30}
                       height={30}
@@ -374,7 +600,7 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
                         e.target.onerror = null;
                         e.target.src = emptyImage;
                       }}
-                    />
+                    /> */}
                     <div>
                       <p>{item.name || item.contactName || item.documentTitle || "Elemento Principal"}</p>
                       <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -382,9 +608,38 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
                       </span>
                     </div>
                   </div>
-                ))}
+                )})}
               </>
             )}
+{(() => {
+  const filteredUserFiles = userFiles.filter((item) => {
+    // Excluir carpetas (elementos que terminan con "/")
+    if (item.Key.endsWith("/")) return false;
+    
+    if (!inputValue) return true;
+    let fileName = item.Key.split("/").pop();
+    return fileName.toLowerCase().includes(inputValue.toLowerCase());
+  });
+  
+  return filteredUserFiles.length > 0 && (
+    <>
+      <div className={styles.sectionTitle}>
+        <span>Documentos</span>
+      </div>
+      {filteredUserFiles.slice(0, 2).map((item) => {
+        let fileName = item.Key.split("/").pop();
+        return(
+          <div key={item.Key} className={`${styles.asset} ${styles.chatCard}`}>
+            {iconToUserFiles(item.Key, item?.ETag?.replace(/"/g, ""), item?.isFolder)}
+            <div>
+              <p>{fileName}</p>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+})()}
 
             {/* Parámetros de tablas */}
             {parametersTables.filter(item => !item.main).length > 0 && (
@@ -442,7 +697,7 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
                       }, 0);
                     }}
                   >
-                    <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
+                    {/* <img style={{ borderRadius: falloCarga ? "0px" : item.image ? "999px" : "0px" }}
                       src={item.image || emptyImage}
                       width={30}
                       height={30}
@@ -452,7 +707,8 @@ console.log('tablesFilteredCurrent',tablesFilteredCurrent)
                         e.target.onerror = null;
                         e.target.src = emptyImage;
                       }}
-                    />
+                    /> */}
+                    {typeVariable[item.type] || typeVariable['textBox']}
                     <div>
                       <p>{item.title || "Variable Global"}</p>
                       <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

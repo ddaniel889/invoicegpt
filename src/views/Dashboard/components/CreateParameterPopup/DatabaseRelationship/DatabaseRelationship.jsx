@@ -12,6 +12,7 @@ import CustomNotify from "../../../screens/Automate/Components/SectionsAutomate/
 import ParameterNavigation from "../../NavigationPopups/ParameterNavigation/ParameterNavigation";
 import { FaChevronDown } from "react-icons/fa";
 import { typeVariable } from "../../NavigationPopups/ParameterNavigation/TypeVariable";
+import RelationshipsFormulas from "./RelationshipsFormulas/RelationshipsFormulas";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("Contacts");

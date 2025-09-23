@@ -399,7 +399,7 @@
       min-width: 32px;
       height: 30px;
       font-weight: 500;
-      background: transparent;
+      /* background: transparent; */
 
       > svg {
         fill: var(--_67-color);
@@ -408,7 +408,7 @@
       }
 
       &:hover {
-        border: 1px solid var(--_10a37f-background);
+        /* border: 1px solid var(--_10a37f-background); */
 
         svg {
           fill: var(--_10a37f-background);

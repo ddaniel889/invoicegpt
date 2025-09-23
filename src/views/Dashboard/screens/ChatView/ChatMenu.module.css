@@ -301,7 +301,13 @@ li.disabled {
         }
     }
 
-    button {
+    button{
+        border: none !important;
+        color: #666666;
+        border-radius: 8px;
+    }
+
+    /* button {
         background: var(--_16c098-color) !important;
         color: #fff;
         padding: 10px;
@@ -316,7 +322,7 @@ li.disabled {
             height: 20px;
             fill: #fff;
         }
-    }
+    } */
 }
 
 
@@ -368,4 +374,38 @@ li.disabled {
     height: 100%;
     width: 100% !important;
     overflow: initial !important;
+  }
+
+  .formButtons{
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    span{
+        color: #A6A4A4;
+        font-size: 13px;
+        text-wrap: nowrap;
+    }
+  }
+
+.newPromptForm{
+    background-color: #F4F4F4 ;
+    padding:0 12px 12px 12px;
+    .promptTextarea{
+        min-height: 150px;
+        padding: 12px;
+        border-radius: 4px;
+    }
+  }
+
+  .promptsList{
+    padding: 8px;
+  }
+
+  .promptInfo{
+    .promptInstructions{
+        span{
+            font-size: 12px;
+            color: #666666;
+        }
+    }
   }
