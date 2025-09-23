@@ -17,6 +17,77 @@
 }
 
 
+html {
+
+  &.isThinking, &.isIncognite {
+   
+    cursor: wait;
+    overflow: hidden;
+    padding: 10px;
+    opacity: 1;
+    transform: scale(1);
+    animation:
+      rotateGradient 3s linear infinite,
+      pulseGlow 1.2s ease-in-out infinite;
+
+    body {
+      height: calc(100vh - 20px);
+      overflow: hidden;
+      border-radius: 12px;
+    }
+  }
+
+  &.isThinking {
+    background: conic-gradient(
+      from var(--angle),
+      var(--_10a37f-background) 0deg,
+      var(--10b981-background) 90deg,
+      var(--_0b745a-background) 180deg,
+      var(--009f7a-color) 270deg,
+      var(--_10a37f-background) 360deg
+    );
+  }
+  &.isIncognite {
+    background: conic-gradient(
+      from var(--angle),
+      var(--_232222-color) 0deg,
+      var(--_292d32-color) 90deg,
+      var(--black) 180deg,
+      var(--_292d32-color) 270deg,
+      var(--_232222-color) 360deg
+    );
+  }
+}
+
+
+/* Custom property for smooth rotation */
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes rotateGradient {
+  to { --angle: 360deg; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    filter: saturate(1.1) brightness(1);
+  }
+  50% {
+    filter: saturate(1.35) brightness(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    animation: none !important;
+    transition: opacity .2s ease, transform .2s ease, filter .2s ease;
+  }
+}
+
+
 
 :root {
   --gray-50: #f9fafb;
@@ -151,7 +222,13 @@
   --b6ab92-border: #d9cfb6;
   --af8f8c-border: #d4b3b0;
   --_10a37f-border: #0b735e;
+
+  /* Stronger neon glow in dark mode */
+  /* --thinking-glow-1: rgba(51, 153, 255, 0.7); */
+  /* --thinking-glow-2: rgba(110, 231, 183, 0.5); */
 }
+
+
 
 
 [data-help] {

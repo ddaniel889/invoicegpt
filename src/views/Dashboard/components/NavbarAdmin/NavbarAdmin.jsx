@@ -860,6 +860,35 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const finalTranscriptRef = useRef("");
   const countdownNumberRef = useRef(5);
 
+  // Toggle html classes for thinking/incognite depending on voice chat state
+  useEffect(() => {
+    const html = document.documentElement;
+
+    if (voiceChat) {
+      html.classList.add('isThinking');
+      html.classList.remove('isIncognite');
+    } else {
+      html.classList.remove('isThinking');
+      const isIncognite = localStorage.getItem('isIncognite') === 'true';
+      if (isIncognite) {
+        html.classList.add('isIncognite');
+      } else {
+        html.classList.remove('isIncognite');
+      }
+    }
+
+    return () => {
+      // Ensure cleanup on unmount or before next update
+      html.classList.remove('isThinking');
+      const isIncognite = localStorage.getItem('isIncognite') === 'true';
+      if (isIncognite) {
+        html.classList.add('isIncognite');
+      } else {
+        html.classList.remove('isIncognite');
+      }
+    };
+  }, [voiceChat]);
+
   const { agentId, chatId } = useParams();
 
 

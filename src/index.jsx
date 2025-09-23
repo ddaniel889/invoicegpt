@@ -163,6 +163,12 @@ const Layout = () => {
         const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
         dispatch(setIsAppleOS(isApple))
       }
+
+
+      const isIncognite = localStorage.getItem('isIncognite');
+      if (isIncognite) {
+        document.documentElement.classList.add('isIncognite');
+      }
     }, []);
 
     useEffect(() => {

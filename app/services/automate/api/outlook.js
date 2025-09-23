@@ -284,11 +284,14 @@ const filterOutlook = async (automate) => {
 
   const attachments = [];
 
+  // console.log('\n emails', emails);
   for (const email of emails) {
+    // console.log('\n email', email.sender);
     for (const attachment of email.attachments) {
       attachments.push({
         ...attachment,
-        messageId: email.id
+        messageId: email.id,
+        emailSender: email.sender.emailAddress.address,
       });
     }
   }

@@ -1,6 +1,6 @@
 const { Worker } = require('worker_threads');
 const { connectDB } = require("../../controllers/utils");
-const { filterOutlook, accessTokenOutlook, sendEmailWithOutlook } = require("./api/outlook");
+const { filterOutlook, accessTokenOutlook } = require("./api/outlook");
 // const { accessTokenOutlook } = require("./api/outlook");
 // const path = require('path');
 // const fs = require('fs');
@@ -95,6 +95,7 @@ const outlookPoller = {
             try {
                 logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
                 const files = await filterOutlook(config.automate);
+
                 const userId = config?.automate?.userId;
 
                 // console.log('u!!!!!<serId', userId)
@@ -130,7 +131,7 @@ const outlookPoller = {
                             }
                         );
 
-
+            
                         const buffer = attachmentResponse.data;
                         file.buffer = Buffer.from(buffer);
                         file.size = buffer.byteLength;
@@ -192,6 +193,7 @@ const outlookPoller = {
                                             auth: config.auth,
                                             automate: config.automate,
                                             pageCost: 0.20,
+                                            emailSender: file.emailSender,
                                             db: {
                                                 _id: updatedDoc._id,
                                                 _rev: updatedDoc.rev,
@@ -238,6 +240,7 @@ const outlookPoller = {
                                         type: config.type,
                                         userId: userId,
                                         selectedWorkspace: selectedWorkspace,
+                                        emailSender: file.emailSender,
                                         result: file,
                                         tokenGPT: config.tokenGPT,
                                         auth: config.auth,
