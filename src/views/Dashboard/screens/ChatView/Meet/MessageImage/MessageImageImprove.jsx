@@ -107,15 +107,18 @@ const MessageImageImprove = ({
 				/>
 			</div>
 
-			<div class={styles.improveTitlecontainer}>
-				<span class={styles.improveTitle}>
+			<div className={styles.improveTitlecontainer}>
+				<span className={styles.improveTitle}>
 					Hemos reunido algunas opciones de mejora para ti
-				</span>{" "}
+				</span>
 				<SelectModel
-				isDark={false}
-				onChange={(e)=>{setSelectedModel(e.target.value)}}
-				options={MODEL_OPTIONS}
-				value={selectedModel} />
+					isDark={false}
+					onChange={(e) => {
+						setSelectedModel(e.target.value);
+					}}
+					options={MODEL_OPTIONS}
+					value={selectedModel}
+				/>
 			</div>
 
 			<ImprovePanel context={imageContext} onOptionClick={handleOptionClick} />
@@ -227,7 +230,7 @@ const ReplicateButton = ({ label, onClick, precie }) => {
 		<button onClick={onClick} type="button" className={styles.replicateButton}>
 			<ReplicateIcon className={styles.replicateIcon} />
 			<span style={{ flex: 1 }}>{label}</span>
-			<span class={styles.replicateButtonChip}>$ {precie}</span>
+			<span className={styles.replicateButtonChip}>$ {precie}</span>
 		</button>
 	);
 };
