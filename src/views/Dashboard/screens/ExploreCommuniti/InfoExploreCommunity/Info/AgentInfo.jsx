@@ -1,14 +1,15 @@
 import React from 'react'
 import styles from '../InfoExploreCommunity.module.css'
 
-const AgentInfo = () => {
+const AgentInfo = (data) => {
+  console.log(data, "data")
   return (
     <div className={styles.agentInfo}>
         <div className={styles.agentInfoName}>
-        <h5>Nombre del bot</h5>
+        <h5>{data.data.name}</h5>
         <span>By Aythen</span>
         </div>
-        <p>Descripcion</p>
+        <p>{data.data.description || 'description' }</p>
         <h4>Capabilities</h4>
         <p>Nombre del workspace</p>
         <p>Tablas</p>

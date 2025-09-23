@@ -1,4 +1,4 @@
-import { shallowEqual } from 'react-redux'
+import { shallowEqual, useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import React, { useState, useEffect, useRef } from 'react'
@@ -19,6 +19,7 @@ import HeaderCard from '../../../components/HeaderCard/HeaderCard'
 import ModalBlackBgTemplate from '../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate'
 import WorkspaceHeader from './Headers/WorkspaceHeader'
 import WorkspaceInfo from './Info/WorkspaceInfo'
+import { fetchRatingStar } from '../../../../../actions/agents'
 
 const DynamicHeader = ({ type, data }) => {
   const [t] = useTranslation("ChatView");
@@ -59,7 +60,7 @@ const DynamicInfo = ({ type, data }) => {
     switch (type) {
       case 'agent':
         return (
-         <AgentInfo/>
+         <AgentInfo data={data}/>
         );
       case 'document':
         return (
@@ -79,8 +80,9 @@ const DynamicInfo = ({ type, data }) => {
   return renderInfoContent();
 };
 
-const RatingSection = ({  starCounts }) => {
+const RatingSection = ({  starCounts, agentId }) => {
   const [t] = useTranslation("ChatView");
+  const dispatch = useDispatch();
   
   const totalReviews = Object.values(starCounts || {}).reduce((sum, count) => sum + count, 0);
   
@@ -102,7 +104,13 @@ const RatingSection = ({  starCounts }) => {
       <h4>Ratings</h4>
       <div className={styles.ratingContent}>
         {stars.map(({ value, icon: IconComponent }) => (
-          <div key={value} className={styles.ratingItem}>
+          <div key={value} className={styles.ratingItem}
+            onClick={ async ()=>
+            {
+              await dispatch(fetchRatingStar({agentId:agentId}))
+            }
+            }
+          >
             <div className={styles.starIcon}>
               <IconComponent />
             </div>
@@ -394,8 +402,8 @@ const InfoExploreCommunity = ({close}) => {
     
     <div className={styles.contentContainer}>
       <DynamicHeader type={paramModal?.type} data={paramModal?.data} />
-      <DynamicInfo type={paramModal?.type} data={paramModal?.data} />
-      <RatingSection  starCounts={paramModal?.data?.starCounts || {
+      <DynamicInfo type={paramModal?.type} data={paramModal.selectedOptionCommunity} />
+      <RatingSection agentId={paramModal.selectedOptionCommunity._id}  starCounts={paramModal.selectedOptionCommunity?.data?.starCounts || {
         5: 80,
         4: 28,
         3: 63,

@@ -1174,6 +1174,53 @@ const getAgentsByIdsController = async (req, res) => {
     });
   }
 };
+const fetchRatingStar = async (req, res) => {
+  try {
+    const { agentId, userId, selectedWorkspace } = req.body;
+
+    // Validación básica: agentId es obligatorio
+    if (!agentId) {
+      return res.status(400).json({
+        success: false,
+        message: "agentId es requerido",
+      });
+    }
+
+    // Conectar a la base de datos de favoritos
+    const dbFavorites = await connectDB("db_agents_favorities");
+
+    // Crear documento de favorito
+    const favoriteDoc = {
+      agentId: agentId,
+      userId: userId || null,           // opcional
+      workspaceId: selectedWorkspace || null, // opcional
+      createdAt: new Date().toISOString(),
+      type: "favorite",                 // opcional, útil para filtrar después
+    };
+
+    // Insertar en CouchDB
+    const response = await dbFavorites.insert(favoriteDoc);
+
+    // Responder con éxito
+    res.status(201).json({
+      success: true,
+      message: "Agente marcado como favorito",
+      favorite: {
+        ...favoriteDoc,
+        _id: response.id,
+        _rev: response.rev,
+      },
+    });
+
+  } catch (error) {
+    console.error("Error en fetchRatingStar:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error al marcar agente como favorito",
+      error: error.message,
+    });
+  }
+};
 
 
 const getPublicAgentsController = async (req, res) => {
@@ -2369,6 +2416,7 @@ module.exports = {
   createAgentController,
   getAgentsController,
   getAgentsByIdsController,
+  fetchRatingStar,
   getPublicAgentsController,
   updateAgentPinnedController,
   getAgentByIdController,

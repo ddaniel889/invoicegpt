@@ -83,6 +83,39 @@ export const getAgents = createAsyncThunk(
     }
   }
 );
+export const fetchRatingStar = createAsyncThunk(
+  "/chat/fetchRatingStar",
+  async ({ agentId }, { rejectWithValue }) => {
+    console.log("estoy en el action", agentId)
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+    console.log(userJson,"userJson")
+   try {
+      const res = await apiBackend.post(
+        "/chat/fetchRatingStar", 
+        {
+          agentId: agentId,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error fetching rating star data:", error);
+
+      if (error.response?.status === 501 || error.response?.status === 502) {
+        logout(); // Asumiendo que `logout` está importado
+      }
+
+      return rejectWithValue(error.response?.data || "Unknown error");
+    }
+  }
+);
 
 export const duplicateAgent = createAsyncThunk(
   "/chat/duplicate-agent",

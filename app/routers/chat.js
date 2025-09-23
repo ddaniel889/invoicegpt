@@ -11,6 +11,7 @@ const {
   validateTokenGPT,
   updateChatsAgentsController,
   createAgentController,
+  fetchRatingStar,
   getAgentsController,
   getAgentsByIdsController,
   updateAgentPinnedController,
@@ -57,6 +58,7 @@ chatByClientRouter
   
   .post("/update-chats-agents", authenticateToken, updateChatsAgentsController)
   .post("/create-agent", authenticateToken, createAgentController)
+  .post("/fetchRatingStar", authenticateToken, fetchRatingStar)
   .get("/get-agents", authenticateToken, getAgentsController)
   .post("/get-agents-by-ids", authenticateToken, getAgentsByIdsController)
   .post("/get-public-agents", authenticateToken, getPublicAgentsController)
