@@ -36,7 +36,7 @@ const NavbarNews = () => {
         <div>
             <div className={styles.popUpNewsCarousel}>
                <div className={styles.popUpNewsCarouselContent}>
-                    {Array.isArray(news) && news.length > 0 ? (
+                    {Array.isArray(news) && news.length > 0 && (
                         carouselItems.map((item, index) => (
                             <div
                                 key={`${index}-${item._id || index}`}
@@ -76,8 +76,6 @@ const NavbarNews = () => {
                                 ) : null}
                             </div>
                         ))
-                    ) : (
-                        <div>No hay noticias disponibles</div>
                     )}
                 </div>
             </div>

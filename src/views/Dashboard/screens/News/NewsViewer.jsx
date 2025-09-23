@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from "react"; // Removido 'use'
+import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle, useCallback } from "react"; // Removido 'use'
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 // import e from "cors"; // Importe innecesario, removido
@@ -81,6 +81,7 @@ import { getDefaultAutomateAgent } from "../../../../actions/agents.js";
 import { createAgent } from "../../../../actions/chat.js";
 import SimplePagination from "./SimplePagination/SimplePagination.jsx";
 import Replicate from 'replicate'
+import TextareaNews from "./TextareaNews/TextareaNews.jsx";
 
 const CategoryContainer = React.memo(({ selectedCategory, handleCategoryChange, categories }) => {
   const shuffleArray = (array) => {
@@ -176,8 +177,14 @@ const CategoryContainer = React.memo(({ selectedCategory, handleCategoryChange, 
     </div>
   );
 });
-// --- Fin de CategoryContainer ---
 
+function debounce(func, delay) {
+  let timeoutId;
+  return function (...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => func.apply(this, args), delay);
+  };
+}
 const PopUpNews = ({ }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -194,7 +201,15 @@ const PopUpNews = ({ }) => {
   ]);
   const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
 
-  // Este selector es necesario para la lógica de transcripción.
+
+const debouncedAutocomplete = useCallback(
+  debounce((value) => {
+    console.log("PROBANDOOO")
+    handleAutocomplete(value);
+  }, 300), 
+  []
+);
+
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
@@ -382,6 +397,7 @@ const PopUpNews = ({ }) => {
   const [suggestedAutocomplete, setSuggestedAutocomplete] = useState([])
   const handleAutocomplete = async (texto) =>{
     const res = await dispatch(autocomplete({texto:texto}))
+    console.log('DENTRO DEL DEBOUNCE')
     setSuggestedAutocomplete(res)
   }
   
@@ -1132,14 +1148,6 @@ const getNewsSet = async () => {
             const match = 
               containsWholeWordTokenized(title, keyword) || 
               containsWholeWordTokenized(description, keyword);
-            
-            // console.log para depurar
-            // if (match) {
-            //   console.log(`✅ Coincidencia encontrada: "${keyword}"`);
-            //   console.log(`   En título: "${title}"`);
-            //   console.log(`   En descripción (truncada): "${description}"`);
-            // }
-            
             return match;
           });
 
@@ -1180,8 +1188,6 @@ const getNewsSet = async () => {
           })
         );
 
-        // ✅ Solo guardar en BD si hay noticias filtradas
-        console.log(processedNews,'processedNews');
         if (processedNews.length > 0) {
           await dispatch(syncNews({ data: processedNews, date: formattedDateBD }));
           
@@ -1516,10 +1522,68 @@ const { filteredNews, filteredCount } = React.useMemo(() => {
   };
 }, [lista, _categories]);
 
+  const [ selectedIndex, setSelectedIndex] = useState();
+
+
 React.useEffect(() => {
   setNewsFilterLength(filteredCount);
 }, [filteredCount]);
-  const [ selectedIndex, setSelectedIndex] = useState();
+const handleChange = useCallback((value) => {
+  setSearchValueTextArea(value);
+  debouncedAutocomplete(value);
+}, []);
+
+const handleKeyDown = useCallback(async (e) => {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    setSuggestedAutocomplete([]);
+    setSelectedIndex(-1);
+    return;
+  }
+
+  const hasSuggestions = suggestedAutocomplete.payload?.data?.length > 0;
+
+  if (hasSuggestions) {
+    const suggestions = suggestedAutocomplete.payload.data;
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.min(prev + 1, suggestions.length - 1));
+        break;
+
+      case 'ArrowUp':
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.max(prev - 1, 0));
+        break;
+
+      case 'Enter':
+        e.preventDefault();
+        const selectedSuggestion = suggestions[selectedIndex];
+        if (selectedSuggestion) {
+          setSearchValueTextArea(selectedSuggestion);
+        }
+        setSuggestedAutocomplete([]); 
+        setSelectedIndex(-1);
+        return;
+
+      default:
+        break;
+    }
+  }
+
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    await dispatch(
+      uploadHistorySearchNews({
+        message: searchValueTextArea,
+      })
+    );
+    loadHistory();
+    setSearchValueTextArea('');
+    setSuggestedAutocomplete([]);
+    setSelectedIndex(-1);
+  }
+}, [searchValueTextArea, suggestedAutocomplete, selectedIndex]);
   return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
@@ -1685,48 +1749,12 @@ React.useEffect(() => {
             </ul>
           </div>
           <div className={styles.itemsSearch}>
-          <textarea
-            value={searchValueTextArea}
-            onChange={(e) => {
-              setSearchValueTextArea(e.target.value);
-              handleAutocomplete(e.target.value);
-            }}
-            placeholder="Start writing what you are looking for..."
-            onKeyDown={async (e) => {
-              if (suggestedAutocomplete.payload?.data?.length > 0) {
-                if (e.key === 'ArrowDown') {
-                  e.preventDefault();
-                  setSelectedIndex((prev) => Math.min(prev + 1, suggestedAutocomplete.payload?.data?.length - 1));
-                }
-                if (e.key === 'ArrowUp') {
-                  e.preventDefault();
-                  setSelectedIndex((prev) => Math.max(prev - 1, 0));
-                }
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  const selectedSuggestion = suggestedAutocomplete.payload?.data[selectedIndex];
-                  setSearchValueTextArea(selectedSuggestion);
-                  setSuggestedAutocomplete([]);
-                  setSelectedIndex(-1);
-                  return;
-                }
-              }
-
-
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                await dispatch(
-                  uploadHistorySearchNews({
-                    message: searchValueTextArea,
-                  })
-                );
-                loadHistory();
-                setSearchValueTextArea('');
-                setSuggestedAutocomplete([]);
-              }
-            }}
-            style={{ width: '100%' }}
-          />
+            <TextareaNews
+              value={searchValueTextArea}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+            />
+         
           {suggestedAutocomplete.payload?.data?.length > 0 && (
           <div
             className={styles.suggestionsDropdown}

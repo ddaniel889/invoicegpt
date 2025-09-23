@@ -18,6 +18,7 @@ import CardExplore from "./CardExplore/CardExplore";
 import DocumentCard from "./DocumentCard/DocumentCard";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAllAgentsWithCreator } from "../../../../actions/chat";
+import { getAgents } from "../../../../actions/agents";
 
 const ExploreCommuniti = ({  }) => {
   const [t] = useTranslation("ChatView");
@@ -138,6 +139,32 @@ const ExploreCommuniti = ({  }) => {
     };
     getPublicAgents();
   }, [inputValueBots]);
+    const [searchTerm, setSearchTerm] = useState("");
+  
+
+const [agent, setAgent] = useState([]);
+const fetchAgents = async () => {
+  try {
+    const res = await dispatch(
+      getAgents({
+        search: searchTerm,
+        sortAlpha: selectedOption["Orden Alfabético"],
+        sortDate: selectedOption[t("dateFilter")],
+        dateOrder: selectedOption[t("dateOrder")],
+        orderByType: selectedOption[t("orderByType")],
+      })
+    );
+
+    if (res?.payload?.agents) {
+      setAgent(res.payload.agents);
+    }
+  } catch (error) {
+    console.error("Error fetching agents:", error);
+  }
+};
+useEffect(() => {
+  fetchAgents();
+}, [searchTerm, selectedOption]);
 
   return (
     <>
@@ -332,13 +359,16 @@ const ExploreCommuniti = ({  }) => {
               </div>
             </div>
           </div>
-          <div
-            className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}
-          >
-            <CardExplore
-              review={4.5}
-            />
-          </div>
+        {agent.length > 0 &&
+          agent.map((item) => (
+            <div
+              key={item.id}
+              className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}
+            >
+              <CardExplore review={4.5} data={item} />
+            </div>
+          ))}
+         
           <div
             onClick={() => setBotsOpen(!botsOpen)}
             className={styles.showMoreContainer}

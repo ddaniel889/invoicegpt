@@ -14,6 +14,7 @@ import { ReactComponent as StarExplore } from "../../../assets/starExplore.svg"
 import { ReactComponent as StarMarketplace } from "../../../assets/starMarketplace.svg"
 import Button from '../../../components/Button/Button';
 import { setShowModal } from '../../../../../slices/userSlices';
+import { useEffect, useState } from 'react';
 
 export default function CardExplore({
   imageUrl,
@@ -27,6 +28,7 @@ export default function CardExplore({
 }) {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
+ 
   return (
     <div className={styles.card}  onClick={() => {
       dispatch(
@@ -45,7 +47,7 @@ export default function CardExplore({
             <div className={styles.avatar}>{father == 'workspace' && <ImageDefaultMarketplace />}</div>
           )}
           <div className={styles.texts}>
-            <div className={styles.title}>{father == 'workspace' ? t('workspaceName') : name || t('agentName')}<StarExplore /></div>
+            <div className={styles.title}>{father == 'workspace' ? t('workspaceName') : data.name || t('agentName')}<StarExplore /></div>
             <div className={styles.subtitles}>
               <div className={styles.description}>{father == 'workspace' ? t('availableRoles') : t('description')}</div>
 
