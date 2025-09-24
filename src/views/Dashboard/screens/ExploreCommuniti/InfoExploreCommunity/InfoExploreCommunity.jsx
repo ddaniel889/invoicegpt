@@ -28,7 +28,7 @@ const DynamicHeader = ({ type, data }) => {
     switch (type) {
       case 'agent':
         return (
-          <AgentHeader/>
+          <AgentHeader data={data}/>
         );
       case 'document':
         return (
@@ -80,54 +80,89 @@ const DynamicInfo = ({ type, data }) => {
   return renderInfoContent();
 };
 
-const RatingSection = ({  starCounts, agentId }) => {
+const RatingSection = ({ starCounts, agentId}) => {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
-  
-  const totalReviews = Object.values(starCounts || {}).reduce((sum, count) => sum + count, 0);
-  
-  const getStarPercentage = (starCount) => {
-    if (totalReviews === 0) return 0;
-    return (starCount / totalReviews) * 100;
-  };
+
+
+  const [localStarCounts, setLocalStarCounts] = useState(() => {
+    const base = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
+    return { ...base, ...starCounts };
+  });
+
+  const [userVote, setUserVote] = useState(null);
+
+
+  useEffect(() => {
+    setLocalStarCounts(prev => ({ ...prev, ...starCounts }));
+  }, [starCounts]);
+
+  const total = Object.values(localStarCounts).reduce((sum, count) => sum + count, 0);
+  const getPercentage = (key) => total === 0 ? 0 : (localStarCounts[key] / total) * 100;
 
   const stars = [
-    { value: 5, icon: IconStar5 },
-    { value: 4, icon: IconStar4 },
-    { value: 3, icon: IconStar3 },
-    { value: 2, icon: IconStar2 },
-    { value: 1, icon: IconStar1 }
+    { value: "5", icon: IconStar5 },
+    { value: "4", icon: IconStar4 },
+    { value: "3", icon: IconStar3 },
+    { value: "2", icon: IconStar2 },
+    { value: "1", icon: IconStar1 }
   ];
+  const handleStarClick = async (value) => {
+    
+    try {
+     const res = await dispatch(fetchRatingStar({ agentId, stars: parseInt(value, 10) }));
+      if (res.payload.success) {
+        setLocalStarCounts(prev => {
+        const updated = { ...prev };
   
+        if (userVote && updated[userVote] > 0) {
+          updated[userVote] -= 1;
+        }
+  
+        updated[value] = (updated[value] || 0) + 1;
+  
+        return updated;
+      });
+  
+      setUserVote(value);
+      }
+    } catch (error) {
+      setLocalStarCounts(prev => {
+        const reverted = { ...prev };
+        reverted[value] = Math.max(0, (reverted[value] || 0) - 1);
+        if (userVote) {
+          reverted[userVote] = (reverted[userVote] || 0) + 1;
+        }
+        return reverted;
+      });
+      setUserVote(null);
+    }
+  };
+
   return (
     <div className={styles.ratingSection}>
       <h4>Ratings</h4>
       <div className={styles.ratingContent}>
         {stars.map(({ value, icon: IconComponent }) => (
-          <div key={value} className={styles.ratingItem}
-            onClick={ async ()=>
-            {
-              await dispatch(fetchRatingStar({agentId:agentId}))
-            }
-            }
+          <div
+            key={value}
+            className={`${styles.ratingItem} ${userVote === value ? styles.selected : ''}`}
+            onClick={() => handleStarClick(value)}
           >
             <div className={styles.starIcon}>
               <IconComponent />
             </div>
             <div className={styles.ratingBar}>
               <div className={styles.ratingBarBg}>
-                <div 
-                  className={styles.ratingBarFill} 
-                  style={{ width: `${getStarPercentage(starCounts?.[value] || 0)}%` }}
-                ></div>
+                <div
+                  className={styles.ratingBarFill}
+                  style={{ width: `${getPercentage(value)}%` }}
+                />
               </div>
             </div>
-          
           </div>
         ))}
       </div>
-      
-    
     </div>
   );
 };
@@ -374,6 +409,8 @@ const RecommendationsSection = () => {
 };
 
 const InfoExploreCommunity = ({close}) => {
+  const [buyAgent, setBuyAgent] = useState(false)
+
     const [t] = useTranslation("ChatView");
     const { paramModal } = useSelector(
           (state) => state.user,
@@ -397,19 +434,13 @@ const InfoExploreCommunity = ({close}) => {
     >
    <Button type="white">{t('cancel')}</Button>  
    <Button >{t('save')}</Button>  
-   <Button type="white" headerStyle={{borderRadius:"999px"}}>{t('buy')} {paramModal?.type} <span className={styles.price}>{paramModal.data?.price || t('price')}</span></Button>  
+   <Button type="white" headerStyle={{borderRadius:"999px"}}>  <span className={styles.price}>{paramModal.selectedOptionCommunity?.starRatings ? t('cancelSubs') : `${t('buy')} ${paramModal?.type} ${paramModal.data?.price || t('price')}`}</span></Button>  
     </HeaderCard>
     
     <div className={styles.contentContainer}>
-      <DynamicHeader type={paramModal?.type} data={paramModal?.data} />
+      <DynamicHeader type={paramModal?.type} data={paramModal?.selectedOptionCommunity} />
       <DynamicInfo type={paramModal?.type} data={paramModal.selectedOptionCommunity} />
-      <RatingSection agentId={paramModal.selectedOptionCommunity._id}  starCounts={paramModal.selectedOptionCommunity?.data?.starCounts || {
-        5: 80,
-        4: 28,
-        3: 63,
-        2: 9,
-        1: 14
-      }} />
+      <RatingSection buyAgent={buyAgent} setBuyAgent={setBuyAgent} agentId={paramModal.selectedOptionCommunity?._id}  starCounts={paramModal.selectedOptionCommunity?.starRatings } />
       <RecommendationsSection />
     </div>
     </ModalBlackBgTemplate>

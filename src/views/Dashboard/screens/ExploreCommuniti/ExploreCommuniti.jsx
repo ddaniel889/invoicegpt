@@ -18,7 +18,7 @@ import CardExplore from "./CardExplore/CardExplore";
 import DocumentCard from "./DocumentCard/DocumentCard";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAllAgentsWithCreator } from "../../../../actions/chat";
-import { getAgents } from "../../../../actions/agents";
+import { getAgentsControllerByAccount } from "../../../../actions/agents";
 
 const ExploreCommuniti = ({  }) => {
   const [t] = useTranslation("ChatView");
@@ -146,7 +146,7 @@ const [agent, setAgent] = useState([]);
 const fetchAgents = async () => {
   try {
     const res = await dispatch(
-      getAgents({
+      getAgentsControllerByAccount({
         search: searchTerm,
         sortAlpha: selectedOption["Orden Alfabético"],
         sortDate: selectedOption[t("dateFilter")],
@@ -154,7 +154,6 @@ const fetchAgents = async () => {
         orderByType: selectedOption[t("orderByType")],
       })
     );
-
     if (res?.payload?.agents) {
       setAgent(res.payload.agents);
     }
@@ -363,9 +362,10 @@ useEffect(() => {
           agent.map((item) => (
             <div
               key={item.id}
+              style={{cursor:"pointer"}}
               className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}
             >
-              <CardExplore review={4.5} data={item} />
+              <CardExplore imageUrl={item.image} review={item.averageRating} data={item} />
             </div>
           ))}
          

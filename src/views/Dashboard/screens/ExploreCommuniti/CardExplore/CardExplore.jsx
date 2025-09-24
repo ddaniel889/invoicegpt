@@ -16,6 +16,35 @@ import Button from '../../../components/Button/Button';
 import { setShowModal } from '../../../../../slices/userSlices';
 import { useEffect, useState } from 'react';
 
+const getRelativeTime = (dateString) => {
+  if (!dateString) return 'fecha inválida';
+
+  const date = new Date(dateString);
+  const now = new Date();
+
+  if (isNaN(date.getTime())) return 'fecha inválida';
+
+  const seconds = Math.floor((now - date) / 1000);
+  const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+
+  const units = {
+    year: 31536000,
+    month: 2592000,
+    day: 86400,
+    hour: 3600,
+    minute: 60,
+    second: 1
+  };
+
+  for (const [unit, unitSeconds] of Object.entries(units)) {
+    if (seconds >= unitSeconds) {
+      const count = Math.floor(seconds / unitSeconds);
+      return rtf.format(-count, unit);
+    }
+  }
+
+  return 'ahora';
+};
 export default function CardExplore({
   imageUrl,
 
@@ -28,7 +57,8 @@ export default function CardExplore({
 }) {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
- 
+  
+  
   return (
     <div className={styles.card}  onClick={() => {
       dispatch(
@@ -57,7 +87,7 @@ export default function CardExplore({
         <div className={styles.right}>
           <div className={styles.firstLine}>
             <span>{creator?.nombre} <StarExplore width={10} height={10} /> {shield && <ShieldExplore width={11} height={11} />}</span>
-            <span className={styles.rightSubtitle}>{t('aYearAgo')} <PadlockMarketplace width={10} height={10} /> </span>
+            <span className={styles.rightSubtitle}>{father == 'workspace' ? t('workspaceName') : getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /> </span>
           </div>
           <div className={styles.secondLine}>
             <button> 99 {father == 'workspace' ? <ContactsIconMarketplace width={11} height={11} /> : <ChatIconMarketplace width={11} height={11} />}  </button>

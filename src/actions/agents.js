@@ -83,19 +83,45 @@ export const getAgents = createAsyncThunk(
     }
   }
 );
-export const fetchRatingStar = createAsyncThunk(
-  "/chat/fetchRatingStar",
-  async ({ agentId }, { rejectWithValue }) => {
-    console.log("estoy en el action", agentId)
+export const getAgentsControllerByAccount = createAsyncThunk(
+  "/chat/getAgents",
+  async ({ search, sortDate, dateOrder, orderByType, sortAlpha, workspaceId }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-    console.log(userJson,"userJson")
+
+    try {
+      let url = `/chat/get-agentsAccount?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}`;
+      
+      if (workspaceId) {
+        url += `&workspaceId=${workspaceId}`;
+      }
+
+      const res = await apiBackend.get(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
+    }
+  }
+);
+export const fetchRatingStar = createAsyncThunk(
+  "/chat/fetchRatingStar",
+  async ({stars, agentId }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
    try {
       const res = await apiBackend.post(
         "/chat/fetchRatingStar", 
         {
           agentId: agentId,
+          stars: stars,
         },
         {
           headers: {
