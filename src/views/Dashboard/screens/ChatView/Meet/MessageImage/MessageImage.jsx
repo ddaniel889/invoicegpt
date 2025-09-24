@@ -285,13 +285,13 @@ const MessageImage = ({ message, insertMessage }) => {
 		</div>
 	) : messageType === "image-improve" ? (
 		<MessageImageImprove
-			imageContext={imageContext}
+			imageData={{
+				imageContext,
+				imageId,
+				prompt,
+				model,
+			}}
 			sendMessage={sendMessage}
-			imageId={imageId}
-			prompt={prompt}
-			model={model}
-			isPanelOpen={isPanelOpen}
-			isLoading={isLoading}
 		/>
 	) : messageType === "video" ? (
 		<MessageVideo videoUrl={url} />
