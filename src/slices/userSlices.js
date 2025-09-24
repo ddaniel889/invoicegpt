@@ -21,6 +21,7 @@ import {
   checkBillingStatus,
   geoInfo,
   deviceInformation,
+  getTableDataMain,
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -65,6 +66,7 @@ const userSlices = createSlice({
     assetsTable: [],
     docsTable: [],
     tableDataMap: {},
+    tableDataMain: [],
     lastPayment: '',
     question: '',
     fatherNewBill: "",
@@ -87,7 +89,9 @@ const userSlices = createSlice({
       description: "Añadir una nota",
     }],
     billingStatus: null,
-    devices:[]
+    devices:[],
+    totalDataTables: [],
+    tableDataMapWithoutMain: {}
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -280,29 +284,41 @@ const userSlices = createSlice({
 
 
       .addCase(deleteTable.fulfilled, (state, action) => {
-        const deletedId = action.payload.tableId;
+        const deletedId = action?.payload?.tableId;
         state.tablesSidebar = state.tablesSidebar.filter((table) => table._id !== deletedId);
 
         state.tables = state.tables.filter(table => table._id !== deletedId);
 
         delete state.tableDataMap[deletedId];
+        delete state.tableDataMapWithoutMain[deletedId];
       })
       .addCase(deleteTable.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
 
       .addCase(getTableData.fulfilled, (state, action) => {
-        const { tableId, data } = action.payload;
+        const { tableId, data, dataWithoutMain } = action.payload;
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
+          state.tableDataMapWithoutMain[tableId] = dataWithoutMain;
+        }
+      })
+
+      .addCase(getTableDataMain.fulfilled, (state, action) => {
+        const { data } = action.payload;
+        if (data) {
+          state.tableDataMain = data;
         }
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        const { tableId, data, total } = action.payload;
+        const { tableId, data, total, dataWithoutMain } = action.payload;
+        state.totalDataTables = state.totalDataTables.filter(item => item.tableId !== tableId)
+        state.totalDataTables = [...state.totalDataTables, {tableId, total}]
         if (total > state.totalPaginationTables) state.totalPaginationTables = total
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
+          state.tableDataMapWithoutMain[tableId] = dataWithoutMain;
           if (data.length > 0) {
             data.forEach(row => {
               if (row.type === "assets") {

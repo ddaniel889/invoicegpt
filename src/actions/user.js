@@ -1309,6 +1309,30 @@ export const getTableData = createAsyncThunk(
   }
 );
 
+export const getTableDataMain = createAsyncThunk(
+  "user/get-table-data-main",
+  async (_, { rejectWithValue }) => {
+    console.log('getTableDataMain')
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.get(`/user/get-table-data-main`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      return {
+        data: response.data,
+        dataWithoutMain: response.data.rowsWithoutMain
+      };
+    } catch (error) {
+      return rejectWithValue(error?.response?.data || error?.message || 'getTableDataMain failed');
+    }
+  }
+);
+
 export const getTableDataById = createAsyncThunk(
   "user/get-table-data",
   async ({ tableId, rowId }, { rejectWithValue }) => {
@@ -1347,7 +1371,8 @@ export const getTableDataFiltered = createAsyncThunk(
       return {
         tableId,
         total: response.data.total,
-        data: response.data.row
+        data: response.data.row,
+       dataWithoutMain: response.data.rowWithoutMain
       };
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);

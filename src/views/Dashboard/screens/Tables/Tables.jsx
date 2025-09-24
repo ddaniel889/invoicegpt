@@ -22,7 +22,7 @@ import SendEmailModal from "../../components/SendEmailModal/SendEmailModal.jsx";
 import {
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
-import { getVariable } from "../../../../actions/user";
+import { getTableDataMain, getVariable } from "../../../../actions/user";
 
 
 
@@ -208,7 +208,9 @@ const Tables = () => {
     showDeleteBillInTable,
     setShowDeleteBillInTable,
     handleDeleteBillInTable,
+    tableDataMain,
   } = useTables({ id, styles });
+
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
   const { user } = useSelector((state) => state.user);
@@ -222,6 +224,12 @@ const Tables = () => {
       }
       }
       fn()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tableDataMain === undefined || tableDataMain.length === 0) {
+   dispatch(getTableDataMain())
     }
   }, [])
 
@@ -444,6 +452,7 @@ const Tables = () => {
             tablesSidebar={tablesSidebar}
             feedBackIsOpen={feedBackIsOpen}
             setFeedBackIsOpen={setFeedBackIsOpen}
+            tableDataMain={tableDataMain}
           />}
 
 
@@ -684,6 +693,10 @@ const Tables = () => {
             setShowSelectAgentInTable={setShowSelectAgentInTable}
             setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
             setShowDeleteBillInTable={setShowDeleteBillInTable}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            setCurrentParameter={setCurrentParameter}
+            reloadVariable={reloadVariable}
+            setReloadVariable={setReloadVariable}
           />
         </div>
       </div>

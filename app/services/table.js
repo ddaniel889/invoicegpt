@@ -123,7 +123,7 @@ const ensureTableAndInsert = async ({ selectedWorkspace, tableId, tableName, typ
   }
   
 
-  return { tableId: resolvedTableId };
+  return { tableId: resolvedTableId, dataDbName };
 };
 
 module.exports = {

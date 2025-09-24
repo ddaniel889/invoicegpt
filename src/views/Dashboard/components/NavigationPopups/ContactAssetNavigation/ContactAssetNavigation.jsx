@@ -1034,7 +1034,7 @@ const ContactAssetNavigation = ({
     }
   };
 
-  useEffect(() => {
+  useEffect(() => { 
     const fetchPdf = async () => {
       const idToUse = docsId || infoBill?._id;
 
@@ -1229,11 +1229,10 @@ const ContactAssetNavigation = ({
             <span
               style={{ color: tag.color }}
               onClick={() => {
-              //   setParameters((prev) => ({
-              //   ...prev,
-              //   selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
-              // }))
-            
+                setParameters((prev) => ({
+                ...prev,
+                selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
+              }))
               setSelectedTagsInTable((prev) => prev.filter(t => t.id !== tag.id))
             }
             

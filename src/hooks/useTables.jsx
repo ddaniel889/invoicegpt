@@ -19,7 +19,8 @@ import {
   updateTableType,
   createVariableTableData,
   updateVariableTableData,
-  getTableDataById
+  getTableDataById,
+  getTableDataMain
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -58,7 +59,8 @@ import { v4 as uuidv4 } from "uuid";
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
   const { user, tableView, typeOfAsset } = useSelector((state) => state.user);
-  const { variables } = useSelector((state) => state.variables);
+
+  const { variables, currentCode } = useSelector((state) => state.variables);
   const { t } = useTranslation(["Contacts", "Assets"]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoadingTables, setIsLoadingTables] = useState(false);
@@ -86,7 +88,7 @@ export default function useTables({ id, styles }) {
 
   const [newAsset, setShowNewAsset] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
-  const [showAddTagsInTable, setShowAddTagsInTable] = useState(false);
+  const [showAddTagsInTable, setShowAddTagsInTable] = useState(null);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [selectedTagsInTable, setSelectedTagsInTable] = useState([]);
@@ -194,7 +196,8 @@ export default function useTables({ id, styles }) {
   const inputRefs = useRef({});
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
 
-  const { tables, tableDataMap, totalPaginationTables, currentTableNew, tablesSidebar } =
+  const { tables, tableDataMap, totalPaginationTables,
+     currentTableNew, tablesSidebar, tableDataMain } =
     useSelector((state) => state.user);
   const navigate = useNavigate();
   const [selectedElements, setSelectedElements] = useState({
@@ -292,7 +295,6 @@ export default function useTables({ id, styles }) {
 
   const getAllTables = async () => {
     setIsLoadingTables(true);
-    console.log('getAllTables')
     let res;
     let tables = [];
 
@@ -307,7 +309,6 @@ export default function useTables({ id, styles }) {
         tables = res.payload.tables;
       }
     }
-    console.log('tables',tables)
     if (tables.length > 0) {
       for (let i = 0; i < tables.length; i++) {
         await fetchTableData(tables[i]._id);
@@ -321,12 +322,6 @@ export default function useTables({ id, styles }) {
     }
   
   };
-
-  useEffect(() => {
-    if (isLoadingTables) {
-      console.log('isLoadingTables',isLoadingTables)
-    }
-  }, [isLoadingTables])
 
 
   const toggleEditTable = (
@@ -434,6 +429,7 @@ export default function useTables({ id, styles }) {
   ) => {
     await dispatch(deleteTable({ tableId: table.tableId }));
     await dispatch(getTablesWithCounts())
+    await dispatch(getTableDataMain())
 
     setActiveSelectIndex(null);
     if (id) {
@@ -534,7 +530,8 @@ export default function useTables({ id, styles }) {
 
   const handleDelete = async (tableId, rowId) => {
     await dispatch(deleteRowTable({ tableId, rowId }));
-    dispatch(getTableData(tableId));
+    await dispatch(getTableDataFiltered({ tableId}));
+    await dispatch(getTablesWithCounts());
   };
 
 
@@ -1537,7 +1534,6 @@ export default function useTables({ id, styles }) {
   const saveParameter = async (parameter, tableId) => {
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
 
-
     if (parameter.hasOwnProperty("code")) {
       if (table?.variables?.length > 0) {
         await dispatch(createVariable(
@@ -1577,14 +1573,13 @@ export default function useTables({ id, styles }) {
           }))
       }
     }
-    await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter }))
+    await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter, code: currentCode || "" }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId }))
 
   };
 
   const updateParameter = async (parameter, tableId) => {
-
 
     await dispatch(updateVariableTableData({
       tableId: tableId,
@@ -2423,13 +2418,9 @@ export default function useTables({ id, styles }) {
 
 
 useEffect(() => {
-  // console.log('infoBillInTable', infoBillInTable)
-}, [infoBillInTable])
-
-useEffect(() => {
-  console.log('selectedOptionState', selectedOptionState)
-  if (selectedOptionState?.title) {
-
+  if (!selectedOptionState?.title) return;
+  if (infoBillInTable?.state?.title === selectedOptionState.title) return;
+  
     const data = {
       ...infoBillInTable,
       historyStateArray: [{ ...selectedOptionState, createdAt: new Date().toISOString() }, ...(infoBillInTable?.historyStateArray || []),],
@@ -2444,8 +2435,7 @@ useEffect(() => {
   }
   fn()
     setDocSelected(data);
-    
-  }
+  
 
 }, [selectedOptionState]);
 
@@ -2460,12 +2450,27 @@ useEffect(() => {
 
 
 useEffect(() => {
+  const sameTags =
+  Array.isArray(infoBillInTable?.tags) &&
+  Array.isArray(tagsInTable) &&
+  infoBillInTable.tags.length === tagsInTable.length &&
+  infoBillInTable.tags.every((v, i) => v === tagsInTable[i]);
 
+const sameSelected =
+  Array.isArray(infoBillInTable?.selectedtags) &&
+  Array.isArray(selectedTagsInTable) &&
+  infoBillInTable.selectedtags.length === selectedTagsInTable.length &&
+  infoBillInTable.selectedtags.every((v, i) => v === selectedTagsInTable[i]);
+
+if (sameTags && sameSelected) return;
   const data = {
     ...infoBillInTable,
     selectedtags: selectedTagsInTable,
     tags: tagsInTable,
   }
+
+  if(showAddTagsInTable) {
+
   setInfoBillInTable(data);
 
   const fn = async () => {
@@ -2475,11 +2480,27 @@ useEffect(() => {
 }
 fn()
   setDocSelected(data);
+}
   
 }, [selectedTagsInTable, tagsInTable ]);
 
 
 useEffect(() => {
+  if(showAddTagsInTable == false) {
+    const data = {
+      ...infoBillInTable,
+      selectedtags: selectedTagsInTable,
+      tags: tagsInTable,
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+  }
 
   if (showAddTagsInTable) {
     if(tagsInTable?.length === 0){
@@ -2691,5 +2712,6 @@ const handleDeleteBillInTable = async () => {
     handleDeleteBillInTable,
     showDeleteBillInTable,
     setShowDeleteBillInTable,
+    tableDataMain,
   };
 }

@@ -83,6 +83,7 @@ getTokensController,
   createTableDataController,
   updateTableDataController,
   getTableData,
+  getTableDataMain,
   getTableDataById,
   getTableDataFiltered,
   updateTableTypeController,
@@ -214,6 +215,7 @@ userManagerRouter
   .put("/delete-variable-table-data", authenticateToken, deleteVariableTableDataController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
+  .get("/get-table-data-main", authenticateToken, getTableDataMain )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
   
   .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )
