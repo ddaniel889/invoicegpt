@@ -109,7 +109,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					break;
 
 				case "improve-image": {
-					console.log("🔍 improve-image detected", { data: imageDoc });
 					const originPrompt = prompt.prompt;
 					const originModel = prompt.model;
 
@@ -126,6 +125,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							imageId: targetImageId,
 							prompt: originPrompt,
 							model: originModel,
+							image: imageDoc.url,
 						},
 						type: "image",
 						imageId: targetImageId,
@@ -170,6 +170,16 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									sysPrompt,
 								);
 								await sendNewImage(imageData);
+
+								break;
+							}
+
+							case "bria/generate-background": {
+								const imageData = await editImageFromBriaGenerateBackground(
+									sysPrompt,
+									imageDoc.url,
+								);
+								await sendNewImage(imageData, "bria/generate-background");
 
 								break;
 							}
@@ -377,6 +387,21 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									image,
 								);
 								await sendVideo(videoUrl, "bytedance/seedance-1-pro");
+								break;
+							}
+
+							case "bria/generate-background": {
+								const image = files && files.length > 0 ? files[0] : null;
+
+								if (!image) {
+									throw new Error("Image is required");
+								}
+
+								const imageData = await editImageFromBriaGenerateBackground(
+									sysPrompt,
+									image,
+								);
+								await sendNewImage(imageData, model);
 								break;
 							}
 						}
@@ -891,37 +916,6 @@ async function storeVideo({
 	}
 }
 
-// async function storeImage(userId, imageData, metadata = {}) {
-// 	try {
-// 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
-// 		const db = await connectDB(dbName);
-
-// 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-// 		const doc = {
-// 			_id: imageId,
-// 			type: IMAGE_DOC_TYPE,
-// 			data: imageData,
-// 			metadata: {
-// 				...metadata,
-// 				createdAt: new Date().toISOString(),
-// 				size: Buffer.byteLength(imageData, "utf8"),
-// 				format: imageData.split(";")[0].split("/")[1] || "png",
-// 			},
-// 		};
-
-// 		const response = await db.insert(doc);
-// 		return {
-// 			success: true,
-// 			imageId: response.id,
-// 			rev: response.rev,
-// 			metadata: doc.metadata,
-// 		};
-// 	} catch (error) {
-// 		console.error("Error al almacenar la imagen:", error);
-// 		throw error;
-// 	}
-// }
 
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
@@ -1448,6 +1442,45 @@ const editImageWithGoogleNanoBanana = async (image, prompt) => {
 		});
 
 		return output.url().href;
+	} catch (error) {
+		console.error("Error:", error);
+		throw error;
+	}
+};
+
+const editImageFromBriaGenerateBackground = async (prompt, image) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	if(!image){
+		throw new Error("Image is required");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	const input = {
+		bg_prompt: prompt,
+		image: image,
+	};
+
+	try {
+		const output = await replicate.run(
+			"bria/generate-background",
+			{
+				input: input,
+			},
+		);
+
+		for (const [index, item] of Object.entries(output)) {
+			console.log(`Output item ${index}:`, item.url());
+		}
+
+		return output[0].url().href;
 	} catch (error) {
 		console.error("Error:", error);
 		throw error;

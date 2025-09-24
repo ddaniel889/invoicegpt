@@ -137,7 +137,7 @@ const MessageImage = ({ message, insertMessage }) => {
 
 					setImageId(null);
 				}else if (type === "image-ai-studio") {
-					
+
 					setImageId("image-ai-studio");
 				}
 			}

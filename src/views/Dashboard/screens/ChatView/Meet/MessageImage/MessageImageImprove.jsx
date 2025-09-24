@@ -41,6 +41,7 @@ const MessageImageImprove = ({
 	const MODEL_OPTIONS = [
 		{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
 		{ id: "google/nano-banana", name: "Nano Banana", cost: "0.39" },
+		{ id: "bria/generate-background", name: "Bria Generate Background", cost: "0.04" },
 	];
 
 	const handleReplicateClick = (service) => {
