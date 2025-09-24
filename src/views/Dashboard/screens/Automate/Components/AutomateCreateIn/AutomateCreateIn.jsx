@@ -231,6 +231,7 @@ const AutomateCreateIn = ({
     } else if (type === "Outlook") {
       const constructorEqualAuthData = authData?.map(
         (ele) => {
+          
           return {
             selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,

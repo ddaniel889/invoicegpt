@@ -22,7 +22,7 @@ const oauth2Client = new google.auth.OAuth2(
 
 
 const gmailLogin = async (req, res) => {
-  const { selectedWorkspace,userId } = req.query;
+  const { selectedWorkspace,id:userId } = req.query;
 
   const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
   const insertResult = await dbAuth.insert({ userId, type: "Gmail" });
@@ -32,6 +32,7 @@ const gmailLogin = async (req, res) => {
     JSON.stringify({
       userId,
       authId,
+      selectedWorkspace
     })
   );
 
@@ -73,7 +74,7 @@ const gmailRedirectController = async (req, res) => {
     return res.status(400).send("Estado inválido");
   }
 
-  const { userId, authId } = parsedState;
+  const { userId, authId, selectedWorkspace } = parsedState;
 
   if (!userId || !authId) {
     return res.status(400).send("Datos incompletos en el state");
@@ -89,7 +90,7 @@ const gmailRedirectController = async (req, res) => {
     const userName = data.name;
     const userPicture = data.picture;
 
-    const dbAuth = await connectDB(`db_${userId}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const result = await dbAuth.find({
       selector: {
@@ -110,6 +111,7 @@ const gmailRedirectController = async (req, res) => {
       await dbAuth.insert({
         _id: authId,
         userId,
+        selectedWorkspace,
         accessToken: tokens,
         email: userEmail,
         name: userName,

@@ -2423,7 +2423,7 @@ export default function useTables({ id, styles }) {
 
 
 useEffect(() => {
-  console.log('infoBillInTable', infoBillInTable)
+  // console.log('infoBillInTable', infoBillInTable)
 }, [infoBillInTable])
 
 useEffect(() => {

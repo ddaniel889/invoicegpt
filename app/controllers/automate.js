@@ -219,7 +219,6 @@ const getAuthController = async (req, res) => {
   try {
     const user = req.user;
     const { type } = req.params;
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
