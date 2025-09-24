@@ -8,7 +8,7 @@ import { ReactComponent as TableLockClose } from '../../../../../assets/tableLoc
 import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
 import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
 import HelpPopup from "../../../../HelpPopup/HelpPopup";
-import { createTableData, refreshTableInfo, exportTable, updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
+import { createTableData, refreshTableInfo, exportTable, updateTableData, getTableDataMain, getTableDataFiltered } from '../../../../../../../actions/user';
 import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
 import useExcelFile from "../../../../../../../hooks/useExcelFile";
@@ -141,9 +141,8 @@ export default function DatabaseTableCard({
       createTableData({ tableId: table.tableId })
     ); await dispatch(refreshTableInfo({ tableId: table.tableId }))
 
-    await dispatch(getTableDataFiltered({
-      tableId: table.tableId,
-    }));
+    await dispatch(getTableDataMain())
+    await dispatch(getTableDataFiltered({ tableId: table.tableId }))
   }
 
   const cleanInputs = () => {
@@ -161,7 +160,7 @@ export default function DatabaseTableCard({
             _id: table._id
           }
         }))
-        await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+        await dispatch(getTableDataMain())
         setTagsChanges(false)
       }
       fn()
@@ -178,7 +177,7 @@ export default function DatabaseTableCard({
         _id: table._id
       }
     }))
-    await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+    await dispatch(getTableDataMain())
 
 
   };
@@ -239,9 +238,7 @@ export default function DatabaseTableCard({
         await allPromise;
 
         dispatch(refreshTableInfo({ tableId: table.tableId }));
-        dispatch(getTableDataFiltered({
-          tableId: table.tableId,
-        }));
+        await dispatch(getTableDataMain())
 
       } catch (err) {
         console.error('Error processing Excel:', err);

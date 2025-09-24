@@ -7,7 +7,7 @@ import ExcelProcessor from "./ExcelProcessor";
 import TableSkeleton from "./TableSkeleton2";
 import { basicSkeletonConfig, advancedSkeletonConfig, financialSkeletonConfig, modernSkeletonConfig, mixedTablesSkeletonConfig } from "./skeletonConfigs";
 import { extractFormulaData, processFormula, mergeFormulaResults } from "../../../../../actions/formulas";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function TypedTable ({ 
   table, 
@@ -32,13 +32,14 @@ export default function TypedTable ({
   onExcelDataImported = null
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
-  
+  const { tableDataMapWithoutMain } = useSelector((state) => state.user);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isProcessingExcel, setIsProcessingExcel] = useState(false);
   const [excelFile, setExcelFile] = useState(null);
   const [excelData, setExcelData] = useState(null);
   const [formulaResults, setFormulaResults] = useState(null);
   const [processedData, setProcessedData] = useState(null);
+  const [newData, setNewData] = useState([]);
   const dragCounterRef = useRef(0);
   const dropZoneRef = useRef(null);
 const dispatch = useDispatch();
@@ -106,8 +107,12 @@ const dispatch = useDispatch();
     setExcelFile(null);
     setExcelData(null);
   }, []);
-  let newData = tableDataMap[table.tableId]
-  newData = newData.filter(tab => !(tab?.hasOwnProperty("main")) );
+
+  useEffect(() => {
+    // if(tableDataMapWithoutMain?.[table.tableId]?.length  !== newData?.length) {
+    setNewData(tableDataMapWithoutMain[table.tableId])
+  // }
+  }, [tableDataMapWithoutMain])
 
   // Función para procesar las fórmulas
   const processFormulas = useCallback(async () => {
@@ -147,13 +152,11 @@ const dispatch = useDispatch();
       processFormulas();
     }
   }, []);
-
-
   
   const commonProps = {
     columns: table.headers,
     ref: dynamicTableRef,
-    data: processedData || [...newData] || [],
+    data: processedData || [...newData || []] || [],
     selectedIds: contactSelected?.[table?.tableId],
     onSelectAll: selectAllContacts,
     onSelect: toggleSelection,
@@ -187,7 +190,7 @@ const dispatch = useDispatch();
        </div>
     );
   }
-  return renderRow && tableDataMap[table.tableId] && newData.length > 0 ? (
+  return renderRow && tableDataMap[table.tableId] && newData?.length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}

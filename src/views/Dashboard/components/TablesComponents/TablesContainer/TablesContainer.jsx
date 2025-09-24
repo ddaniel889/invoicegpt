@@ -67,6 +67,7 @@ export default function TablesContainer({
   tablesSidebar,
   feedBackIsOpen,
   setFeedBackIsOpen,
+  tableDataMain,
 }) {
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
@@ -88,12 +89,11 @@ export default function TablesContainer({
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
 
-
-
-  let tableDataMapArray = Object.values(tableDataMap);
-  tableDataMapArray = tableDataMapArray.map(table => {
-    return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
-  }).filter(table => table?.main === true);
+  let tableDataMapArray = tableDataMain;
+  //  Object.values(tableDataMap);
+  // tableDataMapArray = tableDataMapArray.map(table => {
+  //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
+  // }).filter(table => table?.main === true);
 
   
 

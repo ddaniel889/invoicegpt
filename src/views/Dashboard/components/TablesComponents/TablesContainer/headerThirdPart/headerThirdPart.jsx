@@ -1,4 +1,4 @@
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import React, { useEffect, useRef, useState } from 'react'
 import styles from './headerThirdPart.module.css'
 import Button from '../../../Button/Button'
@@ -26,6 +26,7 @@ export default function HeaderThirdPart({options, table,
     feedBackIsOpen = false
 }) {
     const dispatch = useDispatch();
+    const {totalDataTables} = useSelector((state) => state.user);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedOption, setSelectedOption] = useState({});
     const [limit, setLimit] = useState(20);
@@ -48,15 +49,26 @@ export default function HeaderThirdPart({options, table,
           })
         );
 
-        setTotalData(response?.payload?.total || 0)
+        setTotalData(response?.payload?.total -1 || 0)
       };
 
-    useEffect(() => {
+    useEffect(() => {  
         const fn = async () => {
         getTableWithFilter(table.tableId);
         };
-        fn(table);
+          fn(table);
       }, [limit, page, searchTerm, selectedOption]);
+
+      useEffect(() => {
+        page !== 0 && setPage(0)
+      }, [limit])
+
+      useEffect(() => {
+        if(totalDataTables.find(item => item.tableId === table.tableId)?.total -1 !== totalData) {
+          setTotalData(totalDataTables.find(item => item.tableId === table.tableId)?.total -1 || 0)
+          setPage(0)
+        }
+      }, [ totalDataTables])
 
       
   return (
@@ -97,8 +109,8 @@ export default function HeaderThirdPart({options, table,
       </>
         </SearchIconWithIcon>
 
-       {(totalData > 20 || tableDataMap[table._id]?.length > 20 ) && <PaginationTables
-        totalData={totalData || tableDataMap[table._id]?.length ||  0}
+       {(totalData > 20 ) && <PaginationTables
+        totalData={totalData||  0}
         limit={limit}
         page={page}
         setPage={setPage}

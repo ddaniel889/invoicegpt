@@ -3809,7 +3809,7 @@ const createTableDataController = async (req, res) => {
         }
       }
     }
-
+    
     return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
 
   } catch (error) {
@@ -3985,7 +3985,6 @@ const updateTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4015,10 +4014,8 @@ const updateTableDataController = async (req, res) => {
 
     const db = await connectDB(dbName);
     const doc = await db.get(data._id);
-
     const { _rev, ...dataWithoutRev } = data;
     const updatedDoc = { ...doc, ...dataWithoutRev };
-
 
     await db.insert(updatedDoc);
 
@@ -4063,7 +4060,71 @@ const getTableData = async (req, res) => {
       selector: {},
     });
 
-    return res.status(200).json({ rows: result.docs });
+    const resultWithoutMain = await db.find({
+      selector: {
+        $or: [
+          { main: { $exists: false } },
+          { main: { $ne: true } }
+        ]
+      }
+    });
+
+      return res.status(200).json({ rows: result.docs , rowsWithoutMain: resultWithoutMain.docs  });
+    } catch (err) {
+    console.error("Error al obtener datos de la tabla:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+const getTableDataMain = async (req, res) => {
+  try {
+    const user = req.user;
+
+
+    try {
+      const userPermissions = await checkUserPermissions(user);
+
+
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+        return res.status(403).json({
+          error: "No tienes permisos para ver datos de tablas",
+          canViewTableData: false
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({
+        error: "Error verificando permisos del usuario",
+        canViewTableData: false
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
+
+    // Obtener todos los _id de las tablas
+    const tablesResult = await dbTables.find({ selector: {}, fields: ['_id'] });
+    const tableIds = (tablesResult?.docs || []).map(doc => doc._id).filter(Boolean);
+
+    // Para cada tabla, obtener el documento principal (main: true)
+    const rows = await Promise.all(tableIds.map(async (tableId) => {
+      try {
+        const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+        const mainDocQuery = await dbTableData.find({ selector: { main: true }, limit: 1 });
+        const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
+        if (!mainDoc) return null;
+        const { variables, ...rest } = mainDoc;
+        return rest;
+      } catch (e) {
+        console.warn(`No se pudo obtener main para tabla ${tableId}:`, e?.message || e);
+        return null;
+      }
+    }));
+
+    // Filtrar nulos (tablas sin documento main)
+    const filteredRows = rows.filter(Boolean);
+
+    return res.status(200).json( filteredRows);
   } catch (err) {
     console.error("Error al obtener datos de la tabla:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
@@ -4361,9 +4422,36 @@ const getTableDataFiltered = async (req, res) => {
     }
 
 
+    // Segunda búsqueda: mismo selector actual pero excluyendo documentos con main: true
+    let selectorWithoutMain;
+    const excludeMainSelector = {
+      $or: [
+        { main: { $exists: false } },
+        { main: { $ne: true } }
+      ]
+    };
+    if (selector && Object.keys(selector).length > 0) {
+      selectorWithoutMain = { $and: [selector, excludeMainSelector] };
+    } else {
+      selectorWithoutMain = excludeMainSelector;
+    }
+
+    let assetsWithoutMain;
+    try {
+      assetsWithoutMain = await db.find({
+        selector: selectorWithoutMain,
+        limit: parseInt(limit),
+        skip: parseInt(localSkip),
+      });
+    } catch (e) {
+      console.error('Error fetching rowWithoutMain with selector:', e?.message || e);
+      assetsWithoutMain = { docs: [] };
+    }
+
     return res.status(200).send({
       success: true,
       row: filteredAssets,
+      rowWithoutMain: assetsWithoutMain.docs,
       total: localTotal,
       limit: parseInt(limit),
       skip: parseInt(localSkip),
@@ -4945,13 +5033,10 @@ const reorderParametersTable = (table, parametersTable) => {
 
 
 const updateVariableTableDataController = async (req, res) => {
-  console.log('entra en updateVariableTableDataController')
   try {
     const { tableId, mainId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-    console.log("tableId",tableId)
-    console.log("mainId",mainId)
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -5291,7 +5376,6 @@ const createVariableTableDataController = async (req, res) => {
       let mainFormulaString = parameter.formulaString || "";
       
       // Si no hay formulaString principal, usar el correspondiente al tipo de relación
-      console.log('este es el parametro',parameter)
       if (!mainFormulaString) {
         const relationshipType = parameter.databaseRelationship;
         if (relationshipType === "oneToOne" || relationshipType === "One to One" || relationshipType?.includes("oneToOne")) {
@@ -5357,7 +5441,6 @@ const createVariableTableDataController = async (req, res) => {
     } else if (parameter.hasOwnProperty("code")) {
       doc.variables.unshift(parameter);
     } else if (doc?.variables?.length > 0) {
-      console.log('code',code)
       const newParameter = {
         ...parameter,
         category: code || doc?.variables[0]?.code
@@ -5776,6 +5859,7 @@ module.exports = {
   createTableDataController: catchedAsync(createTableDataController),
   updateTableDataController: catchedAsync(updateTableDataController),
   getTableData: catchedAsync(getTableData),
+  getTableDataMain: catchedAsync(getTableDataMain),
   getTableDataById: catchedAsync(getTableDataById),
   getTableDataFiltered: catchedAsync(getTableDataFiltered),
   updateTableTypeController: catchedAsync(updateTableTypeController),

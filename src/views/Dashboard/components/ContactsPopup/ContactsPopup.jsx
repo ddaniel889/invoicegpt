@@ -71,7 +71,8 @@ const ContactsPopup = forwardRef(
     handleClickFocus,
     father,
     currentAsset,
-    customAssetAction
+    customAssetAction,
+    slice = undefined
   }, ref) => {
     const dispatch = useDispatch();
     const { t } = useTranslation("Assets");
@@ -342,7 +343,8 @@ console.log('userFiles',userFiles)
         style={customStyle}
       >
         {type === "contact" ? (
-          contactsTable.filter(contact => !contact.main).map((contact) => (
+
+          contactsTable.filter(contact => !contact.main).slice(0, slice).map((contact) => (
             <div
               key={contact._id}
               className={styles.contact}
@@ -525,7 +527,7 @@ console.log('userFiles',userFiles)
                 <div className={styles.sectionTitle}>
                   <span>Contactos</span>
                 </div>
-                {contactsTable.filter(item => !item.main).slice(0, 2).map((item) => (
+                {contactsTable.filter(item => !item.main).map((item) => (
                   <div
                     key={item._id}
                     className={`${styles.asset} ${styles.chatCard}`}

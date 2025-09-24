@@ -29,6 +29,7 @@ const EditableInput = ({
   showEditButton,
   onClick,
   inputVisible,
+  sameLine,
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -87,7 +88,7 @@ const EditableInput = ({
     <div className={styles.editableInputContainer} style={{
       flexDirection:oneRow ? '':'column'
     }}>
-      <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat}`} >
+      <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat} ${sameLine && styles.editableInputHeaderSameLine}`} >
         <p>
           {!labelOptions && <span className={labelClassName}>{label}</span>}{" "}
           {info && <span className={styles.info}>{info}</span>}

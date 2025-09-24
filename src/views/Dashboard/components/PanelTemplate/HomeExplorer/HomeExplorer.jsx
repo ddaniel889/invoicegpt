@@ -56,7 +56,8 @@ import {
     getTablesWithCounts, 
     reorderedTable, 
     getTables, 
-    getTableDataFiltered 
+    getTableDataFiltered,
+    getTableDataMain
 } from "../../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../../slices/scalewaySlices";
@@ -685,6 +686,7 @@ const HomeExplorer = ({
                                             }
                                         }
                                         await dispatch(getTablesWithCounts())
+                                        await dispatch(getTableDataMain())
                                     }
 
 
