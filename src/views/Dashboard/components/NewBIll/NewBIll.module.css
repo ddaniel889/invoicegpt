@@ -739,6 +739,9 @@ box-sizing: border-box;
     .contactInfoDetails{
       color: #666666;
       font-size: 13px;
+      span{
+        overflow-wrap: anywhere;
+      }
     }
   }
 }
@@ -1224,6 +1227,22 @@ gap: 50px;
   flex-direction: column;
 }
 
+.ClientRow1Popup{
+  gap: 2px;
+}
+
+.clientContentPopup{
+  padding: 0 10px;
+  .contactInfo{
+    p{
+      margin: 0;
+    }
+  }
+  .contactInfoDetails{
+    height: 50px;
+    overflow: hidden;
+  }
+}
 
 
 

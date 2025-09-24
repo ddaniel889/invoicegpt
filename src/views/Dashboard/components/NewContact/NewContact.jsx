@@ -641,9 +641,6 @@ const NewContact = ({
   const handleContactData = (field, value) => {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
-    console.log('field',field)
-    console.log('formattedValue',formattedValue)
-    console.log('contactData',contactData)
     setContactData((prev) => ({
       ...prev,
       [field]: formattedValue,
@@ -791,14 +788,11 @@ const NewContact = ({
 
   const handleCreateContact = (e) => {
 
-    console.log('contactData',contactData)
     const fnSaveContact = async () => {
       await dispatch(createTableData({ tableId: "", headers: [], data: contactData, type: 'contacts' }));
       const res = await dispatch(getTables())
       let contactTable = res?.payload?.tables?.find((table) => table.type === "contacts")
       await dispatch(getTablesWithCounts())
-      console.log(' contactData',contactData)
-      console.log('contactTable',contactTable)
       await dispatch(getTableDataFiltered({ tableId: contactTable._id, }));
 
     }
@@ -831,6 +825,7 @@ const NewContact = ({
 
           const fn = async () => {
             await dispatch(updateTableData({ tableId: contactData.tableId, data: contactData }));
+            await dispatch(getTableDataFiltered({ tableId: contactData.tableId, }));
 
 
             setIsAnimating(true);
@@ -854,19 +849,22 @@ const NewContact = ({
 
         }
       } else {
-
         fnSaveContact()
 
         setIsAnimating(true);
 
+        // setShowNewContact && setShowNewContact(false);
+        if(setShowNewContact) {
+          setShowNewContact(false);
+        } else {
         setTimeout(() => {
           navigate(goTo);
         }, 100);
+        }
         setTimeout(() => {
           setShowImportContacts(false);
-          setShowNewContact && setShowNewContact(false);
+          
           setNewContact && setNewContact(false);
-          setShowNewContact && setShowNewContact(false);
           dispatch(setFatherNewContact(""));
           dispatch(clearContact());
           setIsAnimating(false);
@@ -1221,14 +1219,11 @@ const NewContact = ({
 
       case 'website':
         if (webSite && typeof webSite === "string") {
-          console.log("webSite", webSite)
           const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
             ? webSite
             : `https://${webSite}`;
           window.open(formattedWebsite, '_blank');
         } else if (webSite && typeof webSite === "object") {
-          console.log("webSite", webSite)
-          console.log("url", individual)
           const formattedWebsite = individual[0].startsWith('http://') || individual[0].startsWith('https://')
             ? individual[0]
             : `https://${individual[0]}`;
@@ -1346,10 +1341,6 @@ const NewContact = ({
     dispatch(setShowModal('newTable'))
     setShowPopupNewTable(true)
   }
-
-  useEffect(() => {
-    console.log('contactData',contactData)
-  }, [contactData])
 
 
   return (

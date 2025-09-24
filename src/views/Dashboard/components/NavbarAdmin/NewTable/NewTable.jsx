@@ -17,7 +17,7 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import NewTag from "../../NewTag/NewTag";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { createTable, getTableDataFiltered, getTables, getTablesWithCounts } from "../../../../../actions/user";
+import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
 
 const NewTable = () => {
@@ -140,6 +140,7 @@ const NewTable = () => {
       }
     }
     await dispatch(getTablesWithCounts())
+    await dispatch(getTableDataMain())
     close();
   };
 

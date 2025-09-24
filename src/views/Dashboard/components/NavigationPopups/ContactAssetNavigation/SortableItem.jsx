@@ -346,7 +346,6 @@ const SortableItem = ({ parameter,
                   e.stopPropagation();
                   if (parameter.hasOwnProperty("category")) {
                     addParameter();
-                    console.log('data',data)
                     setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
                   }
                   else {
@@ -402,7 +401,7 @@ const SortableItem = ({ parameter,
                 </div>
               )}
             {
-            canDelete && 
+            true && 
             
             (
               <DeleteButton
