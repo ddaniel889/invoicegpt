@@ -18,7 +18,7 @@ import CardExplore from "./CardExplore/CardExplore";
 import DocumentCard from "./DocumentCard/DocumentCard";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAllAgentsWithCreator } from "../../../../actions/chat";
-import { getAgentsControllerByAccount } from "../../../../actions/agents";
+import { getAgentsControllerByAccount, getWorksSpacePublic } from "../../../../actions/agents";
 
 const ExploreCommuniti = ({  }) => {
   const [t] = useTranslation("ChatView");
@@ -143,6 +143,7 @@ const ExploreCommuniti = ({  }) => {
   
 
 const [agent, setAgent] = useState([]);
+const [workspace, setWorkspaces] = useState([]);
 const fetchAgents = async () => {
   try {
     const res = await dispatch(
@@ -161,10 +162,25 @@ const fetchAgents = async () => {
     console.error("Error fetching agents:", error);
   }
 };
+const fetchWorksSpacePublic = async () => {
+  try {
+    const res = await dispatch(
+      getWorksSpacePublic({})
+    );
+    if (res?.payload?.workspaces) {
+      setWorkspaces(res.payload.workspaces);
+    }
+  } catch (error) {
+    console.error("Error fetching agents:", error);
+  }
+};
+
+
 useEffect(() => {
   fetchAgents();
-}, [searchTerm, selectedOption]);
+  fetchWorksSpacePublic();
 
+}, [searchTerm, selectedOption]);
   return (
     <>
       <div
@@ -423,12 +439,17 @@ useEffect(() => {
               </div>
             </div>
           </div>
-          <div
-            className={`${styles.cardsContainer} ${workspacesOpen && styles.cardContainerOpen} ${animationWorkspaces && styles.animation}`}
-          >
-            <CardExplore father={"workspace"} review={4.5}
-            />
-          </div>
+          {workspace.length > 0 &&
+          workspace.map((item) => (
+            <div
+              key={item.id}
+              style={{cursor:"pointer"}}
+              className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}>
+              <CardExplore imageUrl={item.image} data={item} father={"workspaces"} review={item.averageRating}
+              />            
+            </div>
+          ))}
+          
           <div
             onClick={() => setWorkspacesOpen(!workspacesOpen)}
             className={styles.showMoreContainer}

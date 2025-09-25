@@ -64,7 +64,7 @@ export default function CardExplore({
       dispatch(
         setShowModal({
           modal: "infoExploreCommunity",
-          type: father == 'workspace' ? 'workspace' : 'agent',
+          type: father == 'workspaces' ? 'workspaces' : 'agents',
           selectedOptionCommunity: data,
         })
       );
@@ -74,12 +74,12 @@ export default function CardExplore({
           {imageUrl ? (
             <img src={imageUrl} className={styles.avatar} />
           ) : (
-            <div className={styles.avatar}>{father == 'workspace' && <ImageDefaultMarketplace />}</div>
+            <div className={styles.avatar}>{father == 'workspaces' && <ImageDefaultMarketplace />}</div>
           )}
           <div className={styles.texts}>
-            <div className={styles.title}>{father == 'workspace' ? t('workspaceName') : data.name || t('agentName')}<StarExplore /></div>
+            <div className={styles.title}>{father == 'workspaces' ? data.title : data.name || t('agentName')}<StarExplore /></div>
             <div className={styles.subtitles}>
-              <div className={styles.description}>{father == 'workspace' ? t('availableRoles') : t('description')}</div>
+              <div className={styles.description}>{father == 'workspaces' ? t('availableRoles') : t('description')}</div>
 
             </div>
           </div>
@@ -87,12 +87,12 @@ export default function CardExplore({
         <div className={styles.right}>
           <div className={styles.firstLine}>
             <span>{creator?.nombre} <StarExplore width={10} height={10} /> {shield && <ShieldExplore width={11} height={11} />}</span>
-            <span className={styles.rightSubtitle}>{father == 'workspace' ? t('workspaceName') : getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /> </span>
+            <span className={styles.rightSubtitle}>{father == 'workspaces' ? t('workspaceName') : getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /> </span>
           </div>
           <div className={styles.secondLine}>
-            <button> 99 {father == 'workspace' ? <ContactsIconMarketplace width={11} height={11} /> : <ChatIconMarketplace width={11} height={11} />}  </button>
-            <button> 99 {father == 'workspace' ? <AssetsIconMarketplace width={11} height={11} /> : <AutomateIconMarketplace width={11} height={11} />}  </button>
-            {father == 'workspace' && <button> 99 <DocsIconMarketplace width={11} height={11} /> </button>}
+            <button> 99 {father == 'workspaces' ? <ContactsIconMarketplace width={11} height={11} /> : <ChatIconMarketplace width={11} height={11} />}  </button>
+            <button> 99 {father == 'workspaces' ? <AssetsIconMarketplace width={11} height={11} /> : <AutomateIconMarketplace width={11} height={11} />}  </button>
+            {father == 'workspaces' && <button> 99 <DocsIconMarketplace width={11} height={11} /> </button>}
           </div>
         </div>
       </div>
@@ -101,9 +101,9 @@ export default function CardExplore({
         <div className={styles.left}>
           <Button headerStyle={{ borderRadius: "40px", fontSize: "12px" }} action={() => console.log()}>
             {" "}
-            {father == 'workspace' ? t('saveWorkspace') : t('saveBot')}
+            {father == 'workspaces' ? t('saveWorkspace') : t('saveBot')}
           </Button>
-          {father != 'workspace' && <Button headerStyle={{ borderRadius: "40px", fontSize: "12px" }} action={() => console.log()}>
+          {father != 'workspaces' && <Button headerStyle={{ borderRadius: "40px", fontSize: "12px" }} action={() => console.log()}>
             {" "}
             {t('tryChat')}
           </Button>}
@@ -114,7 +114,7 @@ export default function CardExplore({
             action={() => console.log()}
           >
             {" "}
-            {father == 'workspace' ? t('buyWorkspace') : t('buyBot')} <input className={styles.inputInButton} type="text" placeholder={`${t('price')} ${t('price')}`} />
+            {father == 'workspaces' ? t('buyWorkspace') : t('buyBot')} <input className={styles.inputInButton} type="text" placeholder={`${t('price')} ${t('price')}`} />
           </Button>
           <div className={styles.textContainer}>
             <span className={styles.colorGrey}>{t(`${t('usedBy')} 99 ${t('users')}`)}</span>
@@ -123,7 +123,7 @@ export default function CardExplore({
           </div>
         </div>
         <div className={styles.right}>
-          {father != 'workspace' && <CirclesExplore />}
+          {father != 'workspaces' && <CirclesExplore />}
         </div>
 
 

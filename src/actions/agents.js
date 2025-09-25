@@ -110,9 +110,35 @@ export const getAgentsControllerByAccount = createAsyncThunk(
     }
   }
 );
+export const getWorksSpacePublic = createAsyncThunk(
+  "/chat/workspacePublic",
+  async ({}, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+
+      const res = await apiBackend.post('/chat/get-workspacePublic', {}, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json', // generalmente no es necesario con Axios, pero no duele
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      if (error.response?.status === 501 || error.response?.status === 502) {
+        logout();
+      }
+      return rejectWithValue(error.response?.data || "Error desconocido");
+    }
+  }
+);
 export const fetchRatingStar = createAsyncThunk(
   "/chat/fetchRatingStar",
-  async ({stars, agentId }, { rejectWithValue }) => {
+  async ({stars, agentId, type }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
@@ -122,6 +148,7 @@ export const fetchRatingStar = createAsyncThunk(
         {
           agentId: agentId,
           stars: stars,
+          type
         },
         {
           headers: {

@@ -1,8 +1,7 @@
 import React from "react";
 import styles from "../InfoExploreCommunity.module.css";
 
-const AgentHeader = ({ data }) => {
-  console.log(data, 'data')
+const AgentHeader = ({ data, totalRatings, averageRating }) => {
   return (
     <div className={styles.agentHeader}>
       <div className={styles.agentHeaderImage}>
@@ -14,8 +13,8 @@ const AgentHeader = ({ data }) => {
       </div>
       <div className={styles.agentHeaderContent}>
         <div className={styles.agentInfoHeader}>
-          <h4>{data.averageRating ? data.averageRating : '0'}</h4>
-          <span>Ratings ({data.ratingCount})</span>
+          <h4>{averageRating || '0'}</h4>
+          <span>Ratings ({totalRatings })</span>
         </div>
         <div className={styles.agentInfoHeader}>
           <h4>#16</h4>

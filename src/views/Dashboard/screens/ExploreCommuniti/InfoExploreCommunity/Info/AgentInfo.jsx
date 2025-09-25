@@ -2,12 +2,12 @@ import React from 'react'
 import styles from '../InfoExploreCommunity.module.css'
 
 const AgentInfo = (data) => {
-  console.log(data, "data")
+  console.log(data, "dataAQUII")
   return (
     <div className={styles.agentInfo}>
         <div className={styles.agentInfoName}>
         <h5>{data.data.name}</h5>
-        <span>By Aythen</span>
+        <span>By {data.data.workspaceInfo.accountName || '...' }</span>
         </div>
         <p>{data.data.description || 'description' }</p>
         <h4>Capabilities</h4>
