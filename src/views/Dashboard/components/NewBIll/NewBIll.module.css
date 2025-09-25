@@ -1244,5 +1244,189 @@ gap: 50px;
   }
 }
 
+.invoicesLinesContainerPopup{
+  flex-direction: column;
+
+  .invoicesLinesHeader{
+    flex-direction: column;
+    align-items: start;
+
+    h5{
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+  }
+
+  .invoicesLinesButtons{
+    justify-content: start;
+    gap: 5px;
+    button{
+     font-size: 9px !important;
+     padding: 5px 8px;
+     gap: 5px;
+    }
+
+    svg{
+      width: 5px;
+      height: 5px;
+    }
+  }
+
+  .invoiceRow1Search{
+    width: 100%;
+
+    input{
+      font-weight: 100;
+    }
+  }
+
+  .slash{
+    background-color: #ECECF1;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .row2{
+    flex-direction: column;
+    gap: 10px;
+    .row2Content{
+      display: flex;
+      align-items: start;
+      gap: 10px;
+      width: 100%;
+
+      .textAndInputContainer{
+        flex: 1;
+      }
+      .discount{
+        flex: 1;
+      }
+      .taxs{
+        flex: 1;
+      }
+    }
+    .row2ContentButtons{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+
+      .buttonsContainer{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+
+        svg{
+          fill:black;
+        }
+      }
+    }
+  }
+}
+
+.plusIconCircleGreen{
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.detailsFinancialContainerPopup{
+  flex-direction: column;
+}
+
+.priceTitleContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
+  position: relative;
+
+  span{
+    position: absolute;
+    font-size: 8px !important;
+    right: 4px;
+    top: 42px;
+    
+  }
+}
+
+.sortableItemContainerPopup{
+  padding: 10px !important;
+}
+
+.saveAssetContainerPopup{
+  padding: 0px !important;
+  flex-direction: column !important;
+  .asset{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: start;
+
+    p{
+      margin: 0;
+      font-weight: 600;
+    }
+    img{
+
+      border-radius: 8px !important;
+    }
+  }
+
+
+  .textContainerMain{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: start;
+
+
+    .textContainer{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0px;
+      width: 100%;
+      justify-content: start;
+      p{
+        font-size: 12px;
+        margin: 0;
+        color: #0a0a0a50;
+      }
+
+      
+
+      span{
+        font-size: 12px;
+        color: #0a0a0a;
+      }
+    }
+  }
+
+  .buttonsContainerMain{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: space-between;
+
+    .buttonsContainer{
+      color: #666;
+      .iconContainerPencil{
+        svg{
+          width: 15px;
+          height: 15px;
+        }
+      }
+  }
+}
+}
+
 
 

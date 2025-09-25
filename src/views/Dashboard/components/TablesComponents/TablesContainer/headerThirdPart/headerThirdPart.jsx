@@ -23,7 +23,8 @@ export default function HeaderThirdPart({options, table,
     onSkeletonCellClick = null,
     onSkeletonFormulaApply = null,
     readOnly = false,
-    feedBackIsOpen = false
+    feedBackIsOpen = false,
+    scrollTargetRef = null
 }) {
     const dispatch = useDispatch();
     const {totalDataTables} = useSelector((state) => state.user);
@@ -33,6 +34,20 @@ export default function HeaderThirdPart({options, table,
     const [page, setPage] = useState(0);
     const searchInputRef = useRef(null);
     const [totalData, setTotalData] = useState(0);
+
+  const getScrollableAncestor = (element) => {
+    if (!element) return null;
+    let node = element.parentElement;
+    while (node && node !== document.body && node !== document.documentElement) {
+      const style = window.getComputedStyle(node);
+      const overflowY = style.overflowY;
+      const canScrollY = (overflowY === 'auto' || overflowY === 'scroll');
+      const hasScrollY = node.scrollHeight > node.clientHeight;
+      if (canScrollY && hasScrollY) return node;
+      node = node.parentElement;
+    }
+    return null;
+  };
 
     const getTableWithFilter = async (tableId) => {
      const response = await dispatch(
@@ -94,7 +109,46 @@ export default function HeaderThirdPart({options, table,
             marginRight: "4px",
           }}
           type="white"
-          action={() => searchInputRef.current.focus()}
+          action={() => {
+            if (scrollTargetRef && scrollTargetRef.current) {
+              // Espera un frame por si los filtros cambian alturas
+              requestAnimationFrame(() => {
+                const provided = scrollTargetRef.current;
+          
+                // 1) Si el ref ya es el contenedor que scrollea, úsalo directamente
+                if (provided.scrollHeight > provided.clientHeight) {
+                  provided.scrollTo({ top: 0, behavior: 'smooth' });
+                  return;
+                }
+          
+                // 2) Si no scrollea, busca el ancestro scrollable más cercano
+                const getScrollableAncestor = (el) => {
+                  let node = el.parentElement;
+                  while (node && node !== document.body && node !== document.documentElement) {
+                    const style = window.getComputedStyle(node);
+                    if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+                      return node;
+                    }
+                    node = node.parentElement;
+                  }
+                  return null;
+                };
+          
+                const target = provided.parentElement || provided; // wrapper de la tabla
+                const scroller = getScrollableAncestor(target);
+          
+                if (scroller) {
+                  const scrollerRect = scroller.getBoundingClientRect();
+                  const targetRect = target.getBoundingClientRect();
+                  scroller.scrollTo({ top: targetRect.top - scrollerRect.top + scroller.scrollTop, behavior: 'smooth' });
+                } else {
+                  const top = target.getBoundingClientRect().top + (document.scrollingElement?.scrollTop || window.pageYOffset);
+                  window.scrollTo({ top, behavior: 'smooth' });
+                }
+              });
+            }
+            searchInputRef.current && searchInputRef.current.focus();
+          }}
         >
           K
         </Button>

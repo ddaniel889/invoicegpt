@@ -18,6 +18,7 @@
   box-sizing: border-box;
   position: relative;
 
+
 }
 
 .tablesContainer::-webkit-scrollbar {
@@ -38,6 +39,10 @@
   justify-content: space-between;
   width: 100%;
   flex-wrap: wrap;
+  position: sticky;
+    top: 0;
+    background: white;
+    z-index: 3;
 }
 
 .editContainer {
@@ -517,3 +522,10 @@
     cursor: pointer;
   }
 }
+
+/* .tableWrapper {
+  height: auto;
+  max-height: 500px;
+  min-height:   auto;
+  overflow-y: auto;
+} */
