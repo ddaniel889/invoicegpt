@@ -362,14 +362,17 @@ const automationsSlices = createSlice({
 
       .addCase(getWhatssapQr.pending, (state) => {
         state.loading = true;
+        console.log('pending')
       })
       .addCase(getWhatssapQr.fulfilled, (state, action) => {
         state.loading = false;
         state.whatsappQr = action.payload;
+        console.log('fulfilled')
       })
       .addCase(getWhatssapQr.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
+        console.log('rejected')
       })
 
       .addCase(getUserDevices.pending, (state) => {

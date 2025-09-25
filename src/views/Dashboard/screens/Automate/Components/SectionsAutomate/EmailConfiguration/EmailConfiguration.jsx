@@ -11,7 +11,7 @@ import CustomDropdown from "../../../../../components/CustomDropdown/CustomDropd
 import DeleteButton from "../../../../../components/DeleteButton/DeleteButton";
 import InputComponent from "../../../../../components/InputComponent/InputComponent";
 import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
-import { getAuth } from "../../../../../../../actions/automate";
+import { getAuth, getUserDevices } from "../../../../../../../actions/automate";
 
 const EmailConfiguration = ({
   showContent,
@@ -31,6 +31,7 @@ const EmailConfiguration = ({
   setShowCategory,
   keyWordToSetShowCategory,
   setShowGmailModalAddConnection,
+  showAddConnectionPopup,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -46,13 +47,19 @@ const EmailConfiguration = ({
   const [selectedNumberConnection, setSelectedNumberConnection] = useState("");
 
   const { tryConnectionAutomate, userDevices: userDevicesFromStore } = useSelector((state) => state.automate);
+  // console.log('userDevicesFromStore', userDevicesFromStore)
   const [authData, setAuthData] = useState([]);
-  console.log("authData", authData);
+  // console.log("authData", authData);
   const dispatch = useDispatch();
 
-  useEffect(async () => {
-  const resp = await  dispatch(getAuth(icon));
-  setAuthData(resp.payload || []);
+  useEffect( () => {
+    const getAuthDataFn = async () => {
+      const resp = await  dispatch(getAuth(icon));
+      dispatch(getUserDevices());
+      console.log('resp', resp)
+      setAuthData(resp.payload || []);
+    }
+    getAuthDataFn();
   }, [icon]);
 
   
@@ -65,7 +72,7 @@ const EmailConfiguration = ({
       return pre;
     });
   };
-
+console.log('icon', icon)
   useEffect(() => {
     if (icon === "Gmail") {
       console.log("las de gmail", authData);
@@ -121,7 +128,7 @@ const EmailConfiguration = ({
             selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,
             type: ele.type,
-            email: ele.deviceId,
+            email: ele.name,
             id: ele.id,
           };
         });
@@ -206,7 +213,6 @@ const EmailConfiguration = ({
     configuration?.mailBoxOutlook,
   ]);
 
-  console.log('authOutlook', authOutlook);
 
   return (
     <div
@@ -257,11 +263,12 @@ const EmailConfiguration = ({
             <button
               className={styles.newConnectionButton}
               onClick={() => {
-                fromWhatsApp
-                  ? setShowCategory(keyWordToSetShowCategory)
-                  : icon === "Outlook"
-                    ? setShowGmailModalAddConnection("Outlook")
-                    : setShowGmailModalAddConnection("Gmail");
+                showAddConnectionPopup(icon)
+                // fromWhatsApp
+                //   ? setShowCategory(keyWordToSetShowCategory)
+                //   : icon === "Outlook"
+                //     ? setShowGmailModalAddConnection("Outlook")
+                //     : setShowGmailModalAddConnection("Gmail");
               }}
             >
               {t("newConnection")}

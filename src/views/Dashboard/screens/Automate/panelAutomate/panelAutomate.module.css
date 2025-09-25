@@ -44,7 +44,7 @@
   margin: 0px 6px 6px 0px;
   >div{
     overflow-y: auto;
-    height: fit-content;
+    /* height: fit-content; */
   }
   select {
     padding: 0;

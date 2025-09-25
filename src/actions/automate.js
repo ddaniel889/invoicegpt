@@ -471,12 +471,12 @@ export const getWhatssapQr = createAsyncThunk(
           },
         }
       );
-
+console.log('res', res)
       const data = res.data;
 
       return data.qr;
     } catch (error) {
-      console.error("error al obener qr", error.response.data.message);
+      console.log("error al obener qr", error);
       if (error.response.data.message) {
         return error.response.data.message;
       } else {
