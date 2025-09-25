@@ -365,7 +365,7 @@ console.log('userFiles',userFiles)
             </div>
           ))
         ) : type === "asset" ? (father === "productsOrServicesRelated" ? (
-          assetsTable.filter(asset => asset.financialInformation && asset._id !== currentAsset).map((asset) => (
+          assetsTable.filter(asset => asset.financialInformation && asset._id !== currentAsset).slice(0,slice).map((asset) => (
             <div className={styles.assetContainer} onMouseDown={() => {
               handleSelectItem(asset)
             }

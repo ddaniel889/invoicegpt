@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styles from "./Tables.module.css";
@@ -315,7 +315,7 @@ const Tables = () => {
 
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
-
+  const tablesContainerRef = useRef(null);
   useEffect(() => {
     setTablesFiltered(tables);
   }, [tables]);
@@ -332,9 +332,9 @@ const Tables = () => {
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
     >
-      <div className={`${styles.tablesContainer}`}>
+      <div className={`${styles.tablesContainer}`} id="tablesContainer" ref={tablesContainerRef}>
         {!id && (
-          <div className={styles.headerInfoAccount}>
+          <div className={styles.headerInfoAccount} >
             <TableStatsComponent
               stats={stats}
               styles={styles}
@@ -453,6 +453,7 @@ const Tables = () => {
             feedBackIsOpen={feedBackIsOpen}
             setFeedBackIsOpen={setFeedBackIsOpen}
             tableDataMain={tableDataMain}
+            tablesContainerRef={tablesContainerRef}
           />}
 
 
@@ -697,6 +698,7 @@ const Tables = () => {
             setCurrentParameter={setCurrentParameter}
             reloadVariable={reloadVariable}
             setReloadVariable={setReloadVariable}
+            setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameter}
           />
         </div>
       </div>

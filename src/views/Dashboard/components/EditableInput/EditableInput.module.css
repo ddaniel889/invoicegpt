@@ -232,3 +232,18 @@
 .editableInputHeaderSameLine {
   display: none;
 }
+
+
+.customPlaceholderBlack input::placeholder{
+  color: black !important;
+}
+.customPlaceholderBlack input::placeholder{
+  color: black !important;
+}
+.customPlaceholderBlack input::placeholder{
+  color: black !important;
+}
+.customPlaceholderBlack input::placeholder{
+  color: black !important;
+}
+
