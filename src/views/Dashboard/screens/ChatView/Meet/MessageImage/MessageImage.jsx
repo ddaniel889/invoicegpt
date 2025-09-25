@@ -40,7 +40,7 @@ const MessageImage = ({ message, insertMessage }) => {
 		try {
 			if (message?.text) {
 
-				let type = "image-ai-studio";
+				let type = "";
 				let data = {};
 
 				const parseMessageText = (txt) => {
@@ -138,6 +138,8 @@ const MessageImage = ({ message, insertMessage }) => {
 					setImageId(null);
 				}else if (type === "image-ai-studio") {
 
+					setType("image-ai-studio");
+
 					setImageId("image-ai-studio");
 				}
 			}
@@ -218,7 +220,9 @@ const MessageImage = ({ message, insertMessage }) => {
 								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
 							)}
 							{isImageError && (
-								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#fef2f2", border: "1px dashed #ef4444", borderRadius: 8 }} />
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#fef2f2", border: "1px dashed #ef4444", borderRadius: 8 }}>
+									Error al cargar la imagen {url}
+								</div>
 							)}
 
 							{!isImageLoading && !isImageError && (
