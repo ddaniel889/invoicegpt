@@ -246,7 +246,7 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  background: var(--db-background);
+  background: var(--ed-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -280,7 +280,7 @@
 }
 
 .contentContainer {
-  border: 2px dashed var(--db-background);
+  border: 2px dashed var(--ed-background);
   border-radius: 8px;
   max-height: 60vh;
 }
@@ -428,7 +428,7 @@
       }
 
       .right {
-        font-size: 14px;
+        font-size: 10px;
         .colorGreen {
           color: var(--009f7a-color);
         }
@@ -446,7 +446,11 @@
       align-items: center;
       margin: 7px;
 
-      .left {}
+      .left {
+        svg {
+          color: var(--009f7a-color);
+        }
+      }
 
       .right {
         font-size: 35px;

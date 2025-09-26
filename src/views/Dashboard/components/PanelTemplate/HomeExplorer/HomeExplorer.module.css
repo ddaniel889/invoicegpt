@@ -143,6 +143,10 @@
                     fill: none;
                 }
 
+                &.plusIcon {
+                    background: var(--_16c09821-background);
+                }
+
 
                 label {
                     position: absolute;

@@ -225,6 +225,10 @@ const CardAutomate = ({
     //   dispatch(setIsEditingAutomation('chat'));
     // }
 
+    if(!available) {
+      return
+    }
+
     const automateWithLabels = {
       ...automateSelected,
       labels: [
@@ -294,6 +298,10 @@ const CardAutomate = ({
   const handleCardDoubleClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if(!available) {
+      return
+    }
 
     if (canSetEditingAutomation) {
       dispatch(setIsEditingAutomation('setting'));

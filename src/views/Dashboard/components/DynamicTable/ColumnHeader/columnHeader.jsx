@@ -222,8 +222,12 @@ const ColumnHeader = ({ column,
               <GrabIcon width={documentAssociated ? 10 : 8} height={documentAssociated ? 15 : 12} className={styles.icon} {...attributes} {...listeners} />
             </button>}
             { column.type && <div className={styles.columnTypeContainer}>
-           <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>
-          </div>}
+          {itemSelected?.Icon ? (
+            <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter}/>
+          ) : (
+            '--'
+          )}
+         </div>}
           
           {t(label)}{" "}
         </span>

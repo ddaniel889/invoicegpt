@@ -27,6 +27,8 @@ const Pricing = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(["pricingCard", "Landing"]);
   const [sliderValue, setSliderValue] = useState(10);
+  const [numTotal, setNumTotal] = useState(0);
+ 
   const [selectedCard, setSelectedCard] = useState(0);
   const [currentPlan, setCurrentPlan] = useState({
     documents: "+100.000 Documentos",
@@ -1016,8 +1018,8 @@ const Pricing = () => {
             <div>
 
               <h2
-              style={{ padding: "0 20px" }}
-              className={styles.subtitle}
+                style={{ padding: "0 20px" }}
+                className={styles.subtitle}
               >
                 <p>{t("taxNotIncluded")}</p>
               </h2>
@@ -1087,6 +1089,8 @@ const Pricing = () => {
         <BillingSlider
           setSliderValue={setSliderValue}
           sliderValue={sliderValue}
+          numTotal={numTotal}
+          setNumTotal={setNumTotal}
           setDisplayValue={setDisplayValue}
           displayValue={displayValue}
           additionalInfo={additionalInfo}
@@ -1097,15 +1101,41 @@ const Pricing = () => {
       <div className={styles.tableBenefitsContainer}>
 
         <h2
-        className={styles.subtitle}
-        style={{ maxWidth: "800px" }}
+          className={styles.subtitle}
+          style={{ maxWidth: "800px" }}
         >
           <p>“{t("companiesLost8minutes")}</p>
         </h2>
-        <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGPT</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€] {t('perYear')}</strong> {' '} — <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
+        sliderValue
+        numTotal
+        {JSON.stringify(numTotal)}
+        <h2 className={styles.plansTitle}>
+          {t('with')}
+          <strong>FacturaGPT</strong>
+          <strong className={styles.green}>
+            {t('youSave')}
+          </strong>
+          {t('moreThan')} {' '}
+          <strong>
+            {/* {(parseFloat(numTotal*((60/8)*40*12)*40000)).toFixed(2)} */}
+            {(parseFloat(numTotal*12*(8/60)*20)).toFixed(2)} {' '}
+            {/* [xxx€]  */}
+            {t('perYear')}
+          </strong>  —
+          <strong className={styles.green}>
+            {t('equivalentToRecovering')}
+          </strong>
+          <strong>
+            {' '}
+            {parseFloat( (((numTotal*12*(8/60)*20) - (numTotal*12*parseFloat(additionalInfo.replaceAll(',', '.').replaceAll('€', '')))) / 2080 ).toFixed(2))}   
+            {' '}
+             {t('perHour')}
+          </strong>
+          ”
+        </h2>
 
         <h2
-        style={{ maxWidth: "800px" }}
+          style={{ maxWidth: "800px" }}
         >
           <p className={styles.whatInclude}><span>{t("whatInclude")}</span> {' '} {t('everyPlan')}</p>
           <p>{t("easilyViewFeaturesLevel")}</p>
@@ -1158,8 +1188,8 @@ const Pricing = () => {
       <h1 className={styles.reviewsTitle}>{t("JoinUsToday")}</h1>
 
       <h2
-      style={{ maxWidth: "800px" }}
-      className={styles.subtitle}
+        style={{ maxWidth: "800px" }}
+        className={styles.subtitle}
       >
         {t("oneStepCloser")}
       </h2>

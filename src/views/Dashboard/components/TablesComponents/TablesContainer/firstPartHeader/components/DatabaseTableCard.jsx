@@ -389,23 +389,20 @@ export default function DatabaseTableCard({
                       </div>
                     )}
                     <div
-
                       onClick={() => {
                         setFeedBackIsOpen(false)
                         handleExportTable()
                       }
                       }>
-                      {t("exportar")}
+                      {t("export")}
                     </div>
                     <div
-
-
                       onClick={() => {
                         handleImportClick()
 
                       }
                       }>
-                      {t("importar")}
+                      {t("import")}
                     </div>
                   </div>
                 )}
@@ -417,9 +414,13 @@ export default function DatabaseTableCard({
         </div>
         <div className={styles.flexContainer}>
           <div className={styles.leftSide}>
-            <button onClick={() => {
+            <button 
+            onClick={() => {
               setShowFilterLine(!showFilterLine);
-            }} className={styles.addTagButton}>
+            }} 
+            className={styles.addTagButton}
+            
+            >
               {t("addFilter")} <AddFilterIcon />
             </button>
             <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
@@ -452,7 +453,12 @@ export default function DatabaseTableCard({
             </div>
           </div>
           <div className={styles.rightSide}>
-            <button onClick={() => addContent()} className={styles.addTagButton} style={{ marginRight: '10px' }}>
+            <button 
+            onClick={() => addContent()} 
+            className={styles.addTagButton} 
+            style={{ marginRight: '10px' }}
+            data-tooltip="Añadir"
+            >
               <AddContentIcon />
             </button>
 

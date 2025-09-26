@@ -85,8 +85,11 @@
 .label {
   color: #555;
   white-space: nowrap;
-  font-size: 8px;
+  font-size: 12px;
   margin-top: -20px;
+  @media (width<768px) {
+    font-size: 10px;
+  }
 }
 
 .infoContainer {

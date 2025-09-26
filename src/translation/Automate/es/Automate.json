@@ -1,4 +1,6 @@
 {
+    "noWorkflowPermissions": "No tienes permisos para ver los flujos de trabajo",
+    "contactAdminForAccess": "Contacta con el administrador para obtener acceso",
     "automate":"Automatiza",
     "selectWhereHaveYourDocuments":"Selecciona dónde tienes tus documentos",
     "newAutomate":"Nueva Automatización",

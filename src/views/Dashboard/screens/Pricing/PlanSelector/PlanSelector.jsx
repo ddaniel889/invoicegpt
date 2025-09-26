@@ -232,13 +232,13 @@ const PlanSelector = () => {
             onClick={() => setBillingType('monthly')}
           >
             {t("monthly")}
-            <div className={styles.quantity}>-20%</div>
           </button>
           <button
             className={`${billingType === 'yearly' ? styles.activeBilling : ""} ${styles.planTypeButton} ${styles.planSelector}`}
             onClick={() => setBillingType('yearly')}
           >
             {t("yearly")}
+            <div className={styles.quantity}>-20%</div>
           </button>
         </div>
       )}

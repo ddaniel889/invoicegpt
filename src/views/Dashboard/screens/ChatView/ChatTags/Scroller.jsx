@@ -54,7 +54,7 @@ const Scroller = ({ handleChat, direction = "left", speed = "fast", content = []
               {isArray ? (
                 <>
                   <span>{tag.text}</span>
-                  <img src={tag.img} alt="Content" />
+                  {/* <img src={tag.img} alt="Content" /> */}
                 </>
               ) : (
                 <span>{tag}</span>

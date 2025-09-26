@@ -49,10 +49,13 @@ const ensureTable = async ({
   const tableDbName = `db_${selectedWorkspace}_table`;
   const tableDb = await connectDB(tableDbName);
 
+  console.log('!!tableDbName', tableDbName)
+
   // Resolve currentTableId by provided tableId or by tableName/type
   let currentTableId = tableId || null;
 
   if (!currentTableId) {
+    console.log('!!currentTableId', currentTableId)
     let mainDocument = null;
 
     if (tableName) {
@@ -60,11 +63,13 @@ const ensureTable = async ({
       mainDocument = byName.docs && byName.docs.length > 0 ? byName.docs[0] : null;
     }
 
-    if (!mainDocument && type) {
-      const byType = await tableDb.find({ selector: { type } });
-      mainDocument = byType.docs && byType.docs.length > 0 ? byType.docs[0] : null;
-    }
-
+    
+    // if (!mainDocument && type) {
+    //   const byType = await tableDb.find({ selector: { type } });
+    //   mainDocument = byType.docs && byType.docs.length > 0 ? byType.docs[0] : null;
+    // }
+    
+    console.log('!!mainDocument', mainDocument)
     if (!mainDocument) {
       // Create base table document
       const newTable = {
@@ -78,16 +83,35 @@ const ensureTable = async ({
       currentTableId = newTable._id;
 
       // Create per-table main doc with variables and initial headers
-      const variablesDefault = await resolveVariablesDefaultsByType(selectedWorkspace, newTable.type);
-      const defaultHeaders = buildHeadersFromVariables(variablesDefault);
+      // const variablesDefault = await resolveVariablesDefaultsByType(selectedWorkspace, newTable.type);
+      // const defaultHeaders = buildHeadersFromVariables(variablesDefault);
+      const variablesDefault = [];
+      // const defaultHeaders = buildHeadersFromVariables(Object.keys(data).map( (item) => ({
+      //   type: 'text',
+      //   title: item,
+      // })))
+
+      const defaultHeaders = Object.keys(data)
+      .map((variable) => ({
+        key: variable,
+        label: variable,
+        type: 'textBox',
+        title: variable,
+        selected: false,
+      }));
 
       const dataDbName = `db_${selectedWorkspace}_table_${currentTableId}`;
       const dataDb = await connectDB(dataDbName);
+
+      const uploadHeaders = [...defaultHeaders, ...newTable.headers]
+
+      console.log('headers', uploadHeaders)
+
       await dataDb.insert({
         _id: uuidv4(),
         createdAt: new Date().toISOString(),
         name: newTable.name,
-        headers: [...defaultHeaders, ...newTable.headers],
+        headers: uploadHeaders,
         type: newTable.type,
         main: true,
         variables: variablesDefault || [],
@@ -110,15 +134,21 @@ const ensureTableAndInsert = async ({ selectedWorkspace, tableId, tableName, typ
     tableName,
     type,
     headers,
+    data,
   });
+
+  console.log('!!dataDbName', dataDbName)
 
   const dataDb = await connectDB(dataDbName);
 
+
+  // console.log('data', dataDb)
   if (Array.isArray(data) && data.length > 1) {
     await dataDb.bulk({ docs: data });
   } else if (Array.isArray(data) && data.length === 1) {
     await dataDb.insert(data[0]);
   } else if (data && !Array.isArray(data)) {
+    console.log('inserttt, data')
     await dataDb.insert(data);
   }
   

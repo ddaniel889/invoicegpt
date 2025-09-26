@@ -96,8 +96,11 @@ const GeneralSettings = ({
 
     const newPath = `${basePath}/settings/${id}`;
 
+    console.log(newPath);
     navigate(newPath);
-  }, [location, navigate]);
+    setSelectedOption(id);
+  // }, [location, navigate]);
+  }, [location]);
 
   useEffect(() => {
     dispatch(getAuths({ id: user?.id?.split("_").pop() }))
@@ -129,7 +132,7 @@ const GeneralSettings = ({
     {
       id: "devices",
       icon: <NotificationIcon />,
-      label: 'Devices',
+      label: t("devices"),
       helpId: '2-11'
     },
     {

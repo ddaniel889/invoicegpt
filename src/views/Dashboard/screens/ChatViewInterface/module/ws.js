@@ -1,0 +1,19 @@
+/*
+WebSocket en el IDE para conectar los diferentes estados
+
+Usuario conectado
+
+Usuario desconectado
+
+Usuario enviando mensaje
+
+Usuario recibiendo mensaje
+
+
+Usuario creando plugin
+
+Usuario compartiendo plugin
+
+Usuario guardando plugin
+
+*/

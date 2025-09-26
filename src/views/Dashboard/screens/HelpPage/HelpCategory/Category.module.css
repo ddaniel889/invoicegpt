@@ -22,7 +22,7 @@
 .activeButton {
   background-color: #ECECEC !important;
   border-radius: 8px;
-  padding: 10px 4px;
+  padding: 10px 12px;
 }
 .visible{
     max-height: 600px;

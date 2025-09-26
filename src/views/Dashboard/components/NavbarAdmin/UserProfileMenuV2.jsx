@@ -5,6 +5,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import styles from './UserProfileMenuV2.module.css'
 import { ReactComponent as IconBotss } from "../../assets/iconBotss.svg";
 import { ReactComponent as IconCommunity } from "../../assets/iconCommunity.svg";
+import { ReactComponent as IconDashboard } from "../../assets/iconDashboard.svg";
 import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
 import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
 import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg";
@@ -78,16 +79,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
 
   const allMenuOptions = [
     {
-      id: 'bots',
-      icon: (
-        <IconBotss />
-      ),
-      text: 'Tus Agentes',
-      action: () => {
-        dispatch(setShowModal('selectAgent'));
-      }
-    },
-    {
       id: 'community',
       icon: (
         <IconCommunity />
@@ -100,7 +91,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     {
       id: 'dashboard',
       icon: (
-        <IconCommunity />
+        <IconDashboard />
       ),
       text: 'Dashboard',
       shortcut: 'Alt + H',

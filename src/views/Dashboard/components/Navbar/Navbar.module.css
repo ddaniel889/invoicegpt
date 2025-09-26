@@ -345,12 +345,12 @@
     min-width: 40px;
     border-radius: 50%;
     display: flex;
-    align-items: center;
     justify-content: center;
     background: var(--_10a37f-background);
     color: var(--white-color);
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 36px;
+    line-height: 34px;
+    font-weight: 400;
   }
 
   .profileImage {

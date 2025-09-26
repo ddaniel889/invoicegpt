@@ -246,7 +246,9 @@ useEffect(() => {
             </div>
           </div>
         </div>
+
          <div className={styles.buttonsContainer}>
+
           <div id="typeContact" className={`${styles.typeContact}`}>
             <>
               <button

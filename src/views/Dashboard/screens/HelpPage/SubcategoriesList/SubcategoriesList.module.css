@@ -8,7 +8,8 @@
   border-radius: 10px;
   height: fit-content;
   position: sticky;
-  top: 55px;
+  /* top: 55px; */
+  top: 0;
 }
 .title{
   background-color: var(--ed-background);;
@@ -115,5 +116,5 @@
   flex-direction: column;
   gap: 4px;
   padding: 0px;
-  padding-left: 6px;
+  padding-left: 0px;
 }

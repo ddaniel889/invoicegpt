@@ -203,11 +203,11 @@
 }
 
 .menuItem:hover {
-  background:  var(--f5-background);
+  background: var(--f5-background);
 }
 
 .menuItem.highlighted {
-  background: var(--_16c0982e-background);  
+  background: var(--_16c0982e-background);
   color: var(--_10a37f-background);
 }
 
@@ -247,13 +247,13 @@
 }
 
 .shortcut {
-  font-size: 12px;
-  color: #9ca3af;
-  background: #f3f4f6;
-  padding: 2px 6px;
+  font-size: 8px;
+  color: var(--_4f5660-color);
+  background: var(--gray-100);
+  padding: 4px 6px;
   border-radius: 4px;
-  font-weight: 500;
-  flex-shrink: 0;
+  font-weight: 600 !important;
+  /* flex-shrink: 0; */
   border: none;
 }
 
@@ -298,7 +298,7 @@
 }
 
 .menuContainer[data-theme="dark"] {
-  background:var(--f5-background);
+  background: var(--f5-background);
 }
 
 .menuContainer[data-theme="dark"] .userHeader,
@@ -336,8 +336,7 @@
 }
 
 .menuContainer[data-theme="dark"] .menuIcon,
-.menuIcon path {
-}
+.menuIcon path {}
 
 .noFill path:nth-child(1) {
   fill: none;

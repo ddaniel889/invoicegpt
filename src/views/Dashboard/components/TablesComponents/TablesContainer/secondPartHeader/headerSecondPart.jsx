@@ -86,7 +86,7 @@ export default function HeaderSecondPart({ table,
     "#F6851b",
     "#000000",
     "#d4af37",
-    "#FF6B6B",  
+    "#FF6B6B",
     "#4ECDC4",
     "#45B7D1",
     "#96CEB4",
@@ -98,7 +98,7 @@ export default function HeaderSecondPart({ table,
     "#85C1E9"
   ]
 
-)
+  )
 
 
   return (
@@ -132,7 +132,7 @@ export default function HeaderSecondPart({ table,
               setFeedBackIsOpen={setFeedBackIsOpen}
               doubleScroll={true}
               initialTablesColorMapArray={initialTablesColorMapArray} />
-              
+
           </div>
 
           <div className={styles.tableNameEditContainer}>
@@ -167,25 +167,7 @@ export default function HeaderSecondPart({ table,
             value={category}
           />
         </div>
-        <div className={styles.row}>
-          <div className={styles.privatePublicButton}>
-            <div>
-              {accessPermitType === "private" ? <TableLockClose /> : <TableLockOpen />}
-              {accessPermitType === "private" ? <span>{t("private")}</span> : <span>{t("public")}</span>}
-              <OptionsSwitchComponent
-                blackBg={true}
-                isChecked={accessPermitType === "public"}
-                setIsChecked={() => {
-                  if (accessPermitType === "private") {
-                    setAccessPermitType("public")
-                  } else {
-                    setAccessPermitType("private")
-                  }
-                }} />
-            </div>
-      
-          </div>
-        </div>
+
       </div>
 
       <div className={styles.rightContainer}>
@@ -205,7 +187,26 @@ export default function HeaderSecondPart({ table,
           }
           }>
           <SaveIcon /> Guardar</Button> <DeleteButton action={() => setShowDeleteTableModal(index)} /> </div>
-    
+
+        <div className={styles.row}>
+          <div className={styles.privatePublicButton}>
+            <div>
+              {accessPermitType === "private" ? <TableLockClose /> : <TableLockOpen />}
+              {accessPermitType === "private" ? <span>{t("private")}</span> : <span>{t("public")}</span>}
+              <OptionsSwitchComponent
+                blackBg={true}
+                isChecked={accessPermitType === "public"}
+                setIsChecked={() => {
+                  if (accessPermitType === "private") {
+                    setAccessPermitType("public")
+                  } else {
+                    setAccessPermitType("private")
+                  }
+                }} />
+            </div>
+
+          </div>
+        </div>
       </div>
 
 
