@@ -91,7 +91,8 @@ const RatingSection = ({
   localStarCounts,
   setLocalStarCounts,
   userVote,
-  setUserVote
+  setUserVote,
+  isGlobal
 }) => {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
@@ -110,7 +111,7 @@ const RatingSection = ({
 
   const handleStarClick = async (value) => {
     try {
-      const res = await dispatch(fetchRatingStar({type,agentId, stars: parseInt(value, 10) }));
+      const res = await dispatch(fetchRatingStar({type,agentId, isGlobal, stars: parseInt(value, 10) }));
       if (res.payload?.success) {
         setLocalStarCounts(prev => {
           const updated = { ...prev };
@@ -420,7 +421,6 @@ const InfoExploreCommunity = ({close}) => {
           (state) => state.user,
           shallowEqual
         );
-        console.log(paramModal,'paramModal')
   const [localTotalRatings, setLocalTotalRatings] = useState(
     paramModal.selectedOptionCommunity?.ratingCount || 0
   );
@@ -473,6 +473,7 @@ const InfoExploreCommunity = ({close}) => {
       <RatingSection
       type={paramModal?.type}
        agentId={paramModal.selectedOptionCommunity?._id}  
+       isGlobal={paramModal.selectedOptionCommunity?.isGlobal}  
         starCounts={paramModal.selectedOptionCommunity?.starRatings} 
         totalRatings={localTotalRatings}
         onUpdateTotalRatings={handleUpdateTotalRatings}

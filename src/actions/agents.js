@@ -84,14 +84,14 @@ export const getAgents = createAsyncThunk(
   }
 );
 export const getAgentsControllerByAccount = createAsyncThunk(
-  "/chat/getAgents",
-  async ({ search, sortDate, dateOrder, orderByType, sortAlpha, workspaceId }, { rejectWithValue }) => {
+  "/chat/getAgentsAccount",
+  async ({ search, sortDate, dateOrder, orderByType, sortAlpha, workspaceId, publicOrPublished }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
-      let url = `/chat/get-agentsAccount?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}`;
+      let url = `/chat/get-agentsAccount?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}&publicOrPublished=${publicOrPublished || ''}`;
       
       if (workspaceId) {
         url += `&workspaceId=${workspaceId}`;
@@ -112,17 +112,17 @@ export const getAgentsControllerByAccount = createAsyncThunk(
 );
 export const getWorksSpacePublic = createAsyncThunk(
   "/chat/workspacePublic",
-  async ({}, { rejectWithValue }) => {
+  async ({search, publicOrPublished}, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
 
-      const res = await apiBackend.post('/chat/get-workspacePublic', {}, {
+      const res = await apiBackend.post('/chat/get-workspacePublic', {search, publicOrPublished}, {
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json', // generalmente no es necesario con Axios, pero no duele
+          'Content-Type': 'application/json',
         },
       });
 
@@ -138,17 +138,19 @@ export const getWorksSpacePublic = createAsyncThunk(
 );
 export const fetchRatingStar = createAsyncThunk(
   "/chat/fetchRatingStar",
-  async ({stars, agentId, type }, { rejectWithValue }) => {
+  async ({stars, agentId, type, isGlobal }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
+    console.log("frontend", isGlobal)
    try {
       const res = await apiBackend.post(
         "/chat/fetchRatingStar", 
         {
-          agentId: agentId,
-          stars: stars,
-          type
+          agentId,
+          stars,
+          type,
+          isGlobal
         },
         {
           headers: {

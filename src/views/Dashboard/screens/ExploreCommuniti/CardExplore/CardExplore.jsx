@@ -15,6 +15,7 @@ import { ReactComponent as StarMarketplace } from "../../../assets/starMarketpla
 import Button from '../../../components/Button/Button';
 import { setShowModal } from '../../../../../slices/userSlices';
 import { useEffect, useState } from 'react';
+import { drawPage } from 'pdf-lib';
 
 const getRelativeTime = (dateString) => {
   if (!dateString) return 'fecha inválida';
@@ -58,7 +59,6 @@ export default function CardExplore({
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
   
-  
   return (
     <div className={styles.card}  onClick={() => {
       dispatch(
@@ -79,7 +79,7 @@ export default function CardExplore({
           <div className={styles.texts}>
             <div className={styles.title}>{father == 'workspaces' ? data.title : data.name || t('agentName')}<StarExplore /></div>
             <div className={styles.subtitles}>
-              <div className={styles.description}>{father == 'workspaces' ? t('availableRoles') : t('description')}</div>
+              <div className={styles.description}>{father == 'workspaces' ? t('availableRoles') : data.description}</div>
 
             </div>
           </div>
@@ -90,7 +90,7 @@ export default function CardExplore({
             <span className={styles.rightSubtitle}>{father == 'workspaces' ? t('workspaceName') : getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /> </span>
           </div>
           <div className={styles.secondLine}>
-            <button> 99 {father == 'workspaces' ? <ContactsIconMarketplace width={11} height={11} /> : <ChatIconMarketplace width={11} height={11} />}  </button>
+            <button> {data.totalChats} {father == 'workspaces' ? <ContactsIconMarketplace width={11} height={11} /> : <ChatIconMarketplace width={11} height={11} />}  </button>
             <button> 99 {father == 'workspaces' ? <AssetsIconMarketplace width={11} height={11} /> : <AutomateIconMarketplace width={11} height={11} />}  </button>
             {father == 'workspaces' && <button> 99 <DocsIconMarketplace width={11} height={11} /> </button>}
           </div>

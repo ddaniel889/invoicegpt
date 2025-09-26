@@ -1126,24 +1126,19 @@ const getAgentsController = async (req, res) => {
 };
 const getAgentsControllerByAccount = async (req, res) => {
   const user = req.user;
-  // const id = user._id.split("_").pop();
   const id = user._id;
 
   let accountName = null;
   try {
-  const dbAccounts = await connectDB("db_accounts");
-  const accountDoc = await dbAccounts.get(id);
-  accountName = accountDoc.nombre || null;
+    const dbAccounts = await connectDB("db_accounts");
+    const accountDoc = await dbAccounts.get(id);
+    accountName = accountDoc.nombre || null;
   } catch (accountError) {
-  console.warn("No se encontró la cuenta en db_accounts para el ID:", id);
+    console.warn("No se encontró la cuenta en db_accounts para el ID:", id);
   }
-  console.log(accountName,'accountName')
 
   try {
-
-
     const userPermissions = await checkUserPermissions(user);
-    
     if (!hasPermission(userPermissions, 'manageBots', PERMISSIONS.VIEW)) {
       return res.status(403).json({ 
         error: "No tienes permisos para ver agentes",
@@ -1158,31 +1153,36 @@ const getAgentsControllerByAccount = async (req, res) => {
     });
   }
 
-  const { limit = 999999, skip, search, sortDate,dateOrder,orderByType,sortAlpha } = req.query;
+  const { limit = 999999, skip, search, sortDate, dateOrder, orderByType, sortAlpha, publicOrPublished } = req.query;
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
 
-
-  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
-    
-    await dbAgent.createIndex({
-      index: { fields: ['name'] }
-    });
-    await dbAgent.createIndex({
-      index: { fields: ['type'] }
-    });
-    await dbAgent.createIndex({
-      index: { fields: ['updatedAt'] }
-    });
-    let selector = {}
-  // let selector = {
-  //   type: "public"
-  // };
+    let dbGlobal, dbWorkspace;
+    let dbsToQuery = [];
 
+    if (publicOrPublished === "published") {
+
+      dbWorkspace = await connectDB(`db_${selectedWorkspace}_agents`);
+      dbsToQuery = [{ db: dbWorkspace, priority: 1 }];
+    } else {
+      dbGlobal = await connectDB(`db_agents`);
+      dbWorkspace = await connectDB(`db_${selectedWorkspace}_agents`);
+      
+      dbsToQuery = [
+        { db: dbGlobal, priority: 0 },
+        { db: dbWorkspace, priority: 1 }
+      ];
+    }
+
+    for (const { db } of dbsToQuery) {
+      await db.createIndex({ index: { fields: ['name'] } });
+      await db.createIndex({ index: { fields: ['type'] } });
+      await db.createIndex({ index: { fields: ['updatedAt'] } });
+    }
+
+    let selector = { type: "public" };
     if (search && search !== "undefined") {
-      selector.name = {
-        $regex: `(?i)${search}`,
-      };
+      selector.name = { $regex: `(?i)${search}` };
     }
 
 
@@ -1206,110 +1206,128 @@ const getAgentsControllerByAccount = async (req, res) => {
     }
 
     let sort = [];
-
-    if (sortAlpha  && sortAlpha !== "undefined") {
-      if (sortAlpha === "A-Z") {
-        sort.push({ name: "asc" });
-      } else if (sortAlpha === "Z-A") {
-        sort.push({ name: "desc" });
-      }
+    if (sortAlpha && sortAlpha !== "undefined") {
+      if (sortAlpha === "A-Z") sort.push({ name: "asc" });
+      else if (sortAlpha === "Z-A") sort.push({ name: "desc" });
     } else if (dateOrder) {
       sort.push({ updatedAt: dateOrder === "ascendant" ? "asc" : "desc" });
     }
 
-    const result = await dbAgent.find({ 
-      selector, 
-      sort, 
-      limit: parseInt(limit), 
-      skip: parseInt(skip) || 0 
-    });
 
-  const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
-      const dbWorkspaces = await connectDB("db_workspaces");
+    const queries = dbsToQuery.map(({ db }) =>
+      db.find({ selector, sort, limit: parseInt(limit) * 2 })
+    );
 
-      const agentsWithMetadata = await Promise.all(
-        result.docs.map(async (agent) => {
-          const fullAgentDoc = await dbAgent.get(agent._id, { attachments: true });
+    const results = await Promise.all(queries);
 
-          const cloned = { ...fullAgentDoc };
-          delete cloned.image;
+    const agentMap = new Map();
 
-          let imageUrl = null;
-          if (fullAgentDoc._attachments) {
-            const attachmentName = Object.keys(fullAgentDoc._attachments).find(key => 
-              key.toLowerCase().includes('image') || 
-              key.toLowerCase().includes('avatar') ||
-              /\.(jpg|jpeg|png|gif|webp)$/i.test(key)
-            );
+    for (let i = 0; i < results.length; i++) {
+      const docs = results[i].docs;
+      for (const doc of docs) {
+        agentMap.set(doc._id, {
+          ...doc,
+          sourceDb: dbsToQuery[i].db 
+        });
+      }
+    }
 
-            if (attachmentName) {
-              const attachment = fullAgentDoc._attachments[attachmentName];
-              imageUrl = `data:${attachment.content_type};base64,${attachment.data}`;
+    let allUniqueAgents = Array.from(agentMap.values());
+    const paginatedAgents = allUniqueAgents.slice(parseInt(skip) || 0, (parseInt(skip) || 0) + parseInt(limit));
+
+    if (paginatedAgents.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No se encontraron agentes",
+        agents: [],
+      });
+    }
+
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+    const dbWorkspaces = await connectDB("db_workspaces");
+
+    const agentsWithMetadata = await Promise.all(
+      paginatedAgents.map(async (agent) => {
+        const sourceDb = agent.sourceDb;
+        const fullAgentDoc = await sourceDb.get(agent._id, { attachments: true });
+        const cloned = { ...fullAgentDoc };
+        delete cloned.image;
+
+        let imageUrl = null;
+        if (fullAgentDoc._attachments) {
+          const attachmentName = Object.keys(fullAgentDoc._attachments).find(key => 
+            key.toLowerCase().includes('image') || 
+            key.toLowerCase().includes('avatar') ||
+            /\.(jpg|jpeg|png|gif|webp)$/i.test(key)
+          );
+
+          if (attachmentName) {
+            const attachment = fullAgentDoc._attachments[attachmentName];
+            imageUrl = `${attachment.content_type};base64,${attachment.data}`;
+          }
+        }
+
+        let workspaceInfo = null;
+        const workspaceId = fullAgentDoc.workspaceId;
+        if (workspaceId) {
+          try {
+            workspaceInfo = await dbWorkspaces.get(workspaceId);
+          } catch (err) {
+            console.warn(`Workspace no encontrado para el agente ${agent._id}: ${workspaceId}`);
+          }
+        }
+        if (!workspaceInfo) {
+          workspaceInfo = {};
+        }
+        workspaceInfo.accountName = accountName;
+
+        const chatResult = await dbChat.find({
+          selector: {
+            agent: agent._id,
+            $or: [
+              { typeChat: { $ne: "agentConfiguration" } },
+              { typeChat: { $exists: false } }
+            ]
+          }
+        });
+
+        let latestTimestamp = null;
+        let totalChats = chatResult.docs.length;
+
+        for (const chat of chatResult.docs) {
+          if (Array.isArray(chat.messages)) {
+            const timestamps = chat.messages
+              .filter((msg) => msg.timestamp)
+              .map((msg) => new Date(msg.timestamp));
+
+            const maxTimestamp = timestamps.length
+              ? new Date(Math.max(...timestamps))
+              : null;
+
+            if (maxTimestamp && (!latestTimestamp || maxTimestamp > latestTimestamp)) {
+              latestTimestamp = maxTimestamp;
             }
           }
+        }
 
-          let workspaceInfo = null;
-          const workspaceId = fullAgentDoc.workspaceId;
-          if (workspaceId) {
-            try {
-              workspaceInfo = await dbWorkspaces.get(workspaceId);
-            } catch (err) {
-              console.warn(`Workspace no encontrado para el agente ${agent._id}: ${workspaceId}`);
-            }
-          }
-          if (workspaceInfo) {
-              workspaceInfo.accountName = accountName; // 👈 ¡Aquí lo inyectamos!
-            } else {
-              // Opcional: si no hay workspaceInfo, podrías crear un objeto mínimo
-              workspaceInfo = { accountName };
-            }
-          const chatResult = await dbChat.find({
-            selector: {
-              agent: agent._id,
-              $or: [
-                { typeChat: { $ne: "agentConfiguration" } },
-                { typeChat: { $exists: false } }
-              ]
-            }
-          });
-          
-          let latestTimestamp = null;
-          let totalChats = chatResult.docs.length;
-
-          for (const chat of chatResult.docs) {
-            if (Array.isArray(chat.messages)) {
-              const timestamps = chat.messages
-                .filter((msg) => msg.timestamp)
-                .map((msg) => new Date(msg.timestamp));
-
-              const maxTimestamp = timestamps.length
-                ? new Date(Math.max(...timestamps))
-                : null;
-
-              if (maxTimestamp && (!latestTimestamp || maxTimestamp > latestTimestamp)) {
-                latestTimestamp = maxTimestamp;
-              }
-            }
-          }
-          workspaceInfo.accountName = accountName 
-          return {
-            ...cloned,
-            image: imageUrl,
-            workspaceInfo,
-            lastMessageTimestamp: latestTimestamp || null,
-            totalChats: totalChats,
-          };
-        })
-      );
+        return {
+          ...cloned,
+          image: imageUrl,
+          workspaceInfo,
+          lastMessageTimestamp: latestTimestamp || null,
+          totalChats: totalChats,
+        };
+      })
+    );
 
     res.status(200).json({
       success: true,
       message: "Agentes encontrados",
       agents: agentsWithMetadata,
     });
+
   } catch (error) {
     console.error("Error en getAgentsController:", error);
-
     res.status(500).json({
       success: false,
       error: "Error al obtener los agentes",
@@ -1321,14 +1339,39 @@ const getAgentsControllerByAccount = async (req, res) => {
 const getWorksSpacePublic = async (req, res) => {
   try {
     const dbWorkspaces = await connectDB("db_workspaces");
+    const { search, publicOrPublished } = req.body;
+    const workspacesMembers = req.user.workspacesMember || [];
 
-    await dbWorkspaces.createIndex({
-      index: { fields: ['type'] }
-    });
+    const escapeRegex = (str) => str.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 
-    const selector = {
+    let selector = {
       type: "public"
     };
+
+
+    if (search && typeof search === 'string' && search.trim() !== '') {
+      const safeSearch = escapeRegex(search.trim());
+      selector.title = {
+        $regex: `(?i)${safeSearch}`
+      };
+    }
+
+    if (publicOrPublished === "published") {
+      if (workspacesMembers.length === 0) {
+        return res.status(200).json({
+          success: true,
+          message: "No perteneces a ningún workspace",
+          workspaces: []
+        });
+      }
+
+      selector._id = { $in: workspacesMembers };
+    }
+
+    await dbWorkspaces.createIndex({
+      index: { fields: ['type', 'title'] }
+    });
+
 
     const result = await dbWorkspaces.find({
       selector,
@@ -1337,7 +1380,9 @@ const getWorksSpacePublic = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Workspaces públicos encontrados",
+      message: publicOrPublished === "published" 
+        ? "Workspaces publicados a los que perteneces" 
+        : "Workspaces públicos encontrados",
       workspaces: result.docs,
     });
 
@@ -1401,11 +1446,11 @@ const getAgentsByIdsController = async (req, res) => {
 };
 const fetchRatingStar = async (req, res) => {
   try {
-    const { agentId, stars, type } = req.body;
+    const { agentId, stars, type, isGlobal } = req.body;
     const userId = req.userId;
     const user = req.user;
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-
+    console.log(isGlobal,'isGlobal')
     if (!agentId) {
       return res.status(400).json({
         success: false,
@@ -1420,9 +1465,8 @@ const fetchRatingStar = async (req, res) => {
       });
     }
 
-
     const dbFavorites = await connectDB(`db_${selectedWorkspace}_favorities`);
-    const dbAgents = type == "workspaces" ? await connectDB(`db_workspaces`) : await connectDB(`db_${selectedWorkspace}_agents`);
+    const dbAgents = type == "workspaces" ? await connectDB(`db_workspaces`) : isGlobal ? await connectDB(`db_agents`) : await connectDB(`db_${selectedWorkspace}_agents`);
 
     const existingRating = await dbFavorites.find({
       selector: {

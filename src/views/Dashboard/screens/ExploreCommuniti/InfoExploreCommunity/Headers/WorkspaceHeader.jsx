@@ -21,7 +21,7 @@ const WorkspaceHeader = ({data, totalRatings, averageRating}) => {
         <span>Categoria</span>
       </div>
       <div className={styles.workspaceInfoHeader}>
-        <h4>{data.totalChats}</h4>
+        <h4>{data.totalChats || '0'}</h4>
         <span>Conversations</span>
       </div>
     </div>

@@ -153,6 +153,7 @@ const fetchAgents = async () => {
         sortDate: selectedOption[t("dateFilter")],
         dateOrder: selectedOption[t("dateOrder")],
         orderByType: selectedOption[t("orderByType")],
+        publicOrPublished
       })
     );
     if (res?.payload?.agents) {
@@ -165,7 +166,10 @@ const fetchAgents = async () => {
 const fetchWorksSpacePublic = async () => {
   try {
     const res = await dispatch(
-      getWorksSpacePublic({})
+      getWorksSpacePublic({
+        search: searchTerm,
+        publicOrPublished
+      })
     );
     if (res?.payload?.workspaces) {
       setWorkspaces(res.payload.workspaces);
@@ -175,12 +179,11 @@ const fetchWorksSpacePublic = async () => {
   }
 };
 
-
+const[publicOrPublished,setPublicOrPublished] = useState('published')
 useEffect(() => {
   fetchAgents();
   fetchWorksSpacePublic();
-
-}, [searchTerm, selectedOption]);
+}, [searchTerm, selectedOption, publicOrPublished]);
   return (
     <>
       <div
@@ -204,7 +207,7 @@ useEffect(() => {
                 <AgentMarketplace />
               </div>
 
-              <div className={styles.right}>00</div>
+              <div className={styles.right}>{agent.length}</div>
             </div>
           </div>
           <div className={styles.box}>
@@ -221,7 +224,7 @@ useEffect(() => {
               <div className={styles.left}>
                 <CubeMarketplace />
               </div>
-              <div className={styles.right}>00</div>
+              <div className={styles.right}>{workspace.length}</div>
             </div>
           </div>
           <div className={styles.box}>
@@ -243,38 +246,7 @@ useEffect(() => {
             </div>
           </div>
         </div>
-        <div className={styles.searchContainer}>
-          <div className={styles.searchInputWrapper}>
-            <div className={styles.searchIcon}>
-              <img src={searchMagnify} alt="searchMagnify" />
-            </div>
-            <input
-              ref={searchInputRef}
-              type="text"
-              placeholder={t("searchForBotsAndWorkspaces")}
-              className={styles.searchInput}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-            />
-            <div>
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-            </div>
-            {isAppleOS && <FilterIcon1InExplore />}
-            <div
-              onClick={() => searchInputRef.current.focus()}
-              style={{ marginLeft: "7px" }}
-              className={styles.searchIconsWrappers}
-            >
-              k
-            </div>
-          </div>
-          <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
-        </div>
-        <div className={styles.buttonsContainer}>
+         <div className={styles.buttonsContainer}>
           <div id="typeContact" className={`${styles.typeContact}`}>
             <>
               <button
@@ -306,7 +278,7 @@ useEffect(() => {
           </div>
           <div className={styles.buttonsRight}>
             <Button
-              type="white"
+               type={publicOrPublished === 'published' ? 'white' : 'transparent'}              
               headerStyle={{
                 borderRadius: "40px",
                 zIndex: "1",
@@ -314,14 +286,14 @@ useEffect(() => {
                 fontSize: "12px",
                 padding: "5px",
               }}
-              action={() => console.log()}
+              action={() =>setPublicOrPublished('published')}
             >
               {" "}
-              <CircleInternetIcon fill={"var(--_030303-color)"} />{" "}
+              <CircleInternetIcon fill={publicOrPublished === 'published' ? "var(--_030303-color)" : "white"} />{" "}
               {t("published")}
             </Button>
             <Button
-              type="coorporative"
+              type={publicOrPublished === 'public' ? 'white' : 'transparent'}
               headerStyle={{
                 borderRadius: "40px",
                 zIndex: "1",
@@ -329,49 +301,51 @@ useEffect(() => {
                 fontSize: "12px",
                 padding: "5px",
               }}
-              action={() => console.log()}
+              action={() => setPublicOrPublished('public')}
             >
               {" "}
-              <CircleInternetIcon fill={"white"} /> {t("published")}
+              <CircleInternetIcon fill={publicOrPublished === 'public' ? "white" : "var(--_030303-color)"} /> {t("public")}
             </Button>
           </div>
         </div>
+        <div className={styles.searchContainer}>
+          <div className={styles.searchInputWrapper}>
+            <div className={styles.searchIcon}>
+              <img src={searchMagnify} alt="searchMagnify" />
+            </div>
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder={t("searchForBotsAndWorkspaces")}
+              className={styles.searchInput}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <div>
+              <FiltersDropdownContainer
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
+              />
+            </div>
+            {isAppleOS && <FilterIcon1InExplore />}
+            <div
+              onClick={() => searchInputRef.current.focus()}
+              style={{ marginLeft: "7px" }}
+              className={styles.searchIconsWrappers}
+            >
+              k
+            </div>
+          </div>
+          <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
+        </div>
+       
         <div>
           <div className={styles.subTitleContainer}>
             <div className={styles.subTitle}>
               <AgentMarketplace width={15} height={15} /> <h5>{t("bots")}</h5>
             </div>
             <div>
-              <div className={styles.searchContainer}>
-                <div className={styles.searchInputWrapper}>
-                  <div className={styles.searchIcon}>
-                    <img src={searchMagnify} alt="searchMagnify" />
-                  </div>
-                  <input
-                    ref={searchInputBotsRef}
-                    type="text"
-                    placeholder={t("search")}
-                    className={styles.searchInput}
-                    value={inputValueBots}
-                    onChange={(e) => setInputValueBots(e.target.value)}
-                  />
-                  <div>
-                    <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
-                    />
-                  </div>
-                  {isAppleOS && <FilterIcon1InExplore />}
-                  <div
-                    onClick={() => searchInputRef.current.focus()}
-                    style={{ marginLeft: "7px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <span className={styles.IconA}>A</span>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         {agent.length > 0 &&
@@ -405,38 +379,6 @@ useEffect(() => {
             <div className={styles.subTitle}>
               <CubeMarketplace width={15} height={15} />{" "}
               <h5>{t("workspaces")}</h5>
-            </div>
-            <div>
-              <div className={styles.searchContainer}>
-                <div className={styles.searchInputWrapper}>
-                  <div className={styles.searchIcon}>
-                    <img src={searchMagnify} alt="searchMagnify" />
-                  </div>
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder={t("search")}
-                    className={styles.searchInput}
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                  />
-                  <div>
-                    <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
-                    />
-                  </div>
-                  {isAppleOS && <FilterIcon1InExplore />}
-                  <div
-                    onClick={() => searchInputRef.current.focus()}
-                    style={{ marginLeft: "7px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <span className={styles.IconA}>A</span>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
           {workspace.length > 0 &&

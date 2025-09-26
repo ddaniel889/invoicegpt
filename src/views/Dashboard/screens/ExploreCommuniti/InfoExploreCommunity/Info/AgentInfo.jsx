@@ -2,7 +2,6 @@ import React from 'react'
 import styles from '../InfoExploreCommunity.module.css'
 
 const AgentInfo = (data) => {
-  console.log(data, "dataAQUII")
   return (
     <div className={styles.agentInfo}>
         <div className={styles.agentInfoName}>
