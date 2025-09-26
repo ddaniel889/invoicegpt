@@ -4198,7 +4198,6 @@ const getTableDataFiltered = async (req, res) => {
     }
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
     let selector = {};
@@ -4459,7 +4458,7 @@ const getTableDataFiltered = async (req, res) => {
     });
 
   } catch (err) {
-    console.error("Error:", err);
+    console.error("Error jalks:", err);
     return res.status(500).send("Error on getAllAssets");
   }
 

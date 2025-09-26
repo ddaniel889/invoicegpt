@@ -7,7 +7,7 @@ const ManyToManyRelationship = ({parameterData, handleChange}) => {
     const [t] = useTranslation("Contacts");
   return (
     <div>
-        <p className={styles.textContent}>{t("manyToMany")}</p>
+        <p className={styles.textContent}>{t("manyToMany")} (N:20)</p>
         <RelationshipsFormulas 
           parameterData={{
             ...parameterData, 

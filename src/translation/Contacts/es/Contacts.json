@@ -465,7 +465,7 @@
   "relationshipsType":"Tipos de relación",
   "oneToOne":"Uno a uno (1:1)",
   "oneToMany":"Uno a Muchos (1:N)",
-  "manyToMany":"Muchos a Muchos (N:N)",
+  "manyToMany":"Muchos a Muchos",
   "oneToOneDescription":"Un registro se relaciona con exactamente un registro en otra tabla",
   "oneToManyDescription":"Un registro se puede relacionar con múltiples registros en otra tabla",
   "manyToManyDescription":"Múltiples registros se relacionan con múltiples registros",

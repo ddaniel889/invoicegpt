@@ -123,7 +123,6 @@ const AddConnectionModal = ({
           className={styles.children_content}
           style={customCssChildernContent}
         >
-          --
           {children}
         </div>
       </div>

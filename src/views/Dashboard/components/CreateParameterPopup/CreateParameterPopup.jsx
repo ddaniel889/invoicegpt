@@ -117,7 +117,7 @@ const CreateParameterPopup = ({
     mode: "basic",
     maxMBFiles: 1000000,
     maxMBAudio: 1000000,
-    databaseRelationship: t('oneToOne'),
+    databaseRelationship: 'oneToOne',
     modeRelationship: "basic",
     currency:{
       name: "Euro",
@@ -127,7 +127,6 @@ const CreateParameterPopup = ({
     ...currentParameter
   });
 
-  console.log('currentParameter',currentParameter)
 
   const handleChange = (eOrObj) => {
     // console.log("eOrObj", eOrObj)

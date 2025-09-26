@@ -545,7 +545,7 @@ await dispatch(updateVariableTableData({
   ];
 
   useEffect(() => {
-    if ((fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) || (fatherNewAsset === "tables" &&  idFatherNewAsset.type === "tables")) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) || (fatherNewAsset === "tables" &&  idFatherNewAsset?.type === "tables")) {
       const fn = async () => {
         let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
         if(response?.payload?.data?.length > 0) {
