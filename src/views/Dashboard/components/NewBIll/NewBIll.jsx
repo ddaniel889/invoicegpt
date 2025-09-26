@@ -108,7 +108,8 @@ const NewBIll = ({ setShowNewBill,
   setShowCreateParameterFromPopup,
   setCurrentParameter,
   reloadVariable,
-  setReloadVariable
+  setReloadVariable,
+  setShowDeleteTableModalParameterPopup
 
 }) => {
   const dispatch = useDispatch();
@@ -1093,10 +1094,11 @@ const NewBIll = ({ setShowNewBill,
     }));
   };
 
-  const handleOpenAsset = (asset) => {
+  const handleOpenAsset = (asset, type) => {
     navigate(`/admin/assets/${asset.id}`)
-    dispatch(setFatherNewAsset("docs"));
-    dispatch(setIdFatherNewAsset({ id: infoBill._id, tableId: infoBill.tableId }));
+
+    dispatch(setFatherNewAsset(type || "docs"));
+    dispatch(setIdFatherNewAsset({ id: infoBill._id, tableId: infoBill.tableId, type: type}));
   }
 
   useEffect(() => {
@@ -1447,6 +1449,7 @@ const NewBIll = ({ setShowNewBill,
   }, [infoBill])
 
   useEffect(() => {
+    console.log("globalInfoBill", globalInfoBill);
     if(globalInfoBill){
       setInfoBill(globalInfoBill);
     }
@@ -1555,6 +1558,7 @@ const NewBIll = ({ setShowNewBill,
                 setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 setCurrentParameter={setCurrentParameter}
+                setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameterPopup}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
@@ -1993,10 +1997,24 @@ const NewBIll = ({ setShowNewBill,
                   </div>
                 </div>
 
-                <div className={styles.invoicesLinesContainer} ref={invoicesLinesRef}>
+                <div className={`${styles.invoicesLinesContainer} ${typeContainer === "popup" && styles.invoicesLinesContainerPopup}`} ref={invoicesLinesRef}>
                   <div className={styles.invoicesLinesHeader}>
 
                     <h5 id="invoicesLines">{t("invoicesLines")}</h5>
+                  {typeContainer === "popup" && <div className={styles.invoiceRow1Search}>
+                        <SearchIconWithIcon
+                          disabled={disabled}
+                          ref={searchInputRefInvoice}
+                          searchTerm={inputValue2}
+                          setSearchTerm={setInputValue2}
+                          placeholder={t("searchAssetsInDocument")}
+                          father="InvoiceNewBill"
+                        >
+                          <div className={styles.slash} onClick={() => { setInputValue2(""); searchInputRefInvoice.current.focus(); }}>
+                            /
+                          </div>
+                        </SearchIconWithIcon>
+                      </div>}
                     <div className={styles.invoicesLinesButtons}>
                       <Button disabledOption={disabled} type="white"
                         headerStyle={{ fontSize: "14px", borderRadius: "999px" }} action={!disabled ? () => {
@@ -2010,7 +2028,7 @@ const NewBIll = ({ setShowNewBill,
 
                   </div>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.invoiceRow1}>
+                   {typeContainer !== "popup" && <div className={styles.invoiceRow1}>
                       <div className={styles.invoiceRow1Search}>
                         <SearchIconWithIcon
                           disabled={disabled}
@@ -2026,7 +2044,7 @@ const NewBIll = ({ setShowNewBill,
                         </SearchIconWithIcon>
                       </div>
                       <p> X {t("results")}</p>
-                    </div>
+                    </div>}
 
                   </div>
 
@@ -2055,6 +2073,7 @@ const NewBIll = ({ setShowNewBill,
                                   handleOpenAsset={handleOpenAsset}
                                   handleAddAssetWithTitle={handleAddAssetWithTitle}
                                   saveDocumentUnclosed={saveDocumentUnclosed}
+                                  typeContainer={typeContainer}
 
                                 />
                               ))}
@@ -2067,7 +2086,7 @@ const NewBIll = ({ setShowNewBill,
                 <div className={styles.sectionContact} ref={detailsFinancialRef}>
                   <h5 id="detailsFinancial">{t("detailsFinancial")}</h5>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.detailsFinancialContainer}>
+                    <div className={`${styles.detailsFinancialContainer} ${typeContainer === "popup" && styles.detailsFinancialContainerPopup}`}>
                       <div className={styles.detailsContainer}>
                         <div className={styles.textAndImport}>
                           <p>{t("taxBase")}</p>

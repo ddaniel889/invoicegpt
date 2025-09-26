@@ -84,7 +84,6 @@ const HomeExplorer = ({
     const location = useLocation();
     const dispatch = useDispatch();
 
-
     const { workspaceSelected } = useSelector((state) => state.workspace);
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
         (state) => ({
@@ -382,10 +381,7 @@ const HomeExplorer = ({
         name: t('tables'),
         icon: <TableIconDefault className={styles.iconTable} />,
         action: () => {
-            // Solo navegar si no estamos ya en la ruta de tables
-            if (location.pathname !== "/admin/tables") {
-                navigate("/admin/tables");
-            }
+            navigate("/admin/tables");
         },
         disabled: location.pathname === "/admin/tables"
     }])
