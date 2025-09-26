@@ -12,9 +12,9 @@ const { connectDB } = require("../../controllers/utils.js");
 const AWS = require("aws-sdk");
 
 const s3 = new AWS.S3({
-	accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
-	secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
-	endpoint: "https://s3.fr-par.scw.cloud",
+	accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+	secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+	endpoint: process.env.AWS_S3_ENDPOINT || "https://s3.fr-par.scw.cloud",
 	s3ForcePathStyle: true,
 });
 
@@ -32,13 +32,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			imageId: providedImageId,
 			selectedWorkspace,
 		} = conf;
-
-		// Debug logs
-		console.log("🔍 meetImage debug:", {
-			type,
-			providedImageId,
-			prompt: typeof prompt === "object" ? prompt : "string",
-		});
 
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
@@ -65,9 +58,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			systemPrompt = prompt;
 		}
 
-		// Debug log para la acción
-		console.log("🔍 Action detected:", action);
-
 		const targetImageId =
 			type === "image" ||
 			type === "image-generate" ||
@@ -76,8 +66,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			action === "regenerate-image"
 				? providedImageId
 				: await getImageState(userId, agentId, chatId, selectedWorkspace);
-
-		console.log("🔍 targetImageId:", targetImageId);
 
 		if (
 			!targetImageId &&
@@ -92,16 +80,25 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			);
 		}
 
-		if (targetImageId && targetImageId !== "image-ai-studio") {
-			const imageDoc = await getImage(userId, targetImageId, selectedWorkspace);
+		if (targetImageId) {
+			const imageDoc = targetImageId === "image-ai-studio" ? null : await getImage(userId, targetImageId, selectedWorkspace);
 
-			switch (action) {
+			if(targetImageId === "image-ai-studio"){
+				action = "regenerate-image";
+			}
+
+			// Solo procesar si tenemos una imagen válida o si es image-ai-studio
+			if (imageDoc || targetImageId === "image-ai-studio") {
+				switch (action) {
 				case "analyze-image":
 					{
+						if (!imageDoc) {
+							throw new Error("Se requiere una imagen para analizar");
+						}
 						const analysis = await analyzeImage({
 							token,
 							image: imageDoc.data,
-							systemPrompt,
+							prompt,
 						});
 						sendText(analysis);
 					}
@@ -109,7 +106,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 					break;
 
 				case "improve-image": {
-					console.log("🔍 improve-image detected", { data: imageDoc });
+					if (!imageDoc) {
+						throw new Error("Se requiere una imagen para mejorar");
+					}
 					const originPrompt = prompt.prompt;
 					const originModel = prompt.model;
 
@@ -126,6 +125,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							imageId: targetImageId,
 							prompt: originPrompt,
 							model: originModel,
+							image: imageDoc.url,
 						},
 						type: "image",
 						imageId: targetImageId,
@@ -134,6 +134,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "image-variation":
 					{
+						if (!imageDoc) {
+							throw new Error("Se requiere una imagen para generar variaciones");
+						}
 						const imageData = await getImageVariation({
 							token,
 							image: imageDoc.data,
@@ -145,6 +148,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "edit-image":
 					{
+						if (!imageDoc) {
+							throw new Error("Se requiere una imagen para editar");
+						}
 						const { model, prompt: sysPrompt } = prompt;
 
 						switch (model) {
@@ -162,14 +168,21 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 
 							case "google/nano-banana": {
-								console.log("🔍 google/nano-banana detected", {
-									data: imageDoc,
-								});
 								const imageData = await editImageWithGoogleNanoBanana(
 									[imageDoc.url],
 									sysPrompt,
 								);
 								await sendNewImage(imageData);
+
+								break;
+							}
+
+							case "bria/generate-background": {
+								const imageData = await editImageFromBriaGenerateBackground(
+									sysPrompt,
+									imageDoc.url,
+								);
+								await sendNewImage(imageData, "bria/generate-background");
 
 								break;
 							}
@@ -194,6 +207,9 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 				case "image-save":
 					{
+						if (!imageDoc) {
+							throw new Error("Se requiere una imagen para guardar");
+						}
 						const imageUrl = await saveToS3(
 							s3,
 							conf,
@@ -207,80 +223,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				case "regenerate-image":
 					{
 						const { model, prompt: sysPrompt, files } = prompt;
-
-						// Si hay archivos adjuntos, procesarlos primero
-						if (files && files.length > 0) {
-							// Por ahora, usar el primer archivo como imagen de referencia
-							const referenceImage = files[0];
-							// Aquí podrías implementar lógica para usar la imagen como referencia
-							// Por ejemplo, para edición de imagen o generación basada en imagen
-							console.log("Archivos adjuntos recibidos:", files.length);
-						}
-
-						switch (model) {
-							case "dall-e-2": {
-								const imageData = await getImageFromGPTImage1(token, sysPrompt);
-								await sendNewImage(imageData, model);
-								break;
-							}
-							case "google/imagen-4-fast": {
-								const imageData =
-									await getImageFromGoogleImagen4Fast(sysPrompt);
-								await sendNewImage(imageData, model);
-								break;
-							}
-							case "prunaai/wan-2.2-image": {
-								const imageData = await getImageFromPrunaaiWanImage(sysPrompt);
-								await sendNewImage(imageData, model);
-								break;
-							}
-							case "gpt-image-1": {
-								const imageData = await getImageFromGPTImage1(token, sysPrompt);
-								await sendNewImage(imageData, model);
-								break;
-							}
-
-							case "bytedance/seedance-1-lite": {
-								//const { imageUrl: image } = prompt;
-								const image = prompt.imageUrl || files[0];
-								const videoUrl = await generateVideoWithBytedanceSeedance1Lite(
-									systemPrompt,
-									image,
-								);
-								await sendVideo(videoUrl, "bytedance/seedance-1-lite");
-								break;
-							}
-
-							case "google/nano-banana": {
-								const imageData = await editImageWithGoogleNanoBanana(
-									files,
-									systemPrompt,
-								);
-								await sendNewImage(imageData);
-
-								break;
-							}
-						}
-					}
-					break;
-
-				default:
-					throw new Error(`Tipo de operación no soportada: ${type}`);
-			}
-		} else if (targetImageId === "image-ai-studio") {
-			// Caso especial para image-ai-studio - generar imagen sin referencia previa
-			switch (action) {
-				case "regenerate-image":
-					{
-						const { model, prompt: sysPrompt, files } = prompt;
-
-						// Si hay archivos adjuntos, procesarlos primero
-						if (files && files.length > 0) {
-							console.log(
-								"Archivos adjuntos recibidos para image-ai-studio:",
-								files.length,
-							);
-						}
 
 						switch (model) {
 							case "dall-e-2": {
@@ -379,41 +321,51 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 								await sendVideo(videoUrl, "bytedance/seedance-1-pro");
 								break;
 							}
+
+							case "bria/generate-background": {
+								const image = files && files.length > 0 ? files[0] : null;
+
+								if (!image) {
+									throw new Error("Image is required");
+								}
+
+								const imageData = await editImageFromBriaGenerateBackground(
+									sysPrompt,
+									image,
+								);
+								await sendNewImage(imageData, model);
+								break;
+							}
 						}
-					}
 					break;
-				default:
-					throw new Error(
-						`Acción no soportada para image-ai-studio: ${action}`,
-					);
+				}
 			}
-		} else {
+		}
+	}else {
 			switch (type) {
 				case "image": {
-					// Por ahora ambos llaman a generateNewImage // TODO: eliminar este case combinado cuando tengamos acceso a image-1
 					return await generateNewImage({
 						token,
-						prompt,
-						sendNewImage,
-					});
-				}
+								prompt,
+								sendNewImage,
+							});
+						}
 
-				case "media": {
-					return await sendTextData({
-						res,
-						data: {
-							type: "image-ai-studio",
-						},
-						type: "image",
-					});
-				}
+						case "media": {
+							return await sendTextData({
+								res,
+								data: {
+									type: "image-ai-studio",
+								},
+								type: "image",
+							});
+						}
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
 			}
 		}
 	} catch (error) {
-		console.error("Error en meetImage:", error);
 		await sendTextData({
 			res,
 			data: `❌ Error al procesar la imagen: ${error.message}`,
@@ -461,7 +413,6 @@ const generateNewImage = async ({ token, prompt, sendNewImage }) => {
 			success: true,
 		};
 	} catch (error) {
-		console.error("Error en generateNewImage:", error);
 		throw error;
 	}
 };
@@ -507,7 +458,6 @@ const analyzeImage = async ({ token, image, prompt }) => {
 		const aiResponse = analysis.data.choices[0].message.content;
 		return aiResponse;
 	} catch (error) {
-		console.error("Error en análisis de imagen:", error);
 		return error.message;
 	}
 };
@@ -585,7 +535,6 @@ const getImageImproveContext = async ({ token, image }) => {
 		try {
 			parsedResponse = JSON.parse(aiResponse);
 		} catch (parseError) {
-			console.error("Error parsing AI response:", parseError);
 			parsedResponse = {
 				context: [],
 			};
@@ -599,8 +548,6 @@ const getImageImproveContext = async ({ token, image }) => {
 			detectedElements: parsedResponse.detectedElements,
 		};
 	} catch (error) {
-		console.error("Error en análisis de imagen:", error);
-
 		return {
 			context: [],
 		};
@@ -615,7 +562,6 @@ const fetchImageAsBase64 = async (url) => {
 		const base64 = Buffer.from(response.data, "binary").toString("base64");
 		return `data:${response.headers["content-type"]};base64,${base64}`;
 	} catch (error) {
-		console.error("Error fetching image:", error);
 		throw new Error("Could not fetch image");
 	}
 };
@@ -634,8 +580,6 @@ const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
 		"gpt-4o-mini",
 		500,
 	);
-
-	// enum model = {replicate-apis,rembg-api}
 
 	let model, maskArea, originPrompt;
 
@@ -745,7 +689,6 @@ const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
 
 		return response.data.data[0].url;
 	} catch (error) {
-		console.error("Error editing image:", error);
 		return {
 			success: false,
 			text: "Error al editar la imagen",
@@ -782,7 +725,6 @@ const getImageVariation = async ({ token, image }) => {
 
 		return response.data.data[0].url;
 	} catch (error) {
-		console.error("Error creando variation:", error);
 		throw error;
 	}
 };
@@ -815,7 +757,6 @@ const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
 
 		return imageMask;
 	} catch (error) {
-		console.error("Error obteniendo area de máscara:", error);
 		throw error;
 	}
 };
@@ -878,50 +819,16 @@ async function storeVideo({
 
 		await db.insert(doc);
 
-		console.log("✅ Video almacenado correctamente:", s3Url);
-
 		return {
 			success: true,
 			videoId,
 			url: s3Url,
 		};
 	} catch (err) {
-		console.error("❌ Error en storeVideo:", err);
 		return { success: false, error: err.message };
 	}
 }
 
-// async function storeImage(userId, imageData, metadata = {}) {
-// 	try {
-// 		const dbName = `${IMAGE_DB_PREFIX}${userId}_images`;
-// 		const db = await connectDB(dbName);
-
-// 		const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-// 		const doc = {
-// 			_id: imageId,
-// 			type: IMAGE_DOC_TYPE,
-// 			data: imageData,
-// 			metadata: {
-// 				...metadata,
-// 				createdAt: new Date().toISOString(),
-// 				size: Buffer.byteLength(imageData, "utf8"),
-// 				format: imageData.split(";")[0].split("/")[1] || "png",
-// 			},
-// 		};
-
-// 		const response = await db.insert(doc);
-// 		return {
-// 			success: true,
-// 			imageId: response.id,
-// 			rev: response.rev,
-// 			metadata: doc.metadata,
-// 		};
-// 	} catch (error) {
-// 		console.error("Error al almacenar la imagen:", error);
-// 		throw error;
-// 	}
-// }
 
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
@@ -968,7 +875,6 @@ async function storeImage(userId, imageData, metadata = {}) {
 			metadata: doc.metadata,
 		};
 	} catch (error) {
-		console.error("❌ Error al almacenar la imagen en S3:", error);
 		throw error;
 	}
 }
@@ -1009,7 +915,6 @@ async function updateImageMetadata(userId, imageId, updates) {
 			rev: response.rev,
 		};
 	} catch (error) {
-		console.error("Error al actualizar metadatos de la imagen:", error);
 		throw error;
 	}
 }
@@ -1026,7 +931,6 @@ const getImageState = async (userId, agentId, chatId, selectedWorkspace) => {
 
 		return doc ? doc[agentId]?.[chatId] || null : null;
 	} catch (error) {
-		console.error("Error al obtener el estado de imágenes:", error);
 		throw error;
 	}
 };
@@ -1058,7 +962,6 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 		const response = await db.insert(doc);
 		return true;
 	} catch (error) {
-		console.error("Error al actualizar el estado de imágenes:", error);
 		throw error;
 	}
 };
@@ -1184,87 +1087,151 @@ const utilSendMessages = (
 	};
 };
 
+const callReplicateAPI = async (modelName, inputData, options = {}) => {
+	const replicate_token = process.env.REPLICATE_API_KEY;
+
+	if (!replicate_token) {
+		throw new Error("REPLICATE_API_KEY is not set in environment variables");
+	}
+
+	const replicate = new Replicate({
+		auth: replicate_token,
+	});
+
+	try {
+		const output = await replicate.run(modelName, {
+			input: inputData
+		});
+
+		// Handle different output formats
+		if (Array.isArray(output)) {
+			return options.returnFirst ? output[0].url().href : output.map(item => item.url().href);
+		} else if (output.url) {
+			return output.url().href;
+		} else {
+			return output;
+		}
+	} catch (error) {
+		throw error;
+	}
+};
+
+const MODEL_CONFIGS = {
+	"openai/gpt-image-1": {
+		input: (prompt, token) => ({
+			prompt: prompt,
+			openai_api_key: token,
+		}),
+		outputHandler: (output) => output[0].url
+	},
+	"google/imagen-4-fast": {
+		input: (prompt) => ({
+			prompt: prompt,
+			aspect_ratio: "1:1",
+		}),
+		outputHandler: (output) => output.url().href
+	},
+	"prunaai/wan-2.2-image": {
+		input: (prompt) => ({
+			prompt: prompt,
+			aspect_ratio: "1:1",
+		}),
+		outputHandler: (output) => output.url().href
+	},
+
+	"bytedance/seedance-1-lite": {
+		input: (prompt, image) => ({
+			prompt: prompt,
+			image: image,
+			duration: 5,
+			resolution: "480p",
+			aspect_ratio: "1:1",
+		}),
+		outputHandler: (output) => output.url().href
+	},
+	"bytedance/seedance-1-pro": {
+		input: (prompt, image) => ({
+			prompt: prompt,
+			...(image && { image: image }),
+			duration: 5,
+			resolution: "480p",
+			aspect_ratio: "1:1",
+		}),
+		outputHandler: (output) => output.url().href
+	},
+
+	"google/nano-banana": {
+		input: (image, prompt) => ({
+			prompt: prompt,
+			image_input: image,
+		}),
+		outputHandler: (output) => output.url().href
+	},
+	"bria/generate-background": {
+		input: (prompt, image) => ({
+			bg_prompt: prompt,
+			image: image,
+		}),
+		outputHandler: (output) => output[0].url().href
+	},
+	"zsyoaoa/invsr": {
+		input: (image) => ({
+			in_path: image,
+		}),
+		outputHandler: (output) => output.url().href
+	},
+	"tencentarc/gfpgan": {
+		input: (image) => ({
+			img: image,
+		}),
+		outputHandler: (output) => output.url().href
+	},
+	"youngbloodcyb/bnb-icon": {
+		input: (prompt, image) => ({
+			prompt: prompt,
+			...(image && { image: image }),
+		}),
+		outputHandler: (output) => output[0].url().href
+	},
+	"miike-ai/flux-ico": {
+		input: (prompt, image) => ({
+			prompt: prompt,
+			lora_scale: 0.5,
+			guidance_scale: 3.5,
+			output_quality: 90,
+			...(image && { image: image }),
+		}),
+		outputHandler: (output) => output[0].url().href
+	},
+
+	"schananas/grounded_sam": {
+		input: (imageUrl, prompt) => ({
+			image: imageUrl,
+			mask_prompt: prompt,
+		}),
+		outputHandler: (output) => output[2].url()
+	}
+};
+
 const getMaskFromReplicate = async (imageUrl, prompt) => {
 	if (!imageUrl.startsWith("data:image")) {
 		imageUrl = `data:image/png;base64,${imageUrl}`;
 	}
 
-	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
-	const replicate = new Replicate({
-		auth: replicate_token,
+	const maskUrl = await callReplicateAPI("schananas/grounded_sam", {
+		image: imageUrl,
+		mask_prompt: prompt,
 	});
-	try {
-		const output = await replicate.run(
-			"schananas/grounded_sam:ee871c19efb1941f55f66a3d7d960428c8a5afcb77449547fe8e5a3ab9ebc21c",
-			{
-				input: {
-					image: imageUrl,
-					mask_prompt: prompt,
-				},
-			},
-		);
 
-		for (const [index, item] of Object.entries(output)) {
-			console.log(`Output item ${index}:`, item.url());
-		}
-
-		const imageMaskBase64 = await convertMaskToPNGBase64(output[2].url());
-
-		return imageMaskBase64;
-	} catch (error) {
-		console.error("Error obteniendo máscara con Replicate:", error);
-		throw error;
-	}
+	const imageMaskBase64 = await convertMaskToPNGBase64(maskUrl);
+	return imageMaskBase64;
 };
 
-async function convertMaskToPNGBase64(inputUrl) {
-	// Descargar imagen
-	const response = await axios.get(inputUrl, { responseType: "arraybuffer" });
-	const inputBuffer = Buffer.from(response.data, "binary");
-
-	// Procesar con Sharp
-	const outputBuffer = await sharp(inputBuffer)
-		.ensureAlpha() // Asegura canal alpha
-		.raw()
-		.toBuffer({ resolveWithObject: true })
-		.then(({ data, info }) => {
-			const { width, height, channels } = info;
-			const rgba = Buffer.alloc(width * height * 4);
-
-			for (let i = 0; i < width * height; i++) {
-				const lum = data[i]; // gris del JPG
-				rgba[i * 4 + 0] = 0; // R
-				rgba[i * 4 + 1] = 0; // G
-				rgba[i * 4 + 2] = 0; // B
-				rgba[i * 4 + 3] = 255 - lum; // Alpha: blanco → 0, negro → 255
-			}
-
-			return sharp(rgba, { raw: { width, height, channels: 4 } })
-				.png()
-				.toBuffer();
-		});
-
-	return outputBuffer.toString("base64");
-}
-
 const getImageFromGPTImage1 = async (token, prompt) => {
-	const replicate_token = process.env.REPLICATE_API_KEY || REPLICATE_TOKEN;
-	const replicate = new Replicate({
-		auth: replicate_token,
+	return await callReplicateAPI("openai/gpt-image-1", {
+		prompt: prompt,
+		openai_api_key: token,
 	});
-	try {
-		const output = await replicate.run("openai/gpt-image-1", {
-			input: {
-				prompt: prompt,
-				openai_api_key: token,
-			},
-		});
-
-		return output[0].url;
-	} catch (error) {
-		console.error("Error obteniendo imagen de Replicate:", error);
-		throw error;
-	}
 };
 
 const sendToOpenAI = (token, model, maxTokens) => {
@@ -1287,10 +1254,9 @@ const sendToOpenAI = (token, model, maxTokens) => {
 
 			return response.data.choices[0].message.content;
 		} catch (error) {
-			console.error("Error obteniendo area de máscara:", error);
 			throw error;
 		}
-	};
+	}
 
 	return {
 		getPromptCompletionFromText,
@@ -1308,275 +1274,89 @@ const saveToS3 = async (s3, conf, imageData) => {
 		const response = await s3.upload(params).promise();
 		return response.Location;
 	} catch (error) {
-		console.error("Error al guardar la imagen en S3:", error);
 		throw error;
 	}
 };
 
 const getImageFromGoogleImagen4Fast = async (prompt) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("google/imagen-4-fast", {
 		prompt: prompt,
 		aspect_ratio: "1:1",
-		//permitodo valores: "1:1", "4:3"
-	};
-
-	try {
-		const output = await replicate.run("google/imagen-4-fast", {
-			input: input,
-		});
-
-		return output.url().href;
-	} catch (error) {
-		console.error("Error obteniendo imagen de Replicate:", error);
-		throw error;
-	}
+	});
 };
 
 const getImageFromPrunaaiWanImage = async (prompt) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
-		//seed: 246764,
+	return await callReplicateAPI("prunaai/wan-2.2-image", {
 		prompt: prompt,
 		aspect_ratio: "1:1",
-	};
-
-	const output = await replicate.run("prunaai/wan-2.2-image", { input });
-
-	return output.url().href;
+	});
 };
 
 const generateVideoWithBytedanceSeedance1Lite = async (prompt, image) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("bytedance/seedance-1-lite", {
 		prompt: prompt,
 		image: image,
-		duration: 5, // Duración en segundos
-		resolution: "480p", // Opciones: "480p", "720p", "1080p"
-		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
-	};
-
-	try {
-		const output = await replicate.run("bytedance/seedance-1-lite", {
-			input: input,
-		});
-
-		return output.url().href;
-	} catch (error) {
-		console.error("Error obteniendo video de Replicate:", error);
-		throw error;
-	}
+		duration: 5,
+		resolution: "480p",
+		aspect_ratio: "1:1",
+	});
 };
 
 const generateVideoWithBytedanceSeedance1Pro = async (prompt, image) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("bytedance/seedance-1-pro", {
 		prompt: prompt,
 		...(image && { image: image }),
-		duration: 5, // Duración en segundos
-		resolution: "480p", // Opciones: "480p", "720p", "1080p"
-		aspect_ratio: "1:1", // Opciones: "1:1", "16:9", "9:16"
-	};
-
-	try {
-		const output = await replicate.run("bytedance/seedance-1-pro", {
-			input: input,
-		});
-
-		return output.url().href;
-	} catch (error) {
-		console.error("Error obteniendo video de Replicate:", error);
-		throw error;
-	}
+		duration: 5,
+		resolution: "480p",
+		aspect_ratio: "1:1",
+	});
 };
 
 const editImageWithGoogleNanoBanana = async (image, prompt) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("google/nano-banana", {
 		prompt: prompt,
 		image_input: image,
-	};
+	});
+};
 
-	try {
-		const output = await replicate.run("google/nano-banana", {
-			input: input,
-		});
-
-		return output.url().href;
-	} catch (error) {
-		console.error("Error:", error);
-		throw error;
+const editImageFromBriaGenerateBackground = async (prompt, image) => {
+	if (!image) {
+		throw new Error("Image is required");
 	}
+
+	return await callReplicateAPI("bria/generate-background", {
+		bg_prompt: prompt,
+		image: image,
+	}, { returnFirst: true });
 };
 
 const getImageFromZsyoaoaInvsr = async (image) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	console.log("REPLICATE_API_KEY:", replicate_token ? "set" : "not set");
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("zsyoaoa/invsr", {
 		in_path: image,
-	};
-
-	const output = await replicate.run(
-		"zsyoaoa/invsr:37eebabfb6cdc4be2892b884b96b361d6fedc9f6a934d2fa3c1a2f85f004b0f0",
-		{ input },
-	);
-
-	console.log("Output de zsyoaoa/invsr:", output);
-	console.log("Output de zsyoaoa/invsr:", output.url().href);
-
-	return output.url().href;
+	});
 };
 
 const getImageFromTencentArcGFPgan = async (image) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	console.log("REPLICATE_API_KEY:", replicate_token ? "set" : "not set");
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("tencentarc/gfpgan", {
 		img: image,
-	};
-
-	const output = await replicate.run(
-		"tencentarc/gfpgan:0fbacf7afc6c144e5be9767cff80f25aff23e52b0708f17e20f9879b2f21516c",
-		{ input },
-	);
-
-	console.log("Output de tencentarc/gfpgan:", output);
-	console.log("Output de tencentarc/gfpgan:", output.url().href);
-
-	return output.url().href;
+	});
 };
 
 const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("youngbloodcyb/bnb-icon", {
 		prompt: prompt,
 		...(image && { image: image }),
-	};
-
-	try {
-		const output = await replicate.run(
-			"youngbloodcyb/bnb-icon:b0186ea9baf54a72ac7fcc8251f73d632127b34482a28d2d6c8917559824ee69",
-			{
-				input: input,
-			},
-		);
-
-		return output[0].url().href;
-	} catch (error) {
-		console.error("Error:", error);
-		throw error;
-	}
+	}, { returnFirst: true });
 };
 
 const getImageFromMiikeAiFluxIco = async (prompt, image) => {
-	const replicate_token = process.env.REPLICATE_API_KEY;
-
-	if (!replicate_token) {
-		throw new Error("REPLICATE_API_KEY is not set in environment variables");
-	}
-
-	const replicate = new Replicate({
-		auth: replicate_token,
-	});
-
-	const input = {
+	return await callReplicateAPI("miike-ai/flux-ico", {
 		prompt: prompt,
 		lora_scale: 0.5,
 		guidance_scale: 3.5,
 		output_quality: 90,
 		...(image && { image: image }),
-	};
-
-	try {
-		const output = await replicate.run(
-			"miike-ai/flux-ico:478cae37f1aec0fde7977fdd54b272aaeabede7d8060801841920c16306369a9",
-			{
-				input: input,
-			},
-		);
-
-		for (const [index, item] of Object.entries(output)) {
-			console.log(`Output item ${index}:`, item.url());
-		}
-
-		return output[0].url().href;
-	} catch (error) {
-		console.error("Error:", error);
-		throw error;
-	}
+	}, { returnFirst: true });
 };
 
 module.exports = {
