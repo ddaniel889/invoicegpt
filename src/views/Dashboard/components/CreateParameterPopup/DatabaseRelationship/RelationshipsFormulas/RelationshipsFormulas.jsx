@@ -780,7 +780,7 @@ console.log('formulaJSON', formulaJSON);
     if (formulaJSON && (formulaJSON.operands?.length > 0 || formulaJSON.operator)) {
       // console.log('FormulaJSON generado (estructura jerárquica):', JSON.stringify(formulaJSON, null, 2));
     } else {
-      console.log('No se pudo generar formulaJSON o está vacío', JSON.stringify(formulaJSON, null, 2));
+      // console.log('No se pudo generar formulaJSON o está vacío', JSON.stringify(formulaJSON, null, 2));
     }
 
     handleChange({

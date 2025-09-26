@@ -12,7 +12,7 @@ import CustomNotify from "../../../screens/Automate/Components/SectionsAutomate/
 import ParameterNavigation from "../../NavigationPopups/ParameterNavigation/ParameterNavigation";
 import { FaChevronDown } from "react-icons/fa";
 import { typeVariable } from "../../NavigationPopups/ParameterNavigation/TypeVariable";
-import RelationshipsFormulas from "./RelationshipsFormulas/RelationshipsFormulas";
+import RelationshipsFormulas, { FormulaJSONProvider } from "./RelationshipsFormulas/RelationshipsFormulas";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("Contacts");
@@ -278,6 +278,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
       ) : (
         <div>
           {parameterData.databaseRelationship === "oneToOne" && (
+            <FormulaJSONProvider>
             <>
               <p className={styles.textContent}>{t("oneToOne")}</p>
               <ActionDropdown
@@ -319,16 +320,18 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                 blockScrollClasses={["contentParameter"]}
               />
 
-              <RelationshipsFormulas 
+              {/* <RelationshipsFormulas 
             parameterData={{
               ...parameterData, 
               databaseRelationship: parameterData.databaseRelationship,
               oneToOneRelationships: parameterData.oneToOneRelationships
             }} 
             handleChange={handleChange} 
-          />
+          /> */}
 
             </>
+              </FormulaJSONProvider>
+
           )}
 
           {parameterData.databaseRelationship === "oneToMany" && (

@@ -1,4 +1,5 @@
 export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
+  console.log('data',data)
   if (!data) return { operands: [] };
 
   // Función auxiliar para detectar si un elemento es un operador lógico
@@ -99,8 +100,39 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
 
   // Caso 1: Tiene comparasionData y no tiene children → operando simple
   if (data.comparasionData && (!data.children || data.children.length === 0)) {
+    console.log('data desde el otro', data)
     const operand = createOperand(data.comparasionData);
-    return operand ? { operands: [operand] } : { operands: [] };
+    
+    if (operand) {
+      // Asignar operator directamente en el operando principal si existe rightLogicalData o rightComparasionData
+      let operatorToUse = null;
+      if (data.rightLogicalData?.name) {
+        operatorToUse = {
+          type: "logical",
+          operator: data.rightLogicalData.name,
+          symbol: data.rightLogicalData.symbol || data.rightLogicalData.name,
+          description: data.rightLogicalData.description || `Operador: ${data.rightLogicalData.name}`,
+          _id: data.rightLogicalData._id || generateId()
+        };
+      } else if (data.rightComparasionData?.name) {
+        operatorToUse = {
+          type: "operator",
+          operator: data.rightComparasionData.name,
+          symbol: data.rightComparasionData.symbol || data.rightComparasionData.name,
+          description: data.rightComparasionData.description || `Operador: ${data.rightComparasionData.name}`,
+          _id: data.rightComparasionData._id || generateId()
+        };
+      }
+
+      if (operatorToUse) {
+        operand.operator = operatorToUse;
+      }
+
+      console.log('79899',operand)
+      return { operands: [operand] };
+    }
+    
+    return { operands: [] };
   }
 
   // Caso 2: Tiene children → operación compuesta
@@ -109,24 +141,29 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
 
     // Si tiene comparasionData, es el operando raíz
     if (data.comparasionData) {
+      console.log('000')
       const mainOperand = createOperand(data.comparasionData);
       if (mainOperand) {
+        console.log('111')
         const nestedOperands = processChildren(data.children);
         if (nestedOperands.length > 0) {
+          console.log('222')
           mainOperand.operands = nestedOperands;
         }
 
         // Asignar operador principal si existe
         let mainOperator = null;
         if (data.rightLogicalData?.name) {
+          console.log('333')
           mainOperator = {
-            type: "operator",
+            type: "logical",
             operator: data.rightLogicalData.name,
             symbol: data.rightLogicalData.symbol || data.rightLogicalData.name,
             description: data.rightLogicalData.description || `Operador: ${data.rightLogicalData.name}`,
             _id: data.rightLogicalData._id || generateId()
           };
         } else if (data.rightComparasionData?.name) {
+          console.log('444')
           mainOperator = {
             type: "operator",
             operator: data.rightComparasionData.name,
@@ -137,39 +174,22 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
         }
 
         if (mainOperator) {
+          console.log('555')
           mainOperand.operator = mainOperator;
         }
 
+        console.log('666')
         operands.push(mainOperand);
       }
     } else {
       // Sin comparasionData: procesar children directamente
       const processed = processChildren(data.children);
+      console.log('777')
       operands.push(...processed);
     }
 
-    // Añadir rightComparasionData si existe
-    if (data.rightComparasionData) {
-      const rightOperand = createOperand(data.rightComparasionData);
-      if (rightOperand) {
-        // Buscar último operando para asociar operador (si aplica)
-        const lastOperand = operands[operands.length - 1];
-        if (lastOperand && lastOperand.operator) {
-          // Ya tiene operador, lo dejamos como está
-        } else if (data.rightLogicalData?.name) {
-          // Si hay rightLogicalData, usarlo como operador
-          rightOperand.operator = {
-            type: "operator",
-            operator: data.rightLogicalData.name,
-            symbol: data.rightLogicalData.symbol || data.rightLogicalData.name,
-            description: data.rightLogicalData.description || `Operador: ${data.rightLogicalData.name}`,
-            _id: data.rightLogicalData._id || generateId()
-          };
-        }
-        operands.push(rightOperand);
-      }
-    }
-
+    // Ya no añadimos un operando separado para rightComparasionData aquí; el operador se asigna al mainOperand arriba
+console.log('operandsajlksdljasdk',operands)
     return { operands };
   }
 

@@ -56,7 +56,7 @@ const EmailConfiguration = ({
     const getAuthDataFn = async () => {
       const resp = await  dispatch(getAuth(icon));
       dispatch(getUserDevices());
-      console.log('resp', resp)
+      // console.log('resp', resp)
       setAuthData(resp.payload || []);
     }
     getAuthDataFn();
@@ -72,10 +72,9 @@ const EmailConfiguration = ({
       return pre;
     });
   };
-console.log('icon', icon)
+// console.log('icon', icon)
   useEffect(() => {
     if (icon === "Gmail") {
-      console.log("las de gmail", authData);
       if (authData) {
         const constructorEqualAuthData = authData?.map(
           (ele) => {
@@ -94,7 +93,6 @@ console.log('icon', icon)
       if (authData) {
         const constructorEqualAuthData = authData?.map(
           (ele) => {
-            console.log("las de outlook", ele);
             return {
               selectedWorkspace: ele?.selectedWorkspace,
               userId: ele.userId,
