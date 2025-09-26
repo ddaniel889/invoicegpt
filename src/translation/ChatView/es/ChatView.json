@@ -265,7 +265,7 @@
     "availabilityAndSuggestions": "Disponibilidad y sugerencias",
     "availabilityAndSuggestionsDesc": "Controla si el bot debe limitarse a responder lo que se le pide o actuar de forma proactiva, sugiriendo ideas y próximos pasos.",
     "responseScheduledNotFound": "No se encontraron respuestas programadas",
-    "responseScheduledNotFoundText": "No hay respuestas programadas para este agente."
+    "responseScheduledNotFoundText": "No hay respuestas programadas para este agente.",
     "cancelSubs": "Cancelar suscripcion"
 }
 
