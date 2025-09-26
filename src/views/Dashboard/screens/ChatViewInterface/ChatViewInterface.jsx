@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import styles from './ChatViewInterface.module.css';
 
 import Footer from './Footer';
@@ -452,6 +452,47 @@ const ChatViewInterface = () => {
       </div>
 
       <Footer />
+
+
+
+      !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+      facturagpt: 1.1.0
+      info:
+         title: NWS API
+         description: description API
+         version: 1.1.0
+      servers: 
+          url: https:/api.weather.gov
+          description: description API
+      paths:
+          /points/{latitude},{longitude}:
+              get:
+                  summary: Returns the nearest weather station
+                  description: Returns the nearest weather station
+                  parameters:
+                      name: office
+                      in: path
+                      required: true
+                      schema:
+                          type: string
+                      description: Weather
+
+
+
+https://chat.openai.com/aip/[id]/oauth/callback
+
+-----
+preguntar
+https://platform.openai.com/docs/actions/getting-started
+
+
+
+1. Acceda a una API para recuperar datos en función de una búsuqeda
+2. Acceda a una base de datos relacional
+3. Aceda a una base de datos vectorial
+
     </div>
   );
 };
@@ -461,3 +502,55 @@ export default ChatViewInterface;
 
 
 
+const RenderUI = () => {
+  return (
+    <div>
+
+      Developer message (mensaje del bot)
+
+      - Instrucciones
+      - Capacidades
+      - Actions de facturagpt..
+
+
+
+      Checklist
+       - 
+       - 
+       - 
+       - 
+
+
+      icon chat
+      reasoing behing change:
+      Rewrote
+
+
+      Publisighing
+    </div>
+  )
+}
+
+
+
+const MCPUi = () => {
+  return (
+    <div>
+      Conectores facturagpt
+
+      para integraciones de API
+
+      Protocolo de contexto del modelo
+      es un protocolo abierto para ampliar modelos
+      IA con herramientas y conocimientos adicioales
+
+      Los servivodres MCP se construyen para poner a disposicion
+      información, servicios y herramientas a la IA
+
+      Los usuarios PRO y PLUS pueden 
+      - configurar
+      - conectar
+      
+    </div>
+  )
+}

@@ -48,7 +48,8 @@ mainRouter.use("/whatsappToken", whatsappTokenRouter);
 mainRouter.use("/scraping", scrapingRouter);
 mainRouter.use("/workspace", workspacesManagerRouter);
 mainRouter.use("/formulas", formulasRouter);
-mainRouter.use("/plugins", pluginsRouter);
+
+mainRouter.use("/plugin", pluginsRouter);
 
 
 

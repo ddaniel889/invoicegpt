@@ -6,8 +6,15 @@ const { catchedAsync } = require("../utils/err");
 
 const { authenticateToken } = require('../middlewares/auth/auth')
 
-const newsRouter = Router();
+const pluginsRouter = Router();
 
 
+const {
+    fnTest,
+} = require("../controllers/plugins");
 
-module.exports = newsRouter;
+
+pluginsRouter.get("/test", authenticateToken, catchedAsync(fnTest));
+
+
+module.exports = pluginsRouter;
